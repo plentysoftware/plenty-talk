@@ -45,6 +45,8 @@ object TalkBackup {
     // this phone's folder and what happened last aren't settings: their names keep them out of settings files and
     // Move (PlentySettingsRules: "tree", "last_"); before 0.20.0 they were "folder", "last" and "problem"
     private const val FOLDER = "tree_folder"
+    /** This phone's own: the backup folder on it and how its last backup went (see TalkSettingsFiles). */
+    val THIS_PHONE = arrayOf("tree_folder", "last_backup", "last_problem", "folder", "last", "problem")
     private const val LAST = "last_backup"
     private const val PROBLEM = "last_problem"
 

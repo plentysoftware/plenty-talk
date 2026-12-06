@@ -4,12 +4,12 @@ name: Household
 # things coming back, reinstall, leave and join again) are checked on the test server. The shared workflow and its
 # test household are in plentysoftware/plenty-apps. Runs on every push to main, or by hand.
 # Results on the ci-results branch: household/ and household-release/ (Talk), household-phone/, household-messages/
-# and household-contacts/ (each with -release/). On the round's work branches (p2-...), the folders end with the branch:
+# and household-contacts/ (each with -release/). On the round's work branches (p2-..., p3-...), the folders end with the branch:
 # household-p2-talk/, household-phone-p2-talk/ and so on.
 on:
   workflow_dispatch:
   push:
-    branches: [main, "p2-*"]
+    branches: [main, "p2-*", "p3-*"]
 concurrency:
   group: household-${{ github.ref }}
   cancel-in-progress: true
