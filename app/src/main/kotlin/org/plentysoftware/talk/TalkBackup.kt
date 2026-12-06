@@ -40,15 +40,31 @@ object TalkBackup {
     private const val DAY = 24 * 60 * 60 * 1000L
     private val running = AtomicBoolean(false)
 
-    private fun prefs(context: Context) = context.getSharedPreferences("plenty_talk_backup", Context.MODE_PRIVATE)
+    const val PREFS = "plenty_talk_backup"
 
-    fun folder(context: Context): Uri? = prefs(context).getString("folder", null)?.let(Uri::parse)
+    // this phone's folder and what happened last aren't settings: their names keep them out of settings files and
+    // Move (PlentySettingsRules: "tree", "last_"); before 0.20.0 they were "folder", "last" and "problem"
+    private const val FOLDER = "tree_folder"
+    private const val LAST = "last_backup"
+    private const val PROBLEM = "last_problem"
+
+    private fun prefs(context: Context) = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).also { p ->
+        if (p.contains("folder") || p.contains("last") || p.contains("problem")) {
+            val e = p.edit()
+            p.getString("folder", null)?.let { if (!p.contains(FOLDER)) e.putString(FOLDER, it) }
+            if (p.contains("last") && !p.contains(LAST)) e.putLong(LAST, p.getLong("last", 0))
+            p.getString("problem", null)?.let { if (!p.contains(PROBLEM)) e.putString(PROBLEM, it) }
+            e.remove("folder").remove("last").remove("problem").commit()
+        }
+    }
+
+    fun folder(context: Context): Uri? = prefs(context).getString(FOLDER, null)?.let(Uri::parse)
     fun setFolder(context: Context, uri: Uri) {
         try {
             context.contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
         } catch (_: Exception) {
         }
-        prefs(context).edit().putString("folder", uri.toString()).apply()
+        prefs(context).edit().putString(FOLDER, uri.toString()).apply()
     }
 
     fun folderName(context: Context): String? = folder(context)?.let { DocumentFile.fromTreeUri(context, it)?.name }
@@ -59,8 +75,8 @@ object TalkBackup {
     fun daily(context: Context) = prefs(context).getBoolean("daily", false)
     fun setDaily(context: Context, on: Boolean) = prefs(context).edit().putBoolean("daily", on).apply()
 
-    fun last(context: Context) = prefs(context).getLong("last", 0)
-    fun lastProblem(context: Context): String? = prefs(context).getString("problem", null)
+    fun last(context: Context) = prefs(context).getLong(LAST, 0)
+    fun lastProblem(context: Context): String? = prefs(context).getString(PROBLEM, null)
 
     /** Daily backups happen when Plenty Talk is opened and the last one is over a day old. */
     fun maybeDaily(context: Context) {
@@ -97,8 +113,8 @@ object TalkBackup {
             } finally {
                 running.set(false)
             }
-            prefs(app).edit().putString("problem", problem).apply {
-                if (problem == null) putLong("last", System.currentTimeMillis())
+            prefs(app).edit().putString(PROBLEM, problem).apply {
+                if (problem == null) putLong(LAST, System.currentTimeMillis())
             }.apply()
             done?.invoke(problem)
         }
