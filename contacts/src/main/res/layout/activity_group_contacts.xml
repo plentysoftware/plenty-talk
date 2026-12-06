@@ -79,7 +79,8 @@
         </RelativeLayout>
 
         <org.fossify.commons.views.MyFloatingActionButton
-            android:id="@+id/group_contacts_fab"
+            android:contentDescription="@string/add_contacts"
+        android:id="@+id/group_contacts_fab"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="bottom|end"

@@ -134,7 +134,8 @@
         </com.qtalk.recyclerviewfastscroller.RecyclerViewFastScroller>
 
         <org.fossify.commons.views.MyFloatingActionButton
-            android:id="@+id/scroll_to_bottom_fab"
+            android:contentDescription="@string/plenty_scroll_to_newest"
+        android:id="@+id/scroll_to_bottom_fab"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_margin="@dimen/activity_margin"

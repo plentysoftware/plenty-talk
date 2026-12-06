@@ -4,11 +4,12 @@ name: Screens
 # (screens.py, PLENTY_SCREEN_VARIANT): normal (light, then dark), large text, a small phone, a tablet, sideways and dim
 # dark. Like plenty-apps' shared screens.yml, but for four apps from one codebase, with release builds.
 # Each one's screenshots and report go to the ci-results branch: screens/<app>-<variant>/, with a summary of them all
-# in screens/report.md. Runs on every push to main, or by hand.
+# in screens/report.md. Runs on every push to main, or by hand. On the round's work branches (p2-...) the folder is
+# screens-<branch>/ instead (screens-p2-talk/<app>-<variant>/, summary in screens-p2-talk/latest.md).
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, "p2-*"]
 concurrency:
   group: screens-${{ github.ref }}
   cancel-in-progress: true
@@ -52,7 +53,9 @@ jobs:
         if: failure()
         env:
           GITHUB_TOKEN: ${{ github.token }}
-        run: bash plenty-apps/tools/publish_ci_result.sh screens failure build.log
+        run: |
+          base=screens; [ "${GITHUB_REF_NAME}" = main ] || base="screens-$(echo "${GITHUB_REF_NAME}" | tr -c 'A-Za-z0-9._\n-' '-')"
+          bash plenty-apps/tools/publish_ci_result.sh "$base" failure build.log
 
   screens:
     needs: build
@@ -122,9 +125,10 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: |
+          base=screens; [ "${GITHUB_REF_NAME}" = main ] || base="screens-$(echo "${GITHUB_REF_NAME}" | tr -c 'A-Za-z0-9._\n-' '-')"
           summary=summary.md
           {
-            echo "Every app on every screen variant (release builds). Each one's report: screens/<app>-<variant>/report.md"
+            echo "Every app on every screen variant (release builds). Each one's report: $base/<app>-<variant>/report.md"
             echo
             echo "| App and variant | Check | Problems |"
             echo "|---|---|---|"
@@ -139,13 +143,13 @@ jobs:
             [ "$status" = success ] || failed=1
             mkdir -p "pub/$name"
             cp -r "$d"/. "pub/$name/"
-            bash plenty-apps/tools/publish_ci_result.sh "screens/$name" "$status" "pub/$name/build.log" "pub/$name/report.md" "pub/$name/shots" || failed=1
+            bash plenty-apps/tools/publish_ci_result.sh "$base/$name" "$status" "pub/$name/build.log" "pub/$name/report.md" "pub/$name/shots" || failed=1
           done
           cp "$summary" report.md
           echo "Screens summary" > summary.log
           # the old single check's screenshots go (an empty folder replaces them), and the branch is kept to one
           # commit: 24 sets of screenshots a run would make it grow fast
           mkdir -p empty/shots
-          CI_RESULTS_FRESH=1 bash plenty-apps/tools/publish_ci_result.sh screens "$([ $failed = 0 ] && echo success || echo failure)" summary.log report.md empty/shots
+          CI_RESULTS_FRESH=1 bash plenty-apps/tools/publish_ci_result.sh "$base" "$([ $failed = 0 ] && echo success || echo failure)" summary.log report.md empty/shots
           cat "$summary"
           exit $failed

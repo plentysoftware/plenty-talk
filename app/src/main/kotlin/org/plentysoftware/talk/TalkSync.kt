@@ -10,6 +10,7 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
+import kotlinx.serialization.json.contentOrNull
 import org.fossify.commons.extensions.getIntValue
 import org.fossify.commons.extensions.getLongValue
 import org.fossify.commons.extensions.getStringValue
@@ -51,6 +52,39 @@ object TalkSync {
             (if (org.plentysoftware.talk.texting.Texting.available) listOf(MESSAGES to app.getString(org.fossify.phone.R.string.ts_sync_texts)) else emptyList())
     }
 
+    /**
+     * Something changed on this phone (a call's note, a contact): Plenty Connect and your other phone hear about it
+     * in a few seconds.
+     */
+    fun changed(context: Context) {
+        try {
+            org.plentysoftware.connect.ConnectSync.soon(context)
+        } catch (_: Exception) {
+        }
+        try {
+            org.plentysoftware.sync.PlentySync.soon(context)
+        } catch (_: Exception) {
+        }
+    }
+
+    /** What the server says it can do (its hello's "features"), as last heard. Never a version compare. */
+    private const val FEATURES_FILE = "plenty_connect_talk_features"
+
+    internal fun serverHas(context: Context, feature: String): Boolean =
+        context.getSharedPreferences(FEATURES_FILE, Context.MODE_PRIVATE).getStringSet("features", emptySet())?.contains(feature) == true
+
+    /** Asks the server what it can do (once a sync). A server that can't be asked keeps what it said last. */
+    private fun learnFeatures(context: Context, client: org.plentysoftware.connect.ConnectClient) {
+        try {
+            val list = (client.hello()["features"] as? kotlinx.serialization.json.JsonArray)
+                ?.mapNotNull { (it as? kotlinx.serialization.json.JsonPrimitive)?.contentOrNull }?.toSet().orEmpty()
+            context.getSharedPreferences(FEATURES_FILE, Context.MODE_PRIVATE).edit().putStringSet("features", list).apply()
+        } catch (e: org.plentysoftware.connect.ConnectClient.ConnectException) {
+            if (e.code == "unreachable") throw e
+        } catch (_: Exception) {
+        }
+    }
+
     /** Syncs in the background if it's been a while (or [force]). [done] gets a problem to show, or null. */
     fun maybeSync(context: Context, force: Boolean = false, done: ((String?) -> Unit)? = null) {
         val app = context.applicationContext
@@ -71,6 +105,7 @@ object TalkSync {
         ensureBackgroundThread {
             val problem = try {
                 val push = ConnectPush(app, client)
+                learnFeatures(app, client)
                 // your own contacts, calls and texts from an old install or an old phone, back first (Plenty Connect 0.11)
                 TalkRestore.run(app, client)
                 if (Connect.sends(app, CONTACTS)) {
@@ -89,7 +124,8 @@ object TalkSync {
                     }
                 }
                 if (org.plentysoftware.talk.Flavour.calls && Connect.sends(app, CALLS) && app.hasPermission(PERMISSION_READ_CALL_LOG)) {
-                    calls(app)?.let { push.push(CALLS, it.records, it.older) { "private" } }
+                    // a call's note goes with it only to a server that keeps call notes (Plenty Connect 0.20.0: "call-notes")
+                    calls(app, notes = serverHas(app, "call-notes"))?.let { push.push(CALLS, it.records, it.older) { "private" } }
                 }
                 if (org.plentysoftware.talk.texting.Texting.available && Connect.sends(app, MESSAGES) && app.hasPermission(PERMISSION_READ_SMS)) {
                     texts(app)?.let { push.push(MESSAGES, it.records, it.older) { "private" } }
@@ -112,7 +148,7 @@ object TalkSync {
      * Your own contacts (not the ones shared with you, nor ones in a group kept on this phone only), and the groups
      * you've shared, first. Each contact is shared the way its groups are. Returns the records and each one's share.
      */
-    private fun ownContacts(context: Context, prefix: String): Pair<Map<String, JsonObject>, Map<String, String>>? {
+    internal fun ownContacts(context: Context, prefix: String): Pair<Map<String, JsonObject>, Map<String, String>>? {
         var all: List<Contact> = emptyList()
         val latch = CountDownLatch(1)
         ContactsHelper(context).getContacts(getAll = true, showOnlyContactsWithNumbers = false) {
@@ -146,7 +182,7 @@ object TalkSync {
         return records to shares
     }
 
-    private fun contact(c: Contact) = buildJsonObject {
+    internal fun contact(c: Contact) = buildJsonObject {
         put("name", buildJsonObject {
             put("given", c.firstName)
             put("family", c.surname)
@@ -194,8 +230,12 @@ object TalkSync {
     /** What's read from the phone: the newest [records], and the ids of the [older] ones past the limit (kept as they are). */
     class Read(val records: Map<String, JsonObject>, val older: Set<String>)
 
-    /** The call history, newest first, or null if the phone wouldn't say (nothing is sent or deleted then). */
-    private fun calls(context: Context): Read? {
+    /**
+     * The call history, newest first, or null if the phone wouldn't say (nothing is sent or deleted then).
+     * [notes]: each call's note goes with it ("note": the words, or null once it's been taken away). [forPhones]:
+     * for your other phone, only what's the same on both phones (no SIM, no name the phone looked up, at most [max]).
+     */
+    internal fun calls(context: Context, notes: Boolean, forPhones: Boolean = false, max: Int = MAX_CALLS): Read? {
         val out = LinkedHashMap<String, JsonObject>()
         val older = HashSet<String>()
         val projection = arrayOf(CallLog.Calls._ID, CallLog.Calls.NUMBER, CallLog.Calls.CACHED_NAME, CallLog.Calls.TYPE, CallLog.Calls.DATE, CallLog.Calls.DURATION, CallLog.Calls.PHONE_ACCOUNT_ID)
@@ -203,47 +243,70 @@ object TalkSync {
         cursor.use {
             while (cursor.moveToNext()) {
                 val id = cursor.getLongValue(CallLog.Calls._ID).toString()
-                if (out.size >= MAX_CALLS) {
+                if (out.size >= max) {
                     older.add(id)
                     continue
                 }
                 val type = TalkRecords.callType(cursor.getIntValue(CallLog.Calls.TYPE))
+                val start = cursor.getLongValue(CallLog.Calls.DATE)
                 out[id] = buildJsonObject {
                     put("number", cursor.getStringValue(CallLog.Calls.NUMBER) ?: "")
-                    put("name", cursor.getStringValue(CallLog.Calls.CACHED_NAME) ?: "")
+                    if (!forPhones) put("name", cursor.getStringValue(CallLog.Calls.CACHED_NAME) ?: "")
                     put("type", type)
-                    put("start", cursor.getLongValue(CallLog.Calls.DATE))
+                    put("start", start)
                     put("duration", cursor.getIntValue(CallLog.Calls.DURATION))
-                    put("sim", cursor.getStringValue(CallLog.Calls.PHONE_ACCOUNT_ID) ?: "")
+                    if (!forPhones) put("sim", cursor.getStringValue(CallLog.Calls.PHONE_ACCOUNT_ID) ?: "")
+                    if (notes) {
+                        val note = org.plentysoftware.talk.calls.CallExtras.note(context, id, start)
+                        if (forPhones) {
+                            // between your phones: no note here means no note there
+                            if (note != null) put("note", note)
+                        } else if (org.plentysoftware.talk.calls.CallExtras.hasNoteEntry(context, id, start)) {
+                            // null takes a note away on the server (leaving it out would keep the server's copy)
+                            put("note", note?.let { kotlinx.serialization.json.JsonPrimitive(it) } ?: kotlinx.serialization.json.JsonNull)
+                        }
+                    }
                 }
             }
         }
         return Read(out, older)
     }
 
-    /** The texts, newest first, or null if the phone wouldn't say (nothing is sent or deleted then). */
-    private fun texts(context: Context): Read? {
+    /**
+     * The texts, newest first, or null if the phone wouldn't say (nothing is sent or deleted then). [forPhones]: for
+     * your other phone, only what's the same on both (no conversation number or SIM: each phone has its own), and
+     * not texts in Deleted texts.
+     */
+    internal fun texts(context: Context, forPhones: Boolean = false, max: Int = MAX_TEXTS): Read? {
         val out = LinkedHashMap<String, JsonObject>()
         val older = HashSet<String>()
+        val binned = if (forPhones) org.plentysoftware.talk.texting.Texting.syncBinIds(context) else emptySet()
         val projection = arrayOf(Telephony.Sms._ID, Telephony.Sms.THREAD_ID, Telephony.Sms.ADDRESS, Telephony.Sms.TYPE, Telephony.Sms.BODY, Telephony.Sms.DATE, Telephony.Sms.READ, Telephony.Sms.SUBSCRIPTION_ID)
         val cursor = context.contentResolver.query(Telephony.Sms.CONTENT_URI, projection, null, null, "${Telephony.Sms.DATE} DESC") ?: return null
         cursor.use {
             while (cursor.moveToNext()) {
-                val id = "sms" + cursor.getLongValue(Telephony.Sms._ID)
-                if (out.size >= MAX_TEXTS) {
+                val raw = cursor.getLongValue(Telephony.Sms._ID)
+                val id = "sms$raw"
+                if (raw in binned) continue
+                if (out.size >= max) {
                     older.add(id)
                     continue
                 }
-                val sent = cursor.getIntValue(Telephony.Sms.TYPE) != Telephony.Sms.MESSAGE_TYPE_INBOX
+                val type = cursor.getIntValue(Telephony.Sms.TYPE)
+                // drafts, and texts still sending or that didn't go, stay on the phone they're on
+                if (forPhones && type != Telephony.Sms.MESSAGE_TYPE_INBOX && type != Telephony.Sms.MESSAGE_TYPE_SENT) continue
+                val sent = type != Telephony.Sms.MESSAGE_TYPE_INBOX
                 out[id] = buildJsonObject {
-                    put("thread", cursor.getLongValue(Telephony.Sms.THREAD_ID).toString())
+                    if (!forPhones) put("thread", cursor.getLongValue(Telephony.Sms.THREAD_ID).toString())
                     put("addresses", buildJsonArray { add(kotlinx.serialization.json.JsonPrimitive(cursor.getStringValue(Telephony.Sms.ADDRESS) ?: "")) })
                     put("type", if (sent) "out" else "in")
                     put("body", cursor.getStringValue(Telephony.Sms.BODY) ?: "")
                     put("date", cursor.getLongValue(Telephony.Sms.DATE))
                     put("read", cursor.getIntValue(Telephony.Sms.READ) == 1)
-                    put("sim", cursor.getIntValue(Telephony.Sms.SUBSCRIPTION_ID).toString())
-                    put("parts", buildJsonArray { })
+                    if (!forPhones) {
+                        put("sim", cursor.getIntValue(Telephony.Sms.SUBSCRIPTION_ID).toString())
+                        put("parts", buildJsonArray { })
+                    }
                 }
             }
         }

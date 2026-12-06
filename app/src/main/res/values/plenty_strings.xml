@@ -219,7 +219,7 @@
     <string name="ts_privacy_note">Plenty Talk has no ads, no tracking and no account. Your calls, texts and contacts stay on your phone unless you set up syncing.</string>
 
     <!-- Accounts and sync -->
-    <string name="ts_accounts">Accounts and sync</string>
+    <string name="ts_accounts">Phone accounts</string>
     <string name="ts_groups">Sharing contact groups</string>
     <string name="ts_groups_desc">Share a contact group (a Family group, or one just for your partner and you) with the household or just some people. Each person can edit or only view.</string>
     <string name="ts_groups_yours">Your groups</string>
@@ -227,7 +227,7 @@
     <string name="ts_groups_note">Contacts are on your account by default: backed up to your Plenty Connect server and private to you. A contact in a shared group is shared the way the group is. Anyone who can edit a group can add, change and delete its contacts, and it changes for everyone. Groups shared with you show here as their own groups, named after whose they are ("Footy · Sam"). A group kept on this phone only keeps its contacts off the server.</string>
     <string name="ts_groups_phone_only">This phone only</string>
     <string name="ts_groups_on_account">On your account</string>
-    <string name="ts_accounts_desc">Where your contacts, calls and texts are kept in step: your own server, DAVx⁵ and other accounts.</string>
+    <string name="ts_accounts_desc">The phone\'s own accounts (Google, Microsoft, DAVx⁵ and others): which of their contacts show here. Plenty Connect is at the top of Settings.</string>
     <string name="ts_sync_contacts">Contacts</string>
     <string name="ts_sync_calls">Call history</string>
     <string name="ts_sync_texts">Texts</string>
@@ -393,4 +393,16 @@
     <string name="ts_support_email">Support</string>
     <string name="ts_privacy_policy">Privacy and security</string>
     <string name="ts_privacy_policy_value">How your data is kept</string>
+    <!-- Sync with your other phone (0.20.0) -->
+    <string name="ts_sync_cant_read_contacts">Your contacts couldn\'t be read just now. It\'ll try again next time.</string>
+    <string name="ts_sync_cant_read_calls">Your call history couldn\'t be read just now. It\'ll try again next time.</string>
+    <string name="ts_sync_cant_read_texts">Your texts couldn\'t be read just now. It\'ll try again next time.</string>
+    <plurals name="talk_part_texts">
+        <item quantity="one">%d text</item>
+        <item quantity="other">%d texts</item>
+    </plurals>
+    <plurals name="talk_part_contacts">
+        <item quantity="one">%d contact</item>
+        <item quantity="other">%d contacts</item>
+    </plurals>
 </resources>

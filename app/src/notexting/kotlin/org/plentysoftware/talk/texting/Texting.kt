@@ -28,6 +28,9 @@ object Texting {
     }
     fun openArchived(activity: Activity) {}
     fun openRecycleBin(activity: Activity) {}
+    fun syncBinIds(context: Context): Set<Long> = emptySet()
+    fun syncToBin(context: Context, id: Long) {}
+    fun syncRefresh(context: Context) {}
     fun archiveAvailable(context: Context) = false
     fun recycleBinOn(context: Context) = false
     fun backupTexts(context: Context): ByteArray? = null
@@ -37,6 +40,7 @@ object Texting {
     fun mainRows(activity: SimpleActivity): List<SettingsRow> = emptyList()
     fun blockingSection(activity: SimpleActivity, redraw: () -> Unit): org.plentysoftware.settings.SettingsSection? = null
     fun isDefaultTexting(context: Context) = false
+    fun askToBeDefault(activity: SimpleActivity) {}
     fun notificationRows(activity: SimpleActivity): List<SettingsRow> = emptyList()
     fun notificationSection(activity: SimpleActivity, redraw: () -> Unit): SettingsSection? = null
     fun defaultRow(activity: SimpleActivity): SettingsRow? = null

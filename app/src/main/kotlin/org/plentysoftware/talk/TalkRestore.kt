@@ -228,7 +228,7 @@ object TalkRestore {
         }
 
         /** Makes the contact: in its own account if that's on this phone, otherwise where new contacts go. */
-        private fun make(d: JsonObject, given: String, family: String): String? {
+        internal fun make(d: JsonObject, given: String, family: String): String? {
             val sources = ContactsHelper(context).getDeviceContactSources()
             val wanted = d.str("source")
             val fallback = context.getEmptyContact().source
@@ -345,7 +345,7 @@ object TalkRestore {
                 "${CallLog.Calls.DATE} = ?", arrayOf(start.toString()), null,
             )?.use { c ->
                 while (c.moveToNext()) {
-                    if (digits(c.getString(1) ?: "") == digits(number)) return c.getLong(0).toString()
+                    if (digits(c.getString(1) ?: "") == digits(number)) return c.getLong(0).toString().also { noteBack(d, it, start) }
                 }
             }
             val v = ContentValues().apply {
@@ -361,7 +361,15 @@ object TalkRestore {
             val uri = context.contentResolver.insert(CallLog.Calls.CONTENT_URI, v) ?: return null
             val id = uri.lastPathSegment ?: return null
             made.add(id)
+            noteBack(d, id, start)
             return id
+        }
+
+        /** The call's note comes back with it (Plenty Connect 0.20.0), unless this phone already has one for it. */
+        private fun noteBack(d: JsonObject, id: String, start: Long) {
+            val note = (d["note"] as? JsonPrimitive)?.takeIf { it.isString }?.contentOrNull?.takeIf { it.isNotBlank() } ?: return
+            if (org.plentysoftware.talk.calls.CallExtras.hasNoteEntry(context, id, start)) return
+            org.plentysoftware.talk.calls.CallExtras.setNote(context, id, start, note)
         }
 
         override fun discard(change: ConnectPull.Change, localId: String) {

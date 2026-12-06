@@ -4,11 +4,12 @@ name: Household
 # things coming back, reinstall, leave and join again) are checked on the test server. The shared workflow and its
 # test household are in plentysoftware/plenty-apps. Runs on every push to main, or by hand.
 # Results on the ci-results branch: household/ and household-release/ (Talk), household-phone/, household-messages/
-# and household-contacts/ (each with -release/).
+# and household-contacts/ (each with -release/). On the round's work branches (p2-...), the folders end with the branch:
+# household-p2-talk/, household-phone-p2-talk/ and so on.
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, "p2-*"]
 concurrency:
   group: household-${{ github.ref }}
   cancel-in-progress: true
@@ -23,7 +24,7 @@ jobs:
       release-build: ':app:assembleFossTalkRelease'
       release-apk: 'app/build/outputs/apk/fossTalk/release'
       dir: '.'
-      name: 'household'
+      name: ${{ github.ref_name == 'main' && 'household' || format('household-{0}', github.ref_name) }}
       shared: 'plenty-apps'
   phone:
     uses: plentysoftware/plenty-apps/.github/workflows/household.yml@main
@@ -33,7 +34,7 @@ jobs:
       release-build: ':app:assembleFossPhoneRelease'
       release-apk: 'app/build/outputs/apk/fossPhone/release'
       dir: '.'
-      name: 'household-phone'
+      name: ${{ github.ref_name == 'main' && 'household-phone' || format('household-phone-{0}', github.ref_name) }}
       shared: 'plenty-apps'
   messages:
     uses: plentysoftware/plenty-apps/.github/workflows/household.yml@main
@@ -43,7 +44,7 @@ jobs:
       release-build: ':app:assembleFossMessagesRelease'
       release-apk: 'app/build/outputs/apk/fossMessages/release'
       dir: '.'
-      name: 'household-messages'
+      name: ${{ github.ref_name == 'main' && 'household-messages' || format('household-messages-{0}', github.ref_name) }}
       shared: 'plenty-apps'
   contacts:
     uses: plentysoftware/plenty-apps/.github/workflows/household.yml@main
@@ -53,5 +54,5 @@ jobs:
       release-build: ':app:assembleFossContactsRelease'
       release-apk: 'app/build/outputs/apk/fossContacts/release'
       dir: '.'
-      name: 'household-contacts'
+      name: ${{ github.ref_name == 'main' && 'household-contacts' || format('household-contacts-{0}', github.ref_name) }}
       shared: 'plenty-apps'

@@ -21,6 +21,8 @@ import org.fossify.messages.dialogs.ExportMessagesDialog
 import org.fossify.messages.extensions.conversationsDB
 import org.fossify.messages.extensions.emptyMessagesRecycleBin
 import org.fossify.messages.extensions.messagesDB
+import org.fossify.messages.extensions.moveMessageToRecycleBin
+import org.fossify.messages.extensions.deleteMessage
 import org.fossify.messages.helpers.FILE_SIZE_100_KB
 import org.fossify.messages.helpers.FILE_SIZE_1_MB
 import org.fossify.messages.helpers.FILE_SIZE_200_KB
@@ -102,6 +104,34 @@ object Texting {
 
     fun openArchived(activity: Activity) = activity.startActivity(Intent(activity, ArchivedConversationsActivity::class.java))
     fun openRecycleBin(activity: Activity) = activity.startActivity(Intent(activity, RecycleBinConversationsActivity::class.java))
+
+    // ------------------------------------------------------------------ Sync with your other phone
+
+    /** Texts (SMS ids) in Deleted texts: they aren't sent to your other phone while they're there. */
+    fun syncBinIds(context: Context): Set<Long> = try {
+        context.messagesDB.getAllRecycleBinMessages().filter { !it.isMMS }.map { it.id }.toSet()
+    } catch (_: Exception) {
+        emptySet()
+    }
+
+    /** Your other phone deleted a text: it goes to Deleted texts (or away, if Deleted texts is turned off). */
+    fun syncToBin(context: Context, id: Long) {
+        if (context.messagesConfig.useRecycleBin) {
+            context.moveMessageToRecycleBin(id)
+        } else {
+            context.deleteMessage(id, false)
+        }
+    }
+
+    /** Texts came from your other phone: the lists catch up. */
+    fun syncRefresh(context: Context) {
+        try {
+            org.fossify.messages.helpers.refreshConversations()
+            org.fossify.messages.helpers.refreshMessages()
+        } catch (_: Exception) {
+        }
+    }
+
     fun archiveAvailable(context: Context) = context.messagesConfig.isArchiveAvailable
     fun recycleBinOn(context: Context) = context.messagesConfig.useRecycleBin
 
@@ -318,10 +348,9 @@ object Texting {
                 if (activity.isDestroyed) return@runOnUiThread
                 val names = groups.map { it.title.trim() }.filter { it.isNotEmpty() }.distinct().sorted()
                 if (names.isEmpty()) return@runOnUiThread activity.toast(R.string.ts_groups_none)
-                androidx.appcompat.app.AlertDialog.Builder(activity).setTitle(R.string.ts_sound_add_group)
-                    .setItems(names.toTypedArray()) { _, i -> pickSound(activity, MessageExtras.groupKey(names[i]), names[i], null) }
-                    .setNegativeButton(org.fossify.commons.R.string.cancel, null)
-                    .showPlenty(activity)
+                org.plentysoftware.ui.PlentyDialogs.choose(activity, activity.getString(R.string.ts_sound_add_group), null, names.map { n ->
+                    org.plentysoftware.ui.PlentyChoice(n) { pickSound(activity, MessageExtras.groupKey(n), n, null) }
+                })
             }
         }
     }

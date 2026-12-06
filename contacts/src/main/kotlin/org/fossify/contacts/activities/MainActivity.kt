@@ -465,7 +465,7 @@ class MainActivity : SimpleActivity(), RefreshContactsListener {
     }
 
     private fun launchAbout() {
-        startActivity(Intent().setClassName(packageName, "org.plentysoftware.talk.settings.TalkSettingsActivity").putExtra(org.plentysoftware.settings.PlentySettingsScreen.EXTRA_PAGE, "about"))
+        startActivity(Intent().setClassName(packageName, "org.plentysoftware.talk.settings.TalkSettingsActivity").putExtra(org.plentysoftware.settings.PlentySettingsScreen.EXTRA_PAGE, org.plentysoftware.settings.SharedPages.ABOUT))
     }
 
     override fun refreshContacts(refreshTabsMask: Int) {
