@@ -33,7 +33,9 @@ object MessageExtras {
     private const val REPLIES = "quick_replies"
     private const val COPY_CODES = "copy_codes"
     private const val DELETE_CODES = "delete_codes"
-    private const val PENDING_DELETES = "pending_code_deletes"
+    // message ids on this phone: "temporarily" keeps it out of settings files and Move (PlentySettingsRules)
+    private const val PENDING_DELETES = "temporarily_pending_code_deletes"
+    private const val OLD_PENDING_DELETES = "pending_code_deletes"
     private const val SOUNDS = "sounds"
     private const val MMS_CARRIER_MAX = "mms_carrier_max"
 
@@ -43,7 +45,14 @@ object MessageExtras {
     /** How long a one-time code is kept before it's tidied away, when that's on. */
     const val CODE_KEEP_MS = 24L * 60 * 60 * 1000
 
-    private fun prefs(context: Context) = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+    private fun prefs(context: Context) = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).also { p ->
+        p.getString(OLD_PENDING_DELETES, null)?.let { old ->
+            p.edit().apply { if (!p.contains(PENDING_DELETES)) putString(PENDING_DELETES, old) }.remove(OLD_PENDING_DELETES).commit()
+        }
+    }
+
+    /** The settings file's name, for PlentySettingsFile.addFile. */
+    const val PREFS_NAME = "plenty_message_extras"
 
     // ------------------------------------------------------------------ muting
 
