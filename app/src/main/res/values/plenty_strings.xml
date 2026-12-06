@@ -257,7 +257,7 @@
     <string name="tb_to_server_info">Your server keeps the last 10 backups from this phone. Download them from its web page under Backups.</string>
     <string name="tb_daily">Back up every day</string>
     <string name="tb_daily_info">When you open Plenty Talk and the last backup is more than a day old, a new one is made in the background.</string>
-    <string name="tb_restore_note">Each backup is a .zip with contacts.vcf, calls.json and texts.json. To put one back, unzip it and use the Import buttons in Your data.</string>
+    <string name="tb_restore_note">Each backup is a .zip with contacts.vcf, calls.json and texts.json. To put one back, use Choose what to import in Your data.</string>
     <string name="tb_nowhere">Pick a folder or connect to Plenty Connect first.</string>
     <string name="tb_folder_gone">The backup folder can\'t be opened any more. Pick it again.</string>
 
@@ -391,7 +391,7 @@
     <string name="ts_made_by">Made by</string>
     <string name="ts_website">Website</string>
     <string name="ts_support_email">Support</string>
-    <string name="ts_privacy_policy">Privacy and security</string>
+    <string name="ts_privacy_policy">Privacy policy</string>
     <string name="ts_privacy_policy_value">How your data is kept</string>
     <!-- Sync with your other phone (0.20.0) -->
     <string name="ts_sync_cant_read_contacts">Your contacts couldn\'t be read just now. It\'ll try again next time.</string>

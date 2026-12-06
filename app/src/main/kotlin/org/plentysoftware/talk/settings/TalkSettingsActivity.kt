@@ -646,11 +646,21 @@ class TalkSettingsActivity : SimpleActivity() {
                             else getString(R.string.tb_last, org.plentysoftware.ui.PlentyUi.ago(this@TalkSettingsActivity, it))
                         }
                     }) {
-                        toast(R.string.tb_backing_up)
-                        TalkBackup.backUp(this) { problem ->
-                            runOnUiThread {
-                                toast(problem ?: s(R.string.tb_done))
-                                if (!isDestroyed) screen.draw()
+                        // nowhere to put it yet: pick the folder first (Back up now then has somewhere to go)
+                        if (TalkBackup.folder(this) == null && !(TalkBackup.toServer(this) && Connect.client(this).isJoined)) {
+                            toast(R.string.tb_nowhere)
+                            try {
+                                pickBackupFolder.launch(null)
+                            } catch (_: ActivityNotFoundException) {
+                                toast(org.fossify.commons.R.string.system_service_disabled)
+                            }
+                        } else {
+                            toast(R.string.tb_backing_up)
+                            TalkBackup.backUp(this) { problem ->
+                                runOnUiThread {
+                                    toast(problem ?: s(R.string.tb_done))
+                                    if (!isDestroyed) screen.draw()
+                                }
                             }
                         }
                     },
