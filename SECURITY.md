@@ -31,8 +31,15 @@ can check it against the code.
   the voicemail permission to the default phone app only).
 - **Send feedback adds nothing about you.** The email opens in your own email app; the app version, phone model and
   Android version go in only if you tick the box, and you see exactly what's added first.
-- **Reactions, mute, quick replies, sounds, call notes and emergency contacts** are worked out and kept on the phone
-  (emergency contacts are a contact group, so they sync wherever your contacts already do).
+- **Reactions, mute, quick replies, sounds and emergency contacts** are worked out and kept on the phone
+  (emergency contacts are a contact group, so they sync wherever your contacts already do). **Call notes** stay on
+  the phone too, unless you sync your call history: then a call's note goes with it (to your own Plenty Connect
+  server, version 0.20.0 or later, and to your other phone).
+- **Sync with your other phone** (Settings, Plenty Connect, Other ways to sync) only talks to the phone you paired by
+  QR code, only over your own Wi-Fi, encrypted end to end with keys made during pairing (and checked by a six-digit
+  code on both screens). Nothing goes through the internet. **Sync through a folder** writes one locked file per
+  phone, encrypted with your backup password. Calls and texts are only written by the phone's default phone and
+  texting app; anything deleted on the other phone goes to the recycle bin here, not straight away.
 
 ## What it can't protect against
 

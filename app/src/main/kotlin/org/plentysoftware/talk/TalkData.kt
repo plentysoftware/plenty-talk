@@ -35,6 +35,23 @@ object TalkData : PlentyDataSource {
         CONTACTS to context.getString(R.string.ts_contacts_data_label),
     )
 
+    /** How many of each kind there are, on its card in "Choose what to export". */
+    override fun partLine(context: Context, part: String): String? {
+        fun count(uri: android.net.Uri, where: String? = null): Int? = try {
+            context.contentResolver.query(uri, arrayOf(android.provider.BaseColumns._ID), where, null, null)?.use { it.count }
+        } catch (_: Exception) {
+            null // not allowed to read it yet
+        }
+        val r = context.resources
+        return when (part) {
+            CALLS -> count(android.provider.CallLog.Calls.CONTENT_URI)?.let { r.getQuantityString(R.plurals.ts_bin_calls, it, it) }
+            TEXTS -> count(android.provider.Telephony.Sms.CONTENT_URI)?.let { r.getQuantityString(R.plurals.talk_part_texts, it, it) }
+            CONTACTS -> count(android.provider.ContactsContract.RawContacts.CONTENT_URI, "${android.provider.ContactsContract.RawContacts.DELETED} = 0")
+                ?.let { r.getQuantityString(R.plurals.talk_part_contacts, it, it) }
+            else -> null
+        }
+    }
+
     override fun export(context: Context, parts: Set<String>): PlentyExport {
         val name = "plenty-${Flavour.NAME}-" + SimpleDateFormat("yyyy-MM-dd-HHmm", Locale.US).format(Date()) + ".zip"
         val file = org.plentysoftware.share.PlentyFiles.temp(context, ".zip")

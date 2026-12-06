@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/plentysoftware/plenty-talk/releases"><img alt="Testing version" src="https://img.shields.io/github/v/release/plentysoftware/plenty-talk?include_prereleases&label=testing&color=ffcd00"></a>
+  <a href="https://github.com/plentysoftware/plenty-talk/releases"><img alt="Beta version" src="https://img.shields.io/github/v/release/plentysoftware/plenty-talk?include_prereleases&label=beta&color=ffcd00"></a>
   <img alt="Android 8.0 or newer" src="https://img.shields.io/badge/Android-8.0%2B-0B6E4F">
   <img alt="Licence: GPL-3.0" src="https://img.shields.io/badge/licence-GPL--3.0-0F1F3A">
   <img alt="No account, no ads, no tracking" src="https://img.shields.io/badge/no%20account%20·%20no%20ads%20·%20no%20tracking-grey">
@@ -43,7 +43,7 @@
 
 Plenty Talk puts your calls, texts and contacts together in one calm, private app. Everything stays on your phone, and it can sync with your household's own Plenty Connect server.
 
-> **Testing.** Plenty Talk is in testing (versions 0.x; the badge above shows the newest). It works, but expect rough edges, and back up anything important. Releases marked "(testing)" may not have been tried on a phone yet.
+> **Beta.** Plenty Talk is in beta (versions 0.x; the badge above shows the newest). It works and people use it every day, but expect the odd rough edge, and back up anything important. Releases are marked "(beta)".
 
 ## What it does
 
@@ -58,6 +58,7 @@ Plenty Talk puts your calls, texts and contacts together in one calm, private ap
 - **Recycle bin**: Deleted contacts (with their photos), calls and texts wait 30 days, in one bin shared with Plenty Phone, Messages and Contacts.
 - **Share by QR code**: Show a contact as a QR code any phone's camera can read; bigger things go over Wi-Fi, encrypted.
 - **Plenty Connect**: sync and back up with your household's own server, over an encrypted link. Scan its QR code once and every Plenty app on the phone can join; an app installed later says Welcome back and joins with a tap. Syncs every 15 minutes (or as often as you pick) and a few seconds after you change something.
+- **Sync with your other phone**: pair two phones by QR code and your contacts, contact groups, call history (with call notes) and texts stay the same on both, over your own Wi-Fi, encrypted. Or sync through a folder. No server needed (Settings, Plenty Connect, Other ways to sync).
 - **Your data**: Choose what to export or import with a tick box each for call history, texts, contacts and settings. **Move your data** is a full copy of everything for a new phone: save it to a folder, or send it to another phone by QR code over Wi-Fi.
 - **Make it yours** and **Accessibility**: its own colours or the Plenty Apps family colours, any colour from a wheel, corners, spacing, date format, light, dark or true black, text size, contrast and more.
 - **Privacy and security**: App lock (fingerprint, PIN or pattern) and Hide from screenshots.
@@ -195,9 +196,9 @@ If you installed from the [Plenty F-Droid repo](https://apps.plentysoftware.org/
 </details>
 
 <details>
-<summary><b>Why is it called "testing"?</b></summary>
+<summary><b>Why is it called "beta"?</b></summary>
 
-Versions starting with 0 (like 0.9.0) are testing releases: they work, and people use them every day, but expect the odd rough edge and keep a backup of anything important. Version 1.0 means the app is finished and checked on real phones.
+Versions starting with 0 (like 0.20.0) are beta releases: they work, and people use them every day, but expect the odd rough edge and keep a backup of anything important. Version 1.0 means the app is finished and checked on real phones.
 
 </details>
 

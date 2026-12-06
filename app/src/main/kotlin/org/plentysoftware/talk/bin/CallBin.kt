@@ -45,6 +45,24 @@ object CallBin {
         PlentyBin.put(context, KIND, context.getString(org.fossify.phone.R.string.ts_bin_all_calls), context.resources.getQuantityString(org.fossify.phone.R.plurals.ts_bin_calls, calls.size, calls.size), a.toString())
     }
 
+    /** One call from the call history (by its id), into the bin. False if it isn't there or couldn't be read. */
+    fun keepFromLog(context: Context, id: String): Boolean {
+        val o = try {
+            context.contentResolver.query(
+                Calls.CONTENT_URI, arrayOf(Calls.NUMBER, Calls.TYPE, Calls.DATE, Calls.DURATION, Calls.CACHED_NAME), "${Calls._ID} = ?", arrayOf(id), null,
+            )?.use { c ->
+                if (!c.moveToFirst()) null
+                else JSONObject().put("number", c.getString(0) ?: "").put("type", c.getInt(1)).put("date", c.getLong(2)).put("duration", c.getInt(3)).put("name", c.getString(4) ?: "")
+            }
+        } catch (_: Exception) {
+            null
+        } ?: return false
+        val title = o.optString("name").ifBlank { o.optString("number") }
+        val detail = DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(o.optLong("date")))
+        PlentyBin.put(context, KIND, title, detail, JSONArray().put(o).toString())
+        return true
+    }
+
     @SuppressLint("MissingPermission")
     fun restore(context: Context, e: PlentyBin.Entry): Boolean {
         val a = JSONArray(e.data)

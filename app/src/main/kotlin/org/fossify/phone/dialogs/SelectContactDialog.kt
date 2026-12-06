@@ -77,7 +77,8 @@ class SelectContactDialog(val activity: SimpleActivity, val contacts: List<Conta
         val page = activity.getProperBackgroundColor()
         val faint = org.plentysoftware.theme.PlentyTheme.mix(ink, page, 0.45f)
         binding.topToolbarSearch.setTextColor(ink)
-        binding.topToolbarSearch.setHintTextColor(faint)
+        // the shared readable hint (4.5:1 on the card behind it)
+        org.plentysoftware.ui.PlentyUi.readableHint(binding.topToolbarSearch)
         binding.topToolbarSearchIcon.applyColorFilter(faint)
         binding.toolbarContainer.background = org.plentysoftware.ui.PlentyUi.rounded(activity, org.plentysoftware.ui.PlentyUi.cardColor(activity), 24,
             stroke = org.plentysoftware.theme.PlentyTheme.mix(ink, page, 0.8f))

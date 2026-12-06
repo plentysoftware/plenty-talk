@@ -94,11 +94,13 @@ jobs:
           TAG: ${{ steps.version.outputs.tag }}
         run: |
           v="${TAG#v}"
-          # 0.x versions are testing releases: say so on the release page
+          # 0.x versions are beta releases (pre-release until 1.0.0): say so on the release page
           if [ "${v%%.*}" = "0" ]; then
-            title="Plenty Talk, Phone, Messages and Contacts $v (testing)"
-            notes="Testing release: it may not have been tried on a phone yet. Please report anything wrong in Issues."
+            title="Plenty Talk, Phone, Messages and Contacts $v (beta)"
+            notes="Beta release: it works and people use it every day, but expect the odd rough edge. Please report anything wrong in Issues."
+            pre="--prerelease"
           else
+            pre=""
             title="Plenty Talk, Phone, Messages and Contacts $v"
             notes=""
           fi
@@ -106,7 +108,7 @@ jobs:
           if [ -f .github/release-note.md ]; then notes="$notes"$'\n\n'"$(cat .github/release-note.md)"; fi
           # try up to 3 times: a hiccup uploading an APK can leave a half-made draft, so clear that before trying again
           for try in 1 2 3; do
-            if gh release create "$TAG" out/*.apk --target "$GITHUB_SHA" --title "$title" --notes "$notes" --generate-notes; then exit 0; fi
+            if gh release create "$TAG" out/*.apk $pre --target "$GITHUB_SHA" --title "$title" --notes "$notes" --generate-notes; then exit 0; fi
             echo "::warning::Publishing $TAG didn't work (try $try of 3)"
             gh api "repos/$GITHUB_REPOSITORY/releases" --jq ".[] | select(.draft and .tag_name == \"$TAG\") | .id" | while read -r id; do
               gh api -X DELETE "repos/$GITHUB_REPOSITORY/releases/$id"

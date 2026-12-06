@@ -88,31 +88,22 @@ class TalkPins(private val activity: SimpleActivity) {
     /** Holding a pin: open, move, send once, unpin. */
     fun menu(contact: Contact, anchor: View, changed: () -> Unit) {
         val index = pinned.indexOf(contact)
-        val menu = androidx.appcompat.widget.PopupMenu(activity, anchor)
-        menu.menu.add(0, 1, 0, R.string.talk_open_contact)
-        if (org.plentysoftware.talk.Flavour.calls) menu.menu.add(0, 6, 1, R.string.talk_call)
-        if (Texting.available) menu.menu.add(0, 7, 2, R.string.talk_text)
-        if (index > 0) menu.menu.add(0, 2, 3, R.string.talk_move_left)
-        if (index in 0 until pinned.lastIndex) menu.menu.add(0, 3, 4, R.string.talk_move_right)
-        menu.menu.add(0, 5, 5, R.string.talk_send_once)
-        menu.menu.add(0, 4, 6, R.string.talk_unpin)
-        menu.setOnMenuItemClickListener {
-            when (it.itemId) {
-                1 -> activity.startContactDetailsIntent(contact)
-                6 -> activity.startCallWithConfirmationCheck(contact)
-                7 -> tap(contact, Mode.TEXT)
-                5 -> org.plentysoftware.share.SendOnce(activity, contact.getNameToDisplay(), vCard(contact))
-                2 -> move(index, index - 1, changed)
-                3 -> move(index, index + 1, changed)
-                4 -> {
-                    ContactsHelper(activity).removeFavorites(arrayListOf(contact))
-                    pinned = pinned - contact
-                    anchor.postDelayed({ load(changed) }, SAVE_DELAY)
-                }
-            }
-            true
-        }
-        menu.show()
+        val s = { id: Int -> activity.getString(id) }
+        // the shared ⋮ menu card (same rows, colours and corners as every Plenty menu)
+        val items = listOfNotNull(
+            org.plentysoftware.ui.PlentyListItem(s(R.string.talk_open_contact)) { activity.startContactDetailsIntent(contact) },
+            if (org.plentysoftware.talk.Flavour.calls) org.plentysoftware.ui.PlentyListItem(s(R.string.talk_call)) { activity.startCallWithConfirmationCheck(contact) } else null,
+            if (Texting.available) org.plentysoftware.ui.PlentyListItem(s(R.string.talk_text)) { tap(contact, Mode.TEXT) } else null,
+            if (index > 0) org.plentysoftware.ui.PlentyListItem(s(R.string.talk_move_left)) { move(index, index - 1, changed) } else null,
+            if (index in 0 until pinned.lastIndex) org.plentysoftware.ui.PlentyListItem(s(R.string.talk_move_right)) { move(index, index + 1, changed) } else null,
+            org.plentysoftware.ui.PlentyListItem(s(R.string.talk_send_once)) { org.plentysoftware.share.SendOnce(activity, contact.getNameToDisplay(), vCard(contact)) },
+            org.plentysoftware.ui.PlentyListItem(s(R.string.talk_unpin), danger = true) {
+                ContactsHelper(activity).removeFavorites(arrayListOf(contact))
+                pinned = pinned - contact
+                anchor.postDelayed({ load(changed) }, SAVE_DELAY)
+            },
+        )
+        org.plentysoftware.ui.PlentyMenu.show(anchor, items)
     }
 
     private fun move(from: Int, to: Int, changed: () -> Unit) {
