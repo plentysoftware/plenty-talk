@@ -1,133 +1,133 @@
 # household-phone-p2-talk-release: success
 
-- commit: 8b7d85f949ced7355f19891f88b830331314df94
+- commit: 4c1c8f3f1e4034cf4d5dce1ea771dd831397e8cb
 - ref: p2-talk
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/47632404685
-- time: 2026-12-06T09:58:10Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/47651098621
+- time: 2026-12-06T14:06:15Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
-w: file:///home/runner/work/plenty-talk/plenty-talk/.household/plenty-connect/android/plenty-apps/commons/src/main/kotlin/org/fossify/commons/models/contacts/Contact.kt:242:34 'static fun compare(p0: String!, p1: String!): Boolean' is deprecated. Deprecated in Java.
-w: file:///home/runner/work/plenty-talk/plenty-talk/.household/plenty-connect/android/plenty-apps/commons/src/main/kotlin/org/fossify/commons/models/contacts/Contact.kt:261:38 'static fun compare(p0: String!, p1: String!): Boolean' is deprecated. Deprecated in Java.
-w: file:///home/runner/work/plenty-talk/plenty-talk/.household/plenty-connect/android/plenty-apps/commons/src/main/kotlin/org/fossify/commons/views/FingerprintTab.kt:22:35 'constructor(): Handler' is deprecated. Deprecated in Java.
-w: file:///home/runner/work/plenty-talk/plenty-talk/.household/plenty-connect/android/plenty-apps/commons/src/main/kotlin/org/fossify/commons/views/MyRecyclerView.kt:20:37 'constructor(): Handler' is deprecated. Deprecated in Java.
-w: file:///home/runner/work/plenty-talk/plenty-talk/.household/plenty-connect/android/plenty-apps/commons/src/main/kotlin/org/fossify/commons/views/MyRecyclerView.kt:232:23 'val adapterPosition: Int' is deprecated. Deprecated in Java.
-w: file:///home/runner/work/plenty-talk/plenty-talk/.household/plenty-connect/android/plenty-apps/commons/src/main/kotlin/org/fossify/commons/views/RenamePatternTab.kt:135:24 Java type mismatch: inferred type is 'Date?', but 'Date' was expected.
-w: file:///home/runner/work/plenty-talk/plenty-talk/.household/plenty-connect/android/plenty-apps/commons/src/main/kotlin/org/fossify/commons/views/bottomactionmenu/BottomActionMenuItemPopup.kt:124:35 'val defaultDisplay: Display!' is deprecated. Deprecated in Java.
-w: file:///home/runner/work/plenty-talk/plenty-talk/.household/plenty-connect/android/plenty-apps/commons/src/main/kotlin/org/fossify/commons/views/bottomactionmenu/BottomActionMenuItemPopup.kt:124:50 'val width: Int' is deprecated. Deprecated in Java.
-w: file:///home/runner/work/plenty-talk/plenty-talk/.household/plenty-connect/android/plenty-apps/commons/src/main/kotlin/org/fossify/commons/views/bottomactionmenu/BottomActionMenuView.kt:144:35 'val defaultDisplay: Display!' is deprecated. Deprecated in Java.
-w: file:///home/runner/work/plenty-talk/plenty-talk/.household/plenty-connect/android/plenty-apps/commons/src/main/kotlin/org/fossify/commons/views/bottomactionmenu/BottomActionMenuView.kt:144:50 'val width: Int' is deprecated. Deprecated in Java.
-w: file:///home/runner/work/plenty-talk/plenty-talk/.household/plenty-connect/android/plenty-apps/commons/src/main/kotlin/org/plentysoftware/connect/ConnectJoinActivity.kt:253:32 'fun announceForAccessibility(p0: CharSequence!): Unit' is deprecated. Deprecated in Java.
-w: file:///home/runner/work/plenty-talk/plenty-talk/.household/plenty-connect/android/plenty-apps/commons/src/main/kotlin/org/plentysoftware/connect/ConnectJoinActivity.kt:266:32 'fun announceForAccessibility(p0: CharSequence!): Unit' is deprecated. Deprecated in Java.
-w: file:///home/runner/work/plenty-talk/plenty-talk/.household/plenty-connect/android/plenty-apps/commons/src/main/kotlin/org/plentysoftware/connect/FamilyContacts.kt:301:24 Unnecessary non-null assertion (!!) on a non-null receiver of type 'JsonObject'.
-w: file:///home/runner/work/plenty-talk/plenty-talk/.household/plenty-connect/android/plenty-apps/commons/src/main/kotlin/org/plentysoftware/settings/ColourDialog.kt:54:13 'lateinit' is unnecessary: definitely initialized in constructors.
-w: file:///home/runner/work/plenty-talk/plenty-talk/.household/plenty-connect/android/plenty-apps/commons/src/main/kotlin/org/plentysoftware/settings/ColourDialog.kt:55:13 'lateinit' is unnecessary: definitely initialized in constructors.
-w: file:///home/runner/work/plenty-talk/plenty-talk/.household/plenty-connect/android/plenty-apps/commons/src/main/kotlin/org/plentysoftware/settings/ColourDialog.kt:56:13 'lateinit' is unnecessary: definitely initialized in constructors.
-w: file:///home/runner/work/plenty-talk/plenty-talk/.household/plenty-connect/android/plenty-apps/commons/src/main/kotlin/org/plentysoftware/settings/ColourDialog.kt:57:13 'lateinit' is unnecessary: definitely initialized in constructors.
-w: file:///home/runner/work/plenty-talk/plenty-talk/.household/plenty-connect/android/plenty-apps/commons/src/main/kotlin/org/plentysoftware/settings/PlentySettingsFile.kt:137:25 'when' expression over a subject of type 'Any?' is not exhaustive. Add a 'null' or 'else' branch.
-w: file:///home/runner/work/plenty-talk/plenty-talk/.household/plenty-connect/android/plenty-apps/commons/src/main/kotlin/org/plentysoftware/settings/PlentySettingsScreen.kt:480:30 'var isChecked: Boolean' is deprecated. Deprecated in Java.
-w: file:///home/runner/work/plenty-talk/plenty-talk/.household/plenty-connect/android/plenty-apps/commons/src/main/kotlin/org/plentysoftware/share/PlentyEverything.kt:589:26 'var isChecked: Boolean' is deprecated. Deprecated in Java.
-w: file:///home/runner/work/plenty-talk/plenty-talk/.household/plenty-connect/android/plenty-apps/commons/src/main/kotlin/org/plentysoftware/share/PlentyTransferActivity.kt:333:52 Condition is always 'true'.
-w: file:///home/runner/work/plenty-talk/plenty-talk/.household/plenty-connect/android/plenty-apps/commons/src/main/kotlin/org/plentysoftware/sync/SyncCore.kt:284:33 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Pair<String, FileRef>'.
-w: file:///home/runner/work/plenty-talk/plenty-talk/.household/plenty-connect/android/plenty-apps/commons/src/main/kotlin/org/plentysoftware/theme/PlentyRegion.kt:84:45 'constructor(p0: String!, p1: String!): Locale' is deprecated. Deprecated in Java.
-w: file:///home/runner/work/plenty-talk/plenty-talk/.household/plenty-connect/android/plenty-apps/commons/src/main/kotlin/org/plentysoftware/ui/PlentyUi.kt:390:30 'var isChecked: Boolean' is deprecated. Deprecated in Java.
-w: file:///home/runner/work/plenty-talk/plenty-talk/.household/plenty-connect/android/plenty-apps/commons/src/main/kotlin/org/plentysoftware/welcome/PlentyWelcome.kt:155:16 'var statusBarColor: Int' is deprecated. Deprecated in Java.
-w: file:///home/runner/work/plenty-talk/plenty-talk/.household/plenty-connect/android/plenty-apps/commons/src/main/kotlin/org/plentysoftware/welcome/PlentyWelcome.kt:156:16 'var navigationBarColor: Int' is deprecated. Deprecated in Java.
-w: file:///home/runner/work/plenty-talk/plenty-talk/.household/plenty-connect/android/plenty-apps/commons/src/main/kotlin/org/plentysoftware/welcome/PlentyWelcome.kt:344:20 'fun announceForAccessibility(p0: CharSequence!): Unit' is deprecated. Deprecated in Java.
-w: file:///home/runner/work/plenty-talk/plenty-talk/.household/plenty-connect/android/plenty-apps/commons/src/main/kotlin/org/plentysoftware/welcome/PlentyWelcome.kt:366:32 'fun announceForAccessibility(p0: CharSequence!): Unit' is deprecated. Deprecated in Java.
-w: file:///home/runner/work/plenty-talk/plenty-talk/.household/plenty-connect/android/plenty-apps/commons/src/main/kotlin/org/plentysoftware/welcome/PlentyWelcome.kt:426:32 'fun announceForAccessibility(p0: CharSequence!): Unit' is deprecated. Deprecated in Java.
-
-> Task :plenty-apps:commons:compileReleaseJavaWithJavac
-> Task :plenty-apps:commons:mergeReleaseGeneratedProguardFiles
-> Task :plenty-apps:commons:exportReleaseConsumerProguardFiles
-> Task :plenty-apps:commons:compressReleaseJavaRes
-> Task :plenty-apps:commons:bundleLibCompileToJarRelease
-> Task :plenty-apps:commons:bundleLibRuntimeToJarRelease
-
-> Task :app:compileFossReleaseKotlin
-w: file:///home/runner/work/plenty-talk/plenty-talk/.household/plenty-connect/android/app/src/main/kotlin/org/plentysoftware/connect/app/JoinQr.kt:167:18 'fun announceForAccessibility(p0: CharSequence!): Unit' is deprecated. Deprecated in Java.
-w: file:///home/runner/work/plenty-talk/plenty-talk/.household/plenty-connect/android/app/src/main/kotlin/org/plentysoftware/connect/app/SignInActivity.kt:35:50 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
-
-> Task :app:compileFossReleaseJavaWithJavac
-> Task :app:mergeFossReleaseGeneratedProguardFiles
-> Task :app:compressFossReleaseJavaRes
-> Task :app:mergeFossReleaseJavaResource
-> Task :app:expandFossReleaseArtProfileWildcards
-> Task :app:minifyFossReleaseWithR8
-> Task :app:compileFossReleaseArtProfile
-> Task :app:convertShrunkResourcesToBinaryFossRelease
-> Task :app:optimizeFossReleaseResources
-> Task :app:packageFossRelease
-> Task :app:createFossReleaseApkListingFileRedirect
-> Task :app:assembleFossRelease
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_3-1796549938570.json
-
-[Incubating] Problems report is available at: file:///home/runner/work/plenty-talk/plenty-talk/.household/plenty-connect/android/build/reports/problems/problems-report.html
-
-Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
-
-You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
-
-For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
-
-BUILD SUCCESSFUL in 4m 18s
-69 actionable tasks: 69 executed
-Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
-/home/runner/work/plenty-talk/plenty-talk/.household/plenty-apps/tools/screens.py:552: DeprecationWarning: Testing an element's truth value will always return True in future versions.  Use specific 'len(elem)' or 'elem is not None' test instead.
-  n = find(name, clickable_only=True) or n
-/home/runner/work/plenty-talk/plenty-talk/.household/plenty-apps/tools/screens.py:552: DeprecationWarning: Testing an element's truth value will always return True in future versions.  Use specific 'len(elem)' or 'elem is not None' test instead.
-  n = find(name, clickable_only=True) or n
-/home/runner/work/plenty-talk/plenty-talk/.household/plenty-apps/tools/screens.py:396: DeprecationWarning: Testing an element's truth value will always return True in future versions.  Use specific 'len(elem)' or 'elem is not None' test instead.
-  tap(find(name) or n)          # change it back
-Screen: normal, 1080x2400
-
-## Plenty Connect app first
-
-- the Plenty Connect app joined the test household
-
-## light
-
-- light: main screen: opened Pin
-- light: main screen: opened 0400 000 221
-- light: tab Calls, tab 1 of 2: opened Pin
-- light: tab Contacts, tab 2 of 2: opened Pin
-- Settings > Plenty Connect: opened a new screen or dialog
-- Settings > Plenty Connect > Sync now: opened a new screen or dialog
-- Settings > Plenty Connect > Filter: opened a new screen or dialog
-- Settings > Plenty Connect > Sort: opened a new screen or dialog
-- Settings > Plenty Connect > Settings: opened a new screen or dialog
-- Settings > Plenty Connect > Settings > Plenty Connect: opened a new screen or dialog
-- Settings > Plenty Connect > Settings > Sharing contact groups: opened a new screen or dialog
-- Settings > Plenty Connect > Settings > Other ways to sync: opened a new screen or dialog
-- Settings > Plenty Connect > Settings > Your data: opened a new screen or dialog
-- Settings > Plenty Connect > Settings > Backups: opened a new screen or dialog
-- Settings > Plenty Connect > Settings > Recycle bin: opened a new screen or dialog
-- Settings > Plenty Connect > Settings > Tabs: opened a new screen or dialog
-- Settings > Plenty Connect > Settings > Calls and dialpad: opened a new screen or dialog
-- Settings > Plenty Connect > Settings > Contacts: opened a new screen or dialog
-- Settings > Plenty Connect > Settings > Blocking: opened a new screen or dialog
-- Settings > Plenty Connect > Settings > Phone accounts: opened a new screen or dialog
-- Settings > Plenty Connect > Settings > Notifications: opened a new screen or dialog
-- Settings > Plenty Connect > Settings > Permissions: opened a new screen or dialog
-- Settings > Plenty Connect > Settings > Make it yours: opened a new screen or dialog
-- Settings > Plenty Connect > Settings > Accessibility: opened a new screen or dialog
-- Settings > Plenty Connect > Settings > Language and region: opened a new screen or dialog
-- Settings > Plenty Connect > Settings > Format: opened a new screen or dialog
-- Settings > Plenty Connect > Settings > Privacy and security: opened a new screen or dialog
-- Settings > Plenty Connect > Settings > Help: opened another app (com.android.chrome)
-- Settings > Plenty Connect > Settings > About: opened a new screen or dialog
-- Settings > Plenty Connect > GT: **nothing happened**
-- Settings > Plenty Connect > New contact: changed something on the page
-- Settings > Plenty Connect > Calls, tab 1 of 2: opened a new screen or dialog
-- Settings > Plenty Connect > Contacts, tab 2 of 2: opened a new screen or dialog
+- Settings > Blocking > About Silence unknown callers: opened a dialog
+- Settings > Phone accounts: opened a new screen
+- Settings > Phone accounts > Get DAVx⁵: opened another app (com.android.chrome)
+- Settings > Phone accounts > About Get DAVx⁵: opened a dialog
+- Settings > Phone accounts > Phone storage: changed something on the page
+- Settings > Phone accounts > Add an account: opened another app (com.android.settings)
+- Settings > Phone accounts > About Add an account: opened a dialog
+- Settings > Phone accounts > Phone's sync settings: opened another app (com.android.settings)
+- Settings > Notifications: opened a new screen
+- Settings > Notifications > Notification settings: opened another app (com.android.settings)
+- Settings > Notifications > About Notification settings: opened a dialog
+- Settings > Permissions: opened a new screen
+- Settings > Permissions > Notifications, Allowed: opened another app (com.android.settings)
+- Settings > Permissions > About Notifications: opened a dialog
+- Settings > Permissions > Contacts, Allowed: opened another app (com.android.settings)
+- Settings > Permissions > About Contacts: opened a dialog
+- Settings > Permissions > Phone, Allowed: opened another app (com.android.settings)
+- Settings > Permissions > About Phone: opened a dialog
+- Settings > Permissions > Microphone, Allowed: opened another app (com.android.settings)
+- Settings > Permissions > About Microphone: opened a dialog
+- Settings > Permissions > Camera, Allowed: opened another app (com.android.settings)
+- Settings > Permissions > About Camera: opened a dialog
+- Settings > Permissions > Full-screen alerts, Allowed: opened another app (com.android.settings)
+- Settings > Permissions > About Full-screen alerts: opened a dialog
+- Settings > Permissions > Phone app, Allowed: opened another app (com.google.android.permissioncontroller)
+- Settings > Permissions > About Phone app: opened a dialog
+- Settings > Permissions > Set as default: opened a dialog
+- Settings > Permissions > About Set as default: opened a dialog
+- Settings > Permissions > App permissions: opened another app (com.android.settings)
+- Settings > Permissions > About App permissions: opened a dialog
+- Settings > Make it yours: opened a new screen
+- Settings > Make it yours > Light or dark, Follow phone: opened a dialog
+- Settings > Make it yours > About Light or dark: opened a dialog
+- Settings > Make it yours > Style, Plenty: opened a dialog
+- Settings > Make it yours > About Style: opened a dialog
+- Settings > Make it yours > True black in dark mode: changed something on the page
+- Settings > Make it yours > About True black in dark mode: opened a dialog
+- Settings > Make it yours > Use the Plenty Apps colours: changed something on the page
+- Settings > Make it yours > About Use the Plenty Apps colours: opened a dialog
+- Settings > Make it yours > Accent colour, Yellow #FFD166: opened a dialog
+- Settings > Make it yours > About Accent colour: opened a dialog
+- Settings > Make it yours > Theme colour, Dark teal #0E4A4A: opened a dialog
+- Settings > Make it yours > About Theme colour: opened a dialog
+- Settings > Make it yours > Corners, Round: opened a dialog
+- Settings > Make it yours > About Corners: opened a dialog
+- Settings > Make it yours > Spacing, Normal: opened a dialog
+- Settings > Make it yours > About Spacing: opened a dialog
+- Settings > Make it yours > Names under the tabs, Always: opened a dialog
+- Settings > Make it yours > About Names under the tabs: opened a dialog
+- Settings > Accessibility: opened a new screen
+- Settings > Accessibility > Bold text: changed something on the page
+- Settings > Accessibility > About Bold text: opened a dialog
+- Settings > Accessibility > High contrast: changed something on the page
+- Settings > Accessibility > About High contrast: opened a dialog
+- Settings > Accessibility > Easier reading spacing: changed something on the page
+- Settings > Accessibility > About Easier reading spacing: opened a dialog
+- Settings > Accessibility > Show ticks on switches: changed something on the page
+- Settings > Accessibility > About Show ticks on switches: opened a dialog
+- Settings > Accessibility > Bigger buttons: changed something on the page
+- Settings > Accessibility > About Bigger buttons: opened a dialog
+- Settings > Accessibility > No swiping: changed something on the page
+- Settings > Accessibility > About No swiping: opened a dialog
+- Settings > Accessibility > Less motion: changed something on the page
+- Settings > Accessibility > About Less motion: opened a dialog
+- Settings > Accessibility > Messages stay longer: changed something on the page
+- Settings > Accessibility > About Messages stay longer: opened a dialog
+- Settings > Accessibility > Phone's accessibility settings: opened another app (com.android.settings)
+- Settings > Language and region: opened a new screen
+- Settings > Language and region > Language, English: opened a dialog
+- Settings > Language and region > About Language: opened a dialog
+- Settings > Language and region > Region, As the phone: United States: opened a dialog
+- Settings > Language and region > About Region: opened a dialog
+- Settings > Language and region > Format: opened a new screen
+- Settings > Language and region > Format > Units, Region default: Imperial: opened a dialog
+- Settings > Language and region > Format > About Units: opened a dialog
+- Settings > Language and region > Format > Temperature, Region default: Fahrenheit (°F): opened a dialog
+- Settings > Language and region > Format > About Temperature: opened a dialog
+- Settings > Language and region > Format > Currency, Region default: US Dollar (USD): opened a dialog
+- Settings > Language and region > Format > About Currency: opened a dialog
+- Settings > Language and region > Format > Date format, Region default: 12/06/2026: opened a dialog
+- Settings > Language and region > Format > About Date format: opened a dialog
+- Settings > Language and region > Format > Time format, Region default: 12-hour: opened a dialog
+- Settings > Language and region > Format > About Time format: opened a dialog
+- Settings > Language and region > Format > First day of the week, Region default: Sunday: opened a dialog
+- Settings > Language and region > Format > About First day of the week: opened a dialog
+- Settings > Format: opened a new screen
+- Settings > Format > Units, Region default: Imperial: opened a dialog
+- Settings > Format > About Units: opened a dialog
+- Settings > Format > Temperature, Region default: Fahrenheit (°F): opened a dialog
+- Settings > Format > About Temperature: opened a dialog
+- Settings > Format > Currency, Region default: US Dollar (USD): opened a dialog
+- Settings > Format > About Currency: opened a dialog
+- Settings > Format > Date format, Region default: 12/06/2026: opened a dialog
+- Settings > Format > About Date format: opened a dialog
+- Settings > Format > Time format, Region default: 12-hour: opened a dialog
+- Settings > Format > About Time format: opened a dialog
+- Settings > Format > First day of the week, Region default: Sunday: opened a dialog
+- Settings > Format > About First day of the week: opened a dialog
+- Settings > Privacy and security: opened a new screen
+- Settings > Privacy and security > App lock, Off: opened a dialog
+- Settings > Privacy and security > About App lock: opened a dialog
+- Settings > Privacy and security > Hide from screenshots: changed something on the page
+- Settings > Privacy and security > About Hide from screenshots: opened a dialog
+- Settings > Help: opened another app (com.android.chrome)
+- Settings > About: opened a new screen
+- Settings > About > Version, 0.20.0 (20): **nothing happened**
+- Settings > About > About Version: opened a dialog
+- Settings > About > Made by, Plenty Software: opened another app (com.android.chrome)
+- Settings > About > What's new: opened another app (com.android.chrome)
+- Settings > About > Fossify: opened another app (com.android.chrome)
+- Settings > About > About Fossify: opened a dialog
+- Settings > About > Fossify Phone and Contacts, by the Fossify team: opened another app (com.android.chrome)
+- Settings > About > libphonenumber: opened another app (com.android.chrome)
 
 ## Scenarios (checked on the server)
 
-- first install, after the Plenty Connect app: {"devices": [["s1:e98d0vla7NiD5OsHMg-Ky_LrajdRSPkwFiOWwz4Hl4KAEbZKtQ", "dev_b6pnuqlF.", "removed", null], ["s1:DWK_1bVpClhDcU9nJ_KBFChbv0iEvMvOwVMJ8RQT1CYWSlQkwdA", "dev_xAjESRgx.", "on", null], ["s1:3K39VEaiV25sVQQvOb9s997SIi7bQJrNtLQh_se6DRmFUHATeTSG3GjzIWWrrzs9CO6JdvSM", "dev_MgdiPh-R.", "on", null]], "records": {"calls": {"dev_C0qcNToI.": 1, "dev_MgdiPh-R.": 1, "dev_t-4zC4Bm.": 1, "dev_xAjESRgx.": 1}}}
-- uninstalled and installed again: {"devices": [["s1:e98d0vla7NiD5OsHMg-Ky_LrajdRSPkwFiOWwz4Hl4KAEbZKtQ", "dev_b6pnuqlF.", "removed", null], ["s1:DWK_1bVpClhDcU9nJ_KBFChbv0iEvMvOwVMJ8RQT1CYWSlQkwdA", "dev_xAjESRgx.", "on", null], ["s1:3K39VEaiV25sVQQvOb9s997SIi7bQJrNtLQh_se6DRmFUHATeTSG3GjzIWWrrzs9CO6JdvSM", "dev_MgdiPh-R.", "removed", "dev_6gcs2ZB2q5f0"], ["s1:3K39VEaiV25sVQQvOb9s997SIi7bQJrNtLQh_se6DRmFUHATeTSG3GjzIWWrrzs9CO6JdvSM", "dev_6gcs2ZB2.", "on", null]], "records": {"calls": {"dev_6gcs2ZB2.": 1, "dev_C0qcNToI.": 1, "dev_t-4zC4Bm.": 1, "dev_xAjESRgx.": 1}}}
-- left and joined again: {"devices": [["s1:e98d0vla7NiD5OsHMg-Ky_LrajdRSPkwFiOWwz4Hl4KAEbZKtQ", "dev_b6pnuqlF.", "removed", null], ["s1:DWK_1bVpClhDcU9nJ_KBFChbv0iEvMvOwVMJ8RQT1CYWSlQkwdA", "dev_xAjESRgx.", "on", null], ["s1:3K39VEaiV25sVQQvOb9s997SIi7bQJrNtLQh_se6DRmFUHATeTSG3GjzIWWrrzs9CO6JdvSM", "dev_MgdiPh-R.", "removed", "dev_6gcs2ZB2q5f0"], ["s1:3K39VEaiV25sVQQvOb9s997SIi7bQJrNtLQh_se6DRmFUHATeTSG3GjzIWWrrzs9CO6JdvSM", "dev_6gcs2ZB2.", "on", null]], "records": {"calls": {"dev_6gcs2ZB2.": 1, "dev_C0qcNToI.": 1, "dev_t-4zC4Bm.": 1, "dev_xAjESRgx.": 1}}}
-1 problems
+- first install, after the Plenty Connect app: {"devices": [["s1:HWAS65Vr_kEjORvrOOa77cbXUToaVXkcDQBESDgGiN2oi6HHBQ", "dev_DhrKv_-a.", "removed", null], ["s1:_9_PMgwSVj9tWkMn_szEsqhcgsh0zQaPe8Bc7ePIc2PNRg2GL64", "dev_teuCj4lb.", "on", null], ["s1:Uo7OGbnzl-PQ71Q_WZtvjTQEl_-MCfqQsGCHSW1atU-hbDYWf6CnRUnnin3f4OmaZBcWO6dG", "dev_owMUMrIR.", "on", null]], "records": {"calls": {"dev_1qgyXfCG.": 1, "dev_ZgisN59w.": 1, "dev_owMUMrIR.": 1, "dev_teuCj4lb.": 1}}}
+- uninstalled and installed again: {"devices": [["s1:HWAS65Vr_kEjORvrOOa77cbXUToaVXkcDQBESDgGiN2oi6HHBQ", "dev_DhrKv_-a.", "removed", null], ["s1:_9_PMgwSVj9tWkMn_szEsqhcgsh0zQaPe8Bc7ePIc2PNRg2GL64", "dev_teuCj4lb.", "on", null], ["s1:Uo7OGbnzl-PQ71Q_WZtvjTQEl_-MCfqQsGCHSW1atU-hbDYWf6CnRUnnin3f4OmaZBcWO6dG", "dev_owMUMrIR.", "removed", "dev_Nscp8K98cL8b"], ["s1:Uo7OGbnzl-PQ71Q_WZtvjTQEl_-MCfqQsGCHSW1atU-hbDYWf6CnRUnnin3f4OmaZBcWO6dG", "dev_Nscp8K98.", "on", null]], "records": {"calls": {"dev_1qgyXfCG.": 1, "dev_Nscp8K98.": 1, "dev_ZgisN59w.": 1, "dev_teuCj4lb.": 1}}}
+- left and joined again: {"devices": [["s1:HWAS65Vr_kEjORvrOOa77cbXUToaVXkcDQBESDgGiN2oi6HHBQ", "dev_DhrKv_-a.", "removed", null], ["s1:_9_PMgwSVj9tWkMn_szEsqhcgsh0zQaPe8Bc7ePIc2PNRg2GL64", "dev_teuCj4lb.", "on", null], ["s1:Uo7OGbnzl-PQ71Q_WZtvjTQEl_-MCfqQsGCHSW1atU-hbDYWf6CnRUnnin3f4OmaZBcWO6dG", "dev_owMUMrIR.", "removed", "dev_Nscp8K98cL8b"], ["s1:Uo7OGbnzl-PQ71Q_WZtvjTQEl_-MCfqQsGCHSW1atU-hbDYWf6CnRUnnin3f4OmaZBcWO6dG", "dev_Nscp8K98.", "on", null]], "records": {"calls": {"dev_1qgyXfCG.": 1, "dev_Nscp8K98.": 1, "dev_ZgisN59w.": 1, "dev_teuCj4lb.": 1}}}
+2 problems
 ```
