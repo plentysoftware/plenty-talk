@@ -105,6 +105,8 @@ object TalkSync {
         ensureBackgroundThread {
             val problem = try {
                 val push = ConnectPush(app, client)
+                // what the server didn't keep, by name (contacts and groups) with its reason, for the Plenty Connect page
+                val notKept = ArrayList<Pair<String, String>>()
                 learnFeatures(app, client)
                 // your own contacts, calls and texts from an old install or an old phone, back first (Plenty Connect 0.11)
                 TalkRestore.run(app, client)
@@ -118,20 +120,26 @@ object TalkSync {
                     if (app.hasPermission(PERMISSION_READ_CONTACTS)) {
                         // null: the phone's contacts couldn't be read this time, so nothing is sent (or deleted)
                         ownContacts(app, client.deviceId?.take(12)?.plus(".") ?: "")?.let { records ->
-                            push.push(CONTACTS, records.first) { records.second[it] ?: "private" }
+                            push.push(CONTACTS, records.first) { records.second[it] ?: "private" }.problems.forEach { p ->
+                                notKept += nameOf(records.first[p.localId]) to p.words
+                            }
                             org.plentysoftware.connect.FamilyContacts.sentOwn(app, client, records.first)
                         }
                     }
                 }
                 if (org.plentysoftware.talk.Flavour.calls && Connect.sends(app, CALLS) && app.hasPermission(PERMISSION_READ_CALL_LOG)) {
                     // a call's note goes with it only to a server that keeps call notes (Plenty Connect 0.20.0: "call-notes")
-                    calls(app, notes = serverHas(app, "call-notes"))?.let { push.push(CALLS, it.records, it.older) { "private" } }
+                    calls(app, notes = serverHas(app, "call-notes"))?.let { read ->
+                        push.push(CALLS, read.records, read.older) { "private" }.problems.forEach { p -> notKept += "" to p.words }
+                    }
                 }
                 if (org.plentysoftware.talk.texting.Texting.available && Connect.sends(app, MESSAGES) && app.hasPermission(PERMISSION_READ_SMS)) {
-                    texts(app)?.let { push.push(MESSAGES, it.records, it.older) { "private" } }
+                    texts(app)?.let { read ->
+                        push.push(MESSAGES, read.records, read.older) { "private" }.problems.forEach { p -> notKept += "" to p.words }
+                    }
                 }
                 Connect.setLastSync(app, System.currentTimeMillis())
-                null
+                notKeptWords(app, notKept)
             } catch (e: Exception) {
                 e.message ?: e.javaClass.simpleName
             } finally {
@@ -140,6 +148,25 @@ object TalkSync {
             Connect.setLastProblem(app, problem)
             done?.invoke(problem)
         }
+    }
+
+    /** A contact's or group's name as people read it (null or no name: ""). Calls and texts are never named here. */
+    internal fun nameOf(data: JsonObject?): String {
+        val name = data?.get("name") ?: return ""
+        val text = (name as? kotlinx.serialization.json.JsonPrimitive)?.contentOrNull
+            ?: ((name as? JsonObject)?.get("display") as? kotlinx.serialization.json.JsonPrimitive)?.contentOrNull
+        return text?.trim().orEmpty()
+    }
+
+    /**
+     * What to show for what the server didn't keep: the first by name with the server's reason, and how many more
+     * there were (null when it kept everything). Each stays on this phone and goes again at the next sync.
+     */
+    internal fun notKeptWords(context: Context, notKept: List<Pair<String, String>>): String? {
+        val (name, why) = notKept.firstOrNull() ?: return null
+        val first = context.getString(if (name.isBlank()) org.fossify.phone.R.string.ts_sync_unnamed else org.fossify.phone.R.string.ts_sync_named, name, why)
+        val more = notKept.size - 1
+        return if (more == 0) first else first + " " + context.resources.getQuantityString(org.fossify.phone.R.plurals.ts_sync_more, more, more)
     }
 
     // ------------------------------------------------------------------ what's sent

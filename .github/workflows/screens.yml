@@ -4,12 +4,12 @@ name: Screens
 # (screens.py, PLENTY_SCREEN_VARIANT): normal (light, then dark), large text, a small phone, a tablet, sideways and dim
 # dark. Like plenty-apps' shared screens.yml, but for four apps from one codebase, with release builds.
 # Each one's screenshots and report go to the ci-results branch: screens/<app>-<variant>/, with a summary of them all
-# in screens/report.md. Runs on every push to main, or by hand. On the round's work branches (p2-...) the folder is
+# in screens/report.md. Runs on every push to main, or by hand. On the round's work branches (p2-..., p3-...) the folder is
 # screens-<branch>/ instead (screens-p2-talk/<app>-<variant>/, summary in screens-p2-talk/latest.md).
 on:
   workflow_dispatch:
   push:
-    branches: [main, "p2-*"]
+    branches: [main, "p2-*", "p3-*"]
 concurrency:
   group: screens-${{ github.ref }}
   cancel-in-progress: true

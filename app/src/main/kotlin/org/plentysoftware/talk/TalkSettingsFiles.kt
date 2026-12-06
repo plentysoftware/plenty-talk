@@ -32,11 +32,13 @@ object TalkSettingsFiles {
         PlentySettingsFile.addFile(org.plentysoftware.talk.calls.CallExtras.PREFS, defaults = emptyMap(), anyKeys = true)
         // backups: "daily backups" only (the folder and what happened last are this phone's, and never travel)
         PlentySettingsFile.addFile(TalkBackup.PREFS, defaults = mapOf("daily" to false))
+        PlentySettingsFile.phoneOnly(TalkBackup.PREFS, *TalkBackup.THIS_PHONE)
         // how each contact group is shared on Plenty Connect
         PlentySettingsFile.addFile("plenty_contact_groups", defaults = mapOf("shares" to "{}"))
         if (texting) {
             // texts' extras: one-time codes, picture message size, quick replies. Muted conversations and sounds for
-            // people and groups name this phone's conversations and sound files, so a file never changes them.
+            // people and groups name this phone's conversations and sound files: they're this phone's own, never in a
+            // settings file, Move or phone sync, and never taken from one.
             PlentySettingsFile.addFile(
                 "plenty_message_extras", defaults = mapOf(
                     "copy_codes" to true,
@@ -45,8 +47,7 @@ object TalkSettingsFiles {
                     "quick_replies" to "[]",
                 )
             )
-            PlentySettingsFile.protect("plenty_message_extras", "muted")
-            PlentySettingsFile.protect("plenty_message_extras", "sounds")
+            PlentySettingsFile.phoneOnly("plenty_message_extras", "muted", "sounds")
         }
     }
 }

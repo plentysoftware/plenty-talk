@@ -3,7 +3,7 @@ name: Build
 # (p1-..., p2-...), where each branch's result also goes to the ci-results branch (build-<branch>/latest.md).
 on:
   push:
-    branches: [main, "talk-*", "p1-*", "p2-*"]
+    branches: [main, "talk-*", "p1-*", "p2-*", "p3-*"]
   pull_request:
 permissions:
   contents: write
