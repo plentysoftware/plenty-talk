@@ -1,0 +1,133 @@
+# household-p2-talk: success
+
+- commit: 4c1c8f3f1e4034cf4d5dce1ea771dd831397e8cb
+- ref: p2-talk
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/47651098621
+- time: 2026-12-06T14:10:58Z
+
+## Errors
+```
+```
+## End of the log
+```
+- Settings > Notifications > Sounds for people and groups > Add a person: opened a dialog
+- Settings > Notifications > Sounds for people and groups > Add a contact group: opened a dialog
+- Settings > Notifications > Muted conversations: opened a new screen
+- Settings > Notifications > Notification settings: opened another app (com.android.settings)
+- Settings > Notifications > About Notification settings: opened a dialog
+- Settings > Permissions: opened a new screen
+- Settings > Permissions > Notifications, Allowed: opened another app (com.android.settings)
+- Settings > Permissions > About Notifications: opened a dialog
+- Settings > Permissions > Contacts, Allowed: opened another app (com.android.settings)
+- Settings > Permissions > About Contacts: opened a dialog
+- Settings > Permissions > Phone, Allowed: opened another app (com.android.settings)
+- Settings > Permissions > About Phone: opened a dialog
+- Settings > Permissions > Texts, Allowed: opened another app (com.android.settings)
+- Settings > Permissions > About Texts: opened a dialog
+- Settings > Permissions > Microphone, Allowed: opened another app (com.android.settings)
+- Settings > Permissions > About Microphone: opened a dialog
+- Settings > Permissions > Camera, Allowed: opened another app (com.android.settings)
+- Settings > Permissions > About Camera: opened a dialog
+- Settings > Permissions > Alarms and reminders, Not allowed: opened another app (com.android.settings)
+- Settings > Permissions > About Alarms and reminders: opened a dialog
+- Settings > Permissions > Full-screen alerts, Allowed: opened another app (com.android.settings)
+- Settings > Permissions > About Full-screen alerts: opened a dialog
+- Settings > Permissions > Phone app, Allowed: opened another app (com.google.android.permissioncontroller)
+- Settings > Permissions > About Phone app: opened a dialog
+- Settings > Permissions > Texting app, Allowed: opened another app (com.google.android.permissioncontroller)
+- Settings > Permissions > About Texting app: opened a dialog
+- Settings > Permissions > Set as default: opened a dialog
+- Settings > Permissions > About Set as default: opened a dialog
+- Settings > Permissions > App permissions: opened another app (com.android.settings)
+- Settings > Permissions > About App permissions: opened a dialog
+- Settings > Make it yours: opened a new screen
+- Settings > Make it yours > Light or dark, Follow phone: opened a dialog
+- Settings > Make it yours > About Light or dark: opened a dialog
+- Settings > Make it yours > Style, Plenty: opened a dialog
+- Settings > Make it yours > About Style: opened a dialog
+- Settings > Make it yours > True black in dark mode: changed something on the page
+- Settings > Make it yours > About True black in dark mode: opened a dialog
+- Settings > Make it yours > Use the Plenty Apps colours: changed something on the page
+- Settings > Make it yours > About Use the Plenty Apps colours: opened a dialog
+- Settings > Make it yours > Accent colour, Green #17A35B: opened a dialog
+- Settings > Make it yours > About Accent colour: opened a dialog
+- Settings > Make it yours > Theme colour, Dark blue #13233F: opened a dialog
+- Settings > Make it yours > About Theme colour: opened a dialog
+- Settings > Make it yours > Corners, Round: opened a dialog
+- Settings > Make it yours > About Corners: opened a dialog
+- Settings > Make it yours > Spacing, Normal: opened a dialog
+- Settings > Make it yours > About Spacing: opened a dialog
+- Settings > Make it yours > Names under the tabs, Always: opened a dialog
+- Settings > Make it yours > About Names under the tabs: opened a dialog
+- Settings > Accessibility: opened a new screen
+- Settings > Accessibility > Bold text: changed something on the page
+- Settings > Accessibility > About Bold text: opened a dialog
+- Settings > Accessibility > High contrast: changed something on the page
+- Settings > Accessibility > About High contrast: opened a dialog
+- Settings > Accessibility > Easier reading spacing: changed something on the page
+- Settings > Accessibility > About Easier reading spacing: opened a dialog
+- Settings > Accessibility > Show ticks on switches: changed something on the page
+- Settings > Accessibility > About Show ticks on switches: opened a dialog
+- Settings > Accessibility > Bigger buttons: changed something on the page
+- Settings > Accessibility > About Bigger buttons: opened a dialog
+- Settings > Accessibility > No swiping: changed something on the page
+- Settings > Accessibility > About No swiping: opened a dialog
+- Settings > Accessibility > Less motion: changed something on the page
+- Settings > Accessibility > About Less motion: opened a dialog
+- Settings > Accessibility > Messages stay longer: changed something on the page
+- Settings > Accessibility > About Messages stay longer: opened a dialog
+- Settings > Accessibility > Phone's accessibility settings: opened another app (com.android.settings)
+- Settings > Language and region: opened a new screen
+- Settings > Language and region > Language, English: opened a dialog
+- Settings > Language and region > About Language: opened a dialog
+- Settings > Language and region > Region, As the phone: United States: opened a dialog
+- Settings > Language and region > About Region: opened a dialog
+- Settings > Language and region > Format: opened a new screen
+- Settings > Language and region > Format > Units, Region default: Imperial: opened a dialog
+- Settings > Language and region > Format > About Units: opened a dialog
+- Settings > Language and region > Format > Temperature, Region default: Fahrenheit (°F): opened a dialog
+- Settings > Language and region > Format > About Temperature: opened a dialog
+- Settings > Language and region > Format > Currency, Region default: US Dollar (USD): opened a dialog
+- Settings > Language and region > Format > About Currency: opened a dialog
+- Settings > Language and region > Format > Date format, Region default: 12/06/2026: opened a dialog
+- Settings > Language and region > Format > About Date format: opened a dialog
+- Settings > Language and region > Format > Time format, Region default: 12-hour: opened a dialog
+- Settings > Language and region > Format > About Time format: opened a dialog
+- Settings > Language and region > Format > First day of the week, Region default: Sunday: opened a dialog
+- Settings > Language and region > Format > About First day of the week: opened a dialog
+- Settings > Format: opened a new screen
+- Settings > Format > Units, Region default: Imperial: opened a dialog
+- Settings > Format > About Units: opened a dialog
+- Settings > Format > Temperature, Region default: Fahrenheit (°F): opened a dialog
+- Settings > Format > About Temperature: opened a dialog
+- Settings > Format > Currency, Region default: US Dollar (USD): opened a dialog
+- Settings > Format > About Currency: opened a dialog
+- Settings > Format > Date format, Region default: 12/06/2026: opened a dialog
+- Settings > Format > About Date format: opened a dialog
+- Settings > Format > Time format, Region default: 12-hour: opened a dialog
+- Settings > Format > About Time format: opened a dialog
+- Settings > Format > First day of the week, Region default: Sunday: opened a dialog
+- Settings > Format > About First day of the week: opened a dialog
+- Settings > Privacy and security: opened a new screen
+- Settings > Privacy and security > App lock, Off: opened a dialog
+- Settings > Privacy and security > About App lock: opened a dialog
+- Settings > Privacy and security > Hide from screenshots: changed something on the page
+- Settings > Privacy and security > About Hide from screenshots: opened a dialog
+- Settings > Help: opened another app (com.android.chrome)
+- Settings > About: opened a new screen
+- Settings > About > Version, 0.20.0 (22): **nothing happened**
+- Settings > About > About Version: opened a dialog
+- Settings > About > Made by, Plenty Software: opened another app (com.android.chrome)
+- Settings > About > What's new: opened another app (com.android.chrome)
+- Settings > About > Fossify: opened another app (com.android.chrome)
+- Settings > About > About Fossify: opened a dialog
+- Settings > About > Fossify Phone, Messages and Contacts, by the Fossify team: opened a web page in the browser
+- Settings > About > libphonenumber: opened another app (com.android.chrome)
+
+## Scenarios (checked on the server)
+
+- first install, after the Plenty Connect app: {"devices": [["s1:UBdm20WG_BvkZ9Lh6qEZ5ouFl2EXdfrjSGzX15MJgtTr5in72w", "dev_i4Lz0UXI.", "removed", null], ["s1:WssorwigXhF88uL-5Gw7MhtDn6NZbkX60zkKsa8fLfcge5QGryo", "dev_ErMejBSp.", "on", null], ["s1:AskarW3YYK7VBhtb1DVQzB2boYAO_dt2OQjs927dtIr19eeuL3yfih8827SsVk3i9lZara9S", "dev_gIgi3BRT.", "on", null]], "records": {"contacts": {"dev_2OhqN2IX.": 1, "dev_8DMDfpkB.": 1, "dev_ErMejBSp.": 1, "dev_gIgi3BRT.": 1}, "calls": {"dev_ErMejBSp.": 1, "dev_HwNPabPF.": 1, "dev_RhTHNxh1.": 1, "dev_gIgi3BRT.": 1}, "messages": {"dev_ErMejBSp.": 1, "dev_cAmqpGBD.": 1, "dev_gIgi3BRT.": 1, "dev_z1b1hguv.": 1}}}
+- uninstalled and installed again: {"devices": [["s1:UBdm20WG_BvkZ9Lh6qEZ5ouFl2EXdfrjSGzX15MJgtTr5in72w", "dev_i4Lz0UXI.", "removed", null], ["s1:WssorwigXhF88uL-5Gw7MhtDn6NZbkX60zkKsa8fLfcge5QGryo", "dev_ErMejBSp.", "on", null], ["s1:AskarW3YYK7VBhtb1DVQzB2boYAO_dt2OQjs927dtIr19eeuL3yfih8827SsVk3i9lZara9S", "dev_gIgi3BRT.", "removed", "dev_s0rrF5wLIc5e"], ["s1:AskarW3YYK7VBhtb1DVQzB2boYAO_dt2OQjs927dtIr19eeuL3yfih8827SsVk3i9lZara9S", "dev_s0rrF5wL.", "on", null]], "records": {"contacts": {"dev_2OhqN2IX.": 1, "dev_8DMDfpkB.": 1, "dev_ErMejBSp.": 1, "dev_s0rrF5wL.": 1}, "calls": {"dev_ErMejBSp.": 1, "dev_HwNPabPF.": 1, "dev_RhTHNxh1.": 1, "dev_s0rrF5wL.": 1}, "messages": {"dev_ErMejBSp.": 1, "dev_cAmqpGBD.": 1, "dev_s0rrF5wL.": 1, "dev_z1b1hguv.": 1}}}
+- left and joined again: {"devices": [["s1:UBdm20WG_BvkZ9Lh6qEZ5ouFl2EXdfrjSGzX15MJgtTr5in72w", "dev_i4Lz0UXI.", "removed", null], ["s1:WssorwigXhF88uL-5Gw7MhtDn6NZbkX60zkKsa8fLfcge5QGryo", "dev_ErMejBSp.", "on", null], ["s1:AskarW3YYK7VBhtb1DVQzB2boYAO_dt2OQjs927dtIr19eeuL3yfih8827SsVk3i9lZara9S", "dev_gIgi3BRT.", "removed", "dev_s0rrF5wLIc5e"], ["s1:AskarW3YYK7VBhtb1DVQzB2boYAO_dt2OQjs927dtIr19eeuL3yfih8827SsVk3i9lZara9S", "dev_s0rrF5wL.", "on", null]], "records": {"contacts": {"dev_2OhqN2IX.": 1, "dev_8DMDfpkB.": 1, "dev_ErMejBSp.": 1, "dev_s0rrF5wL.": 1}, "calls": {"dev_ErMejBSp.": 1, "dev_HwNPabPF.": 1, "dev_RhTHNxh1.": 1, "dev_s0rrF5wL.": 1}, "messages": {"dev_ErMejBSp.": 1, "dev_cAmqpGBD.": 1, "dev_s0rrF5wL.": 1, "dev_z1b1hguv.": 1}}}
+2 problems
+```
