@@ -1,133 +1,122 @@
 # screens/contacts-large-text: success
 
-- commit: 4c1c8f3f1e4034cf4d5dce1ea771dd831397e8cb
+- commit: e5dfee56432bff80fe5ab7416bce3515352a856c
 - ref: main
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/47715103699
-- time: 2026-12-07T02:43:56Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/47911930065
+- time: 2026-12-07T23:45:11Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
-- Settings > Your data > What's stored: opened a new screen or dialog
-- Settings > Your data > About What's stored: opened a new screen or dialog
-- Settings > Backups: opened a new screen or dialog
+Screen: large-text, 1080x2400, text 1.5x
+
+## light
+
+- light: main screen: opened Pin
+- light: main screen: opened Create new contact
+- Settings > Plenty Connect: opened a new screen
+- Settings > Plenty Connect > Scan the QR code: opened a dialog
+- Settings > Plenty Connect > About Scan the QR code: opened a dialog
+- Settings > Plenty Connect > Paste a join link: opened a dialog
+- Settings > Sharing contact groups: opened a new screen
+- Settings > Other ways to sync: opened a new screen
+- Settings > Other ways to sync > Sync with your other phone, Off: opened a new screen
+- Settings > Other ways to sync > About Sync with your other phone: opened a dialog
+- Settings > Other ways to sync > Sync through a folder, Off: opened a new screen
+- Settings > Other ways to sync > About Sync through a folder: opened a dialog
+- Settings > Your data: opened a new screen
+- Settings > Your data > Choose what to export: opened a dialog
+- Settings > Your data > About Choose what to export: opened a dialog
+- Settings > Your data > Choose what to import: opened another app (com.google.android.documentsui)
+- Settings > Your data > About Choose what to import: opened a dialog
+- Settings > Your data > Move to a new phone: opened a new screen
+- Settings > Your data > About Move to a new phone: opened a dialog
+- Settings > Your data > Back up contacts automatically: opened a dialog
+- Settings > Your data > About Back up contacts automatically: opened a dialog
+- Settings > Your data > What's stored: opened a dialog
+- Settings > Your data > About What's stored: opened a dialog
+- Settings > Backups: opened a new screen
 - Settings > Backups > Back up now, No backups yet: opened another app (com.google.android.documentsui)
 - Settings > Backups > Back up every day: changed something on the page
-- Settings > Backups > About Back up every day: opened a new screen or dialog
-- Settings > Backups > Password for backups: opened a new screen or dialog
-- Settings > Backups > About Password for backups: opened a new screen or dialog
+- Settings > Backups > About Back up every day: opened a dialog
+- Settings > Backups > Password for backups: opened a dialog
+- Settings > Backups > About Password for backups: opened a dialog
 - Settings > Backups > Folder, Pick a folder: opened another app (com.google.android.documentsui)
-- Settings > Backups > About Folder: opened a new screen or dialog
-- Settings > Recycle bin: opened a new screen or dialog
-- Settings > Tabs: opened a new screen or dialog
-- Settings > Contacts: opened a new screen or dialog
-- Settings > Contacts > Contacts to show: opened a new screen or dialog
-- Settings > Contacts > About Contacts to show: opened a new screen or dialog
-- Settings > Contacts > Contact fields shown: opened a new screen or dialog
+- Settings > Backups > About Folder: opened a dialog
+- Settings > Recycle bin: opened a new screen
+- Settings > Tabs: opened a new screen
+- Settings > Contacts: opened a new screen
+- Settings > Contacts > Contacts to show: opened a dialog
+- Settings > Contacts > About Contacts to show: opened a dialog
+- Settings > Contacts > Contact fields shown: opened a dialog
 - Settings > Contacts > Merge duplicate contacts: changed something on the page
-- Settings > Contacts > About Merge duplicate contacts: opened a new screen or dialog
+- Settings > Contacts > About Merge duplicate contacts: opened a dialog
 - Settings > Contacts > Show private contacts: changed something on the page
-- Settings > Contacts > About Show private contacts: opened a new screen or dialog
+- Settings > Contacts > About Show private contacts: opened a dialog
 - Settings > Contacts > Start names with surname: changed something on the page
-- Settings > Contacts > About Start names with surname: opened a new screen or dialog
+- Settings > Contacts > About Start names with surname: opened a dialog
 - Settings > Contacts > Format phone numbers: changed something on the page
-- Settings > Contacts > About Format phone numbers: opened a new screen or dialog
-- Settings > Contacts > Emergency contacts: opened a new screen or dialog
-- Settings > Contacts > About Emergency contacts: opened a new screen or dialog
-- Settings > Contacts > Birthdays in Plenty Calendar: opened a new screen or dialog
-- Settings > Contacts > About Birthdays in Plenty Calendar: opened a new screen or dialog
-- Settings > Contacts > Find duplicates: opened a new screen or dialog
-- Settings > Contacts > About Find duplicates: opened a new screen or dialog
+- Settings > Contacts > About Format phone numbers: opened a dialog
+- Settings > Contacts > Emergency contacts: opened a dialog
+- Settings > Contacts > About Emergency contacts: opened a dialog
+- Settings > Contacts > Birthdays in Plenty Calendar: opened a dialog
+- Settings > Contacts > About Birthdays in Plenty Calendar: opened a dialog
+- Settings > Contacts > Find duplicates: opened a dialog
+- Settings > Contacts > About Find duplicates: opened a dialog
 - Settings > Contacts > Only contacts with numbers: changed something on the page
-- Settings > Contacts > Show contact photos: changed something on the page
-- Settings > Contacts > Show numbers in the list: changed something on the page
-- Settings > Blocking: opened a new screen or dialog
-- Settings > Blocking > Block a number: opened a new screen or dialog
-- Settings > Blocking > About Block a number: opened a new screen or dialog
-- Settings > Blocking > Block numbers not in contacts: changed something on the page
-- Settings > Blocking > About Block numbers not in contacts: opened a new screen or dialog
-- Settings > Blocking > Block hidden numbers: changed something on the page
-- Settings > Blocking > About Block hidden numbers: opened a new screen or dialog
-- Settings > Phone accounts: opened a new screen or dialog
-- Settings > Phone accounts > Get DAVx⁵: opened another app (com.android.chrome)
-- Settings > Phone accounts > About Get DAVx⁵: opened a new screen or dialog
-- Settings > Phone accounts > Phone storage: changed something on the page
-- Settings > Phone accounts > Add an account: opened another app (com.android.settings)
-- Settings > Phone accounts > About Add an account: opened a new screen or dialog
-- Settings > Phone accounts > Phone's sync settings: opened another app (com.android.settings)
-- Settings > Notifications: opened a new screen or dialog
-- Settings > Notifications > Notification settings: opened another app (com.android.settings)
-- Settings > Notifications > About Notification settings: opened a new screen or dialog
-- Settings > Permissions: opened a new screen or dialog
-- Settings > Permissions > Notifications, Allowed: opened another app (com.android.settings)
-- Settings > Permissions > About Notifications: opened a new screen or dialog
-- Settings > Permissions > Contacts, Allowed: opened another app (com.android.settings)
-- Settings > Permissions > About Contacts: opened a new screen or dialog
-- Settings > Permissions > Phone, Allowed: opened another app (com.android.settings)
-- Settings > Permissions > About Phone: opened a new screen or dialog
-- Settings > Permissions > Camera, Allowed: opened another app (com.android.settings)
-- Settings > Permissions > About Camera: opened a new screen or dialog
-- Settings > Permissions > Set as default: opened a new screen or dialog
-- Settings > Permissions > About Set as default: opened a new screen or dialog
-- Settings > Permissions > App permissions: opened another app (com.android.settings)
-- Settings > Permissions > About App permissions: opened a new screen or dialog
-- Settings > Make it yours: opened a new screen or dialog
-- Settings > Make it yours > Light or dark, Follow phone: opened a new screen or dialog
-- Settings > Make it yours > About Light or dark: opened a new screen or dialog
-- Settings > Make it yours > Style, Plenty: opened a new screen or dialog
-- Settings > Make it yours > About Style: opened a new screen or dialog
-- Settings > Make it yours > True black in dark mode: changed something on the page
-- Settings > Make it yours > About True black in dark mode: opened a new screen or dialog
-- Settings > Make it yours > Use the Plenty Apps colours: opened a new screen or dialog
-- Settings > Make it yours > Change photo: opened a new screen or dialog
-- Settings > Make it yours > Save: **nothing happened**
-- Settings > Make it yours > Toggle favourite: **nothing happened**
-- Settings > Make it yours > First name: **nothing happened**
-- Settings > Make it yours > Surname: **nothing happened**
-- Settings > Make it yours > Number: **nothing happened**
-- Settings > Make it yours > Mobile: opened a new screen or dialog
-- Settings > Make it yours > Email: **nothing happened**
-- Settings > Make it yours > Home: opened a new screen or dialog
-- Settings > Make it yours > Address: changed something on the page
-- Settings > Make it yours > Unknown: changed something on the page
-- Settings > Make it yours > Birthday: changed something on the page
-- Settings > Make it yours > Notes: changed something on the page
-- Settings > Make it yours > ttccmm ft: **nothing happened**
-- Settings > Make it yours > ttccmm ft ft: **nothing happened**
-- Settings > Make it yours > ttccmm ft ft ft: **nothing happened**
-- Settings > Make it yours > ttccmm ft ft ftft: **nothing happened**
-- Settings > Make it yours > ttccmm ft ft ftftft: **nothing happened**
-- Settings > Change photo: opened a new screen or dialog
-- Settings > Save: opened a new screen or dialog
-- Settings > Save > Got it: opened a new screen or dialog
+- Settings > Contacts > Show contact photos: opened another app (com.google.android.apps.nexuslauncher)
+- Settings > Contacts > Backups: opened a new screen
+- Settings > Contacts > Recycle bin: opened a new screen
+- Settings > Contacts > Tabs: opened a new screen
+- Settings > Contacts > Contacts: opened a new screen
+- Settings > Contacts > Blocking: opened a new screen
+- Settings > Contacts > Phone accounts: opened a new screen
+- Settings > Contacts > Notifications: opened a new screen
+- Settings > Contacts > Permissions: opened a new screen
+- Settings > Contacts > Make it yours: opened a new screen
+- Settings > Contacts > Accessibility: opened a new screen
+- Settings > Contacts > Language and region: opened a new screen
+- Settings > Contacts > Format: opened a new screen
+- Settings > Contacts > Privacy and security: opened a new screen
+- Settings > Contacts > Help: opened another app (com.android.chrome)
+- Settings > Contacts > About: opened a new screen
+- Settings > Change photo: **nothing happened**
+- Settings > Toggle favourite: opened a dialog
+- Settings > Save: **nothing happened**
+- Settings > Mobile: opened a dialog
+- Settings > Home: opened a dialog
+- Settings > Unknown: opened a dialog
+- Settings > Birthday: opened a dialog
+- Settings > No groups: opened a dialog
+- Settings > Phone storage: opened a dialog
 
 ## dark (true black)
 
 - dark (true black): main screen: opened Pin
 - dark (true black): main screen: opened Create new contact
-- Settings > Plenty Connect: opened a new screen or dialog
-- Settings > Sharing contact groups: opened a new screen or dialog
-- Settings > Other ways to sync: opened a new screen or dialog
-- Settings > Your data: opened a new screen or dialog
-- Settings > Backups: opened a new screen or dialog
-- Settings > Recycle bin: opened a new screen or dialog
-- Settings > Tabs: opened a new screen or dialog
-- Settings > Contacts: opened a new screen or dialog
-- Settings > Blocking: opened a new screen or dialog
-- Settings > Phone accounts: opened a new screen or dialog
-- Settings > Notifications: opened a new screen or dialog
-- Settings > Permissions: opened a new screen or dialog
-- Settings > Make it yours: opened a new screen or dialog
-- Settings > Accessibility: opened a new screen or dialog
-- Settings > Language and region: opened a new screen or dialog
-- Settings > Format: opened a new screen or dialog
-- Settings > Privacy and security: opened a new screen or dialog
+- Settings > Plenty Connect: opened a new screen
+- Settings > Sharing contact groups: opened a new screen
+- Settings > Other ways to sync: opened a new screen
+- Settings > Your data: opened a new screen
+- Settings > Backups: opened a new screen
+- Settings > Recycle bin: opened a new screen
+- Settings > Tabs: opened a new screen
+- Settings > Contacts: opened a new screen
+- Settings > Blocking: opened a new screen
+- Settings > Phone accounts: opened a new screen
+- Settings > Notifications: opened a new screen
+- Settings > Permissions: opened a new screen
+- Settings > Make it yours: opened a new screen
+- Settings > Accessibility: opened a new screen
+- Settings > Language and region: opened a new screen
+- Settings > Format: opened a new screen
+- Settings > Privacy and security: opened a new screen
 - Settings > Help: opened another app (com.android.chrome)
-- Settings > About: opened a new screen or dialog
+- Settings > About: opened a new screen
 
 ## The icon on the home screen
 
-11 problems
+2 problems
 ```
