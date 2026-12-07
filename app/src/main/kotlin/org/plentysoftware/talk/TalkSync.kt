@@ -40,6 +40,51 @@ object TalkSync {
     private const val MAX_TEXTS = 20000
     private val running = AtomicBoolean(false)
 
+    /** What the server didn't keep in this round: each one's name and why, in plain words (see [summary]). */
+    private val refusals = java.util.Collections.synchronizedList(ArrayList<Pair<String, String>>())
+
+    /** The server's reason (its code, 0.20.0 and later) in plain words, or null for none. */
+    internal fun refusedWords(context: Context, code: String?): String? = when (code) {
+        null, "" -> null
+        "too-big" -> context.getString(org.fossify.phone.R.string.ts_sync_too_big)
+        "full" -> context.getString(org.fossify.phone.R.string.ts_sync_full)
+        "private-only" -> context.getString(org.fossify.phone.R.string.ts_sync_private_only)
+        "taken", "name-taken" -> context.getString(org.fossify.phone.R.string.ts_sync_taken)
+        "too-long", "note-too-long" -> context.getString(org.fossify.phone.R.string.ts_sync_note_too_long)
+        else -> context.getString(org.fossify.phone.R.string.ts_sync_refused)
+    }
+
+    /** What a push left out (ConnectPush.Result.problems), by name: [name] gives a record's name from its id on the phone. */
+    private fun noteProblems(context: Context, result: ConnectPush.Result, name: (String) -> String) {
+        for (p in result.problems) {
+            val words = p.message?.takeIf { it.isNotBlank() } ?: refusedWords(context, p.code) ?: continue
+            refusals += name(p.localId) to words
+        }
+    }
+
+    /**
+     * What to show for what the server didn't keep: the first one by name with the server's reason, and how many
+     * more there were (null when it kept everything).
+     */
+    internal fun summary(context: Context, refused: List<Pair<String, String>>): String? {
+        val (name, why) = refused.firstOrNull() ?: return null
+        val first = if (name.isBlank()) context.getString(org.fossify.phone.R.string.ts_sync_unnamed, why)
+        else context.getString(org.fossify.phone.R.string.ts_sync_named, name.trim(), why)
+        val more = refused.size - 1
+        return if (more == 0) first else first + " " + context.resources.getQuantityString(org.fossify.phone.R.plurals.ts_sync_more, more, more)
+    }
+
+    /** A record's name to show: the display name of a contact, the name or number of a call, who a text is with. */
+    internal fun nameOf(record: JsonObject?): String {
+        record ?: return ""
+        fun text(e: kotlinx.serialization.json.JsonElement?) = (e as? kotlinx.serialization.json.JsonPrimitive)?.contentOrNull.orEmpty()
+        val name = record["name"]
+        val display = if (name is JsonObject) text(name["display"]) else text(name)
+        if (display.isNotBlank()) return display
+        text(record["number"]).let { if (it.isNotBlank()) return it }
+        return (record["addresses"] as? kotlinx.serialization.json.JsonArray)?.firstOrNull()?.let { text(it) }.orEmpty()
+    }
+
     /** At start: background sync at the phone's interval, what to sync for "Welcome back", and forgetting on leaving. */
     fun setUp(app: android.app.Application) {
         org.plentysoftware.connect.ConnectSync.register(app) { c, force, done -> maybeSync(c, force, done) }
@@ -103,6 +148,7 @@ object TalkSync {
         }
 
         ensureBackgroundThread {
+            refusals.clear()
             val problem = try {
                 val push = ConnectPush(app, client)
                 learnFeatures(app, client)
@@ -118,20 +164,27 @@ object TalkSync {
                     if (app.hasPermission(PERMISSION_READ_CONTACTS)) {
                         // null: the phone's contacts couldn't be read this time, so nothing is sent (or deleted)
                         ownContacts(app, client.deviceId?.take(12)?.plus(".") ?: "")?.let { records ->
-                            push.push(CONTACTS, records.first) { records.second[it] ?: "private" }
+                            val result = push.push(CONTACTS, records.first) { records.second[it] ?: "private" }
+                            noteProblems(app, result) { id -> nameOf(records.first[id]) }
                             org.plentysoftware.connect.FamilyContacts.sentOwn(app, client, records.first)
                         }
                     }
                 }
                 if (org.plentysoftware.talk.Flavour.calls && Connect.sends(app, CALLS) && app.hasPermission(PERMISSION_READ_CALL_LOG)) {
+                    // notes that came with a Move (another phone's call ids) are put on this phone's calls first
+                    org.plentysoftware.talk.calls.CallExtras.refresh(app)
                     // a call's note goes with it only to a server that keeps call notes (Plenty Connect 0.20.0: "call-notes")
-                    calls(app, notes = serverHas(app, "call-notes"))?.let { push.push(CALLS, it.records, it.older) { "private" } }
+                    calls(app, notes = serverHas(app, "call-notes"))?.let { read ->
+                        noteProblems(app, push.push(CALLS, read.records, read.older) { "private" }) { id -> nameOf(read.records[id]) }
+                    }
                 }
                 if (org.plentysoftware.talk.texting.Texting.available && Connect.sends(app, MESSAGES) && app.hasPermission(PERMISSION_READ_SMS)) {
-                    texts(app)?.let { push.push(MESSAGES, it.records, it.older) { "private" } }
+                    texts(app)?.let { read ->
+                        noteProblems(app, push.push(MESSAGES, read.records, read.older) { "private" }) { id -> nameOf(read.records[id]) }
+                    }
                 }
                 Connect.setLastSync(app, System.currentTimeMillis())
-                null
+                summary(app, refusals.toList())
             } catch (e: Exception) {
                 e.message ?: e.javaClass.simpleName
             } finally {

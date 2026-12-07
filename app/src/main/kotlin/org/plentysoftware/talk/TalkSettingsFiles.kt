@@ -8,6 +8,17 @@ import org.plentysoftware.settings.PlentySettingsRules
  * new phone and phone sync give a new phone every setting (not only the ones it already has).
  */
 object TalkSettingsFiles {
+    /**
+     * At start (after [register]): old call notes are made ready, and notes that came with Move to a new phone are put
+     * on this phone's calls. Away from the main thread.
+     */
+    fun tidyCallNotes(context: android.content.Context) {
+        org.fossify.commons.helpers.ensureBackgroundThread {
+            org.plentysoftware.talk.calls.CallExtras.migrateNow(context)
+            org.plentysoftware.talk.calls.CallExtras.refresh(context, force = true)
+        }
+    }
+
     fun register(texting: Boolean) {
         // Talk's own settings in the shared "Prefs" file (the dial pad, calls, Home and tabs)
         PlentySettingsFile.addDefaults(
@@ -25,10 +36,13 @@ object TalkSettingsFiles {
                 "always_show_fullscreen" to false,
             )
         )
+        // the SIM chosen for each number names this phone's own SIM cards: it stays on this phone
+        PlentySettingsFile.phoneOnly(PlentySettingsFile.MAIN_FILE, "remember_sim_*")
         PlentySettingsRules.appTextRules += mapOf(
             "talk_start_tab" to { v: String -> v.isEmpty() || TalkTab.entries.any { it.name == v } },
         )
-        // call notes: entries (one per call), so they go with Move and Export everything, not a plain settings file
+        // call notes: entries (one per call), so they go with Move and Export everything, not a plain settings file.
+        // Old notes (one big entry before 0.20.0) are made into one per call first, or Move would leave them out.
         PlentySettingsFile.addFile(org.plentysoftware.talk.calls.CallExtras.PREFS, defaults = emptyMap(), anyKeys = true)
         // backups: "daily backups" only (the folder and what happened last are this phone's, and never travel)
         PlentySettingsFile.addFile(TalkBackup.PREFS, defaults = mapOf("daily" to false))
@@ -36,7 +50,7 @@ object TalkSettingsFiles {
         PlentySettingsFile.addFile("plenty_contact_groups", defaults = mapOf("shares" to "{}"))
         if (texting) {
             // texts' extras: one-time codes, picture message size, quick replies. Muted conversations and sounds for
-            // people and groups name this phone's conversations and sound files, so a file never changes them.
+            // people and groups name this phone's conversations and sound files, so they stay on this phone.
             PlentySettingsFile.addFile(
                 "plenty_message_extras", defaults = mapOf(
                     "copy_codes" to true,
@@ -45,8 +59,7 @@ object TalkSettingsFiles {
                     "quick_replies" to "[]",
                 )
             )
-            PlentySettingsFile.protect("plenty_message_extras", "muted")
-            PlentySettingsFile.protect("plenty_message_extras", "sounds")
+            PlentySettingsFile.phoneOnly("plenty_message_extras", "muted", "sounds")
         }
     }
 }

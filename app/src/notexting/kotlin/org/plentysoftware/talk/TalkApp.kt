@@ -9,6 +9,7 @@ class TalkApp : org.fossify.commons.FossifyApp() {
         org.plentysoftware.talk.bin.CallBin.register()
         TalkSync.setUp(this)
         TalkSettingsFiles.register(false)
+        TalkSettingsFiles.tidyCallNotes(this)
         org.plentysoftware.settings.SharedPages.issuesUrl = "https://github.com/plentysoftware/plenty-talk/issues"
         // Sync with your other phone and Sync through a folder: contacts, groups, call history and texts
         TalkPhoneSync.register(this)

@@ -1,19 +1,9 @@
-**What's new in Talk, Phone, Messages and Contacts 0.20.0 (beta)**
+**What's new in Talk, Phone, Messages and Contacts 0.20.1 (beta)**
 
-The Plenty apps are now in **beta**: they work and people use them every day, but expect the odd rough edge.
+- **Call notes now follow your calls to a new phone.** Notes are matched to a call by when it was made and who it was with, so after **Move to a new phone** (or once your call history comes back) each note appears on the right call, even though the new phone numbers its calls differently. Notes from before 0.20.0 now go with Move too.
+- **Your Plenty Connect page says what the server didn't keep, and why.** It names the contact, call or text, gives the server's reason in plain words (too big, your space is full, kept private, and so on), and says how many more weren't kept either.
+- **Things that belong to this phone stay on it.** Muted conversations, message sounds and the SIM you chose for each number no longer travel with Move to a new phone or to your other phone, because they name this phone's own conversations, files and SIM cards.
+- **Same look as the rest of the Plenty apps:** rows wrap instead of cutting off, hint text is easier to read, the bottom of settings pages clears a tablet's taskbar, and About says "Version copied" when you tap the version.
+- **Phone sync handles big histories better:** very large call histories and text lists are sent in smaller parts.
 
-- **Sync with your other phone.** Pair two phones once by QR code (Settings, Plenty Connect, Other ways to sync) and your contacts, contact groups, call history and texts stay the same on both. It works over your own Wi-Fi, encrypted, with no server needed. Or keep them in step through a folder (a locked file per phone). If you've already paired your phones in another Plenty app, you can use that pairing here with one tap.
-  - Calls and texts are only added by your default phone and texting app (Android lets only them), so set Plenty Talk as both on each phone.
-  - Something deleted on one phone goes to the recycle bin on the other, so it can come back.
-- **Call notes travel with your calls.** A note on a call now goes to your Plenty Connect server with the call and comes back with it on a new phone. It also goes with **Move to a new phone** and to your other phone.
-- **Settings in the same order as every Plenty app:** Plenty Connect at the top, then Your data, Backups and the Recycle bin, then Talk's own settings, Notifications, Permissions, the look, Privacy and security, and Help.
-  - **Permissions** shows every permission the app uses, what it's for and whether it's allowed, plus being your default phone and texting app. Tap one to allow it.
-  - **Phone accounts** (Google, DAVx⁵ and others) now sits with Talk's own settings.
-  - **About** looks the same as in every Plenty app.
-- **Menus and pickers look like the rest of the Plenty apps:** speed dial, picking a number, the menu on pinned people and the sound picker for groups.
-- **Easier to read and use:** clearer hint text in search, buttons that say what they do to screen readers, and the keyboard no longer covers a call's note.
-- **Safer:** other apps can only open Talk's settings at the first page, and App lock with a fingerprint works in every part of the app.
-
-**Update your Plenty Connect server to 0.20.0** to keep call notes on the server. With an older server, calls still sync as before, just without their notes.
-
-**What this does to your data.** Nothing changes on its own. Your call notes are kept as they were (just stored a call at a time now). Sync with your other phone does nothing until you pair a phone.
+**What this does to your data.** Nothing is deleted. Your call notes stay where they are and are matched to calls once, in the background.
