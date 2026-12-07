@@ -1,9 +1,9 @@
 # household-phone: success
 
-- commit: 4c1c8f3f1e4034cf4d5dce1ea771dd831397e8cb
+- commit: e5dfee56432bff80fe5ab7416bce3515352a856c
 - ref: main
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/47715103970
-- time: 2026-12-07T01:22:34Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/47911930483
+- time: 2026-12-07T21:36:57Z
 
 ## Errors
 ```
@@ -115,19 +115,19 @@
 - Settings > Privacy and security > About Hide from screenshots: opened a dialog
 - Settings > Help: opened another app (com.android.chrome)
 - Settings > About: opened a new screen
-- Settings > About > Version, 0.20.0 (20): **nothing happened**
+- Settings > About > Version, 0.20.1 (21): changed something on the page
 - Settings > About > About Version: opened a dialog
 - Settings > About > Made by, Plenty Software: opened another app (com.android.chrome)
 - Settings > About > What's new: opened another app (com.android.chrome)
 - Settings > About > Fossify: opened another app (com.android.chrome)
 - Settings > About > About Fossify: opened a dialog
-- Settings > About > Fossify Phone and Contacts, by the Fossify team: opened another app (com.android.chrome)
+- Settings > About > Fossify Phone and Contacts, by the Fossify team: opened a web page in the browser
 - Settings > About > libphonenumber: opened another app (com.android.chrome)
 
 ## Scenarios (checked on the server)
 
-- first install, after the Plenty Connect app: {"devices": [["s1:QFHEl1IlL_c8-4pM0oJ6NLYdk_26Bl9_1YPAB-26wcI8Ei7JdA", "dev_57CovF7O.", "removed", null], ["s1:qAX6ypq8OrCcki06kUbXZFdcEGd7dGB4KXGkK5ybQwltnqoUcpc", "dev_rNE_TYkT.", "on", null], ["s1:PdmcjHp0oh80ubfH_UnDeftxypCAbHqtMan-AA_2yWl-S2afbaPyAWR4GthCg9H6Zno5aapr", "dev_qjRgVzic.", "on", null]], "records": {"calls": {"dev_C2wkZ5fG.": 1, "dev_kaKA0jN4.": 1, "dev_qjRgVzic.": 1, "dev_rNE_TYkT.": 1}}}
-- uninstalled and installed again: {"devices": [["s1:QFHEl1IlL_c8-4pM0oJ6NLYdk_26Bl9_1YPAB-26wcI8Ei7JdA", "dev_57CovF7O.", "removed", null], ["s1:qAX6ypq8OrCcki06kUbXZFdcEGd7dGB4KXGkK5ybQwltnqoUcpc", "dev_rNE_TYkT.", "on", null], ["s1:PdmcjHp0oh80ubfH_UnDeftxypCAbHqtMan-AA_2yWl-S2afbaPyAWR4GthCg9H6Zno5aapr", "dev_qjRgVzic.", "removed", "dev__p__J2KUxBw2"], ["s1:PdmcjHp0oh80ubfH_UnDeftxypCAbHqtMan-AA_2yWl-S2afbaPyAWR4GthCg9H6Zno5aapr", "dev__p__J2KU.", "on", null]], "records": {"calls": {"dev_C2wkZ5fG.": 1, "dev__p__J2KU.": 1, "dev_kaKA0jN4.": 1, "dev_rNE_TYkT.": 1}}}
-- left and joined again: {"devices": [["s1:QFHEl1IlL_c8-4pM0oJ6NLYdk_26Bl9_1YPAB-26wcI8Ei7JdA", "dev_57CovF7O.", "removed", null], ["s1:qAX6ypq8OrCcki06kUbXZFdcEGd7dGB4KXGkK5ybQwltnqoUcpc", "dev_rNE_TYkT.", "on", null], ["s1:PdmcjHp0oh80ubfH_UnDeftxypCAbHqtMan-AA_2yWl-S2afbaPyAWR4GthCg9H6Zno5aapr", "dev_qjRgVzic.", "removed", "dev__p__J2KUxBw2"], ["s1:PdmcjHp0oh80ubfH_UnDeftxypCAbHqtMan-AA_2yWl-S2afbaPyAWR4GthCg9H6Zno5aapr", "dev__p__J2KU.", "on", null]], "records": {"calls": {"dev_C2wkZ5fG.": 1, "dev__p__J2KU.": 1, "dev_kaKA0jN4.": 1, "dev_rNE_TYkT.": 1}}}
-2 problems
+- first install, after the Plenty Connect app: {"devices": [["s1:39h8gEf0Hy8HThM4iJnNSo3w2UwLIZwZxgbFl5Y0Nl5_HXr0jw", "dev_kUSwVmQN.", "removed", null], ["s1:t2Xwt9gEu5KeuRVyd24bQLPSMjdTckfGO9Vz-ibZKJX-Di077hU", "dev_tvzQ_nEt.", "on", null], ["s1:aq-dqZeJ0cU9_XYRJAOYvZZPvv3rPLwqvjNVPtQ9Qqlm6Rk4OSOHjLshoCdsWcoAoMSqgrnN", "dev_OK4N2a0W.", "on", null]], "records": {"calls": {"dev_OK4N2a0W.": 1, "dev_OS5F9PMf.": 1, "dev_hBUqwkHM.": 1, "dev_tvzQ_nEt.": 1}}}
+- uninstalled and installed again: {"devices": [["s1:39h8gEf0Hy8HThM4iJnNSo3w2UwLIZwZxgbFl5Y0Nl5_HXr0jw", "dev_kUSwVmQN.", "removed", null], ["s1:t2Xwt9gEu5KeuRVyd24bQLPSMjdTckfGO9Vz-ibZKJX-Di077hU", "dev_tvzQ_nEt.", "on", null], ["s1:aq-dqZeJ0cU9_XYRJAOYvZZPvv3rPLwqvjNVPtQ9Qqlm6Rk4OSOHjLshoCdsWcoAoMSqgrnN", "dev_OK4N2a0W.", "removed", "dev__J9w__SU7kZC"], ["s1:aq-dqZeJ0cU9_XYRJAOYvZZPvv3rPLwqvjNVPtQ9Qqlm6Rk4OSOHjLshoCdsWcoAoMSqgrnN", "dev__J9w__SU.", "on", null]], "records": {"calls": {"dev_OS5F9PMf.": 1, "dev__J9w__SU.": 1, "dev_hBUqwkHM.": 1, "dev_tvzQ_nEt.": 1}}}
+- left and joined again: {"devices": [["s1:39h8gEf0Hy8HThM4iJnNSo3w2UwLIZwZxgbFl5Y0Nl5_HXr0jw", "dev_kUSwVmQN.", "removed", null], ["s1:t2Xwt9gEu5KeuRVyd24bQLPSMjdTckfGO9Vz-ibZKJX-Di077hU", "dev_tvzQ_nEt.", "on", null], ["s1:aq-dqZeJ0cU9_XYRJAOYvZZPvv3rPLwqvjNVPtQ9Qqlm6Rk4OSOHjLshoCdsWcoAoMSqgrnN", "dev_OK4N2a0W.", "removed", "dev__J9w__SU7kZC"], ["s1:aq-dqZeJ0cU9_XYRJAOYvZZPvv3rPLwqvjNVPtQ9Qqlm6Rk4OSOHjLshoCdsWcoAoMSqgrnN", "dev__J9w__SU.", "on", null]], "records": {"calls": {"dev_OS5F9PMf.": 1, "dev__J9w__SU.": 1, "dev_hBUqwkHM.": 1, "dev_tvzQ_nEt.": 1}}}
+1 problems
 ```
