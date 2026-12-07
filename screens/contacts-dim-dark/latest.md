@@ -1,41 +1,39 @@
 # screens/contacts-dim-dark: success
 
-- commit: 4c1c8f3f1e4034cf4d5dce1ea771dd831397e8cb
+- commit: e5dfee56432bff80fe5ab7416bce3515352a856c
 - ref: main
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/47715103699
-- time: 2026-12-07T02:42:20Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/47911930065
+- time: 2026-12-07T23:42:34Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
-/home/runner/work/plenty-talk/plenty-talk/plenty-apps/tools/screens.py:552: DeprecationWarning: Testing an element's truth value will always return True in future versions.  Use specific 'len(elem)' or 'elem is not None' test instead.
-  n = find(name, clickable_only=True) or n
-Screen: dim-dark, 1080x2400
+Screen: dim-dark, 1080x2400, text 1x
 
 ## dark (not true black)
 
 - dark (not true black): main screen: opened Pin
-- Settings > Plenty Connect: opened a new screen or dialog
-- Settings > Sharing contact groups: opened a new screen or dialog
-- Settings > Other ways to sync: opened a new screen or dialog
-- Settings > Your data: opened a new screen or dialog
-- Settings > Backups: opened a new screen or dialog
-- Settings > Recycle bin: opened a new screen or dialog
-- Settings > Tabs: opened a new screen or dialog
-- Settings > Contacts: opened a new screen or dialog
-- Settings > Blocking: opened a new screen or dialog
-- Settings > Phone accounts: opened a new screen or dialog
-- Settings > Notifications: opened a new screen or dialog
-- Settings > Permissions: opened a new screen or dialog
-- Settings > Make it yours: opened a new screen or dialog
-- Settings > Accessibility: opened a new screen or dialog
-- Settings > Language and region: opened a new screen or dialog
-- Settings > Format: opened a new screen or dialog
-- Settings > Privacy and security: opened a new screen or dialog
+- Settings > Plenty Connect: opened a new screen
+- Settings > Sharing contact groups: opened a new screen
+- Settings > Other ways to sync: opened a new screen
+- Settings > Your data: opened a new screen
+- Settings > Backups: opened a new screen
+- Settings > Recycle bin: opened a new screen
+- Settings > Tabs: opened a new screen
+- Settings > Contacts: opened a new screen
+- Settings > Blocking: opened a new screen
+- Settings > Phone accounts: opened a new screen
+- Settings > Notifications: opened a new screen
+- Settings > Permissions: opened a new screen
+- Settings > Make it yours: opened a new screen
+- Settings > Accessibility: opened a new screen
+- Settings > Language and region: opened a new screen
+- Settings > Format: opened a new screen
+- Settings > Privacy and security: opened a new screen
 - Settings > Help: opened another app (com.android.chrome)
-- Settings > About: opened a new screen or dialog
+- Settings > About: opened a new screen
 
 ## The icon on the home screen
 
