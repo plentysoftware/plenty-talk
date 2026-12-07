@@ -38,6 +38,8 @@ class RecentsHelper(private val context: Context) {
 
         ContactsHelper(context).getContacts(getAll = true, showOnlyContactsWithNumbers = true) { contacts ->
             ensureBackgroundThread {
+                // notes that came with Move to a new phone are put on this phone's calls before they're shown
+                org.plentysoftware.talk.calls.CallExtras.refresh(context)
                 val privateContacts = MyContactsContentProvider.getContacts(context, privateCursor)
                 if (privateContacts.isNotEmpty()) {
                     contacts.addAll(privateContacts)
