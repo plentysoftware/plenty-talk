@@ -1,9 +1,9 @@
 # household-contacts-release: success
 
-- commit: 4c1c8f3f1e4034cf4d5dce1ea771dd831397e8cb
+- commit: e5dfee56432bff80fe5ab7416bce3515352a856c
 - ref: main
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/47715103970
-- time: 2026-12-07T01:15:09Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/47911930483
+- time: 2026-12-07T21:28:13Z
 
 ## Errors
 ```
@@ -115,7 +115,7 @@
 - Settings > Privacy and security > About Hide from screenshots: opened a dialog
 - Settings > Help: opened another app (com.android.chrome)
 - Settings > About: opened a new screen
-- Settings > About > Version, 0.20.0 (20): **nothing happened**
+- Settings > About > Version, 0.20.1 (21): changed something on the page
 - Settings > About > About Version: opened a dialog
 - Settings > About > Made by, Plenty Software: opened another app (com.android.chrome)
 - Settings > About > What's new: opened another app (com.android.chrome)
@@ -126,8 +126,8 @@
 
 ## Scenarios (checked on the server)
 
-- first install, after the Plenty Connect app: {"devices": [["s1:o6Fp1swyp27idu_0fUtzYzDOnM5PMXCk4KII3XrPdFYXTVefGA", "dev_aRANRK96.", "removed", null], ["s1:3v7YYDs4uU7W6JhCy1Tjyc4-pEX2LXTzdtUT-x6vKmKfu4bZBfw", "dev_eNIu04SB.", "on", null], ["s1:oN80-5AMdDkjf0e8VxXMNAr8ZRpVYhMK4oejVfpDVkjbmZJKkcD0elGP0XTRIKwe0xL8-It4", "dev_Ephf1Ydw.", "on", null]], "records": {"contacts": {"dev_Ephf1Ydw.": 1, "dev_Qw685Peh.": 1, "dev_eNIu04SB.": 1, "dev_kbNSBVNF.": 1}}}
-- uninstalled and installed again: {"devices": [["s1:o6Fp1swyp27idu_0fUtzYzDOnM5PMXCk4KII3XrPdFYXTVefGA", "dev_aRANRK96.", "removed", null], ["s1:3v7YYDs4uU7W6JhCy1Tjyc4-pEX2LXTzdtUT-x6vKmKfu4bZBfw", "dev_eNIu04SB.", "on", null], ["s1:oN80-5AMdDkjf0e8VxXMNAr8ZRpVYhMK4oejVfpDVkjbmZJKkcD0elGP0XTRIKwe0xL8-It4", "dev_Ephf1Ydw.", "removed", "dev_ACzQbsnv2xac"], ["s1:oN80-5AMdDkjf0e8VxXMNAr8ZRpVYhMK4oejVfpDVkjbmZJKkcD0elGP0XTRIKwe0xL8-It4", "dev_ACzQbsnv.", "on", null]], "records": {"contacts": {"dev_ACzQbsnv.": 1, "dev_Qw685Peh.": 1, "dev_eNIu04SB.": 1, "dev_kbNSBVNF.": 1}}}
-- left and joined again: {"devices": [["s1:o6Fp1swyp27idu_0fUtzYzDOnM5PMXCk4KII3XrPdFYXTVefGA", "dev_aRANRK96.", "removed", null], ["s1:3v7YYDs4uU7W6JhCy1Tjyc4-pEX2LXTzdtUT-x6vKmKfu4bZBfw", "dev_eNIu04SB.", "on", null], ["s1:oN80-5AMdDkjf0e8VxXMNAr8ZRpVYhMK4oejVfpDVkjbmZJKkcD0elGP0XTRIKwe0xL8-It4", "dev_Ephf1Ydw.", "removed", "dev_ACzQbsnv2xac"], ["s1:oN80-5AMdDkjf0e8VxXMNAr8ZRpVYhMK4oejVfpDVkjbmZJKkcD0elGP0XTRIKwe0xL8-It4", "dev_ACzQbsnv.", "on", null]], "records": {"contacts": {"dev_ACzQbsnv.": 1, "dev_Qw685Peh.": 1, "dev_eNIu04SB.": 1, "dev_kbNSBVNF.": 1}}}
-2 problems
+- first install, after the Plenty Connect app: {"devices": [["s1:4Xci6gTV2ZP0KMiN2BRAzCfeinh3lNEDPOO2x991ZIbzev-PYA", "dev_tKkfOP_e.", "removed", null], ["s1:ixjXkGQKdhss-7ms-nzYXfEf4Y4MpaE-LuV8YaL6K3Lsf1ZBXeE", "dev_tFH-wLFV.", "on", null], ["s1:lFC-Blrc-tRvHczkXYJM8x6KuX6lbf0RIxDkpuNDX2hgzsDZkXKwFs-AxAO-VkmNsxsSz0F0", "dev_dFn8-ksH.", "on", null]], "records": {"contacts": {"dev_81W3xkFO.": 1, "dev_dFn8-ksH.": 1, "dev_dUWL2FzA.": 1, "dev_tFH-wLFV.": 1}}}
+- uninstalled and installed again: {"devices": [["s1:4Xci6gTV2ZP0KMiN2BRAzCfeinh3lNEDPOO2x991ZIbzev-PYA", "dev_tKkfOP_e.", "removed", null], ["s1:ixjXkGQKdhss-7ms-nzYXfEf4Y4MpaE-LuV8YaL6K3Lsf1ZBXeE", "dev_tFH-wLFV.", "on", null], ["s1:lFC-Blrc-tRvHczkXYJM8x6KuX6lbf0RIxDkpuNDX2hgzsDZkXKwFs-AxAO-VkmNsxsSz0F0", "dev_dFn8-ksH.", "removed", "dev_5me33pnQG71i"], ["s1:lFC-Blrc-tRvHczkXYJM8x6KuX6lbf0RIxDkpuNDX2hgzsDZkXKwFs-AxAO-VkmNsxsSz0F0", "dev_5me33pnQ.", "on", null]], "records": {"contacts": {"dev_5me33pnQ.": 1, "dev_81W3xkFO.": 1, "dev_dUWL2FzA.": 1, "dev_tFH-wLFV.": 1}}}
+- left and joined again: {"devices": [["s1:4Xci6gTV2ZP0KMiN2BRAzCfeinh3lNEDPOO2x991ZIbzev-PYA", "dev_tKkfOP_e.", "removed", null], ["s1:ixjXkGQKdhss-7ms-nzYXfEf4Y4MpaE-LuV8YaL6K3Lsf1ZBXeE", "dev_tFH-wLFV.", "on", null], ["s1:lFC-Blrc-tRvHczkXYJM8x6KuX6lbf0RIxDkpuNDX2hgzsDZkXKwFs-AxAO-VkmNsxsSz0F0", "dev_dFn8-ksH.", "removed", "dev_5me33pnQG71i"], ["s1:lFC-Blrc-tRvHczkXYJM8x6KuX6lbf0RIxDkpuNDX2hgzsDZkXKwFs-AxAO-VkmNsxsSz0F0", "dev_5me33pnQ.", "on", null]], "records": {"contacts": {"dev_5me33pnQ.": 1, "dev_81W3xkFO.": 1, "dev_dUWL2FzA.": 1, "dev_tFH-wLFV.": 1}}}
+1 problems
 ```

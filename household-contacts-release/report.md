@@ -3,7 +3,6 @@
 ## Problems
 
 - Nothing happened after tapping **Settings > Plenty Connect > Sync now, Synced**
-- Nothing happened after tapping **Settings > About > Version, 0.20.0 (20)**
 Screen: normal, 1080x2400, text 1x (set up by the workflow)
 
 
@@ -889,9 +888,12 @@ Settings > About
 
 - Settings > About: opened a new screen
 
-- Settings > About > Version, 0.20.0 (20): **nothing happened**
+- Settings > About > Version, 0.20.1 (21): changed something on the page
 
-![Settings > About > About Version](shots/172-settings-about-about-version.png)  
+![Settings > About > Version, 0.20.1 (21) (changed)](shots/172-settings-about-version-0-20-1-21-changed.png)  
+Settings > About > Version, 0.20.1 (21) (changed)
+
+![Settings > About > About Version](shots/173-settings-about-about-version.png)  
 Settings > About > About Version
 
 - Settings > About > About Version: opened a dialog
@@ -902,7 +904,7 @@ Settings > About > About Version
 
 - Settings > About > Fossify: opened another app (com.android.chrome)
 
-![Settings > About > About Fossify](shots/173-settings-about-about-fossify.png)  
+![Settings > About > About Fossify](shots/174-settings-about-about-fossify.png)  
 Settings > About > About Fossify
 
 - Settings > About > About Fossify: opened a dialog
@@ -915,35 +917,35 @@ Settings > About > About Fossify
 ## Scenarios (checked on the server)
 
 
-- first install, after the Plenty Connect app: {"devices": [["s1:o6Fp1swyp27idu_0fUtzYzDOnM5PMXCk4KII3XrPdFYXTVefGA", "dev_aRANRK96.", "removed", null], ["s1:3v7YYDs4uU7W6JhCy1Tjyc4-pEX2LXTzdtUT-x6vKmKfu4bZBfw", "dev_eNIu04SB.", "on", null], ["s1:oN80-5AMdDkjf0e8VxXMNAr8ZRpVYhMK4oejVfpDVkjbmZJKkcD0elGP0XTRIKwe0xL8-It4", "dev_Ephf1Ydw.", "on", null]], "records": {"contacts": {"dev_Ephf1Ydw.": 1, "dev_Qw685Peh.": 1, "dev_eNIu04SB.": 1, "dev_kbNSBVNF.": 1}}}
+- first install, after the Plenty Connect app: {"devices": [["s1:4Xci6gTV2ZP0KMiN2BRAzCfeinh3lNEDPOO2x991ZIbzev-PYA", "dev_tKkfOP_e.", "removed", null], ["s1:ixjXkGQKdhss-7ms-nzYXfEf4Y4MpaE-LuV8YaL6K3Lsf1ZBXeE", "dev_tFH-wLFV.", "on", null], ["s1:lFC-Blrc-tRvHczkXYJM8x6KuX6lbf0RIxDkpuNDX2hgzsDZkXKwFs-AxAO-VkmNsxsSz0F0", "dev_dFn8-ksH.", "on", null]], "records": {"contacts": {"dev_81W3xkFO.": 1, "dev_dFn8-ksH.": 1, "dev_dUWL2FzA.": 1, "dev_tFH-wLFV.": 1}}}
 
-![reinstalled: first open 1](shots/174-reinstalled-first-open-1.png)  
+![reinstalled: first open 1](shots/175-reinstalled-first-open-1.png)  
 reinstalled: first open 1
 
-![reinstalled: first open 2](shots/175-reinstalled-first-open-2.png)  
+![reinstalled: first open 2](shots/176-reinstalled-first-open-2.png)  
 reinstalled: first open 2
 
-![reinstalled: first open 3](shots/176-reinstalled-first-open-3.png)  
+![reinstalled: first open 3](shots/177-reinstalled-first-open-3.png)  
 reinstalled: first open 3
 
-![reinstalled: after Use Plenty Connect](shots/177-reinstalled-after-use-plenty-connect.png)  
+![reinstalled: after Use Plenty Connect](shots/178-reinstalled-after-use-plenty-connect.png)  
 reinstalled: after Use Plenty Connect
 
-- uninstalled and installed again: {"devices": [["s1:o6Fp1swyp27idu_0fUtzYzDOnM5PMXCk4KII3XrPdFYXTVefGA", "dev_aRANRK96.", "removed", null], ["s1:3v7YYDs4uU7W6JhCy1Tjyc4-pEX2LXTzdtUT-x6vKmKfu4bZBfw", "dev_eNIu04SB.", "on", null], ["s1:oN80-5AMdDkjf0e8VxXMNAr8ZRpVYhMK4oejVfpDVkjbmZJKkcD0elGP0XTRIKwe0xL8-It4", "dev_Ephf1Ydw.", "removed", "dev_ACzQbsnv2xac"], ["s1:oN80-5AMdDkjf0e8VxXMNAr8ZRpVYhMK4oejVfpDVkjbmZJKkcD0elGP0XTRIKwe0xL8-It4", "dev_ACzQbsnv.", "on", null]], "records": {"contacts": {"dev_ACzQbsnv.": 1, "dev_Qw685Peh.": 1, "dev_eNIu04SB.": 1, "dev_kbNSBVNF.": 1}}}
+- uninstalled and installed again: {"devices": [["s1:4Xci6gTV2ZP0KMiN2BRAzCfeinh3lNEDPOO2x991ZIbzev-PYA", "dev_tKkfOP_e.", "removed", null], ["s1:ixjXkGQKdhss-7ms-nzYXfEf4Y4MpaE-LuV8YaL6K3Lsf1ZBXeE", "dev_tFH-wLFV.", "on", null], ["s1:lFC-Blrc-tRvHczkXYJM8x6KuX6lbf0RIxDkpuNDX2hgzsDZkXKwFs-AxAO-VkmNsxsSz0F0", "dev_dFn8-ksH.", "removed", "dev_5me33pnQG71i"], ["s1:lFC-Blrc-tRvHczkXYJM8x6KuX6lbf0RIxDkpuNDX2hgzsDZkXKwFs-AxAO-VkmNsxsSz0F0", "dev_5me33pnQ.", "on", null]], "records": {"contacts": {"dev_5me33pnQ.": 1, "dev_81W3xkFO.": 1, "dev_dUWL2FzA.": 1, "dev_tFH-wLFV.": 1}}}
 
-![reinstalled: main screen](shots/178-reinstalled-main-screen.png)  
+![reinstalled: main screen](shots/179-reinstalled-main-screen.png)  
 reinstalled: main screen
 
-![Plenty Connect page](shots/179-plenty-connect-page.png)  
+![Plenty Connect page](shots/180-plenty-connect-page.png)  
 Plenty Connect page
 
-![left Plenty Connect](shots/180-left-plenty-connect.png)  
+![left Plenty Connect](shots/181-left-plenty-connect.png)  
 left Plenty Connect
 
-![join screen](shots/181-join-screen.png)  
+![join screen](shots/182-join-screen.png)  
 join screen
 
-- left and joined again: {"devices": [["s1:o6Fp1swyp27idu_0fUtzYzDOnM5PMXCk4KII3XrPdFYXTVefGA", "dev_aRANRK96.", "removed", null], ["s1:3v7YYDs4uU7W6JhCy1Tjyc4-pEX2LXTzdtUT-x6vKmKfu4bZBfw", "dev_eNIu04SB.", "on", null], ["s1:oN80-5AMdDkjf0e8VxXMNAr8ZRpVYhMK4oejVfpDVkjbmZJKkcD0elGP0XTRIKwe0xL8-It4", "dev_Ephf1Ydw.", "removed", "dev_ACzQbsnv2xac"], ["s1:oN80-5AMdDkjf0e8VxXMNAr8ZRpVYhMK4oejVfpDVkjbmZJKkcD0elGP0XTRIKwe0xL8-It4", "dev_ACzQbsnv.", "on", null]], "records": {"contacts": {"dev_ACzQbsnv.": 1, "dev_Qw685Peh.": 1, "dev_eNIu04SB.": 1, "dev_kbNSBVNF.": 1}}}
+- left and joined again: {"devices": [["s1:4Xci6gTV2ZP0KMiN2BRAzCfeinh3lNEDPOO2x991ZIbzev-PYA", "dev_tKkfOP_e.", "removed", null], ["s1:ixjXkGQKdhss-7ms-nzYXfEf4Y4MpaE-LuV8YaL6K3Lsf1ZBXeE", "dev_tFH-wLFV.", "on", null], ["s1:lFC-Blrc-tRvHczkXYJM8x6KuX6lbf0RIxDkpuNDX2hgzsDZkXKwFs-AxAO-VkmNsxsSz0F0", "dev_dFn8-ksH.", "removed", "dev_5me33pnQG71i"], ["s1:lFC-Blrc-tRvHczkXYJM8x6KuX6lbf0RIxDkpuNDX2hgzsDZkXKwFs-AxAO-VkmNsxsSz0F0", "dev_5me33pnQ.", "on", null]], "records": {"contacts": {"dev_5me33pnQ.": 1, "dev_81W3xkFO.": 1, "dev_dUWL2FzA.": 1, "dev_tFH-wLFV.": 1}}}
 # The test household
 
 - Declan (admin): the app on the emulator joins as him.
@@ -961,5 +963,5 @@ join screen
 ## Server log
 ```
 plenty-connect: not set up yet. Open the web page and use this setup code: TEST-HOUS-EHLD
-Plenty Connect 0.20.2 on port 8787, data in /tmp/household-9djne9
+Plenty Connect 0.20.2 on port 8787, data in /tmp/household-eaLzdp
 ```
