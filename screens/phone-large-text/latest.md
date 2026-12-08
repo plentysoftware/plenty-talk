@@ -1,131 +1,131 @@
 # screens/phone-large-text: success
 
-- commit: 4c1c8f3f1e4034cf4d5dce1ea771dd831397e8cb
+- commit: e5dfee56432bff80fe5ab7416bce3515352a856c
 - ref: main
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/47715103699
-- time: 2026-12-07T03:05:40Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/47911930065
+- time: 2026-12-08T00:19:24Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
-- Settings > Calls and dialpad: opened a new screen or dialog
-- Settings > Calls and dialpad > Phone app, This app: opened another app (com.google.android.permissioncontroller)
-- Settings > Calls and dialpad > About Phone app: opened a new screen or dialog
-- Settings > Calls and dialpad > Voicemail: opened a new screen or dialog
-- Settings > Calls and dialpad > Show "Needs you": changed something on the page
-- Settings > Calls and dialpad > About Show "Needs you": opened a new screen or dialog
-- Settings > Calls and dialpad > Group calls from the same person: changed something on the page
-- Settings > Calls and dialpad > About Group calls from the same person: opened a new screen or dialog
-- Settings > Calls and dialpad > Ask before calling: changed something on the page
-- Settings > Calls and dialpad > About Ask before calling: opened a new screen or dialog
-- Settings > Calls and dialpad > Turn the screen off at your ear: changed something on the page
-- Settings > Calls and dialpad > About Turn the screen off at your ear: opened a new screen or dialog
-- Settings > Calls and dialpad > Tap to answer: changed something on the page
-- Settings > Calls and dialpad > About Tap to answer: opened a new screen or dialog
-- Settings > Calls and dialpad > Incoming calls full screen: changed something on the page
-- Settings > Calls and dialpad > About Incoming calls full screen: opened a new screen or dialog
-- Settings > Calls and dialpad > Calling accounts: opened another app (com.android.phone)
-- Settings > Calls and dialpad > Speed dial: opened a new screen or dialog
-- Settings > Calls and dialpad > Open the dialpad when the app opens: changed something on the page
-- Settings > Calls and dialpad > Hide dialpad numbers: changed something on the page
-- Settings > Calls and dialpad > About Hide dialpad numbers: opened a new screen or dialog
-- Settings > Calls and dialpad > Vibrate on key press: changed something on the page
-- Settings > Calls and dialpad > Key tones: changed something on the page
-- Settings > Contacts: opened a new screen or dialog
-- Settings > Contacts > Contacts to show: opened a new screen or dialog
-- Settings > Contacts > About Contacts to show: opened a new screen or dialog
-- Settings > Contacts > Contact fields shown: opened a new screen or dialog
-- Settings > Contacts > Merge duplicate contacts: changed something on the page
-- Settings > Contacts > About Merge duplicate contacts: opened a new screen or dialog
-- Settings > Contacts > Show private contacts: changed something on the page
-- Settings > Contacts > About Show private contacts: opened a new screen or dialog
-- Settings > Contacts > Start names with surname: changed something on the page
-- Settings > Contacts > About Start names with surname: opened a new screen or dialog
-- Settings > Contacts > Format phone numbers: changed something on the page
-- Settings > Contacts > About Format phone numbers: opened a new screen or dialog
-- Settings > Contacts > Emergency contacts: opened a new screen or dialog
-- Settings > Contacts > About Emergency contacts: opened a new screen or dialog
-- Settings > Contacts > Birthdays in Plenty Calendar: opened a new screen or dialog
-- Settings > Contacts > About Birthdays in Plenty Calendar: opened a new screen or dialog
-- Settings > Contacts > Find duplicates: opened a new screen or dialog
-- Settings > Contacts > About Find duplicates: opened a new screen or dialog
-- Settings > Contacts > Only contacts with numbers: changed something on the page
-- Settings > Contacts > Show contact photos: changed something on the page
-- Settings > Contacts > Show numbers in the list: changed something on the page
-- Settings > Blocking: opened a new screen or dialog
-- Settings > Blocking > Block a number: opened a new screen or dialog
-- Settings > Blocking > About Block a number: opened a new screen or dialog
-- Settings > Blocking > Block numbers not in contacts: changed something on the page
-- Settings > Blocking > About Block numbers not in contacts: opened a new screen or dialog
-- Settings > Blocking > Block hidden numbers: changed something on the page
-- Settings > Blocking > About Block hidden numbers: opened a new screen or dialog
-- Settings > Blocking > Silence unknown callers: changed something on the page
-- Settings > Blocking > About Silence unknown callers: opened a new screen or dialog
-- Settings > Phone accounts: opened a new screen or dialog
-- Settings > Phone accounts > Get DAVx⁵: opened another app (com.android.chrome)
-- Settings > Phone accounts > About Get DAVx⁵: opened a new screen or dialog
-- Settings > Phone accounts > Phone storage: changed something on the page
-- Settings > Phone accounts > Add an account: opened another app (com.android.settings)
-- Settings > Phone accounts > About Add an account: opened a new screen or dialog
-- Settings > Phone accounts > Phone's sync settings: opened another app (com.android.settings)
-- Settings > Notifications: opened a new screen or dialog
-- Settings > Notifications > Notification settings: opened another app (com.android.settings)
-- Settings > Notifications > About Notification settings: opened a new screen or dialog
-- Settings > Permissions: opened a new screen or dialog
+- Settings > Permissions: opened a new screen
 - Settings > Permissions > Notifications, Allowed: opened another app (com.android.settings)
-- Settings > Permissions > About Notifications: opened a new screen or dialog
+- Settings > Permissions > About Notifications: opened a dialog
 - Settings > Permissions > Contacts, Allowed: opened another app (com.android.settings)
-- Settings > Permissions > About Contacts: opened a new screen or dialog
+- Settings > Permissions > About Contacts: opened a dialog
 - Settings > Permissions > Phone, Allowed: opened another app (com.android.settings)
-- Settings > Permissions > About Phone: opened a new screen or dialog
+- Settings > Permissions > About Phone: opened a dialog
 - Settings > Permissions > Microphone, Allowed: opened another app (com.android.settings)
-- Settings > Permissions > About Microphone: opened a new screen or dialog
+- Settings > Permissions > About Microphone: opened a dialog
 - Settings > Permissions > Camera, Allowed: opened another app (com.android.settings)
-- Settings > Permissions > About Camera: opened a new screen or dialog
+- Settings > Permissions > About Camera: opened a dialog
 - Settings > Permissions > Full-screen alerts, Allowed: opened another app (com.android.settings)
-- Settings > Permissions > About Full-screen alerts: opened a new screen or dialog
+- Settings > Permissions > About Full-screen alerts: opened a dialog
 - Settings > Permissions > Phone app, Allowed: opened another app (com.google.android.permissioncontroller)
-- Settings > Permissions > About Phone app: opened a new screen or dialog
-- Settings > Permissions > Set as default: opened a new screen or dialog
-- Settings > Permissions > About Set as default: opened a new screen or dialog
+- Settings > Permissions > About Phone app: opened a dialog
+- Settings > Permissions > Set as default: opened a dialog
+- Settings > Permissions > About Set as default: opened a dialog
 - Settings > Permissions > App permissions: opened another app (com.android.settings)
-- Settings > Permissions > About App permissions: opened a new screen or dialog
-- Settings > Make it yours: opened a new screen or dialog
-- Settings > Make it yours > Light or dark, Follow phone: opened a new screen or dialog
-- Settings > Make it yours > About Light or dark: opened a new screen or dialog
-- Settings > Make it yours > Style, Plenty: opened a new screen or dialog
-- Settings > Make it yours > About Style: opened a new screen or dialog
+- Settings > Permissions > About App permissions: opened a dialog
+- Settings > Make it yours: opened a new screen
+- Settings > Make it yours > Light or dark, Follow phone: opened a dialog
+- Settings > Make it yours > About Light or dark: opened a dialog
+- Settings > Make it yours > Style, Plenty: opened a dialog
+- Settings > Make it yours > About Style: opened a dialog
 - Settings > Make it yours > True black in dark mode: changed something on the page
-- Settings > Make it yours > About True black in dark mode: opened a new screen or dialog
-- Settings > Make it yours > Use the Plenty Apps colours: opened a new screen or dialog
+- Settings > Make it yours > About True black in dark mode: opened a dialog
+- Settings > Make it yours > Use the Plenty Apps colours: changed something on the page
+- Settings > Make it yours > About Use the Plenty Apps colours: opened a dialog
+- Settings > Make it yours > Accent colour, Yellow #FFD166: opened a dialog
+- Settings > Make it yours > About Accent colour: opened a dialog
+- Settings > Make it yours > Theme colour, Dark teal #0E4A4A: opened a dialog
+- Settings > Make it yours > About Theme colour: opened a dialog
+- Settings > Make it yours > Corners, Round: opened a dialog
+- Settings > Make it yours > About Corners: opened a dialog
+- Settings > Make it yours > Spacing, Normal: opened a dialog
+- Settings > Make it yours > About Spacing: opened a dialog
+- Settings > Make it yours > Names under the tabs, Always: opened a dialog
+- Settings > Make it yours > About Names under the tabs: opened a dialog
+- Settings > Accessibility: opened a new screen
+- Settings > Accessibility > Bold text: changed something on the page
+- Settings > Accessibility > About Bold text: opened a dialog
+- Settings > Accessibility > High contrast: changed something on the page
+- Settings > Accessibility > About High contrast: opened a dialog
+- Settings > Accessibility > Easier reading spacing: changed something on the page
+- Settings > Accessibility > About Easier reading spacing: opened a dialog
+- Settings > Accessibility > Show ticks on switches: changed something on the page
+- Settings > Accessibility > About Show ticks on switches: opened a dialog
+- Settings > Accessibility > Bigger buttons: changed something on the page
+- Settings > Accessibility > About Bigger buttons: opened a dialog
+- Settings > Accessibility > No swiping: changed something on the page
+- Settings > Accessibility > About No swiping: opened a dialog
+- Settings > Accessibility > Less motion: changed something on the page
+- Settings > Accessibility > About Less motion: opened a dialog
+- Settings > Accessibility > Messages stay longer: changed something on the page
+- Settings > Accessibility > About Messages stay longer: opened a dialog
+- Settings > Accessibility > Phone's accessibility settings: opened another app (com.android.settings)
+- Settings > Language and region: opened a new screen
+- Settings > Language and region > Language, English: opened a dialog
+- Settings > Language and region > About Language: opened a dialog
+- Settings > Language and region > Region, As the phone: United States: opened a dialog
+- Settings > Language and region > About Region: opened a dialog
+- Settings > Language and region > Format: opened a new screen
+- Settings > Format: opened a new screen
+- Settings > Format > Units, Region default: Imperial: opened a dialog
+- Settings > Format > About Units: opened a dialog
+- Settings > Format > Temperature, Region default: Fahrenheit (°F): opened a dialog
+- Settings > Format > About Temperature: opened a dialog
+- Settings > Format > Currency, Region default: US Dollar (USD): opened a dialog
+- Settings > Format > About Currency: opened a dialog
+- Settings > Format > Date format, Region default: 12/07/2026: opened a dialog
+- Settings > Format > About Date format: opened a dialog
+- Settings > Format > Time format, Region default: 12-hour: opened a dialog
+- Settings > Format > About Time format: opened a dialog
+- Settings > Format > First day of the week, Region default: Sunday: opened a dialog
+- Settings > Format > About First day of the week: opened a dialog
+- Settings > Privacy and security: opened a new screen
+- Settings > Privacy and security > App lock, Off: opened a dialog
+- Settings > Privacy and security > About App lock: opened a dialog
+- Settings > Privacy and security > Hide from screenshots: changed something on the page
+- Settings > Privacy and security > About Hide from screenshots: opened a dialog
+- Settings > Help: opened another app (com.android.chrome)
+- Settings > About: opened a new screen
+- Settings > About > Version, 0.20.1 (21): changed something on the page
+- Settings > About > About Version: opened a dialog
+- Settings > About > Made by, Plenty Software: opened another app (com.android.chrome)
+- Settings > About > What's new: opened another app (com.android.chrome)
+- Settings > About > Fossify: opened another app (com.android.chrome)
+- Settings > About > About Fossify: opened a dialog
+- Settings > About > Fossify Phone and Contacts, by the Fossify team: opened another app (com.android.chrome)
+- Settings > About > libphonenumber: opened another app (com.android.chrome)
 
 ## dark (true black)
 
 - dark (true black): main screen: opened Pin
 - dark (true black): tab Calls, tab 1 of 2: opened Pin
 - dark (true black): tab Contacts, tab 2 of 2: opened Pin
-- Settings > Plenty Connect: opened a new screen or dialog
-- Settings > Sharing contact groups: opened a new screen or dialog
-- Settings > Other ways to sync: opened a new screen or dialog
-- Settings > Your data: opened a new screen or dialog
-- Settings > Backups: opened a new screen or dialog
-- Settings > Recycle bin: opened a new screen or dialog
-- Settings > Tabs: opened a new screen or dialog
-- Settings > Calls and dialpad: opened a new screen or dialog
-- Settings > Contacts: opened a new screen or dialog
-- Settings > Blocking: opened a new screen or dialog
-- Settings > Phone accounts: opened a new screen or dialog
-- Settings > Notifications: opened a new screen or dialog
-- Settings > Permissions: opened a new screen or dialog
-- Settings > Make it yours: opened a new screen or dialog
-- Settings > Accessibility: opened a new screen or dialog
-- Settings > Language and region: opened a new screen or dialog
-- Settings > Format: opened a new screen or dialog
-- Settings > Privacy and security: opened a new screen or dialog
+- Settings > Plenty Connect: opened a new screen
+- Settings > Sharing contact groups: opened a new screen
+- Settings > Other ways to sync: opened a new screen
+- Settings > Your data: opened a new screen
+- Settings > Backups: opened a new screen
+- Settings > Recycle bin: opened a new screen
+- Settings > Tabs: opened a new screen
+- Settings > Calls and dialpad: opened a new screen
+- Settings > Contacts: opened a new screen
+- Settings > Blocking: opened a new screen
+- Settings > Phone accounts: opened a new screen
+- Settings > Notifications: opened a new screen
+- Settings > Permissions: opened a new screen
+- Settings > Make it yours: opened a new screen
+- Settings > Accessibility: opened a new screen
+- Settings > Language and region: opened a new screen
+- Settings > Format: opened a new screen
+- Settings > Privacy and security: opened a new screen
 - Settings > Help: opened another app (com.android.chrome)
-- Settings > About: opened a new screen or dialog
+- Settings > About: opened a new screen
 
 ## The icon on the home screen
 
