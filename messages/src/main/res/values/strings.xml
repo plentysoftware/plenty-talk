@@ -148,7 +148,7 @@
     <string name="sms_error_bluetooth">Message not sent: Bluetooth error</string>
     <string name="sms_error_emergency">Message not sent: emergency mode is active</string>
     <string name="sms_error_no_sim_selected">Message not sent: choose a SIM for messages</string>
-    <string name="sms_error_user_not_allowed">Message not sent: this user can\'t send messages</string>
+    <string name="sms_error_user_not_allowed">Message not sent: this person can\'t send messages</string>
     <string name="sms_error_network_not_ready">Message not sent: network not ready</string>
     <string name="sms_error_sim_missing">Message not sent: no SIM found</string>
     <string name="sms_error_call_in_progress">Message not sent. Try again after your call</string>
