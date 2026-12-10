@@ -107,46 +107,49 @@ Settings > Blocking
 
 - Settings > Blocking: opened a new screen
 
-- Settings > Phone accounts: opened another app (com.google.android.apps.nexuslauncher)
+![Settings > Phone accounts](shots/025-settings-phone-accounts.png)  
+Settings > Phone accounts
 
-![Settings > Notifications](shots/025-settings-notifications.png)  
+- Settings > Phone accounts: opened a new screen
+
+![Settings > Notifications](shots/026-settings-notifications.png)  
 Settings > Notifications
 
 - Settings > Notifications: opened a new screen
 
-![Settings > Permissions](shots/026-settings-permissions.png)  
+![Settings > Permissions](shots/027-settings-permissions.png)  
 Settings > Permissions
 
 - Settings > Permissions: opened a new screen
 
-![Settings > Make it yours](shots/027-settings-make-it-yours.png)  
+![Settings > Make it yours](shots/028-settings-make-it-yours.png)  
 Settings > Make it yours
 
 - Settings > Make it yours: opened a new screen
 
-![Settings > Accessibility](shots/028-settings-accessibility.png)  
+![Settings > Accessibility](shots/029-settings-accessibility.png)  
 Settings > Accessibility
 
 - Settings > Accessibility: opened a new screen
 
-![Settings > Language and region](shots/029-settings-language-and-region.png)  
+![Settings > Language and region](shots/030-settings-language-and-region.png)  
 Settings > Language and region
 
 - Settings > Language and region: opened a new screen
 
-![Settings > Format](shots/030-settings-format.png)  
+![Settings > Format](shots/031-settings-format.png)  
 Settings > Format
 
 - Settings > Format: opened a new screen
 
-![Settings > Privacy and security](shots/031-settings-privacy-and-security.png)  
+![Settings > Privacy and security](shots/032-settings-privacy-and-security.png)  
 Settings > Privacy and security
 
 - Settings > Privacy and security: opened a new screen
 
 - Settings > Help: opened another app (com.android.chrome)
 
-![Settings > About](shots/032-settings-about.png)  
+![Settings > About](shots/033-settings-about.png)  
 Settings > About
 
 - Settings > About: opened a new screen
@@ -155,5 +158,5 @@ Settings > About
 ## The icon on the home screen
 
 
-![app drawer](shots/033-app-drawer.png)  
+![app drawer](shots/034-app-drawer.png)  
 app drawer

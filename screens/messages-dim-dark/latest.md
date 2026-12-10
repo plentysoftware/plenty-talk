@@ -1,9 +1,9 @@
 # screens/messages-dim-dark: success
 
-- commit: e5dfee56432bff80fe5ab7416bce3515352a856c
+- commit: a69bd2c448d13a67bbe6501ee86e88bafabe2fbe
 - ref: main
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/47911930065
-- time: 2026-12-07T23:58:50Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/48425029110
+- time: 2026-12-10T02:15:37Z
 
 ## Errors
 ```
@@ -27,7 +27,7 @@ Screen: dim-dark, 1080x2400, text 1x
 - Settings > Messages: opened a new screen
 - Settings > Contacts: opened a new screen
 - Settings > Blocking: opened a new screen
-- Settings > Phone accounts: opened another app (com.google.android.apps.nexuslauncher)
+- Settings > Phone accounts: opened a new screen
 - Settings > Notifications: opened a new screen
 - Settings > Permissions: opened a new screen
 - Settings > Make it yours: opened a new screen
