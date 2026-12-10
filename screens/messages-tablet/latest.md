@@ -1,17 +1,15 @@
 # screens/messages-tablet: success
 
-- commit: e5dfee56432bff80fe5ab7416bce3515352a856c
+- commit: a69bd2c448d13a67bbe6501ee86e88bafabe2fbe
 - ref: main
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/47911930065
-- time: 2026-12-08T00:13:23Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/48425029110
+- time: 2026-12-10T02:30:37Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
-- Settings > Blocking > Block numbers not in contacts: changed something on the page
-- Settings > Blocking > About Block numbers not in contacts: opened a dialog
 - Settings > Blocking > Block hidden numbers: changed something on the page
 - Settings > Blocking > About Block hidden numbers: opened a dialog
 - Settings > Blocking > Block a word: opened a dialog
@@ -82,7 +80,7 @@
 - Settings > Format > About Temperature: opened a dialog
 - Settings > Format > Currency, Region default: US Dollar (USD): opened a dialog
 - Settings > Format > About Currency: opened a dialog
-- Settings > Format > Date format, Region default: 12/07/2026: opened a dialog
+- Settings > Format > Date format, Region default: 12/10/2026: opened a dialog
 - Settings > Format > About Date format: opened a dialog
 - Settings > Format > Time format, Region default: 12-hour: opened a dialog
 - Settings > Format > About Time format: opened a dialog
@@ -95,9 +93,11 @@
 - Settings > Privacy and security > About Hide from screenshots: opened a dialog
 - Settings > Help: opened another app (com.android.chrome)
 - Settings > About: opened a new screen
-- Settings > About > Version, 0.20.1 (21): changed something on the page
+- Settings > About > Version, 0.20.4 (22): changed something on the page
 - Settings > About > About Version: opened a dialog
 - Settings > About > Made by, Plenty Software: opened another app (com.android.chrome)
+- Settings > About > Privacy: opened another app (com.android.chrome)
+- Settings > About > About Privacy: opened a dialog
 - Settings > About > What's new: opened another app (com.android.chrome)
 - Settings > About > Fossify: opened another app (com.android.chrome)
 - Settings > About > About Fossify: opened a dialog
