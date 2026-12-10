@@ -2,7 +2,7 @@
 
 ## Problems
 
-- The screen size 2400x1080 (density 420) didn't take, so this run checks the normal screen
+None found.
 Screen: sideways, 2400x1080, text 1x
 
 
@@ -659,10 +659,10 @@ Settings > Format > About Currency
 
 - Settings > Format > About Currency: opened a dialog
 
-![Settings > Format > Date format, Region default: 12/07/2026](shots/129-settings-format-date-format-region-default-12-07-2026.png)  
-Settings > Format > Date format, Region default: 12/07/2026
+![Settings > Format > Date format, Region default: 12/10/2026](shots/129-settings-format-date-format-region-default-12-10-2026.png)  
+Settings > Format > Date format, Region default: 12/10/2026
 
-- Settings > Format > Date format, Region default: 12/07/2026: opened a dialog
+- Settings > Format > Date format, Region default: 12/10/2026: opened a dialog
 
 ![Settings > Format > About Date format](shots/130-settings-format-about-date-format.png)  
 Settings > Format > About Date format
@@ -721,10 +721,10 @@ Settings > About
 
 - Settings > About: opened a new screen
 
-- Settings > About > Version, 0.20.1 (21): changed something on the page
+- Settings > About > Version, 0.20.4 (22): changed something on the page
 
-![Settings > About > Version, 0.20.1 (21) (changed)](shots/141-settings-about-version-0-20-1-21-changed.png)  
-Settings > About > Version, 0.20.1 (21) (changed)
+![Settings > About > Version, 0.20.4 (22) (changed)](shots/141-settings-about-version-0-20-4-22-changed.png)  
+Settings > About > Version, 0.20.4 (22) (changed)
 
 ![Settings > About > About Version](shots/142-settings-about-about-version.png)  
 Settings > About > About Version
@@ -733,11 +733,18 @@ Settings > About > About Version
 
 - Settings > About > Made by, Plenty Software: opened another app (com.android.chrome)
 
-- Settings > About > What's new: opened a web page in the browser
+- Settings > About > Privacy: opened another app (com.android.chrome)
+
+![Settings > About > About Privacy](shots/143-settings-about-about-privacy.png)  
+Settings > About > About Privacy
+
+- Settings > About > About Privacy: opened a dialog
+
+- Settings > About > What's new: opened another app (com.android.chrome)
 
 - Settings > About > Fossify: opened another app (com.android.chrome)
 
-![Settings > About > About Fossify](shots/143-settings-about-about-fossify.png)  
+![Settings > About > About Fossify](shots/144-settings-about-about-fossify.png)  
 Settings > About > About Fossify
 
 - Settings > About > About Fossify: opened a dialog
@@ -750,123 +757,123 @@ Settings > About > About Fossify
 ## dark (true black)
 
 
-![dark (true black): first open 1](shots/144-dark-true-black-first-open-1.png)  
+![dark (true black): first open 1](shots/145-dark-true-black-first-open-1.png)  
 dark (true black): first open 1
 
-![dark (true black): first open 2](shots/145-dark-true-black-first-open-2.png)  
+![dark (true black): first open 2](shots/146-dark-true-black-first-open-2.png)  
 dark (true black): first open 2
 
-![dark (true black): first open 3](shots/146-dark-true-black-first-open-3.png)  
+![dark (true black): first open 3](shots/147-dark-true-black-first-open-3.png)  
 dark (true black): first open 3
 
-![dark (true black): first open 4](shots/147-dark-true-black-first-open-4.png)  
+![dark (true black): first open 4](shots/148-dark-true-black-first-open-4.png)  
 dark (true black): first open 4
 
-![dark (true black): main screen](shots/148-dark-true-black-main-screen.png)  
+![dark (true black): main screen](shots/149-dark-true-black-main-screen.png)  
 dark (true black): main screen
 
-![dark (true black): main screen: Pin](shots/149-dark-true-black-main-screen-pin.png)  
+![dark (true black): main screen: Pin](shots/150-dark-true-black-main-screen-pin.png)  
 dark (true black): main screen: Pin
 
 - dark (true black): main screen: opened Pin
 
-![dark (true black): top bar Filter](shots/150-dark-true-black-top-bar-filter.png)  
+![dark (true black): top bar Filter](shots/151-dark-true-black-top-bar-filter.png)  
 dark (true black): top bar Filter
 
-![dark (true black): top bar Sort](shots/151-dark-true-black-top-bar-sort.png)  
+![dark (true black): top bar Sort](shots/152-dark-true-black-top-bar-sort.png)  
 dark (true black): top bar Sort
 
-![dark (true black): settings](shots/152-dark-true-black-settings.png)  
+![dark (true black): settings](shots/153-dark-true-black-settings.png)  
 dark (true black): settings
 
-![Settings > Plenty Connect](shots/153-settings-plenty-connect.png)  
+![Settings > Plenty Connect](shots/154-settings-plenty-connect.png)  
 Settings > Plenty Connect
 
 - Settings > Plenty Connect: opened a new screen
 
-![Settings > Sharing contact groups](shots/154-settings-sharing-contact-groups.png)  
+![Settings > Sharing contact groups](shots/155-settings-sharing-contact-groups.png)  
 Settings > Sharing contact groups
 
 - Settings > Sharing contact groups: opened a new screen
 
-![Settings > Other ways to sync](shots/155-settings-other-ways-to-sync.png)  
+![Settings > Other ways to sync](shots/156-settings-other-ways-to-sync.png)  
 Settings > Other ways to sync
 
 - Settings > Other ways to sync: opened a new screen
 
-![Settings > Your data](shots/156-settings-your-data.png)  
+![Settings > Your data](shots/157-settings-your-data.png)  
 Settings > Your data
 
 - Settings > Your data: opened a new screen
 
-![Settings > Backups](shots/157-settings-backups.png)  
+![Settings > Backups](shots/158-settings-backups.png)  
 Settings > Backups
 
 - Settings > Backups: opened a new screen
 
-![Settings > Recycle bin](shots/158-settings-recycle-bin.png)  
+![Settings > Recycle bin](shots/159-settings-recycle-bin.png)  
 Settings > Recycle bin
 
 - Settings > Recycle bin: opened a new screen
 
-![Settings > Tabs](shots/159-settings-tabs.png)  
+![Settings > Tabs](shots/160-settings-tabs.png)  
 Settings > Tabs
 
 - Settings > Tabs: opened a new screen
 
-![Settings > Contacts](shots/160-settings-contacts.png)  
+![Settings > Contacts](shots/161-settings-contacts.png)  
 Settings > Contacts
 
 - Settings > Contacts: opened a new screen
 
-![Settings > Blocking](shots/161-settings-blocking.png)  
+![Settings > Blocking](shots/162-settings-blocking.png)  
 Settings > Blocking
 
 - Settings > Blocking: opened a new screen
 
-![Settings > Phone accounts](shots/162-settings-phone-accounts.png)  
+![Settings > Phone accounts](shots/163-settings-phone-accounts.png)  
 Settings > Phone accounts
 
 - Settings > Phone accounts: opened a new screen
 
-![Settings > Notifications](shots/163-settings-notifications.png)  
+![Settings > Notifications](shots/164-settings-notifications.png)  
 Settings > Notifications
 
 - Settings > Notifications: opened a new screen
 
-![Settings > Permissions](shots/164-settings-permissions.png)  
+![Settings > Permissions](shots/165-settings-permissions.png)  
 Settings > Permissions
 
 - Settings > Permissions: opened a new screen
 
-![Settings > Make it yours](shots/165-settings-make-it-yours.png)  
+![Settings > Make it yours](shots/166-settings-make-it-yours.png)  
 Settings > Make it yours
 
 - Settings > Make it yours: opened a new screen
 
-![Settings > Accessibility](shots/166-settings-accessibility.png)  
+![Settings > Accessibility](shots/167-settings-accessibility.png)  
 Settings > Accessibility
 
 - Settings > Accessibility: opened a new screen
 
-![Settings > Language and region](shots/167-settings-language-and-region.png)  
+![Settings > Language and region](shots/168-settings-language-and-region.png)  
 Settings > Language and region
 
 - Settings > Language and region: opened a new screen
 
-![Settings > Format](shots/168-settings-format.png)  
+![Settings > Format](shots/169-settings-format.png)  
 Settings > Format
 
 - Settings > Format: opened a new screen
 
-![Settings > Privacy and security](shots/169-settings-privacy-and-security.png)  
+![Settings > Privacy and security](shots/170-settings-privacy-and-security.png)  
 Settings > Privacy and security
 
 - Settings > Privacy and security: opened a new screen
 
-- Settings > Help: opened a web page in the browser
+- Settings > Help: opened another app (com.android.chrome)
 
-![Settings > About](shots/170-settings-about.png)  
+![Settings > About](shots/171-settings-about.png)  
 Settings > About
 
 - Settings > About: opened a new screen
@@ -875,5 +882,5 @@ Settings > About
 ## The icon on the home screen
 
 
-![app drawer](shots/171-app-drawer.png)  
+![app drawer](shots/172-app-drawer.png)  
 app drawer
