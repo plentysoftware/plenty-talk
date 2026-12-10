@@ -1,17 +1,15 @@
 # household-phone: success
 
-- commit: e5dfee56432bff80fe5ab7416bce3515352a856c
+- commit: a69bd2c448d13a67bbe6501ee86e88bafabe2fbe
 - ref: main
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/47911930483
-- time: 2026-12-07T21:36:57Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/48425029786
+- time: 2026-12-10T00:09:54Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
-- Settings > Blocking > About Silence unknown callers: opened a dialog
-- Settings > Phone accounts: opened a new screen
 - Settings > Phone accounts > Get DAVx⁵: opened another app (com.android.chrome)
 - Settings > Phone accounts > About Get DAVx⁵: opened a dialog
 - Settings > Phone accounts > Phone storage: changed something on the page
@@ -89,7 +87,7 @@
 - Settings > Language and region > Format > About Temperature: opened a dialog
 - Settings > Language and region > Format > Currency, Region default: US Dollar (USD): opened a dialog
 - Settings > Language and region > Format > About Currency: opened a dialog
-- Settings > Language and region > Format > Date format, Region default: 12/07/2026: opened a dialog
+- Settings > Language and region > Format > Date format, Region default: 12/09/2026: opened a dialog
 - Settings > Language and region > Format > About Date format: opened a dialog
 - Settings > Language and region > Format > Time format, Region default: 12-hour: opened a dialog
 - Settings > Language and region > Format > About Time format: opened a dialog
@@ -102,7 +100,7 @@
 - Settings > Format > About Temperature: opened a dialog
 - Settings > Format > Currency, Region default: US Dollar (USD): opened a dialog
 - Settings > Format > About Currency: opened a dialog
-- Settings > Format > Date format, Region default: 12/07/2026: opened a dialog
+- Settings > Format > Date format, Region default: 12/09/2026: opened a dialog
 - Settings > Format > About Date format: opened a dialog
 - Settings > Format > Time format, Region default: 12-hour: opened a dialog
 - Settings > Format > About Time format: opened a dialog
@@ -115,19 +113,21 @@
 - Settings > Privacy and security > About Hide from screenshots: opened a dialog
 - Settings > Help: opened another app (com.android.chrome)
 - Settings > About: opened a new screen
-- Settings > About > Version, 0.20.1 (21): changed something on the page
+- Settings > About > Version, 0.20.4 (22): changed something on the page
 - Settings > About > About Version: opened a dialog
 - Settings > About > Made by, Plenty Software: opened another app (com.android.chrome)
+- Settings > About > Privacy: opened another app (com.android.chrome)
+- Settings > About > About Privacy: opened a dialog
 - Settings > About > What's new: opened another app (com.android.chrome)
-- Settings > About > Fossify: opened another app (com.android.chrome)
+- Settings > About > Fossify: opened a web page in the browser
 - Settings > About > About Fossify: opened a dialog
-- Settings > About > Fossify Phone and Contacts, by the Fossify team: opened a web page in the browser
+- Settings > About > Fossify Phone and Contacts, by the Fossify team: opened another app (com.android.chrome)
 - Settings > About > libphonenumber: opened another app (com.android.chrome)
 
 ## Scenarios (checked on the server)
 
-- first install, after the Plenty Connect app: {"devices": [["s1:39h8gEf0Hy8HThM4iJnNSo3w2UwLIZwZxgbFl5Y0Nl5_HXr0jw", "dev_kUSwVmQN.", "removed", null], ["s1:t2Xwt9gEu5KeuRVyd24bQLPSMjdTckfGO9Vz-ibZKJX-Di077hU", "dev_tvzQ_nEt.", "on", null], ["s1:aq-dqZeJ0cU9_XYRJAOYvZZPvv3rPLwqvjNVPtQ9Qqlm6Rk4OSOHjLshoCdsWcoAoMSqgrnN", "dev_OK4N2a0W.", "on", null]], "records": {"calls": {"dev_OK4N2a0W.": 1, "dev_OS5F9PMf.": 1, "dev_hBUqwkHM.": 1, "dev_tvzQ_nEt.": 1}}}
-- uninstalled and installed again: {"devices": [["s1:39h8gEf0Hy8HThM4iJnNSo3w2UwLIZwZxgbFl5Y0Nl5_HXr0jw", "dev_kUSwVmQN.", "removed", null], ["s1:t2Xwt9gEu5KeuRVyd24bQLPSMjdTckfGO9Vz-ibZKJX-Di077hU", "dev_tvzQ_nEt.", "on", null], ["s1:aq-dqZeJ0cU9_XYRJAOYvZZPvv3rPLwqvjNVPtQ9Qqlm6Rk4OSOHjLshoCdsWcoAoMSqgrnN", "dev_OK4N2a0W.", "removed", "dev__J9w__SU7kZC"], ["s1:aq-dqZeJ0cU9_XYRJAOYvZZPvv3rPLwqvjNVPtQ9Qqlm6Rk4OSOHjLshoCdsWcoAoMSqgrnN", "dev__J9w__SU.", "on", null]], "records": {"calls": {"dev_OS5F9PMf.": 1, "dev__J9w__SU.": 1, "dev_hBUqwkHM.": 1, "dev_tvzQ_nEt.": 1}}}
-- left and joined again: {"devices": [["s1:39h8gEf0Hy8HThM4iJnNSo3w2UwLIZwZxgbFl5Y0Nl5_HXr0jw", "dev_kUSwVmQN.", "removed", null], ["s1:t2Xwt9gEu5KeuRVyd24bQLPSMjdTckfGO9Vz-ibZKJX-Di077hU", "dev_tvzQ_nEt.", "on", null], ["s1:aq-dqZeJ0cU9_XYRJAOYvZZPvv3rPLwqvjNVPtQ9Qqlm6Rk4OSOHjLshoCdsWcoAoMSqgrnN", "dev_OK4N2a0W.", "removed", "dev__J9w__SU7kZC"], ["s1:aq-dqZeJ0cU9_XYRJAOYvZZPvv3rPLwqvjNVPtQ9Qqlm6Rk4OSOHjLshoCdsWcoAoMSqgrnN", "dev__J9w__SU.", "on", null]], "records": {"calls": {"dev_OS5F9PMf.": 1, "dev__J9w__SU.": 1, "dev_hBUqwkHM.": 1, "dev_tvzQ_nEt.": 1}}}
-1 problems
+- first install, after the Plenty Connect app: {"devices": [["s1:Iqqa-ueQtwRvj5ho5jt4UupvvcufPDmPzKMiySq-BCO33T_k6Q", "dev_kvpwDETu.", "removed", null], ["s1:TZJ8_LuL6xxO4h3bPHBrxzkBZZz5t4A-SAapAvreKGGmrgQKnhA", "dev_XIdf-OaE.", "on", null], ["s1:nKwWHmNslYtytRtadfG4qR-72tSubmU3eyis4vVoPEhG9w2LR7i_pUPqjohMG7BgKbZXfZzS", "dev_jjDTps1C.", "on", null]], "records": {"calls": {"dev_H9qGUiz-.": 1, "dev_NK8vMxjt.": 1, "dev_XIdf-OaE.": 1, "dev_jjDTps1C.": 1}}}
+- uninstalled and installed again: {"devices": [["s1:Iqqa-ueQtwRvj5ho5jt4UupvvcufPDmPzKMiySq-BCO33T_k6Q", "dev_kvpwDETu.", "removed", null], ["s1:TZJ8_LuL6xxO4h3bPHBrxzkBZZz5t4A-SAapAvreKGGmrgQKnhA", "dev_XIdf-OaE.", "on", null], ["s1:nKwWHmNslYtytRtadfG4qR-72tSubmU3eyis4vVoPEhG9w2LR7i_pUPqjohMG7BgKbZXfZzS", "dev_jjDTps1C.", "removed", "dev_ypDn92SjKcq4"], ["s1:nKwWHmNslYtytRtadfG4qR-72tSubmU3eyis4vVoPEhG9w2LR7i_pUPqjohMG7BgKbZXfZzS", "dev_ypDn92Sj.", "on", null]], "records": {"calls": {"dev_H9qGUiz-.": 1, "dev_NK8vMxjt.": 1, "dev_XIdf-OaE.": 1, "dev_ypDn92Sj.": 1}}}
+- left and joined again: {"devices": [["s1:Iqqa-ueQtwRvj5ho5jt4UupvvcufPDmPzKMiySq-BCO33T_k6Q", "dev_kvpwDETu.", "removed", null], ["s1:TZJ8_LuL6xxO4h3bPHBrxzkBZZz5t4A-SAapAvreKGGmrgQKnhA", "dev_XIdf-OaE.", "on", null], ["s1:nKwWHmNslYtytRtadfG4qR-72tSubmU3eyis4vVoPEhG9w2LR7i_pUPqjohMG7BgKbZXfZzS", "dev_jjDTps1C.", "removed", "dev_ypDn92SjKcq4"], ["s1:nKwWHmNslYtytRtadfG4qR-72tSubmU3eyis4vVoPEhG9w2LR7i_pUPqjohMG7BgKbZXfZzS", "dev_ypDn92Sj.", "on", null]], "records": {"calls": {"dev_H9qGUiz-.": 1, "dev_NK8vMxjt.": 1, "dev_XIdf-OaE.": 1, "dev_ypDn92Sj.": 1}}}
+0 problems
 ```
