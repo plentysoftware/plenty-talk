@@ -1,17 +1,15 @@
 # household-phone-release: success
 
-- commit: e5dfee56432bff80fe5ab7416bce3515352a856c
+- commit: a69bd2c448d13a67bbe6501ee86e88bafabe2fbe
 - ref: main
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/47911930483
-- time: 2026-12-07T21:43:55Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/48425029786
+- time: 2026-12-10T00:05:40Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
-- Settings > Blocking > About Silence unknown callers: opened a dialog
-- Settings > Phone accounts: opened a new screen
 - Settings > Phone accounts > Get DAVx⁵: opened another app (com.android.chrome)
 - Settings > Phone accounts > About Get DAVx⁵: opened a dialog
 - Settings > Phone accounts > Phone storage: changed something on the page
@@ -89,7 +87,7 @@
 - Settings > Language and region > Format > About Temperature: opened a dialog
 - Settings > Language and region > Format > Currency, Region default: US Dollar (USD): opened a dialog
 - Settings > Language and region > Format > About Currency: opened a dialog
-- Settings > Language and region > Format > Date format, Region default: 12/07/2026: opened a dialog
+- Settings > Language and region > Format > Date format, Region default: 12/09/2026: opened a dialog
 - Settings > Language and region > Format > About Date format: opened a dialog
 - Settings > Language and region > Format > Time format, Region default: 12-hour: opened a dialog
 - Settings > Language and region > Format > About Time format: opened a dialog
@@ -102,7 +100,7 @@
 - Settings > Format > About Temperature: opened a dialog
 - Settings > Format > Currency, Region default: US Dollar (USD): opened a dialog
 - Settings > Format > About Currency: opened a dialog
-- Settings > Format > Date format, Region default: 12/07/2026: opened a dialog
+- Settings > Format > Date format, Region default: 12/09/2026: opened a dialog
 - Settings > Format > About Date format: opened a dialog
 - Settings > Format > Time format, Region default: 12-hour: opened a dialog
 - Settings > Format > About Time format: opened a dialog
@@ -115,9 +113,11 @@
 - Settings > Privacy and security > About Hide from screenshots: opened a dialog
 - Settings > Help: opened another app (com.android.chrome)
 - Settings > About: opened a new screen
-- Settings > About > Version, 0.20.1 (21): changed something on the page
+- Settings > About > Version, 0.20.4 (22): changed something on the page
 - Settings > About > About Version: opened a dialog
 - Settings > About > Made by, Plenty Software: opened another app (com.android.chrome)
+- Settings > About > Privacy: opened another app (com.android.chrome)
+- Settings > About > About Privacy: opened a dialog
 - Settings > About > What's new: opened another app (com.android.chrome)
 - Settings > About > Fossify: opened another app (com.android.chrome)
 - Settings > About > About Fossify: opened a dialog
@@ -126,8 +126,8 @@
 
 ## Scenarios (checked on the server)
 
-- first install, after the Plenty Connect app: {"devices": [["s1:hOxRAgjloGjrbkIFHBQ79OG3-liHctitjWn8yUP8fH-WEvAEmA", "dev_ledtMXp7.", "removed", null], ["s1:vBSI5xgOZU9EwAXkCbXg2gM6l4AMit_pEXxNrTb57YADiPGHdd8", "dev_iEvig7tM.", "on", null], ["s1:uVzKvdk0wN4qCXPnRl3KntKkuvh_tdPTA6u-ds3lVtcNiHxbxzo_M2Vs0vAn74dvy3ioGire", "dev_qR4Geiyi.", "on", null]], "records": {"calls": {"dev_RkY-oeX8.": 1, "dev_iEvig7tM.": 1, "dev_q6pB4p-E.": 1, "dev_qR4Geiyi.": 1}}}
-- uninstalled and installed again: {"devices": [["s1:hOxRAgjloGjrbkIFHBQ79OG3-liHctitjWn8yUP8fH-WEvAEmA", "dev_ledtMXp7.", "removed", null], ["s1:vBSI5xgOZU9EwAXkCbXg2gM6l4AMit_pEXxNrTb57YADiPGHdd8", "dev_iEvig7tM.", "on", null], ["s1:uVzKvdk0wN4qCXPnRl3KntKkuvh_tdPTA6u-ds3lVtcNiHxbxzo_M2Vs0vAn74dvy3ioGire", "dev_qR4Geiyi.", "removed", "dev_7Rh8_Tz-71OX"], ["s1:uVzKvdk0wN4qCXPnRl3KntKkuvh_tdPTA6u-ds3lVtcNiHxbxzo_M2Vs0vAn74dvy3ioGire", "dev_7Rh8_Tz-.", "on", null]], "records": {"calls": {"dev_7Rh8_Tz-.": 1, "dev_RkY-oeX8.": 1, "dev_iEvig7tM.": 1, "dev_q6pB4p-E.": 1}}}
-- left and joined again: {"devices": [["s1:hOxRAgjloGjrbkIFHBQ79OG3-liHctitjWn8yUP8fH-WEvAEmA", "dev_ledtMXp7.", "removed", null], ["s1:vBSI5xgOZU9EwAXkCbXg2gM6l4AMit_pEXxNrTb57YADiPGHdd8", "dev_iEvig7tM.", "on", null], ["s1:uVzKvdk0wN4qCXPnRl3KntKkuvh_tdPTA6u-ds3lVtcNiHxbxzo_M2Vs0vAn74dvy3ioGire", "dev_qR4Geiyi.", "removed", "dev_7Rh8_Tz-71OX"], ["s1:uVzKvdk0wN4qCXPnRl3KntKkuvh_tdPTA6u-ds3lVtcNiHxbxzo_M2Vs0vAn74dvy3ioGire", "dev_7Rh8_Tz-.", "on", null]], "records": {"calls": {"dev_7Rh8_Tz-.": 1, "dev_RkY-oeX8.": 1, "dev_iEvig7tM.": 1, "dev_q6pB4p-E.": 1}}}
-1 problems
+- first install, after the Plenty Connect app: {"devices": [["s1:ePXOdmRd-mtPcWlyy5RlKuKaje5JInt_r48bUbkRZTqhnA5dxA", "dev_13YsSXql.", "removed", null], ["s1:3EVJDL2ikOF6XHn8aHo-S5vADwpQPQphZ3UozowRO0rKFyAFfdY", "dev_zv8o4hOR.", "on", null], ["s1:ufGKJVYyYijxrspwVnfA9_CtIa3VHlHsh5qTd7BYfvsNd91nr8cbRIE7mOtXzJhR4M_uyQpc", "dev_dKkjyVZ-.", "on", null]], "records": {"calls": {"dev_9AtlNEKn.": 1, "dev_CbysW03D.": 1, "dev_dKkjyVZ-.": 1, "dev_zv8o4hOR.": 1}}}
+- uninstalled and installed again: {"devices": [["s1:ePXOdmRd-mtPcWlyy5RlKuKaje5JInt_r48bUbkRZTqhnA5dxA", "dev_13YsSXql.", "removed", null], ["s1:3EVJDL2ikOF6XHn8aHo-S5vADwpQPQphZ3UozowRO0rKFyAFfdY", "dev_zv8o4hOR.", "on", null], ["s1:ufGKJVYyYijxrspwVnfA9_CtIa3VHlHsh5qTd7BYfvsNd91nr8cbRIE7mOtXzJhR4M_uyQpc", "dev_dKkjyVZ-.", "removed", "dev_H8CpPRzRdl_3"], ["s1:ufGKJVYyYijxrspwVnfA9_CtIa3VHlHsh5qTd7BYfvsNd91nr8cbRIE7mOtXzJhR4M_uyQpc", "dev_H8CpPRzR.", "on", null]], "records": {"calls": {"dev_9AtlNEKn.": 1, "dev_CbysW03D.": 1, "dev_H8CpPRzR.": 1, "dev_zv8o4hOR.": 1}}}
+- left and joined again: {"devices": [["s1:ePXOdmRd-mtPcWlyy5RlKuKaje5JInt_r48bUbkRZTqhnA5dxA", "dev_13YsSXql.", "removed", null], ["s1:3EVJDL2ikOF6XHn8aHo-S5vADwpQPQphZ3UozowRO0rKFyAFfdY", "dev_zv8o4hOR.", "on", null], ["s1:ufGKJVYyYijxrspwVnfA9_CtIa3VHlHsh5qTd7BYfvsNd91nr8cbRIE7mOtXzJhR4M_uyQpc", "dev_dKkjyVZ-.", "removed", "dev_H8CpPRzRdl_3"], ["s1:ufGKJVYyYijxrspwVnfA9_CtIa3VHlHsh5qTd7BYfvsNd91nr8cbRIE7mOtXzJhR4M_uyQpc", "dev_H8CpPRzR.", "on", null]], "records": {"calls": {"dev_9AtlNEKn.": 1, "dev_CbysW03D.": 1, "dev_H8CpPRzR.": 1, "dev_zv8o4hOR.": 1}}}
+0 problems
 ```
