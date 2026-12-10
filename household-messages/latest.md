@@ -1,17 +1,15 @@
 # household-messages: success
 
-- commit: e5dfee56432bff80fe5ab7416bce3515352a856c
+- commit: a69bd2c448d13a67bbe6501ee86e88bafabe2fbe
 - ref: main
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/47911930483
-- time: 2026-12-07T21:40:42Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/48425029786
+- time: 2026-12-10T00:03:48Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
-- Settings > Phone accounts > About Add an account: opened a dialog
-- Settings > Phone accounts > Phone's sync settings: opened another app (com.android.settings)
 - Settings > Notifications: opened a new screen
 - Settings > Notifications > On the lock screen, Sender and message: opened a dialog
 - Settings > Notifications > About On the lock screen: opened a dialog
@@ -89,7 +87,7 @@
 - Settings > Language and region > Format > About Temperature: opened a dialog
 - Settings > Language and region > Format > Currency, Region default: US Dollar (USD): opened a dialog
 - Settings > Language and region > Format > About Currency: opened a dialog
-- Settings > Language and region > Format > Date format, Region default: 12/07/2026: opened a dialog
+- Settings > Language and region > Format > Date format, Region default: 12/09/2026: opened a dialog
 - Settings > Language and region > Format > About Date format: opened a dialog
 - Settings > Language and region > Format > Time format, Region default: 12-hour: opened a dialog
 - Settings > Language and region > Format > About Time format: opened a dialog
@@ -102,7 +100,7 @@
 - Settings > Format > About Temperature: opened a dialog
 - Settings > Format > Currency, Region default: US Dollar (USD): opened a dialog
 - Settings > Format > About Currency: opened a dialog
-- Settings > Format > Date format, Region default: 12/07/2026: opened a dialog
+- Settings > Format > Date format, Region default: 12/09/2026: opened a dialog
 - Settings > Format > About Date format: opened a dialog
 - Settings > Format > Time format, Region default: 12-hour: opened a dialog
 - Settings > Format > About Time format: opened a dialog
@@ -115,9 +113,11 @@
 - Settings > Privacy and security > About Hide from screenshots: opened a dialog
 - Settings > Help: opened another app (com.android.chrome)
 - Settings > About: opened a new screen
-- Settings > About > Version, 0.20.1 (21): changed something on the page
+- Settings > About > Version, 0.20.4 (22): changed something on the page
 - Settings > About > About Version: opened a dialog
 - Settings > About > Made by, Plenty Software: opened another app (com.android.chrome)
+- Settings > About > Privacy: opened another app (com.android.chrome)
+- Settings > About > About Privacy: opened a dialog
 - Settings > About > What's new: opened another app (com.android.chrome)
 - Settings > About > Fossify: opened another app (com.android.chrome)
 - Settings > About > About Fossify: opened a dialog
@@ -126,8 +126,8 @@
 
 ## Scenarios (checked on the server)
 
-- first install, after the Plenty Connect app: {"devices": [["s1:-VOFjXRz-DFmny9wGon9oOQMhuFl8-iTL3nhLmJXX0t7tShUjA", "dev_heZPfJq9.", "removed", null], ["s1:Xpn2Dm5OacKgENRfmvwst1yScSwQndsPVlhVnlPxdGBC-6fuoPY", "dev_g0gvUehN.", "on", null], ["s1:oAUhHsbb8NaaO4qTUacS6eY4ELrU9L17dbGsOfqdO8T5cSVQuluTawRH2dCyAZQIUDW6RMzk", "dev_lKyIX7T5.", "on", null]], "records": {"messages": {"dev_ZUFyu9Af.": 1, "dev_g0gvUehN.": 1, "dev_lKyIX7T5.": 1, "dev_us6QDA2j.": 1}}}
-- uninstalled and installed again: {"devices": [["s1:-VOFjXRz-DFmny9wGon9oOQMhuFl8-iTL3nhLmJXX0t7tShUjA", "dev_heZPfJq9.", "removed", null], ["s1:Xpn2Dm5OacKgENRfmvwst1yScSwQndsPVlhVnlPxdGBC-6fuoPY", "dev_g0gvUehN.", "on", null], ["s1:oAUhHsbb8NaaO4qTUacS6eY4ELrU9L17dbGsOfqdO8T5cSVQuluTawRH2dCyAZQIUDW6RMzk", "dev_lKyIX7T5.", "removed", "dev_CPmulCJeqQDT"], ["s1:oAUhHsbb8NaaO4qTUacS6eY4ELrU9L17dbGsOfqdO8T5cSVQuluTawRH2dCyAZQIUDW6RMzk", "dev_CPmulCJe.", "on", null]], "records": {"messages": {"dev_CPmulCJe.": 1, "dev_ZUFyu9Af.": 1, "dev_g0gvUehN.": 1, "dev_us6QDA2j.": 1}}}
-- left and joined again: {"devices": [["s1:-VOFjXRz-DFmny9wGon9oOQMhuFl8-iTL3nhLmJXX0t7tShUjA", "dev_heZPfJq9.", "removed", null], ["s1:Xpn2Dm5OacKgENRfmvwst1yScSwQndsPVlhVnlPxdGBC-6fuoPY", "dev_g0gvUehN.", "on", null], ["s1:oAUhHsbb8NaaO4qTUacS6eY4ELrU9L17dbGsOfqdO8T5cSVQuluTawRH2dCyAZQIUDW6RMzk", "dev_lKyIX7T5.", "removed", "dev_CPmulCJeqQDT"], ["s1:oAUhHsbb8NaaO4qTUacS6eY4ELrU9L17dbGsOfqdO8T5cSVQuluTawRH2dCyAZQIUDW6RMzk", "dev_CPmulCJe.", "on", null]], "records": {"messages": {"dev_CPmulCJe.": 1, "dev_ZUFyu9Af.": 1, "dev_g0gvUehN.": 1, "dev_us6QDA2j.": 1}}}
-1 problems
+- first install, after the Plenty Connect app: {"devices": [["s1:AFVUpWzQ7GLYhIOknQozgO_77ArDyyHrOuznk-PIKhiqU8ZKiw", "dev_pm32LlMq.", "removed", null], ["s1:fYiOYakKmA5OjsOie0Ln-380ZJpeQH6DmjthsCUu5__-WWPk8MA", "dev_KxaC6Zbi.", "on", null], ["s1:4ZK84sw0jql0kqMpCgsM2qExvvWbh69ikmCcEVHL2UMOcvUtin1ZafQAtJPfaylc6phkOKEM", "dev_xqjK7yrd.", "on", null]], "records": {"messages": {"dev_GcQPO-z2.": 1, "dev_KxaC6Zbi.": 1, "dev_lzSaJoUI.": 1, "dev_xqjK7yrd.": 1}}}
+- uninstalled and installed again: {"devices": [["s1:AFVUpWzQ7GLYhIOknQozgO_77ArDyyHrOuznk-PIKhiqU8ZKiw", "dev_pm32LlMq.", "removed", null], ["s1:fYiOYakKmA5OjsOie0Ln-380ZJpeQH6DmjthsCUu5__-WWPk8MA", "dev_KxaC6Zbi.", "on", null], ["s1:4ZK84sw0jql0kqMpCgsM2qExvvWbh69ikmCcEVHL2UMOcvUtin1ZafQAtJPfaylc6phkOKEM", "dev_xqjK7yrd.", "removed", "dev_sEuChSpq0lCn"], ["s1:4ZK84sw0jql0kqMpCgsM2qExvvWbh69ikmCcEVHL2UMOcvUtin1ZafQAtJPfaylc6phkOKEM", "dev_sEuChSpq.", "on", null]], "records": {"messages": {"dev_GcQPO-z2.": 1, "dev_KxaC6Zbi.": 1, "dev_lzSaJoUI.": 1, "dev_sEuChSpq.": 1}}}
+- left and joined again: {"devices": [["s1:AFVUpWzQ7GLYhIOknQozgO_77ArDyyHrOuznk-PIKhiqU8ZKiw", "dev_pm32LlMq.", "removed", null], ["s1:fYiOYakKmA5OjsOie0Ln-380ZJpeQH6DmjthsCUu5__-WWPk8MA", "dev_KxaC6Zbi.", "on", null], ["s1:4ZK84sw0jql0kqMpCgsM2qExvvWbh69ikmCcEVHL2UMOcvUtin1ZafQAtJPfaylc6phkOKEM", "dev_xqjK7yrd.", "removed", "dev_sEuChSpq0lCn"], ["s1:4ZK84sw0jql0kqMpCgsM2qExvvWbh69ikmCcEVHL2UMOcvUtin1ZafQAtJPfaylc6phkOKEM", "dev_sEuChSpq.", "on", null]], "records": {"messages": {"dev_GcQPO-z2.": 1, "dev_KxaC6Zbi.": 1, "dev_lzSaJoUI.": 1, "dev_sEuChSpq.": 1}}}
+0 problems
 ```
