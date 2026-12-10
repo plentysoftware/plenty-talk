@@ -2,8 +2,7 @@
 
 ## Problems
 
-- Nothing happened after tapping **Settings > Change photo**
-- Nothing happened after tapping **Settings > Save**
+None found.
 Screen: large-text, 1080x2400, text 1.5x
 
 
@@ -285,245 +284,609 @@ Settings > Contacts > About Find duplicates
 ![Settings > Contacts > Only contacts with numbers (changed)](shots/057-settings-contacts-only-contacts-with-numbers-changed.png)  
 Settings > Contacts > Only contacts with numbers (changed)
 
-- Settings > Contacts > Show contact photos: opened another app (com.google.android.apps.nexuslauncher)
+- Settings > Contacts > Show contact photos: changed something on the page
 
-![Settings > Contacts > Backups](shots/058-settings-contacts-backups.png)  
-Settings > Contacts > Backups
+![Settings > Contacts > Show contact photos (changed)](shots/058-settings-contacts-show-contact-photos-changed.png)  
+Settings > Contacts > Show contact photos (changed)
 
-- Settings > Contacts > Backups: opened a new screen
+- Settings > Contacts > Show numbers in the list: changed something on the page
 
-![Settings > Contacts > Recycle bin](shots/059-settings-contacts-recycle-bin.png)  
-Settings > Contacts > Recycle bin
+![Settings > Contacts > Show numbers in the list (changed)](shots/059-settings-contacts-show-numbers-in-the-list-changed.png)  
+Settings > Contacts > Show numbers in the list (changed)
 
-- Settings > Contacts > Recycle bin: opened a new screen
+![Settings > Blocking](shots/060-settings-blocking.png)  
+Settings > Blocking
 
-![Settings > Contacts > Tabs](shots/060-settings-contacts-tabs.png)  
-Settings > Contacts > Tabs
+- Settings > Blocking: opened a new screen
 
-- Settings > Contacts > Tabs: opened a new screen
+![Settings > Blocking > Block a number](shots/061-settings-blocking-block-a-number.png)  
+Settings > Blocking > Block a number
 
-![Settings > Contacts > Contacts](shots/061-settings-contacts-contacts.png)  
-Settings > Contacts > Contacts
+- Settings > Blocking > Block a number: opened a dialog
 
-- Settings > Contacts > Contacts: opened a new screen
+![Settings > Blocking > About Block a number](shots/062-settings-blocking-about-block-a-number.png)  
+Settings > Blocking > About Block a number
 
-![Settings > Contacts > Blocking](shots/062-settings-contacts-blocking.png)  
-Settings > Contacts > Blocking
+- Settings > Blocking > About Block a number: opened a dialog
 
-- Settings > Contacts > Blocking: opened a new screen
+- Settings > Blocking > Block numbers not in contacts: changed something on the page
 
-![Settings > Contacts > Phone accounts](shots/063-settings-contacts-phone-accounts.png)  
-Settings > Contacts > Phone accounts
+![Settings > Blocking > Block numbers not in contacts (changed)](shots/063-settings-blocking-block-numbers-not-in-contacts-changed.png)  
+Settings > Blocking > Block numbers not in contacts (changed)
 
-- Settings > Contacts > Phone accounts: opened a new screen
+![Settings > Blocking > About Block numbers not in contacts](shots/064-settings-blocking-about-block-numbers-not-in-contacts.png)  
+Settings > Blocking > About Block numbers not in contacts
 
-![Settings > Contacts > Notifications](shots/064-settings-contacts-notifications.png)  
-Settings > Contacts > Notifications
+- Settings > Blocking > About Block numbers not in contacts: opened a dialog
 
-- Settings > Contacts > Notifications: opened a new screen
+- Settings > Blocking > Block hidden numbers: changed something on the page
 
-![Settings > Contacts > Permissions](shots/065-settings-contacts-permissions.png)  
-Settings > Contacts > Permissions
+![Settings > Blocking > Block hidden numbers (changed)](shots/065-settings-blocking-block-hidden-numbers-changed.png)  
+Settings > Blocking > Block hidden numbers (changed)
 
-- Settings > Contacts > Permissions: opened a new screen
+![Settings > Blocking > About Block hidden numbers](shots/066-settings-blocking-about-block-hidden-numbers.png)  
+Settings > Blocking > About Block hidden numbers
 
-![Settings > Contacts > Make it yours](shots/066-settings-contacts-make-it-yours.png)  
-Settings > Contacts > Make it yours
+- Settings > Blocking > About Block hidden numbers: opened a dialog
 
-- Settings > Contacts > Make it yours: opened a new screen
+![Settings > Phone accounts](shots/067-settings-phone-accounts.png)  
+Settings > Phone accounts
 
-![Settings > Contacts > Accessibility](shots/067-settings-contacts-accessibility.png)  
-Settings > Contacts > Accessibility
+- Settings > Phone accounts: opened a new screen
 
-- Settings > Contacts > Accessibility: opened a new screen
+- Settings > Phone accounts > Get DAVx⁵: opened another app (com.android.chrome)
 
-![Settings > Contacts > Language and region](shots/068-settings-contacts-language-and-region.png)  
-Settings > Contacts > Language and region
+![Settings > Phone accounts > About Get DAVx⁵](shots/068-settings-phone-accounts-about-get-davx.png)  
+Settings > Phone accounts > About Get DAVx⁵
 
-- Settings > Contacts > Language and region: opened a new screen
+- Settings > Phone accounts > About Get DAVx⁵: opened a dialog
 
-![Settings > Contacts > Format](shots/069-settings-contacts-format.png)  
-Settings > Contacts > Format
+- Settings > Phone accounts > Phone storage: changed something on the page
 
-- Settings > Contacts > Format: opened a new screen
+![Settings > Phone accounts > Phone storage (changed)](shots/069-settings-phone-accounts-phone-storage-changed.png)  
+Settings > Phone accounts > Phone storage (changed)
 
-![Settings > Contacts > Privacy and security](shots/070-settings-contacts-privacy-and-security.png)  
-Settings > Contacts > Privacy and security
+- Settings > Phone accounts > Add an account: opened another app (com.android.settings)
 
-- Settings > Contacts > Privacy and security: opened a new screen
+![Settings > Phone accounts > About Add an account](shots/070-settings-phone-accounts-about-add-an-account.png)  
+Settings > Phone accounts > About Add an account
 
-- Settings > Contacts > Help: opened another app (com.android.chrome)
+- Settings > Phone accounts > About Add an account: opened a dialog
 
-![Settings > Contacts > About](shots/071-settings-contacts-about.png)  
-Settings > Contacts > About
+- Settings > Phone accounts > Phone's sync settings: opened another app (com.android.settings)
 
-- Settings > Contacts > About: opened a new screen
+![Settings > Notifications](shots/071-settings-notifications.png)  
+Settings > Notifications
 
-- Settings > Change photo: **nothing happened**
+- Settings > Notifications: opened a new screen
 
-![Settings > Toggle favourite](shots/072-settings-toggle-favourite.png)  
-Settings > Toggle favourite
+- Settings > Notifications > Notification settings: opened another app (com.android.settings)
 
-- Settings > Toggle favourite: opened a dialog
+![Settings > Notifications > About Notification settings](shots/072-settings-notifications-about-notification-settings.png)  
+Settings > Notifications > About Notification settings
 
-- Settings > Save: **nothing happened**
+- Settings > Notifications > About Notification settings: opened a dialog
 
-![Settings > Mobile](shots/073-settings-mobile.png)  
-Settings > Mobile
+![Settings > Permissions](shots/073-settings-permissions.png)  
+Settings > Permissions
 
-- Settings > Mobile: opened a dialog
+- Settings > Permissions: opened a new screen
 
-![Settings > Home](shots/074-settings-home.png)  
-Settings > Home
+- Settings > Permissions > Notifications, Allowed: opened another app (com.android.settings)
 
-- Settings > Home: opened a dialog
+![Settings > Permissions > About Notifications](shots/074-settings-permissions-about-notifications.png)  
+Settings > Permissions > About Notifications
 
-![Settings > Unknown](shots/075-settings-unknown.png)  
-Settings > Unknown
+- Settings > Permissions > About Notifications: opened a dialog
 
-- Settings > Unknown: opened a dialog
+- Settings > Permissions > Contacts, Allowed: opened another app (com.android.settings)
 
-![Settings > Birthday](shots/076-settings-birthday.png)  
-Settings > Birthday
+![Settings > Permissions > About Contacts](shots/075-settings-permissions-about-contacts.png)  
+Settings > Permissions > About Contacts
 
-- Settings > Birthday: opened a dialog
+- Settings > Permissions > About Contacts: opened a dialog
 
-![Settings > No groups](shots/077-settings-no-groups.png)  
-Settings > No groups
+- Settings > Permissions > Phone, Allowed: opened another app (com.android.settings)
 
-- Settings > No groups: opened a dialog
+![Settings > Permissions > About Phone](shots/076-settings-permissions-about-phone.png)  
+Settings > Permissions > About Phone
 
-![Settings > Phone storage](shots/078-settings-phone-storage.png)  
-Settings > Phone storage
+- Settings > Permissions > About Phone: opened a dialog
 
-- Settings > Phone storage: opened a dialog
+- Settings > Permissions > Camera, Allowed: opened another app (com.android.settings)
+
+![Settings > Permissions > About Camera](shots/077-settings-permissions-about-camera.png)  
+Settings > Permissions > About Camera
+
+- Settings > Permissions > About Camera: opened a dialog
+
+![Settings > Permissions > Set as default](shots/078-settings-permissions-set-as-default.png)  
+Settings > Permissions > Set as default
+
+- Settings > Permissions > Set as default: opened a dialog
+
+![Settings > Permissions > About Set as default](shots/079-settings-permissions-about-set-as-default.png)  
+Settings > Permissions > About Set as default
+
+- Settings > Permissions > About Set as default: opened a dialog
+
+- Settings > Permissions > App permissions: opened another app (com.android.settings)
+
+![Settings > Permissions > About App permissions](shots/080-settings-permissions-about-app-permissions.png)  
+Settings > Permissions > About App permissions
+
+- Settings > Permissions > About App permissions: opened a dialog
+
+![Settings > Make it yours](shots/081-settings-make-it-yours.png)  
+Settings > Make it yours
+
+- Settings > Make it yours: opened a new screen
+
+![Settings > Make it yours > Light or dark, Follow phone](shots/082-settings-make-it-yours-light-or-dark-follow-phone.png)  
+Settings > Make it yours > Light or dark, Follow phone
+
+- Settings > Make it yours > Light or dark, Follow phone: opened a dialog
+
+![Settings > Make it yours > About Light or dark](shots/083-settings-make-it-yours-about-light-or-dark.png)  
+Settings > Make it yours > About Light or dark
+
+- Settings > Make it yours > About Light or dark: opened a dialog
+
+![Settings > Make it yours > Style, Plenty](shots/084-settings-make-it-yours-style-plenty.png)  
+Settings > Make it yours > Style, Plenty
+
+- Settings > Make it yours > Style, Plenty: opened a dialog
+
+![Settings > Make it yours > About Style](shots/085-settings-make-it-yours-about-style.png)  
+Settings > Make it yours > About Style
+
+- Settings > Make it yours > About Style: opened a dialog
+
+- Settings > Make it yours > True black in dark mode: changed something on the page
+
+![Settings > Make it yours > True black in dark mode (changed)](shots/086-settings-make-it-yours-true-black-in-dark-mode-changed.png)  
+Settings > Make it yours > True black in dark mode (changed)
+
+![Settings > Make it yours > About True black in dark mode](shots/087-settings-make-it-yours-about-true-black-in-dark-mode.png)  
+Settings > Make it yours > About True black in dark mode
+
+- Settings > Make it yours > About True black in dark mode: opened a dialog
+
+- Settings > Make it yours > Use the Plenty Apps colours: changed something on the page
+
+![Settings > Make it yours > Use the Plenty Apps colours (changed)](shots/088-settings-make-it-yours-use-the-plenty-apps-colours-changed.png)  
+Settings > Make it yours > Use the Plenty Apps colours (changed)
+
+![Settings > Make it yours > About Use the Plenty Apps colours](shots/089-settings-make-it-yours-about-use-the-plenty-apps-colours.png)  
+Settings > Make it yours > About Use the Plenty Apps colours
+
+- Settings > Make it yours > About Use the Plenty Apps colours: opened a dialog
+
+![Settings > Make it yours > Accent colour, Yellow #FFC23D](shots/090-settings-make-it-yours-accent-colour-yellow-ffc23d.png)  
+Settings > Make it yours > Accent colour, Yellow #FFC23D
+
+- Settings > Make it yours > Accent colour, Yellow #FFC23D: opened a dialog
+
+![Settings > Make it yours > About Accent colour](shots/091-settings-make-it-yours-about-accent-colour.png)  
+Settings > Make it yours > About Accent colour
+
+- Settings > Make it yours > About Accent colour: opened a dialog
+
+![Settings > Make it yours > Theme colour, Pink #C0265E](shots/092-settings-make-it-yours-theme-colour-pink-c0265e.png)  
+Settings > Make it yours > Theme colour, Pink #C0265E
+
+- Settings > Make it yours > Theme colour, Pink #C0265E: opened a dialog
+
+![Settings > Make it yours > About Theme colour](shots/093-settings-make-it-yours-about-theme-colour.png)  
+Settings > Make it yours > About Theme colour
+
+- Settings > Make it yours > About Theme colour: opened a dialog
+
+![Settings > Make it yours > Corners, Round](shots/094-settings-make-it-yours-corners-round.png)  
+Settings > Make it yours > Corners, Round
+
+- Settings > Make it yours > Corners, Round: opened a dialog
+
+![Settings > Make it yours > About Corners](shots/095-settings-make-it-yours-about-corners.png)  
+Settings > Make it yours > About Corners
+
+- Settings > Make it yours > About Corners: opened a dialog
+
+![Settings > Make it yours > Spacing, Normal](shots/096-settings-make-it-yours-spacing-normal.png)  
+Settings > Make it yours > Spacing, Normal
+
+- Settings > Make it yours > Spacing, Normal: opened a dialog
+
+![Settings > Make it yours > About Spacing](shots/097-settings-make-it-yours-about-spacing.png)  
+Settings > Make it yours > About Spacing
+
+- Settings > Make it yours > About Spacing: opened a dialog
+
+![Settings > Make it yours > Names under the tabs, Always](shots/098-settings-make-it-yours-names-under-the-tabs-always.png)  
+Settings > Make it yours > Names under the tabs, Always
+
+- Settings > Make it yours > Names under the tabs, Always: opened a dialog
+
+![Settings > Make it yours > About Names under the tabs](shots/099-settings-make-it-yours-about-names-under-the-tabs.png)  
+Settings > Make it yours > About Names under the tabs
+
+- Settings > Make it yours > About Names under the tabs: opened a dialog
+
+![Settings > Accessibility](shots/100-settings-accessibility.png)  
+Settings > Accessibility
+
+- Settings > Accessibility: opened a new screen
+
+- Settings > Accessibility > Bold text: changed something on the page
+
+![Settings > Accessibility > Bold text (changed)](shots/101-settings-accessibility-bold-text-changed.png)  
+Settings > Accessibility > Bold text (changed)
+
+![Settings > Accessibility > About Bold text](shots/102-settings-accessibility-about-bold-text.png)  
+Settings > Accessibility > About Bold text
+
+- Settings > Accessibility > About Bold text: opened a dialog
+
+- Settings > Accessibility > High contrast: changed something on the page
+
+![Settings > Accessibility > High contrast (changed)](shots/103-settings-accessibility-high-contrast-changed.png)  
+Settings > Accessibility > High contrast (changed)
+
+![Settings > Accessibility > About High contrast](shots/104-settings-accessibility-about-high-contrast.png)  
+Settings > Accessibility > About High contrast
+
+- Settings > Accessibility > About High contrast: opened a dialog
+
+- Settings > Accessibility > Easier reading spacing: changed something on the page
+
+![Settings > Accessibility > Easier reading spacing (changed)](shots/105-settings-accessibility-easier-reading-spacing-changed.png)  
+Settings > Accessibility > Easier reading spacing (changed)
+
+![Settings > Accessibility > About Easier reading spacing](shots/106-settings-accessibility-about-easier-reading-spacing.png)  
+Settings > Accessibility > About Easier reading spacing
+
+- Settings > Accessibility > About Easier reading spacing: opened a dialog
+
+- Settings > Accessibility > Show ticks on switches: changed something on the page
+
+![Settings > Accessibility > Show ticks on switches (changed)](shots/107-settings-accessibility-show-ticks-on-switches-changed.png)  
+Settings > Accessibility > Show ticks on switches (changed)
+
+![Settings > Accessibility > About Show ticks on switches](shots/108-settings-accessibility-about-show-ticks-on-switches.png)  
+Settings > Accessibility > About Show ticks on switches
+
+- Settings > Accessibility > About Show ticks on switches: opened a dialog
+
+- Settings > Accessibility > Bigger buttons: changed something on the page
+
+![Settings > Accessibility > Bigger buttons (changed)](shots/109-settings-accessibility-bigger-buttons-changed.png)  
+Settings > Accessibility > Bigger buttons (changed)
+
+![Settings > Accessibility > About Bigger buttons](shots/110-settings-accessibility-about-bigger-buttons.png)  
+Settings > Accessibility > About Bigger buttons
+
+- Settings > Accessibility > About Bigger buttons: opened a dialog
+
+- Settings > Accessibility > No swiping: changed something on the page
+
+![Settings > Accessibility > No swiping (changed)](shots/111-settings-accessibility-no-swiping-changed.png)  
+Settings > Accessibility > No swiping (changed)
+
+![Settings > Accessibility > About No swiping](shots/112-settings-accessibility-about-no-swiping.png)  
+Settings > Accessibility > About No swiping
+
+- Settings > Accessibility > About No swiping: opened a dialog
+
+- Settings > Accessibility > Less motion: changed something on the page
+
+![Settings > Accessibility > Less motion (changed)](shots/113-settings-accessibility-less-motion-changed.png)  
+Settings > Accessibility > Less motion (changed)
+
+![Settings > Accessibility > About Less motion](shots/114-settings-accessibility-about-less-motion.png)  
+Settings > Accessibility > About Less motion
+
+- Settings > Accessibility > About Less motion: opened a dialog
+
+- Settings > Accessibility > Messages stay longer: changed something on the page
+
+![Settings > Accessibility > Messages stay longer (changed)](shots/115-settings-accessibility-messages-stay-longer-changed.png)  
+Settings > Accessibility > Messages stay longer (changed)
+
+![Settings > Accessibility > About Messages stay longer](shots/116-settings-accessibility-about-messages-stay-longer.png)  
+Settings > Accessibility > About Messages stay longer
+
+- Settings > Accessibility > About Messages stay longer: opened a dialog
+
+- Settings > Accessibility > Phone's accessibility settings: opened another app (com.android.settings)
+
+![Settings > Language and region](shots/117-settings-language-and-region.png)  
+Settings > Language and region
+
+- Settings > Language and region: opened a new screen
+
+![Settings > Language and region > Language, English](shots/118-settings-language-and-region-language-english.png)  
+Settings > Language and region > Language, English
+
+- Settings > Language and region > Language, English: opened a dialog
+
+![Settings > Language and region > About Language](shots/119-settings-language-and-region-about-language.png)  
+Settings > Language and region > About Language
+
+- Settings > Language and region > About Language: opened a dialog
+
+![Settings > Language and region > Region, As the phone: United States](shots/120-settings-language-and-region-region-as-the-phone-united-stat.png)  
+Settings > Language and region > Region, As the phone: United States
+
+- Settings > Language and region > Region, As the phone: United States: opened a dialog
+
+![Settings > Language and region > About Region](shots/121-settings-language-and-region-about-region.png)  
+Settings > Language and region > About Region
+
+- Settings > Language and region > About Region: opened a dialog
+
+![Settings > Language and region > Format](shots/122-settings-language-and-region-format.png)  
+Settings > Language and region > Format
+
+- Settings > Language and region > Format: opened a new screen
+
+![Settings > Format](shots/123-settings-format.png)  
+Settings > Format
+
+- Settings > Format: opened a new screen
+
+![Settings > Format > Units, Region default: Imperial](shots/124-settings-format-units-region-default-imperial.png)  
+Settings > Format > Units, Region default: Imperial
+
+- Settings > Format > Units, Region default: Imperial: opened a dialog
+
+![Settings > Format > About Units](shots/125-settings-format-about-units.png)  
+Settings > Format > About Units
+
+- Settings > Format > About Units: opened a dialog
+
+![Settings > Format > Temperature, Region default: Fahrenheit (°F)](shots/126-settings-format-temperature-region-default-fahrenheit-f.png)  
+Settings > Format > Temperature, Region default: Fahrenheit (°F)
+
+- Settings > Format > Temperature, Region default: Fahrenheit (°F): opened a dialog
+
+![Settings > Format > About Temperature](shots/127-settings-format-about-temperature.png)  
+Settings > Format > About Temperature
+
+- Settings > Format > About Temperature: opened a dialog
+
+![Settings > Format > Currency, Region default: US Dollar (USD)](shots/128-settings-format-currency-region-default-us-dollar-usd.png)  
+Settings > Format > Currency, Region default: US Dollar (USD)
+
+- Settings > Format > Currency, Region default: US Dollar (USD): opened a dialog
+
+![Settings > Format > About Currency](shots/129-settings-format-about-currency.png)  
+Settings > Format > About Currency
+
+- Settings > Format > About Currency: opened a dialog
+
+![Settings > Format > Date format, Region default: 12/10/2026](shots/130-settings-format-date-format-region-default-12-10-2026.png)  
+Settings > Format > Date format, Region default: 12/10/2026
+
+- Settings > Format > Date format, Region default: 12/10/2026: opened a dialog
+
+![Settings > Format > About Date format](shots/131-settings-format-about-date-format.png)  
+Settings > Format > About Date format
+
+- Settings > Format > About Date format: opened a dialog
+
+![Settings > Format > Time format, Region default: 12-hour](shots/132-settings-format-time-format-region-default-12-hour.png)  
+Settings > Format > Time format, Region default: 12-hour
+
+- Settings > Format > Time format, Region default: 12-hour: opened a dialog
+
+![Settings > Format > About Time format](shots/133-settings-format-about-time-format.png)  
+Settings > Format > About Time format
+
+- Settings > Format > About Time format: opened a dialog
+
+![Settings > Format > First day of the week, Region default: Sunday](shots/134-settings-format-first-day-of-the-week-region-default-sunday.png)  
+Settings > Format > First day of the week, Region default: Sunday
+
+- Settings > Format > First day of the week, Region default: Sunday: opened a dialog
+
+![Settings > Format > About First day of the week](shots/135-settings-format-about-first-day-of-the-week.png)  
+Settings > Format > About First day of the week
+
+- Settings > Format > About First day of the week: opened a dialog
+
+![Settings > Privacy and security](shots/136-settings-privacy-and-security.png)  
+Settings > Privacy and security
+
+- Settings > Privacy and security: opened a new screen
+
+![Settings > Privacy and security > App lock, Off](shots/137-settings-privacy-and-security-app-lock-off.png)  
+Settings > Privacy and security > App lock, Off
+
+- Settings > Privacy and security > App lock, Off: opened a dialog
+
+![Settings > Privacy and security > About App lock](shots/138-settings-privacy-and-security-about-app-lock.png)  
+Settings > Privacy and security > About App lock
+
+- Settings > Privacy and security > About App lock: opened a dialog
+
+- Settings > Privacy and security > Hide from screenshots: changed something on the page
+
+![Settings > Privacy and security > Hide from screenshots (changed)](shots/139-settings-privacy-and-security-hide-from-screenshots-changed.png)  
+Settings > Privacy and security > Hide from screenshots (changed)
+
+![Settings > Privacy and security > About Hide from screenshots](shots/140-settings-privacy-and-security-about-hide-from-screenshots.png)  
+Settings > Privacy and security > About Hide from screenshots
+
+- Settings > Privacy and security > About Hide from screenshots: opened a dialog
+
+- Settings > Help: opened another app (com.android.chrome)
+
+![Settings > About](shots/141-settings-about.png)  
+Settings > About
+
+- Settings > About: opened a new screen
+
+- Settings > About > Version, 0.20.4 (22): changed something on the page
+
+![Settings > About > Version, 0.20.4 (22) (changed)](shots/142-settings-about-version-0-20-4-22-changed.png)  
+Settings > About > Version, 0.20.4 (22) (changed)
+
+![Settings > About > About Version](shots/143-settings-about-about-version.png)  
+Settings > About > About Version
+
+- Settings > About > About Version: opened a dialog
+
+- Settings > About > Made by, Plenty Software: opened another app (com.android.chrome)
+
+- Settings > About > Privacy: opened another app (com.android.chrome)
+
+![Settings > About > About Privacy](shots/144-settings-about-about-privacy.png)  
+Settings > About > About Privacy
+
+- Settings > About > About Privacy: opened a dialog
+
+- Settings > About > What's new: opened another app (com.android.chrome)
+
+- Settings > About > Fossify: opened another app (com.android.chrome)
+
+![Settings > About > About Fossify](shots/145-settings-about-about-fossify.png)  
+Settings > About > About Fossify
+
+- Settings > About > About Fossify: opened a dialog
+
+- Settings > About > Fossify Contacts, by the Fossify team: opened another app (com.android.chrome)
+
+- Settings > About > libphonenumber: opened another app (com.android.chrome)
 
 
 ## dark (true black)
 
 
-![dark (true black): first open 1](shots/079-dark-true-black-first-open-1.png)  
+![dark (true black): first open 1](shots/146-dark-true-black-first-open-1.png)  
 dark (true black): first open 1
 
-![dark (true black): first open 2](shots/080-dark-true-black-first-open-2.png)  
+![dark (true black): first open 2](shots/147-dark-true-black-first-open-2.png)  
 dark (true black): first open 2
 
-![dark (true black): first open 3](shots/081-dark-true-black-first-open-3.png)  
+![dark (true black): first open 3](shots/148-dark-true-black-first-open-3.png)  
 dark (true black): first open 3
 
-![dark (true black): first open 4](shots/082-dark-true-black-first-open-4.png)  
+![dark (true black): first open 4](shots/149-dark-true-black-first-open-4.png)  
 dark (true black): first open 4
 
-![dark (true black): main screen](shots/083-dark-true-black-main-screen.png)  
+![dark (true black): first open 5](shots/150-dark-true-black-first-open-5.png)  
+dark (true black): first open 5
+
+![dark (true black): main screen](shots/151-dark-true-black-main-screen.png)  
 dark (true black): main screen
 
-![dark (true black): main screen: Pin](shots/084-dark-true-black-main-screen-pin.png)  
+![dark (true black): main screen: Pin](shots/152-dark-true-black-main-screen-pin.png)  
 dark (true black): main screen: Pin
 
 - dark (true black): main screen: opened Pin
 
-![dark (true black): main screen: Create new contact](shots/085-dark-true-black-main-screen-create-new-contact.png)  
+![dark (true black): main screen: Create new contact](shots/153-dark-true-black-main-screen-create-new-contact.png)  
 dark (true black): main screen: Create new contact
 
 - dark (true black): main screen: opened Create new contact
 
-![dark (true black): main screen: Create new contact > Change photo (changed)](shots/086-dark-true-black-main-screen-create-new-contact-change-photo-.png)  
+![dark (true black): main screen: Create new contact > Change photo (changed)](shots/154-dark-true-black-main-screen-create-new-contact-change-photo-.png)  
 dark (true black): main screen: Create new contact > Change photo (changed)
 
-![dark (true black): main screen: Create new contact > More options (changed)](shots/087-dark-true-black-main-screen-create-new-contact-more-options-.png)  
+![dark (true black): main screen: Create new contact > More options (changed)](shots/155-dark-true-black-main-screen-create-new-contact-more-options-.png)  
 dark (true black): main screen: Create new contact > More options (changed)
 
-![dark (true black): settings](shots/088-dark-true-black-settings.png)  
+![dark (true black): settings](shots/156-dark-true-black-settings.png)  
 dark (true black): settings
 
-![Settings > Plenty Connect](shots/089-settings-plenty-connect.png)  
+![Settings > Plenty Connect](shots/157-settings-plenty-connect.png)  
 Settings > Plenty Connect
 
 - Settings > Plenty Connect: opened a new screen
 
-![Settings > Sharing contact groups](shots/090-settings-sharing-contact-groups.png)  
+![Settings > Sharing contact groups](shots/158-settings-sharing-contact-groups.png)  
 Settings > Sharing contact groups
 
 - Settings > Sharing contact groups: opened a new screen
 
-![Settings > Other ways to sync](shots/091-settings-other-ways-to-sync.png)  
+![Settings > Other ways to sync](shots/159-settings-other-ways-to-sync.png)  
 Settings > Other ways to sync
 
 - Settings > Other ways to sync: opened a new screen
 
-![Settings > Your data](shots/092-settings-your-data.png)  
+![Settings > Your data](shots/160-settings-your-data.png)  
 Settings > Your data
 
 - Settings > Your data: opened a new screen
 
-![Settings > Backups](shots/093-settings-backups.png)  
+![Settings > Backups](shots/161-settings-backups.png)  
 Settings > Backups
 
 - Settings > Backups: opened a new screen
 
-![Settings > Recycle bin](shots/094-settings-recycle-bin.png)  
+![Settings > Recycle bin](shots/162-settings-recycle-bin.png)  
 Settings > Recycle bin
 
 - Settings > Recycle bin: opened a new screen
 
-![Settings > Tabs](shots/095-settings-tabs.png)  
+![Settings > Tabs](shots/163-settings-tabs.png)  
 Settings > Tabs
 
 - Settings > Tabs: opened a new screen
 
-![Settings > Contacts](shots/096-settings-contacts.png)  
+![Settings > Contacts](shots/164-settings-contacts.png)  
 Settings > Contacts
 
 - Settings > Contacts: opened a new screen
 
-![Settings > Blocking](shots/097-settings-blocking.png)  
+![Settings > Blocking](shots/165-settings-blocking.png)  
 Settings > Blocking
 
 - Settings > Blocking: opened a new screen
 
-![Settings > Phone accounts](shots/098-settings-phone-accounts.png)  
+![Settings > Phone accounts](shots/166-settings-phone-accounts.png)  
 Settings > Phone accounts
 
 - Settings > Phone accounts: opened a new screen
 
-![Settings > Notifications](shots/099-settings-notifications.png)  
+![Settings > Notifications](shots/167-settings-notifications.png)  
 Settings > Notifications
 
 - Settings > Notifications: opened a new screen
 
-![Settings > Permissions](shots/100-settings-permissions.png)  
+![Settings > Permissions](shots/168-settings-permissions.png)  
 Settings > Permissions
 
 - Settings > Permissions: opened a new screen
 
-![Settings > Make it yours](shots/101-settings-make-it-yours.png)  
+![Settings > Make it yours](shots/169-settings-make-it-yours.png)  
 Settings > Make it yours
 
 - Settings > Make it yours: opened a new screen
 
-![Settings > Accessibility](shots/102-settings-accessibility.png)  
+![Settings > Accessibility](shots/170-settings-accessibility.png)  
 Settings > Accessibility
 
 - Settings > Accessibility: opened a new screen
 
-![Settings > Language and region](shots/103-settings-language-and-region.png)  
+![Settings > Language and region](shots/171-settings-language-and-region.png)  
 Settings > Language and region
 
 - Settings > Language and region: opened a new screen
 
-![Settings > Format](shots/104-settings-format.png)  
+![Settings > Format](shots/172-settings-format.png)  
 Settings > Format
 
 - Settings > Format: opened a new screen
 
-![Settings > Privacy and security](shots/105-settings-privacy-and-security.png)  
+![Settings > Privacy and security](shots/173-settings-privacy-and-security.png)  
 Settings > Privacy and security
 
 - Settings > Privacy and security: opened a new screen
 
 - Settings > Help: opened another app (com.android.chrome)
 
-![Settings > About](shots/106-settings-about.png)  
+![Settings > About](shots/174-settings-about.png)  
 Settings > About
 
 - Settings > About: opened a new screen
@@ -532,5 +895,5 @@ Settings > About
 ## The icon on the home screen
 
 
-![app drawer](shots/107-app-drawer.png)  
+![app drawer](shots/175-app-drawer.png)  
 app drawer
