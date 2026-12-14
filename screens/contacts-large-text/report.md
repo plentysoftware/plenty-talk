@@ -664,10 +664,10 @@ Settings > Format > About Currency
 
 - Settings > Format > About Currency: opened a dialog
 
-![Settings > Format > Date format, Region default: 12/10/2026](shots/130-settings-format-date-format-region-default-12-10-2026.png)  
-Settings > Format > Date format, Region default: 12/10/2026
+![Settings > Format > Date format, Region default: 12/14/2026](shots/130-settings-format-date-format-region-default-12-14-2026.png)  
+Settings > Format > Date format, Region default: 12/14/2026
 
-- Settings > Format > Date format, Region default: 12/10/2026: opened a dialog
+- Settings > Format > Date format, Region default: 12/14/2026: opened a dialog
 
 ![Settings > Format > About Date format](shots/131-settings-format-about-date-format.png)  
 Settings > Format > About Date format
@@ -774,119 +774,116 @@ dark (true black): first open 3
 ![dark (true black): first open 4](shots/149-dark-true-black-first-open-4.png)  
 dark (true black): first open 4
 
-![dark (true black): first open 5](shots/150-dark-true-black-first-open-5.png)  
-dark (true black): first open 5
-
-![dark (true black): main screen](shots/151-dark-true-black-main-screen.png)  
+![dark (true black): main screen](shots/150-dark-true-black-main-screen.png)  
 dark (true black): main screen
 
-![dark (true black): main screen: Pin](shots/152-dark-true-black-main-screen-pin.png)  
+![dark (true black): main screen: Pin](shots/151-dark-true-black-main-screen-pin.png)  
 dark (true black): main screen: Pin
 
 - dark (true black): main screen: opened Pin
 
-![dark (true black): main screen: Create new contact](shots/153-dark-true-black-main-screen-create-new-contact.png)  
+![dark (true black): main screen: Create new contact](shots/152-dark-true-black-main-screen-create-new-contact.png)  
 dark (true black): main screen: Create new contact
 
 - dark (true black): main screen: opened Create new contact
 
-![dark (true black): main screen: Create new contact > Change photo (changed)](shots/154-dark-true-black-main-screen-create-new-contact-change-photo-.png)  
+![dark (true black): main screen: Create new contact > Change photo (changed)](shots/153-dark-true-black-main-screen-create-new-contact-change-photo-.png)  
 dark (true black): main screen: Create new contact > Change photo (changed)
 
-![dark (true black): main screen: Create new contact > More options (changed)](shots/155-dark-true-black-main-screen-create-new-contact-more-options-.png)  
+![dark (true black): main screen: Create new contact > More options (changed)](shots/154-dark-true-black-main-screen-create-new-contact-more-options-.png)  
 dark (true black): main screen: Create new contact > More options (changed)
 
-![dark (true black): settings](shots/156-dark-true-black-settings.png)  
+![dark (true black): settings](shots/155-dark-true-black-settings.png)  
 dark (true black): settings
 
-![Settings > Plenty Connect](shots/157-settings-plenty-connect.png)  
+![Settings > Plenty Connect](shots/156-settings-plenty-connect.png)  
 Settings > Plenty Connect
 
 - Settings > Plenty Connect: opened a new screen
 
-![Settings > Sharing contact groups](shots/158-settings-sharing-contact-groups.png)  
+![Settings > Sharing contact groups](shots/157-settings-sharing-contact-groups.png)  
 Settings > Sharing contact groups
 
 - Settings > Sharing contact groups: opened a new screen
 
-![Settings > Other ways to sync](shots/159-settings-other-ways-to-sync.png)  
+![Settings > Other ways to sync](shots/158-settings-other-ways-to-sync.png)  
 Settings > Other ways to sync
 
 - Settings > Other ways to sync: opened a new screen
 
-![Settings > Your data](shots/160-settings-your-data.png)  
+![Settings > Your data](shots/159-settings-your-data.png)  
 Settings > Your data
 
 - Settings > Your data: opened a new screen
 
-![Settings > Backups](shots/161-settings-backups.png)  
+![Settings > Backups](shots/160-settings-backups.png)  
 Settings > Backups
 
 - Settings > Backups: opened a new screen
 
-![Settings > Recycle bin](shots/162-settings-recycle-bin.png)  
+![Settings > Recycle bin](shots/161-settings-recycle-bin.png)  
 Settings > Recycle bin
 
 - Settings > Recycle bin: opened a new screen
 
-![Settings > Tabs](shots/163-settings-tabs.png)  
+![Settings > Tabs](shots/162-settings-tabs.png)  
 Settings > Tabs
 
 - Settings > Tabs: opened a new screen
 
-![Settings > Contacts](shots/164-settings-contacts.png)  
+![Settings > Contacts](shots/163-settings-contacts.png)  
 Settings > Contacts
 
 - Settings > Contacts: opened a new screen
 
-![Settings > Blocking](shots/165-settings-blocking.png)  
+![Settings > Blocking](shots/164-settings-blocking.png)  
 Settings > Blocking
 
 - Settings > Blocking: opened a new screen
 
-![Settings > Phone accounts](shots/166-settings-phone-accounts.png)  
+![Settings > Phone accounts](shots/165-settings-phone-accounts.png)  
 Settings > Phone accounts
 
 - Settings > Phone accounts: opened a new screen
 
-![Settings > Notifications](shots/167-settings-notifications.png)  
+![Settings > Notifications](shots/166-settings-notifications.png)  
 Settings > Notifications
 
 - Settings > Notifications: opened a new screen
 
-![Settings > Permissions](shots/168-settings-permissions.png)  
+![Settings > Permissions](shots/167-settings-permissions.png)  
 Settings > Permissions
 
 - Settings > Permissions: opened a new screen
 
-![Settings > Make it yours](shots/169-settings-make-it-yours.png)  
+![Settings > Make it yours](shots/168-settings-make-it-yours.png)  
 Settings > Make it yours
 
 - Settings > Make it yours: opened a new screen
 
-![Settings > Accessibility](shots/170-settings-accessibility.png)  
+![Settings > Accessibility](shots/169-settings-accessibility.png)  
 Settings > Accessibility
 
 - Settings > Accessibility: opened a new screen
 
-![Settings > Language and region](shots/171-settings-language-and-region.png)  
+![Settings > Language and region](shots/170-settings-language-and-region.png)  
 Settings > Language and region
 
 - Settings > Language and region: opened a new screen
 
-![Settings > Format](shots/172-settings-format.png)  
+![Settings > Format](shots/171-settings-format.png)  
 Settings > Format
 
 - Settings > Format: opened a new screen
 
-![Settings > Privacy and security](shots/173-settings-privacy-and-security.png)  
+![Settings > Privacy and security](shots/172-settings-privacy-and-security.png)  
 Settings > Privacy and security
 
 - Settings > Privacy and security: opened a new screen
 
 - Settings > Help: opened another app (com.android.chrome)
 
-![Settings > About](shots/174-settings-about.png)  
+![Settings > About](shots/173-settings-about.png)  
 Settings > About
 
 - Settings > About: opened a new screen
@@ -895,5 +892,5 @@ Settings > About
 ## The icon on the home screen
 
 
-![app drawer](shots/175-app-drawer.png)  
+![app drawer](shots/174-app-drawer.png)  
 app drawer
