@@ -1,9 +1,9 @@
 # screens/contacts-small-phone: success
 
-- commit: a69bd2c448d13a67bbe6501ee86e88bafabe2fbe
+- commit: 77aed9e421f000ce56829b04fad99881c76c63f7
 - ref: main
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/48425029110
-- time: 2026-12-10T02:11:03Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/49176010164
+- time: 2026-12-14T08:28:19Z
 
 ## Errors
 ```
@@ -80,7 +80,7 @@
 - Settings > Format > About Temperature: opened a dialog
 - Settings > Format > Currency, Region default: US Dollar (USD): opened a dialog
 - Settings > Format > About Currency: opened a dialog
-- Settings > Format > Date format, Region default: 12/10/2026: opened a dialog
+- Settings > Format > Date format, Region default: 12/14/2026: opened a dialog
 - Settings > Format > About Date format: opened a dialog
 - Settings > Format > Time format, Region default: 12-hour: opened a dialog
 - Settings > Format > About Time format: opened a dialog
@@ -96,7 +96,7 @@
 - Settings > About > Version, 0.20.4 (22): changed something on the page
 - Settings > About > About Version: opened a dialog
 - Settings > About > Made by, Plenty Software: opened another app (com.android.chrome)
-- Settings > About > Privacy: opened a web page in the browser
+- Settings > About > Privacy: opened another app (com.android.chrome)
 - Settings > About > About Privacy: opened a dialog
 - Settings > About > What's new: opened another app (com.android.chrome)
 - Settings > About > Fossify: opened another app (com.android.chrome)
