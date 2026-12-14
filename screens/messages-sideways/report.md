@@ -842,10 +842,10 @@ Settings > Format > About Currency
 
 - Settings > Format > About Currency: opened a dialog
 
-![Settings > Format > Date format, Region default: 12/10/2026](shots/164-settings-format-date-format-region-default-12-10-2026.png)  
-Settings > Format > Date format, Region default: 12/10/2026
+![Settings > Format > Date format, Region default: 12/14/2026](shots/164-settings-format-date-format-region-default-12-14-2026.png)  
+Settings > Format > Date format, Region default: 12/14/2026
 
-- Settings > Format > Date format, Region default: 12/10/2026: opened a dialog
+- Settings > Format > Date format, Region default: 12/14/2026: opened a dialog
 
 ![Settings > Format > About Date format](shots/165-settings-format-about-date-format.png)  
 Settings > Format > About Date format
@@ -925,7 +925,7 @@ Settings > About > About Privacy
 
 - Settings > About > What's new: opened another app (com.android.chrome)
 
-- Settings > About > Fossify: opened a web page in the browser
+- Settings > About > Fossify: opened another app (com.android.chrome)
 
 ![Settings > About > About Fossify](shots/179-settings-about-about-fossify.png)  
 Settings > About > About Fossify
