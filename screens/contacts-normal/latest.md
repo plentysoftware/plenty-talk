@@ -1,9 +1,9 @@
 # screens/contacts-normal: success
 
-- commit: a69bd2c448d13a67bbe6501ee86e88bafabe2fbe
+- commit: 77aed9e421f000ce56829b04fad99881c76c63f7
 - ref: main
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/48425029110
-- time: 2026-12-10T02:06:31Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/49176010164
+- time: 2026-12-14T08:23:07Z
 
 ## Errors
 ```
@@ -80,7 +80,7 @@
 - Settings > Format > About Temperature: opened a dialog
 - Settings > Format > Currency, Region default: US Dollar (USD): opened a dialog
 - Settings > Format > About Currency: opened a dialog
-- Settings > Format > Date format, Region default: 12/10/2026: opened a dialog
+- Settings > Format > Date format, Region default: 12/14/2026: opened a dialog
 - Settings > Format > About Date format: opened a dialog
 - Settings > Format > Time format, Region default: 12-hour: opened a dialog
 - Settings > Format > About Time format: opened a dialog
@@ -99,7 +99,7 @@
 - Settings > About > Privacy: opened another app (com.android.chrome)
 - Settings > About > About Privacy: opened a dialog
 - Settings > About > What's new: opened another app (com.android.chrome)
-- Settings > About > Fossify: opened another app (com.android.chrome)
+- Settings > About > Fossify: opened a web page in the browser
 - Settings > About > About Fossify: opened a dialog
 - Settings > About > Fossify Contacts, by the Fossify team: opened another app (com.android.chrome)
 - Settings > About > libphonenumber: opened another app (com.android.chrome)
