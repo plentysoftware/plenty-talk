@@ -1229,10 +1229,10 @@ Settings > Language and region > Format > About Currency
 
 - Settings > Language and region > Format > About Currency: opened a dialog
 
-![Settings > Language and region > Format > Date format, Region default: 12/10/2026](shots/239-settings-language-and-region-format-date-format-region-defau.png)  
-Settings > Language and region > Format > Date format, Region default: 12/10/2026
+![Settings > Language and region > Format > Date format, Region default: 12/14/2026](shots/239-settings-language-and-region-format-date-format-region-defau.png)  
+Settings > Language and region > Format > Date format, Region default: 12/14/2026
 
-- Settings > Language and region > Format > Date format, Region default: 12/10/2026: opened a dialog
+- Settings > Language and region > Format > Date format, Region default: 12/14/2026: opened a dialog
 
 ![Settings > Language and region > Format > About Date format](shots/240-settings-language-and-region-format-about-date-format.png)  
 Settings > Language and region > Format > About Date format
@@ -1294,10 +1294,10 @@ Settings > Format > About Currency
 
 - Settings > Format > About Currency: opened a dialog
 
-![Settings > Format > Date format, Region default: 12/10/2026](shots/252-settings-format-date-format-region-default-12-10-2026.png)  
-Settings > Format > Date format, Region default: 12/10/2026
+![Settings > Format > Date format, Region default: 12/14/2026](shots/252-settings-format-date-format-region-default-12-14-2026.png)  
+Settings > Format > Date format, Region default: 12/14/2026
 
-- Settings > Format > Date format, Region default: 12/10/2026: opened a dialog
+- Settings > Format > Date format, Region default: 12/14/2026: opened a dialog
 
 ![Settings > Format > About Date format](shots/253-settings-format-about-date-format.png)  
 Settings > Format > About Date format
@@ -1392,7 +1392,7 @@ Settings > About > About Fossify
 ## Scenarios (checked on the server)
 
 
-- first install, after the Plenty Connect app: {"devices": [["s1:R7xwUPHgFMq8FRFmRS_Xwe3P06NwPUsCxbBt7SXb4wiRK1UBZA", "dev_KgSk7mHa.", "removed", null], ["s1:fv4h24UuHFzQMQwVKsL0usyAHgDKBbaoki7IUf-ZkbpRMhRNcfw", "dev_UpAFqKBN.", "on", null], ["s1:DbX-wjK-RWmXRcTdrYCmBWOYYh6Ho4-fTqwOKdv-uX_I6u35XrIsg86dbAj21Iz9IpZFy9Ye", "dev_JRT_9er9.", "on", null]], "records": {"contacts": {"dev_-v5p1-cK.": 1, "dev_JRT_9er9.": 1, "dev_UpAFqKBN.": 1, "dev_XZrLo2Cx.": 1}, "calls": {"dev_JRT_9er9.": 1, "dev_UpAFqKBN.": 1, "dev_ez2tfg_U.": 1, "dev_qr74DHRd.": 1}, "messages": {"dev_0YxjBta3.": 1, "dev_JRT_9er9.": 1, "dev_Kgl2Dm7v.": 1, "dev_UpAFqKBN.": 1}}}
+- first install, after the Plenty Connect app: {"devices": [["s1:_Yqsw7kzbOhstuR9wKPPZ56_mO2iHoQuM3wfNYfafPyxgnffMw", "dev_MYeiW7nb.", "removed", null], ["s1:Bsxpu_PeIRE0RAIixKmT6YHm4smLx1UXrABxaqz3FWeTpgcLP94", "dev_Myod0uFB.", "on", null], ["s1:N5dWVlEkCQHWrafTOHCdaWcCpznoLUdn4M8rg4rFCLUGMDbOTC7nsYYgariFJiRHZYr1Mdt2", "dev_HRLY7EBW.", "on", null]], "records": {"contacts": {"dev_73xTFvty.": 1, "dev_HRLY7EBW.": 1, "dev_Myod0uFB.": 1, "dev_oyNsWOLQ.": 1}, "calls": {"dev_HRLY7EBW.": 1, "dev_Myod0uFB.": 1, "dev_frmgv3eq.": 1, "dev_nWeZwxd-.": 1}, "messages": {"dev_-4hob12X.": 1, "dev_7hSLA_VV.": 1, "dev_HRLY7EBW.": 1, "dev_Myod0uFB.": 1}}}
 
 ![reinstalled: first open 1](shots/268-reinstalled-first-open-1.png)  
 reinstalled: first open 1
@@ -1406,7 +1406,7 @@ reinstalled: first open 3
 ![reinstalled: after Use Plenty Connect](shots/271-reinstalled-after-use-plenty-connect.png)  
 reinstalled: after Use Plenty Connect
 
-- uninstalled and installed again: {"devices": [["s1:R7xwUPHgFMq8FRFmRS_Xwe3P06NwPUsCxbBt7SXb4wiRK1UBZA", "dev_KgSk7mHa.", "removed", null], ["s1:fv4h24UuHFzQMQwVKsL0usyAHgDKBbaoki7IUf-ZkbpRMhRNcfw", "dev_UpAFqKBN.", "on", null], ["s1:DbX-wjK-RWmXRcTdrYCmBWOYYh6Ho4-fTqwOKdv-uX_I6u35XrIsg86dbAj21Iz9IpZFy9Ye", "dev_JRT_9er9.", "removed", "dev_tptCsB3BfMkf"], ["s1:DbX-wjK-RWmXRcTdrYCmBWOYYh6Ho4-fTqwOKdv-uX_I6u35XrIsg86dbAj21Iz9IpZFy9Ye", "dev_tptCsB3B.", "on", null]], "records": {"contacts": {"dev_-v5p1-cK.": 1, "dev_UpAFqKBN.": 1, "dev_XZrLo2Cx.": 1, "dev_tptCsB3B.": 1}, "calls": {"dev_UpAFqKBN.": 1, "dev_ez2tfg_U.": 1, "dev_qr74DHRd.": 1, "dev_tptCsB3B.": 1}, "messages": {"dev_0YxjBta3.": 1, "dev_Kgl2Dm7v.": 1, "dev_UpAFqKBN.": 1, "dev_tptCsB3B.": 1}}}
+- uninstalled and installed again: {"devices": [["s1:_Yqsw7kzbOhstuR9wKPPZ56_mO2iHoQuM3wfNYfafPyxgnffMw", "dev_MYeiW7nb.", "removed", null], ["s1:Bsxpu_PeIRE0RAIixKmT6YHm4smLx1UXrABxaqz3FWeTpgcLP94", "dev_Myod0uFB.", "on", null], ["s1:N5dWVlEkCQHWrafTOHCdaWcCpznoLUdn4M8rg4rFCLUGMDbOTC7nsYYgariFJiRHZYr1Mdt2", "dev_HRLY7EBW.", "removed", "dev_jg__W8IhNTXB"], ["s1:N5dWVlEkCQHWrafTOHCdaWcCpznoLUdn4M8rg4rFCLUGMDbOTC7nsYYgariFJiRHZYr1Mdt2", "dev_jg__W8Ih.", "on", null]], "records": {"contacts": {"dev_73xTFvty.": 1, "dev_Myod0uFB.": 1, "dev_jg__W8Ih.": 1, "dev_oyNsWOLQ.": 1}, "calls": {"dev_Myod0uFB.": 1, "dev_frmgv3eq.": 1, "dev_jg__W8Ih.": 1, "dev_nWeZwxd-.": 1}, "messages": {"dev_-4hob12X.": 1, "dev_7hSLA_VV.": 1, "dev_Myod0uFB.": 1, "dev_jg__W8Ih.": 1}}}
 
 ![reinstalled: main screen](shots/272-reinstalled-main-screen.png)  
 reinstalled: main screen
@@ -1420,7 +1420,7 @@ left Plenty Connect
 ![join screen](shots/275-join-screen.png)  
 join screen
 
-- left and joined again: {"devices": [["s1:R7xwUPHgFMq8FRFmRS_Xwe3P06NwPUsCxbBt7SXb4wiRK1UBZA", "dev_KgSk7mHa.", "removed", null], ["s1:fv4h24UuHFzQMQwVKsL0usyAHgDKBbaoki7IUf-ZkbpRMhRNcfw", "dev_UpAFqKBN.", "on", null], ["s1:DbX-wjK-RWmXRcTdrYCmBWOYYh6Ho4-fTqwOKdv-uX_I6u35XrIsg86dbAj21Iz9IpZFy9Ye", "dev_JRT_9er9.", "removed", "dev_tptCsB3BfMkf"], ["s1:DbX-wjK-RWmXRcTdrYCmBWOYYh6Ho4-fTqwOKdv-uX_I6u35XrIsg86dbAj21Iz9IpZFy9Ye", "dev_tptCsB3B.", "on", null]], "records": {"contacts": {"dev_-v5p1-cK.": 1, "dev_UpAFqKBN.": 1, "dev_XZrLo2Cx.": 1, "dev_tptCsB3B.": 1}, "calls": {"dev_UpAFqKBN.": 1, "dev_ez2tfg_U.": 1, "dev_qr74DHRd.": 1, "dev_tptCsB3B.": 1}, "messages": {"dev_0YxjBta3.": 1, "dev_Kgl2Dm7v.": 1, "dev_UpAFqKBN.": 1, "dev_tptCsB3B.": 1}}}
+- left and joined again: {"devices": [["s1:_Yqsw7kzbOhstuR9wKPPZ56_mO2iHoQuM3wfNYfafPyxgnffMw", "dev_MYeiW7nb.", "removed", null], ["s1:Bsxpu_PeIRE0RAIixKmT6YHm4smLx1UXrABxaqz3FWeTpgcLP94", "dev_Myod0uFB.", "on", null], ["s1:N5dWVlEkCQHWrafTOHCdaWcCpznoLUdn4M8rg4rFCLUGMDbOTC7nsYYgariFJiRHZYr1Mdt2", "dev_HRLY7EBW.", "removed", "dev_jg__W8IhNTXB"], ["s1:N5dWVlEkCQHWrafTOHCdaWcCpznoLUdn4M8rg4rFCLUGMDbOTC7nsYYgariFJiRHZYr1Mdt2", "dev_jg__W8Ih.", "on", null]], "records": {"contacts": {"dev_73xTFvty.": 1, "dev_Myod0uFB.": 1, "dev_jg__W8Ih.": 1, "dev_oyNsWOLQ.": 1}, "calls": {"dev_Myod0uFB.": 1, "dev_frmgv3eq.": 1, "dev_jg__W8Ih.": 1, "dev_nWeZwxd-.": 1}, "messages": {"dev_-4hob12X.": 1, "dev_7hSLA_VV.": 1, "dev_Myod0uFB.": 1, "dev_jg__W8Ih.": 1}}}
 # The test household
 
 - Declan (admin): the app on the emulator joins as him.
@@ -1438,5 +1438,5 @@ join screen
 ## Server log
 ```
 plenty-connect: not set up yet. Open the web page and use this setup code: TEST-HOUS-EHLD
-Plenty Connect 0.22.0 on port 8787, data in /tmp/household-syvpnd
+Plenty Connect 0.30.2 on port 8787, data in /tmp/household-sFIJjP
 ```
