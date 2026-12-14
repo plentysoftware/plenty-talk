@@ -1,9 +1,9 @@
 # household-contacts-release: success
 
-- commit: a69bd2c448d13a67bbe6501ee86e88bafabe2fbe
+- commit: 77aed9e421f000ce56829b04fad99881c76c63f7
 - ref: main
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/48425029786
-- time: 2026-12-09T23:58:41Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/49176010499
+- time: 2026-12-14T00:23:35Z
 
 ## Errors
 ```
@@ -87,7 +87,7 @@
 - Settings > Language and region > Format > About Temperature: opened a dialog
 - Settings > Language and region > Format > Currency, Region default: US Dollar (USD): opened a dialog
 - Settings > Language and region > Format > About Currency: opened a dialog
-- Settings > Language and region > Format > Date format, Region default: 12/09/2026: opened a dialog
+- Settings > Language and region > Format > Date format, Region default: 12/14/2026: opened a dialog
 - Settings > Language and region > Format > About Date format: opened a dialog
 - Settings > Language and region > Format > Time format, Region default: 12-hour: opened a dialog
 - Settings > Language and region > Format > About Time format: opened a dialog
@@ -100,7 +100,7 @@
 - Settings > Format > About Temperature: opened a dialog
 - Settings > Format > Currency, Region default: US Dollar (USD): opened a dialog
 - Settings > Format > About Currency: opened a dialog
-- Settings > Format > Date format, Region default: 12/09/2026: opened a dialog
+- Settings > Format > Date format, Region default: 12/14/2026: opened a dialog
 - Settings > Format > About Date format: opened a dialog
 - Settings > Format > Time format, Region default: 12-hour: opened a dialog
 - Settings > Format > About Time format: opened a dialog
@@ -119,15 +119,15 @@
 - Settings > About > Privacy: opened another app (com.android.chrome)
 - Settings > About > About Privacy: opened a dialog
 - Settings > About > What's new: opened another app (com.android.chrome)
-- Settings > About > Fossify: opened another app (com.android.chrome)
+- Settings > About > Fossify: opened a web page in the browser
 - Settings > About > About Fossify: opened a dialog
 - Settings > About > Fossify Contacts, by the Fossify team: opened another app (com.android.chrome)
 - Settings > About > libphonenumber: opened another app (com.android.chrome)
 
 ## Scenarios (checked on the server)
 
-- first install, after the Plenty Connect app: {"devices": [["s1:cKKlPFzJsck3vUvjrtm39Bs_VEehTQkpMp8Vd3TvxoQAyi8IzA", "dev_ZRFUDWYP.", "removed", null], ["s1:R51w3du5Nhqori0iJCus3I-4soJmm5xNMEWBAS8ITRXhH9oo7jg", "dev_eVQiBgmK.", "on", null], ["s1:TmRSrfdUODcHm4qJwpZSSAkdAzSBzhQgvAnXuEaZjKhFfyqqMBizohpg-jgEapuBnJnUSLpD", "dev_6gnqw791.", "on", null]], "records": {"contacts": {"dev_6gnqw791.": 1, "dev_F9S4lC3F.": 1, "dev_eVQiBgmK.": 1, "dev_glpCydte.": 1}}}
-- uninstalled and installed again: {"devices": [["s1:cKKlPFzJsck3vUvjrtm39Bs_VEehTQkpMp8Vd3TvxoQAyi8IzA", "dev_ZRFUDWYP.", "removed", null], ["s1:R51w3du5Nhqori0iJCus3I-4soJmm5xNMEWBAS8ITRXhH9oo7jg", "dev_eVQiBgmK.", "on", null], ["s1:TmRSrfdUODcHm4qJwpZSSAkdAzSBzhQgvAnXuEaZjKhFfyqqMBizohpg-jgEapuBnJnUSLpD", "dev_6gnqw791.", "removed", "dev_D4--fFGLhU4q"], ["s1:TmRSrfdUODcHm4qJwpZSSAkdAzSBzhQgvAnXuEaZjKhFfyqqMBizohpg-jgEapuBnJnUSLpD", "dev_D4--fFGL.", "on", null]], "records": {"contacts": {"dev_D4--fFGL.": 1, "dev_F9S4lC3F.": 1, "dev_eVQiBgmK.": 1, "dev_glpCydte.": 1}}}
-- left and joined again: {"devices": [["s1:cKKlPFzJsck3vUvjrtm39Bs_VEehTQkpMp8Vd3TvxoQAyi8IzA", "dev_ZRFUDWYP.", "removed", null], ["s1:R51w3du5Nhqori0iJCus3I-4soJmm5xNMEWBAS8ITRXhH9oo7jg", "dev_eVQiBgmK.", "on", null], ["s1:TmRSrfdUODcHm4qJwpZSSAkdAzSBzhQgvAnXuEaZjKhFfyqqMBizohpg-jgEapuBnJnUSLpD", "dev_6gnqw791.", "removed", "dev_D4--fFGLhU4q"], ["s1:TmRSrfdUODcHm4qJwpZSSAkdAzSBzhQgvAnXuEaZjKhFfyqqMBizohpg-jgEapuBnJnUSLpD", "dev_D4--fFGL.", "on", null]], "records": {"contacts": {"dev_D4--fFGL.": 1, "dev_F9S4lC3F.": 1, "dev_eVQiBgmK.": 1, "dev_glpCydte.": 1}}}
+- first install, after the Plenty Connect app: {"devices": [["s1:EzfAoOkPMSPQMPlNp_uxAF4cmwBKz5RJGHaufTmt0HWSI3Ro5w", "dev_AoH33MD3.", "removed", null], ["s1:xxXe2SFBtgZu91SEYCUkoHuHJ-LfixIDTmTu7HnTNwku56s0X8w", "dev__t6c6v-6.", "on", null], ["s1:PICTK4RW5OM5XzTLFGCLsAXaKGPiMQm7RcYnzYtwA_oH38T2BX4A9oPd0I63iA6G3Qd3wbam", "dev_QCkcT3fo.", "on", null]], "records": {"contacts": {"dev_JSmHozff.": 1, "dev_QCkcT3fo.": 1, "dev_WfC8SsYm.": 1, "dev__t6c6v-6.": 1}}}
+- uninstalled and installed again: {"devices": [["s1:EzfAoOkPMSPQMPlNp_uxAF4cmwBKz5RJGHaufTmt0HWSI3Ro5w", "dev_AoH33MD3.", "removed", null], ["s1:xxXe2SFBtgZu91SEYCUkoHuHJ-LfixIDTmTu7HnTNwku56s0X8w", "dev__t6c6v-6.", "on", null], ["s1:PICTK4RW5OM5XzTLFGCLsAXaKGPiMQm7RcYnzYtwA_oH38T2BX4A9oPd0I63iA6G3Qd3wbam", "dev_QCkcT3fo.", "removed", "dev_8HQSE0dF8YKK"], ["s1:PICTK4RW5OM5XzTLFGCLsAXaKGPiMQm7RcYnzYtwA_oH38T2BX4A9oPd0I63iA6G3Qd3wbam", "dev_8HQSE0dF.", "on", null]], "records": {"contacts": {"dev_8HQSE0dF.": 1, "dev_JSmHozff.": 1, "dev_WfC8SsYm.": 1, "dev__t6c6v-6.": 1}}}
+- left and joined again: {"devices": [["s1:EzfAoOkPMSPQMPlNp_uxAF4cmwBKz5RJGHaufTmt0HWSI3Ro5w", "dev_AoH33MD3.", "removed", null], ["s1:xxXe2SFBtgZu91SEYCUkoHuHJ-LfixIDTmTu7HnTNwku56s0X8w", "dev__t6c6v-6.", "on", null], ["s1:PICTK4RW5OM5XzTLFGCLsAXaKGPiMQm7RcYnzYtwA_oH38T2BX4A9oPd0I63iA6G3Qd3wbam", "dev_QCkcT3fo.", "removed", "dev_8HQSE0dF8YKK"], ["s1:PICTK4RW5OM5XzTLFGCLsAXaKGPiMQm7RcYnzYtwA_oH38T2BX4A9oPd0I63iA6G3Qd3wbam", "dev_8HQSE0dF.", "on", null]], "records": {"contacts": {"dev_8HQSE0dF.": 1, "dev_JSmHozff.": 1, "dev_WfC8SsYm.": 1, "dev__t6c6v-6.": 1}}}
 0 problems
 ```
