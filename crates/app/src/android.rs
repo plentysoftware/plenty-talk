@@ -362,26 +362,17 @@ impl AppPhone for Android {
             then(matches!(a, plenty_shell::biometric::Answer::Yes))
         });
     }
-    fn pick_date(
-        &self,
-        at: (i32, u32, u32),
-        then: Box<dyn FnOnce(Option<(i32, u32, u32)>) + Send>,
-    ) {
+    fn pick_date(&self, at: (i32, u32, u32), then: crate::DateThen) {
         let _ = plenty_shell::pickers::date(self.0, at, then);
     }
-    fn pick_time(&self, at: (u32, u32), then: Box<dyn FnOnce(Option<(u32, u32)>) + Send>) {
+    fn pick_time(&self, at: (u32, u32), then: crate::TimeThen) {
         let h24 = plenty_shell::phone::uses_24_hour(self.0);
         let _ = plenty_shell::pickers::time(self.0, at, h24, then);
     }
     fn plan_texts(&self, plan: &[(String, i64)]) {
         plan_texts(self.0, plan);
     }
-    fn pick_sound(
-        &self,
-        ringtone: bool,
-        current: Option<String>,
-        then: Box<dyn FnOnce(Option<(String, String)>) + Send>,
-    ) {
+    fn pick_sound(&self, ringtone: bool, current: Option<String>, then: crate::SoundThen) {
         use plenty_shell::sound::SoundKind;
         let kind = if ringtone {
             SoundKind::Ringtone

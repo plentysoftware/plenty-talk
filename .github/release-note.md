@@ -10,13 +10,14 @@ All four apps update together, in place. Your settings, call notes, private cont
 - **Voicemail turned into words on the phone,** for carriers with visual voicemail: one download of the speech model (about 80 MB, from FUTO) after you say yes. Nothing you hear is sent anywhere.
 - **Pair with another device** by QR code, the six digits checked on both, then contacts, call history (with notes) and texts stay in step every 15 minutes over your own Wi-Fi, encrypted.
 - **Backups** daily or weekly, keeping as many as you choose, and locked with a password if you like.
-- First open is one screen, then one step to make it your phone and texting app. Settings, the recycle bin, Make it yours and Your data look and work like every Plenty app.
+- **Back from 0.20.4, rebuilt:** scheduled texts (yours from 0.20.4 still send), emergency contacts with a red ✱, Find duplicates and merge, birthdays in Plenty Calendar, a ringtone for each person, a message sound for a person or a contact group, muting for 1 to 24 hours, sharing a contact by QR code, App lock and Hide from screenshots, and the SIM you chose for each number.
+- First open is one screen, then one step to make it your phone and texting app. Settings, the recycle bin and Your data look and work like every Plenty app.
 
 **Still here**
 - Pinned people, Needs you, the dialler and speed dial, call notes, hold, merge and swap, blocking and Silence unknown callers.
 - Texts and picture messages, archive, quick replies, the Copy button for one-time codes, reactions from iPhones and Google Messages, picture messages as big as your carrier allows.
 - Every account in one list, private contacts shared between the four apps, the 30-day recycle bin, Plenty Connect and sync through a folder.
 
-**Not in 0.21.0 yet:** choosing a SIM for each number and a ringtone for each person, and a downloaded scam list.
+**Not in 0.21.0 yet:** the household's shared Family contacts group from Plenty Connect, a downloaded scam list, and Settings' About, Make it yours, Accessibility, Language, Format and Permissions pages.
 
 Needs Android 8.0 or newer. App 0.21.0 · Plenty Core (version set at release).
