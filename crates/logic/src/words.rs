@@ -329,6 +329,10 @@ const WORDS: &[(&str, &str)] = &[
     ("talk_note_for_call", "Note for this call"),
     ("talk_note_hint", "What was it about?"),
     ("talk_missed_calls_channel", "Missed calls"),
+    ("talk_picture_too_big", "That picture is too big for a picture message, even made smaller."),
+    ("talk_add_picture", "Add a picture"),
+    ("talk_picture", "Picture"),
+    ("talk_picture_not_sent", "The picture message couldn't be sent. Check Talk is your texting app."),
     ("talk_coming_soon", "This part of the rewrite comes in the next build."),
 ];
 

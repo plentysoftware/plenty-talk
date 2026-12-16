@@ -519,6 +519,31 @@ pub fn photo(bytes: &[u8]) -> Result<Vec<u8>, String> {
         .map_err(|_| w("talk_photo_unreadable"))
 }
 
+/// A picture made ready for a picture message: a JPEG no bigger than `limit` bytes (made smaller and plainer until
+/// it fits), or a problem in plain words.
+pub fn picture_for_message(bytes: &[u8], limit: usize) -> Result<Vec<u8>, String> {
+    use plenty_ui::picture::{decode, Read};
+    let p = decode(
+        bytes,
+        &Read {
+            max_side: 1600,
+            upright: true,
+        },
+    )
+    .map_err(|_| w("talk_photo_unreadable"))?;
+    for side in [1600, 1280, 1024, 800, 640, 480] {
+        let smaller = p.fitted(side);
+        for quality in [85, 70, 55] {
+            if let Ok(jpeg) = smaller.to_jpeg(quality) {
+                if jpeg.len() <= limit {
+                    return Ok(jpeg);
+                }
+            }
+        }
+    }
+    Err(w("talk_picture_too_big"))
+}
+
 /// The main colour of a contact's photo ("Pick from her photo"), if it has one that isn't grey.
 pub fn photo_colour(bytes: &[u8]) -> Option<u32> {
     use plenty_ui::picture::{decode, Read};
@@ -638,5 +663,17 @@ mod tests {
         let back = plenty_ui::picture::decode(&out, &plenty_ui::picture::Read::default()).unwrap();
         assert_eq!((back.width, back.height), (2, 2));
         assert!(photo(b"not a picture").is_err());
+    }
+
+    #[test]
+    fn pictures_fit_the_carrier() {
+        let px: Vec<u32> = (0..64 * 64u32)
+            .map(|i| 0xFF00_0000 | (i.wrapping_mul(2_654_435_761) >> 8))
+            .collect();
+        let pic = plenty_ui::picture::Picture::from_argb(64, 64, px).unwrap();
+        let png = pic.to_png().unwrap();
+        let out = picture_for_message(&png, 300 * 1024).unwrap();
+        assert!(out.len() <= 300 * 1024);
+        assert!(picture_for_message(&png, 10).is_err());
     }
 }
