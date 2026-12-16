@@ -111,7 +111,7 @@ pub(crate) fn open_edit(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, i: O
         lines: Vec::new(),
     });
     win.set_edit_title(
-        w(if i.is_some() {
+        tw(if i.is_some() {
             "talk_edit_contact"
         } else {
             "talk_new_contact"
@@ -498,7 +498,7 @@ pub(crate) fn wire(win: &TalkWindow, phone: Rc<dyn AppPhone>, u: Shared) {
         (TalkWindow::set_w_pick_from_photo, "talk_pick_from_photo"),
         (TalkWindow::set_w_use, "talk_use"),
     ] {
-        set(win, w(key).into());
+        set(win, tw(key).into());
     }
     // "Save your changes?" · Save / Don't save (the playbook: forms ask on leaving)
     let (title, _, save, dont) = plenty_ui::form::save_changes();
@@ -740,7 +740,7 @@ pub(crate) fn wire(win: &TalkWindow, phone: Rc<dyn AppPhone>, u: Shared) {
             show_bin(&w, p, &mut s);
             w.set_undo_label(SharedString::new());
             w.set_message(
-                w(if ok {
+                tw(if ok {
                     "talk_brought_back"
                 } else {
                     "talk_not_saved"

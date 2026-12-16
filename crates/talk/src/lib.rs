@@ -56,3 +56,6 @@ pub mod callbar;
 
 /// Scam call and text checks: the list, the person's own reports and Not a scam, and the patterns.
 pub mod scam;
+
+/// Picture messages' bytes: the carrier's notice, a fetched message and its parts, a message to send.
+pub mod mms;
