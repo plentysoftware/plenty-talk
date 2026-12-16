@@ -213,16 +213,15 @@ fn telecom_hook(e: &Event, p: &ShellPhone) -> Option<String> {
             let t: SmsIn = telecom::parse(&e.json);
             let name = name_of(p, &t.address);
             let a = answers::text_in(&k, &t, name.is_some(), false, &list, &cc);
-            if a.keep {
-                if rows::insert(
+            if a.keep
+                && rows::insert(
                     p,
                     texting::address::SMS_INBOX,
                     &talk_logic::rows::inbox_values(&t),
                 )
                 .is_none()
-                {
-                    p.log("texts: one couldn't be kept");
-                }
+            {
+                p.log("texts: one couldn't be kept");
             }
             if a.notify {
                 let channel = "fossify_messages";
