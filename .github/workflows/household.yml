@@ -56,7 +56,9 @@ jobs:
         run: |
           set -o pipefail
           export ANDROID_JAR="$ANDROID_HOME/platforms/android-36/android.jar" ANDROID_NDK_HOME="$ANDROID_NDK_LATEST_HOME"
-          cargo ndk --platform 26 -t x86_64 -o jniLibs build --release 2>&1 | tee "$GITHUB_WORKSPACE/build.log"
+          # whisper.cpp needs the NDK's C++ library (whisper-rs links libc++_shared on Android): cargo-ndk copies it beside
+          # the app's library, so every APK carries lib/<abi>/libc++_shared.so (without it all four apps crash at start)
+          cargo ndk --platform 26 -t x86_64 --link-libcxx-shared -o jniLibs build --release 2>&1 | tee "$GITHUB_WORKSPACE/build.log"
       - uses: gradle/actions/setup-gradle@v4
       - name: Package the app (debug)
         run: |
