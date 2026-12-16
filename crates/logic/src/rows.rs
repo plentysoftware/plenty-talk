@@ -1,0 +1,609 @@
+//! Android's own stores as the engine's contacts, calls and texts (facts only: Android's column names and
+//! mimetypes). Contacts, the call log and texts stay where Android keeps them (handover §9.1); this reads and writes
+//! them through `plenty_shell::rows`, and is tested here with rows in Android's shapes.
+
+use std::collections::BTreeMap;
+
+use plenty_shell::rows::{Op, Query, Row};
+use serde_json::{json, Map, Value};
+use talk::records::{event_type, Address, Contact, Date, Labelled, Text};
+
+/// The contacts' authority (for batches).
+pub const CONTACTS_AUTHORITY: &str = "com.android.contacts";
+/// Every contact's data rows.
+pub const DATA: &str = "content://com.android.contacts/data";
+/// Raw contacts.
+pub const RAW: &str = "content://com.android.contacts/raw_contacts";
+/// Contact groups.
+pub const GROUPS: &str = "content://com.android.contacts/groups";
+/// Contacts.
+pub const CONTACTS: &str = "content://com.android.contacts/contacts";
+
+/// The mimetypes read and written.
+pub mod mime {
+    /// The name.
+    pub const NAME: &str = "vnd.android.cursor.item/name";
+    /// A phone number.
+    pub const PHONE: &str = "vnd.android.cursor.item/phone_v2";
+    /// An email.
+    pub const EMAIL: &str = "vnd.android.cursor.item/email_v2";
+    /// A postal address.
+    pub const ADDRESS: &str = "vnd.android.cursor.item/postal-address_v2";
+    /// A date.
+    pub const EVENT: &str = "vnd.android.cursor.item/contact_event";
+    /// Company and job.
+    pub const ORG: &str = "vnd.android.cursor.item/organization";
+    /// A website.
+    pub const WEBSITE: &str = "vnd.android.cursor.item/website";
+    /// Notes.
+    pub const NOTE: &str = "vnd.android.cursor.item/note";
+    /// A nickname.
+    pub const NICKNAME: &str = "vnd.android.cursor.item/nickname";
+    /// A group it's in.
+    pub const GROUP: &str = "vnd.android.cursor.item/group_membership";
+    /// A relationship.
+    pub const RELATION: &str = "vnd.android.cursor.item/relation";
+    /// A messaging account.
+    pub const IM: &str = "vnd.android.cursor.item/im";
+    /// The photo.
+    pub const PHOTO: &str = "vnd.android.cursor.item/photo";
+
+    /// Every kind this app writes (an edit replaces these, and leaves any other kind untouched).
+    pub const WRITTEN: [&str; 12] = [
+        NAME, PHONE, EMAIL, ADDRESS, EVENT, ORG, WEBSITE, NOTE, NICKNAME, GROUP, RELATION, IM,
+    ];
+}
+
+/// The query for every contact's data rows.
+pub fn contacts_query() -> Query {
+    Query::new(DATA)
+        .columns(&[
+            "contact_id",
+            "raw_contact_id",
+            "lookup",
+            "mimetype",
+            "starred",
+            "account_name",
+            "account_type",
+            "custom_ringtone",
+            "data1",
+            "data2",
+            "data3",
+            "data4",
+            "data5",
+            "data6",
+            "data7",
+            "data8",
+            "data9",
+            "data10",
+        ])
+        .max(200_000)
+}
+
+/// The query for the groups.
+pub fn groups_query() -> Query {
+    Query::new(GROUPS)
+        .columns(&["_id", "title", "account_name", "deleted"])
+        .max(5000)
+}
+
+fn s(r: &Row, k: &str) -> String {
+    match r.get(k) {
+        Some(Value::String(x)) => x.clone(),
+        Some(Value::Number(n)) => n.to_string(),
+        _ => String::new(),
+    }
+}
+
+fn n(r: &Row, k: &str) -> i64 {
+    match r.get(k) {
+        Some(Value::Number(x)) => x.as_i64().unwrap_or(0),
+        Some(Value::String(x)) => x.trim().parse().unwrap_or(0),
+        _ => 0,
+    }
+}
+
+/// A contact read from Android, with what else this app needs about it.
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct PhoneContact {
+    /// The contact.
+    pub contact: Contact,
+    /// Android's lookup key (each contact's colour is kept against it, handover §6.1).
+    pub lookup: String,
+    /// Its raw contacts (for edits).
+    pub raw: Vec<String>,
+    /// The account's type (`com.google`, DAVx⁵'s…), "" for this phone.
+    pub account_type: String,
+}
+
+/// Every contact from the data rows (each contact once, in the order met). `groups`: group row id → its name.
+pub fn contacts_from_rows(rows: &[Row], groups: &BTreeMap<i64, String>) -> Vec<PhoneContact> {
+    let mut order: Vec<String> = Vec::new();
+    let mut all: BTreeMap<String, PhoneContact> = BTreeMap::new();
+    for r in rows {
+        let id = s(r, "contact_id");
+        if id.is_empty() {
+            continue;
+        }
+        let pc = all.entry(id.clone()).or_insert_with(|| {
+            order.push(id.clone());
+            PhoneContact {
+                contact: Contact {
+                    id: id.clone(),
+                    source: s(r, "account_name"),
+                    ..Contact::default()
+                },
+                lookup: s(r, "lookup"),
+                raw: Vec::new(),
+                account_type: s(r, "account_type"),
+            }
+        });
+        let raw = s(r, "raw_contact_id");
+        if !raw.is_empty() && !pc.raw.contains(&raw) {
+            pc.raw.push(raw);
+        }
+        let c = &mut pc.contact;
+        c.starred |= n(r, "starred") == 1;
+        let ring = s(r, "custom_ringtone");
+        if !ring.is_empty() {
+            c.ringtone = Some(ring);
+        }
+        let d = |i: u8| s(r, &format!("data{i}"));
+        match s(r, "mimetype").as_str() {
+            mime::NAME => {
+                c.given = d(2);
+                c.family = d(3);
+                c.prefix = d(4);
+                c.middle = d(5);
+                c.suffix = d(6);
+                if c.given.is_empty() && c.family.is_empty() && !d(1).is_empty() {
+                    c.given = d(1);
+                }
+            }
+            mime::PHONE if !d(1).trim().is_empty() => c.phones.push(Labelled {
+                value: d(1),
+                kind: n(r, "data2"),
+                label: d(3),
+            }),
+            mime::EMAIL if !d(1).trim().is_empty() => c.emails.push(Labelled {
+                value: d(1),
+                kind: n(r, "data2"),
+                label: d(3),
+            }),
+            mime::ADDRESS => c.addresses.push(Address {
+                value: d(1),
+                kind: n(r, "data2"),
+                label: d(3),
+                street: d(4),
+                pobox: d(5),
+                neighborhood: d(6),
+                city: d(7),
+                region: d(8),
+                postcode: d(9),
+                country: d(10),
+            }),
+            mime::EVENT if !d(1).trim().is_empty() => c.dates.push(Date {
+                value: d(1),
+                kind: n(r, "data2"),
+                label: d(3),
+            }),
+            mime::ORG => {
+                c.company = d(1);
+                c.job = d(4);
+            }
+            mime::WEBSITE if !d(1).trim().is_empty() => c.websites.push(d(1)),
+            mime::NOTE => c.notes = d(1),
+            mime::NICKNAME => c.nickname = d(1),
+            mime::RELATION => c.relation = d(1),
+            mime::IM if !d(1).trim().is_empty() => c.ims.push(Labelled {
+                value: d(1),
+                kind: n(r, "data5"),
+                label: d(6),
+            }),
+            mime::GROUP => {
+                if let Some(g) = groups.get(&n(r, "data1")) {
+                    if !c.groups.contains(g) {
+                        c.groups.push(g.clone());
+                    }
+                }
+            }
+            _ => {}
+        }
+    }
+    order.into_iter().filter_map(|id| all.remove(&id)).collect()
+}
+
+/// The groups by row id (deleted ones left out).
+pub fn groups_from_rows(rows: &[Row]) -> BTreeMap<i64, String> {
+    rows.iter()
+        .filter(|r| n(r, "deleted") == 0)
+        .map(|r| (n(r, "_id"), s(r, "title")))
+        .filter(|(_, t)| !t.trim().is_empty())
+        .collect()
+}
+
+fn data_values(mimetype: &str, fields: &[(&str, Value)]) -> Map<String, Value> {
+    let mut m = Map::new();
+    m.insert("mimetype".into(), json!(mimetype));
+    for (k, v) in fields {
+        m.insert((*k).into(), v.clone());
+    }
+    m
+}
+
+/// A contact's data rows as Android keeps them (without the raw contact's id: the caller adds it, or a back
+/// reference). `groups`: group name → its row id (groups not there are left out).
+pub fn data_rows(c: &Contact, groups: &BTreeMap<String, i64>) -> Vec<Map<String, Value>> {
+    let mut out = vec![data_values(
+        mime::NAME,
+        &[
+            ("data2", json!(c.given)),
+            ("data3", json!(c.family)),
+            ("data4", json!(c.prefix)),
+            ("data5", json!(c.middle)),
+            ("data6", json!(c.suffix)),
+        ],
+    )];
+    for p in &c.phones {
+        out.push(data_values(
+            mime::PHONE,
+            &[("data1", json!(p.value)), ("data2", json!(p.kind)), ("data3", json!(p.label))],
+        ));
+    }
+    for e in &c.emails {
+        out.push(data_values(
+            mime::EMAIL,
+            &[("data1", json!(e.value)), ("data2", json!(e.kind)), ("data3", json!(e.label))],
+        ));
+    }
+    for a in &c.addresses {
+        out.push(data_values(
+            mime::ADDRESS,
+            &[
+                ("data2", json!(a.kind)),
+                ("data3", json!(a.label)),
+                ("data4", json!(if a.street.is_empty() { &a.value } else { &a.street })),
+                ("data5", json!(a.pobox)),
+                ("data6", json!(a.neighborhood)),
+                ("data7", json!(a.city)),
+                ("data8", json!(a.region)),
+                ("data9", json!(a.postcode)),
+                ("data10", json!(a.country)),
+            ],
+        ));
+    }
+    for d in &c.dates {
+        out.push(data_values(
+            mime::EVENT,
+            &[("data1", json!(d.value)), ("data2", json!(d.kind)), ("data3", json!(d.label))],
+        ));
+    }
+    if !c.company.is_empty() || !c.job.is_empty() {
+        out.push(data_values(mime::ORG, &[("data1", json!(c.company)), ("data4", json!(c.job))]));
+    }
+    for w in &c.websites {
+        out.push(data_values(mime::WEBSITE, &[("data1", json!(w))]));
+    }
+    if !c.notes.is_empty() {
+        out.push(data_values(mime::NOTE, &[("data1", json!(c.notes))]));
+    }
+    if !c.nickname.is_empty() {
+        out.push(data_values(mime::NICKNAME, &[("data1", json!(c.nickname))]));
+    }
+    if !c.relation.is_empty() {
+        out.push(data_values(mime::RELATION, &[("data1", json!(c.relation))]));
+    }
+    for im in &c.ims {
+        out.push(data_values(
+            mime::IM,
+            &[("data1", json!(im.value)), ("data5", json!(im.kind)), ("data6", json!(im.label))],
+        ));
+    }
+    for g in &c.groups {
+        if let Some(id) = groups.get(g) {
+            out.push(data_values(mime::GROUP, &[("data1", json!(id))]));
+        }
+    }
+    out
+}
+
+/// The batch that adds a new contact on this phone (no account: Android's own "this phone").
+pub fn insert_ops(c: &Contact, groups: &BTreeMap<String, i64>) -> Vec<Op> {
+    let mut raw = Map::new();
+    raw.insert("account_name".into(), Value::Null);
+    raw.insert("account_type".into(), Value::Null);
+    raw.insert("starred".into(), json!(i64::from(c.starred)));
+    let mut ops = vec![Op {
+        op: "insert".into(),
+        uri: RAW.into(),
+        values: raw,
+        ..Op::default()
+    }];
+    for v in data_rows(c, groups) {
+        ops.push(Op {
+            op: "insert".into(),
+            uri: DATA.into(),
+            values: v,
+            back: vec![("raw_contact_id".into(), 0)],
+            ..Op::default()
+        });
+    }
+    ops
+}
+
+/// The batch that saves an edited contact in its raw contact: the kinds this app writes are replaced, every other
+/// kind (anything an account holds that isn't listed) is left untouched (handover §6.2 item 8).
+pub fn update_ops(raw_id: &str, c: &Contact, groups: &BTreeMap<String, i64>) -> Vec<Op> {
+    let marks: Vec<String> = mime::WRITTEN.iter().map(|_| "?".to_string()).collect();
+    let mut args = vec![raw_id.to_string()];
+    args.extend(mime::WRITTEN.iter().map(|m| (*m).to_string()));
+    let mut star = Map::new();
+    star.insert("starred".into(), json!(i64::from(c.starred)));
+    let mut ops = vec![
+        Op {
+            op: "delete".into(),
+            uri: DATA.into(),
+            filter: Some((
+                format!("raw_contact_id = ? AND mimetype IN ({})", marks.join(",")),
+                args,
+            )),
+            ..Op::default()
+        },
+        Op {
+            op: "update".into(),
+            uri: RAW.into(),
+            values: star,
+            filter: Some(("_id = ?".into(), vec![raw_id.to_string()])),
+            ..Op::default()
+        },
+    ];
+    for mut v in data_rows(c, groups) {
+        v.insert("raw_contact_id".into(), json!(raw_id.parse::<i64>().unwrap_or(0)));
+        ops.push(Op {
+            op: "insert".into(),
+            uri: DATA.into(),
+            values: v,
+            ..Op::default()
+        });
+    }
+    ops
+}
+
+/// The call log's rows (`PlentyTelecom.callLog`'s JSON) as calls for the list.
+pub fn calls_from_log(json_text: &str, day_of: impl Fn(i64) -> i64) -> Vec<talk::calls::Row> {
+    let rows = plenty_shell::rows::parse_rows(json_text);
+    rows.iter()
+        .map(|r| talk::calls::Row {
+            id: s(r, "id"),
+            number: s(r, "number"),
+            name: {
+                let name = s(r, "name");
+                if name.trim().is_empty() {
+                    s(r, "number")
+                } else {
+                    name
+                }
+            },
+            kind: n(r, "type"),
+            start: n(r, "start"),
+            day: day_of(n(r, "start")),
+            sim: s(r, "sim"),
+            unknown: s(r, "name").trim().is_empty(),
+        })
+        .collect()
+}
+
+/// The query for a conversation list (Android's simple conversations view).
+pub fn conversations_query() -> Query {
+    Query::new(plenty_shell::texting::address::CONVERSATIONS)
+        .columns(&["_id", "date", "message_count", "recipient_ids", "snippet", "read"])
+        .order("date DESC")
+        .max(5000)
+}
+
+/// The query for the numbers behind recipient ids.
+pub fn canonical_query() -> Query {
+    Query::new(plenty_shell::texting::address::CANONICAL)
+        .columns(&["_id", "address"])
+        .max(20_000)
+}
+
+/// A conversation in Messages.
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct Conversation {
+    /// Android's thread id.
+    pub thread: i64,
+    /// Who it's with.
+    pub numbers: Vec<String>,
+    /// The last words.
+    pub snippet: String,
+    /// When (ms).
+    pub date: i64,
+    /// Read.
+    pub read: bool,
+}
+
+/// The conversations, with their numbers from the canonical addresses.
+pub fn conversations_from_rows(rows: &[Row], canonical: &[Row]) -> Vec<Conversation> {
+    let addr: BTreeMap<String, String> = canonical.iter().map(|r| (s(r, "_id"), s(r, "address"))).collect();
+    rows.iter()
+        .map(|r| Conversation {
+            thread: n(r, "_id"),
+            numbers: s(r, "recipient_ids")
+                .split_whitespace()
+                .filter_map(|id| addr.get(id).cloned())
+                .collect(),
+            snippet: s(r, "snippet"),
+            date: n(r, "date"),
+            read: n(r, "read") == 1,
+        })
+        .collect()
+}
+
+/// The query for one conversation's texts, oldest first.
+pub fn thread_texts_query(thread: i64) -> Query {
+    let t = thread.to_string();
+    Query::new(plenty_shell::texting::address::SMS)
+        .columns(&["_id", "thread_id", "address", "type", "body", "date", "read", "sub_id"])
+        .filter("thread_id = ?", &[t.as_str()])
+        .order("date ASC")
+        .max(20_000)
+}
+
+/// Texts from SMS rows.
+pub fn texts_from_rows(rows: &[Row]) -> Vec<Text> {
+    rows.iter()
+        .map(|r| Text {
+            id: n(r, "_id"),
+            thread: n(r, "thread_id"),
+            address: s(r, "address"),
+            kind: n(r, "type"),
+            body: s(r, "body"),
+            date: n(r, "date"),
+            read: n(r, "read") == 1,
+            sim: n(r, "sub_id"),
+        })
+        .collect()
+}
+
+/// The row a text that arrived is kept as, in Android's inbox (the default texting app keeps it itself).
+pub fn inbox_values(t: &plenty_shell::telecom::SmsIn) -> Map<String, Value> {
+    let mut m = Map::new();
+    m.insert("address".into(), json!(t.address));
+    m.insert("body".into(), json!(t.body));
+    m.insert("date".into(), json!(t.date));
+    m.insert("date_sent".into(), json!(t.sent));
+    m.insert("read".into(), json!(0));
+    m.insert("seen".into(), json!(0));
+    m.insert("type".into(), json!(plenty_shell::texting::sms_box::INBOX));
+    if t.sub >= 0 {
+        m.insert("sub_id".into(), json!(t.sub));
+    }
+    m
+}
+
+/// The row a text being sent is kept as (the outbox until Android says it went).
+pub fn outbox_values(address: &str, body: &str, now: i64, sub: i64, thread: i64) -> Map<String, Value> {
+    let mut m = Map::new();
+    m.insert("address".into(), json!(address));
+    m.insert("body".into(), json!(body));
+    m.insert("date".into(), json!(now));
+    m.insert("read".into(), json!(1));
+    m.insert("seen".into(), json!(1));
+    m.insert("type".into(), json!(plenty_shell::texting::sms_box::OUTBOX));
+    if thread > 0 {
+        m.insert("thread_id".into(), json!(thread));
+    }
+    if sub >= 0 {
+        m.insert("sub_id".into(), json!(sub));
+    }
+    m
+}
+
+/// Birthdays of these contacts (for Plenty Calendar's birthdays).
+pub fn birthdays(contacts: &[PhoneContact]) -> Vec<(String, String)> {
+    contacts
+        .iter()
+        .filter_map(|c| {
+            c.contact
+                .dates
+                .iter()
+                .find(|d| d.kind == event_type::BIRTHDAY)
+                .map(|d| (c.contact.display(false), d.value.clone()))
+        })
+        .collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn row(v: Value) -> Row {
+        v.as_object().cloned().unwrap_or_default()
+    }
+
+    #[test]
+    fn contacts_from_androids_data_rows() {
+        let groups: BTreeMap<i64, String> = [(7, "Family".to_string())].into_iter().collect();
+        let rows = vec![
+            row(json!({"contact_id": 4, "raw_contact_id": 40, "lookup": "0r4-ABC", "mimetype": mime::NAME, "starred": 1, "account_name": "jess@example.com", "account_type": "com.google", "data1": "Jess Lee", "data2": "Jess", "data3": "Lee"})),
+            row(json!({"contact_id": 4, "raw_contact_id": 40, "mimetype": mime::PHONE, "data1": "0400 111 222", "data2": 2, "data3": null})),
+            row(json!({"contact_id": 4, "raw_contact_id": 40, "mimetype": mime::EMAIL, "data1": "jess@example.com", "data2": 1})),
+            row(json!({"contact_id": 4, "raw_contact_id": 40, "mimetype": mime::EVENT, "data1": "1990-03-02", "data2": 3})),
+            row(json!({"contact_id": 4, "raw_contact_id": 40, "mimetype": mime::GROUP, "data1": 7})),
+            row(json!({"contact_id": 4, "raw_contact_id": 40, "mimetype": mime::ORG, "data1": "Acme", "data4": "Builder"})),
+            row(json!({"contact_id": 9, "raw_contact_id": 90, "lookup": "k9", "mimetype": mime::NAME, "data1": "Bob"})),
+        ];
+        let c = contacts_from_rows(&rows, &groups);
+        assert_eq!(c.len(), 2);
+        assert_eq!(c[0].lookup, "0r4-ABC");
+        assert_eq!(c[0].contact.display(false), "Jess Lee");
+        assert!(c[0].contact.starred);
+        assert_eq!(c[0].contact.phones[0].kind, 2);
+        assert_eq!(c[0].contact.birthday(), Some("1990-03-02"));
+        assert_eq!(c[0].contact.groups, vec!["Family".to_string()]);
+        assert_eq!(c[0].contact.company, "Acme");
+        assert_eq!(c[0].account_type, "com.google");
+        assert_eq!(c[1].contact.given, "Bob");
+        assert_eq!(birthdays(&c), vec![("Jess Lee".to_string(), "1990-03-02".to_string())]);
+    }
+
+    #[test]
+    fn a_contact_back_to_rows_and_batches() {
+        let c = Contact {
+            given: "Sam".into(),
+            phones: vec![Labelled {
+                value: "0400".into(),
+                kind: 2,
+                label: String::new(),
+            }],
+            groups: vec!["Family".into(), "Gone".into()],
+            starred: true,
+            ..Contact::default()
+        };
+        let groups: BTreeMap<String, i64> = [("Family".to_string(), 7)].into_iter().collect();
+        let rows = data_rows(&c, &groups);
+        assert_eq!(rows.len(), 3);
+        let ops = insert_ops(&c, &groups);
+        assert_eq!(ops.len(), 4);
+        assert_eq!(ops[1].back, vec![("raw_contact_id".to_string(), 0)]);
+        let ops = update_ops("40", &c, &groups);
+        assert_eq!(ops[0].op, "delete");
+        assert_eq!(ops[2].values.get("raw_contact_id"), Some(&json!(40)));
+        // only the kinds this app writes are replaced
+        assert!(ops[0]
+            .filter
+            .as_ref()
+            .map(|(w, a)| w.contains("mimetype IN") && a.len() == 1 + mime::WRITTEN.len())
+            .unwrap_or(false));
+    }
+
+    #[test]
+    fn calls_and_conversations() {
+        let log = r#"[{"id":"5","number":"0400 111 222","name":"","type":3,"start":86400000,"duration":0,"sim":"1","new":true}]"#;
+        let c = calls_from_log(log, |ms| ms / 86_400_000);
+        assert_eq!(c[0].name, "0400 111 222");
+        assert!(c[0].unknown);
+        assert_eq!(c[0].day, 1);
+        let conv = conversations_from_rows(
+            &[row(json!({"_id": 3, "recipient_ids": "11 12", "snippet": "hi", "date": 5, "read": 0}))],
+            &[row(json!({"_id": 11, "address": "0400"})), row(json!({"_id": 12, "address": "0411"}))],
+        );
+        assert_eq!(conv[0].numbers, vec!["0400".to_string(), "0411".to_string()]);
+        assert!(!conv[0].read);
+        let t = texts_from_rows(&[row(json!({"_id": 9, "thread_id": 3, "address": "0400", "type": 1, "body": "hi", "date": 2, "read": 1, "sub_id": 1}))]);
+        assert_eq!(t[0].body, "hi");
+        let incoming = plenty_shell::telecom::SmsIn {
+            address: "0400".into(),
+            body: "hi".into(),
+            date: 2,
+            sent: 1,
+            sub: -1,
+            centre: String::new(),
+        };
+        let v = inbox_values(&incoming);
+        assert_eq!(v.get("type"), Some(&json!(1)));
+        assert!(v.get("sub_id").is_none());
+        assert_eq!(outbox_values("0400", "hi", 5, 1, 3).get("type"), Some(&json!(4)));
+    }
+}

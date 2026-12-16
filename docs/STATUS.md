@@ -8,7 +8,9 @@
 
 - Pass 1 done: the outline, `docs/handovers/20261216 Plenty Talk Rust outline 1.0.0.md` (also in the inbox). Versions 0.21.0, codes Talk 25, Phone 23, Messages 23, Contacts 23.
 - Pass 2 done: the engine `crates/talk` (69 tests): settings keys, Plenty Connect records, call notes (`CallExtras` case for case), message extras, group sharing, takeover rows (private contacts, Messages' database), `calls.json` and `texts.json` byte for byte, vCard, numbers, codes, reactions, colours, grouping and Needs you, duplicates, the call bar, scam checks. Vectors in `crates/talk/tests/vectors/`.
-- Next: pass 3, Plenty Core's shell and `plenty-ui` pieces on `talk-core`.
+- Pass 3 pushed: Core `talk-core` 797baff (shell: `telecom`, `texting`, `rows`, `jcall`, `contacts` write; Java `PlentyTelecom`, `PlentyInCall`, `PlentyScreening`, `PlentyRoles`, `PlentySms`, `PlentySmsIn`, `PlentyRespond`, `PlentyRows`, `PlentyTalkHome`; one `telecom` hook in `app_hooks!`; `plenty-ui` `ui/people.slint`, `people.rs`, 12 icons; sample compiles them). Core Check result not yet read.
+- **PAUSED 16 Dec (laptop down to two helpers), mid pass 4.** WIP commit, `[skip ci]`, not built. Done in pass 4 so far: `plenty-core` submodule on `talk-core`; `crates/logic` (`words`, `rows`, `kept`, `takeover`, `answers`; `pages` not written yet, so it doesn't build).
+- **Next on resume:** read Core Check for 797baff and fix it; write `crates/logic/src/pages.rs` (Settings via `plenty_ui::settings::main` and the apps' own pages); run nothing locally but the engine's tests; then `crates/app` (Slint screens, `android.rs` with `android_main` and hooks incl. `telecom`), `android/` (four flavours, manifests with the roles' services, `proguard-rules.pro`), `build.yml` (logic, app, Android), `release.yml`, `screens.yml`/`household.yml` building the Rust app; `gradle.properties` to 0.21.0 (25/23/23/23); merge Core's newest main into `talk-core`.
 
 ## Decisions made for Declan
 

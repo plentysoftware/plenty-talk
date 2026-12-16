@@ -1,0 +1,50 @@
+//! Plenty Talk's app logic, with no screens, for Talk, Phone, Messages and Contacts: what the Slint app
+//! (`crates/app`) and the shell's hooks use, testable on a computer.
+//!
+//! - [`words`]: the apps' own words (0.20.4's and the rewrite's), else Plenty Core's.
+//! - [`rows`]: Android's own stores (contacts, the call log, texts) read and written as the engine's contacts, calls
+//!   and texts, through `plenty_shell::rows`.
+//! - [`kept`]: what the apps keep beside Android's stores: the settings (0.20.4's keys), call notes, texts' extras,
+//!   group sharing, each contact's colour, scam reports and Not a scam.
+//! - [`takeover`]: 0.20.4's settings files and databases read once and moved in; the old files are only read.
+//! - [`answers`]: the answers to the phone's events: a call to screen, the call notification's words, a text that
+//!   arrived, the call bar.
+//! - [`pages`]: Settings: the shared main page in the family order, and the apps' own pages.
+#![cfg_attr(
+    test,
+    allow(
+        clippy::unwrap_used,
+        clippy::expect_used,
+        clippy::panic,
+        clippy::indexing_slicing
+    )
+)]
+
+pub mod answers;
+pub mod kept;
+pub mod pages;
+pub mod rows;
+pub mod takeover;
+pub mod words;
+
+pub use talk::flavour::Flavour;
+
+/// The version (all four apps).
+pub const VERSION: &str = "0.21.0";
+
+/// A word: the apps' own, else Plenty Core's.
+pub fn w(key: &str) -> String {
+    words::w(key)
+}
+
+/// A word with its blanks filled (`%1$s`, `%2$s`, `%s`, `%d`).
+pub fn fill(key: &str, args: &[&str]) -> String {
+    words::fill_text(&w(key), args)
+}
+
+/// Sets a field of a JSON object (nothing when it isn't one).
+pub(crate) fn put(v: &mut serde_json::Value, key: &str, x: serde_json::Value) {
+    if let Some(o) = v.as_object_mut() {
+        o.insert(key.to_string(), x);
+    }
+}
