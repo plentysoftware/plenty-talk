@@ -810,10 +810,7 @@ pub(crate) fn wire(win: &TalkWindow, phone: Rc<dyn AppPhone>, u: Shared) {
             .nth(i as usize)
             .map(|c| c.to_string())
             .unwrap_or_default();
-        let is_group = s
-            .contacts
-            .iter()
-            .any(|c| c.contact.groups.iter().any(|g| *g == name));
+        let is_group = s.contacts.iter().any(|c| c.contact.groups.contains(&name));
         if is_group {
             crate::lists::open(&w, p, &mut s, talk_logic::lists::kind::GROUP, &name);
         }

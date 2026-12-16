@@ -1,0 +1,768 @@
+//! Plenty Connect, Sync with another device and sync through a folder (handover §9.2) for records that live in
+//! Android's own stores. Contacts, the call log and texts stay where Android keeps them, so the app keeps a mirror of
+//! their records in Plenty Core's store, under the ids other phones know them by:
+//!
+//! 1. [`scan`]: Android's records into the mirror (a change becomes a change to send; one gone, a delete);
+//! 2. a round: Plenty Core's engine ([`Source`]) or the phone and folder runner ([`Phones`]) on the mirror;
+//! 3. [`write_back`]: whatever the round brought, written into Android's stores (calls and texts only while the app
+//!    holds both roles, as 0.20.4).
+//!
+//! Records are 0.20.4's (`records`); contacts in groups kept on this phone are never sent; the own "This is a scam"
+//! numbers travel in `scam-reports`.
+
+use std::collections::BTreeMap;
+use std::io::Read;
+
+use plenty_model::record::{Change, Record as SyncRecord};
+use plenty_model::source::{FileHash, Pending, SourceError, SyncSource};
+use plenty_shell::rows::{Op, Query, Row};
+use plenty_store::Store;
+use plenty_sync::phone::core::{Records, Store as PhoneStore};
+use serde_json::{json, Map, Value};
+use talk::records::{self, Call, NoteField};
+
+use crate::kept::{coll, Kept};
+use crate::rows;
+
+/// The collections that sync.
+pub const COLLECTIONS: [&str; 4] = [
+    records::CONTACTS,
+    records::CALLS,
+    records::MESSAGES,
+    coll::SCAM,
+];
+
+/// The job that runs a Plenty Connect round in the background.
+pub const JOB: &str = "talk_sync";
+/// The job that syncs with paired devices and the folder.
+pub const OTHER_JOB: &str = "other_sync";
+/// The app's name for phone-to-phone pairing.
+pub const APP: &str = "talk";
+
+const IDS_FILE: &str = "talk_sync";
+
+/// What sync needs of the phone (the shell on Android; a fake in tests).
+pub trait Stores {
+    /// Now (ms).
+    fn now(&self) -> i64;
+    /// Reads rows.
+    fn query(&self, q: &Query) -> Option<Vec<Row>>;
+    /// The call log (`PlentyTelecom.callLog`'s JSON).
+    fn call_log(&self) -> String;
+    /// Adds a call; its id or "".
+    fn add_call(&self, json: &str) -> String;
+    /// Deletes calls.
+    fn delete_calls(&self, ids: &[String]) -> bool;
+    /// Adds a row; its address.
+    fn insert(&self, uri: &str, values: &Map<String, Value>) -> Option<String>;
+    /// A batch of contact changes; each op's new address.
+    fn batch(&self, ops: &[Op]) -> Option<Vec<String>>;
+    /// Deletes rows.
+    fn delete(&self, uri: &str, filter: &str, args: &[&str]) -> bool;
+    /// The conversation for a number.
+    fn thread_for(&self, number: &str) -> Option<i64>;
+    /// The app is the default phone and texting app (it may write calls and texts).
+    fn holds_both(&self) -> bool;
+}
+
+/// Local ids (Android's) and the ids other phones know the records by.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Ids(BTreeMap<String, String>, std::collections::BTreeSet<String>);
+
+impl Ids {
+    /// Loads the map.
+    pub fn load(k: &Kept) -> Ids {
+        Ids(
+            k.get(IDS_FILE, "ids")
+                .and_then(|v| serde_json::from_value(v).ok())
+                .unwrap_or_default(),
+            k.get(IDS_FILE, "seen")
+                .and_then(|v| serde_json::from_value(v).ok())
+                .unwrap_or_default(),
+        )
+    }
+    /// Keeps the map.
+    pub fn save(&self, k: &mut Kept) {
+        k.set(IDS_FILE, "ids", json!(self.0));
+        k.set(IDS_FILE, "seen", json!(self.1));
+    }
+    /// The shared id for a local one (the local id itself when not linked).
+    pub fn shared(&self, collection: &str, local: &str) -> String {
+        self.0
+            .get(&format!("{collection}:{local}"))
+            .cloned()
+            .unwrap_or_else(|| local.to_string())
+    }
+    /// The local id for a shared one, if this phone has it.
+    pub fn local(
+        &self,
+        collection: &str,
+        shared: &str,
+        locals: &BTreeMap<String, Value>,
+    ) -> Option<String> {
+        let prefix = format!("{collection}:");
+        self.0
+            .iter()
+            .find(|(k, v)| *v == shared && k.starts_with(&prefix))
+            .map(|(k, _)| k.trim_start_matches(&prefix).to_string())
+            .or_else(|| locals.contains_key(shared).then(|| shared.to_string()))
+    }
+    /// Links a local id to a shared one.
+    pub fn link(&mut self, collection: &str, local: &str, shared: &str) {
+        if local != shared {
+            self.0
+                .insert(format!("{collection}:{local}"), shared.to_string());
+        }
+    }
+}
+
+/// Android's records for one collection, by local id.
+pub fn locals(k: &Kept, s: &dyn Stores, collection: &str) -> BTreeMap<String, Value> {
+    let mut out = BTreeMap::new();
+    match collection {
+        records::CONTACTS => {
+            let groups = s
+                .query(&rows::groups_query())
+                .map(|r| rows::groups_from_rows(&r))
+                .unwrap_or_default();
+            let contacts = s
+                .query(&rows::contacts_query())
+                .map(|r| rows::contacts_from_rows(&r, &groups))
+                .unwrap_or_default();
+            let colours = k.colours();
+            let surname = k.on("start_name_with_surname");
+            let mut names: Vec<String> = Vec::new();
+            for pc in contacts {
+                // contacts in groups kept on this phone are never sent
+                if pc.contact.groups.iter().any(|g| k.groups.is_local(g)) {
+                    continue;
+                }
+                let ids: Vec<String> = pc
+                    .contact
+                    .groups
+                    .iter()
+                    .map(|g| records::group_id(g.as_str()))
+                    .collect();
+                let mut r = records::contact_record(&pc.contact, surname, &ids);
+                crate::put(
+                    &mut r,
+                    "colour",
+                    colours
+                        .get(&pc.lookup)
+                        .map(|c| json!(c))
+                        .unwrap_or(Value::Null),
+                );
+                names.extend(pc.contact.groups.iter().cloned());
+                out.insert(pc.contact.id.clone(), r);
+            }
+            names.sort();
+            names.dedup();
+            for g in names.iter().filter(|g| !k.groups.is_local(g)) {
+                out.insert(records::group_id(g), records::group_record(g));
+            }
+        }
+        records::CALLS => {
+            for r in plenty_shell::rows::parse_rows(&s.call_log()) {
+                let text = |key: &str| match r.get(key) {
+                    Some(Value::String(x)) => x.clone(),
+                    Some(Value::Number(n)) => n.to_string(),
+                    _ => String::new(),
+                };
+                let num = |key: &str| r.get(key).and_then(Value::as_i64).unwrap_or(0);
+                let c = Call {
+                    id: text("id"),
+                    number: text("number"),
+                    name: text("name"),
+                    kind: num("type"),
+                    start: num("start"),
+                    duration: num("duration"),
+                    sim: text("sim"),
+                };
+                let note = match talk::notes::note(&k.notes, &c.id, c.start) {
+                    Some(w) => NoteField::Words(w),
+                    None => NoteField::Leave,
+                };
+                out.insert(c.id.clone(), records::call_record(&c, &note, false));
+            }
+        }
+        records::MESSAGES => {
+            let q = Query::new(plenty_shell::texting::address::SMS)
+                .columns(&[
+                    "_id",
+                    "thread_id",
+                    "address",
+                    "type",
+                    "body",
+                    "date",
+                    "read",
+                    "sub_id",
+                ])
+                .max(100_000);
+            for t in s
+                .query(&q)
+                .map(|r| rows::texts_from_rows(&r))
+                .unwrap_or_default()
+            {
+                if let Some(r) = records::text_record(&t, false) {
+                    out.insert(records::text_id(t.id), r);
+                }
+            }
+        }
+        _ => {}
+    }
+    out
+}
+
+/// Step 1: Android's records into the mirror. How many changed. Only a record this phone had at the last scan and
+/// no longer has is a delete (one that came in and isn't written yet, waiting for the roles, isn't).
+pub fn scan(
+    st: &Store,
+    ids: &mut Ids,
+    collection: &str,
+    locals: &BTreeMap<String, Value>,
+    now: i64,
+) -> usize {
+    let mut changed = 0;
+    let mut seen: Vec<String> = Vec::new();
+    for (local, data) in locals {
+        let shared = ids.shared(collection, local);
+        let same = st
+            .get(collection, &shared)
+            .ok()
+            .flatten()
+            .is_some_and(|r| !r.deleted && r.data == *data);
+        if !same && st.put(collection, &shared, data.clone(), now).is_ok() {
+            changed += 1;
+        }
+        seen.push(shared);
+    }
+    let prefix = format!("{collection}:");
+    for r in st.list(collection).unwrap_or_default() {
+        let was_here = ids.1.contains(&format!("{prefix}{}", r.id));
+        if !r.deleted
+            && was_here
+            && !seen.contains(&r.id)
+            && st.delete(collection, &r.id, now).is_ok()
+        {
+            changed += 1;
+        }
+    }
+    ids.1.retain(|x| !x.starts_with(&prefix));
+    ids.1.extend(seen.iter().map(|x| format!("{prefix}{x}")));
+    changed
+}
+
+/// What a round brought, for Android's stores.
+#[derive(Debug, Clone, PartialEq)]
+pub enum Incoming {
+    /// A record to write (`local` is Android's id when this phone has it).
+    Write {
+        /// Its shared id.
+        shared: String,
+        /// Android's id, if it's here.
+        local: Option<String>,
+        /// The record.
+        data: Value,
+    },
+    /// A record deleted elsewhere: Android's id.
+    Delete(String),
+}
+
+/// Step 3's list: every record in the mirror that differs from Android's, and every one deleted that Android has.
+pub fn incoming(
+    st: &Store,
+    ids: &Ids,
+    collection: &str,
+    locals: &BTreeMap<String, Value>,
+) -> Vec<Incoming> {
+    let mut out = Vec::new();
+    for r in st.list(collection).unwrap_or_default() {
+        let local = ids.local(collection, &r.id, locals);
+        let here = local.as_ref().and_then(|l| locals.get(l));
+        if r.deleted {
+            if let (Some(l), Some(_)) = (local, here) {
+                out.push(Incoming::Delete(l));
+            }
+        } else if here != Some(&r.data) {
+            out.push(Incoming::Write {
+                shared: r.id.clone(),
+                local,
+                data: r.data.clone(),
+            });
+        }
+    }
+    out
+}
+
+fn last_id(uri: &str) -> String {
+    uri.rsplit('/').next().unwrap_or("").to_string()
+}
+
+/// Step 3: writes what came in to Android's stores. How many were written.
+pub fn write_back(
+    k: &mut Kept,
+    s: &dyn Stores,
+    ids: &mut Ids,
+    collection: &str,
+    changes: &[Incoming],
+) -> usize {
+    let mut done = 0;
+    let both = s.holds_both();
+    for ch in changes {
+        match (collection, ch) {
+            (
+                records::CONTACTS,
+                Incoming::Write {
+                    shared,
+                    local,
+                    data,
+                },
+            ) => {
+                if data.get("kind").and_then(Value::as_str) == Some("group") {
+                    continue;
+                }
+                let c = records::contact_from_record(shared, data);
+                let groups: BTreeMap<String, i64> = s
+                    .query(&rows::groups_query())
+                    .map(|r| rows::groups_from_rows(&r))
+                    .unwrap_or_default()
+                    .into_iter()
+                    .map(|(id, name)| (name, id))
+                    .collect();
+                let raw = local.as_ref().and_then(|l| {
+                    s.query(
+                        &Query::new(rows::RAW)
+                            .columns(&["_id"])
+                            .filter("contact_id = ?", &[l.as_str()])
+                            .max(1),
+                    )
+                    .and_then(|r| r.first().and_then(|x| x.get("_id")).map(|v| v.to_string()))
+                });
+                let ok = match raw {
+                    Some(raw) => s
+                        .batch(&rows::update_ops(raw.trim_matches('"'), &c, &groups))
+                        .is_some(),
+                    None => match s.batch(&rows::insert_ops(&c, &groups)) {
+                        Some(uris) => {
+                            let raw_id = uris
+                                .first()
+                                .map(|u| last_id(u.as_str()))
+                                .unwrap_or_default();
+                            let contact = s
+                                .query(
+                                    &Query::new(rows::RAW)
+                                        .columns(&["contact_id"])
+                                        .filter("_id = ?", &[raw_id.as_str()])
+                                        .max(1),
+                                )
+                                .and_then(|r| {
+                                    r.first()
+                                        .and_then(|x| x.get("contact_id"))
+                                        .map(|v| v.to_string().trim_matches('"').to_string())
+                                });
+                            if let Some(cid) = contact {
+                                ids.link(collection, &cid, shared);
+                            }
+                            true
+                        }
+                        None => false,
+                    },
+                };
+                done += usize::from(ok);
+            }
+            (records::CONTACTS, Incoming::Delete(local)) => {
+                let ok = s.delete(rows::RAW, "contact_id = ?", &[local.as_str()]);
+                done += usize::from(ok);
+            }
+            (
+                records::CALLS,
+                Incoming::Write {
+                    shared,
+                    local: None,
+                    data,
+                },
+            ) if both => {
+                let start = data.get("start").and_then(Value::as_i64).unwrap_or(0);
+                let call = json!({
+                    "number": data.get("number").and_then(Value::as_str).unwrap_or(""),
+                    "type": records::call_type_of(data.get("type").and_then(Value::as_str).unwrap_or("")),
+                    "start": start,
+                    "duration": data.get("duration").and_then(Value::as_i64).unwrap_or(0),
+                });
+                let id = s.add_call(&call.to_string());
+                if !id.is_empty() {
+                    ids.link(collection, &id, shared);
+                    if let Some(note) = data.get("note").and_then(Value::as_str) {
+                        let _ = talk::notes::set(&mut k.notes, &id, start, Some(note), s.now());
+                    }
+                    done += 1;
+                }
+            }
+            (
+                records::CALLS,
+                Incoming::Write {
+                    local: Some(l),
+                    data,
+                    ..
+                },
+            ) => {
+                // a call already here: only its note changes
+                let start = data.get("start").and_then(Value::as_i64).unwrap_or(0);
+                let note = data.get("note").and_then(Value::as_str);
+                if talk::notes::set(&mut k.notes, l, start, note, s.now()) {
+                    done += 1;
+                }
+            }
+            (records::CALLS, Incoming::Delete(local)) if both => {
+                done += usize::from(s.delete_calls(std::slice::from_ref(local)));
+            }
+            (
+                records::MESSAGES,
+                Incoming::Write {
+                    shared,
+                    local: None,
+                    data,
+                },
+            ) if both => {
+                let address = data
+                    .get("addresses")
+                    .and_then(Value::as_array)
+                    .and_then(|a| a.first())
+                    .and_then(Value::as_str)
+                    .unwrap_or("")
+                    .to_string();
+                if address.is_empty() {
+                    continue;
+                }
+                let mut v = Map::new();
+                v.insert("address".into(), json!(address));
+                v.insert(
+                    "body".into(),
+                    data.get("body").cloned().unwrap_or(json!("")),
+                );
+                v.insert("date".into(), data.get("date").cloned().unwrap_or(json!(0)));
+                v.insert(
+                    "type".into(),
+                    json!(if data.get("type").and_then(Value::as_str) == Some("in") {
+                        1
+                    } else {
+                        2
+                    }),
+                );
+                v.insert(
+                    "read".into(),
+                    json!(i64::from(
+                        data.get("read").and_then(Value::as_bool).unwrap_or(true)
+                    )),
+                );
+                if let Some(t) = s.thread_for(&address) {
+                    v.insert("thread_id".into(), json!(t));
+                }
+                if let Some(uri) = s.insert(plenty_shell::texting::address::SMS, &v) {
+                    ids.link(collection, &format!("sms{}", last_id(&uri)), shared);
+                    done += 1;
+                }
+            }
+            (records::MESSAGES, Incoming::Delete(local)) if both => {
+                let id = local.trim_start_matches("sms");
+                done +=
+                    usize::from(s.delete(plenty_shell::texting::address::SMS, "_id = ?", &[id]));
+            }
+            _ => {}
+        }
+    }
+    done
+}
+
+/// Step 1 for every collection that lives in Android's stores.
+pub fn scan_all(k: &mut Kept, s: &dyn Stores) -> usize {
+    let mut ids = Ids::load(k);
+    let mut changed = 0;
+    for c in [records::CONTACTS, records::CALLS, records::MESSAGES] {
+        let here = locals(k, s, c);
+        if let Some(st) = &k.store {
+            changed += scan(st, &mut ids, c, &here, s.now());
+        }
+    }
+    ids.save(k);
+    let _ = k.save();
+    changed
+}
+
+/// Step 3 for every collection that lives in Android's stores.
+pub fn write_back_all(k: &mut Kept, s: &dyn Stores) -> usize {
+    let mut ids = Ids::load(k);
+    let mut done = 0;
+    for c in [records::CONTACTS, records::CALLS, records::MESSAGES] {
+        let here = locals(k, s, c);
+        let changes = match &k.store {
+            Some(st) => incoming(st, &ids, c, &here),
+            None => Vec::new(),
+        };
+        done += write_back(k, s, &mut ids, c, &changes);
+    }
+    ids.save(k);
+    let _ = k.save();
+    // what was written reads back as Android has it, so the mirror matches again
+    scan_all(k, s);
+    done
+}
+
+/// The store, always syncing the four collections (so a new phone pulls).
+pub struct Source<'a>(pub &'a Store);
+
+impl SyncSource for Source<'_> {
+    fn collections(&self) -> Vec<String> {
+        COLLECTIONS.iter().map(|c| (*c).to_string()).collect()
+    }
+    fn pending(&self, collection: &str) -> Result<Vec<Pending>, SourceError> {
+        self.0.pending(collection)
+    }
+    fn sent(&self, collection: &str, id: &str, rev: i64, mark: u64) -> Result<(), SourceError> {
+        self.0.sent(collection, id, rev, mark)
+    }
+    fn apply(&self, record: &SyncRecord) -> Result<(), SourceError> {
+        self.0.apply(record)
+    }
+    fn open_file(&self, hash: &FileHash) -> Result<Box<dyn Read + Send>, SourceError> {
+        self.0.open_file(hash)
+    }
+    fn save_file(&self, hash: &FileHash, data: &mut dyn Read) -> Result<(), SourceError> {
+        self.0.save_file(hash, data)
+    }
+    fn stays_here(&self, change: &Change) -> bool {
+        self.0.stays_here(change)
+    }
+}
+
+/// The mirror as the phone and folder runner sees it: while the app is on Plenty Connect, the server keeps things in
+/// step, so phone sync carries nothing (as the other apps).
+pub struct Phones<'a> {
+    /// The mirror.
+    pub store: &'a Store,
+    /// On Plenty Connect.
+    pub joined: bool,
+}
+
+impl PhoneStore for Phones<'_> {
+    fn records(&self, collection: &str) -> Result<Records, String> {
+        Ok(self
+            .store
+            .list(collection)
+            .map_err(|e| e.to_string())?
+            .into_iter()
+            .filter(|s| !s.deleted)
+            .filter_map(|s| s.data.as_object().cloned().map(|m| (s.id, m)))
+            .collect())
+    }
+    fn include(&self, _collection: &str, _local: &str, _data: &Map<String, Value>) -> bool {
+        !self.joined
+    }
+    fn shared_id_of(
+        &self,
+        _collection: &str,
+        local: &str,
+        _data: &Map<String, Value>,
+    ) -> Option<String> {
+        Some(local.to_string())
+    }
+    fn write(
+        &self,
+        collection: &str,
+        local: Option<&str>,
+        data: &Map<String, Value>,
+    ) -> Result<Option<String>, String> {
+        let Some(id) = local
+            .map(str::to_string)
+            .or_else(|| data.get("id").and_then(Value::as_str).map(str::to_string))
+        else {
+            return Ok(None);
+        };
+        self.store
+            .put(collection, &id, Value::Object(data.clone()), 0)
+            .map_err(|e| e.to_string())?;
+        Ok(Some(id))
+    }
+    fn delete(&self, collection: &str, local: &str) -> Result<(), String> {
+        self.store
+            .delete(collection, local, 0)
+            .map_err(|e| e.to_string())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::cell::RefCell;
+
+    #[derive(Default)]
+    struct Fake {
+        calls: RefCell<Vec<Value>>,
+        texts: RefCell<Vec<Map<String, Value>>>,
+        both: bool,
+    }
+
+    impl Stores for Fake {
+        fn now(&self) -> i64 {
+            5000
+        }
+        fn query(&self, q: &Query) -> Option<Vec<Row>> {
+            if q.uri == plenty_shell::texting::address::SMS {
+                return Some(
+                    self.texts
+                        .borrow()
+                        .iter()
+                        .enumerate()
+                        .map(|(i, t)| {
+                            let mut r = t.clone();
+                            r.insert("_id".into(), json!(i + 1));
+                            r
+                        })
+                        .collect(),
+                );
+            }
+            Some(Vec::new())
+        }
+        fn call_log(&self) -> String {
+            Value::Array(self.calls.borrow().clone()).to_string()
+        }
+        fn add_call(&self, json_text: &str) -> String {
+            let mut v: Value = serde_json::from_str(json_text).unwrap();
+            let id = (self.calls.borrow().len() + 100).to_string();
+            v["id"] = json!(id);
+            v["name"] = json!("");
+            v["sim"] = json!("");
+            self.calls.borrow_mut().push(v);
+            id
+        }
+        fn delete_calls(&self, ids: &[String]) -> bool {
+            self.calls
+                .borrow_mut()
+                .retain(|c| !ids.contains(&c["id"].as_str().unwrap().to_string()));
+            true
+        }
+        fn insert(&self, _uri: &str, values: &Map<String, Value>) -> Option<String> {
+            self.texts.borrow_mut().push(values.clone());
+            Some(format!("content://sms/{}", self.texts.borrow().len()))
+        }
+        fn batch(&self, _ops: &[Op]) -> Option<Vec<String>> {
+            None
+        }
+        fn delete(&self, _uri: &str, _f: &str, _a: &[&str]) -> bool {
+            false
+        }
+        fn thread_for(&self, _n: &str) -> Option<i64> {
+            Some(3)
+        }
+        fn holds_both(&self) -> bool {
+            self.both
+        }
+    }
+
+    fn call(id: &str, start: i64) -> Value {
+        json!({"id": id, "number": "0412345678", "name": "", "type": 3, "start": start, "duration": 0, "sim": ""})
+    }
+
+    #[test]
+    fn calls_go_out_and_come_in() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut k = Kept::load(dir.path());
+        let fake = Fake {
+            both: true,
+            ..Fake::default()
+        };
+        fake.calls.borrow_mut().push(call("7", 1000));
+        assert_eq!(scan_all(&mut k, &fake), 1);
+        assert_eq!(scan_all(&mut k, &fake), 0, "nothing new the second time");
+        let st = k.store.as_ref().unwrap();
+        assert_eq!(
+            st.get(records::CALLS, "7").unwrap().unwrap().data["type"],
+            "missed"
+        );
+        // a call from another phone arrives in the mirror
+        st.put(
+            records::CALLS,
+            "other-9",
+            json!({"number": "0400000000", "name": "", "type": "outgoing", "start": 2000, "duration": 60, "sim": "", "note": "Plumber"}),
+            3000,
+        )
+        .unwrap();
+        assert_eq!(write_back_all(&mut k, &fake), 1);
+        assert_eq!(fake.calls.borrow().len(), 2);
+        let ids = Ids::load(&k);
+        assert_eq!(ids.shared(records::CALLS, "101"), "other-9");
+        assert_eq!(
+            talk::notes::note(&k.notes, "101", 2000).as_deref(),
+            Some("Plumber")
+        );
+        // and doesn't come back as a second record
+        assert_eq!(scan_all(&mut k, &fake), 0);
+        // a call deleted on this phone is a delete to send
+        fake.calls.borrow_mut().remove(0);
+        assert_eq!(scan_all(&mut k, &fake), 1);
+        assert!(
+            k.store
+                .as_ref()
+                .unwrap()
+                .get(records::CALLS, "7")
+                .unwrap()
+                .unwrap()
+                .deleted
+        );
+    }
+
+    #[test]
+    fn calls_wait_for_the_roles() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut k = Kept::load(dir.path());
+        let fake = Fake::default();
+        let st = k.store.as_ref().unwrap();
+        st.put(
+            records::CALLS,
+            "x",
+            json!({"number": "1", "type": "incoming", "start": 1}),
+            1,
+        )
+        .unwrap();
+        assert_eq!(write_back_all(&mut k, &fake), 0);
+        assert!(fake.calls.borrow().is_empty());
+    }
+
+    #[test]
+    fn texts_come_in() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut k = Kept::load(dir.path());
+        let fake = Fake {
+            both: true,
+            ..Fake::default()
+        };
+        k.store
+            .as_ref()
+            .unwrap()
+            .put(
+                records::MESSAGES,
+                "sms55",
+                json!({"thread": "1", "addresses": ["0412345678"], "type": "in", "body": "Hi", "date": 10, "read": true, "sim": "0", "parts": []}),
+                1,
+            )
+            .unwrap();
+        assert_eq!(write_back_all(&mut k, &fake), 1);
+        assert_eq!(fake.texts.borrow()[0]["thread_id"], 3);
+        assert_eq!(Ids::load(&k).shared(records::MESSAGES, "sms1"), "sms55");
+    }
+
+    #[test]
+    fn ids_map() {
+        let mut ids = Ids::default();
+        ids.link("calls", "5", "a");
+        ids.link("calls", "6", "6");
+        assert_eq!(ids.shared("calls", "5"), "a");
+        assert_eq!(ids.shared("calls", "6"), "6");
+        let mut here = BTreeMap::new();
+        here.insert("5".to_string(), json!({}));
+        here.insert("6".to_string(), json!({}));
+        assert_eq!(ids.local("calls", "a", &here).as_deref(), Some("5"));
+        assert_eq!(ids.local("calls", "6", &here).as_deref(), Some("6"));
+        assert_eq!(ids.local("calls", "zz", &here), None);
+    }
+}

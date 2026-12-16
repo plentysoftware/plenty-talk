@@ -23,7 +23,7 @@ pub mod coll {
     /// Each contact's colour, by lookup key: `{"colour": "#RRGGBB"}`.
     pub const COLOUR: &str = "colour";
     /// The person's own "This is a scam" numbers (synced as `scam-reports`).
-    pub const SCAM: &str = "scam";
+    pub const SCAM: &str = "scam-reports";
     /// Private contacts (moved from 0.20.4's `local_contacts.db`), by id.
     pub const PRIVATE: &str = "private_contact";
 }
