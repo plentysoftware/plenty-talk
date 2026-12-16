@@ -4,7 +4,7 @@
 
 ## Where it's at (17 December 2026)
 - Part A: every screen in the handover, Edit contact and colour, the bin, Voicemail, §5.16's screens, missed calls, picture messages, `.family`, Plenty Connect, folder sync, pairing, Backups, Your data, Turn into words. Sync keeps a mirror of Android's stores in Core's store (`crates/logic/src/sync.rs`).
-- 17 Dec, 0.20.4 parity (`rust` SHA_HERE, Build RUN_HERE; Core `talk-core` b977ba0, Check 49861795015 green; `docs/REWRITE.md` has the whole list):
+- 17 Dec, 0.20.4 parity (`rust` a5e8d92, Build 49865854278 green; Core `talk-core` b977ba0, Check 49861795015 green; `docs/REWRITE.md` has the whole list):
 
 | 0.20.4 | Rust 0.21.0 |
 |---|---|
