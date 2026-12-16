@@ -57,7 +57,7 @@ pub fn read(bytes: &[u8]) -> Result<Parts, String> {
         if f.size() > backup::MAX_PART {
             return Err(w("talk_backup_unreadable"));
         }
-        let name = f.name().to_string();
+        let name = f.name().map(|n| n.to_string()).unwrap_or_default();
         let mut text = String::new();
         if f.by_ref()
             .take(backup::MAX_PART)
