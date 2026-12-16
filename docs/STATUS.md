@@ -2,17 +2,12 @@
 
 0.21.0 (beta), the Rust rewrite on Plenty Core, branch `rust` (part A, laptop). `main` is still 0.20.4 (Kotlin). Core pieces on Core's `talk-core` (Core 0.28.0 and newest `main` merged; `PlentyMissed` and the `GroupChips` fix added; version not bumped).
 
-## Where it's at (16 December 2026, part A done but pairing)
+## Where it's at (17 December 2026, part A done)
 
-- Part A's second session: Edit contact and New contact (photo through Android's photo picker, colour swatches, the colour dialog with Pick from their photo and Back to automatic, every field group, Save your changes?), the recycle bin (contacts as vCards with photo and colour; Undo; Empty bin; export), Voicemail (Android's visual voicemail; play with Android's player, Call back, Delete), the §5.16 screens on one list screen (call details with notes, Manage the group call, archived, conversation details with mute and block, new conversation, group contacts on a held chip, blocked numbers with import and export, the full timeline, the vCard viewer, speed dial, quick replies), missed-call notifications (Call back, Text), picture messages (shown, sent, fetched, kept; our own MMS bytes in `crates/talk/src/mms.rs`), Kotlin 0.20.4 family members answered at `.family`, Plenty Connect (join by scanning the server's code, sync now, every 15 minutes, leave), sync through a folder, Backups (one a day into a picked folder, 7 kept, Back up now) and Your data (export the .zip, bring one in).
-- Sync keeps a mirror of Android's contacts, calls and texts in Plenty Core's store (`crates/logic/src/sync.rs`): Android into the mirror, the round, what came back into Android; calls and texts only while Talk holds both roles.
-
-## Left for part A's next session
-
-- Pairing with another device: the runner, pages and Unpair are wired; showing this device's code and comparing codes needs a screen (Core's `QrCode` in a dialog). Folder sync works without it.
-- Backups page: the how-often and keep choices aren't tappable yet (daily, keep 7, as family answer 20); backups aren't locked with a password yet.
-- Voicemail "Turn into words" (0.20.4 used the phone's own speech engine); words kept by 0.20.4 show.
-- A contact's colour arriving from another device isn't set on the new contact yet.
+- Part A's earlier sessions: every screen in the handover, Edit contact and colour, the bin, Voicemail, the §5.16 screens, missed-call notifications, picture messages, `.family`, Plenty Connect, folder sync, Backups and Your data.
+- 17 Dec: Pair with another device (this device's code in Core's `QrCode`, or scan the other's; the six digits checked on both; syncing every 15 minutes after); the Backups page's how often (off, daily, weekly) and keep choices, the backup password (backups locked, a locked backup asks for it when brought in) and a background job that makes them when due; voicemail's Turn into words on the phone (`crates/logic/src/speech.rs`, Core's `plenty-transcribe`, whisper.cpp built in every workflow); a contact's colour from another device set here; settings files written by the phone's side (backups, sync) no longer undone by the screens' copy (`Kept::save`).
+- Sync keeps a mirror of Android's contacts, calls and texts in Plenty Core's store (`crates/logic/src/sync.rs`); calls and texts only while Talk holds both roles.
+- Left: nothing for part A on the laptop; the Part B checks below.
 
 ## Scam list fetch: off
 
@@ -27,6 +22,9 @@ Checked 16 Dec: the FTC Do Not Call data is at `https://www.ftc.gov/sites/defaul
 - 16 Dec: picture messages are kept by the app itself in Android's store (as every default texting app must); the newest 40 in a conversation show their pictures.
 - 16 Dec: group ids for Kotlin members are made from the group's name (stable on every phone).
 
+- 17 Dec: Turn into words uses FUTO's English-74 (82 MB, Voice Recorder's recommended model), downloaded once from FUTO after a yes, pinned by size and SHA-256; it's offered as a fourth button under a message with no words.
+- 17 Dec: choosing a backup folder starts daily backups (answer 20); weekly keeps 4 unless the person chose.
+
 **Question for Declan:** the scam list: the weekly signed list on apps.plentysoftware.org (above), or leave it to own reports and patterns?
 
 ## Part B checks (the Pixel, later)
@@ -36,4 +34,5 @@ Checked 16 Dec: the FTC Do Not Call data is at `https://www.ftc.gov/sites/defaul
 - A missed call shows the notification; Call back and Text work.
 - A picture message to and from the second number; voicemail on a carrier with visual voicemail.
 - Join a test Plenty Connect; a contact, a call note and a text arrive on a second phone; a Kotlin 0.20.4 Contacts still shows private contacts.
+- Pair two phones (both show and scan); the Backups choices, a locked backup and bringing it back in; Turn into words on a carrier voicemail.
 - Declan sets Talk as default himself (answer 15).
