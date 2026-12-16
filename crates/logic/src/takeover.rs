@@ -152,7 +152,10 @@ pub fn run(app_dir: &Path, k: &mut Kept, now: i64) -> Report {
     }
     let scratch = app_dir.join("cache").join("plenty-takeover");
     // Messages' own database
-    if let Some(db) = open_copy(&app_dir.join("databases").join("conversations.db"), &scratch) {
+    if let Some(db) = open_copy(
+        &app_dir.join("databases").join("conversations.db"),
+        &scratch,
+    ) {
         let m = talk::takeover::messages_db(
             &rows(&db, "conversations"),
             &rows(&db, "messages"),
@@ -174,7 +177,12 @@ pub fn run(app_dir: &Path, k: &mut Kept, now: i64) -> Report {
         );
         f.insert(
             "binned".into(),
-            Value::Array(m.binned.iter().map(|(id, at)| json!({"id": id, "at": at})).collect()),
+            Value::Array(
+                m.binned
+                    .iter()
+                    .map(|(id, at)| json!({"id": id, "at": at}))
+                    .collect(),
+            ),
         );
         f.insert(
             "drafts".into(),
@@ -187,7 +195,10 @@ pub fn run(app_dir: &Path, k: &mut Kept, now: i64) -> Report {
         );
     }
     // the family's private contacts
-    if let Some(db) = open_copy(&app_dir.join("databases").join("local_contacts.db"), &scratch) {
+    if let Some(db) = open_copy(
+        &app_dir.join("databases").join("local_contacts.db"),
+        &scratch,
+    ) {
         let groups = talk::takeover::groups(&rows(&db, "groups"));
         for r in rows(&db, "contacts") {
             let photo = r
@@ -200,7 +211,11 @@ pub fn run(app_dir: &Path, k: &mut Kept, now: i64) -> Report {
             let c = talk::takeover::private_contact(&plain, &groups, photo);
             let mut data = talk::records::contact_record(&c, false, &[]);
             if let Some(p) = &c.photo {
-                crate::put(&mut data, "photo", json!(base64::engine::general_purpose::STANDARD.encode(p)));
+                crate::put(
+                    &mut data,
+                    "photo",
+                    json!(base64::engine::general_purpose::STANDARD.encode(p)),
+                );
             }
             if let Some(st) = &k.store {
                 if st.put(coll::PRIVATE, &c.id, data, now).is_ok() {
@@ -301,12 +316,21 @@ mod tests {
         assert_eq!(k.text("talk_start_tab"), "CONTACTS");
         assert!(k.on("plenty_silence_unknown"));
         assert_eq!(rep.notes, 1);
-        assert_eq!(talk::notes::note(&k.notes, "12", 1765000000000).as_deref(), Some("Ring back"));
+        assert_eq!(
+            talk::notes::note(&k.notes, "12", 1765000000000).as_deref(),
+            Some("Ring back")
+        );
         assert_eq!(k.groups.share_of("Family"), "household");
         assert!(k.groups.is_local("Mine"));
         assert_eq!((rep.archived, rep.scheduled), (1, 1));
         assert_eq!(rep.private, 1);
-        let kept = k.store.as_ref().unwrap().get(coll::PRIVATE, "4").unwrap().unwrap();
+        let kept = k
+            .store
+            .as_ref()
+            .unwrap()
+            .get(coll::PRIVATE, "4")
+            .unwrap()
+            .unwrap();
         assert_eq!(kept.data["name"]["display"], "Jess Lee");
         assert_eq!(kept.data["photo"], "/9j/4A==");
         // the old files are left as they were, and it runs once

@@ -23,7 +23,13 @@ impl<F: Fn(&str) -> Option<String>> Names for F {
 }
 
 /// The scam check for a number, by the settings (`Clear` when the checks are off).
-pub fn scam_verdict(k: &Kept, list: &scam::List, country_code: &str, number: &str, known: bool) -> Verdict {
+pub fn scam_verdict(
+    k: &Kept,
+    list: &scam::List,
+    country_code: &str,
+    number: &str,
+    known: bool,
+) -> Verdict {
     if !k.on(talk::settings::SCAM_CHECK) {
         return Verdict::Clear;
     }
@@ -31,19 +37,37 @@ pub fn scam_verdict(k: &Kept, list: &scam::List, country_code: &str, number: &st
 }
 
 /// The answer to a call before it rings (the call-screening service).
-pub fn screen(k: &Kept, number: &str, hidden: bool, known: bool, verdict: &Verdict) -> ScreenAnswer {
+pub fn screen(
+    k: &Kept,
+    number: &str,
+    hidden: bool,
+    known: bool,
+    verdict: &Verdict,
+) -> ScreenAnswer {
     let hidden = hidden || talk::numbers::hidden(number);
     if hidden && k.on("block_hidden_numbers") {
-        return ScreenAnswer { block: true, silence: false };
+        return ScreenAnswer {
+            block: true,
+            silence: false,
+        };
     }
     if !known && !hidden && k.on("block_unknown_numbers") {
-        return ScreenAnswer { block: true, silence: false };
+        return ScreenAnswer {
+            block: true,
+            silence: false,
+        };
     }
     if scam::block(verdict, k.on(talk::settings::SCAM_BLOCK)) {
-        return ScreenAnswer { block: true, silence: false };
+        return ScreenAnswer {
+            block: true,
+            silence: false,
+        };
     }
     if !known && k.on("plenty_silence_unknown") {
-        return ScreenAnswer { block: false, silence: true };
+        return ScreenAnswer {
+            block: false,
+            silence: true,
+        };
     }
     ScreenAnswer::default()
 }
@@ -111,25 +135,50 @@ pub fn calls(f: Flavour, k: &Kept, now: &CallsNow, names: &dyn Names, warning: &
     }
     let buttons = if ringing {
         vec![
-            Button { label: w("talk_decline"), action: "decline".into() },
-            Button { label: w("talk_answer"), action: "answer".into() },
+            Button {
+                label: w("talk_decline"),
+                action: "decline".into(),
+            },
+            Button {
+                label: w("talk_answer"),
+                action: "answer".into(),
+            },
         ]
     } else {
         vec![
-            Button { label: w("talk_mute"), action: "mute".into() },
-            Button { label: w("talk_speaker"), action: "speaker".into() },
-            Button { label: w("talk_end_call"), action: "end".into() },
+            Button {
+                label: w("talk_mute"),
+                action: "mute".into(),
+            },
+            Button {
+                label: w("talk_speaker"),
+                action: "speaker".into(),
+            },
+            Button {
+                label: w("talk_end_call"),
+                action: "end".into(),
+            },
         ]
     };
     CallAnswer {
-        channel: if ringing { "simple_dialer_call_high_priority".into() } else { "simple_dialer_call".into() },
-        channel_name: if ringing { w("talk_channel_ringing") } else { w("talk_channel_call") },
+        channel: if ringing {
+            "simple_dialer_call_high_priority".into()
+        } else {
+            "simple_dialer_call".into()
+        },
+        channel_name: if ringing {
+            w("talk_channel_ringing")
+        } else {
+            w("talk_channel_call")
+        },
         title,
         text,
         ringing,
         buttons,
         open: ringing && k.on("always_show_fullscreen"),
-        ear: main.state == "active" && !k.on("disable_proximity_sensor") && (now.route.is_empty() || now.route == "earpiece"),
+        ear: main.state == "active"
+            && !k.on("disable_proximity_sensor")
+            && (now.route.is_empty() || now.route == "earpiece"),
     }
 }
 
@@ -153,7 +202,14 @@ pub struct TextIn {
 
 /// Decides about a text that arrived: blocked words (`blocked_keywords`), numbers not in contacts or hidden when
 /// those are blocked, scam numbers when they're sent away; muted conversations keep it but stay quiet.
-pub fn text_in(k: &Kept, t: &SmsIn, known: bool, muted: bool, list: &scam::List, country_code: &str) -> TextIn {
+pub fn text_in(
+    k: &Kept,
+    t: &SmsIn,
+    known: bool,
+    muted: bool,
+    list: &scam::List,
+    country_code: &str,
+) -> TextIn {
     let lower = t.body.to_lowercase();
     let words: Vec<String> = k
         .get(talk::settings::MAIN, "blocked_keywords")
@@ -164,7 +220,15 @@ pub fn text_in(k: &Kept, t: &SmsIn, known: bool, muted: bool, list: &scam::List,
         .filter(|s| !s.is_empty())
         .collect();
     let verdict = if k.on(talk::settings::SCAM_CHECK) {
-        scam::check_text(&t.address, &t.body, country_code, list, &k.scam_own(), known, &[])
+        scam::check_text(
+            &t.address,
+            &t.body,
+            country_code,
+            list,
+            &k.scam_own(),
+            known,
+            &[],
+        )
     } else {
         Verdict::Clear
     };
@@ -211,10 +275,22 @@ mod tests {
     fn screening_by_the_settings() {
         let (_d, mut k) = kept();
         let clear = Verdict::Clear;
-        assert_eq!(screen(&k, "0400", false, false, &clear), ScreenAnswer::default());
+        assert_eq!(
+            screen(&k, "0400", false, false, &clear),
+            ScreenAnswer::default()
+        );
         k.set(MAIN, "plenty_silence_unknown", json!(true));
-        assert_eq!(screen(&k, "0400", false, false, &clear), ScreenAnswer { block: false, silence: true });
-        assert_eq!(screen(&k, "0400", false, true, &clear), ScreenAnswer::default());
+        assert_eq!(
+            screen(&k, "0400", false, false, &clear),
+            ScreenAnswer {
+                block: false,
+                silence: true
+            }
+        );
+        assert_eq!(
+            screen(&k, "0400", false, true, &clear),
+            ScreenAnswer::default()
+        );
         k.set(MAIN, "block_hidden_numbers", json!(true));
         assert!(screen(&k, "", true, false, &clear).block);
         let scam = Verdict::Scam(scam::Why::List);
@@ -231,7 +307,13 @@ mod tests {
             calls: vec![call("c1", "0400", "ringing")],
             ..CallsNow::default()
         };
-        let a = calls(Flavour::Talk, &k, &ringing, &names, &w("talk_potential_scam"));
+        let a = calls(
+            Flavour::Talk,
+            &k,
+            &ringing,
+            &names,
+            &w("talk_potential_scam"),
+        );
         assert_eq!(a.title, "Sam");
         assert!(a.ringing);
         assert_eq!(a.channel, "simple_dialer_call_high_priority");
@@ -249,9 +331,15 @@ mod tests {
         assert_eq!(a.title, w("talk_hidden_number"));
         assert_eq!(a.buttons.len(), 3);
         assert!(a.ear);
-        let speaker = CallsNow { route: "speaker".into(), ..on.clone() };
+        let speaker = CallsNow {
+            route: "speaker".into(),
+            ..on.clone()
+        };
         assert!(!calls(Flavour::Phone, &k, &speaker, &names, "").ear);
-        assert_eq!(calls(Flavour::Talk, &k, &CallsNow::default(), &names, ""), CallAnswer::default());
+        assert_eq!(
+            calls(Flavour::Talk, &k, &CallsNow::default(), &names, ""),
+            CallAnswer::default()
+        );
         let bar = bar_calls(&on, &names);
         assert_eq!(bar[0].state, callbar::State::Active);
     }

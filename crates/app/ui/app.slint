@@ -1,0 +1,549 @@
+// Plenty Talk, Phone, Messages and Contacts (design handover 1.0.0): first open and the default-app step with its
+// help; Calls (pinned, Needs you, the list), the dialpad, Messages and a conversation, Contacts and a contact's page;
+// the call screen (ringing and on a call) and the call bar pinned on top while a call is on (Declan, 16 December
+// 2026); Settings. One window for all four apps: Phone, Messages and Contacts are Talk's screens without the parts
+// they don't have. Made only of plenty-ui pieces (plenty.slint and people.slint).
+import { PlentyTheme, PlentyWindow, FirstOpen, Point, TopBar, BottomBar, Tab, Card, Row, Button, MainAction, IconButton, EmptyScreen, SectionTitle, SettingsPage, SettingsList, SettingsSectionData, SettingsRowData, Dialog, Message, NeedsYou, NeedRow, TextBox } from "@plenty/plenty.slint";
+import { Person, PinnedPeople, PinnedPerson, RoundCallButton, CallGrid, CallKey, CallCard, CallBar, DialKeys } from "@plenty/people.slint";
+import { ListView, ScrollView } from "std-widgets.slint";
+export { PlentyTheme, SettingsSectionData, SettingsRowData, Point, Tab, NeedRow, PinnedPerson, CallKey }
+
+// A line in Calls: who, how many, the direction and time, the call note, the scam label.
+export struct CallLine { title: string, line: string, note: string, warning: string, initial: string, colour: color, ink: color, spoken: string, missed: bool, head: string }
+// A conversation in Messages.
+export struct ConvLine { title: string, snippet: string, time: string, unread: bool, initial: string, colour: color, ink: color, code: string, warning: string, spoken: string }
+// A contact in Contacts (head: the letter label above it when it starts a letter).
+export struct ContactLine { title: string, line: string, initial: string, colour: color, ink: color, head: string, emergency: bool }
+// A text in a conversation.
+export struct Bubble { text: string, mine: bool, time: string, head: string, reactions: string }
+// A row on a contact's page: a group label, or a value with its kind and an action.
+export struct DetailLine { label: string, value: string, kind: string, action: string, group: bool }
+// A dialpad match.
+export struct MatchLine { title: string, number: string, initial: string, colour: color, ink: color }
+
+export component TalkWindow inherits PlentyWindow {
+    title: root.app-name;
+    // 0 first open, 1 the default-app step, 2 its help, 3 the tabs, 4 dialpad, 5 a conversation, 6 a contact,
+    // 7 the call screen, 8 Settings
+    in-out property <int> screen: 3;
+    in property <string> app-name;
+    in property <image> logo;
+    in property <color> app-colour;
+    // words
+    in property <string> w-settings;
+    in property <string> w-back;
+    in property <string> w-search;
+    in property <string> w-send;
+    in property <string> w-call;
+    in property <string> w-text;
+    in property <string> w-dialpad;
+    in property <string> w-voicemail;
+    in property <string> w-needs-you;
+    in property <string> w-pin;
+    // first open, the default-app step and its help
+    in property <string> fo-title;
+    in property <string> fo-body;
+    in property <[Point]> fo-points;
+    in property <string> fo-main;
+    in property <string> fo-second;
+    in property <string> fo-third;
+    in property <string> fo-link;
+    callback fo-main-pressed();
+    callback fo-second-pressed();
+    callback fo-third-pressed();
+    callback fo-link-pressed();
+    // the tabs
+    in property <[Tab]> tabs;
+    in-out property <int> tab;
+    in property <int> tab-kind; // 0 calls, 1 messages, 2 contacts
+    in property <string> tab-title;
+    in property <string> search-hint;
+    in-out property <string> search;
+    in property <[string]> chips;
+    in-out property <int> chip;
+    callback tab-chosen(int);
+    callback searched(string);
+    callback chip-chosen(int);
+    callback open-settings();
+    callback open-voicemail();
+    in property <[PinnedPerson]> pinned;
+    in property <bool> can-pin;
+    callback pinned-tapped(int);
+    callback pinned-held(int);
+    callback pin-add();
+    in property <[NeedRow]> needs;
+    callback need-acted(int);
+    in property <[CallLine]> calls;
+    callback call-tapped(int);
+    callback call-back(int);
+    in property <[ConvLine]> conversations;
+    in property <string> archive-label;
+    callback conversation-tapped(int);
+    callback open-archive();
+    in property <[ContactLine]> contacts;
+    callback contact-tapped(int);
+    in property <string> off-card;
+    in property <string> off-button;
+    callback off-pressed();
+    in property <string> empty-line;
+    in property <string> empty-button;
+    callback empty-pressed();
+    in property <string> main-label;
+    callback main-pressed();
+    // the dialpad
+    in property <string> dial-number;
+    in property <bool> dial-hidden;
+    in property <[MatchLine]> dial-matches;
+    in property <string> dial-more;
+    callback dial-key(string);
+    callback dial-held(string);
+    callback dial-delete();
+    callback dial-clear();
+    callback dial-call();
+    callback dial-match(int);
+    // a conversation
+    in property <string> conv-title;
+    in property <string> conv-line;
+    in property <[Bubble]> bubbles;
+    in property <[string]> quick-replies;
+    in-out property <string> draft;
+    in property <string> draft-hint;
+    in property <string> conv-warning;
+    in property <bool> can-call;
+    callback send-pressed();
+    callback quick-reply(int);
+    callback conv-call();
+    // a contact's page
+    in property <string> person-title;
+    in property <string> person-initial;
+    in property <color> person-colour;
+    in property <color> person-ink;
+    in property <[DetailLine]> details;
+    callback person-call();
+    callback person-text();
+    callback detail-tapped(int);
+    // the call screen
+    in property <bool> call-ringing;
+    in property <string> call-top;
+    in property <string> call-name;
+    in property <string> call-number;
+    in property <string> call-last;
+    in property <string> call-warning;
+    in property <string> call-initial;
+    in property <color> call-colour;
+    in property <color> call-ink;
+    in property <[CallKey]> call-keys;
+    in property <string> w-answer;
+    in property <string> w-decline;
+    in property <string> w-end;
+    in property <string> w-silence;
+    in property <string> w-back-to-app;
+    callback call-answer();
+    callback call-decline();
+    callback call-end();
+    callback call-silence();
+    callback call-key(int);
+    callback call-back-to-app();
+    // the call bar
+    in property <bool> bar-shown;
+    in property <string> bar-title;
+    in property <string> bar-time;
+    in property <bool> bar-muted;
+    in property <bool> bar-speaker;
+    in property <string> bar-spoken;
+    in property <string> w-mute;
+    in property <string> w-speaker;
+    callback bar-open();
+    callback bar-mute();
+    callback bar-speaker-pressed();
+    callback bar-end();
+    // Settings
+    in property <string> settings-title;
+    in property <string> settings-header;
+    in property <string> settings-line;
+    in property <[SettingsSectionData]> settings-sections;
+    callback settings-back();
+    callback settings-tapped(int, int);
+    callback settings-toggled(int, int, bool);
+    // "On a call already" (Declan: never a second call without asking)
+    in property <bool> ask-open;
+    in property <string> ask-title;
+    in property <string> ask-body;
+    in property <string> ask-add;
+    in property <string> ask-swap;
+    in property <string> w-cancel;
+    callback ask-add-pressed();
+    callback ask-swap-pressed();
+    callback ask-cancel();
+    // a short message
+    in-out property <string> message;
+    callback sub-back();
+
+    depth: (root.ask-open ? 1 : 0) + (root.screen >= 4 && root.screen != 7 ? 1 : 0) + (root.screen == 7 && !root.call-ringing ? 1 : 0) + (root.screen == 2 ? 1 : 0);
+    go-back => {
+        if (root.ask-open) { root.ask-cancel(); }
+        else if (root.screen == 7) { root.call-back-to-app(); }
+        else if (root.screen == 8) { root.settings-back(); }
+        else { root.sub-back(); }
+    }
+
+    if root.screen <= 2: FirstOpen {
+        icon: root.logo;
+        show-icon: true;
+        whole-icon: true;
+        title: root.fo-title;
+        body: root.fo-body;
+        points: root.fo-points;
+        main: root.fo-main;
+        second: root.fo-second;
+        third: root.fo-third;
+        link: root.fo-link;
+        main-pressed => { root.fo-main-pressed(); }
+        second-pressed => { root.fo-second-pressed(); }
+        third-pressed => { root.fo-third-pressed(); }
+        link-pressed => { root.fo-link-pressed(); }
+    }
+
+    if root.screen == 3: VerticalLayout {
+        if root.bar-shown: CallBar {
+            title: root.bar-title; time: root.bar-time; muted: root.bar-muted; speaker: root.bar-speaker;
+            mute-label: root.w-mute; speaker-label: root.w-speaker; end-label: root.w-end; open-spoken: root.bar-spoken;
+            open => { root.bar-open(); } mute => { root.bar-mute(); } speaker-pressed => { root.bar-speaker-pressed(); } end => { root.bar-end(); }
+        }
+        TopBar {
+            title: root.tab-title;
+            searchable: true;
+            search-hint: root.search-hint;
+            search <=> root.search;
+            searched(t) => { root.searched(t); }
+            chips: root.tab-kind == 2 ? root.chips : [];
+            chip <=> root.chip;
+            chip-chosen(i) => { root.chip-chosen(i); }
+            if root.tab-kind == 0 && root.w-voicemail != "": IconButton { icon: @image-url("../../../plenty-core/crates/plenty-ui/ui/icons/voicemail.svg"); label: root.w-voicemail; clicked => { root.open-voicemail(); } }
+            IconButton { icon: @image-url("../../../plenty-core/crates/plenty-ui/ui/icons/gear.svg"); label: root.w-settings; clicked => { root.open-settings(); } }
+        }
+        Rectangle {
+            vertical-stretch: 1;
+            VerticalLayout {
+                if root.off-card != "": Card {
+                    VerticalLayout {
+                        padding: 16px;
+                        spacing: 12px;
+                        Text { text: root.off-card; color: PlentyTheme.text; wrap: word-wrap; font-size: 1rem; }
+                        Button { label: root.off-button; main: true; clicked => { root.off-pressed(); } }
+                    }
+                }
+                if root.pinned.length > 0 || root.can-pin: PinnedPeople {
+                    people: root.pinned; can-add: root.can-pin; add-label: root.w-pin;
+                    tapped(i) => { root.pinned-tapped(i); } held(i) => { root.pinned-held(i); } add => { root.pin-add(); }
+                }
+                if root.tab-kind == 0: NeedsYou { title: root.w-needs-you; rows: root.needs; acted(i) => { root.need-acted(i); } }
+                if root.tab-kind == 1 && root.archive-label != "": HorizontalLayout {
+                    alignment: end;
+                    padding-right: 12px;
+                    Button { label: root.archive-label; clicked => { root.open-archive(); } }
+                }
+                if root.empty-line != "": EmptyScreen { vertical-stretch: 1; line: root.empty-line; button: root.empty-button; add => { root.empty-pressed(); } }
+                if root.empty-line == "" && root.tab-kind == 0: ListView {
+                    vertical-stretch: 1;
+                    for c[i] in root.calls: VerticalLayout {
+                        if c.head != "": SectionTitle { text: c.head; }
+                        Rectangle {
+                            min-height: 64px;
+                            accessible-role: button;
+                            accessible-label: c.spoken;
+                            accessible-action-default => { root.call-tapped(i); }
+                            TouchArea { clicked => { root.call-tapped(i); } }
+                            HorizontalLayout {
+                                padding-left: 16px;
+                                padding-right: 8px;
+                                spacing: 12px;
+                                Person { initial: c.initial; colour: c.colour; ink: c.ink; size: 44px; y: (parent.height - self.height) / 2; }
+                                VerticalLayout {
+                                    alignment: center;
+                                    horizontal-stretch: 1;
+                                    Text { text: c.title; color: c.missed ? PlentyTheme.danger : PlentyTheme.text; font-size: 1.071rem; overflow: elide; accessible-role: none; }
+                                    Text { text: c.line; color: PlentyTheme.quiet; font-size: 0.857rem; overflow: elide; accessible-role: none; }
+                                    if c.warning != "": Text { text: c.warning; color: PlentyTheme.danger; font-size: 0.857rem; font-weight: 600; accessible-role: none; }
+                                    if c.note != "": Text { text: c.note; color: PlentyTheme.text-accent; font-size: 0.857rem; overflow: elide; accessible-role: none; }
+                                }
+                                IconButton { icon: @image-url("../../../plenty-core/crates/plenty-ui/ui/icons/call.svg"); label: root.w-call; tint: PlentyTheme.text-accent; y: (parent.height - self.height) / 2; clicked => { root.call-back(i); } }
+                            }
+                        }
+                    }
+                }
+                if root.empty-line == "" && root.tab-kind == 1: ListView {
+                    vertical-stretch: 1;
+                    for m[i] in root.conversations: Rectangle {
+                        min-height: 72px;
+                        accessible-role: button;
+                        accessible-label: m.spoken;
+                        accessible-action-default => { root.conversation-tapped(i); }
+                        TouchArea { clicked => { root.conversation-tapped(i); } }
+                        HorizontalLayout {
+                            padding-left: 16px;
+                            padding-right: 16px;
+                            spacing: 12px;
+                            Person { initial: m.initial; colour: m.colour; ink: m.ink; size: 48px; y: (parent.height - self.height) / 2; }
+                            VerticalLayout {
+                                alignment: center;
+                                horizontal-stretch: 1;
+                                HorizontalLayout {
+                                    Text { text: m.title; color: PlentyTheme.text; font-size: 1.071rem; font-weight: m.unread ? 700 : 400; overflow: elide; horizontal-stretch: 1; accessible-role: none; }
+                                    Text { text: m.time; color: m.unread ? PlentyTheme.text-accent : PlentyTheme.quiet; font-size: 0.857rem; accessible-role: none; }
+                                }
+                                Text { text: m.snippet; color: m.unread ? PlentyTheme.text : PlentyTheme.quiet; font-size: 0.929rem; font-weight: m.unread ? 600 : 400; overflow: elide; accessible-role: none; }
+                                if m.warning != "": Text { text: m.warning; color: PlentyTheme.danger; font-size: 0.857rem; font-weight: 600; accessible-role: none; }
+                                if m.code != "": Text { text: m.code; color: PlentyTheme.text-accent; font-size: 0.929rem; font-weight: 600; accessible-role: none; }
+                            }
+                        }
+                    }
+                }
+                if root.empty-line == "" && root.tab-kind == 2: ListView {
+                    vertical-stretch: 1;
+                    for p[i] in root.contacts: VerticalLayout {
+                        if p.head != "": SectionTitle { text: p.head; }
+                        Rectangle {
+                            min-height: 60px;
+                            accessible-role: button;
+                            accessible-label: p.title + (p.emergency ? ", emergency contact" : "");
+                            accessible-action-default => { root.contact-tapped(i); }
+                            TouchArea { clicked => { root.contact-tapped(i); } }
+                            HorizontalLayout {
+                                padding-left: 16px;
+                                padding-right: 16px;
+                                spacing: 12px;
+                                Person { initial: p.initial; colour: p.colour; ink: p.ink; size: 44px; y: (parent.height - self.height) / 2; }
+                                VerticalLayout {
+                                    alignment: center;
+                                    horizontal-stretch: 1;
+                                    HorizontalLayout {
+                                        spacing: 6px;
+                                        Text { text: p.title; color: PlentyTheme.text; font-size: 1.071rem; overflow: elide; accessible-role: none; }
+                                        if p.emergency: Text { text: "✱"; color: PlentyTheme.danger; font-size: 1.071rem; accessible-role: none; }
+                                    }
+                                    if p.line != "": Text { text: p.line; color: PlentyTheme.quiet; font-size: 0.857rem; overflow: elide; accessible-role: none; }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            if root.main-label != "": MainAction {
+                x: parent.width - self.width - 20px;
+                y: parent.height - self.height - 20px;
+                label: root.main-label;
+                icon: root.tab-kind == 0 ? @image-url("../../../plenty-core/crates/plenty-ui/ui/icons/dialpad.svg") : @image-url("../../../plenty-core/crates/plenty-ui/ui/icons/plus.svg");
+                clicked => { root.main-pressed(); }
+            }
+        }
+        if root.tabs.length > 1: BottomBar { tabs: root.tabs; current <=> root.tab; chosen(i) => { root.tab-chosen(i); } }
+    }
+
+    if root.screen == 4: VerticalLayout {
+        if root.bar-shown: CallBar {
+            title: root.bar-title; time: root.bar-time; muted: root.bar-muted; speaker: root.bar-speaker;
+            mute-label: root.w-mute; speaker-label: root.w-speaker; end-label: root.w-end; open-spoken: root.bar-spoken;
+            open => { root.bar-open(); } mute => { root.bar-mute(); } speaker-pressed => { root.bar-speaker-pressed(); } end => { root.bar-end(); }
+        }
+        TopBar { title: root.w-dialpad; back: true; go-back => { root.sub-back(); } }
+        ScrollView {
+            vertical-stretch: 1;
+            VerticalLayout {
+                padding: 12px;
+                spacing: 8px;
+                alignment: end;
+                for m[i] in root.dial-matches: Card {
+                    TouchArea { clicked => { root.dial-match(i); } }
+                    accessible-role: button;
+                    accessible-label: m.title + ", " + m.number;
+                    HorizontalLayout {
+                        padding: 10px;
+                        spacing: 12px;
+                        Person { initial: m.initial; colour: m.colour; ink: m.ink; size: 40px; }
+                        VerticalLayout {
+                            alignment: center;
+                            Text { text: m.title; color: PlentyTheme.text; font-size: 1rem; accessible-role: none; }
+                            Text { text: m.number; color: PlentyTheme.quiet; font-size: 0.857rem; accessible-role: none; }
+                        }
+                    }
+                }
+                if root.dial-more != "": Text { text: root.dial-more; color: PlentyTheme.quiet; horizontal-alignment: center; }
+            }
+        }
+        HorizontalLayout {
+            padding-left: 16px;
+            padding-right: 8px;
+            Text {
+                text: root.dial-hidden ? "" : root.dial-number;
+                color: PlentyTheme.text;
+                font-size: 2.143rem;
+                horizontal-alignment: center;
+                horizontal-stretch: 1;
+                overflow: elide;
+                accessible-role: text;
+                accessible-label: root.dial-number;
+            }
+            if root.dial-number != "": Rectangle {
+                width: PlentyTheme.touch;
+                IconButton { icon: @image-url("../../../plenty-core/crates/plenty-ui/ui/icons/backspace.svg"); label: root.w-back; tint: PlentyTheme.text; clicked => { root.dial-delete(); } }
+            }
+        }
+        DialKeys { voicemail-spoken: root.w-voicemail; pressed(d) => { root.dial-key(d); } held(d) => { root.dial-held(d); } }
+        HorizontalLayout {
+            alignment: center;
+            padding: 16px;
+            RoundCallButton { icon: @image-url("../../../plenty-core/crates/plenty-ui/ui/icons/call.svg"); label: root.w-call; kind: "answer"; clicked => { root.dial-call(); } }
+        }
+    }
+
+    if root.screen == 5: VerticalLayout {
+        if root.bar-shown: CallBar {
+            title: root.bar-title; time: root.bar-time; muted: root.bar-muted; speaker: root.bar-speaker;
+            mute-label: root.w-mute; speaker-label: root.w-speaker; end-label: root.w-end; open-spoken: root.bar-spoken;
+            open => { root.bar-open(); } mute => { root.bar-mute(); } speaker-pressed => { root.bar-speaker-pressed(); } end => { root.bar-end(); }
+        }
+        TopBar {
+            title: root.conv-title;
+            subtitle: root.conv-line;
+            back: true;
+            go-back => { root.sub-back(); }
+            if root.can-call: IconButton { icon: @image-url("../../../plenty-core/crates/plenty-ui/ui/icons/call.svg"); label: root.w-call; clicked => { root.conv-call(); } }
+        }
+        if root.conv-warning != "": Text { text: root.conv-warning; color: PlentyTheme.danger; font-weight: 600; horizontal-alignment: center; }
+        ListView {
+            vertical-stretch: 1;
+            for b in root.bubbles: VerticalLayout {
+                padding-left: 12px;
+                padding-right: 12px;
+                padding-top: 4px;
+                if b.head != "": Text { text: b.head; color: PlentyTheme.quiet; font-size: 0.857rem; horizontal-alignment: center; }
+                HorizontalLayout {
+                    alignment: b.mine ? end : start;
+                    Rectangle {
+                        max-width: 300px;
+                        border-radius: 18px;
+                        background: b.mine ? PlentyTheme.bar : root.person-colour.darker(0.5);
+                        VerticalLayout {
+                            padding: 10px;
+                            Text { text: b.text; color: #FFFFFF; wrap: word-wrap; font-size: 1rem; }
+                            Text { text: b.time + (b.reactions != "" ? "  " + b.reactions : ""); color: #FFFFFFB0; font-size: 0.714rem; horizontal-alignment: end; }
+                        }
+                    }
+                }
+            }
+        }
+        if root.quick-replies.length > 0: HorizontalLayout {
+            padding-left: 8px;
+            spacing: 6px;
+            for q[i] in root.quick-replies: Button { label: q; tonal: true; clicked => { root.quick-reply(i); } }
+        }
+        HorizontalLayout {
+            padding: 8px;
+            spacing: 8px;
+            TextBox { horizontal-stretch: 1; hint: root.draft-hint; text <=> root.draft; }
+            RoundCallButton { icon: @image-url("../../../plenty-core/crates/plenty-ui/ui/icons/send.svg"); label: root.w-send; size: 52px; clicked => { root.send-pressed(); } }
+        }
+    }
+
+    if root.screen == 6: VerticalLayout {
+        if root.bar-shown: CallBar {
+            title: root.bar-title; time: root.bar-time; muted: root.bar-muted; speaker: root.bar-speaker;
+            mute-label: root.w-mute; speaker-label: root.w-speaker; end-label: root.w-end; open-spoken: root.bar-spoken;
+            open => { root.bar-open(); } mute => { root.bar-mute(); } speaker-pressed => { root.bar-speaker-pressed(); } end => { root.bar-end(); }
+        }
+        TopBar { title: root.person-title; back: true; go-back => { root.sub-back(); } }
+        ScrollView {
+            vertical-stretch: 1;
+            VerticalLayout {
+                padding: 16px;
+                spacing: 12px;
+                alignment: start;
+                Card {
+                    VerticalLayout {
+                        padding: 20px;
+                        spacing: 12px;
+                        HorizontalLayout {
+                            alignment: center;
+                            Person { initial: root.person-initial; colour: root.person-colour; ink: root.person-ink; size: 96px; }
+                        }
+                        Text { text: root.person-title; color: PlentyTheme.text; font-size: 1.571rem; horizontal-alignment: center; wrap: word-wrap; }
+                        HorizontalLayout {
+                            alignment: center;
+                            spacing: 12px;
+                            Button { label: root.w-call; main: true; clicked => { root.person-call(); } }
+                            Button { label: root.w-text; tonal: true; clicked => { root.person-text(); } }
+                        }
+                    }
+                }
+                for d[i] in root.details: VerticalLayout {
+                    if d.group: SectionTitle { text: d.label; }
+                    if !d.group: Row { label: d.value; line: d.kind; opens: d.action != ""; clicked => { root.detail-tapped(i); } }
+                }
+            }
+        }
+    }
+
+    if root.screen == 7: VerticalLayout {
+        CallCard {
+            colour: root.call-colour; ink: root.call-ink; top-line: root.call-top; name: root.call-name;
+            number-line: root.call-number; last-line: root.call-last; warning: root.call-warning; initial: root.call-initial;
+        }
+        Rectangle { vertical-stretch: 1; }
+        if root.call-ringing: HorizontalLayout {
+            alignment: center;
+            Button { label: root.w-silence; tonal: true; clicked => { root.call-silence(); } }
+        }
+        if root.call-ringing: HorizontalLayout {
+            padding: 32px;
+            alignment: space-around;
+            RoundCallButton { icon: @image-url("../../../plenty-core/crates/plenty-ui/ui/icons/end-call.svg"); label: root.w-decline; kind: "end"; clicked => { root.call-decline(); } }
+            RoundCallButton { icon: @image-url("../../../plenty-core/crates/plenty-ui/ui/icons/call.svg"); label: root.w-answer; kind: "answer"; clicked => { root.call-answer(); } }
+        }
+        if !root.call-ringing: VerticalLayout {
+            padding: 20px;
+            spacing: 24px;
+            CallGrid { keys: root.call-keys; pressed(i) => { root.call-key(i); } }
+            HorizontalLayout {
+                alignment: center;
+                RoundCallButton { icon: @image-url("../../../plenty-core/crates/plenty-ui/ui/icons/end-call.svg"); label: root.w-end; kind: "end"; clicked => { root.call-end(); } }
+            }
+            HorizontalLayout {
+                alignment: center;
+                Button { label: root.w-back-to-app; tonal: true; clicked => { root.call-back-to-app(); } }
+            }
+        }
+    }
+
+    if root.screen == 8: SettingsPage {
+        title: root.settings-title;
+        header: root.settings-header;
+        header-line: root.settings-line;
+        message <=> root.message;
+        go-back => { root.settings-back(); }
+        SettingsList {
+            sections: root.settings-sections;
+            tapped(s, r) => { root.settings-tapped(s, r); }
+            toggled(s, r, on) => { root.settings-toggled(s, r, on); }
+        }
+    }
+
+    if root.ask-open: Dialog {
+        title: root.ask-title;
+        main-label: root.ask-add;
+        other-label: root.ask-swap;
+        cancel-label: root.w-cancel;
+        main => { root.ask-add-pressed(); }
+        other => { root.ask-swap-pressed(); }
+        cancel => { root.ask-cancel(); }
+        Text { text: root.ask-body; color: PlentyTheme.text; wrap: word-wrap; }
+    }
+
+    if root.message != "" && root.screen != 8: Message {
+        x: 0;
+        width: root.width;
+        y: root.height - self.height - 96px;
+        text: root.message;
+        gone => { root.message = ""; }
+    }
+}

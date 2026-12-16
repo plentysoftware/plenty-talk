@@ -247,13 +247,21 @@ pub fn data_rows(c: &Contact, groups: &BTreeMap<String, i64>) -> Vec<Map<String,
     for p in &c.phones {
         out.push(data_values(
             mime::PHONE,
-            &[("data1", json!(p.value)), ("data2", json!(p.kind)), ("data3", json!(p.label))],
+            &[
+                ("data1", json!(p.value)),
+                ("data2", json!(p.kind)),
+                ("data3", json!(p.label)),
+            ],
         ));
     }
     for e in &c.emails {
         out.push(data_values(
             mime::EMAIL,
-            &[("data1", json!(e.value)), ("data2", json!(e.kind)), ("data3", json!(e.label))],
+            &[
+                ("data1", json!(e.value)),
+                ("data2", json!(e.kind)),
+                ("data3", json!(e.label)),
+            ],
         ));
     }
     for a in &c.addresses {
@@ -262,7 +270,14 @@ pub fn data_rows(c: &Contact, groups: &BTreeMap<String, i64>) -> Vec<Map<String,
             &[
                 ("data2", json!(a.kind)),
                 ("data3", json!(a.label)),
-                ("data4", json!(if a.street.is_empty() { &a.value } else { &a.street })),
+                (
+                    "data4",
+                    json!(if a.street.is_empty() {
+                        &a.value
+                    } else {
+                        &a.street
+                    }),
+                ),
                 ("data5", json!(a.pobox)),
                 ("data6", json!(a.neighborhood)),
                 ("data7", json!(a.city)),
@@ -275,11 +290,18 @@ pub fn data_rows(c: &Contact, groups: &BTreeMap<String, i64>) -> Vec<Map<String,
     for d in &c.dates {
         out.push(data_values(
             mime::EVENT,
-            &[("data1", json!(d.value)), ("data2", json!(d.kind)), ("data3", json!(d.label))],
+            &[
+                ("data1", json!(d.value)),
+                ("data2", json!(d.kind)),
+                ("data3", json!(d.label)),
+            ],
         ));
     }
     if !c.company.is_empty() || !c.job.is_empty() {
-        out.push(data_values(mime::ORG, &[("data1", json!(c.company)), ("data4", json!(c.job))]));
+        out.push(data_values(
+            mime::ORG,
+            &[("data1", json!(c.company)), ("data4", json!(c.job))],
+        ));
     }
     for w in &c.websites {
         out.push(data_values(mime::WEBSITE, &[("data1", json!(w))]));
@@ -296,7 +318,11 @@ pub fn data_rows(c: &Contact, groups: &BTreeMap<String, i64>) -> Vec<Map<String,
     for im in &c.ims {
         out.push(data_values(
             mime::IM,
-            &[("data1", json!(im.value)), ("data5", json!(im.kind)), ("data6", json!(im.label))],
+            &[
+                ("data1", json!(im.value)),
+                ("data5", json!(im.kind)),
+                ("data6", json!(im.label)),
+            ],
         ));
     }
     for g in &c.groups {
@@ -358,7 +384,10 @@ pub fn update_ops(raw_id: &str, c: &Contact, groups: &BTreeMap<String, i64>) -> 
         },
     ];
     for mut v in data_rows(c, groups) {
-        v.insert("raw_contact_id".into(), json!(raw_id.parse::<i64>().unwrap_or(0)));
+        v.insert(
+            "raw_contact_id".into(),
+            json!(raw_id.parse::<i64>().unwrap_or(0)),
+        );
         ops.push(Op {
             op: "insert".into(),
             uri: DATA.into(),
@@ -396,7 +425,14 @@ pub fn calls_from_log(json_text: &str, day_of: impl Fn(i64) -> i64) -> Vec<talk:
 /// The query for a conversation list (Android's simple conversations view).
 pub fn conversations_query() -> Query {
     Query::new(plenty_shell::texting::address::CONVERSATIONS)
-        .columns(&["_id", "date", "message_count", "recipient_ids", "snippet", "read"])
+        .columns(&[
+            "_id",
+            "date",
+            "message_count",
+            "recipient_ids",
+            "snippet",
+            "read",
+        ])
         .order("date DESC")
         .max(5000)
 }
@@ -425,7 +461,10 @@ pub struct Conversation {
 
 /// The conversations, with their numbers from the canonical addresses.
 pub fn conversations_from_rows(rows: &[Row], canonical: &[Row]) -> Vec<Conversation> {
-    let addr: BTreeMap<String, String> = canonical.iter().map(|r| (s(r, "_id"), s(r, "address"))).collect();
+    let addr: BTreeMap<String, String> = canonical
+        .iter()
+        .map(|r| (s(r, "_id"), s(r, "address")))
+        .collect();
     rows.iter()
         .map(|r| Conversation {
             thread: n(r, "_id"),
@@ -444,7 +483,16 @@ pub fn conversations_from_rows(rows: &[Row], canonical: &[Row]) -> Vec<Conversat
 pub fn thread_texts_query(thread: i64) -> Query {
     let t = thread.to_string();
     Query::new(plenty_shell::texting::address::SMS)
-        .columns(&["_id", "thread_id", "address", "type", "body", "date", "read", "sub_id"])
+        .columns(&[
+            "_id",
+            "thread_id",
+            "address",
+            "type",
+            "body",
+            "date",
+            "read",
+            "sub_id",
+        ])
         .filter("thread_id = ?", &[t.as_str()])
         .order("date ASC")
         .max(20_000)
@@ -483,7 +531,13 @@ pub fn inbox_values(t: &plenty_shell::telecom::SmsIn) -> Map<String, Value> {
 }
 
 /// The row a text being sent is kept as (the outbox until Android says it went).
-pub fn outbox_values(address: &str, body: &str, now: i64, sub: i64, thread: i64) -> Map<String, Value> {
+pub fn outbox_values(
+    address: &str,
+    body: &str,
+    now: i64,
+    sub: i64,
+    thread: i64,
+) -> Map<String, Value> {
     let mut m = Map::new();
     m.insert("address".into(), json!(address));
     m.insert("body".into(), json!(body));
@@ -526,13 +580,27 @@ mod tests {
     fn contacts_from_androids_data_rows() {
         let groups: BTreeMap<i64, String> = [(7, "Family".to_string())].into_iter().collect();
         let rows = vec![
-            row(json!({"contact_id": 4, "raw_contact_id": 40, "lookup": "0r4-ABC", "mimetype": mime::NAME, "starred": 1, "account_name": "jess@example.com", "account_type": "com.google", "data1": "Jess Lee", "data2": "Jess", "data3": "Lee"})),
-            row(json!({"contact_id": 4, "raw_contact_id": 40, "mimetype": mime::PHONE, "data1": "0400 111 222", "data2": 2, "data3": null})),
-            row(json!({"contact_id": 4, "raw_contact_id": 40, "mimetype": mime::EMAIL, "data1": "jess@example.com", "data2": 1})),
-            row(json!({"contact_id": 4, "raw_contact_id": 40, "mimetype": mime::EVENT, "data1": "1990-03-02", "data2": 3})),
-            row(json!({"contact_id": 4, "raw_contact_id": 40, "mimetype": mime::GROUP, "data1": 7})),
-            row(json!({"contact_id": 4, "raw_contact_id": 40, "mimetype": mime::ORG, "data1": "Acme", "data4": "Builder"})),
-            row(json!({"contact_id": 9, "raw_contact_id": 90, "lookup": "k9", "mimetype": mime::NAME, "data1": "Bob"})),
+            row(
+                json!({"contact_id": 4, "raw_contact_id": 40, "lookup": "0r4-ABC", "mimetype": mime::NAME, "starred": 1, "account_name": "jess@example.com", "account_type": "com.google", "data1": "Jess Lee", "data2": "Jess", "data3": "Lee"}),
+            ),
+            row(
+                json!({"contact_id": 4, "raw_contact_id": 40, "mimetype": mime::PHONE, "data1": "0400 111 222", "data2": 2, "data3": null}),
+            ),
+            row(
+                json!({"contact_id": 4, "raw_contact_id": 40, "mimetype": mime::EMAIL, "data1": "jess@example.com", "data2": 1}),
+            ),
+            row(
+                json!({"contact_id": 4, "raw_contact_id": 40, "mimetype": mime::EVENT, "data1": "1990-03-02", "data2": 3}),
+            ),
+            row(
+                json!({"contact_id": 4, "raw_contact_id": 40, "mimetype": mime::GROUP, "data1": 7}),
+            ),
+            row(
+                json!({"contact_id": 4, "raw_contact_id": 40, "mimetype": mime::ORG, "data1": "Acme", "data4": "Builder"}),
+            ),
+            row(
+                json!({"contact_id": 9, "raw_contact_id": 90, "lookup": "k9", "mimetype": mime::NAME, "data1": "Bob"}),
+            ),
         ];
         let c = contacts_from_rows(&rows, &groups);
         assert_eq!(c.len(), 2);
@@ -545,7 +613,10 @@ mod tests {
         assert_eq!(c[0].contact.company, "Acme");
         assert_eq!(c[0].account_type, "com.google");
         assert_eq!(c[1].contact.given, "Bob");
-        assert_eq!(birthdays(&c), vec![("Jess Lee".to_string(), "1990-03-02".to_string())]);
+        assert_eq!(
+            birthdays(&c),
+            vec![("Jess Lee".to_string(), "1990-03-02".to_string())]
+        );
     }
 
     #[test]
@@ -586,12 +657,22 @@ mod tests {
         assert!(c[0].unknown);
         assert_eq!(c[0].day, 1);
         let conv = conversations_from_rows(
-            &[row(json!({"_id": 3, "recipient_ids": "11 12", "snippet": "hi", "date": 5, "read": 0}))],
-            &[row(json!({"_id": 11, "address": "0400"})), row(json!({"_id": 12, "address": "0411"}))],
+            &[row(
+                json!({"_id": 3, "recipient_ids": "11 12", "snippet": "hi", "date": 5, "read": 0}),
+            )],
+            &[
+                row(json!({"_id": 11, "address": "0400"})),
+                row(json!({"_id": 12, "address": "0411"})),
+            ],
         );
-        assert_eq!(conv[0].numbers, vec!["0400".to_string(), "0411".to_string()]);
+        assert_eq!(
+            conv[0].numbers,
+            vec!["0400".to_string(), "0411".to_string()]
+        );
         assert!(!conv[0].read);
-        let t = texts_from_rows(&[row(json!({"_id": 9, "thread_id": 3, "address": "0400", "type": 1, "body": "hi", "date": 2, "read": 1, "sub_id": 1}))]);
+        let t = texts_from_rows(&[row(
+            json!({"_id": 9, "thread_id": 3, "address": "0400", "type": 1, "body": "hi", "date": 2, "read": 1, "sub_id": 1}),
+        )]);
         assert_eq!(t[0].body, "hi");
         let incoming = plenty_shell::telecom::SmsIn {
             address: "0400".into(),
@@ -604,6 +685,9 @@ mod tests {
         let v = inbox_values(&incoming);
         assert_eq!(v.get("type"), Some(&json!(1)));
         assert!(v.get("sub_id").is_none());
-        assert_eq!(outbox_values("0400", "hi", 5, 1, 3).get("type"), Some(&json!(4)));
+        assert_eq!(
+            outbox_values("0400", "hi", 5, 1, 3).get("type"),
+            Some(&json!(4))
+        );
     }
 }
