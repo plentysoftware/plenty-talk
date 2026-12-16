@@ -29,7 +29,6 @@ pub mod coll {
 }
 
 /// Everything kept, loaded once.
-#[derive(Debug)]
 pub struct Kept {
     /// Where the state file is.
     pub dir: PathBuf,
