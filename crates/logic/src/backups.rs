@@ -265,12 +265,25 @@ mod tests {
 
     #[test]
     fn a_locked_backup_opens_only_with_its_password() {
-        let z = write(&Parts::default()).unwrap();
+        let z = write(&Parts {
+            contacts: vec![Contact {
+                given: "Jess".into(),
+                ..Contact::default()
+            }],
+            ..Parts::default()
+        })
+        .unwrap();
         assert_eq!(lock(&z, None).unwrap(), z);
         let locked = lock(&z, Some("bin night kettle reef")).unwrap();
         assert!(is_locked(&locked));
         assert!(!is_locked(&z));
-        assert!(read_locked(&locked, "bin night kettle reef").is_ok());
+        assert_eq!(
+            read_locked(&locked, "bin night kettle reef")
+                .unwrap()
+                .contacts[0]
+                .given,
+            "Jess"
+        );
         assert!(read_locked(&locked, "wrong").is_err());
     }
 }
