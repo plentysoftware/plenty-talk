@@ -108,7 +108,7 @@ jobs:
             adb install -r screens-${{ matrix.app }}.apk
             for p in POST_NOTIFICATIONS; do adb shell pm grant org.plentysoftware.${{ matrix.app }}.debug android.permission.$p || true; done
             bash -c 'set -o pipefail; bash tools/screens_seed.sh org.plentysoftware.${{ matrix.app }}.debug 2>&1 | tee -a build.log'
-            bash -c 'set -o pipefail; PLENTY_SCREEN_VARIANTS=${{ matrix.variant }} python3 plenty-core/tools/screens.py org.plentysoftware.${{ matrix.app }}.debug out 2>&1 | tee -a build.log'
+            bash -c 'set -o pipefail; PLENTY_SCREEN_VARIANTS=${{ matrix.variant }} python3 plenty-core/tools/screens.py org.plentysoftware.${{ matrix.app }}.debug out 2>&1 | tee -a build.log || { echo "what was in front, and any crash:"; adb shell dumpsys activity activities | grep -m1 topResumedActivity; adb logcat -d -b crash | tail -80; exit 1; }'
       - name: Save the screenshots and report
         if: always()
         env:
