@@ -2,7 +2,7 @@
 
 ## Version
 
-0.21.0 (beta), the Rust rewrite on Plenty Core, on branch `rust` (part A, laptop). `main` is still 0.20.4 (Kotlin). Plenty Core pieces on Core's branch `talk-core`.
+0.21.0 (beta), the Rust rewrite on Plenty Core, on branch `rust` (part A, laptop). `main` is still 0.20.4 (Kotlin). Plenty Core pieces on Core's branch `talk-core` (Core 0.28.0 merged in).
 
 ## Where it's at (16 December 2026)
 
@@ -21,6 +21,7 @@
 - 16 Dec: the Rust app keeps answering today's `<package>.family` methods, so a Kotlin 0.20.4 family member keeps its private contacts while the four update one at a time.
 - 16 Dec: one window for the call screen (`PlentyActivity`, opened with `plenty_open` = `call`), shown over the lock screen only while the call screen is up; the rest of the app never is.
 - 16 Dec: contacts, the call log and texts go through one generic rows passthrough in the shell (`PlentyRows`), so their shapes live in tested Rust.
+- 16 Dec: Build packages the four apps one at a time (`--max-workers=1`): four flavours at once stopped the Android plugin's APK splitter.
 - 16 Dec: phone numbers use today's rule (the last nine digits) and our own Australian formatting, not the `phonenumber` crate (big metadata, not needed for today's matching).
 - 16 Dec: voicemail words stay with the phone's own speech engine as today; no Whisper, so no record-audio permission.
 
