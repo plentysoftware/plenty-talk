@@ -35,6 +35,9 @@ mod ui {
 pub use ui::*;
 
 plenty_ui::slint_glue!(TalkWindow);
+plenty_ui::colour_glue!(TalkWindow, 1);
+
+mod more;
 
 #[cfg(target_os = "android")]
 mod android;
@@ -85,6 +88,14 @@ pub trait AppPhone {
     fn voicemail(&self) -> String;
     /// Shows the app over the lock screen (only while the call screen is up: the rest of the app never is).
     fn over_lock(&self, on: bool);
+    /// Several changes to one of Android's stores, all or none.
+    fn batch(&self, authority: &str, ops: &[plenty_shell::rows::Op]) -> bool;
+    /// Adds a row to one of Android's stores.
+    fn insert(&self, uri: &str, values: &serde_json::Map<String, serde_json::Value>) -> bool;
+    /// Android's photo picker (never the file picker); `then` gets the picture's bytes, on another thread.
+    fn pick_photo(&self, then: Box<dyn FnOnce(Option<Vec<u8>>) + Send>);
+    /// Android's share sheet with a file.
+    fn share_file(&self, name: &str, mime: &str, bytes: &[u8]) -> bool;
 }
 
 /// A computer: no phone (the app's own tests).
@@ -141,6 +152,18 @@ impl AppPhone for NoPhone {
         String::new()
     }
     fn over_lock(&self, _on: bool) {}
+    fn batch(&self, _a: &str, _o: &[plenty_shell::rows::Op]) -> bool {
+        false
+    }
+    fn insert(&self, _u: &str, _v: &serde_json::Map<String, serde_json::Value>) -> bool {
+        false
+    }
+    fn pick_photo(&self, then: Box<dyn FnOnce(Option<Vec<u8>>) + Send>) {
+        then(None);
+    }
+    fn share_file(&self, _n: &str, _m: &str, _b: &[u8]) -> bool {
+        false
+    }
 }
 
 /// The privacy policy's address (handover §5.1).
@@ -166,6 +189,10 @@ pub mod screen {
     pub const CALL: i32 = 7;
     /// Settings.
     pub const SETTINGS: i32 = 8;
+    /// Edit contact and New contact.
+    pub const EDIT: i32 = 9;
+    /// The recycle bin.
+    pub const BIN: i32 = 10;
 }
 
 /// What's on screen and what it was built from.
@@ -188,6 +215,7 @@ pub struct Ui {
     tabs: Vec<TalkTab>,
     ringing_shown: Option<String>,
     over_lock: bool,
+    more: more::More,
 }
 
 fn model<T: Clone + 'static>(v: Vec<T>) -> ModelRc<T> {
@@ -712,7 +740,7 @@ fn open_conversation(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, c: Conv
     win.set_screen(screen::CONVERSATION);
 }
 
-fn open_person(win: &TalkWindow, u: &mut Ui, i: usize) {
+fn open_person(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, i: usize) {
     let Some(c) = u.contacts.get(i) else {
         return;
     };
@@ -722,6 +750,9 @@ fn open_person(win: &TalkWindow, u: &mut Ui, i: usize) {
     win.set_person_initial(plenty_ui::people::initial(&name).into());
     win.set_person_colour(col(colour));
     win.set_person_ink(col(plenty_ui::people::ink(colour)));
+    let photo = more::photo_of(phone, &c.contact.id).and_then(|b| more::image_of(&b, 288));
+    win.set_person_has_photo(photo.is_some());
+    win.set_person_photo(photo.unwrap_or_default());
     let mut d: Vec<DetailLine> = Vec::new();
     let group = |label: &str| DetailLine {
         label: w(label).into(),
@@ -1157,6 +1188,7 @@ pub fn run(win: &TalkWindow, phone: Rc<dyn AppPhone>, opened: Option<String>) {
         tabs: tabs.clone(),
         ringing_shown: None,
         over_lock: false,
+        more: more::More::default(),
     }));
     win.set_app_name(f.name().into());
     win.set_app_colour(col(bar));
@@ -1254,6 +1286,7 @@ pub fn run(win: &TalkWindow, phone: Rc<dyn AppPhone>, opened: Option<String>) {
         }
     }
 
+    more::wire(win, phone.clone(), u.clone());
     wire(win, phone, u);
 }
 
@@ -1379,8 +1412,8 @@ fn wire(win: &TalkWindow, phone: Rc<dyn AppPhone>, u: Shared) {
                 s.before_sub = screen::TABS;
                 w.set_screen(screen::DIALPAD);
             }
+            2 => more::open_edit(&w, p, &mut s, None),
             _ => {
-                let _ = p;
                 w.set_message(w_soon().into());
             }
         }
@@ -1391,6 +1424,8 @@ fn wire(win: &TalkWindow, phone: Rc<dyn AppPhone>, u: Shared) {
             show_dialpad(&w, &s);
             s.before_sub = screen::TABS;
             w.set_screen(screen::DIALPAD);
+        } else if w.get_tab_kind() == 2 {
+            more::open_edit(&w, p, &mut s, None);
         } else {
             w.set_message(w_soon().into());
         }
@@ -1451,7 +1486,7 @@ fn wire(win: &TalkWindow, phone: Rc<dyn AppPhone>, u: Shared) {
         let idx = contact_indexes(&s, &w);
         s.shown_contacts = idx.clone();
         if let Some(c) = idx.get(i as usize).copied() {
-            open_person(&w, &mut s, c);
+            open_person(&w, p, &mut s, c);
         }
     }));
     let pin_tap = with1!(|w, p, s, i: i32| {
@@ -1468,7 +1503,6 @@ fn wire(win: &TalkWindow, phone: Rc<dyn AppPhone>, u: Shared) {
     });
     win.on_pinned_tapped(pin_tap);
     win.on_pinned_held(with1!(|w, p, s, i: i32| {
-        let _ = p;
         let idx: Option<usize> = s
             .contacts
             .iter()
@@ -1477,7 +1511,7 @@ fn wire(win: &TalkWindow, phone: Rc<dyn AppPhone>, u: Shared) {
             .nth(i as usize)
             .map(|(j, _)| j);
         if let Some(j) = idx {
-            open_person(&w, &mut s, j);
+            open_person(&w, p, &mut s, j);
         }
     }));
     win.on_pin_add(with!(|w, p, s| {
@@ -1722,11 +1756,15 @@ fn wire(win: &TalkWindow, phone: Rc<dyn AppPhone>, u: Shared) {
                 .get(sec as usize)
                 .and_then(|x| x.get(r as usize))
                 .cloned();
-            if let Some(plenty_ui::settings::Row::Page { page, .. }) =
-                row.as_ref().map(|x| x.base().clone())
-            {
-                s.settings_stack.push(page);
-                show_settings(&w, &mut s);
+            match row.as_ref().map(|x| x.base().clone()) {
+                Some(plenty_ui::settings::Row::Page { page, .. }) => {
+                    s.settings_stack.push(page);
+                    show_settings(&w, &mut s);
+                }
+                Some(plenty_ui::settings::Row::Action { id: "bin", .. }) => {
+                    more::open_bin(&w, phone.as_ref(), &mut s);
+                }
+                _ => {}
             }
         });
     }
@@ -1759,6 +1797,7 @@ fn wire(win: &TalkWindow, phone: Rc<dyn AppPhone>, u: Shared) {
     win.on_sub_back(with!(|w, p, s| {
         match w.get_screen() {
             screen::HELP => w.set_screen(screen::TABS),
+            screen::BIN => show_settings(&w, &mut s),
             screen::DIALPAD => {
                 s.dial.clear();
                 w.set_screen(s.before_sub.max(screen::TABS));
