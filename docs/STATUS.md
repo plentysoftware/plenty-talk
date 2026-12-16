@@ -4,7 +4,7 @@
 
 ## Where it's at (17 December 2026)
 - Part A: every screen in the handover, Edit contact and colour, the bin, Voicemail, §5.16's screens, missed calls, picture messages, `.family`, Plenty Connect, folder sync, pairing, Backups, Your data, Turn into words. Sync keeps a mirror of Android's stores in Core's store (`crates/logic/src/sync.rs`).
-- 17 Dec, 0.20.4 parity (`rust` b8373da, Build 49862924496 green; Core `talk-core` b977ba0, Check 49861795015 green; `docs/REWRITE.md` has the whole list):
+- 17 Dec, 0.20.4 parity (`rust` SHA_HERE, Build RUN_HERE; Core `talk-core` b977ba0, Check 49861795015 green; `docs/REWRITE.md` has the whole list):
 
 | 0.20.4 | Rust 0.21.0 |
 |---|---|
@@ -19,12 +19,12 @@
 | SIM per number | Built for calls (0.20.4's `remember_sim_*`, read and written); with two SIMs a contact's page shows each number's SIM, a tap moves to the next |
 | Scam check's words | Fixed: patterns and your own reports, no list download |
 | Family contacts group (household's shared contacts) | Built: Core's `shared_contacts` (the Kotlin `FamilyContacts`) into private contacts in "Family" and "Footy · Sarah", two ways; 0.20.4's map and pull mark taken over |
-| Private contacts in the lists | Built: shown under Show private contacts ("Private contacts (only in Plenty apps)"), edited and deleted in Core's store |
+| Private contacts | Built: in the lists (Show private contacts), edited and deleted in Core's store, and synced as yours under 0.20.4's ids (`<prefix>.<id>`) with their groups' share; last change wins, deletes both ways, never written into Android's lists |
+| Record ids and shares on Plenty Connect | Fixed: 0.20.4's `<prefix>.<local id>` (Rust sent bare ids: 0.20.4's records would have come back as copies, and two phones' contact 123 collided); contacts carry their groups' share |
 | Settings: About, Make it yours, Accessibility, Language and region, Format, Permissions | Built: Core's shared pages (0.20.4's `Prefs` keys, the look applied at start); Permissions per app; the Plenty Software row opens plentysoftware.org |
 
 ## Held, with a suggestion
-
-- **Private contacts aren't synced as your own** (0.20.4 sent them with your contacts); Rust sends only Android's. Suggested: a fifth collection pass in `sync::locals` over Core's store (half a day). Also: a Kotlin member on the same phone keeping the Family group too would pull a second copy until it updates.
+- A Kotlin member on the same phone keeping the Family group too would pull a second copy until it updates.
 - **Scam list fetch:** off (16 Dec): the FTC files change daily and can't be pinned. Suggested: a weekly signed list on apps.plentysoftware.org. **Question for Declan:** that, or own reports and patterns only?
 - Scheduled picture messages from 0.20.4 go as their words; a scheduled group text goes to each person as a text.
 

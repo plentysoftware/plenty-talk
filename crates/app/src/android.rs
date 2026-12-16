@@ -845,7 +845,6 @@ fn connect_round(p: &ShellPhone) -> Result<(usize, usize), String> {
     };
     let hook = Hook(p);
     let mut k = kept(p);
-    talk_logic::sync::scan_all(&mut k, &hook);
     let hello = c.hello().ok();
     // contacts shared with you (the household's in "Family", groups shared with you), kept as private contacts, first
     if let Some(st) = &k.store {
@@ -859,6 +858,16 @@ fn connect_round(p: &ShellPhone) -> Result<(usize, usize), String> {
             Err(e) => p.log(&format!("shared contacts: {}", e.code)),
         }
     }
+    // then this phone's own records into the mirror, under 0.20.4's ids (this install's prefix), private contacts
+    // included and the ones shared with you left out
+    let people: Vec<String> = c.people().into_iter().map(|(id, _)| id).collect();
+    talk_logic::sync::set_connect(
+        &mut k,
+        &c.prefix().unwrap_or_default(),
+        &people,
+        &plenty_sync::shared_contacts::local_ids(&c),
+    );
+    talk_logic::sync::scan_all(&mut k, &hook);
     let theirs = |r: &talk_logic::sync::SyncRecord| plenty_sync::shared_contacts::handles(&c, r);
     let result = match &k.store {
         Some(st) => plenty_sync::Engine::new(&c, &talk_logic::sync::Source(st, &theirs))

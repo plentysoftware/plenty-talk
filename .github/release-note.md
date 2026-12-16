@@ -16,7 +16,7 @@ All four apps update together, in place. Your settings, call notes, private cont
 **Still here**
 - Pinned people, Needs you, the dialler and speed dial, call notes, hold, merge and swap, blocking and Silence unknown callers.
 - Texts and picture messages, archive, quick replies, the Copy button for one-time codes, reactions from iPhones and Google Messages, picture messages as big as your carrier allows.
-- Every account in one list, private contacts shared between the four apps, the 30-day recycle bin, Plenty Connect and sync through a folder.
+- Every account in one list, private contacts shared between the four apps (and kept in step on Plenty Connect and your other phone, as before), the 30-day recycle bin, Plenty Connect and sync through a folder.
 
 **Not in 0.21.0 yet:** a downloaded scam list.
 
