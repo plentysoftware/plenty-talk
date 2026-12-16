@@ -218,6 +218,14 @@ pub fn page(p: &ShellPhone, id: &str) -> Option<plenty_ui::settings::Page> {
     ))
 }
 
+/// Whether `id` is one of the Backups and Your data rows handled here.
+pub fn is_action(id: &str) -> bool {
+    matches!(
+        id,
+        "backup_folder" | "backup_now" | "choose_export" | "export_everything" | "choose_import"
+    )
+}
+
 /// A Backups or Your data row; `done` gets the words to show.
 pub fn action(p: &'static ShellPhone, id: &str, done: Box<dyn FnOnce(String) + Send>) -> bool {
     match id {

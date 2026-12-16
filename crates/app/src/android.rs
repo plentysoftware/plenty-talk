@@ -233,7 +233,11 @@ impl AppPhone for Android {
     }
     fn shared_action(&self, id: &str, row: usize, done: Box<dyn FnOnce(String) + Send>) -> bool {
         let p: &'static ShellPhone = self.0;
-        sync_action(p, id, row, done) || crate::backups::action(p, id, done)
+        if crate::backups::is_action(id) {
+            crate::backups::action(p, id, done)
+        } else {
+            sync_action(p, id, row, done)
+        }
     }
     fn share_file(&self, name: &str, mime: &str, bytes: &[u8]) -> bool {
         let Some(path) = plenty_shell::files::shared_file(self.0, name) else {
