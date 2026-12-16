@@ -765,6 +765,58 @@ pub fn outbox_values(
     m
 }
 
+/// A new contact group in an account (0.20.4 made "Emergency contacts" in the contact's own account).
+pub fn group_values(title: &str, account_name: &str, account_type: &str) -> Map<String, Value> {
+    let mut m = Map::new();
+    m.insert("title".into(), json!(title));
+    let none = |s: &str| if s.is_empty() { Value::Null } else { json!(s) };
+    m.insert("account_name".into(), none(account_name));
+    m.insert("account_type".into(), none(account_type));
+    m.insert("group_visible".into(), json!(1));
+    m
+}
+
+/// Puts a contact in a group (in its first raw contact), or takes it out of it (in every raw contact).
+pub fn membership_ops(raw: &[String], group: i64, on: bool) -> Vec<Op> {
+    if on {
+        let Some(first) = raw.first() else {
+            return Vec::new();
+        };
+        let mut v = data_values(mime::GROUP, &[("data1", json!(group))]);
+        v.insert(
+            "raw_contact_id".into(),
+            json!(first.parse::<i64>().unwrap_or(0)),
+        );
+        return vec![Op {
+            op: "insert".into(),
+            uri: DATA.into(),
+            values: v,
+            ..Op::default()
+        }];
+    }
+    raw.iter()
+        .map(|r| Op {
+            op: "delete".into(),
+            uri: DATA.into(),
+            filter: Some((
+                "raw_contact_id = ? AND mimetype = ? AND data1 = ?".into(),
+                vec![r.clone(), mime::GROUP.into(), group.to_string()],
+            )),
+            ..Op::default()
+        })
+        .collect()
+}
+
+/// A contact's own ringtone (Android's `custom_ringtone`, which Android's call ringing plays), or the phone's again.
+pub fn ringtone_values(uri: Option<&str>) -> Map<String, Value> {
+    let mut m = Map::new();
+    m.insert(
+        "custom_ringtone".into(),
+        uri.map_or(Value::Null, |u| json!(u)),
+    );
+    m
+}
+
 /// Birthdays of these contacts (for Plenty Calendar's birthdays).
 pub fn birthdays(contacts: &[PhoneContact]) -> Vec<(String, String)> {
     contacts
@@ -785,6 +837,25 @@ mod tests {
 
     fn row(v: Value) -> Row {
         v.as_object().cloned().unwrap_or_default()
+    }
+
+    #[test]
+    fn groups_memberships_and_ringtones() {
+        let g = group_values("Emergency contacts", "", "");
+        assert_eq!(g["account_name"], Value::Null);
+        let on = membership_ops(&["40".into(), "41".into()], 9, true);
+        assert_eq!(on.len(), 1);
+        assert_eq!(on[0].values["raw_contact_id"], json!(40));
+        assert_eq!(on[0].values["data1"], json!(9));
+        let off = membership_ops(&["40".into(), "41".into()], 9, false);
+        assert_eq!(off.len(), 2);
+        assert_eq!(off[1].filter.as_ref().unwrap().1[0], "41");
+        assert!(membership_ops(&[], 9, true).is_empty());
+        assert_eq!(ringtone_values(None)["custom_ringtone"], Value::Null);
+        assert_eq!(
+            ringtone_values(Some("content://r"))["custom_ringtone"],
+            json!("content://r")
+        );
     }
 
     #[test]

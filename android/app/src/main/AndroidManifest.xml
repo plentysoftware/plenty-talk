@@ -30,6 +30,9 @@
         <package android:name="org.plentysoftware.messages.debug" />
         <package android:name="org.plentysoftware.contacts.debug" />
         <package android:name="at.bitfire.davdroid" />
+        <!-- Birthdays in Plenty Calendar: open it, or say where to get it (as 0.20.4) -->
+        <package android:name="org.plentysoftware.calendar" />
+        <package android:name="org.plentysoftware.calendar.debug" />
     </queries>
     <application android:label="@string/app_name" android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher"
         android:allowBackup="false" android:extractNativeLibs="false" android:supportsRtl="true"

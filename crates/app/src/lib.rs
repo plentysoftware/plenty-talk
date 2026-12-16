@@ -41,6 +41,7 @@ plenty_ui::colour_glue!(TalkWindow, 1);
 mod backups;
 mod lists;
 mod more;
+mod people;
 mod shared_rows;
 
 #[cfg(target_os = "android")]
@@ -177,7 +178,59 @@ pub trait AppPhone {
     fn scan_code(&self, _prompt: &str, then: Box<dyn FnOnce(Option<String>) + Send>) {
         then(None);
     }
+    /// Hide from screenshots: the app's screens show blank in screenshots and the recent apps while on.
+    fn secure_screen(&self, _on: bool) {}
+    /// Android's fingerprint prompt for App lock; `then` hears whether it opened.
+    fn ask_fingerprint(&self, then: Box<dyn FnOnce(bool) + Send>) {
+        then(false);
+    }
+    /// Android's date picker, open on (year, month, day); `then` gets the date picked.
+    fn pick_date(
+        &self,
+        _at: (i32, u32, u32),
+        then: Box<dyn FnOnce(Option<(i32, u32, u32)>) + Send>,
+    ) {
+        then(None);
+    }
+    /// Android's time picker, open on (hour, minute); `then` gets the time picked.
+    fn pick_time(&self, _at: (u32, u32), then: Box<dyn FnOnce(Option<(u32, u32)>) + Send>) {
+        then(None);
+    }
+    /// Sets the scheduled texts' quiet reminders: (reminder id, when), the whole plan.
+    fn plan_texts(&self, _plan: &[(String, i64)]) {}
+    /// Android's sound picker (ringtones, or notification sounds); `then` gets the sound's address and name.
+    fn pick_sound(
+        &self,
+        _ringtone: bool,
+        _current: Option<String>,
+        then: Box<dyn FnOnce(Option<(String, String)>) + Send>,
+    ) {
+        then(None);
+    }
+    /// A sound's name, as Android gives it.
+    fn sound_title(&self, _uri: &str) -> Option<String> {
+        None
+    }
+    /// The SIMs: (phone account id, name).
+    fn sims(&self) -> Vec<(String, String)> {
+        Vec::new()
+    }
+    /// Places a call with a SIM ("" for the phone's own choice).
+    fn place_call_on(&self, number: &str, _sim: &str) -> bool {
+        self.place_call(number)
+    }
+    /// Whether another app is on the phone.
+    fn has_app(&self, _package: &str) -> bool {
+        false
+    }
+    /// Opens another app.
+    fn open_app(&self, _package: &str) {}
+    /// Opens one of Android's own settings pages (`plenty_shell::files::open_system`'s names).
+    fn open_system(&self, _page: &str) {}
 }
+
+// App lock's screen (Plenty Core's, as Bookmarks): `open_lock` and `wire_lock`
+plenty_ui::lock_glue!(TalkWindow);
 
 /// A computer: no phone (the app's own tests).
 pub struct NoPhone;
@@ -1023,6 +1076,7 @@ fn open_person(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, i: usize) {
             group: false,
         });
     }
+    d.extend(people::contact_lines(phone, u, i));
     win.set_details(model(d));
     u.person = Some(i);
     u.before_sub = win.get_screen();
@@ -1038,7 +1092,9 @@ fn call(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, number: &str) {
     let calls = talk_logic::answers::bar_calls(&now, &|n: &str| u.name_for(n));
     match callbar::dial(&calls, number) {
         Dial::Now => {
-            if !phone.place_call(&talk::numbers::dialable(number)) {
+            // the number's own SIM, if one was chosen (0.20.4's remember_sim_*)
+            let sim = talk_logic::people::sim_for(&u.k, number).unwrap_or_default();
+            if !phone.place_call_on(&talk::numbers::dialable(number), &sim) {
                 phone.ask(&["android.permission.CALL_PHONE"]);
             }
         }
@@ -1466,6 +1522,41 @@ pub fn run(win: &TalkWindow, phone: Rc<dyn AppPhone>, opened: Option<String>) {
             win.set_screen(screen::CALL);
         }
     }
+    // Hide from screenshots, the scheduled texts set again, App lock
+    {
+        let (get, put) = (u.clone(), u.clone());
+        let p2 = phone.clone();
+        let p3 = phone.clone();
+        let ww = win.as_weak();
+        wire_lock(
+            win,
+            move || {
+                get.try_borrow()
+                    .map(|s| talk_logic::pages::lock(&s.k))
+                    .unwrap_or_default()
+            },
+            move |lock, outcome| {
+                let Ok(mut s) = put.try_borrow_mut() else {
+                    return;
+                };
+                talk_logic::pages::keep_lock(&mut s.k, &lock);
+                save(p2.as_ref(), &mut s);
+                if let Some(win) = ww.upgrade() {
+                    if let Some(plenty_ui::lock::Outcome::On(said)) = outcome {
+                        win.set_undo_label(SharedString::new());
+                        win.set_message(said.as_str().into());
+                    }
+                    if win.get_screen() == screen::SETTINGS {
+                        show_settings(&win, &mut s);
+                    }
+                }
+            },
+            move |then| p3.ask_fingerprint(then),
+        );
+        if let Ok(mut s) = u.try_borrow_mut() {
+            people::start(win, phone.as_ref(), &mut s);
+        }
+    }
 
     more::wire(win, phone.clone(), u.clone());
     wire(win, phone, u);
@@ -1814,6 +1905,8 @@ fn wire(win: &TalkWindow, phone: Rc<dyn AppPhone>, u: Shared) {
             .unwrap_or_default();
         if let Some(n) = a.strip_prefix("call:") {
             call(&w, p, &mut s, n);
+        } else {
+            people::detail(&w, p, &mut s, &a);
         }
     }));
 
@@ -1980,6 +2073,9 @@ fn wire(win: &TalkWindow, phone: Rc<dyn AppPhone>, u: Shared) {
             {
                 if shared_rows::toggled(&w, phone.as_ref(), key, on) {
                     return;
+                }
+                if key == talk_logic::pages::SECURE_SCREEN {
+                    phone.secure_screen(on);
                 }
                 let f = s.f;
                 if talk_logic::pages::toggled(f, &mut s.k, key, on) {

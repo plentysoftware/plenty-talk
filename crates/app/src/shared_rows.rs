@@ -31,7 +31,12 @@ struct Asking {
     password: String,
     /// What a yes to a question does (the speech model's download).
     yes: Option<Then>,
+    /// What a choice of the apps' own does with the place chosen (Mute's hours).
+    picked: Option<Picked>,
 }
+
+/// Something done with the place chosen in a choice.
+type Picked = Box<dyn FnOnce(&TalkWindow, &dyn AppPhone, &mut Ui, usize)>;
 
 /// Something done later with the window, the phone and the state.
 type Then = Box<dyn FnOnce(&TalkWindow, &dyn AppPhone, &mut Ui)>;
@@ -191,6 +196,25 @@ pub(crate) fn ask(
     win.set_dialog(5);
 }
 
+/// A choice of the apps' own (the shared choice dialog): `then` hears the place chosen.
+pub(crate) fn choose(
+    win: &TalkWindow,
+    title: &str,
+    options: Vec<String>,
+    then: impl FnOnce(&TalkWindow, &dyn AppPhone, &mut Ui, usize) + 'static,
+) {
+    asking(|a| {
+        a.choice = None;
+        a.picked = Some(Box::new(then));
+    });
+    win.set_choice_title(title.into());
+    win.set_choice_index(-1);
+    win.set_choice_options(crate::model(
+        options.into_iter().map(SharedString::from).collect(),
+    ));
+    win.set_dialog(6);
+}
+
 /// A choice row tapped: its dialog.
 pub(crate) fn open_choice(win: &TalkWindow, row: &plenty_ui::settings::Row) -> bool {
     let plenty_ui::settings::Row::Choice {
@@ -212,20 +236,33 @@ pub(crate) fn open_choice(win: &TalkWindow, row: &plenty_ui::settings::Row) -> b
             .map(|(_, n)| SharedString::from(n.as_str()))
             .collect(),
     ));
-    asking(|a| a.choice = Some((*key, options.iter().map(|(v, _)| v.clone()).collect())));
+    asking(|a| {
+        a.picked = None;
+        a.choice = Some((*key, options.iter().map(|(v, _)| v.clone()).collect()));
+    });
     win.set_dialog(6);
     true
 }
 
 /// A choice made.
 pub(crate) fn chose(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, i: i32) {
+    if let Some(then) = asking(|a| a.picked.take()) {
+        if let Ok(i) = usize::try_from(i) {
+            then(win, phone, u, i);
+        }
+        return;
+    }
     let Some((key, values)) = asking(|a| a.choice.take()) else {
         return;
     };
     let Some(v) = usize::try_from(i).ok().and_then(|i| values.get(i)) else {
         return;
     };
-    if phone.shared_choice(key, v) {
+    // the apps' own choices (App lock's Lock after), then the phone's shared pages' (Backups)
+    if talk_logic::pages::chosen(&mut u.k, key, v) {
+        crate::save(phone, u);
+        refresh(win, u);
+    } else if phone.shared_choice(key, v) {
         refresh(win, u);
     }
 }

@@ -163,6 +163,22 @@ impl Kept {
         Ok(())
     }
 
+    /// Reads one file again from the disk: the phone's side (a scheduled text sent in the background) may have
+    /// changed it since this copy was loaded.
+    pub fn reread(&mut self, name: &str) {
+        let on_disk = Kept::load_files(&self.dir);
+        match on_disk.get(name) {
+            Some(m) => {
+                self.files.insert(name.to_string(), m.clone());
+                self.loaded.insert(name.to_string(), m.clone());
+            }
+            None => {
+                self.files.remove(name);
+                self.loaded.remove(name);
+            }
+        }
+    }
+
     /// The settings files in the state file on the disk now.
     fn load_files(dir: &Path) -> BTreeMap<String, Map<String, Value>> {
         let text = fs::read_to_string(dir.join(STATE_FILE)).unwrap_or_default();

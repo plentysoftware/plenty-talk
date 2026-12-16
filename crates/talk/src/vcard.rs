@@ -592,10 +592,99 @@ pub fn write(contacts: &[Contact], surname_first: bool) -> String {
     out
 }
 
+/// A contact as a small vCard 3.0 for a QR code (0.20.4's `PlentyVCard.compact`): names, numbers, emails, work,
+/// addresses, the birthday, websites and notes, no photo. Any phone's camera offers to save it.
+pub fn compact(c: &Contact) -> String {
+    let mut out = String::from("BEGIN:VCARD\nVERSION:3.0\n");
+    out.push_str(&format!(
+        "N:{};{};{};{};{}\n",
+        escape(&c.family),
+        escape(&c.given),
+        escape(&c.middle),
+        escape(&c.prefix),
+        escape(&c.suffix)
+    ));
+    out.push_str(&format!("FN:{}\n", escape(&c.display(false))));
+    if !c.nickname.is_empty() {
+        out.push_str(&format!("NICKNAME:{}\n", escape(&c.nickname)));
+    }
+    for p in &c.phones {
+        out.push_str(&format!("TEL:{}\n", p.value));
+    }
+    for e in &c.emails {
+        out.push_str(&format!("EMAIL:{}\n", e.value));
+    }
+    if !c.company.is_empty() || !c.job.is_empty() {
+        out.push_str(&format!("ORG:{}\n", escape(&c.company)));
+        if !c.job.is_empty() {
+            out.push_str(&format!("TITLE:{}\n", escape(&c.job)));
+        }
+    }
+    for a in &c.addresses {
+        let v = if a.value.is_empty() {
+            [
+                a.street.as_str(),
+                a.city.as_str(),
+                a.region.as_str(),
+                a.postcode.as_str(),
+                a.country.as_str(),
+            ]
+            .into_iter()
+            .filter(|x| !x.is_empty())
+            .collect::<Vec<_>>()
+            .join(", ")
+        } else {
+            a.value.clone()
+        };
+        out.push_str(&format!("ADR:;;{};;;;\n", escape(&v)));
+    }
+    if let Some(b) = c
+        .dates
+        .iter()
+        .find(|d| d.kind == crate::records::event_type::BIRTHDAY)
+    {
+        out.push_str(&format!("BDAY:{}\n", b.value));
+    }
+    for w in &c.websites {
+        out.push_str(&format!("URL:{w}\n"));
+    }
+    if !c.notes.is_empty() {
+        out.push_str(&format!("NOTE:{}\n", escape(&c.notes)));
+    }
+    out.push_str("END:VCARD");
+    out
+}
+
 #[cfg(test)]
 #[allow(clippy::indexing_slicing)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn compact_card_for_a_qr_code() {
+        let c = Contact {
+            given: "Jess".into(),
+            family: "Lee".into(),
+            phones: vec![Labelled {
+                value: "0400 111 222".into(),
+                kind: 2,
+                label: String::new(),
+            }],
+            notes: "Netball; Tuesdays".into(),
+            photo: Some(vec![1, 2, 3]),
+            ..Contact::default()
+        };
+        let v = compact(&c);
+        assert!(v.starts_with("BEGIN:VCARD\nVERSION:3.0\nN:Lee;Jess;;;\nFN:Jess Lee\n"));
+        assert!(v.contains("TEL:0400 111 222\n"));
+        assert!(v.contains("NOTE:Netball\\; Tuesdays\n"));
+        assert!(!v.contains("PHOTO"));
+        assert!(v.ends_with("END:VCARD"));
+        let back = read(&v);
+        assert_eq!(back[0].given, "Jess");
+        assert_eq!(back[0].phones[0].value, "0400 111 222");
+        assert_eq!(back[0].notes, "Netball; Tuesdays");
+    }
 
     #[test]
     fn reads_2_1_with_quoted_printable() {

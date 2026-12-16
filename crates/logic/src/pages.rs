@@ -255,6 +255,22 @@ pub fn page(f: Flavour, k: &Kept, id: &str) -> Option<Page> {
                         toggle(k, "talk_show_numbers", "show_phone_numbers"),
                     ],
                 ),
+                // 0.20.4's People: Emergency contacts, Birthdays in Plenty Calendar, Find duplicates
+                section(
+                    Some("talk_people"),
+                    vec![
+                        open_row("talk_emergency_contacts", "emergency_contacts"),
+                        Row::Action {
+                            title: w("talk_birthdays"),
+                            info: Some(w("talk_birthdays_info")),
+                            id: "birthdays",
+                            value: None,
+                            danger: false,
+                            icon: None,
+                        },
+                        open_row("talk_find_duplicates", "find_duplicates"),
+                    ],
+                ),
             ],
         ),
         ids::BLOCKING => {
@@ -301,6 +317,8 @@ pub fn page(f: Flavour, k: &Kept, id: &str) -> Option<Page> {
             )],
         ),
         ids::ACCOUNTS => ("talk_accounts", "talk_accounts_line", Vec::new()),
+        plenty_ui::settings::ids::PRIVACY => return Some(privacy(k)),
+        plenty_ui::settings::ids::NOTIFICATIONS => return Some(notifications(f)),
         _ => return None,
     };
     Some(Page {
@@ -309,6 +327,82 @@ pub fn page(f: Flavour, k: &Kept, id: &str) -> Option<Page> {
         description: w(line),
         sections,
     })
+}
+
+/// App lock as kept (0.20.4's keys in `Prefs`, this phone's own).
+pub fn lock(k: &Kept) -> plenty_ui::lock::Lock {
+    plenty_ui::lock::Lock::from_prefs(&k.files.get(MAIN).cloned().unwrap_or_default())
+}
+
+/// Keeps App lock.
+pub fn keep_lock(k: &mut Kept, lock: &plenty_ui::lock::Lock) {
+    let f = k.files.entry(MAIN.into()).or_default();
+    for (key, v) in lock.to_prefs() {
+        f.insert(key, v);
+    }
+}
+
+/// Hide from screenshots (on unless turned off: family answer 23).
+pub fn hide_screens(k: &Kept) -> bool {
+    k.files
+        .get(MAIN)
+        .and_then(|f| f.get(SECURE_SCREEN))
+        .and_then(Value::as_bool)
+        .unwrap_or(true)
+}
+
+/// Hide from screenshots' key.
+pub const SECURE_SCREEN: &str = "plenty_secure_screen";
+
+/// Privacy and security: App lock, Lock after, Hide from screenshots, and where the apps go online.
+pub fn privacy(k: &Kept) -> Page {
+    let l = lock(k);
+    let online = vec![
+        Row::Note {
+            text: w("talk_online_connect"),
+        },
+        Row::Note {
+            text: w("talk_online_words"),
+        },
+    ];
+    plenty_ui::settings::privacy(l.on, l.after_ms, hide_screens(k), &online)
+}
+
+/// Notifications: texts' sounds for people and groups and muted conversations (Talk and Messages), the ringtone's
+/// note (Talk and Phone), then Android's own settings.
+pub fn notifications(f: Flavour) -> Page {
+    let mut own = Vec::new();
+    if f.texting() {
+        own.push(section(
+            Some("talk_texts"),
+            vec![
+                open_row("talk_sounds", "sounds"),
+                open_row("talk_muted_conversations", "muted"),
+            ],
+        ));
+    }
+    if f.calls() {
+        own.push(section(
+            Some("talk_calls"),
+            vec![Row::Note {
+                text: w("talk_ringtone_note"),
+            }],
+        ));
+    }
+    plenty_ui::settings::notifications(own, true)
+}
+
+/// A choice on one of the apps' pages (App lock's Lock after); false when it isn't one.
+pub fn chosen(k: &mut Kept, key: &str, v: &plenty_ui::settings::Value) -> bool {
+    match (key, v) {
+        ("unlock_timeout_duration_ms", plenty_ui::settings::Value::Int(ms)) => {
+            let mut l = lock(k);
+            l.after_ms = (*ms).max(0);
+            keep_lock(k, &l);
+            true
+        }
+        _ => false,
+    }
 }
 
 /// A row that opens one of the apps' screens (handled by the app by its id).
@@ -345,6 +439,7 @@ pub fn toggled(f: Flavour, k: &mut Kept, key: &str, on: bool) -> bool {
             true
         }
         "talk_screen_off_at_ear" => k.set(MAIN, "disable_proximity_sensor", json!(!on)),
+        SECURE_SCREEN => k.set(MAIN, SECURE_SCREEN, json!(on)),
         _ => {
             let known = talk::settings::all()
                 .iter()
