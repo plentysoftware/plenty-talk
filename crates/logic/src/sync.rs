@@ -554,7 +554,7 @@ pub fn write_back_all(k: &mut Kept, s: &dyn Stores) -> usize {
 /// The store, always syncing the four collections (so a new phone pulls). The second value says which pulled
 /// records are someone else's shared contacts (Plenty Core's `shared_contacts` keeps those as private contacts), so
 /// they never come into the mirror, nor go back as the person's own.
-pub struct Source<'a>(pub &'a Store, pub &'a dyn Fn(&SyncRecord) -> bool);
+pub struct Source<'a>(pub &'a Store, pub &'a (dyn Fn(&SyncRecord) -> bool + Sync));
 
 impl SyncSource for Source<'_> {
     fn collections(&self) -> Vec<String> {
