@@ -402,6 +402,17 @@ fn telecom_hook(e: &Event, p: &ShellPhone) -> Option<String> {
             }
             None
         }
+        "home" => {
+            // a Kotlin 0.20.4 family member asking for the private contacts (Declan's answer, 16 December 2026)
+            let (method, arg) = telecom::home(&e.json);
+            let mut k = kept(p);
+            let answer = talk_logic::family::answer(&mut k, &method, arg.as_deref(), now());
+            p.log(&format!(
+                "family: {}",
+                method.split(':').next().unwrap_or("")
+            ));
+            Some(answer.unwrap_or_default())
+        }
         "missed_calls" if f.calls() => {
             let v: serde_json::Value = serde_json::from_str(&e.json).unwrap_or_default();
             let count = v.get("count").and_then(|x| x.as_i64()).unwrap_or(0);

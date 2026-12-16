@@ -23,10 +23,12 @@
 pub mod answers;
 pub mod bin;
 pub mod edit;
+pub mod family;
 pub mod kept;
 pub mod lists;
 pub mod pages;
 pub mod rows;
+pub mod sync;
 pub mod takeover;
 pub mod words;
 
