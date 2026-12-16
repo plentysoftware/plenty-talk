@@ -1,6 +1,7 @@
 //! Backups on Android (handover §9.3, family answer 20): the .zip of contacts, call history and texts, into the folder
-//! the person picked, one a day when that's on, the newest 7 kept; Back up now; and Your data's Export everything
-//! (the share sheet) and Bring in a backup (the file picker, through `talk_logic::backups::read`).
+//! the person picked, daily or weekly (daily to start), the newest 7 (or 4, or the person's choice) kept, locked with
+//! the backup password when one is set; Back up now; and Your data's Export everything (the share sheet) and Bring
+//! in a backup (the file picker, through `talk_logic::backups::read`; a locked one asks for its password).
 
 use plenty_shell::files::{self, Pick, TreeFolder};
 use plenty_shell::phone::Phone as ShellPhone;
@@ -12,8 +13,13 @@ use talk_logic::backups::{self, Parts};
 use talk_logic::kept::Kept;
 use talk_logic::w;
 
-/// 0.20.4's backup settings file (`plenty_talk_backup.xml`), taken over as it is.
-const FILE: &str = "plenty_talk_backup";
+use talk_logic::backups::FILE;
+
+/// The background job that makes the backups when they're due (twice a day, as the family's apps).
+const JOB: &str = "talk_backup";
+
+/// A locked backup brought in, waiting for its password.
+static WAITING: std::sync::Mutex<Option<Vec<u8>>> = std::sync::Mutex::new(None);
 
 fn kept(p: &ShellPhone) -> Kept {
     Kept::load(&p.files().unwrap_or_else(std::env::temp_dir).join("talk"))
@@ -140,11 +146,15 @@ fn back_up(p: &ShellPhone) -> Result<(), String> {
     if tree.is_empty() {
         return Err(w("talk_backup_no_folder"));
     }
-    let zip = backups::write(&parts(p, &k))?;
+    let password = plenty_shell::secret::backup_password(p);
+    let zip = backups::lock(&backups::write(&parts(p, &k))?, password.as_deref())?;
     let app =
         talk::flavour::Flavour::from_package(&plenty_shell::phone::package(p).unwrap_or_default())
             .id();
-    let name = talk::backup::file_name(app, &stamp(now()));
+    let mut name = talk::backup::file_name(app, &stamp(now()));
+    if password.is_some() {
+        name.push_str(backups::LOCKED);
+    }
     let folder = TreeFolder::new(p, &tree);
     let result = folder
         .write(None, &name)
@@ -155,7 +165,7 @@ fn back_up(p: &ShellPhone) -> Result<(), String> {
             .list(None)
             .map(|l| l.into_iter().map(|x| x.name).collect())
             .unwrap_or_default();
-        for old in backups::to_remove(names, app, 7) {
+        for old in backups::to_remove(names, app, backups::keep(&k)) {
             let _ = folder.remove(None, &old);
         }
         k.set(FILE, "last_backup", json!(now()));
@@ -167,18 +177,25 @@ fn back_up(p: &ShellPhone) -> Result<(), String> {
     result
 }
 
-/// A backup when one is due (daily on and a folder picked).
+/// The background job on while backups are, off when they're not.
+fn schedule(p: &ShellPhone, k: &Kept) {
+    use talk_logic::backups::Every;
+    if backups::every(k) == Every::Off || text(k, "tree_folder").is_empty() {
+        let _ = plenty_shell::background::cancel(p, JOB);
+    } else {
+        let _ = plenty_shell::background::schedule(
+            p,
+            JOB,
+            plenty_shell::background::When::Every(360),
+            false,
+        );
+    }
+}
+
+/// A backup when one is due (how often it's set, and a folder picked).
 pub fn when_due(p: &ShellPhone) {
     let k = kept(p);
-    let daily = k
-        .get(FILE, "daily")
-        .and_then(|v| v.as_bool())
-        .unwrap_or(false);
-    let last = k
-        .get(FILE, "last_backup")
-        .and_then(|v| v.as_i64())
-        .unwrap_or(0);
-    if daily && !text(&k, "tree_folder").is_empty() && backups::due(last, now()) {
+    if !text(&k, "tree_folder").is_empty() && backups::due_now(&k, now()) {
         if let Err(e) = back_up(p) {
             p.log(&format!("backup: problem ({} words)", e.split(' ').count()));
         }
@@ -193,18 +210,20 @@ pub fn page(p: &ShellPhone, id: &str) -> Option<plenty_ui::settings::Page> {
     if id != plenty_ui::settings::ids::BACKUPS {
         return None;
     }
+    use talk_logic::backups::Every;
     let k = kept(p);
     let tree = text(&k, "tree_folder");
-    let daily = k
-        .get(FILE, "daily")
-        .and_then(|v| v.as_bool())
-        .unwrap_or(false);
     Some(plenty_ui::settings::backups(
         &plenty_ui::settings::Backups {
             folder: (!tree.is_empty())
                 .then(|| tree.rsplit("%3A").next().unwrap_or("").replace("%2F", "/")),
-            every: if daily { "day".into() } else { "never".into() },
-            password: false,
+            every: match backups::every(&k) {
+                Every::Off => "OFF",
+                Every::Daily => "DAILY",
+                Every::Weekly => "WEEKLY",
+            }
+            .into(),
+            password: plenty_shell::secret::has_backup_password(p),
             joined: false,
             to_connect: false,
             last: k
@@ -213,9 +232,51 @@ pub fn page(p: &ShellPhone, id: &str) -> Option<plenty_ui::settings::Page> {
                 .unwrap_or(0),
             now: now(),
             problem: Some(text(&k, "last_problem")).filter(|x| !x.is_empty()),
-            keep: 7,
+            keep: backups::keep(&k),
         },
     ))
+}
+
+/// A choice on the Backups page (how often, how many kept); false when it isn't one.
+pub fn choose(p: &ShellPhone, key: &str, value: &plenty_ui::settings::Value) -> bool {
+    use plenty_ui::settings::Value as V;
+    let v = match value {
+        V::Text(t) => json!(t),
+        V::Int(n) => json!(n),
+        V::Bool(b) => json!(b),
+    };
+    let mut k = kept(p);
+    if !backups::choose(&mut k, key, &v) {
+        return false;
+    }
+    let _ = k.save();
+    schedule(p, &k);
+    true
+}
+
+/// The backup password set (or with None, forgotten); or a locked backup brought in opened with the password typed.
+pub fn password(p: &'static ShellPhone, what: &str, typed: Option<&str>) -> String {
+    match what {
+        "open_backup" => {
+            let bytes = WAITING.lock().ok().and_then(|mut w| w.take());
+            match (bytes, typed) {
+                (Some(bytes), Some(pw)) => match backups::read_locked(&bytes, pw) {
+                    Ok(parts) => bring_in(p, &parts),
+                    Err(e) => {
+                        if let Ok(mut w) = WAITING.lock() {
+                            *w = Some(bytes);
+                        }
+                        e
+                    }
+                },
+                _ => String::new(),
+            }
+        }
+        _ => match plenty_shell::secret::set_backup_password(p, typed) {
+            Ok(()) => w("plenty_settings_saved"),
+            Err(e) => e,
+        },
+    }
 }
 
 /// Whether `id` is one of the Backups and Your data rows handled here.
@@ -234,8 +295,12 @@ pub fn action(p: &'static ShellPhone, id: &str, done: Box<dyn FnOnce(String) + S
                 if let Some(tree) = got {
                     let mut k = kept(p);
                     k.set(FILE, "tree_folder", json!(tree));
-                    k.set(FILE, "daily", json!(true));
+                    // a folder chosen starts daily backups (family answer 20), unless they're set already
+                    if backups::every(&k) == backups::Every::Off {
+                        backups::choose(&mut k, "every", &json!("DAILY"));
+                    }
                     let _ = k.save();
+                    schedule(p, &k);
                 }
                 done(String::new());
             });
@@ -280,6 +345,21 @@ pub fn action(p: &'static ShellPhone, id: &str, done: Box<dyn FnOnce(String) + S
                     done(String::new());
                     return;
                 };
+                if backups::is_locked(&bytes) {
+                    // the backup password kept here opens it, else it's asked for
+                    let opened = plenty_shell::secret::backup_password(p)
+                        .and_then(|pw| backups::read_locked(&bytes, &pw).ok());
+                    done(match opened {
+                        Some(parts) => bring_in(p, &parts),
+                        None => {
+                            if let Ok(mut w) = WAITING.lock() {
+                                *w = Some(bytes);
+                            }
+                            backups::ASK_PASSWORD.to_string()
+                        }
+                    });
+                    return;
+                }
                 done(match backups::read(&bytes) {
                     Ok(parts) => bring_in(p, &parts),
                     Err(e) => e,

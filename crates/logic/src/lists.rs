@@ -30,7 +30,8 @@ pub struct Item {
     pub head: String,
     /// Not seen yet (a dot, bold).
     pub unread: bool,
-    /// Up to three buttons: (label, act); the third is red when `danger_last`.
+    /// Up to three buttons: (label, act); the third is red when `danger_last`. A fourth, on a line of its own,
+    /// does something more (voicemail's Turn into words); a button with no label isn't shown.
     pub actions: Vec<(String, String)>,
     /// The last button is a delete.
     pub danger_last: bool,
@@ -209,6 +210,11 @@ pub fn voicemail(
                 actions.push(act("talk_call_back", &format!("call:{}", m.number)));
             }
             actions.push(act("talk_delete", &format!("vm_delete:{}", m.id)));
+            // Turn into words, on its own line (the fourth button), while a message has no words yet
+            if words.is_empty() && m.has_audio {
+                actions.resize(3, (String::new(), String::new()));
+                actions.push(act("talk_turn_into_words", &format!("vm_words:{}", m.id)));
+            }
             Some(Item {
                 tap: format!("vm_play:{}", m.id),
                 title: who.clone(),
@@ -925,6 +931,16 @@ mod tests {
         assert_eq!(page.items[0].note, "Call me back");
         assert!(page.items[0].unread);
         assert_eq!(page.items[0].actions[1].1, "call:0412345678");
+        assert_eq!(page.items[0].actions.len(), 3, "it has words already");
+        // a message without words offers Turn into words; one 0.20.4 turned into words shows them
+        let mut bare = m.clone();
+        bare[0].transcription.clear();
+        let page = voicemail("101", "", &bare, &|_| None, &names, &when, "");
+        assert_eq!(page.items[0].actions[3].1, "vm_words:7");
+        let kept = |_: &str| Some("Ring me".to_string());
+        let page = voicemail("101", "", &bare, &kept, &names, &when, "");
+        assert!(page.items[0].note.starts_with("Ring me"));
+        assert_eq!(page.items[0].actions.len(), 3);
         assert!(voicemail("101", "", &m, &|_| None, &names, &when, "pizza")
             .items
             .is_empty());

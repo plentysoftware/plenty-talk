@@ -338,6 +338,23 @@ const WORDS: &[(&str, &str)] = &[
     ("talk_backup_empty", "There was nothing in that backup to bring in."),
     ("talk_backup_no_folder", "Choose a folder for backups first."),
     ("talk_backup_done", "Backed up"),
+    ("talk_backup_wrong_password", "That password doesn't open this backup."),
+    ("talk_backup_locked_title", "This backup is locked"),
+    ("talk_backup_locked_body", "Type the password it was locked with to bring it in."),
+    // voicemail's Turn into words, on this phone
+    ("talk_turn_into_words", "Turn into words"),
+    ("talk_words_cant", "This phone's processor can't run the speech model, so its voicemail can't be turned into words here."),
+    ("talk_words_model_title", "Download the speech model?"),
+    ("talk_words_model_body", "Voicemail is turned into words here on this phone, and nothing is sent anywhere. It needs FUTO's English speech model (%1$s), downloaded once from FUTO. Wi-Fi is best."),
+    ("talk_words_download", "Download"),
+    ("talk_words_downloading", "Downloading the speech model…"),
+    ("talk_words_working", "Turning into words…"),
+    ("talk_words_done", "Turned into words"),
+    ("talk_words_failed", "That message couldn't be turned into words."),
+    ("talk_words_none", "No words were heard in that message."),
+    ("talk_words_no_room", "There isn't room on this phone for the speech model (%1$s)."),
+    ("talk_words_download_failed", "The speech model didn't finish downloading. Try again on Wi-Fi."),
+    ("talk_words_download_damaged", "The speech model arrived damaged, so it wasn't kept. Try again."),
     ("talk_coming_soon", "This part of the rewrite comes in the next build."),
 ];
 

@@ -48,6 +48,9 @@ pub struct Kept {
     pub took_over: bool,
     /// Plenty Core's store (colours, scam reports, private contacts, the bin); `None` when it couldn't be opened.
     pub store: Option<Store>,
+    /// The settings files as they were loaded (or last saved): a file this copy didn't change is taken from the disk
+    /// when saving, so the phone's side (backups, sync) and the screens never undo each other's changes.
+    loaded: BTreeMap<String, Map<String, Value>>,
 }
 
 /// A kept-state problem in plain words.
@@ -95,6 +98,7 @@ impl Kept {
         let flag = |k: &str| v.get(k).and_then(Value::as_bool).unwrap_or(false);
         Kept {
             dir: dir.to_path_buf(),
+            loaded: files.clone(),
             files,
             notes: talk::notes::read(&note_entries),
             groups: Groups::read(shares.as_deref(), &local),
@@ -117,6 +121,12 @@ impl Kept {
 
     /// Writes the state file (whole, then swapped in, so a cut-off write never leaves half a file).
     pub fn save(&mut self) -> Result<(), Problem> {
+        let on_disk = Kept::load_files(&self.dir);
+        for (name, there) in on_disk {
+            if self.files.get(&name) == self.loaded.get(&name) {
+                self.files.insert(name, there);
+            }
+        }
         if let Some(f) = self.files.get_mut(settings::CONTACT_GROUPS) {
             f.insert("shares".into(), json!(self.groups.shares_json()));
         } else {
@@ -149,7 +159,22 @@ impl Kept {
         let tmp = self.dir.join(format!("{STATE_FILE}.new"));
         fs::write(&tmp, text).map_err(|_| storage())?;
         fs::rename(&tmp, self.dir.join(STATE_FILE)).map_err(|_| storage())?;
+        self.loaded = self.files.clone();
         Ok(())
+    }
+
+    /// The settings files in the state file on the disk now.
+    fn load_files(dir: &Path) -> BTreeMap<String, Map<String, Value>> {
+        let text = fs::read_to_string(dir.join(STATE_FILE)).unwrap_or_default();
+        let v: Value = serde_json::from_str(&text).unwrap_or(Value::Null);
+        v.get("files")
+            .and_then(Value::as_object)
+            .map(|o| {
+                o.iter()
+                    .filter_map(|(k, x)| x.as_object().map(|m| (k.clone(), m.clone())))
+                    .collect()
+            })
+            .unwrap_or_default()
     }
 
     /// A setting's value: what's kept, else 0.20.4's default.
@@ -305,6 +330,23 @@ mod tests {
         assert_eq!(again.groups.share_of("Family"), "household");
         assert!(again.opened);
         assert_eq!(again.not_scam, vec!["400999888".to_string()]);
+    }
+
+    #[test]
+    fn two_copies_keep_each_others_changes() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut screens = Kept::load(dir.path());
+        let mut phone = Kept::load(dir.path());
+        phone.set("plenty_talk_backup", "every", json!("WEEKLY"));
+        phone.save().unwrap();
+        screens.set(MAIN, "talk_start_tab", json!("CONTACTS"));
+        screens.save().unwrap();
+        let again = Kept::load(dir.path());
+        assert_eq!(
+            again.get("plenty_talk_backup", "every"),
+            Some(json!("WEEKLY"))
+        );
+        assert_eq!(again.text("talk_start_tab"), "CONTACTS");
     }
 
     #[test]

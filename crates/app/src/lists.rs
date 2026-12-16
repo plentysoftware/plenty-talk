@@ -68,6 +68,7 @@ fn show(win: &TalkWindow, u: &mut Ui, page: ListPage) {
                 a1: a(0),
                 a2: a(1),
                 a3: a(2),
+                a4: a(3),
                 danger_last: it.danger_last,
             }
         })
@@ -308,6 +309,78 @@ fn set_archived(phone: &dyn AppPhone, u: &mut Ui, thread: i64, on: bool) {
     crate::save(phone, u);
 }
 
+/// Voicemail's Turn into words: on the phone, with the speech model (downloaded once, when the person says yes).
+fn words(win: &TalkWindow, phone: &dyn AppPhone, id: &str) {
+    if !phone.can_transcribe() {
+        done(win, "talk_words_cant");
+        return;
+    }
+    let id = id.to_string();
+    if phone.has_words_model() {
+        write_down(win, phone, id);
+        return;
+    }
+    crate::shared_rows::ask(
+        win,
+        &tw("talk_words_model_title"),
+        &fill(
+            "talk_words_model_body",
+            &[&talk_logic::speech::megabytes(
+                talk_logic::speech::MODEL.bytes,
+            )],
+        ),
+        &tw("talk_words_download"),
+        &tw("talk_not_now"),
+        move |win, phone, _u| {
+            done(win, "talk_words_downloading");
+            phone.fetch_words_model(Box::new(move |r| {
+                let _ = slint::invoke_from_event_loop(move || {
+                    crate::more::with_app(|win, phone, _u| match r {
+                        Ok(()) => write_down(win, phone, id),
+                        Err(e) => {
+                            win.set_undo_label(SharedString::new());
+                            win.set_message(e.into());
+                        }
+                    });
+                });
+            }));
+        },
+    );
+}
+
+/// The message written down now; its words are kept with it, as 0.20.4 kept them.
+fn write_down(win: &TalkWindow, phone: &dyn AppPhone, id: String) {
+    done(win, "talk_words_working");
+    let uri = format!("{}/{id}", lists::VOICEMAIL_URI);
+    phone.words_of(
+        &uri,
+        Box::new(move |r| {
+            let _ = slint::invoke_from_event_loop(move || {
+                crate::more::with_app(|win, phone, u| {
+                    let said = match r {
+                        Ok(words) => {
+                            u.k.set(
+                                talk_logic::speech::WORDS_FILE,
+                                &id,
+                                serde_json::json!(words),
+                            );
+                            crate::save(phone, u);
+                            tw("talk_words_done")
+                        }
+                        Err(e) => e,
+                    };
+                    if win.get_screen() == screen::LIST && u.more.list.page.kind == kind::VOICEMAIL
+                    {
+                        refresh(win, phone, u, kind::VOICEMAIL);
+                    }
+                    win.set_undo_label(SharedString::new());
+                    win.set_message(said.into());
+                });
+            });
+        }),
+    );
+}
+
 /// Carries out an act (a button, a tap).
 pub(crate) fn act(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, what: &str) {
     let which = u.more.list.page.kind.clone();
@@ -346,6 +419,7 @@ pub(crate) fn act(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, what: &str
                 _ => done(win, "talk_voicemail_fetching"),
             }
         }
+        "vm_words" => words(win, phone, arg),
         "vm_delete" => {
             // marked deleted, so the carrier's copy goes too the next time Android syncs it (as 0.20.4)
             let mut v = serde_json::Map::new();

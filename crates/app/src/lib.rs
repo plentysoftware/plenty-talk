@@ -41,6 +41,7 @@ plenty_ui::colour_glue!(TalkWindow, 1);
 mod backups;
 mod lists;
 mod more;
+mod shared_rows;
 
 #[cfg(target_os = "android")]
 mod android;
@@ -129,6 +130,53 @@ pub trait AppPhone {
     fn shared_action(&self, id: &str, row: usize, done: Box<dyn FnOnce(String) + Send>) -> bool;
     /// Android's file picker for one file of `mime`; `then` gets its bytes, on another thread.
     fn pick_file(&self, mime: &str, then: Box<dyn FnOnce(Option<Vec<u8>>) + Send>);
+    /// A choice on one of those pages (Backups' how often and how many); false when it isn't one.
+    fn shared_choice(&self, _key: &str, _value: &plenty_ui::settings::Value) -> bool {
+        false
+    }
+    /// The backup password: `what` is `set` (None forgets it) or `open_backup` (a locked backup being brought in).
+    /// `done` gets the words to show, on another thread.
+    fn backup_password(
+        &self,
+        _what: &str,
+        _password: Option<String>,
+        done: Box<dyn FnOnce(String) + Send>,
+    ) {
+        done(String::new());
+    }
+    /// Pairs with another device over Wi-Fi: shows this device's code (`scanned` None) through `show`, or connects
+    /// to the code scanned. `check` asks the person whether the six digits match (it waits for the answer); `stop`
+    /// ends showing the code; `then` hears the other device's name, or the problem in words ("" when stopped).
+    fn pair(
+        &self,
+        _scanned: Option<String>,
+        _show: Box<dyn Fn(String) + Send + Sync>,
+        _check: Box<dyn Fn(String, String) -> bool + Send + Sync>,
+        _stop: std::sync::Arc<std::sync::atomic::AtomicBool>,
+        then: Box<dyn FnOnce(Result<String, String>) + Send>,
+    ) {
+        then(Err(String::new()));
+    }
+    /// Whether this phone can turn voicemail into words (its processor runs the speech model).
+    fn can_transcribe(&self) -> bool {
+        false
+    }
+    /// Whether the speech model is on the phone.
+    fn has_words_model(&self) -> bool {
+        false
+    }
+    /// Downloads the speech model from its maker (once); `then` hears the problem in words, if any.
+    fn fetch_words_model(&self, then: Box<dyn FnOnce(Result<(), String>) + Send>) {
+        then(Err(String::new()));
+    }
+    /// A voicemail message (its address) turned into words on the phone; `then` gets them, or the problem.
+    fn words_of(&self, _uri: &str, then: Box<dyn FnOnce(Result<String, String>) + Send>) {
+        then(Err(String::new()));
+    }
+    /// Scans a code with the camera; `then` gets what it says.
+    fn scan_code(&self, _prompt: &str, then: Box<dyn FnOnce(Option<String>) + Send>) {
+        then(None);
+    }
 }
 
 /// A computer: no phone (the app's own tests).
@@ -1374,6 +1422,8 @@ pub fn run(win: &TalkWindow, phone: Rc<dyn AppPhone>, opened: Option<String>) {
         (TalkWindow::set_w_mute, "talk_mute"),
         (TalkWindow::set_w_speaker, "talk_speaker"),
         (TalkWindow::set_w_cancel, "cancel"),
+        (TalkWindow::set_w_ok, "ok"),
+        (TalkWindow::set_w_close, "plenty_core_close"),
         (TalkWindow::set_ask_add, "talk_add_to_call"),
         (TalkWindow::set_ask_swap, "talk_hold_and_call"),
         (TalkWindow::set_w_back, "plenty_core_back"),
@@ -1905,6 +1955,9 @@ fn wire(win: &TalkWindow, phone: Rc<dyn AppPhone>, u: Shared) {
                 Some(plenty_ui::settings::Row::Action { id, .. }) => {
                     more::settings_action(&w, phone.as_ref(), &mut s, id, r as usize);
                 }
+                Some(c @ plenty_ui::settings::Row::Choice { .. }) => {
+                    shared_rows::open_choice(&w, &c);
+                }
                 _ => {}
             }
         });
@@ -1925,6 +1978,9 @@ fn wire(win: &TalkWindow, phone: Rc<dyn AppPhone>, u: Shared) {
             if let Some(plenty_ui::settings::Row::Toggle { key, .. }) =
                 row.as_ref().map(|x| x.base().clone())
             {
+                if shared_rows::toggled(&w, phone.as_ref(), key, on) {
+                    return;
+                }
                 let f = s.f;
                 if talk_logic::pages::toggled(f, &mut s.k, key, on) {
                     save(phone.as_ref(), &mut s);
@@ -1933,6 +1989,22 @@ fn wire(win: &TalkWindow, phone: Rc<dyn AppPhone>, u: Shared) {
             }
         });
     }
+
+    // the shared pages' dialogs: pairing, a choice, a password
+    win.on_qr_closed(shared_rows::code_closed);
+    win.on_check_answered(with1!(|w, p, s, yes: bool| {
+        shared_rows::check_answered(&w, p, &mut s, yes);
+    }));
+    win.on_chose(with1!(|w, p, s, i: i32| {
+        shared_rows::chose(&w, p, &mut s, i);
+    }));
+    win.on_pw_done(with1!(|w, p, s, text: SharedString| {
+        let _ = &s;
+        shared_rows::password_done(&w, p, &text);
+    }));
+    win.on_pw_cancelled(with!(|w, p, s| {
+        shared_rows::password_cancelled(&w, p, &mut s);
+    }));
 
     // Back from a sub-screen
     win.on_sub_back(with!(|w, p, s| {

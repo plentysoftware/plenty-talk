@@ -4,7 +4,7 @@
 // 2026); Settings. One window for all four apps: Phone, Messages and Contacts are Talk's screens without the parts
 // they don't have. Made only of plenty-ui pieces (plenty.slint and people.slint).
 import { PlentyTheme, PlentyWindow, FirstOpen, Point, TopBar, BottomBar, Tab, Card, Row, Button, MainAction, IconButton, EmptyScreen, SectionTitle, SettingsPage, SettingsList, SettingsSectionData, SettingsRowData, Dialog, Message, NeedsYou, NeedRow, TextBox } from "@plenty/plenty.slint";
-import { FormScreen, RecycleBin, BinItem, SwatchPicker, SwitchRow, ColourPicker } from "@plenty/plenty.slint";
+import { FormScreen, RecycleBin, BinItem, SwatchPicker, SwitchRow, ColourPicker, Choice, QrCode } from "@plenty/plenty.slint";
 import { Person, PinnedPeople, PinnedPerson, RoundCallButton, CallGrid, CallKey, CallCard, CallBar, DialKeys } from "@plenty/people.slint";
 import { ListView, ScrollView } from "std-widgets.slint";
 export { BinItem, PlentyTheme, SettingsSectionData, SettingsRowData, Point, Tab, NeedRow, PinnedPerson, CallKey }
@@ -22,7 +22,7 @@ export struct DetailLine { label: string, value: string, kind: string, action: s
 // A dialpad match.
 export struct EditLine { key: string, label: string, value: string, kind: string, on: bool }
 
-export struct ItemLine { title: string, line: string, note: string, initial: string, colour: color, ink: color, person: bool, head: string, unread: bool, a1: string, a2: string, a3: string, danger-last: bool }
+export struct ItemLine { title: string, line: string, note: string, initial: string, colour: color, ink: color, person: bool, head: string, unread: bool, a1: string, a2: string, a3: string, a4: string, danger-last: bool }
 
 export struct MatchLine { title: string, number: string, initial: string, colour: color, ink: color }
 
@@ -299,10 +299,39 @@ export component TalkWindow inherits PlentyWindow {
     in property <string> note-hint;
     in-out property <string> note-text;
     callback note-save();
+    // pairing with another device: this device's code (dialog 4) and the six digits checked (dialog 5)
+    in property <string> qr-title;
+    in property <image> qr-code;
+    in property <string> qr-hint;
+    in property <string> w-close;
+    callback qr-closed();
+    in property <string> check-title;
+    in property <string> check-body;
+    in property <string> check-yes;
+    in property <string> check-no;
+    callback check-answered(bool);
+    // a choice on a Settings page (dialog 6)
+    in property <string> choice-title;
+    in property <[string]> choice-options;
+    in-out property <int> choice-index;
+    in property <string> w-ok;
+    callback chose(int);
+    // a password (dialog 7): the backup password, or a locked backup's
+    in property <string> pw-title;
+    in property <string> pw-body;
+    in property <string> pw-label;
+    in property <string> pw-problem;
+    in property <string> pw-main;
+    in-out property <string> pw-text;
+    callback pw-done(string);
+    callback pw-cancelled();
 
     depth: (root.ask-open ? 1 : 0) + (root.dialog != 0 ? 1 : 0) + (root.edit-asking ? 1 : 0) + (root.screen >= 4 && root.screen != 7 ? 1 : 0) + (root.screen == 7 && !root.call-ringing ? 1 : 0) + (root.screen == 2 ? 1 : 0);
     go-back => {
         if (root.ask-open) { root.ask-cancel(); }
+        else if (root.dialog == 4) { root.dialog = 0; root.qr-closed(); }
+        else if (root.dialog == 5) { root.dialog = 0; root.check-answered(false); }
+        else if (root.dialog == 7) { root.pw-text = ""; root.dialog = 0; root.pw-cancelled(); }
         else if (root.dialog != 0) { root.dialog = 0; }
         else if (root.edit-asking) { root.edit-asking = false; }
         else if (root.screen == 9) { root.edit-back(); }
@@ -849,6 +878,10 @@ export component TalkWindow inherits PlentyWindow {
                             if it.a2 != "": Button { label: it.a2; tonal: it.a3 != "" || !it.danger-last; danger: it.danger-last && it.a3 == ""; clicked => { root.list-act(i, 1); } }
                             if it.a3 != "": Button { label: it.a3; danger: it.danger-last; tonal: !it.danger-last; clicked => { root.list-act(i, 2); } }
                         }
+                        if it.a4 != "": HorizontalLayout {
+                            alignment: end;
+                            Button { label: it.a4; tonal: true; clicked => { root.list-act(i, 3); } }
+                        }
                     }
                 }
             }
@@ -869,6 +902,44 @@ export component TalkWindow inherits PlentyWindow {
         TextBox { hint: root.note-hint; text <=> root.note-text; long: true; }
         main => { root.dialog = 0; root.note-save(); }
         cancel => { root.dialog = 0; }
+    }
+
+    if root.dialog == 4: Dialog {
+        title: root.qr-title;
+        main-label: root.w-close;
+        cancel-label: "";
+        HorizontalLayout { alignment: center; QrCode { code: root.qr-code; label: root.qr-title; } }
+        Text { text: root.qr-hint; color: PlentyTheme.text; font-size: 1rem; wrap: word-wrap; }
+        main => { root.dialog = 0; root.qr-closed(); }
+        cancel => { root.dialog = 0; root.qr-closed(); }
+    }
+
+    if root.dialog == 5: Dialog {
+        title: root.check-title;
+        main-label: root.check-yes;
+        cancel-label: root.check-no;
+        Text { text: root.check-body; color: PlentyTheme.text; font-size: 1rem; wrap: word-wrap; }
+        main => { root.dialog = 0; root.check-answered(true); }
+        cancel => { root.dialog = 0; root.check-answered(false); }
+    }
+
+    if root.dialog == 6: Dialog {
+        title: root.choice-title;
+        main-label: root.w-ok;
+        cancel-label: root.w-cancel;
+        for name[i] in root.choice-options: Choice { label: name; chosen: root.choice-index == i; clicked => { root.choice-index = i; } }
+        main => { root.dialog = 0; root.chose(root.choice-index); }
+        cancel => { root.dialog = 0; }
+    }
+
+    if root.dialog == 7: Dialog {
+        title: root.pw-title;
+        main-label: root.pw-main;
+        cancel-label: root.w-cancel;
+        if root.pw-body != "": Text { text: root.pw-body; color: PlentyTheme.text; font-size: 1rem; wrap: word-wrap; }
+        TextBox { label: root.pw-label; input-type: InputType.password; text <=> root.pw-text; problem: root.pw-problem; }
+        main => { root.pw-done(root.pw-text); }
+        cancel => { root.pw-text = ""; root.dialog = 0; root.pw-cancelled(); }
     }
 
     if root.ask-open: Dialog {

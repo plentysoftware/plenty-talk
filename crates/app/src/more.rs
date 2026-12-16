@@ -434,6 +434,9 @@ pub(crate) fn settings_action(
     let done: Box<dyn FnOnce(String) + Send> = Box::new(|said| {
         let _ = slint::invoke_from_event_loop(move || {
             with_app(|w, _p, s| {
+                if crate::shared_rows::brought_in(w, &said) {
+                    return;
+                }
                 if !said.is_empty() {
                     w.set_undo_label(SharedString::new());
                     w.set_message(said.into());
@@ -444,6 +447,9 @@ pub(crate) fn settings_action(
             });
         });
     });
+    if crate::shared_rows::action(win, phone, u, id) {
+        return;
+    }
     if phone.shared_action(id, row, done) {
         return;
     }

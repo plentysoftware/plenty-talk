@@ -13,7 +13,7 @@ use plenty_sync::calendar_bridge::Zone as _;
 use serde_json::{json, Map};
 use talk::flavour::Flavour;
 use talk_logic::kept::Kept;
-use talk_logic::{answers, w};
+use talk_logic::{answers, fill, w};
 
 use crate::{AppPhone, TalkWindow};
 
@@ -230,6 +230,119 @@ impl AppPhone for Android {
     }
     fn shared_page(&self, id: &str) -> Option<plenty_ui::settings::Page> {
         sync_page(self.0, id).or_else(|| crate::backups::page(self.0, id))
+    }
+    fn shared_choice(&self, key: &str, value: &plenty_ui::settings::Value) -> bool {
+        crate::backups::choose(self.0, key, value)
+    }
+    fn backup_password(
+        &self,
+        what: &str,
+        password: Option<String>,
+        done: Box<dyn FnOnce(String) + Send>,
+    ) {
+        let p: &'static ShellPhone = self.0;
+        let what = what.to_string();
+        // the password's key is made slowly on purpose: never on the screen's thread
+        std::thread::spawn(move || {
+            done(crate::backups::password(p, &what, password.as_deref()));
+        });
+    }
+    fn pair(
+        &self,
+        scanned: Option<String>,
+        show: Box<dyn Fn(String) + Send + Sync>,
+        check: Box<dyn Fn(String, String) -> bool + Send + Sync>,
+        stop: std::sync::Arc<std::sync::atomic::AtomicBool>,
+        then: Box<dyn FnOnce(Result<String, String>) + Send>,
+    ) {
+        use plenty_sync::phone::runner::{pair_scan, pair_show, PairProblem};
+        let p: &'static ShellPhone = self.0;
+        std::thread::spawn(move || {
+            let (Some(keep), Ok(wifi)) = (sync_keep(p), plenty_shell::nearby::Wifi::new(p)) else {
+                then(Err(w("plenty_sync_no_wifi")));
+                return;
+            };
+            let name = plenty_shell::phone::device_name(p);
+            let app = flavour(p).id();
+            let ask = |n: &str, c: &str| check(n.to_string(), c.to_string());
+            let r = match scanned {
+                Some(text) => pair_scan(&keep, app, &name, &wifi, &text, &ask, &now),
+                None => pair_show(
+                    &keep,
+                    app,
+                    &name,
+                    &wifi,
+                    &|l| show(l.to_string()),
+                    &ask,
+                    &stop,
+                    &now,
+                ),
+            };
+            if r.is_ok() {
+                // syncing with the paired device from now on, as folder sync does
+                use plenty_shell::background::{schedule, When};
+                let _ = schedule(p, talk_logic::sync::OTHER_JOB, When::Every(15), true);
+                let _ = schedule(p, talk_logic::sync::OTHER_JOB, When::Once(1), true);
+            }
+            then(
+                r.map(|n| {
+                    if n.is_empty() {
+                        w("plenty_sync_phone")
+                    } else {
+                        n
+                    }
+                })
+                .map_err(|e| match e {
+                    PairProblem::NoWifi => w("plenty_sync_no_wifi"),
+                    PairProblem::NotACode => w("plenty_sync_not_a_code"),
+                    PairProblem::OtherApp(a) => fill("plenty_sync_other_app", &[&a]),
+                    PairProblem::CantConnect => w("plenty_sync_cant_connect"),
+                    PairProblem::Itself => w("plenty_sync_itself"),
+                    PairProblem::Stopped => String::new(),
+                    PairProblem::NotPaired => w("plenty_sync_not_paired"),
+                }),
+            );
+        });
+    }
+    fn can_transcribe(&self) -> bool {
+        let cpu = std::fs::read_to_string("/proc/cpuinfo").unwrap_or_default();
+        talk_logic::speech::phone_can(std::env::consts::ARCH, &cpu)
+    }
+    fn has_words_model(&self) -> bool {
+        self.0
+            .files()
+            .is_some_and(|f| talk_logic::speech::has_model(&f))
+    }
+    fn fetch_words_model(&self, then: Box<dyn FnOnce(Result<(), String>) + Send>) {
+        let p: &'static ShellPhone = self.0;
+        std::thread::spawn(move || {
+            let Some(files) = p.files() else {
+                then(Err(w("talk_words_download_failed")));
+                return;
+            };
+            let free = plenty_shell::media::free_space(p).unwrap_or(u64::MAX);
+            let http = plenty_sync::http::UreqHttp::new();
+            let stop = std::sync::atomic::AtomicBool::new(false);
+            then(talk_logic::speech::download(
+                &http,
+                &files,
+                free,
+                &stop,
+                &mut |_| {},
+            ));
+        });
+    }
+    fn words_of(&self, uri: &str, then: Box<dyn FnOnce(Result<String, String>) + Send>) {
+        let p: &'static ShellPhone = self.0;
+        let uri = uri.to_string();
+        std::thread::spawn(move || then(voicemail_words(p, &uri)));
+    }
+    fn scan_code(&self, prompt: &str, then: Box<dyn FnOnce(Option<String>) + Send>) {
+        let _ = plenty_shell::files::pick(
+            self.0,
+            &plenty_shell::files::Pick::Code(prompt.into()),
+            then,
+        );
     }
     fn shared_action(&self, id: &str, row: usize, done: Box<dyn FnOnce(String) + Send>) -> bool {
         let p: &'static ShellPhone = self.0;
@@ -671,6 +784,42 @@ fn connect_round(p: &ShellPhone) -> Result<(usize, usize), String> {
     result
 }
 
+/// One voicemail message turned into words, here on the phone: decoded by the phone's own decoder (voicemail is
+/// AMR or AAC), then written down by whisper.cpp with the speech model. One at a time.
+fn voicemail_words(p: &ShellPhone, uri: &str) -> Result<String, String> {
+    static ONE: std::sync::Mutex<()> = std::sync::Mutex::new(());
+    let _one = ONE.lock().map_err(|_| w("talk_words_failed"))?;
+    let files = p.files().ok_or_else(|| w("talk_words_failed"))?;
+    let bytes = rows::read(p, uri, 32 * 1024 * 1024)
+        .and_then(|t| talk_logic::rows::unbase64(&t))
+        .filter(|b| !b.is_empty())
+        .ok_or_else(|| w("talk_voicemail_fetching"))?;
+    let tmp = files.join("voicemail-words.audio");
+    std::fs::write(&tmp, &bytes).map_err(|_| w("talk_words_failed"))?;
+    let mut pcm = Vec::new();
+    let mut spec = (8_000, 1);
+    let decoded = plenty_shell::codec::decode(&tmp, |piece, rate, channels| {
+        pcm.extend_from_slice(piece);
+        spec = (rate, channels);
+        // a voicemail is a few minutes at most: half an hour of sound is plenty
+        pcm.len() < 30 * 60 * 48_000
+    });
+    let _ = std::fs::remove_file(&tmp);
+    decoded.map_err(|_| w("talk_voicemail_cant_play"))?;
+    let cores = std::thread::available_parallelism()
+        .map(|n| n.get())
+        .unwrap_or(2);
+    let mut engine = plenty_transcribe::whisper::Whisper::default();
+    talk_logic::speech::words_of(
+        &mut engine,
+        &talk_logic::speech::model_path(&files),
+        &pcm,
+        spec.0,
+        spec.1,
+        talk_logic::speech::threads(cores),
+    )
+}
+
 /// One sync with paired devices and the folder.
 fn other_sync_here(
     p: &ShellPhone,
@@ -794,6 +943,7 @@ fn sync_page(p: &ShellPhone, id: &str) -> Option<plenty_ui::settings::Page> {
     match id {
         ids::OTHER_SYNC => Some(s::other_sync(&o)),
         s::PHONE => Some(s::phone_sync(&o)),
+        "pair" => Some(s::pair_page(flavour(p).name())),
         s::FOLDER => Some(s::folder_sync(&o)),
         _ => None,
     }

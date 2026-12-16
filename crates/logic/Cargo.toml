@@ -18,6 +18,12 @@ plenty-ui = { path = "../../plenty-core/crates/plenty-ui" }
 plenty-shell = { path = "../../plenty-core/crates/plenty-shell" }
 plenty-model = { path = "../../plenty-core/crates/plenty-model" }
 plenty-sync = { path = "../../plenty-core/crates/plenty-sync", default-features = false }
+# backups: how often, how many, and locking with the backup password (the family's locked file)
+plenty-backup = { path = "../../plenty-core/crates/plenty-backup" }
+plenty-crypto = { path = "../../plenty-core/crates/plenty-crypto" }
+# voicemail's Turn into words: Plenty Core's transcription (whisper.cpp only in the app, on the phone) and sound
+plenty-transcribe = { path = "../../plenty-core/crates/plenty-transcribe" }
+plenty-audio = { path = "../../plenty-core/crates/plenty-audio" }
 
 [dev-dependencies]
 tempfile = "3"
