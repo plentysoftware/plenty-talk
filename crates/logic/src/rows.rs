@@ -421,6 +421,133 @@ pub fn photo_ops(raw_id: Option<&str>, photo: Option<&[u8]>) -> Vec<Op> {
     ops
 }
 
+/// A picture message in a conversation (Android's `content://mms` row).
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct MmsRow {
+    /// Its id.
+    pub id: i64,
+    /// When (ms; Android keeps seconds).
+    pub date: i64,
+    /// Sent from this phone.
+    pub mine: bool,
+    /// Read.
+    pub read: bool,
+}
+
+/// A part of a picture message as Android keeps it (`content://mms/part`).
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct MmsPartRow {
+    /// Its id (its bytes are at `content://mms/part/<id>`).
+    pub id: i64,
+    /// Its type.
+    pub content_type: String,
+    /// A text part's words.
+    pub text: String,
+}
+
+/// The query for a conversation's picture messages.
+pub fn mms_thread_query(thread: i64) -> Query {
+    let t = thread.to_string();
+    Query::new(plenty_shell::texting::address::MMS)
+        .columns(&["_id", "date", "msg_box", "read"])
+        .filter("thread_id = ?", &[t.as_str()])
+        .order("date ASC")
+        .max(5000)
+}
+
+/// Picture messages from [`mms_thread_query`]'s rows.
+pub fn mms_from_rows(rows: &[Row]) -> Vec<MmsRow> {
+    rows.iter()
+        .map(|r| MmsRow {
+            id: n(r, "_id"),
+            date: n(r, "date").saturating_mul(1000),
+            mine: n(r, "msg_box") != 1,
+            read: n(r, "read") != 0,
+        })
+        .collect()
+}
+
+/// The query for a picture message's parts.
+pub fn mms_parts_query(mms_id: i64) -> Query {
+    let m = mms_id.to_string();
+    Query::new(plenty_shell::texting::address::MMS_PARTS)
+        .columns(&["_id", "ct", "text"])
+        .filter("mid = ?", &[m.as_str()])
+        .max(50)
+}
+
+/// Parts from [`mms_parts_query`]'s rows.
+pub fn mms_parts_from_rows(rows: &[Row]) -> Vec<MmsPartRow> {
+    rows.iter()
+        .map(|r| MmsPartRow {
+            id: n(r, "_id"),
+            content_type: s(r, "ct"),
+            text: s(r, "text"),
+        })
+        .collect()
+}
+
+/// A picture message's own row, for Android's store: `mailbox` 1 inbox, 2 sent, 4 outbox.
+pub fn mms_values(
+    thread: i64,
+    date_ms: i64,
+    mailbox: i64,
+    read: bool,
+    transaction: &str,
+) -> Map<String, Value> {
+    let mut v = Map::new();
+    v.insert("thread_id".into(), json!(thread));
+    v.insert("date".into(), json!(date_ms / 1000));
+    v.insert("date_sent".into(), json!(date_ms / 1000));
+    v.insert("msg_box".into(), json!(mailbox));
+    v.insert("read".into(), json!(i64::from(read)));
+    v.insert("seen".into(), json!(1));
+    // m-send-req (128) for ours, m-retrieve-conf (132) for theirs
+    v.insert("m_type".into(), json!(if mailbox == 1 { 132 } else { 128 }));
+    v.insert("v".into(), json!(18));
+    v.insert(
+        "ct_t".into(),
+        json!("application/vnd.wap.multipart.related"),
+    );
+    v.insert("tr_id".into(), json!(transaction));
+    v.insert("text_only".into(), json!(0));
+    v
+}
+
+/// An address row for a picture message: `from` (137) or `to` (151).
+pub fn mms_addr_values(number: &str, from: bool) -> Map<String, Value> {
+    let mut v = Map::new();
+    v.insert("address".into(), json!(number));
+    v.insert("type".into(), json!(if from { 137 } else { 151 }));
+    v.insert("charset".into(), json!(106));
+    v
+}
+
+/// A part's row (its bytes are written after, to the address the insert gives).
+pub fn mms_part_values(p: &talk::mms::Part, seq: usize) -> Map<String, Value> {
+    let mut v = Map::new();
+    v.insert("seq".into(), json!(seq));
+    v.insert("ct".into(), json!(p.content_type));
+    let name = if p.name.is_empty() {
+        format!("part{seq}")
+    } else {
+        p.name.clone()
+    };
+    v.insert("name".into(), json!(name));
+    v.insert("cl".into(), json!(name));
+    if let Some(t) = p.text() {
+        v.insert("chset".into(), json!(106));
+        v.insert("text".into(), json!(t));
+    }
+    v
+}
+
+/// Bytes as the shell's base64 (a stream to write).
+pub fn base64_of(bytes: &[u8]) -> String {
+    use base64::Engine as _;
+    base64::engine::general_purpose::STANDARD.encode(bytes)
+}
+
 /// Bytes from the shell's base64 (a stream read, a blob).
 pub fn unbase64(text: &str) -> Option<Vec<u8>> {
     use base64::Engine as _;
@@ -790,5 +917,29 @@ mod tests {
         r.insert("data15".into(), json!("AQID"));
         assert_eq!(photo_from_rows(&[r]), Some(vec![1, 2, 3]));
         assert_eq!(delete_ops(&["5".into()])[0].uri, RAW);
+    }
+
+    #[test]
+    fn picture_message_rows() {
+        let mut r = Row::new();
+        r.insert("_id".into(), json!(4));
+        r.insert("date".into(), json!(1_797_377_400));
+        r.insert("msg_box".into(), json!(1));
+        r.insert("read".into(), json!(0));
+        let m = mms_from_rows(&[r]);
+        assert_eq!(m[0].date, 1_797_377_400_000);
+        assert!(!m[0].mine && !m[0].read);
+        let v = mms_values(9, 1_797_377_400_123, 4, true, "T1");
+        assert_eq!(v["date"], 1_797_377_400);
+        assert_eq!(v["m_type"], 128);
+        assert_eq!(mms_addr_values("0412", true)["type"], 137);
+        let text = talk::mms::Part {
+            content_type: "text/plain".into(),
+            name: String::new(),
+            data: b"Hi".to_vec(),
+        };
+        let pv = mms_part_values(&text, 0);
+        assert_eq!(pv["text"], "Hi");
+        assert_eq!(pv["name"], "part0");
     }
 }

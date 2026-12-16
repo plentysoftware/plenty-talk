@@ -216,6 +216,18 @@ impl AppPhone for Android {
             },
         );
     }
+    fn insert_uri(&self, uri: &str, values: &Map<String, serde_json::Value>) -> Option<String> {
+        rows::insert(self.0, uri, values)
+    }
+    fn write_bytes(&self, uri: &str, bytes: &[u8]) -> bool {
+        rows::write(self.0, uri, &talk_logic::rows::base64_of(bytes))
+    }
+    fn send_mms(&self, pdu: &[u8], id: &str) -> bool {
+        texting::send_mms(self.0, &talk_logic::rows::base64_of(pdu), -1, id)
+    }
+    fn thread_for(&self, numbers: &[String]) -> Option<i64> {
+        texting::thread(self.0, numbers)
+    }
     fn share_file(&self, name: &str, mime: &str, bytes: &[u8]) -> bool {
         let Some(path) = plenty_shell::files::shared_file(self.0, name) else {
             return false;
@@ -346,6 +358,50 @@ fn telecom_hook(e: &Event, p: &ShellPhone) -> Option<String> {
             }
             None
         }
+        "wap" if f.texting() => {
+            let v: serde_json::Value = serde_json::from_str(&e.json).unwrap_or_default();
+            let sub = v.get("sub").and_then(|x| x.as_i64()).unwrap_or(-1);
+            let pdu = v
+                .get("pdu")
+                .and_then(|x| x.as_str())
+                .and_then(talk_logic::rows::unbase64)
+                .and_then(|b| talk::mms::read(&b));
+            if let Some(n) = pdu.filter(|n| n.message_type == talk::mms::kind::NOTIFICATION_IND) {
+                if n.location.is_empty()
+                    || !texting::download_mms(p, &n.location, sub, &n.transaction)
+                {
+                    p.log("mms: a notice couldn't be fetched");
+                }
+            }
+            None
+        }
+        "mms_downloaded" if f.texting() => {
+            let v: serde_json::Value = serde_json::from_str(&e.json).unwrap_or_default();
+            let sub = v.get("sub").and_then(|x| x.as_i64()).unwrap_or(-1);
+            let got = v
+                .get("pdu")
+                .and_then(|x| x.as_str())
+                .and_then(talk_logic::rows::unbase64)
+                .and_then(|b| talk::mms::read(&b));
+            if let Some(m) = got.filter(|m| m.message_type == talk::mms::kind::RETRIEVE_CONF) {
+                keep_mms_in(p, &m);
+                // "got it" to the carrier
+                let ack = talk::mms::notify_resp(&m.transaction);
+                let _ = texting::send_mms(p, &talk_logic::rows::base64_of(&ack), sub, "ack");
+            } else {
+                p.log("mms: a picture message couldn't be fetched");
+            }
+            None
+        }
+        "mms_sent" => {
+            let s: Sent = telecom::parse(&e.json);
+            if s.id.starts_with("content://mms") {
+                let mut v = Map::new();
+                v.insert("msg_box".into(), json!(if s.ok { 2 } else { 5 }));
+                let _ = rows::update(p, &s.id, &v, "", &[]);
+            }
+            None
+        }
         "missed_calls" if f.calls() => {
             let v: serde_json::Value = serde_json::from_str(&e.json).unwrap_or_default();
             let count = v.get("count").and_then(|x| x.as_i64()).unwrap_or(0);
@@ -389,6 +445,63 @@ fn telecom_hook(e: &Event, p: &ShellPhone) -> Option<String> {
             None
         }
     }
+}
+
+/// Keeps a fetched picture message in Android's store (the inbox) and shows it.
+fn keep_mms_in(p: &ShellPhone, m: &talk::mms::Pdu) {
+    let from = m.from.clone();
+    let Some(thread) = texting::thread(p, std::slice::from_ref(&from)) else {
+        p.log("mms: no conversation for it");
+        return;
+    };
+    let at = if m.date > 0 { m.date * 1000 } else { now() };
+    let Some(row) = rows::insert(
+        p,
+        texting::address::MMS,
+        &talk_logic::rows::mms_values(thread, at, 1, false, &m.transaction),
+    ) else {
+        p.log("mms: it couldn't be kept");
+        return;
+    };
+    let _ = rows::insert(
+        p,
+        &format!("{row}/addr"),
+        &talk_logic::rows::mms_addr_values(&from, true),
+    );
+    for (i, part) in m.parts.iter().enumerate() {
+        if part.content_type == "application/smil" {
+            continue;
+        }
+        if let Some(at) = rows::insert(
+            p,
+            &format!("{row}/part"),
+            &talk_logic::rows::mms_part_values(part, i),
+        ) {
+            if part.text().is_none() {
+                let _ = rows::write(p, &at, &talk_logic::rows::base64_of(&part.data));
+            }
+        }
+    }
+    let channel = "fossify_messages";
+    let _ = plenty_shell::notify::channel(p, channel, &w("talk_messages"), true);
+    let title = name_of(p, &from).unwrap_or_else(|| talk::numbers::format_au(&from));
+    let words: Vec<String> = m.parts.iter().filter_map(|x| x.text()).collect();
+    let text = if words.is_empty() {
+        w("talk_picture")
+    } else {
+        words.join(" ")
+    };
+    let id = (talk::colour::java_hash(&from) & 0x3fff_ffff) | 1;
+    let _ = plenty_shell::notify::show(
+        p,
+        &plenty_shell::notify::Note {
+            id,
+            channel: channel.into(),
+            title,
+            text,
+            actions: Vec::new(),
+        },
+    );
 }
 
 fn background_hook(_job: &str, _p: &ShellPhone) -> bool {

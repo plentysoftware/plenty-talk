@@ -250,17 +250,16 @@ pub fn text_in(
     }
 }
 
+/// A notification's title, words and buttons (id, words).
+pub type NoteParts = (String, String, Vec<(String, String)>);
+
 /// The missed-call notification's number (one for all missed calls, as Android's own).
 pub const MISSED_NOTE: i32 = 0x7A1C01;
 
 /// The missed-call notification (Declan's answer, 16 December 2026: once the app is the default phone app, it shows
 /// what Android showed before): `None` when there's nothing missed (take it away). Otherwise its title, words and
 /// buttons (Call back and Text for one number; `texts` says whether this app texts or hands over to the texting app).
-pub fn missed(
-    count: i64,
-    number: &str,
-    name: Option<&str>,
-) -> Option<(String, String, Vec<(String, String)>)> {
+pub fn missed(count: i64, number: &str, name: Option<&str>) -> Option<NoteParts> {
     if count <= 0 {
         return None;
     }

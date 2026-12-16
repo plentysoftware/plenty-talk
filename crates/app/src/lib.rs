@@ -109,6 +109,18 @@ pub trait AppPhone {
     fn blocked(&self) -> Option<Vec<String>>;
     /// The SIM's carrier.
     fn carrier(&self) -> String;
+    /// Adds a row and gives its address.
+    fn insert_uri(
+        &self,
+        uri: &str,
+        values: &serde_json::Map<String, serde_json::Value>,
+    ) -> Option<String>;
+    /// Writes a stream's bytes (a picture message's part).
+    fn write_bytes(&self, uri: &str, bytes: &[u8]) -> bool;
+    /// Sends a picture message's bytes; `id` comes back with the answer.
+    fn send_mms(&self, pdu: &[u8], id: &str) -> bool;
+    /// The conversation for these numbers (made when new).
+    fn thread_for(&self, numbers: &[String]) -> Option<i64>;
     /// Android's file picker for one file of `mime`; `then` gets its bytes, on another thread.
     fn pick_file(&self, mime: &str, then: Box<dyn FnOnce(Option<Vec<u8>>) + Send>);
 }
@@ -199,6 +211,22 @@ impl AppPhone for NoPhone {
     }
     fn pick_file(&self, _m: &str, then: Box<dyn FnOnce(Option<Vec<u8>>) + Send>) {
         then(None);
+    }
+    fn insert_uri(
+        &self,
+        _u: &str,
+        _v: &serde_json::Map<String, serde_json::Value>,
+    ) -> Option<String> {
+        None
+    }
+    fn write_bytes(&self, _u: &str, _b: &[u8]) -> bool {
+        false
+    }
+    fn send_mms(&self, _p: &[u8], _i: &str) -> bool {
+        false
+    }
+    fn thread_for(&self, _n: &[String]) -> Option<i64> {
+        None
     }
 }
 
@@ -718,6 +746,9 @@ fn show_dialpad(win: &TalkWindow, u: &Ui) {
     win.set_dial_matches(model(matches));
 }
 
+/// A text or picture message on screen: when, mine, words, picture, id (picture messages' ids negative).
+type ShownText = (i64, bool, String, Option<slint::Image>, i64);
+
 fn open_conversation(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, c: Conversation) {
     let now = phone.now();
     let offset = phone.offset(now);
@@ -727,11 +758,52 @@ fn open_conversation(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, c: Conv
         .unwrap_or_default();
     let list: Vec<(i64, String)> = texts.iter().map(|t| (t.id, t.body.clone())).collect();
     let found = talk::texts::collect(&list);
-    let mut last = String::new();
-    let bubbles: Vec<Bubble> = texts
+    // picture messages, merged in by time (the newest 40 with their pictures)
+    let mms = if c.thread > 0 {
+        phone
+            .query(&talk_logic::rows::mms_thread_query(c.thread))
+            .map(|r| talk_logic::rows::mms_from_rows(&r))
+            .unwrap_or_default()
+    } else {
+        Vec::new()
+    };
+    let skip = mms.len().saturating_sub(40);
+    let mut shown: Vec<ShownText> = texts
         .iter()
         .filter(|t| !found.hidden.contains(&t.id))
-        .map(|t| {
+        .map(|t| (t.date, t.kind != 1, t.body.clone(), None, t.id))
+        .collect();
+    for m in mms.iter().skip(skip) {
+        let parts = phone
+            .query(&talk_logic::rows::mms_parts_query(m.id))
+            .map(|r| talk_logic::rows::mms_parts_from_rows(&r))
+            .unwrap_or_default();
+        let words: Vec<String> = parts
+            .iter()
+            .filter(|p| p.content_type.starts_with("text/plain"))
+            .map(|p| p.text.clone())
+            .collect();
+        let picture = parts
+            .iter()
+            .find(|p| p.content_type.starts_with("image/"))
+            .and_then(|p| {
+                phone.read_bytes(&format!("content://mms/part/{}", p.id), 8 * 1024 * 1024)
+            })
+            .and_then(|b| more::image_of(&b, 720));
+        shown.push((m.date, m.mine, words.join("\n"), picture, -m.id));
+    }
+    shown.sort_by_key(|x| x.0);
+    let mut last = String::new();
+    let bubbles: Vec<Bubble> = shown
+        .into_iter()
+        .map(|(date, mine, body, picture, id)| {
+            let t = talk::records::Text {
+                id,
+                date,
+                body,
+                kind: if mine { 2 } else { 1 },
+                ..talk::records::Text::default()
+            };
             let day = day_label(t.date, now, offset);
             let head = if day != last {
                 last = day.clone();
@@ -740,6 +812,8 @@ fn open_conversation(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, c: Conv
                 String::new()
             };
             Bubble {
+                has_picture: picture.is_some(),
+                picture: picture.unwrap_or_default(),
                 text: t.body.clone().into(),
                 mine: t.kind != 1,
                 time: time_label(t.date, offset).into(),
@@ -773,6 +847,7 @@ fn open_conversation(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, c: Conv
     win.set_quick_replies(model(replies.into_iter().map(SharedString::from).collect()));
     win.set_draft_hint(w("talk_text_message").into());
     win.set_can_call(u.f.calls());
+    win.set_can_text(u.f.texting());
     u.thread = Some(c);
     u.before_sub = win.get_screen();
     win.set_screen(screen::CONVERSATION);
@@ -1289,6 +1364,8 @@ pub fn run(win: &TalkWindow, phone: Rc<dyn AppPhone>, opened: Option<String>) {
         (TalkWindow::set_ask_swap, "talk_hold_and_call"),
         (TalkWindow::set_w_back, "plenty_core_back"),
         (TalkWindow::set_w_details, "talk_details"),
+        (TalkWindow::set_w_picture, "talk_picture"),
+        (TalkWindow::set_w_add_picture, "talk_add_picture"),
         (TalkWindow::set_w_see_everything, "talk_see_everything"),
     ] {
         set(win, w(key).into());

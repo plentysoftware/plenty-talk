@@ -16,7 +16,7 @@ export struct ConvLine { title: string, snippet: string, time: string, unread: b
 // A contact in Contacts (head: the letter label above it when it starts a letter).
 export struct ContactLine { title: string, line: string, initial: string, colour: color, ink: color, head: string, emergency: bool }
 // A text in a conversation.
-export struct Bubble { text: string, mine: bool, time: string, head: string, reactions: string }
+export struct Bubble { text: string, mine: bool, time: string, head: string, reactions: string, picture: image, has-picture: bool }
 // A row on a contact's page: a group label, or a value with its kind and an action.
 export struct DetailLine { label: string, value: string, kind: string, action: string, group: bool }
 // A dialpad match.
@@ -116,6 +116,10 @@ export component TalkWindow inherits PlentyWindow {
     in property <string> conv-warning;
     in property <bool> can-call;
     callback send-pressed();
+    callback attach-pressed();
+    in property <bool> can-text;
+    in property <string> w-picture;
+    in property <string> w-add-picture;
     callback quick-reply(int);
     callback conv-call();
     // a contact's page
@@ -550,7 +554,8 @@ export component TalkWindow inherits PlentyWindow {
                         background: b.mine ? PlentyTheme.bar : root.person-colour.darker(0.5);
                         VerticalLayout {
                             padding: 10px;
-                            Text { text: b.text; color: #FFFFFF; wrap: word-wrap; font-size: 1rem; }
+                            if b.has-picture: Image { source: b.picture; width: 220px; height: 220px * self.source.height / max(1, self.source.width); image-fit: contain; accessible-role: image; accessible-label: root.w-picture; }
+                            if b.text != "": Text { text: b.text; color: #FFFFFF; wrap: word-wrap; font-size: 1rem; }
                             Text { text: b.time + (b.reactions != "" ? "  " + b.reactions : ""); color: #FFFFFFB0; font-size: 0.714rem; horizontal-alignment: end; }
                         }
                     }
@@ -565,6 +570,7 @@ export component TalkWindow inherits PlentyWindow {
         HorizontalLayout {
             padding: 8px;
             spacing: 8px;
+            if root.can-text: IconButton { icon: @image-url("../../../plenty-core/crates/plenty-ui/ui/icons/plus.svg"); label: root.w-add-picture; clicked => { root.attach-pressed(); } }
             TextBox { horizontal-stretch: 1; hint: root.draft-hint; text <=> root.draft; }
             RoundCallButton { icon: @image-url("../../../plenty-core/crates/plenty-ui/ui/icons/send.svg"); label: root.w-send; size: 52px; clicked => { root.send-pressed(); } }
         }

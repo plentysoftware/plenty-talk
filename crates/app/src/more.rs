@@ -481,6 +481,82 @@ pub(crate) fn open_vcard(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, byt
     crate::lists::open(win, phone, u, talk_logic::lists::kind::VCARD, "");
 }
 
+/// Sends a picture (with the words typed, if any) as a picture message in the conversation on screen: kept in
+/// Android's store first (in the outbox), then handed to Android to send.
+pub(crate) fn send_picture(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, bytes: &[u8]) {
+    let Some(c) = u.thread.clone() else {
+        return;
+    };
+    let carrier_max =
+        u.k.get(talk::settings::MESSAGE_EXTRAS, "mms_carrier_max")
+            .and_then(|v| v.as_i64());
+    let jpeg = match edit::picture_for_message(bytes, talk::mms::picture_limit(carrier_max)) {
+        Ok(j) => j,
+        Err(problem) => {
+            win.set_message(problem.into());
+            return;
+        }
+    };
+    let words = win.get_draft().to_string();
+    let mut parts = Vec::new();
+    if !words.trim().is_empty() {
+        parts.push(talk::mms::Part {
+            content_type: "text/plain".into(),
+            name: "text_0.txt".into(),
+            data: words.trim().as_bytes().to_vec(),
+        });
+    }
+    parts.push(talk::mms::Part {
+        content_type: "image/jpeg".into(),
+        name: "image_0.jpg".into(),
+        data: jpeg,
+    });
+    let now = phone.now();
+    let transaction = format!("T{now:x}");
+    let thread = if c.thread > 0 {
+        Some(c.thread)
+    } else {
+        phone.thread_for(&c.numbers)
+    };
+    let row = thread.and_then(|t| {
+        phone.insert_uri(
+            plenty_shell::texting::address::MMS,
+            &talk_logic::rows::mms_values(t, now, 4, true, &transaction),
+        )
+    });
+    let Some(row) = row else {
+        win.set_message(tw("talk_picture_not_sent").into());
+        return;
+    };
+    for n in &c.numbers {
+        phone.insert(
+            &format!("{row}/addr"),
+            &talk_logic::rows::mms_addr_values(n, false),
+        );
+    }
+    for (i, part) in parts.iter().enumerate() {
+        if let Some(at) = phone.insert_uri(
+            &format!("{row}/part"),
+            &talk_logic::rows::mms_part_values(part, i),
+        ) {
+            if part.text().is_none() {
+                phone.write_bytes(&at, &part.data);
+            }
+        }
+    }
+    let pdu = talk::mms::send_req(&transaction, &c.numbers, "", &parts);
+    if phone.send_mms(&pdu, &row) {
+        win.set_draft(SharedString::new());
+        let mut c = c;
+        if c.thread <= 0 {
+            c.thread = thread.unwrap_or(0);
+        }
+        crate::open_conversation(win, phone, u, c);
+    } else {
+        win.set_message(tw("talk_picture_not_sent").into());
+    }
+}
+
 /// Wires the extra screens.
 pub(crate) fn wire(win: &TalkWindow, phone: Rc<dyn AppPhone>, u: Shared) {
     APP.with(|a| *a.borrow_mut() = Some((win.as_weak(), phone.clone(), u.clone())));
@@ -679,6 +755,18 @@ pub(crate) fn wire(win: &TalkWindow, phone: Rc<dyn AppPhone>, u: Shared) {
                 w.set_undo_label(SharedString::new());
             }
         }
+    }));
+
+    win.on_attach_pressed(with!(|w, p, s| {
+        let _ = (&w, &s);
+        p.pick_photo(Box::new(|got| {
+            let Some(bytes) = got else {
+                return;
+            };
+            let _ = slint::invoke_from_event_loop(move || {
+                with_app(|w, p, s| send_picture(w, p, s, &bytes));
+            });
+        }));
     }));
 
     // the list screens
