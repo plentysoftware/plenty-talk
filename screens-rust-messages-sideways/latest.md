@@ -1,9 +1,9 @@
-# screens-rust-messages-sideways: failure
+# screens-rust-messages-sideways: success
 
-- commit: 5337dd5b5ca5a5e196b06b4a8ef091fa7db9c136
+- commit: 680571002f391a0ddf62081d644735b085b6ca3e
 - ref: rust
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/49888159063
-- time: 2026-12-16T19:54:34Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/49905250147
+- time: 2026-12-16T21:24:42Z
 
 ## Errors
 ```
@@ -28,7 +28,7 @@ The AGP Upgrade Assistant can remove the attribute from the AndroidManifest.xml 
 > Task :app:mergePhoneDebugNativeLibs
 
 > Task :app:stripPhoneDebugDebugSymbols
-Unable to strip the following libraries, packaging them as they are: libplenty_talk.so. Run with --info option to learn more.
+Unable to strip the following libraries, packaging them as they are: libc++_shared.so, libplenty_talk.so. Run with --info option to learn more.
 
 > Task :app:validateSigningPhoneDebug
 > Task :app:writePhoneDebugAppMetadata
@@ -89,7 +89,7 @@ The AGP Upgrade Assistant can remove the attribute from the AndroidManifest.xml 
 > Task :app:mergeTalkDebugNativeLibs
 
 > Task :app:stripTalkDebugDebugSymbols
-Unable to strip the following libraries, packaging them as they are: libplenty_talk.so. Run with --info option to learn more.
+Unable to strip the following libraries, packaging them as they are: libc++_shared.so, libplenty_talk.so. Run with --info option to learn more.
 
 > Task :app:validateSigningTalkDebug
 > Task :app:writeTalkDebugAppMetadata
@@ -115,7 +115,7 @@ There are no .so files available to package in the APK for arm64-v8a.
 > Task :shell:syncDebugLibJars
 > Task :shell:bundleDebugAar
 > Task :shell:assembleDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_4-1797450424391.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_4-1797455491731.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/plenty-talk/plenty-talk/android/build/reports/problems/problems-report.html
 
@@ -125,9 +125,9 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 1m 18s
+BUILD SUCCESSFUL in 1m 11s
 168 actionable tasks: 168 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
 screenshots allowed (shared_prefs/Prefs.xml)
-0 screenshots, 1 problems: out/report.md
+29 screenshots, 0 problems: out/report.md
 ```
