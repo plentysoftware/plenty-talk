@@ -1,7 +1,9 @@
 name: Release
 # Raising VERSION_NAME in gradle.properties on main releases Plenty Talk, Phone, Messages and Contacts together: the four
 # Rust apps built and signed with the Plenty Apps key (alias plenty-maps, as 0.20.4), one APK per processor for each, on
-# one GitHub release (Obtainium reads these). The Plenty F-Droid repo (plentysoftware/plenty-fdroid) picks it up.
+# one GitHub release (Obtainium reads these). The Plenty F-Droid repo (plentysoftware/plenty-fdroid) picks it up straight away:
+# the last job (plentysoftware/.github's plenty-release-notify.yml, org secret PLENTY_RELEASE_TOKEN) starts its
+# build, and the website's when that's done.
 on:
   push:
     tags: ['v*']
@@ -13,6 +15,8 @@ permissions:
 jobs:
   release:
     runs-on: ubuntu-latest
+    outputs:
+      published: ${{ steps.version.outputs.publish }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -144,13 +148,12 @@ jobs:
             sleep 30
           done
           exit 1
-      - name: Tell the F-Droid repo straight away
-        if: steps.version.outputs.publish == 'true'
-        env:
-          GH_TOKEN: ${{ secrets.PLENTY_FDROID_DISPATCH }}
-        run: |
-          if [ -z "$GH_TOKEN" ]; then
-            echo "::notice::No PLENTY_FDROID_DISPATCH secret: F-Droid picks this release up on its own schedule."
-            exit 0
-          fi
-          gh api repos/plentysoftware/plenty-fdroid/dispatches -f event_type=app-released && echo "F-Droid repo told to rebuild"
+  # F-Droid and the website, straight away: the shared workflow starts plenty-fdroid's repo.yml, which starts
+  # plentysoftware.org's deploy.yml when it's done (org secret PLENTY_RELEASE_TOKEN).
+  tell-fdroid:
+    needs: release
+    if: needs.release.outputs.published == 'true'
+    permissions: {}
+    uses: plentysoftware/.github/.github/workflows/plenty-release-notify.yml@main
+    secrets:
+      PLENTY_RELEASE_TOKEN: ${{ secrets.PLENTY_RELEASE_TOKEN }}
