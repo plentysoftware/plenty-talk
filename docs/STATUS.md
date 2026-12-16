@@ -1,11 +1,10 @@
 # Plenty Talk, Phone, Messages and Contacts: status
 
-0.21.0 (beta), the Rust rewrite on Plenty Core, branch `rust` (part A, laptop). `main` is still 0.20.4 (Kotlin). Core pieces on Core's `talk-core` (Core 0.29.0 `main` merged 17 Dec; `remind::QUIET`, `notify::make_channel_with_sound`, `open_system("emergency_info")` added; version not bumped).
+0.21.0 (beta), the Rust rewrite on Plenty Core, branch `rust` (part A, laptop). `main` is still 0.20.4 (Kotlin). Core pieces on Core's `talk-core` (Core 0.29.0 `main` merged 17 Dec; `remind::QUIET`, `notify::make_channel_with_sound`, `open_system("emergency_info")`, `plenty_sync::shared_contacts` added; version not bumped).
 
 ## Where it's at (17 December 2026)
-
 - Part A: every screen in the handover, Edit contact and colour, the bin, Voicemail, §5.16's screens, missed calls, picture messages, `.family`, Plenty Connect, folder sync, pairing, Backups, Your data, Turn into words. Sync keeps a mirror of Android's stores in Core's store (`crates/logic/src/sync.rs`).
-- 17 Dec, 0.20.4 parity (`rust` aede2b9, Build 49856245437 green; `docs/REWRITE.md` has the whole list):
+- 17 Dec, 0.20.4 parity (`rust` SHA_HERE, Build RUN_HERE; `docs/REWRITE.md` has the whole list):
 
 | 0.20.4 | Rust 0.21.0 |
 |---|---|
@@ -19,22 +18,23 @@
 | App lock, Hide from screenshots | Built: Privacy and security, Core's lock screen (never over a call), Lock after; hide on unless turned off |
 | SIM per number | Built for calls (0.20.4's `remember_sim_*`, read and written); with two SIMs a contact's page shows each number's SIM, a tap moves to the next |
 | Scam check's words | Fixed: patterns and your own reports, no list download |
-| Family contacts group (household's shared contacts) | **Held**: needs a Core piece (below) |
+| Family contacts group (household's shared contacts) | Built: Core's `shared_contacts` (the Kotlin `FamilyContacts`) into private contacts in "Family" and "Footy · Sarah", two ways; 0.20.4's map and pull mark taken over |
+| Private contacts in the lists | Built: shown under Show private contacts ("Private contacts (only in Plenty apps)"), edited and deleted in Core's store |
+| Settings: About, Make it yours, Accessibility, Language and region, Format, Permissions | Built: Core's shared pages (0.20.4's `Prefs` keys, the look applied at start); Permissions per app; the Plenty Software row opens plentysoftware.org |
 
 ## Held, with a suggestion
 
-- **Family contacts group.** 0.20.4's `FamilyContacts` pulls the household's contacts (`shared-contacts-v07`) into a private "Family" group, two ways. Core's `plenty-sync` has no shared-contacts pull. Suggested: a Core `plenty_sync::shared_contacts` (pull, base revisions, view-only put back) on `talk-core`, then Talk keeps them as private contacts in "Family" (about a day). Kotlin 0.20.4 members keep theirs meanwhile.
-- **Settings pages that don't open yet:** About, Make it yours, Accessibility, Language, Format, Permissions (Notifications and Privacy now do). Suggested: build them from `plenty_ui::settings` as Bookmarks' `Nav` does (half a day).
+- **Private contacts aren't synced as your own** (0.20.4 sent them with your contacts); Rust sends only Android's. Suggested: a fifth collection pass in `sync::locals` over Core's store (half a day). Also: a Kotlin member on the same phone keeping the Family group too would pull a second copy until it updates.
 - **Scam list fetch:** off (16 Dec): the FTC files change daily and can't be pinned. Suggested: a weekly signed list on apps.plentysoftware.org. **Question for Declan:** that, or own reports and patterns only?
-- Scheduled picture messages from 0.20.4 go as their words (their pictures weren't kept); a scheduled group text goes to each person as a text.
+- Scheduled picture messages from 0.20.4 go as their words; a scheduled group text goes to each person as a text.
 
 ## Decisions made for Declan
 
 - 16 and 17 Dec (git history of this file has details): the call bar, scam checks, missed calls, `.family`, numbers, voicemail words, a number's type, the bin as a vCard, picture messages, group ids, FUTO's English-74 after a yes, a backup folder starts daily backups.
-- 17 Dec: scheduled texts are made from a conversation's details (no new screen); a person's extras (SIM, ringtone, sound, emergency, QR) are lines on their page, each a tap.
+- 17 Dec: scheduled texts from a conversation's details; a person's extras are lines on their page. Shared contacts are kept where 0.20.4 kept them (private contacts, Core's store, same ids), not as Android contacts (any app could read those); so private contacts now show in the lists. The main engine leaves others' contact records to `shared_contacts`.
 
 ## Part B checks (the Pixel, later)
 
-- Every screen in all four apps; Edit contact; the bin and Undo; the call bar; a missed call; picture messages; voicemail; Plenty Connect, pairing and backups on two phones.
-- New: schedule a text two minutes ahead (and one with the phone off); emergency contact on and off; Find duplicates; ringtone and message sound; QR code read by another phone; App lock (PIN, pattern, fingerprint); each number's SIM on a dual-SIM phone.
+- Every screen in all four apps; Edit contact; the bin and Undo; the call bar; a missed call; picture messages; voicemail; Plenty Connect, pairing and backups on two phones. New: the Family group with a household contact (view only: change it, it comes back; editable: change it on both phones); Make it yours' colours; Permissions' rows.
+- Also: schedule a text two minutes ahead (and one with the phone off); emergency contact on and off; Find duplicates; ringtone and message sound; QR code read by another phone; App lock (PIN, pattern, fingerprint); each number's SIM on a dual-SIM phone.
 - Declan sets Talk as default himself (answer 15).

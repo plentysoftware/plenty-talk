@@ -19,16 +19,16 @@ The family rule: a rewrite keeps every feature, the same data, the same app IDs 
 
 ## Contacts
 
-- [x] Every account in one list, private contacts, groups and their sharing, Edit contact, colours, the timeline, vCard in and out · E · L · A
+- [x] Every account in one list, private contacts (in the lists under Show private contacts, edited and deleted in Plenty Core's store), groups and their sharing, Edit contact, colours, the timeline, vCard in and out · E · L · A
 - [x] Emergency contacts: the "Emergency contacts" group (any case), made in the contact's own account, red ✱, on a contact's page and in Settings › Contacts, then Android's emergency information offered · L · A
 - [x] Find duplicates (same name, number or email) and merge: keep one, the others' details copied in, the others to the bin · E · L · A
 - [x] Birthdays in Plenty Calendar: as 0.20.4, Calendar reads them from the contacts; the row opens Calendar, or says where to get it · L · A
 - [x] Share a contact by QR code (0.20.4's small vCard 3.0, no photo: `vcard::compact`) · E · A
-- [ ] **Family contacts group** (the household's shared contacts kept as private contacts in "Family", two ways): held. Core's `plenty-sync` has no shared-contacts pull yet
+- [x] Family contacts group: the household's shared contacts kept as private contacts in "Family", groups shared with you as "Footy · Sarah", two ways (a change you may make goes up on its base rev, last change wins; one shared view only is put back; adding to a group you may edit adds it for everyone; a delete goes both ways), by Plenty Core's `plenty_sync::shared_contacts` (the Kotlin `FamilyContacts`) over the private contacts (`crates/logic/src/shared.rs`). 0.20.4's map (`plenty_family_contacts`) and pull mark (`shared-contacts-v07`) are taken over, so the same private contacts stay in step; the app's own engine leaves these records alone · E (Core) · L · A
 
 ## Everywhere
 
-- [x] Plenty Connect, phone-to-phone, folder sync, backups, Your data, the bin · L · A
+- [x] Plenty Connect, phone-to-phone, folder sync, backups, Your data, the bin (a contact, call or text deleted on another device now goes from Android's lists too: the store's list leaves deleted ones out, so its bin is read as well) · L · A
 - [x] App lock (0.20.4's keys in `Prefs`, this phone's own; PIN, pattern or fingerprint; Lock after) and Hide from screenshots (on unless turned off) · L · A
 - [x] Notifications page (sounds, muted conversations, the ringtone's note, Android's settings) and Privacy and security page · L · A
-- [ ] About, Make it yours, Accessibility, Language, Format and Permissions pages: rows on Settings' main page that don't open yet (held)
+- [x] About, Make it yours, Accessibility, Language and region, Format (Plenty Core's pages, kept in 0.20.4's `Prefs` keys, the look applied at start), Permissions (contacts, phone, call history, texts, notifications, each app its own) and the Plenty Software and About links · L · A
