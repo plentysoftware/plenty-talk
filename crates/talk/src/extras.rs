@@ -120,6 +120,32 @@ pub fn group_key(name: &str) -> String {
     format!("g:{}", name.trim())
 }
 
+/// The sound for a text from `number` (`MessageExtras.soundFor`): the person's own, else the first of the contact
+/// groups they're in (`groups`, by name) that has one, else `None` (the usual sound).
+pub fn sound_for(json_text: &str, number: &str, groups: &[String]) -> Option<Sound> {
+    let all = sounds(json_text);
+    let me = person_key(number);
+    if let Some(s) = all.iter().find(|s| s.key == me) {
+        return Some(s.clone());
+    }
+    all.into_iter().find(|s| {
+        s.key
+            .strip_prefix("g:")
+            .is_some_and(|g| groups.iter().any(|n| n.trim() == g))
+    })
+}
+
+/// A notification channel's id for a sound (0.20.4 made one channel per sound: Android keeps a channel's sound as
+/// first made, so a new sound is a new channel).
+pub fn sound_channel(sound: &Sound) -> String {
+    let uri = sound.uri.as_deref().unwrap_or("");
+    let mut h: u32 = 0;
+    for b in uri.bytes() {
+        h = h.wrapping_mul(31).wrapping_add(u32::from(b));
+    }
+    format!("plenty_sound_{h:08x}")
+}
+
 /// The quick replies: the kept list, or `None` for the app's five defaults (an empty or unreadable list).
 pub fn quick_replies(json_text: &str) -> Option<Vec<String>> {
     let Ok(Value::Array(a)) = serde_json::from_str::<Value>(json_text) else {
@@ -189,7 +215,7 @@ pub fn pending_json(list: &[Pending]) -> String {
 }
 
 #[cfg(test)]
-#[allow(clippy::indexing_slicing)]
+#[allow(clippy::indexing_slicing, clippy::unwrap_used)]
 mod tests {
     use super::*;
 
@@ -204,6 +230,26 @@ mod tests {
         let s = set_muted(&s, 12, 0, 1000);
         assert_eq!(s, r#"{"14":5000}"#);
         assert!(muted("junk", 0).is_empty());
+    }
+
+    #[test]
+    fn the_sound_for_a_text() {
+        let j = set_sound(
+            "{}",
+            &person_key("0400 111 222"),
+            "Jess",
+            Some("content://jess"),
+        );
+        let j = set_sound(&j, &group_key("Family"), "Family", Some("content://family"));
+        let s = sound_for(&j, "+61400111222", &[]).unwrap();
+        assert_eq!(s.uri.as_deref(), Some("content://jess"));
+        let s = sound_for(&j, "0400 999 888", &["Family ".into()]).unwrap();
+        assert_eq!(s.label, "Family");
+        assert!(sound_for(&j, "0400 999 888", &["Work".into()]).is_none());
+        assert_ne!(
+            sound_channel(&s),
+            sound_channel(&sound_for(&j, "0400111222", &[]).unwrap())
+        );
     }
 
     #[test]

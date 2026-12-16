@@ -1,0 +1,708 @@
+//! What 0.20.4 did beyond the main screens, on the window: scheduled texts (made, changed, cancelled, sent now), a
+//! contact's extras on their page (each number's SIM for calls, their ringtone, their message sound, emergency
+//! contact, share by QR code), Find duplicates and merging, emergency contacts, Birthdays in Plenty Calendar, sounds
+//! for people and groups, muting for 1 to 24 hours, App lock and Hide from screenshots. The rules are in
+//! `talk_logic` (`scheduled`, `people`, `lists`, `pages`); this carries them out.
+
+use std::cell::RefCell;
+
+use slint::SharedString;
+use talk_logic::lists::kind;
+use talk_logic::people;
+use talk_logic::scheduled;
+use talk_logic::{fill, w};
+
+use crate::more::with_app;
+use crate::{AppPhone, DetailLine, TalkWindow, Ui};
+
+/// What the scheduled texts' box is doing now.
+#[derive(Default)]
+struct Draft {
+    /// Changing this one's words (else the box writes a new one).
+    words_of: Option<i64>,
+}
+
+thread_local! {
+    static DRAFT: RefCell<Draft> = RefCell::new(Draft::default());
+    /// Find duplicates' groups as shown (places in the contact list).
+    static DUPS: RefCell<Vec<Vec<usize>>> = const { RefCell::new(Vec::new()) };
+}
+
+fn say(win: &TalkWindow, words: &str) {
+    win.set_undo_label(SharedString::new());
+    win.set_message(words.into());
+}
+
+/// Later, on the screen's thread (the pickers answer on Android's main thread).
+fn later(f: impl FnOnce(&TalkWindow, &dyn AppPhone, &mut Ui) + Send + 'static) {
+    let _ = slint::invoke_from_event_loop(move || with_app(f));
+}
+
+// ---------------------------------------------------------------- start
+
+/// At the start: Hide from screenshots as set, the scheduled texts set again (0.20.4's taken over too), App lock.
+pub(crate) fn start(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui) {
+    phone.secure_screen(talk_logic::pages::hide_screens(&u.k));
+    plan(phone, u);
+    let lock = talk_logic::pages::lock(&u.k);
+    if lock.locks(phone.now()) {
+        crate::open_lock(win, plenty_ui::lock::Purpose::Open, &lock);
+    }
+}
+
+/// Sets the scheduled texts' reminders again from what's kept.
+fn plan(phone: &dyn AppPhone, u: &Ui) {
+    if u.f.texting() {
+        phone.plan_texts(&scheduled::plan(&u.k));
+    }
+}
+
+// ---------------------------------------------------------------- scheduled texts
+
+fn numbers_now(u: &Ui) -> (i64, Vec<String>) {
+    u.thread
+        .as_ref()
+        .map(|c| (c.thread, c.numbers.clone()))
+        .unwrap_or_default()
+}
+
+/// The list of a conversation's scheduled texts.
+pub(crate) fn list(u: &mut Ui, when: &dyn Fn(i64) -> String) -> talk_logic::lists::ListPage {
+    u.k.reread(scheduled::FILE);
+    let (thread, numbers) = numbers_now(u);
+    talk_logic::lists::scheduled(&scheduled::for_conversation(&u.k, thread, &numbers), when)
+}
+
+fn refresh(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui) {
+    if win.get_screen() == crate::screen::LIST {
+        let which = u.more.list_kind();
+        crate::lists::refresh(win, phone, u, &which);
+    }
+}
+
+fn keep(phone: &dyn AppPhone, u: &mut Ui) {
+    crate::save(phone, u);
+    plan(phone, u);
+}
+
+/// Asks the date, then the time (starting from `at`), then does `then` with the moment.
+fn pick_when(
+    phone: &dyn AppPhone,
+    at: i64,
+    then: impl FnOnce(&TalkWindow, &dyn AppPhone, &mut Ui, i64) + Send + 'static,
+) {
+    let (date, time) = scheduled::parts(at, phone.offset(at));
+    phone.pick_date(
+        date,
+        Box::new(move |d| {
+            let Some(d) = d else {
+                return;
+            };
+            later(move |_win, phone, _u| {
+                phone.pick_time(
+                    time,
+                    Box::new(move |t| {
+                        let Some(t) = t else {
+                            return;
+                        };
+                        later(move |win, phone, u| {
+                            let at = scheduled::moment(d, t, |x| phone.offset(x));
+                            then(win, phone, u, at);
+                        });
+                    }),
+                );
+            });
+        }),
+    );
+}
+
+/// The box's Schedule: a new text (its date and time asked next), or new words for one.
+pub(crate) fn add(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, typed: &str) {
+    let body = typed.trim().to_string();
+    if let Some(id) = DRAFT.with(|d| d.borrow_mut().words_of.take()) {
+        u.k.reread(scheduled::FILE);
+        match scheduled::change(&mut u.k, id, Some(&body), None, phone.now()) {
+            Ok(()) => {
+                keep(phone, u);
+                say(win, &w("talk_scheduled_changed"));
+            }
+            Err(e) => say(win, &e),
+        }
+        return;
+    }
+    if body.is_empty() {
+        return;
+    }
+    // an hour from now, on the hour, to start from
+    let start = (phone.now() / 3_600_000 + 2) * 3_600_000;
+    pick_when(phone, start, move |win, phone, u, at| {
+        u.k.reread(scheduled::FILE);
+        let (thread, numbers) = numbers_now(u);
+        match scheduled::add(&mut u.k, &numbers, thread, &body, at, phone.now()) {
+            Ok(_) => {
+                keep(phone, u);
+                let when = crate::lists::when_words(phone, at);
+                say(win, &fill("talk_scheduled_done", &[&when]));
+                refresh(win, phone, u);
+            }
+            Err(e) => say(win, &e),
+        }
+    });
+}
+
+/// A scheduled text's buttons (`sched_time:`, `sched_now:`, `sched_cancel:`, `sched_words:`). False when it isn't one.
+pub(crate) fn act(
+    win: &TalkWindow,
+    phone: &dyn AppPhone,
+    u: &mut Ui,
+    verb: &str,
+    arg: &str,
+) -> bool {
+    let Ok(id) = arg.parse::<i64>() else {
+        return verb.starts_with("sched_");
+    };
+    match verb {
+        "sched_time" => {
+            u.k.reread(scheduled::FILE);
+            let Some(s) = scheduled::all(&u.k).into_iter().find(|s| s.id == id) else {
+                return true;
+            };
+            pick_when(phone, s.at, move |win, phone, u, at| {
+                u.k.reread(scheduled::FILE);
+                match scheduled::change(&mut u.k, id, None, Some(at), phone.now()) {
+                    Ok(()) => {
+                        keep(phone, u);
+                        say(win, &w("talk_scheduled_changed"));
+                        refresh(win, phone, u);
+                    }
+                    Err(e) => say(win, &e),
+                }
+            });
+        }
+        "sched_now" | "sched_cancel" => {
+            u.k.reread(scheduled::FILE);
+            if let Some(s) = scheduled::take(&mut u.k, id) {
+                keep(phone, u);
+                if verb == "sched_now" {
+                    let sent = s
+                        .numbers
+                        .iter()
+                        .filter(|n| phone.send_text(n, &s.body))
+                        .count();
+                    say(
+                        win,
+                        &w(if sent == s.numbers.len() {
+                            "talk_scheduled_sent"
+                        } else {
+                            "talk_not_sent"
+                        }),
+                    );
+                } else {
+                    say(win, &w("talk_scheduled_cancelled"));
+                }
+            }
+            refresh(win, phone, u);
+        }
+        "sched_words" => {
+            u.k.reread(scheduled::FILE);
+            if let Some(s) = scheduled::all(&u.k).into_iter().find(|s| s.id == id) {
+                DRAFT.with(|d| d.borrow_mut().words_of = Some(id));
+                win.set_list_add_text(s.body.into());
+                say(win, &w("talk_scheduled_change_words"));
+            }
+        }
+        _ => return false,
+    }
+    true
+}
+
+// ---------------------------------------------------------------- a contact's page
+
+/// The extra lines on a contact's page: each number's SIM (with two SIMs), ringtone, message sound, emergency
+/// contact, share by QR code.
+pub(crate) fn contact_lines(phone: &dyn AppPhone, u: &Ui, i: usize) -> Vec<DetailLine> {
+    let Some(pc) = u.contacts.get(i) else {
+        return Vec::new();
+    };
+    let c = &pc.contact;
+    let line = |label: String, value: String, action: String| DetailLine {
+        label: SharedString::new(),
+        value: label.into(),
+        kind: value.into(),
+        action: action.into(),
+        group: false,
+    };
+    let mut out = vec![DetailLine {
+        label: w("talk_calls_and_texts").into(),
+        value: SharedString::new(),
+        kind: SharedString::new(),
+        action: SharedString::new(),
+        group: true,
+    }];
+    if u.f.calls() {
+        let sims = phone.sims();
+        if sims.len() > 1 {
+            for p in &c.phones {
+                let now = people::sim_for(&u.k, &p.value);
+                let name = now
+                    .as_ref()
+                    .and_then(|id| sims.iter().find(|(s, _)| s == id))
+                    .map(|(_, n)| n.clone())
+                    .unwrap_or_else(|| w("talk_sim_phone_choice"));
+                out.push(line(
+                    fill("talk_sim_for", &[&talk::numbers::format_au(&p.value)]),
+                    name,
+                    format!("sim:{}", p.value),
+                ));
+            }
+        }
+        let ring = c
+            .ringtone
+            .as_deref()
+            .map(|r| phone.sound_title(r).unwrap_or_else(|| w("talk_own_sound")))
+            .unwrap_or_else(|| w("talk_phone_ringtone"));
+        out.push(line(w("talk_ringtone"), ring, "ringtone".into()));
+    }
+    if u.f.texting() {
+        if let Some(first) = c.phones.first() {
+            let key = talk::extras::person_key(&first.value);
+            let sound = talk::extras::sounds(&sounds_text(u))
+                .into_iter()
+                .find(|s| s.key == key);
+            let value = match sound {
+                None => w("talk_usual_sound"),
+                Some(s) => match s.uri {
+                    None => w("talk_sound_silent"),
+                    Some(uri) => phone
+                        .sound_title(&uri)
+                        .unwrap_or_else(|| w("talk_own_sound")),
+                },
+            };
+            out.push(line(w("talk_message_sound"), value, "msg_sound".into()));
+        }
+    }
+    out.push(line(
+        w("talk_emergency"),
+        w(if people::is_emergency(c) {
+            "talk_yes_emergency"
+        } else {
+            "talk_no_emergency"
+        }),
+        "emergency".into(),
+    ));
+    out.push(line(w("talk_share_qr"), String::new(), "qr".into()));
+    out
+}
+
+fn sounds_text(u: &Ui) -> String {
+    match u.k.get(talk::settings::MESSAGE_EXTRAS, "sounds") {
+        Some(serde_json::Value::String(s)) => s,
+        _ => String::new(),
+    }
+}
+
+fn set_sounds(phone: &dyn AppPhone, u: &mut Ui, text: String) {
+    u.k.set(
+        talk::settings::MESSAGE_EXTRAS,
+        "sounds",
+        serde_json::Value::String(text),
+    );
+    crate::save(phone, u);
+}
+
+fn person_index(u: &Ui, lookup: &str) -> Option<usize> {
+    u.contacts.iter().position(|c| c.lookup == lookup)
+}
+
+fn reopen(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, lookup: &str) {
+    crate::load_contacts(phone, u);
+    if let Some(i) = person_index(u, lookup) {
+        let back = u.before_sub;
+        crate::open_person(win, phone, u, i);
+        u.before_sub = back;
+    }
+}
+
+/// A tap on one of those lines. False when it isn't one.
+pub(crate) fn detail(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, action: &str) -> bool {
+    let Some(pc) = u.person.and_then(|i| u.contacts.get(i)).cloned() else {
+        return false;
+    };
+    let lookup = pc.lookup.clone();
+    match action.split_once(':').unwrap_or((action, "")) {
+        ("sim", number) => {
+            let ids: Vec<String> = phone.sims().into_iter().map(|(id, _)| id).collect();
+            let next = people::next_sim(people::sim_for(&u.k, number).as_deref(), &ids);
+            let cc = phone.country_code();
+            people::set_sim(&mut u.k, number, &cc, next.as_deref());
+            crate::save(phone, u);
+            reopen(win, phone, u, &lookup);
+        }
+        ("ringtone", _) => {
+            let id = pc.contact.id.clone();
+            phone.pick_sound(
+                true,
+                pc.contact.ringtone.clone(),
+                Box::new(move |got| {
+                    let Some((uri, _)) = got else {
+                        return;
+                    };
+                    later(move |win, phone, u| {
+                        let at = format!("{}/{id}", talk_logic::rows::CONTACTS);
+                        if phone.update(&at, &talk_logic::rows::ringtone_values(Some(&uri))) {
+                            say(win, &w("talk_saved"));
+                        } else {
+                            say(win, &w("talk_not_saved"));
+                        }
+                        reopen(win, phone, u, &lookup);
+                    });
+                }),
+            );
+        }
+        ("msg_sound", _) => {
+            let Some(first) = pc.contact.phones.first() else {
+                return true;
+            };
+            let key = talk::extras::person_key(&first.value);
+            let label = pc.contact.display(false);
+            pick_message_sound(phone, u, key, label, Some(lookup));
+        }
+        ("emergency", _) => {
+            set_emergency(win, phone, u, &lookup, !people::is_emergency(&pc.contact))
+        }
+        ("qr", _) => {
+            let card = talk::vcard::compact(&pc.contact);
+            let Some((wd, ht, px)) = plenty_ui::qr::rgba(&card, 6) else {
+                say(win, &w("talk_qr_too_big"));
+                return true;
+            };
+            let buf = slint::SharedPixelBuffer::<slint::Rgba8Pixel>::clone_from_slice(&px, wd, ht);
+            win.set_qr_title(pc.contact.display(false).into());
+            win.set_qr_code(slint::Image::from_rgba8(buf));
+            win.set_qr_hint(w("talk_qr_hint").into());
+            win.set_dialog(4);
+        }
+        _ => return false,
+    }
+    true
+}
+
+/// Android's sound picker for a person's or group's message sound (`key` `p:…` or `g:…`).
+fn pick_message_sound(
+    phone: &dyn AppPhone,
+    u: &Ui,
+    key: String,
+    label: String,
+    reopen_at: Option<String>,
+) {
+    let current = talk::extras::sounds(&sounds_text(u))
+        .into_iter()
+        .find(|s| s.key == key)
+        .and_then(|s| s.uri);
+    phone.pick_sound(
+        false,
+        current,
+        Box::new(move |got| {
+            let Some((uri, _)) = got else {
+                return;
+            };
+            later(move |win, phone, u| {
+                let text = talk::extras::set_sound(&sounds_text(u), &key, &label, Some(&uri));
+                set_sounds(phone, u, text);
+                say(win, &w("talk_saved"));
+                match &reopen_at {
+                    Some(l) => reopen(win, phone, u, l),
+                    None => refresh(win, phone, u),
+                }
+            });
+        }),
+    );
+}
+
+/// Puts someone in the emergency contacts' group (made in their own account when it isn't there yet, as 0.20.4), or
+/// takes them out; after adding, offers the phone's own emergency information too.
+pub(crate) fn set_emergency(
+    win: &TalkWindow,
+    phone: &dyn AppPhone,
+    u: &mut Ui,
+    lookup: &str,
+    on: bool,
+) {
+    let Some(pc) = person_index(u, lookup)
+        .and_then(|i| u.contacts.get(i))
+        .cloned()
+    else {
+        return;
+    };
+    let rows = phone
+        .query(&talk_logic::rows::groups_query())
+        .unwrap_or_default();
+    let text = |r: &plenty_shell::rows::Row, k: &str| match r.get(k) {
+        Some(serde_json::Value::String(s)) => s.clone(),
+        Some(serde_json::Value::Number(n)) => n.to_string(),
+        _ => String::new(),
+    };
+    let named: Vec<(i64, String)> = rows
+        .iter()
+        .filter(|r| text(r, "deleted") != "1")
+        .filter(|r| {
+            text(r, "title")
+                .trim()
+                .eq_ignore_ascii_case(people::EMERGENCY)
+        })
+        .map(|r| (text(r, "_id").parse().unwrap_or(0), text(r, "account_name")))
+        .filter(|(id, _)| *id > 0)
+        .collect();
+    let mut ops = Vec::new();
+    if on {
+        let gid = match named.iter().find(|(_, a)| *a == pc.contact.source) {
+            Some((id, _)) => Some(*id),
+            None => phone
+                .insert_uri(
+                    talk_logic::rows::GROUPS,
+                    &talk_logic::rows::group_values(
+                        people::EMERGENCY,
+                        &pc.contact.source,
+                        &pc.account_type,
+                    ),
+                )
+                .and_then(|at| at.rsplit('/').next().and_then(|x| x.parse().ok())),
+        };
+        let Some(gid) = gid else {
+            say(win, &w("talk_not_saved"));
+            return;
+        };
+        ops.extend(talk_logic::rows::membership_ops(&pc.raw, gid, true));
+    } else {
+        for (id, _) in &named {
+            ops.extend(talk_logic::rows::membership_ops(&pc.raw, *id, false));
+        }
+    }
+    if !phone.batch(talk_logic::rows::CONTACTS_AUTHORITY, &ops) {
+        phone.ask(&["android.permission.WRITE_CONTACTS"]);
+        say(win, &w("talk_not_saved"));
+        return;
+    }
+    if win.get_screen() == crate::screen::CONTACT {
+        reopen(win, phone, u, lookup);
+    } else {
+        crate::load_contacts(phone, u);
+        refresh(win, phone, u);
+    }
+    if on {
+        crate::shared_rows::ask(
+            win,
+            &w("talk_emergency_lock_title"),
+            &w("talk_emergency_lock_text"),
+            &w("talk_emergency_lock_open"),
+            &w("talk_not_now"),
+            |_win, phone, _u| phone.open_system("emergency_info"),
+        );
+    } else {
+        say(win, &w("talk_emergency_taken_off"));
+    }
+}
+
+// ---------------------------------------------------------------- lists
+
+/// The lists this module fills.
+pub(crate) fn page(
+    phone: &dyn AppPhone,
+    u: &mut Ui,
+    which: &str,
+    about: &str,
+    when: &dyn Fn(i64) -> String,
+) -> Option<talk_logic::lists::ListPage> {
+    let surname = u.k.on("start_name_with_surname");
+    Some(match which {
+        kind::SCHEDULED => list(u, when),
+        kind::DUPLICATES => {
+            let all: Vec<talk::records::Contact> =
+                u.contacts.iter().map(|c| c.contact.clone()).collect();
+            let groups = talk::duplicates::find(&all);
+            let page = talk_logic::lists::duplicates(&u.contacts, &groups, surname);
+            DUPS.with(|d| *d.borrow_mut() = groups);
+            page
+        }
+        kind::DUPLICATE_KEEP => {
+            let gi: usize = about.parse().ok()?;
+            let group = DUPS.with(|d| d.borrow().get(gi).cloned())?;
+            talk_logic::lists::duplicate_keep(&u.contacts, &group, gi, surname)
+        }
+        kind::EMERGENCY => talk_logic::lists::emergency(&u.contacts, surname, u.f.calls()),
+        kind::SOUNDS => talk_logic::lists::sounds(&talk::extras::sounds(&sounds_text(u))),
+        kind::MUTED => {
+            let text = match u.k.get(talk::settings::MESSAGE_EXTRAS, "muted") {
+                Some(serde_json::Value::String(s)) => s,
+                _ => String::new(),
+            };
+            let muted = talk::extras::muted(&text, phone.now());
+            let names = |n: &str| u.name_for(n);
+            talk_logic::lists::muted(&u.convs, &muted, &names, when)
+        }
+        _ => return None,
+    })
+}
+
+/// Buttons on those lists (and Mute's choice). False when it isn't one of theirs.
+pub(crate) fn list_act(
+    win: &TalkWindow,
+    phone: &dyn AppPhone,
+    u: &mut Ui,
+    verb: &str,
+    arg: &str,
+) -> bool {
+    if act(win, phone, u, verb, arg) {
+        return true;
+    }
+    match verb {
+        "scheduled" => crate::lists::open(win, phone, u, kind::SCHEDULED, arg),
+        "dup" => crate::lists::open(win, phone, u, kind::DUPLICATE_KEEP, arg),
+        "keep" => merge(win, phone, u, arg),
+        "emergency_info" => phone.open_system("emergency_info"),
+        "emergency_off" => set_emergency(win, phone, u, arg, false),
+        "sound_change" => {
+            let label = talk::extras::sounds(&sounds_text(u))
+                .into_iter()
+                .find(|s| s.key == arg)
+                .map(|s| s.label)
+                .unwrap_or_default();
+            pick_message_sound(phone, u, arg.to_string(), label, None);
+        }
+        "sound_remove" => {
+            let text = talk::extras::set_sound(&sounds_text(u), arg, "", None);
+            set_sounds(phone, u, text);
+            refresh(win, phone, u);
+        }
+        "sound_group" => pick_message_sound(
+            phone,
+            u,
+            talk::extras::group_key(arg),
+            arg.to_string(),
+            None,
+        ),
+        "mute_ask" => {
+            let thread = arg.to_string();
+            let hours = [1, 2, 6, 12, 24];
+            let mut options: Vec<String> = hours
+                .iter()
+                .map(|h| {
+                    if *h == 1 {
+                        w("talk_mute_hour")
+                    } else {
+                        fill("talk_mute_hours", &[&h.to_string()])
+                    }
+                })
+                .collect();
+            options.push(w("talk_mute_always"));
+            crate::shared_rows::choose(win, &w("talk_mute"), options, move |win, phone, u, i| {
+                let h = hours.get(i).copied().unwrap_or(-1);
+                crate::lists::act(win, phone, u, &format!("mute:{thread}:{h}"));
+            });
+        }
+        _ => return false,
+    }
+    true
+}
+
+/// Merges a group of duplicates into the one kept (`<group>:<place>`): every number, email, address and more copied
+/// in, the others to the bin (0.20.4's `Duplicates.merge`).
+fn merge(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, arg: &str) {
+    let mut parts = arg.split(':');
+    let (Some(gi), Some(ki)) = (
+        parts.next().and_then(|x| x.parse::<usize>().ok()),
+        parts.next().and_then(|x| x.parse::<usize>().ok()),
+    ) else {
+        return;
+    };
+    let Some(group) = DUPS.with(|d| d.borrow().get(gi).cloned()) else {
+        return;
+    };
+    let Some(kept) = u.contacts.get(ki).cloned() else {
+        return;
+    };
+    let others: Vec<crate::PhoneContact> = group
+        .iter()
+        .filter(|i| **i != ki)
+        .filter_map(|i| u.contacts.get(*i).cloned())
+        .collect();
+    let refs: Vec<&talk::records::Contact> = others.iter().map(|c| &c.contact).collect();
+    let merged = talk::duplicates::merge(&kept.contact, &refs);
+    let Some(raw) = kept.raw.first() else {
+        return;
+    };
+    let groups: std::collections::BTreeMap<String, i64> = phone
+        .query(&talk_logic::rows::groups_query())
+        .map(|r| talk_logic::rows::groups_from_rows(&r))
+        .unwrap_or_default()
+        .into_iter()
+        .map(|(id, name)| (name, id))
+        .collect();
+    let ops = talk_logic::rows::update_ops(raw, &talk_logic::edit::tidy(&merged), &groups);
+    if !phone.batch(talk_logic::rows::CONTACTS_AUTHORITY, &ops) {
+        phone.ask(&["android.permission.WRITE_CONTACTS"]);
+        say(win, &w("talk_not_saved"));
+        return;
+    }
+    crate::load_contacts(phone, u);
+    for o in &others {
+        if let Some(i) = person_index(u, &o.lookup) {
+            crate::more::delete_contact(win, phone, u, i);
+        }
+    }
+    say(win, &w("talk_duplicates_merged"));
+    crate::lists::open(win, phone, u, kind::DUPLICATES, "");
+}
+
+// ---------------------------------------------------------------- Settings rows
+
+/// The apps' own Settings rows that open something here. False when it isn't one.
+pub(crate) fn settings_action(
+    win: &TalkWindow,
+    phone: &dyn AppPhone,
+    u: &mut Ui,
+    id: &str,
+) -> bool {
+    match id {
+        "emergency_contacts" => crate::lists::open(win, phone, u, kind::EMERGENCY, ""),
+        "find_duplicates" => crate::lists::open(win, phone, u, kind::DUPLICATES, ""),
+        "sounds" => crate::lists::open(win, phone, u, kind::SOUNDS, ""),
+        "muted" => crate::lists::open(win, phone, u, kind::MUTED, ""),
+        "android_notifications" => phone.open_system("notifications"),
+        "birthdays" => {
+            // Calendar reads birthdays straight from the contacts: there's nothing to copy (0.20.4)
+            match people::CALENDARS.iter().find(|p| phone.has_app(p)) {
+                Some(app) => {
+                    let app = app.to_string();
+                    crate::shared_rows::ask(
+                        win,
+                        &w("talk_birthdays"),
+                        &w("talk_birthdays_how"),
+                        &w("talk_birthdays_open"),
+                        &w("cancel"),
+                        move |_w, phone, _u| phone.open_app(&app),
+                    );
+                }
+                None => crate::shared_rows::ask(
+                    win,
+                    &w("talk_birthdays"),
+                    &w("talk_birthdays_get"),
+                    &w("talk_birthdays_get_button"),
+                    &w("cancel"),
+                    |_w, phone, _u| phone.open_link(people::APPS_SITE),
+                ),
+            }
+        }
+        "app_lock" => {
+            let lock = talk_logic::pages::lock(&u.k);
+            let purpose = if lock.on {
+                plenty_ui::lock::Purpose::TurnOff
+            } else {
+                plenty_ui::lock::Purpose::TurnOn
+            };
+            crate::open_lock(win, purpose, &lock);
+        }
+        _ => return false,
+    }
+    true
+}

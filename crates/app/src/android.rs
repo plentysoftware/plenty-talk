@@ -352,6 +352,65 @@ impl AppPhone for Android {
             sync_action(p, id, row, done)
         }
     }
+    fn secure_screen(&self, on: bool) {
+        let _ = plenty_shell::files::secure_screen(self.0, on);
+    }
+    fn ask_fingerprint(&self, then: Box<dyn FnOnce(bool) + Send>) {
+        let title = w("plenty_app_lock");
+        let cancel = w("cancel");
+        let _ = plenty_shell::biometric::ask(self.0, &title, &cancel, move |a| {
+            then(matches!(a, plenty_shell::biometric::Answer::Yes))
+        });
+    }
+    fn pick_date(
+        &self,
+        at: (i32, u32, u32),
+        then: Box<dyn FnOnce(Option<(i32, u32, u32)>) + Send>,
+    ) {
+        let _ = plenty_shell::pickers::date(self.0, at, then);
+    }
+    fn pick_time(&self, at: (u32, u32), then: Box<dyn FnOnce(Option<(u32, u32)>) + Send>) {
+        let h24 = plenty_shell::phone::uses_24_hour(self.0);
+        let _ = plenty_shell::pickers::time(self.0, at, h24, then);
+    }
+    fn plan_texts(&self, plan: &[(String, i64)]) {
+        plan_texts(self.0, plan);
+    }
+    fn pick_sound(
+        &self,
+        ringtone: bool,
+        current: Option<String>,
+        then: Box<dyn FnOnce(Option<(String, String)>) + Send>,
+    ) {
+        use plenty_shell::sound::SoundKind;
+        let kind = if ringtone {
+            SoundKind::Ringtone
+        } else {
+            SoundKind::Notification
+        };
+        let _ = plenty_shell::sound::pick_sound(self.0, kind, current.as_deref(), then);
+    }
+    fn sound_title(&self, uri: &str) -> Option<String> {
+        plenty_shell::sound::title(self.0, uri)
+    }
+    fn sims(&self) -> Vec<(String, String)> {
+        telecom::sims(self.0)
+            .into_iter()
+            .map(|s| (s.id, s.label))
+            .collect()
+    }
+    fn place_call_on(&self, number: &str, sim: &str) -> bool {
+        telecom::place_call(self.0, number, sim)
+    }
+    fn has_app(&self, package: &str) -> bool {
+        plenty_shell::family::app_label(self.0, package).is_some()
+    }
+    fn open_app(&self, package: &str) {
+        let _ = plenty_shell::family::open_app(self.0, package);
+    }
+    fn open_system(&self, page: &str) {
+        let _ = plenty_shell::files::open_system(self.0, page);
+    }
     fn share_file(&self, name: &str, mime: &str, bytes: &[u8]) -> bool {
         let Some(path) = plenty_shell::files::shared_file(self.0, name) else {
             return false;
@@ -427,8 +486,7 @@ fn telecom_hook(e: &Event, p: &ShellPhone) -> Option<String> {
                 p.log("texts: one couldn't be kept");
             }
             if a.notify {
-                let channel = "fossify_messages";
-                let _ = plenty_shell::notify::channel(p, channel, &w("talk_messages"), true);
+                let channel = text_channel(p, &k, &t.address);
                 let mut title = name.unwrap_or_else(|| talk::numbers::format_au(&t.address));
                 let warning = answers::verdict_words(&a.verdict);
                 if !warning.is_empty() {
@@ -439,7 +497,7 @@ fn telecom_hook(e: &Event, p: &ShellPhone) -> Option<String> {
                     p,
                     &plenty_shell::notify::Note {
                         id,
-                        channel: channel.into(),
+                        channel,
                         title,
                         text: t.body.clone(),
                         actions: Vec::new(),
@@ -617,8 +675,7 @@ fn keep_mms_in(p: &ShellPhone, m: &talk::mms::Pdu) {
             }
         }
     }
-    let channel = "fossify_messages";
-    let _ = plenty_shell::notify::channel(p, channel, &w("talk_messages"), true);
+    let channel = text_channel(p, &kept(p), &from);
     let title = name_of(p, &from).unwrap_or_else(|| talk::numbers::format_au(&from));
     let words: Vec<String> = m.parts.iter().filter_map(|x| x.text()).collect();
     let text = if words.is_empty() {
@@ -631,7 +688,7 @@ fn keep_mms_in(p: &ShellPhone, m: &talk::mms::Pdu) {
         p,
         &plenty_shell::notify::Note {
             id,
-            channel: channel.into(),
+            channel,
             title,
             text,
             actions: Vec::new(),
@@ -1100,9 +1157,135 @@ fn android_main(app: slint::android::AndroidApp) {
     }
 }
 
+/// Sets every scheduled text as a quiet reminder (nothing shows; the hook below sends it).
+fn plan_texts(p: &ShellPhone, plan: &[(String, i64)]) {
+    let list: Vec<plenty_shell::remind::Reminder> = plan
+        .iter()
+        .map(|(id, at)| {
+            let mut r = plenty_shell::remind::Reminder::new(id, *at, 0);
+            r.channel = plenty_shell::remind::QUIET.into();
+            r
+        })
+        .collect();
+    if plenty_shell::remind::plan(p, &list).is_err() {
+        p.log("scheduled texts: couldn't be set");
+    }
+}
+
+/// A scheduled text came due (or came due while the phone was off): it's sent, as 0.20.4 sent it.
+fn reminder_hook(e: &plenty_shell::remind::Event, p: &ShellPhone) {
+    use plenty_shell::remind::Event as R;
+    let id = match e {
+        R::Shown { id } | R::Late { id, .. } | R::Missed { id, .. } => id,
+        _ => return,
+    };
+    let Some(sid) = talk_logic::scheduled::id_of(id) else {
+        return;
+    };
+    let mut k = kept(p);
+    let Some(text) = talk_logic::scheduled::take(&mut k, sid) else {
+        return;
+    };
+    // out of the file first, so it's never sent twice
+    if k.save().is_err() {
+        p.log("scheduled texts: couldn't be kept");
+        return;
+    }
+    let sent = text
+        .numbers
+        .iter()
+        .filter(|n| send(p, n, &text.body))
+        .count();
+    p.log(&format!(
+        "scheduled texts: sent to {sent} of {}",
+        text.numbers.len()
+    ));
+}
+
+/// The contact groups the person with this number is in (for a group's message sound).
+fn groups_of(p: &ShellPhone, number: &str) -> Vec<String> {
+    let n = talk::numbers::dialable(number)
+        .replace('+', "%2B")
+        .replace('#', "%23");
+    if n.is_empty() {
+        return Vec::new();
+    }
+    let q = Query::new(&format!("content://com.android.contacts/phone_lookup/{n}"))
+        .columns(&["_id"])
+        .max(5);
+    let ids: Vec<String> = rows::query(p, &q)
+        .unwrap_or_default()
+        .iter()
+        .filter_map(|r| {
+            r.get("_id")
+                .map(|v| v.to_string().trim_matches('"').to_string())
+        })
+        .collect();
+    if ids.is_empty() {
+        return Vec::new();
+    }
+    let groups = rows::query(p, &talk_logic::rows::groups_query())
+        .map(|r| talk_logic::rows::groups_from_rows(&r))
+        .unwrap_or_default();
+    let mut out = Vec::new();
+    for id in ids {
+        let q = Query::new(talk_logic::rows::DATA)
+            .columns(&["data1"])
+            .filter(
+                "contact_id = ? AND mimetype = ?",
+                &[id.as_str(), talk_logic::rows::mime::GROUP],
+            )
+            .max(50);
+        for r in rows::query(p, &q).unwrap_or_default() {
+            let gid = r
+                .get("data1")
+                .and_then(|v| {
+                    v.as_i64()
+                        .or_else(|| v.as_str().and_then(|s| s.parse().ok()))
+                })
+                .unwrap_or(0);
+            if let Some(name) = groups.get(&gid) {
+                out.push(name.clone());
+            }
+        }
+    }
+    out
+}
+
+/// The channel a text from this number shows on: a person's or group's own sound (one channel per sound, as
+/// 0.20.4), else Messages' usual one.
+fn text_channel(p: &ShellPhone, k: &Kept, number: &str) -> String {
+    let usual = "fossify_messages";
+    let sounds = match k.get(talk::settings::MESSAGE_EXTRAS, "sounds") {
+        Some(serde_json::Value::String(t)) => t,
+        _ => String::new(),
+    };
+    let groups = if sounds.contains("\"g:") {
+        groups_of(p, number)
+    } else {
+        Vec::new()
+    };
+    if let Some(sound) = talk::extras::sound_for(&sounds, number, &groups) {
+        let id = talk::extras::sound_channel(&sound);
+        let ch = plenty_shell::notify::Channel::new(
+            &id,
+            &sound.label,
+            plenty_shell::notify::Importance::High,
+        );
+        if plenty_shell::notify::make_channel_with_sound(p, &ch, sound.uri.as_deref().unwrap_or(""))
+            .is_ok()
+        {
+            return id;
+        }
+    }
+    let _ = plenty_shell::notify::channel(p, usual, &w("talk_messages"), true);
+    usual.into()
+}
+
 plenty_shell::app_hooks! {
     background: background_hook,
     door: door_hook,
     notification: notification_hook,
+    reminder: reminder_hook,
     telecom: telecom_hook,
 }

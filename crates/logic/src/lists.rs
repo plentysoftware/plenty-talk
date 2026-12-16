@@ -88,6 +88,18 @@ pub mod kind {
     pub const SPEED_DIAL: &str = "speed_dial";
     /// Quick replies.
     pub const QUICK_REPLIES: &str = "quick_replies";
+    /// A conversation's scheduled texts.
+    pub const SCHEDULED: &str = "scheduled";
+    /// Find duplicates.
+    pub const DUPLICATES: &str = "duplicates";
+    /// One group of duplicates: which to keep.
+    pub const DUPLICATE_KEEP: &str = "duplicate_keep";
+    /// Emergency contacts.
+    pub const EMERGENCY: &str = "emergency";
+    /// Sounds for people and groups.
+    pub const SOUNDS: &str = "sounds";
+    /// Muted conversations.
+    pub const MUTED: &str = "muted";
 }
 
 fn act(label: &str, what: &str) -> (String, String) {
@@ -388,6 +400,7 @@ pub fn archived(
 }
 
 /// Conversation details: the people (each with Call and Block), mute, archive (handover §5.16).
+#[allow(clippy::too_many_arguments)]
 pub fn conversation_details(
     c: &Conversation,
     names: &dyn Fn(&str) -> Option<String>,
@@ -396,6 +409,7 @@ pub fn conversation_details(
     blocked: &dyn Fn(&str) -> bool,
     calls: bool,
     when: &dyn Fn(i64) -> String,
+    scheduled: usize,
 ) -> ListPage {
     let mut items: Vec<Item> = c
         .numbers
@@ -437,15 +451,12 @@ pub fn conversation_details(
         Some(t) => fill("talk_muted_until", &[&when(t)]),
         None => w("talk_not_muted"),
     };
-    let mut mute_actions = vec![
-        act("talk_mute_hour", &format!("mute:{}:1", c.thread)),
-        act("talk_mute_day", &format!("mute:{}:24", c.thread)),
-    ];
-    mute_actions.push(if muted_until.is_some() {
+    // 0.20.4's MessageExtras.askMute: 1, 2, 6, 12 or 24 hours or until turned back on; or unmute, if it's muted
+    let mute_actions = vec![if muted_until.is_some() {
         act("talk_unmute", &format!("mute:{}:0", c.thread))
     } else {
-        act("talk_mute_always", &format!("mute:{}:-1", c.thread))
-    });
+        act("talk_mute_for", &format!("mute_ask:{}", c.thread))
+    }];
     items.push(Item {
         head: w("talk_notifications"),
         title: w("talk_mute"),
@@ -464,6 +475,16 @@ pub fn conversation_details(
             if is_archived { "unarchive" } else { "archive" },
             c.thread
         ),
+        ..Item::default()
+    });
+    items.push(Item {
+        title: w("talk_scheduled"),
+        line: if scheduled == 0 {
+            w("talk_scheduled_line_none")
+        } else {
+            fill("talk_scheduled_line", &[&scheduled.to_string()])
+        },
+        tap: format!("scheduled:{}", c.thread),
         ..Item::default()
     });
     ListPage {
@@ -896,6 +917,262 @@ pub fn quick_replies(replies: &[String]) -> ListPage {
 /// The `quick_replies` setting written (a JSON list of words).
 pub fn quick_replies_text(replies: &[String]) -> String {
     Value::Array(replies.iter().map(|r| Value::String(r.clone())).collect()).to_string()
+}
+
+/// Scheduled texts for a conversation (handover §5.5): each with Change the time, Send now, Cancel and Change the
+/// words; the box below writes a new one (then the date and time are picked).
+pub fn scheduled(list: &[crate::scheduled::Scheduled], when: &dyn Fn(i64) -> String) -> ListPage {
+    ListPage {
+        kind: kind::SCHEDULED.into(),
+        title: w("talk_scheduled"),
+        header: w("talk_scheduled_header"),
+        add_hint: w("talk_scheduled_hint"),
+        add_label: w("talk_schedule"),
+        note: w("talk_scheduled_note"),
+        empty: w("talk_scheduled_none"),
+        items: list
+            .iter()
+            .map(|s| Item {
+                title: s.body.clone(),
+                line: fill("talk_sends_at", &[&when(s.at)]),
+                actions: vec![
+                    act("talk_change_time", &format!("sched_time:{}", s.id)),
+                    act("talk_send_now", &format!("sched_now:{}", s.id)),
+                    act("talk_cancel_text", &format!("sched_cancel:{}", s.id)),
+                    act("talk_change_words", &format!("sched_words:{}", s.id)),
+                ],
+                danger_last: true,
+                ..Item::default()
+            })
+            .collect(),
+        ..ListPage::default()
+    }
+}
+
+fn source_word(c: &PhoneContact) -> String {
+    if c.contact.source.is_empty() {
+        w("talk_this_phone")
+    } else {
+        c.contact.source.clone()
+    }
+}
+
+/// Find duplicates (0.20.4's `ContactsExtras.Duplicates`): each group of contacts that are the same person; a tap
+/// picks the one to keep.
+pub fn duplicates(
+    contacts: &[PhoneContact],
+    groups: &[Vec<usize>],
+    surname_first: bool,
+) -> ListPage {
+    ListPage {
+        kind: kind::DUPLICATES.into(),
+        title: w("talk_find_duplicates"),
+        header: if groups.is_empty() {
+            String::new()
+        } else {
+            fill("talk_duplicates_found", &[&groups.len().to_string()])
+        },
+        empty: w("talk_duplicates_none"),
+        items: groups
+            .iter()
+            .enumerate()
+            .filter_map(|(gi, g)| {
+                let first = contacts.get(*g.first()?)?;
+                let name = first.contact.display(surname_first);
+                let mut sources: Vec<String> = Vec::new();
+                for c in g.iter().filter_map(|i| contacts.get(*i)) {
+                    let s = source_word(c);
+                    if !sources.contains(&s) {
+                        sources.push(s);
+                    }
+                }
+                Some(Item {
+                    tap: format!("dup:{gi}"),
+                    title: format!("{name} ({})", g.len()),
+                    line: sources.join(", "),
+                    person: name,
+                    number: first
+                        .contact
+                        .phones
+                        .first()
+                        .map(|p| p.value.clone())
+                        .unwrap_or_default(),
+                    ..Item::default()
+                })
+            })
+            .collect(),
+        ..ListPage::default()
+    }
+}
+
+/// One group of duplicates: which to keep. Merging keeps that one, copies in everything the others had, and puts
+/// the others in the bin (so it can be undone).
+pub fn duplicate_keep(
+    contacts: &[PhoneContact],
+    group: &[usize],
+    gi: usize,
+    surname_first: bool,
+) -> ListPage {
+    ListPage {
+        kind: kind::DUPLICATE_KEEP.into(),
+        title: w("talk_duplicates_keep"),
+        header: w("talk_duplicates_keep_info"),
+        items: group
+            .iter()
+            .filter_map(|i| {
+                let c = contacts.get(*i)?;
+                let name = c.contact.display(surname_first);
+                let numbers: Vec<String> = c
+                    .contact
+                    .phones
+                    .iter()
+                    .map(|p| talk::numbers::format_au(&p.value))
+                    .collect();
+                let line = [source_word(c), numbers.join(", ")]
+                    .into_iter()
+                    .filter(|s| !s.is_empty())
+                    .collect::<Vec<_>>()
+                    .join(" · ");
+                Some(Item {
+                    title: name.clone(),
+                    line,
+                    person: name,
+                    number: c
+                        .contact
+                        .phones
+                        .first()
+                        .map(|p| p.value.clone())
+                        .unwrap_or_default(),
+                    actions: vec![act("talk_keep_this", &format!("keep:{gi}:{i}"))],
+                    ..Item::default()
+                })
+            })
+            .collect(),
+        ..ListPage::default()
+    }
+}
+
+/// Emergency contacts (0.20.4's `ContactsExtras.Emergency`): each with Call; Android's own emergency information
+/// (what the lock screen shows) is a tap away.
+pub fn emergency(contacts: &[PhoneContact], surname_first: bool, calls: bool) -> ListPage {
+    let people: Vec<&PhoneContact> = contacts
+        .iter()
+        .filter(|c| crate::people::is_emergency(&c.contact))
+        .collect();
+    ListPage {
+        kind: kind::EMERGENCY.into(),
+        title: w("talk_emergency_contacts"),
+        header: w(if people.is_empty() {
+            "talk_emergency_none"
+        } else {
+            "talk_emergency_intro"
+        }),
+        header_action: Some(act("talk_emergency_phone_info", "emergency_info")),
+        note: w("talk_emergency_add_note"),
+        items: people
+            .iter()
+            .map(|c| {
+                let name = c.contact.display(surname_first);
+                let number = c
+                    .contact
+                    .phones
+                    .first()
+                    .map(|p| p.value.clone())
+                    .unwrap_or_default();
+                let mut actions = Vec::new();
+                if calls && !number.is_empty() {
+                    actions.push(act("talk_call", &format!("call:{number}")));
+                }
+                actions.push(act(
+                    "talk_emergency_take_off",
+                    &format!("emergency_off:{}", c.lookup),
+                ));
+                Item {
+                    tap: format!("contact:{}", c.lookup),
+                    title: format!("✱ {name}"),
+                    line: talk::numbers::format_au(&number),
+                    person: name,
+                    number,
+                    actions,
+                    danger_last: true,
+                    ..Item::default()
+                }
+            })
+            .collect(),
+        ..ListPage::default()
+    }
+}
+
+/// Sounds for people and groups (0.20.4's Notifications › Sounds for people and groups): each with Change and Remove.
+pub fn sounds(list: &[talk::extras::Sound]) -> ListPage {
+    ListPage {
+        kind: kind::SOUNDS.into(),
+        title: w("talk_sounds"),
+        header: w("talk_sounds_header"),
+        note: w("talk_sounds_note"),
+        empty: w("talk_sounds_none"),
+        items: list
+            .iter()
+            .map(|s| Item {
+                title: s.label.clone(),
+                line: w(match (s.key.starts_with("g:"), s.uri.is_some()) {
+                    (true, true) => "talk_sound_group_own",
+                    (true, false) => "talk_sound_group_silent",
+                    (false, true) => "talk_sound_own",
+                    (false, false) => "talk_sound_silent",
+                }),
+                actions: vec![
+                    act("talk_sound_change", &format!("sound_change:{}", s.key)),
+                    act("talk_sound_remove", &format!("sound_remove:{}", s.key)),
+                ],
+                danger_last: true,
+                ..Item::default()
+            })
+            .collect(),
+        ..ListPage::default()
+    }
+}
+
+/// Muted conversations (Notifications › Muted conversations): each until when, with Unmute.
+pub fn muted(
+    convs: &[Conversation],
+    muted: &std::collections::BTreeMap<i64, i64>,
+    names: &dyn Fn(&str) -> Option<String>,
+    when: &dyn Fn(i64) -> String,
+) -> ListPage {
+    ListPage {
+        kind: kind::MUTED.into(),
+        title: w("talk_muted_conversations"),
+        empty: w("talk_muted_none"),
+        items: muted
+            .iter()
+            .map(|(thread, until)| {
+                let title = convs
+                    .iter()
+                    .find(|c| c.thread == *thread)
+                    .map(|c| {
+                        c.numbers
+                            .iter()
+                            .map(|n| names(n).unwrap_or_else(|| talk::numbers::format_au(n)))
+                            .collect::<Vec<_>>()
+                            .join(", ")
+                    })
+                    .unwrap_or_else(|| w("talk_a_conversation"));
+                Item {
+                    tap: format!("thread:{thread}"),
+                    title,
+                    line: if *until == i64::MAX {
+                        w("talk_muted_until_unmuted")
+                    } else {
+                        fill("talk_muted_until", &[&when(*until)])
+                    },
+                    actions: vec![act("talk_unmute", &format!("mute:{thread}:0"))],
+                    ..Item::default()
+                }
+            })
+            .collect(),
+        ..ListPage::default()
+    }
 }
 
 #[cfg(test)]

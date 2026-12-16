@@ -450,6 +450,9 @@ pub(crate) fn settings_action(
     if crate::shared_rows::action(win, phone, u, id) {
         return;
     }
+    if crate::people::settings_action(win, phone, u, id) {
+        return;
+    }
     if phone.shared_action(id, row, done) {
         return;
     }

@@ -143,6 +143,13 @@ pub fn stays_here(file: &str, key: &str) -> bool {
                 || key == "talk_last_tab"
                 || key == "talk_scam_not_scam"
                 || key == "talk_scam_list_at"
+                // App lock (Fossify's keys, as plenty_ui::lock keeps them)
+                || key.starts_with("app_password_")
+                || key == "app_protection_type"
+                || key == "unlock_timeout_duration_ms"
+                || key == "last_unlock_timestamp_ms"
+                || key == "password_retry_count"
+                || key == "password_count_down_start_ms"
         }
         MESSAGE_EXTRAS => {
             key == "muted"
@@ -219,6 +226,7 @@ mod tests {
     fn what_stays_on_this_phone() {
         assert!(stays_here(MAIN, "remember_sim_0400111222"));
         assert!(stays_here(MESSAGE_EXTRAS, "muted"));
+        assert!(stays_here(MAIN, "app_password_hash"));
         assert!(stays_here(MESSAGE_EXTRAS, "sounds"));
         assert!(!stays_here(MESSAGE_EXTRAS, "quick_replies"));
         assert!(stays_here(BACKUP, "tree_folder"));

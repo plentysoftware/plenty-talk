@@ -42,6 +42,11 @@ fn when(phone: &dyn AppPhone) -> impl Fn(i64) -> String + '_ {
     }
 }
 
+/// A moment as the lists say it ("Today 6:00 pm").
+pub(crate) fn when_words(phone: &dyn AppPhone, at: i64) -> String {
+    when(phone)(at)
+}
+
 fn show(win: &TalkWindow, u: &mut Ui, page: ListPage) {
     let items: Vec<ItemLine> = page
         .items
@@ -131,6 +136,8 @@ fn conversation(u: &Ui, thread: &str) -> Option<Conversation> {
 pub(crate) fn refresh(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, which: &str) {
     let about = u.more.list.about.clone();
     let query = win.get_list_search().to_string();
+    // scheduled texts may have gone in the background
+    u.k.reread(talk_logic::scheduled::FILE);
     let names = |n: &str| u.name_for(n);
     let page = match which {
         kind::VOICEMAIL => {
@@ -193,6 +200,7 @@ pub(crate) fn refresh(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, which:
                 .copied();
             let blocked = phone.blocked().unwrap_or_default();
             let is_blocked = |n: &str| blocked.iter().any(|b| talk::numbers::same(b, n));
+            let waiting = talk_logic::scheduled::for_conversation(&u.k, c.thread, &c.numbers).len();
             lists::conversation_details(
                 &c,
                 &names,
@@ -201,17 +209,37 @@ pub(crate) fn refresh(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, which:
                 &is_blocked,
                 u.f.calls(),
                 &when(phone),
+                waiting,
             )
         }
         kind::NEW_CONVERSATION => {
             lists::new_conversation(&u.contacts, &query, u.k.on("start_name_with_surname"))
         }
-        kind::GROUP => lists::group(
-            &about,
-            &u.contacts,
-            u.k.on("start_name_with_surname"),
-            u.f.texting(),
-        ),
+        kind::GROUP => {
+            let mut page = lists::group(
+                &about,
+                &u.contacts,
+                u.k.on("start_name_with_surname"),
+                u.f.texting(),
+            );
+            // the group's own message sound (0.20.4's Sounds for people and groups)
+            if u.f.texting() {
+                let sounds = extras_text(u, "sounds");
+                let key = talk::extras::group_key(&about);
+                let has = talk::extras::sounds(&sounds).iter().any(|s| s.key == key);
+                page.items.push(talk_logic::lists::Item {
+                    title: tw("talk_message_sound"),
+                    line: tw(if has {
+                        "talk_sound_group_own"
+                    } else {
+                        "talk_usual_sound"
+                    }),
+                    tap: format!("sound_group:{about}"),
+                    ..talk_logic::lists::Item::default()
+                });
+            }
+            page
+        }
         kind::BLOCKED => {
             let b = phone.blocked();
             lists::blocked(b.as_deref().unwrap_or(&[]), b.is_some())
@@ -260,7 +288,13 @@ pub(crate) fn refresh(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, which:
         kind::VCARD => lists::vcard(&u.more.list.vcard),
         kind::SPEED_DIAL => lists::speed_dial(&u.k.text("speed_dial")),
         kind::QUICK_REPLIES => lists::quick_replies(&replies(u)),
-        _ => return,
+        other => {
+            let at = when(phone);
+            match crate::people::page(phone, u, other, &about, &at) {
+                Some(p) => p,
+                None => return,
+            }
+        }
     };
     show(win, u, page);
 }
@@ -541,7 +575,9 @@ pub(crate) fn act(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, what: &str
             crate::save(phone, u);
             refresh(win, phone, u, &which);
         }
-        _ => {}
+        _ => {
+            crate::people::list_act(win, phone, u, verb, arg);
+        }
     }
 }
 
@@ -553,6 +589,7 @@ pub(crate) fn add(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui) {
     }
     let which = u.more.list.page.kind.clone();
     match which.as_str() {
+        kind::SCHEDULED => crate::people::add(win, phone, u, &typed),
         kind::BLOCKED => {
             if phone.block(typed.trim(), true) {
                 done(win, "talk_blocked_done");

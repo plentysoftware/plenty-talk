@@ -164,10 +164,9 @@ pub fn run(app_dir: &Path, k: &mut Kept, now: i64) -> Report {
         );
         rep.archived = m.archived.len();
         rep.scheduled = m.scheduled.len();
-        let f = k.files.entry(TEXTS_FILE.into()).or_default();
-        f.insert("archived".into(), json!(m.archived));
-        f.insert(
-            "scheduled".into(),
+        // scheduled texts in a file of their own (crate::scheduled), set again by the app
+        k.files.entry(crate::scheduled::FILE.into()).or_default().insert(
+            "texts".into(),
             Value::Array(
                 m.scheduled
                     .iter()
@@ -175,6 +174,8 @@ pub fn run(app_dir: &Path, k: &mut Kept, now: i64) -> Report {
                     .collect(),
             ),
         );
+        let f = k.files.entry(TEXTS_FILE.into()).or_default();
+        f.insert("archived".into(), json!(m.archived));
         f.insert(
             "binned".into(),
             Value::Array(
@@ -294,7 +295,7 @@ mod tests {
             "CREATE TABLE conversations (thread_id INTEGER PRIMARY KEY NOT NULL, archived INTEGER NOT NULL DEFAULT 0);
              INSERT INTO conversations VALUES (3, 1), (4, 0);
              CREATE TABLE messages (id INTEGER PRIMARY KEY NOT NULL, body TEXT NOT NULL, thread_id INTEGER NOT NULL, date INTEGER NOT NULL, is_mms INTEGER NOT NULL, subscription_id INTEGER NOT NULL, participants TEXT NOT NULL, is_scheduled INTEGER NOT NULL DEFAULT 0);
-             INSERT INTO messages VALUES (-5, 'Happy birthday!', 4, 1765000000000, 0, 1, '[]', 1);
+             INSERT INTO messages VALUES (-5, 'Happy birthday!', 4, 1765000000000, 0, 1, '[{\"phoneNumbers\":[{\"value\":\"0400 111 222\"}]}]', 1);
              CREATE TABLE recycle_bin_messages (id INTEGER NOT NULL PRIMARY KEY, deleted_ts INTEGER NOT NULL);
              CREATE TABLE drafts (thread_id INTEGER NOT NULL PRIMARY KEY, body TEXT NOT NULL, date INTEGER NOT NULL);",
         )
@@ -323,6 +324,8 @@ mod tests {
         assert_eq!(k.groups.share_of("Family"), "household");
         assert!(k.groups.is_local("Mine"));
         assert_eq!((rep.archived, rep.scheduled), (1, 1));
+        // the scheduled one is there to set again
+        assert_eq!(crate::scheduled::all(&k).len(), 1);
         assert_eq!(rep.private, 1);
         let kept = k
             .store
