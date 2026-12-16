@@ -1,0 +1,20 @@
+BEGIN:VCARD
+VERSION:4.0
+PRODID:ez-vcard 0.12.1
+N:Lee;Jess;;;
+FN:Jess Lee
+TEL;TYPE=cell:0400 111 222
+TEL;TYPE=home:(07) 4700 1234
+EMAIL;TYPE=home:jess@example.com
+ADR;TYPE=home:;;1 Beach Rd;Townsville;QLD;4810;Australia
+BDAY:19900302
+CATEGORIES:Family
+NOTE:Netball Tuesdays
+END:VCARD
+BEGIN:VCARD
+VERSION:4.0
+N:Smith;Sam;;;
+FN:Sam Smith
+TEL;TYPE=cell:+61 400 999 888
+X-PLENTY-COLOUR:#E8735A
+END:VCARD

@@ -1,0 +1,239 @@
+//! Every setting the four apps keep, with 0.20.4's key and default (`TalkSettingsFiles.kt`, `TalkConfig.kt`, Fossify
+//! Phone's, Messages' and Contacts' `Config.kt`, and the shared `BaseConfig.kt`). Keys never change, so settings
+//! files, Move and phone sync from 0.20.4 keep working.
+
+use serde_json::{json, Value};
+
+/// A settings file of 0.20.4 (Android's `shared_prefs/<name>.xml`).
+pub const MAIN: &str = "Prefs";
+/// Call notes (`CallExtras.PREFS`): any keys (`note_<call id>`).
+pub const CALL_EXTRAS: &str = "plenty_call_extras";
+/// Texts' extras (`MessageExtras.PREFS`).
+pub const MESSAGE_EXTRAS: &str = "plenty_message_extras";
+/// How contact groups are shared.
+pub const CONTACT_GROUPS: &str = "plenty_contact_groups";
+/// Backups (`TalkBackup.PREFS`).
+pub const BACKUP: &str = "plenty_talk_backup";
+/// Voicemail words made on the phone, by voicemail id.
+pub const VOICEMAIL: &str = "plenty_voicemail";
+
+/// Which apps a setting belongs to.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Who {
+    /// All four.
+    All,
+    /// Talk and Phone (calls).
+    Calls,
+    /// Talk and Messages (texts).
+    Texts,
+}
+
+/// One setting: its file, key, default, and who has it.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Setting {
+    /// The `shared_prefs` file.
+    pub file: &'static str,
+    /// The key.
+    pub key: &'static str,
+    /// The default, as JSON (a set as a list).
+    pub default: Value,
+    /// Which apps have it.
+    pub who: Who,
+}
+
+fn s(file: &'static str, key: &'static str, default: Value, who: Who) -> Setting {
+    Setting {
+        file,
+        key,
+        default,
+        who,
+    }
+}
+
+/// Every setting a person can change, with its default (the table in `docs/REWRITE.md`).
+pub fn all() -> Vec<Setting> {
+    use Who::*;
+    vec![
+        // Talk's own (TalkSettingsFiles, TalkConfig)
+        s(MAIN, "talk_show_needs_you", json!(true), All),
+        s(MAIN, "talk_start_tab", json!(""), All),
+        s(MAIN, "talk_hidden_tabs", json!([]), All),
+        s(MAIN, "plenty_silence_unknown", json!(false), Calls),
+        // calls and the dialpad (Fossify Phone)
+        s(MAIN, "group_subsequent_calls", json!(true), Calls),
+        s(MAIN, "open_dial_pad_at_launch", json!(false), Calls),
+        s(MAIN, "disable_proximity_sensor", json!(false), Calls),
+        s(MAIN, "disable_swipe_to_answer", json!(false), Calls),
+        s(MAIN, "dialpad_vibration", json!(true), Calls),
+        s(MAIN, "dialpad_beeps", json!(true), Calls),
+        s(MAIN, "hide_dialpad_numbers", json!(false), Calls),
+        s(MAIN, "always_show_fullscreen", json!(false), Calls),
+        s(MAIN, "speed_dial", json!(""), Calls),
+        s(MAIN, "show_call_confirmation", json!(false), Calls),
+        // contacts (the shared BaseConfig and Fossify Contacts)
+        s(MAIN, "on_contact_click", json!(ON_CLICK_VIEW_CONTACT), All),
+        s(MAIN, "start_name_with_surname", json!(false), All),
+        s(MAIN, "show_contact_thumbnails", json!(true), All),
+        s(MAIN, "show_phone_numbers", json!(false), All),
+        s(MAIN, "show_only_contacts_with_numbers", json!(false), All),
+        s(MAIN, "ignored_contact_sources_2", json!(["."]), All),
+        s(MAIN, "merge_duplicate_contacts", json!(true), All),
+        s(MAIN, "show_private_contacts", json!(true), All),
+        s(MAIN, "format_phone_numbers", json!(true), All),
+        s(MAIN, "block_unknown_numbers", json!(false), All),
+        s(MAIN, "block_hidden_numbers", json!(false), All),
+        s(MAIN, "auto_backup", json!(false), All),
+        s(MAIN, "auto_backup_contact_sources", json!([]), All),
+        // texts (Fossify Messages)
+        s(MAIN, "show_character_counter", json!(false), Texts),
+        s(MAIN, "use_simple_characters", json!(false), Texts),
+        s(MAIN, "send_on_enter", json!(false), Texts),
+        s(MAIN, "enable_delivery_reports", json!(false), Texts),
+        s(MAIN, "send_long_message_mms", json!(false), Texts),
+        s(MAIN, "send_group_message_mms", json!(false), Texts),
+        s(MAIN, "mms_file_size_limit", json!(FILE_SIZE_200_KB), Texts),
+        s(
+            MAIN,
+            "lock_screen_visibility",
+            json!(LOCK_SCREEN_SENDER_MESSAGE),
+            Texts,
+        ),
+        s(MAIN, "keep_conversations_archived", json!(false), Texts),
+        s(MAIN, "use_recycle_bin", json!(true), Texts),
+        s(MAIN, "blocked_keywords", json!([]), Texts),
+        s(MAIN, "pinned_conversations", json!([]), Texts),
+        // texts' extras (TalkSettingsFiles)
+        s(MESSAGE_EXTRAS, "copy_codes", json!(true), Texts),
+        s(MESSAGE_EXTRAS, "delete_codes", json!(false), Texts),
+        s(MESSAGE_EXTRAS, "mms_carrier_max", json!(true), Texts),
+        s(MESSAGE_EXTRAS, "quick_replies", json!("[]"), Texts),
+        // contact groups and backups
+        s(CONTACT_GROUPS, "shares", json!("{}"), All),
+        s(BACKUP, "daily", json!(false), All),
+        // new in 0.21.0: scam checks (Declan, 16 December 2026)
+        s(MAIN, SCAM_CHECK, json!(true), Calls),
+        s(MAIN, SCAM_BLOCK, json!(false), Calls),
+    ]
+}
+
+/// Tapping a contact: call them (the shared `ON_CLICK_CALL_CONTACT`).
+pub const ON_CLICK_CALL_CONTACT: i64 = 1;
+/// Tapping a contact: open their page (the default).
+pub const ON_CLICK_VIEW_CONTACT: i64 = 2;
+/// Tapping a contact: edit them.
+pub const ON_CLICK_EDIT_CONTACT: i64 = 3;
+
+/// Fossify Messages' picture message size limit default (200 KB).
+pub const FILE_SIZE_200_KB: i64 = 204_800;
+/// Notifications on the lock screen: sender and message (Fossify Messages' default).
+pub const LOCK_SCREEN_SENDER_MESSAGE: i64 = 1;
+
+/// Scam checks on (new; Talk, Phone and Messages: the Messages app checks texts by the same setting).
+pub const SCAM_CHECK: &str = "talk_scam_check";
+/// Send numbers on the scam list to voicemail (new, off).
+pub const SCAM_BLOCK: &str = "talk_scam_block";
+
+/// Whether a key in a file stays on this phone (never in a settings file, Move or phone sync): 0.20.4's
+/// `phoneOnly` rules, plus the new scam checks' own lists.
+pub fn stays_here(file: &str, key: &str) -> bool {
+    match file {
+        MAIN => {
+            key.starts_with("remember_sim_")
+                || key.starts_with("use_sim_id_")
+                || key == "talk_last_tab"
+                || key == "talk_scam_not_scam"
+                || key == "talk_scam_list_at"
+        }
+        MESSAGE_EXTRAS => {
+            key == "muted"
+                || key == "sounds"
+                || key == "temporarily_pending_code_deletes"
+                || key == "pending_code_deletes"
+        }
+        BACKUP => key != "daily",
+        VOICEMAIL => true,
+        CONTACT_GROUPS => key == "local",
+        _ => false,
+    }
+}
+
+/// The settings files of an app, in the order 0.20.4 registers them (`TalkSettingsFiles.register`).
+pub fn files(texting: bool) -> Vec<&'static str> {
+    let mut f = vec![MAIN, CALL_EXTRAS, BACKUP, CONTACT_GROUPS];
+    if texting {
+        f.push(MESSAGE_EXTRAS);
+    }
+    f
+}
+
+/// Whether a value is allowed for a key with a rule of its own (`PlentySettingsRules.appTextRules`):
+/// `talk_start_tab` is empty or a tab's name.
+pub fn text_ok(key: &str, value: &str) -> bool {
+    match key {
+        "talk_start_tab" => value.is_empty() || crate::flavour::Tab::from_name(value).is_some(),
+        _ => true,
+    }
+}
+
+/// The default for a key in a file, if it's one of the known settings.
+pub fn default_of(file: &str, key: &str) -> Option<Value> {
+    all()
+        .into_iter()
+        .find(|s| s.file == file && s.key == key)
+        .map(|s| s.default)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn todays_defaults() {
+        assert_eq!(
+            default_of(MAIN, "group_subsequent_calls"),
+            Some(json!(true))
+        );
+        assert_eq!(default_of(MAIN, "talk_start_tab"), Some(json!("")));
+        assert_eq!(default_of(MESSAGE_EXTRAS, "copy_codes"), Some(json!(true)));
+        assert_eq!(
+            default_of(MESSAGE_EXTRAS, "quick_replies"),
+            Some(json!("[]"))
+        );
+        assert_eq!(default_of(BACKUP, "daily"), Some(json!(false)));
+        assert_eq!(default_of(MAIN, SCAM_CHECK), Some(json!(true)));
+        assert_eq!(default_of(MAIN, SCAM_BLOCK), Some(json!(false)));
+        // no key twice
+        let all = all();
+        for (i, a) in all.iter().enumerate() {
+            assert!(
+                !all.iter()
+                    .skip(i + 1)
+                    .any(|b| b.file == a.file && b.key == a.key),
+                "{} twice",
+                a.key
+            );
+        }
+    }
+
+    #[test]
+    fn what_stays_on_this_phone() {
+        assert!(stays_here(MAIN, "remember_sim_0400111222"));
+        assert!(stays_here(MESSAGE_EXTRAS, "muted"));
+        assert!(stays_here(MESSAGE_EXTRAS, "sounds"));
+        assert!(!stays_here(MESSAGE_EXTRAS, "quick_replies"));
+        assert!(stays_here(BACKUP, "tree_folder"));
+        assert!(!stays_here(BACKUP, "daily"));
+        assert!(stays_here(VOICEMAIL, "12"));
+        assert!(!stays_here(CALL_EXTRAS, "note_12"));
+        assert!(!stays_here(MAIN, "dialpad_beeps"));
+    }
+
+    #[test]
+    fn start_tab_rule() {
+        assert!(text_ok("talk_start_tab", ""));
+        assert!(text_ok("talk_start_tab", "CONTACTS"));
+        assert!(!text_ok("talk_start_tab", "HOME"));
+        assert_eq!(files(false).len(), 4);
+        assert_eq!(files(true).last(), Some(&MESSAGE_EXTRAS));
+    }
+}
