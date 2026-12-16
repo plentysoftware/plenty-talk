@@ -250,6 +250,39 @@ pub fn text_in(
     }
 }
 
+/// The missed-call notification's number (one for all missed calls, as Android's own).
+pub const MISSED_NOTE: i32 = 0x7A1C01;
+
+/// The missed-call notification (Declan's answer, 16 December 2026: once the app is the default phone app, it shows
+/// what Android showed before): `None` when there's nothing missed (take it away). Otherwise its title, words and
+/// buttons (Call back and Text for one number; `texts` says whether this app texts or hands over to the texting app).
+pub fn missed(
+    count: i64,
+    number: &str,
+    name: Option<&str>,
+) -> Option<(String, String, Vec<(String, String)>)> {
+    if count <= 0 {
+        return None;
+    }
+    let who = if number.trim().is_empty() || talk::numbers::hidden(number) {
+        w("talk_hidden_number")
+    } else {
+        name.map(str::to_string)
+            .unwrap_or_else(|| talk::numbers::format_au(number))
+    };
+    let title = if count == 1 {
+        w("talk_missed_call")
+    } else {
+        fill("talk_missed_calls", &[&count.to_string()])
+    };
+    let mut actions = Vec::new();
+    if !number.trim().is_empty() && !talk::numbers::hidden(number) {
+        actions.push((format!("callback:{number}"), w("talk_call_back")));
+        actions.push((format!("text:{number}"), w("talk_text")));
+    }
+    Some((title, who, actions))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -368,5 +401,18 @@ mod tests {
         assert_eq!(a.verdict, Verdict::Suspicious(scam::Why::TextPattern));
         assert!(a.keep);
         assert_eq!(verdict_words(&a.verdict), "Suspicious number");
+    }
+
+    #[test]
+    fn missed_call_notes() {
+        assert!(missed(0, "0412345678", None).is_none());
+        let (title, who, actions) = missed(1, "0412345678", Some("Jess")).unwrap();
+        assert_eq!(title, "Missed call");
+        assert_eq!(who, "Jess");
+        assert_eq!(actions[0].0, "callback:0412345678");
+        assert_eq!(actions[1].0, "text:0412345678");
+        let (title, _, actions) = missed(3, "", None).unwrap();
+        assert_eq!(title, "3 missed calls");
+        assert!(actions.is_empty());
     }
 }

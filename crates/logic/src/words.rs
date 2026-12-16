@@ -328,6 +328,7 @@ const WORDS: &[(&str, &str)] = &[
     ("talk_unblocked_done", "Unblocked"),
     ("talk_note_for_call", "Note for this call"),
     ("talk_note_hint", "What was it about?"),
+    ("talk_missed_calls_channel", "Missed calls"),
     ("talk_coming_soon", "This part of the rewrite comes in the next build."),
 ];
 

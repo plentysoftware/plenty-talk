@@ -26,6 +26,12 @@
             </intent-filter>
         </service>
         <receiver android:name="org.plentysoftware.shell.PlentyInCall$Button" android:exported="false" />
+        <!-- missed calls: Android hands them to the default phone app, which shows the notification -->
+        <receiver android:name="org.plentysoftware.shell.PlentyMissed" android:exported="true">
+            <intent-filter>
+                <action android:name="android.telecom.action.SHOW_MISSED_CALLS_NOTIFICATION" />
+            </intent-filter>
+        </receiver>
         <service android:name="org.plentysoftware.shell.PlentyScreening" android:exported="true"
             android:permission="android.permission.BIND_SCREENING_SERVICE">
             <intent-filter>

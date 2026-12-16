@@ -346,6 +346,39 @@ fn telecom_hook(e: &Event, p: &ShellPhone) -> Option<String> {
             }
             None
         }
+        "missed_calls" if f.calls() => {
+            let v: serde_json::Value = serde_json::from_str(&e.json).unwrap_or_default();
+            let count = v.get("count").and_then(|x| x.as_i64()).unwrap_or(0);
+            let number = v.get("number").and_then(|x| x.as_str()).unwrap_or("");
+            let name = name_of(p, number);
+            match answers::missed(count, number, name.as_deref()) {
+                None => {
+                    let _ = plenty_shell::notify::cancel(p, answers::MISSED_NOTE);
+                }
+                Some((title, text, actions)) => {
+                    let channel = "missed_calls";
+                    let _ = plenty_shell::notify::channel(
+                        p,
+                        channel,
+                        &w("talk_missed_calls_channel"),
+                        true,
+                    );
+                    let _ = plenty_shell::notify::show_notice(
+                        p,
+                        &plenty_shell::notify::Notice {
+                            id: answers::MISSED_NOTE,
+                            channel: channel.into(),
+                            title,
+                            text,
+                            actions,
+                            open: "calls".into(),
+                            ..plenty_shell::notify::Notice::default()
+                        },
+                    );
+                }
+            }
+            None
+        }
         "role" => {
             p.log("roles: answered");
             None
@@ -366,7 +399,21 @@ fn door_hook(_p: &ShellPhone) -> Option<Box<dyn plenty_shell::family::Door + '_>
     None
 }
 
-fn notification_hook(_action: &str, _note: i32, _p: &ShellPhone) {}
+/// A notification's button: the missed-call notification's Call back and Text.
+fn notification_hook(action: &str, note: i32, p: &ShellPhone) {
+    if let Some(n) = action.strip_prefix("callback:") {
+        let _ = plenty_shell::notify::cancel(p, note);
+        telecom::missed_seen(p);
+        if !telecom::place_call(p, &talk::numbers::dialable(n), "") {
+            p.log("missed: the call couldn't be placed");
+        }
+    } else if let Some(n) = action.strip_prefix("text:") {
+        let _ = plenty_shell::notify::cancel(p, note);
+        telecom::missed_seen(p);
+        // this app when it texts (Talk), else the phone's texting app (Phone)
+        let _ = plenty_shell::files::open_link(p, &format!("smsto:{}", talk::numbers::dialable(n)));
+    }
+}
 
 // The name android-activity's NativeActivity looks for (reviewed: it only starts the app).
 #[allow(unsafe_code)]
