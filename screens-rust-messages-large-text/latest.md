@@ -1,17 +1,15 @@
-# screens-rust-messages-large-text: failure
+# screens-rust-messages-large-text: success
 
 - commit: 680571002f391a0ddf62081d644735b085b6ca3e
 - ref: rust
 - run: https://github.com/plentysoftware/plenty-talk/actions/runs/49905250147
-- time: 2026-12-16T21:16:24Z
+- time: 2026-12-16T22:08:20Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
-> Task :app:mapPhoneDebugSourceSetPaths
-> Task :app:compilePhoneDebugNavigationResources
 > Task :app:mergePhoneDebugResources
 > Task :app:createPhoneDebugCompatibleScreenManifests
 > Task :app:extractDeepLinksPhoneDebug
@@ -130,4 +128,6 @@ For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/comman
 BUILD SUCCESSFUL in 1m 11s
 168 actionable tasks: 168 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
+screenshots allowed (shared_prefs/Prefs.xml)
+54 screenshots, 0 problems: out/report.md
 ```
