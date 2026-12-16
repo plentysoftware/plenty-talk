@@ -185,26 +185,17 @@ pub trait AppPhone {
         then(false);
     }
     /// Android's date picker, open on (year, month, day); `then` gets the date picked.
-    fn pick_date(
-        &self,
-        _at: (i32, u32, u32),
-        then: Box<dyn FnOnce(Option<(i32, u32, u32)>) + Send>,
-    ) {
+    fn pick_date(&self, _at: (i32, u32, u32), then: crate::DateThen) {
         then(None);
     }
     /// Android's time picker, open on (hour, minute); `then` gets the time picked.
-    fn pick_time(&self, _at: (u32, u32), then: Box<dyn FnOnce(Option<(u32, u32)>) + Send>) {
+    fn pick_time(&self, _at: (u32, u32), then: crate::TimeThen) {
         then(None);
     }
     /// Sets the scheduled texts' quiet reminders: (reminder id, when), the whole plan.
     fn plan_texts(&self, _plan: &[(String, i64)]) {}
     /// Android's sound picker (ringtones, or notification sounds); `then` gets the sound's address and name.
-    fn pick_sound(
-        &self,
-        _ringtone: bool,
-        _current: Option<String>,
-        then: Box<dyn FnOnce(Option<(String, String)>) + Send>,
-    ) {
+    fn pick_sound(&self, _ringtone: bool, _current: Option<String>, then: crate::SoundThen) {
         then(None);
     }
     /// A sound's name, as Android gives it.
@@ -231,6 +222,13 @@ pub trait AppPhone {
 
 // App lock's screen (Plenty Core's, as Bookmarks): `open_lock` and `wire_lock`
 plenty_ui::lock_glue!(TalkWindow);
+
+/// What a date picker hands back: (year, month, day), or nothing.
+pub type DateThen = Box<dyn FnOnce(Option<(i32, u32, u32)>) + Send>;
+/// What a time picker hands back: (hour, minute), or nothing.
+pub type TimeThen = Box<dyn FnOnce(Option<(u32, u32)>) + Send>;
+/// What the sound picker hands back: the sound's address and name, or nothing.
+pub type SoundThen = Box<dyn FnOnce(Option<(String, String)>) + Send>;
 
 /// A computer: no phone (the app's own tests).
 pub struct NoPhone;
