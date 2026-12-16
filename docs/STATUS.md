@@ -7,7 +7,8 @@
 ## Where it's at (16 December 2026)
 
 - Pass 1 done: the outline, `docs/handovers/20261216 Plenty Talk Rust outline 1.0.0.md` (also in the inbox). Versions 0.21.0, codes Talk 25, Phone 23, Messages 23, Contacts 23.
-- Next: pass 2, the engine (`crates/talk`) with the takeover vectors.
+- Pass 2 done: the engine `crates/talk` (69 tests): settings keys, Plenty Connect records, call notes (`CallExtras` case for case), message extras, group sharing, takeover rows (private contacts, Messages' database), `calls.json` and `texts.json` byte for byte, vCard, numbers, codes, reactions, colours, grouping and Needs you, duplicates, the call bar, scam checks. Vectors in `crates/talk/tests/vectors/`.
+- Next: pass 3, Plenty Core's shell and `plenty-ui` pieces on `talk-core`.
 
 ## Decisions made for Declan
 

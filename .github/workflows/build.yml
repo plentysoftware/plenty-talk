@@ -1,39 +1,26 @@
 name: Build
-# Builds all four apps and runs the unit tests: on main, on Talk's work branches, and on the round's work branches
-# (p1-..., p2-..., p3-...), where each branch's result also goes to the ci-results branch (build-<branch>/latest.md).
+# Plenty Talk, Phone, Messages and Contacts in Rust: the engine's tests (crates/talk), and the licences of every
+# crate. The app logic, the app and the four Android apps join this workflow as they're written (part A, pass 4).
 on:
   push:
-    branches: [main, "talk-*", "p1-*", "p2-*", "p3-*"]
+    branches: [rust, main]
   pull_request:
-permissions:
-  contents: write
+  workflow_dispatch:
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 90
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-        with:
-          submodules: recursive
-      - name: Check Phone, Messages and Contacts don't clash
-        run: python3 tools/check_clashes.py
-      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
-        with:
-          distribution: temurin
-          java-version: 17
-      - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4
-      - name: Build Plenty Talk and run its tests
+      - uses: actions/checkout@v4
+      - uses: Swatinem/rust-cache@v2
+      - name: The engine's tests (crates/talk), as Plenty Core asks
         run: |
-          set -o pipefail
-          ./gradlew --no-daemon :app:assembleFossTalkDebug :app:assembleFossPhoneDebug :app:assembleFossMessagesDebug :app:assembleFossContactsDebug :app:testFossTalkDebugUnitTest 2>&1 | tee build.log
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+          rustup toolchain install stable --profile minimal --component clippy,rustfmt
+          cargo fmt --all --check
+          cargo clippy --workspace --all-targets -- -D warnings
+          cargo test --workspace
+      - uses: taiki-e/install-action@v2
         with:
-          name: plenty-apps-debug
-          path: app/build/outputs/apk/*/debug/*.apk
-      # the result, errors included, on the ci-results branch (only for pushes to work branches; main keeps its checks)
-      - name: Save the report
-        if: always() && github.event_name == 'push' && github.ref_name != 'main'
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
-        run: |
-          kind="build-$(echo "${GITHUB_REF_NAME}" | tr -c 'A-Za-z0-9._\n-' '-')"
-          bash plenty-apps/tools/publish_ci_result.sh "$kind" "${{ job.status }}" build.log
+          tool: cargo-deny
+      - name: Licences of every crate (deny.toml)
+        run: cargo deny --manifest-path Cargo.toml check licenses

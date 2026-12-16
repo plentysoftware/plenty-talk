@@ -1,0 +1,14 @@
+[package]
+name = "talk"
+description = "Plenty Talk's engine, for Talk, Phone, Messages and Contacts: which app is which, the settings keys and defaults as 0.20.4 keeps them, Plenty Connect's records (contacts, groups, calls with notes, texts) exactly as the Kotlin sends and reads them, call notes and their matching, message extras, contact groups' sharing, the takeover readers, calls.json and texts.json, vCard in and out, phone numbers, call grouping and Needs you, one-time codes, reactions, each contact's colour, duplicates, the call bar's rules and the scam checks"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+serde_json = { version = "1", features = ["preserve_order"] }
+sha2 = "0.10"
+base64 = "0.22"
+
+[lints]
+workspace = true

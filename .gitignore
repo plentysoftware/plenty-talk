@@ -11,3 +11,8 @@ keystore.properties
 fastlane/fastlane.json
 fastlane/report.xml
 .kotlin/
+
+# Rust
+/target/
+crates/app/target/
+crates/app/jniLibs/
