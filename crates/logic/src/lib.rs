@@ -10,6 +10,8 @@
 //! - [`answers`]: the answers to the phone's events: a call to screen, the call notification's words, a text that
 //!   arrived, the call bar.
 //! - [`pages`]: Settings: the shared main page in the family order, and the apps' own pages.
+//! - [`shared`]: contacts shared with you (the household's, in "Family", and groups shared with you), kept as
+//!   private contacts; Plenty Core's `shared_contacts` syncs them.
 //! - [`speech`]: voicemail's Turn into words, on the phone (Plenty Core's transcription, FUTO's English-74).
 #![cfg_attr(
     test,
@@ -32,6 +34,7 @@ pub mod pages;
 pub mod people;
 pub mod rows;
 pub mod scheduled;
+pub mod shared;
 pub mod speech;
 pub mod sync;
 pub mod takeover;

@@ -93,12 +93,18 @@ pub fn from_local(v: &Value, groups: &[talk::takeover::Group]) -> Contact {
 
 /// Every private contact kept here.
 pub fn private_contacts(k: &Kept) -> Vec<Contact> {
-    let Some(st) = &k.store else {
-        return Vec::new();
-    };
+    match &k.store {
+        Some(st) => private_contacts_in(st),
+        None => Vec::new(),
+    }
+}
+
+/// Every private contact in the store.
+pub fn private_contacts_in(st: &plenty_store::Store) -> Vec<Contact> {
     st.list(coll::PRIVATE)
         .unwrap_or_default()
         .into_iter()
+        .filter(|r| !r.deleted)
         .map(|r| {
             let mut c = talk::records::contact_from_record(&r.id, &r.data);
             c.photo = r

@@ -420,6 +420,11 @@ const WORDS: &[(&str, &str)] = &[
     ("talk_keep_this", "Keep this one"),
     ("talk_duplicates_merged", "Merged. The extra copies are in the recycle bin."),
     ("talk_this_phone", "This phone"),
+    ("talk_private_contacts", "Private contacts (only in Plenty apps)"),
+    // Settings › Permissions
+    ("talk_perm_sms", "Texts"),
+    ("talk_perm_sms_why", "To show, send and receive your texts and picture messages."),
+    ("talk_perm_notifications_why", "To tell you about calls, texts, voicemail and scheduled texts."),
     // sounds for people and groups, muted conversations
     ("talk_texts", "Texts"),
     ("talk_sounds", "Sounds for people and groups"),

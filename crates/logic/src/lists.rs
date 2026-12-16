@@ -950,7 +950,9 @@ pub fn scheduled(list: &[crate::scheduled::Scheduled], when: &dyn Fn(i64) -> Str
 }
 
 fn source_word(c: &PhoneContact) -> String {
-    if c.contact.source.is_empty() {
+    if c.contact.source == talk::takeover::PRIVATE_SOURCE {
+        w("talk_private_contacts")
+    } else if c.contact.source.is_empty() {
         w("talk_this_phone")
     } else {
         c.contact.source.clone()

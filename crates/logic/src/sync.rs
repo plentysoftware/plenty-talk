@@ -13,7 +13,9 @@
 use std::collections::BTreeMap;
 use std::io::Read;
 
-use plenty_model::record::{Change, Record as SyncRecord};
+use plenty_model::record::Change;
+/// A record as the server sends it.
+pub use plenty_model::record::Record as SyncRecord;
 use plenty_model::source::{FileHash, Pending, SourceError, SyncSource};
 use plenty_shell::rows::{Op, Query, Row};
 use plenty_store::Store;
@@ -276,7 +278,13 @@ pub fn incoming(
     locals: &BTreeMap<String, Value>,
 ) -> Vec<Incoming> {
     let mut out = Vec::new();
-    for r in st.list(collection).unwrap_or_default() {
+    // the store's list leaves deleted ones out: those deleted elsewhere are in its bin
+    let all = st
+        .list(collection)
+        .unwrap_or_default()
+        .into_iter()
+        .chain(st.bin(collection).unwrap_or_default());
+    for r in all {
         let local = ids.local(collection, &r.id, locals);
         let here = local.as_ref().and_then(|l| locals.get(l));
         if r.deleted {
@@ -543,8 +551,10 @@ pub fn write_back_all(k: &mut Kept, s: &dyn Stores) -> usize {
     done
 }
 
-/// The store, always syncing the four collections (so a new phone pulls).
-pub struct Source<'a>(pub &'a Store);
+/// The store, always syncing the four collections (so a new phone pulls). The second value says which pulled
+/// records are someone else's shared contacts (Plenty Core's `shared_contacts` keeps those as private contacts), so
+/// they never come into the mirror, nor go back as the person's own.
+pub struct Source<'a>(pub &'a Store, pub &'a dyn Fn(&SyncRecord) -> bool);
 
 impl SyncSource for Source<'_> {
     fn collections(&self) -> Vec<String> {
@@ -557,6 +567,9 @@ impl SyncSource for Source<'_> {
         self.0.sent(collection, id, rev, mark)
     }
     fn apply(&self, record: &SyncRecord) -> Result<(), SourceError> {
+        if (self.1)(record) {
+            return Ok(());
+        }
         self.0.apply(record)
     }
     fn open_file(&self, hash: &FileHash) -> Result<Box<dyn Read + Send>, SourceError> {
@@ -821,6 +834,31 @@ mod tests {
         assert_eq!(
             k.colours().get("0r4-ABC").map(String::as_str),
             Some("#E8735A")
+        );
+    }
+
+    #[test]
+    fn a_contact_deleted_elsewhere_goes_from_here_and_shared_ones_stay_out() {
+        let dir = tempfile::tempdir().unwrap();
+        let st = Store::open(dir.path()).unwrap();
+        st.put(records::CONTACTS, "c1", json!({"name": "Jess"}), 1)
+            .unwrap();
+        let theirs = |r: &SyncRecord| r.owner == "household";
+        let src = Source(&st, &theirs);
+        let rec = |id: &str, owner: &str, deleted: bool| -> SyncRecord {
+            serde_json::from_value(json!({"c": "contacts", "id": id, "rev": 3, "owner": owner, "share": "private",
+                "deleted": deleted, "updated": 5, "data": if deleted { Value::Null } else { json!({"name": "Nan"}) }}))
+            .unwrap()
+        };
+        src.apply(&rec("hh_1", "household", false)).unwrap();
+        assert!(st.get(records::CONTACTS, "hh_1").unwrap().is_none());
+        st.mark_sent(records::CONTACTS, "c1", 2).unwrap();
+        src.apply(&rec("c1", "per_me000001", true)).unwrap();
+        let mut here = BTreeMap::new();
+        here.insert("c1".to_string(), json!({"name": "Jess"}));
+        assert_eq!(
+            incoming(&st, &Ids::default(), records::CONTACTS, &here),
+            vec![Incoming::Delete("c1".into())]
         );
     }
 
