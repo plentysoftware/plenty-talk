@@ -24,6 +24,7 @@ pub mod answers;
 pub mod bin;
 pub mod edit;
 pub mod kept;
+pub mod lists;
 pub mod pages;
 pub mod rows;
 pub mod takeover;

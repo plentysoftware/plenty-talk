@@ -226,5 +226,9 @@
         <!-- the four apps' shared private contacts, at the Kotlin apps' address -->
         <provider android:name="org.plentysoftware.shell.PlentyTalkHome" android:authorities="${applicationId}.family"
             android:exported="true" android:permission="org.plentysoftware.permission.FAMILY" />
+        <!-- a voicemail recording, played with Android's own player (plenty-shell's PlentyVideo) -->
+        <activity android:name="org.plentysoftware.shell.PlentyVideo" android:exported="false"
+            android:theme="@android:style/Theme.Black.NoTitleBar.Fullscreen"
+            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden" />
     </application>
 </manifest>

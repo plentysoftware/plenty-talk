@@ -80,6 +80,33 @@ fn next_of(list: &[i64], now: i64) -> i64 {
     }
 }
 
+/// A phone number's type in words ("Mobile", "Work fax", your own label).
+pub fn phone_word(kind: i64, label: &str) -> String {
+    let key = match kind {
+        2 => "talk_type_mobile",
+        1 => "talk_type_home",
+        3 | 17 => "talk_type_work",
+        12 => "talk_type_main",
+        4 => "talk_type_work_fax",
+        5 => "talk_type_home_fax",
+        6 => "talk_type_pager",
+        0 if !label.trim().is_empty() => return label.trim().to_string(),
+        _ => "talk_other",
+    };
+    w(key)
+}
+
+/// An email's or address's type in words ("Home", "Work", "Other", your own label).
+pub fn place_word(kind: i64, label: &str) -> String {
+    let key = match kind {
+        1 => "talk_type_home",
+        2 => "talk_type_work",
+        0 if !label.trim().is_empty() => return label.trim().to_string(),
+        _ => "talk_other",
+    };
+    w(key)
+}
+
 fn date_type(kind: i64, label: &str) -> String {
     match kind {
         event_type::BIRTHDAY => w("talk_birthday"),
@@ -135,7 +162,7 @@ pub fn lines(c: &Contact) -> Vec<Line> {
         out.push(line(
             &format!("phone_type:{i}"),
             &w("talk_type"),
-            &talk::records::phone_type(p.kind, &p.label),
+            &phone_word(p.kind, &p.label),
             Kind::Type,
         ));
         out.push(line(
@@ -158,7 +185,7 @@ pub fn lines(c: &Contact) -> Vec<Line> {
         out.push(line(
             &format!("email_type:{i}"),
             &w("talk_type"),
-            &talk::records::kind_type(e.kind, &e.label),
+            &place_word(e.kind, &e.label),
             Kind::Type,
         ));
         out.push(line(
@@ -205,7 +232,7 @@ pub fn lines(c: &Contact) -> Vec<Line> {
         out.push(line(
             &format!("address_type:{i}"),
             &w("talk_type"),
-            &talk::records::kind_type(a.kind, &a.label),
+            &place_word(a.kind, &a.label),
             Kind::Type,
         ));
         out.push(line(

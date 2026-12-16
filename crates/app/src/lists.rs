@@ -1,0 +1,604 @@
+//! The list screens (Voicemail, handover §5.12, and the §5.16 screens) on the window's one list screen: what's in
+//! them comes from `talk_logic::lists`; this shows them and carries out what their buttons say (`call:<number>`,
+//! `vm_play:<id>`…).
+
+use slint::SharedString;
+use talk::records::Contact;
+use talk_logic::lists::{self, kind, ListPage};
+use talk_logic::rows::Conversation;
+use talk_logic::{fill, w as tw};
+
+use crate::{model, screen, AppPhone, ItemLine, TalkWindow, Ui};
+
+/// The list on screen and what it was opened for.
+#[derive(Default)]
+pub(crate) struct Listing {
+    page: ListPage,
+    back_to: i32,
+    /// The thread, group name or call line it's about.
+    about: String,
+    /// The contacts of a .vcf being viewed.
+    pub vcard: Vec<Contact>,
+    /// The call a note is being written for: (call id, start).
+    note_for: Option<(String, i64)>,
+}
+
+impl Listing {
+    /// The kind of list on screen.
+    pub fn kind(&self) -> String {
+        self.page.kind.clone()
+    }
+}
+
+fn when(phone: &dyn AppPhone) -> impl Fn(i64) -> String + '_ {
+    move |at: i64| {
+        let now = phone.now();
+        let off = phone.offset(at);
+        format!(
+            "{} {}",
+            crate::day_label(at, now, off),
+            crate::time_label(at, off)
+        )
+    }
+}
+
+fn show(win: &TalkWindow, u: &mut Ui, page: ListPage) {
+    let items: Vec<ItemLine> = page
+        .items
+        .iter()
+        .map(|it| {
+            let (initial, colour, ink) = crate::person_line(u, &it.number, &it.person);
+            let a = |i: usize| -> SharedString {
+                it.actions
+                    .get(i)
+                    .map(|x| x.0.clone())
+                    .unwrap_or_default()
+                    .into()
+            };
+            ItemLine {
+                title: it.title.clone().into(),
+                line: it.line.clone().into(),
+                note: it.note.clone().into(),
+                initial: initial.into(),
+                colour,
+                ink,
+                person: !it.person.is_empty(),
+                head: it.head.clone().into(),
+                unread: it.unread,
+                a1: a(0),
+                a2: a(1),
+                a3: a(2),
+                danger_last: it.danger_last,
+            }
+        })
+        .collect();
+    win.set_list_title(page.title.clone().into());
+    win.set_list_search_hint(page.search_hint.clone().into());
+    win.set_list_header(page.header.clone().into());
+    win.set_list_header_action(
+        page.header_action
+            .as_ref()
+            .map(|a| a.0.clone())
+            .unwrap_or_default()
+            .into(),
+    );
+    win.set_list_add_hint(page.add_hint.clone().into());
+    win.set_list_add_label(page.add_label.clone().into());
+    win.set_list_note(page.note.clone().into());
+    win.set_list_empty(page.empty.clone().into());
+    win.set_list_items(model(items));
+    u.more.list.page = page;
+    win.set_screen(screen::LIST);
+}
+
+/// Opens a list (remembering where Back goes).
+pub(crate) fn open(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, which: &str, about: &str) {
+    let here = win.get_screen();
+    if here != screen::LIST {
+        u.more.list.back_to = here;
+    }
+    u.more.list.about = about.to_string();
+    win.set_list_search(SharedString::new());
+    win.set_list_add_text(SharedString::new());
+    refresh(win, phone, u, which);
+}
+
+fn archived(u: &Ui) -> Vec<i64> {
+    u.k.get(talk_logic::takeover::TEXTS_FILE, "archived")
+        .and_then(|v| serde_json::from_value(v).ok())
+        .unwrap_or_default()
+}
+
+fn extras_text(u: &Ui, key: &str) -> String {
+    match u.k.get(talk::settings::MESSAGE_EXTRAS, key) {
+        Some(serde_json::Value::String(s)) => s,
+        Some(v) => v.to_string(),
+        None => String::new(),
+    }
+}
+
+fn replies(u: &Ui) -> Vec<String> {
+    talk::extras::quick_replies(&extras_text(u, "quick_replies")).unwrap_or_default()
+}
+
+fn conversation(u: &Ui, thread: &str) -> Option<Conversation> {
+    let t: i64 = thread.parse().ok()?;
+    u.convs.iter().find(|c| c.thread == t).cloned()
+}
+
+/// Shows list `which` again from what's there now.
+pub(crate) fn refresh(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, which: &str) {
+    let about = u.more.list.about.clone();
+    let query = win.get_list_search().to_string();
+    let names = |n: &str| u.name_for(n);
+    let page = match which {
+        kind::VOICEMAIL => {
+            let msgs = phone
+                .query(&lists::voicemail_query())
+                .map(|r| lists::voicemails_from_rows(&r))
+                .unwrap_or_default();
+            let kept = |id: &str| {
+                u.k.get("plenty_voicemail", id)
+                    .and_then(|v| v.as_str().map(str::to_string))
+            };
+            lists::voicemail(
+                &phone.voicemail(),
+                &phone.carrier(),
+                &msgs,
+                &kept,
+                &names,
+                &when(phone),
+                &query,
+            )
+        }
+        kind::CALL_DETAILS => {
+            let Some(g) = about.parse::<usize>().ok().and_then(|i| u.lines.get(i)) else {
+                return;
+            };
+            let number = g.first().map(|c| c.number.clone()).unwrap_or_default();
+            let title = if talk::numbers::hidden(&number) {
+                tw("talk_hidden_number")
+            } else {
+                u.name_for(&number)
+                    .unwrap_or_else(|| talk::numbers::format_au(&number))
+            };
+            let note = |id: &str, start: i64| talk::notes::note(&u.k.notes, id, start);
+            lists::call_details(g, &title, &note, &when(phone))
+        }
+        kind::CONFERENCE => {
+            let now = phone.calls_now();
+            let members: Vec<lists::Member> = now
+                .calls
+                .iter()
+                .filter(|c| !c.parent.is_empty() && c.state != "ended")
+                .map(|c| lists::Member {
+                    id: c.id.clone(),
+                    title: u
+                        .name_for(&c.number)
+                        .unwrap_or_else(|| talk::numbers::format_au(&c.number)),
+                    number: c.number.clone(),
+                    can_split: true,
+                })
+                .collect();
+            lists::conference(&members)
+        }
+        kind::ARCHIVED => lists::archived(&u.convs, &archived(u), &names, &when(phone)),
+        kind::CONVERSATION => {
+            let Some(c) = conversation(u, &about).or_else(|| u.thread.clone()) else {
+                return;
+            };
+            let muted = talk::extras::muted(&extras_text(u, "muted"), phone.now())
+                .get(&c.thread)
+                .copied();
+            let blocked = phone.blocked().unwrap_or_default();
+            let is_blocked = |n: &str| blocked.iter().any(|b| talk::numbers::same(b, n));
+            lists::conversation_details(
+                &c,
+                &names,
+                muted,
+                archived(u).contains(&c.thread),
+                &is_blocked,
+                u.f.calls(),
+                &when(phone),
+            )
+        }
+        kind::NEW_CONVERSATION => {
+            lists::new_conversation(&u.contacts, &query, u.k.on("start_name_with_surname"))
+        }
+        kind::GROUP => lists::group(
+            &about,
+            &u.contacts,
+            u.k.on("start_name_with_surname"),
+            u.f.texting(),
+        ),
+        kind::BLOCKED => {
+            let b = phone.blocked();
+            lists::blocked(b.as_deref().unwrap_or(&[]), b.is_some())
+        }
+        kind::TIMELINE => {
+            let Some(c) = u.person.and_then(|i| u.contacts.get(i)).cloned() else {
+                return;
+            };
+            let mut moments = Vec::new();
+            for g in &u.lines {
+                for call in &g.calls {
+                    if c.contact
+                        .phones
+                        .iter()
+                        .any(|p| talk::numbers::same(&p.value, &call.number))
+                    {
+                        moments.push(lists::Moment::Call(
+                            call.id.clone(),
+                            call.start,
+                            call.kind,
+                            talk::notes::note(&u.k.notes, &call.id, call.start),
+                        ));
+                    }
+                }
+            }
+            for conv in &u.convs {
+                if conv.numbers.len() == 1
+                    && c.contact.phones.iter().any(|p| {
+                        conv.numbers
+                            .iter()
+                            .any(|n| talk::numbers::same(&p.value, n))
+                    })
+                {
+                    let texts = phone
+                        .query(&talk_logic::rows::thread_texts_query(conv.thread))
+                        .map(|r| talk_logic::rows::texts_from_rows(&r))
+                        .unwrap_or_default();
+                    for t in texts {
+                        moments.push(lists::Moment::Text(t.date, t.kind != 1, t.body));
+                    }
+                }
+            }
+            let name = c.contact.display(u.k.on("start_name_with_surname"));
+            lists::timeline(&name, &moments, &when(phone))
+        }
+        kind::VCARD => lists::vcard(&u.more.list.vcard),
+        kind::SPEED_DIAL => lists::speed_dial(&u.k.text("speed_dial")),
+        kind::QUICK_REPLIES => lists::quick_replies(&replies(u)),
+        _ => return,
+    };
+    show(win, u, page);
+}
+
+fn done(win: &TalkWindow, key: &str) {
+    win.set_undo_label(SharedString::new());
+    win.set_message(tw(key).into());
+}
+
+/// Opens the conversation with `numbers` (a new one when there isn't one yet).
+pub(crate) fn text_numbers(
+    win: &TalkWindow,
+    phone: &dyn AppPhone,
+    u: &mut Ui,
+    numbers: Vec<String>,
+) {
+    let found = u
+        .convs
+        .iter()
+        .find(|c| {
+            c.numbers.len() == numbers.len()
+                && numbers
+                    .iter()
+                    .all(|n| c.numbers.iter().any(|x| talk::numbers::same(x, n)))
+        })
+        .cloned();
+    let c = found.unwrap_or(Conversation {
+        thread: 0,
+        numbers,
+        ..Conversation::default()
+    });
+    crate::open_conversation(win, phone, u, c);
+}
+
+fn set_archived(phone: &dyn AppPhone, u: &mut Ui, thread: i64, on: bool) {
+    let mut a = archived(u);
+    a.retain(|t| *t != thread);
+    if on {
+        a.push(thread);
+    }
+    u.k.set(
+        talk_logic::takeover::TEXTS_FILE,
+        "archived",
+        serde_json::json!(a),
+    );
+    crate::save(phone, u);
+}
+
+/// Carries out an act (a button, a tap).
+pub(crate) fn act(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, what: &str) {
+    let which = u.more.list.page.kind.clone();
+    let (verb, arg) = what.split_once(':').unwrap_or((what, ""));
+    match verb {
+        "call" => crate::call(win, phone, u, arg),
+        "text" => text_numbers(win, phone, u, vec![arg.to_string()]),
+        "text_all" => text_numbers(win, phone, u, arg.split(',').map(str::to_string).collect()),
+        "email_all" => phone.open_link(&format!("mailto:{arg}")),
+        "thread" => {
+            if let Some(c) = conversation(u, arg) {
+                crate::open_conversation(win, phone, u, c);
+            }
+        }
+        "contact" => {
+            if let Some(i) = u.contacts.iter().position(|c| c.lookup == arg) {
+                crate::open_person(win, phone, u, i);
+            }
+        }
+        "vm_play" => {
+            let uri = format!("{}/{arg}", lists::VOICEMAIL_URI);
+            match phone.read_bytes(&uri, 32 * 1024 * 1024) {
+                Some(bytes) if !bytes.is_empty() => {
+                    let mut read = serde_json::Map::new();
+                    read.insert("is_read".into(), serde_json::json!(1));
+                    phone.update(&uri, &read);
+                    if !phone.play_audio(
+                        &format!("voicemail-{arg}.audio"),
+                        &bytes,
+                        &tw("talk_voicemail"),
+                    ) {
+                        done(win, "talk_voicemail_cant_play");
+                    }
+                    refresh(win, phone, u, &which);
+                }
+                _ => done(win, "talk_voicemail_fetching"),
+            }
+        }
+        "vm_delete" => {
+            // marked deleted, so the carrier's copy goes too the next time Android syncs it (as 0.20.4)
+            let mut v = serde_json::Map::new();
+            v.insert("deleted".into(), serde_json::json!(1));
+            phone.update(&format!("{}/{arg}", lists::VOICEMAIL_URI), &v);
+            refresh(win, phone, u, &which);
+        }
+        "note" => {
+            let mut parts = arg.splitn(2, ':');
+            let id = parts.next().unwrap_or("").to_string();
+            let start: i64 = parts.next().and_then(|s| s.parse().ok()).unwrap_or(0);
+            win.set_note_title(tw("talk_note_for_call").into());
+            win.set_note_hint(tw("talk_note_hint").into());
+            win.set_note_text(
+                talk::notes::note(&u.k.notes, &id, start)
+                    .unwrap_or_default()
+                    .into(),
+            );
+            u.more.list.note_for = Some((id, start));
+            win.set_dialog(3);
+        }
+        "split" | "hangup" => {
+            phone.act(arg, if verb == "split" { "split" } else { "end" }, "");
+            refresh(win, phone, u, &which);
+        }
+        "archive" | "unarchive" => {
+            if let Ok(t) = arg.parse() {
+                set_archived(phone, u, t, verb == "archive");
+            }
+            refresh(win, phone, u, &which);
+        }
+        "block" | "unblock" => {
+            let ok = phone.block(arg, verb == "block");
+            done(
+                win,
+                if !ok {
+                    "talk_blocked_needs_default"
+                } else if verb == "block" {
+                    "talk_blocked_done"
+                } else {
+                    "talk_unblocked_done"
+                },
+            );
+            refresh(win, phone, u, &which);
+        }
+        "add_contact" => {
+            crate::more::open_edit(win, phone, u, None);
+            crate::more::prefill_number(win, u, arg);
+        }
+        "mute" => {
+            let mut p = arg.split(':');
+            let thread: i64 = p.next().and_then(|x| x.parse().ok()).unwrap_or(0);
+            let hours: i64 = p.next().and_then(|x| x.parse().ok()).unwrap_or(0);
+            let now = phone.now();
+            let until = match hours {
+                0 => 0,
+                h if h < 0 => talk::extras::FOREVER,
+                h => now + h * 3_600_000,
+            };
+            let text = talk::extras::set_muted(&extras_text(u, "muted"), thread, until, now);
+            u.k.set(
+                talk::settings::MESSAGE_EXTRAS,
+                "muted",
+                serde_json::Value::String(text),
+            );
+            crate::save(phone, u);
+            refresh(win, phone, u, &which);
+        }
+        "blocked_files" => {
+            let list = phone.blocked().unwrap_or_default();
+            if !phone.share_file(
+                "blocked-numbers.txt",
+                "text/plain",
+                lists::blocked_export(&list).as_bytes(),
+            ) {
+                done(win, "talk_not_saved");
+            }
+        }
+        "vcard_add_all" | "vcard_add" => {
+            let pick: Vec<Contact> = if verb == "vcard_add" {
+                arg.parse::<usize>()
+                    .ok()
+                    .and_then(|i| u.more.list.vcard.get(i).cloned())
+                    .into_iter()
+                    .collect()
+            } else {
+                u.more.list.vcard.clone()
+            };
+            let added = pick
+                .iter()
+                .filter(|c| crate::more::add_contact(phone, u, c))
+                .count();
+            win.set_undo_label(SharedString::new());
+            win.set_message(fill("talk_added", &[&added.to_string()]).into());
+        }
+        "speed_clear" => {
+            let k: i64 = arg.parse().unwrap_or(0);
+            let t = lists::clear_speed_dial(&u.k.text("speed_dial"), k);
+            u.k.set(
+                talk::settings::MAIN,
+                "speed_dial",
+                serde_json::Value::String(t),
+            );
+            crate::save(phone, u);
+            refresh(win, phone, u, &which);
+        }
+        "reply_remove" => {
+            let mut r = replies(u);
+            if let Ok(i) = arg.parse::<usize>() {
+                if i < r.len() {
+                    r.remove(i);
+                }
+            }
+            u.k.set(
+                talk::settings::MESSAGE_EXTRAS,
+                "quick_replies",
+                serde_json::Value::String(lists::quick_replies_text(&r)),
+            );
+            crate::save(phone, u);
+            refresh(win, phone, u, &which);
+        }
+        _ => {}
+    }
+}
+
+/// The add box's button.
+pub(crate) fn add(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui) {
+    let typed = win.get_list_add_text().to_string();
+    if typed.trim().is_empty() {
+        return;
+    }
+    let which = u.more.list.page.kind.clone();
+    match which.as_str() {
+        kind::BLOCKED => {
+            if phone.block(typed.trim(), true) {
+                done(win, "talk_blocked_done");
+            } else {
+                done(win, "talk_blocked_needs_default");
+            }
+        }
+        kind::SPEED_DIAL => {
+            let names = |n: &str| u.name_for(n);
+            match lists::set_speed_dial(&u.k.text("speed_dial"), &typed, &names) {
+                Some(t) => {
+                    u.k.set(
+                        talk::settings::MAIN,
+                        "speed_dial",
+                        serde_json::Value::String(t),
+                    );
+                    crate::save(phone, u);
+                }
+                None => done(win, "talk_speed_dial_hint"),
+            }
+        }
+        kind::QUICK_REPLIES => {
+            let mut r = replies(u);
+            r.push(typed.trim().to_string());
+            u.k.set(
+                talk::settings::MESSAGE_EXTRAS,
+                "quick_replies",
+                serde_json::Value::String(lists::quick_replies_text(&r)),
+            );
+            crate::save(phone, u);
+        }
+        _ => {}
+    }
+    win.set_list_add_text(SharedString::new());
+    refresh(win, phone, u, &which);
+}
+
+/// The note dialog's Save.
+pub(crate) fn save_note(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui) {
+    let Some((id, start)) = u.more.list.note_for.take() else {
+        return;
+    };
+    let text = win.get_note_text().to_string();
+    let t = text.trim();
+    let _ = talk::notes::set(
+        &mut u.k.notes,
+        &id,
+        start,
+        if t.is_empty() { None } else { Some(t) },
+        phone.now(),
+    );
+    crate::save(phone, u);
+    let which = u.more.list.page.kind.clone();
+    refresh(win, phone, u, &which);
+}
+
+/// Tapping an item.
+pub(crate) fn tapped(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, i: usize) {
+    let tap = u
+        .more
+        .list
+        .page
+        .items
+        .get(i)
+        .map(|x| x.tap.clone())
+        .unwrap_or_default();
+    if !tap.is_empty() {
+        act(win, phone, u, &tap);
+    }
+}
+
+/// One of an item's buttons.
+pub(crate) fn button(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, i: usize, b: usize) {
+    let a = u
+        .more
+        .list
+        .page
+        .items
+        .get(i)
+        .and_then(|x| x.actions.get(b))
+        .map(|x| x.1.clone())
+        .unwrap_or_default();
+    act(win, phone, u, &a);
+}
+
+/// The header card's button.
+pub(crate) fn header(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui) {
+    let a = u
+        .more
+        .list
+        .page
+        .header_action
+        .as_ref()
+        .map(|x| x.1.clone())
+        .unwrap_or_default();
+    act(win, phone, u, &a);
+}
+
+/// Back from a list.
+pub(crate) fn back(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui) {
+    let to = u.more.list.back_to;
+    match to {
+        screen::SETTINGS => crate::show_settings(win, u),
+        screen::CONVERSATION => {
+            if let Some(c) = u.thread.clone() {
+                crate::open_conversation(win, phone, u, c);
+            } else {
+                crate::show_tab(win, phone, u);
+                win.set_screen(screen::TABS);
+            }
+        }
+        screen::CONTACT => {
+            if let Some(i) = u.person {
+                crate::open_person(win, phone, u, i);
+            }
+        }
+        screen::CALL => win.set_screen(screen::CALL),
+        _ => {
+            crate::show_tab(win, phone, u);
+            win.set_screen(screen::TABS);
+        }
+    }
+}

@@ -421,6 +421,14 @@ pub fn photo_ops(raw_id: Option<&str>, photo: Option<&[u8]>) -> Vec<Op> {
     ops
 }
 
+/// Bytes from the shell's base64 (a stream read, a blob).
+pub fn unbase64(text: &str) -> Option<Vec<u8>> {
+    use base64::Engine as _;
+    base64::engine::general_purpose::STANDARD
+        .decode(text.trim())
+        .ok()
+}
+
 /// The ops that delete a contact from Android (each of its raw contacts; Android tells the accounts).
 pub fn delete_ops(raw: &[String]) -> Vec<Op> {
     raw.iter()
