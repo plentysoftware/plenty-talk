@@ -97,7 +97,7 @@ pub(crate) fn open_edit(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, i: O
         Some(pc) => (pc.contact.clone(), pc.lookup.clone(), pc.raw.clone()),
         None => (Contact::default(), String::new(), Vec::new()),
     };
-    if !c.id.is_empty() {
+    if !c.id.is_empty() && talk_logic::shared::private_id(&c.id).is_none() {
         c.photo = photo_of(phone, &c.id);
         c.colour = u.colours.get(&lookup).cloned();
     }
@@ -270,13 +270,13 @@ fn save_edit(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui) {
         return;
     }
     let c = edit::tidy(&e.now);
-    let ok = match e.raw.first() {
-        Some(raw) => {
-            let mut ops = talk_logic::rows::update_ops(raw, &c, &group_ids(phone));
-            if c.photo != e.before.photo {
-                ops.extend(talk_logic::rows::photo_ops(Some(raw), c.photo.as_deref()));
-            }
-            let ok = phone.batch(talk_logic::rows::CONTACTS_AUTHORITY, &ops);
+    let private = talk_logic::shared::private_id(&e.before.id).map(str::to_string);
+    let ok = match (private, e.raw.first().cloned()) {
+        (Some(id), _) => {
+            let ok =
+                u.k.store
+                    .as_ref()
+                    .is_some_and(|st| talk_logic::shared::save(st, &id, &c, phone.now()));
             if ok && c.colour != e.before.colour {
                 u.k.set_colour(&e.lookup, c.colour.as_deref(), phone.now());
             }
@@ -285,7 +285,26 @@ fn save_edit(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui) {
             }
             ok
         }
-        None => add_contact(phone, u, &c),
+        (None, raw) => match raw {
+            Some(raw) => {
+                let mut ops = talk_logic::rows::update_ops(&raw, &c, &group_ids(phone));
+                if c.photo != e.before.photo {
+                    ops.extend(talk_logic::rows::photo_ops(
+                        Some(raw.as_str()),
+                        c.photo.as_deref(),
+                    ));
+                }
+                let ok = phone.batch(talk_logic::rows::CONTACTS_AUTHORITY, &ops);
+                if ok && c.colour != e.before.colour {
+                    u.k.set_colour(&e.lookup, c.colour.as_deref(), phone.now());
+                }
+                if ok {
+                    crate::load_contacts(phone, u);
+                }
+                ok
+            }
+            None => add_contact(phone, u, &c),
+        },
     };
     if !ok {
         phone.ask(&["android.permission.WRITE_CONTACTS"]);
@@ -310,7 +329,10 @@ pub(crate) fn delete_contact(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui,
         return;
     };
     let mut c = pc.contact.clone();
-    c.photo = photo_of(phone, &c.id);
+    let private = talk_logic::shared::private_id(&c.id).map(str::to_string);
+    if private.is_none() {
+        c.photo = photo_of(phone, &c.id);
+    }
     c.colour = u.colours.get(&pc.lookup).cloned();
     let title = c.display(u.k.on("start_name_with_surname"));
     let use_bin = u.k.on("use_recycle_bin");
@@ -327,10 +349,18 @@ pub(crate) fn delete_contact(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui,
     } else {
         None
     };
-    if !phone.batch(
-        talk_logic::rows::CONTACTS_AUTHORITY,
-        &talk_logic::rows::delete_ops(&pc.raw),
-    ) {
+    let gone = match &private {
+        Some(id) => {
+            u.k.store
+                .as_ref()
+                .is_some_and(|st| talk_logic::shared::delete(st, id, phone.now()))
+        }
+        None => phone.batch(
+            talk_logic::rows::CONTACTS_AUTHORITY,
+            &talk_logic::rows::delete_ops(&pc.raw),
+        ),
+    };
+    if !gone {
         if let Some(id) = &bin_id {
             bin::forget(&u.k, id);
         }
@@ -456,6 +486,12 @@ pub(crate) fn settings_action(
     if phone.shared_action(id, row, done) {
         return;
     }
+    if crate::permission_tapped(u.f, phone, id) {
+        return;
+    }
+    if shared_action(win, phone, u, id) {
+        return;
+    }
     use talk_logic::lists::kind;
     let list = match id {
         "open_voicemail" => Some(kind::VOICEMAIL),
@@ -504,6 +540,27 @@ pub(crate) fn settings_action(
         ),
         _ => {}
     }
+}
+
+/// The shared pages' own actions (Plenty Core's `actions::action`): About's links and version numbers, Help, the
+/// Plenty Software row, and Android's own pages. False when it isn't one.
+fn shared_action(win: &TalkWindow, phone: &dyn AppPhone, u: &Ui, id: &str) -> bool {
+    use plenty_ui::actions::{action, Do, System};
+    let app = talk_logic::pages::app(u.f);
+    match action(id, &app, "") {
+        Some(Do::Open(link)) => phone.open_link(&link),
+        Some(Do::Copy(text)) => {
+            phone.copy_text(&app.name, &text);
+            win.set_undo_label(SharedString::new());
+            win.set_message(talk_logic::w("plenty_about_version_copied").into());
+        }
+        Some(Do::System(System::Accessibility)) => phone.open_system("accessibility"),
+        Some(Do::System(System::Notifications)) => phone.open_system("notifications"),
+        Some(Do::System(System::AppDetails)) => phone.open_system("app"),
+        // Reset settings is on Advanced, which these apps haven't got
+        Some(Do::Confirm { .. } | Do::ResetSettings) | None => return false,
+    }
+    true
 }
 
 /// The vCard viewer for a .vcf's bytes.
@@ -765,10 +822,23 @@ pub(crate) fn wire(win: &TalkWindow, phone: Rc<dyn AppPhone>, u: Shared) {
     {
         let u = u.clone();
         let ww = ww.clone();
-        crate::wire_colour(win, move |_key, colour| {
+        crate::wire_colour(win, move |key, colour| {
             let (Some(w), Ok(mut s)) = (ww.upgrade(), u.try_borrow_mut()) else {
                 return;
             };
+            // Make it yours' colours
+            if key != "contact" {
+                if talk_logic::pages::set_shared(
+                    &mut s.k,
+                    key,
+                    &plenty_ui::settings::Value::Int(i64::from(colour)),
+                ) {
+                    let _ = s.k.save();
+                    crate::apply_look(&w, &s);
+                }
+                crate::show_settings(&w, &mut s);
+                return;
+            }
             if let Some(e) = s.more.editing.as_mut() {
                 e.now.colour = Some(talk::colour::hex(colour));
             }

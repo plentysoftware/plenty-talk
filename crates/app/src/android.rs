@@ -402,6 +402,21 @@ impl AppPhone for Android {
     fn open_system(&self, page: &str) {
         let _ = plenty_shell::files::open_system(self.0, page);
     }
+    fn has_permission(&self, permission: &str) -> bool {
+        plenty_shell::permission::has(self.0, permission)
+    }
+    fn region(&self) -> String {
+        plenty_shell::phone::country(self.0).unwrap_or_default()
+    }
+    fn first_day(&self) -> Option<i32> {
+        plenty_shell::phone::first_day(self.0, None)
+    }
+    fn phone_dark(&self) -> bool {
+        plenty_shell::screen::phone_dark(self.0)
+    }
+    fn copy_text(&self, label: &str, text: &str) {
+        let _ = plenty_shell::crash::copy_details(self.0, label, text);
+    }
     fn share_file(&self, name: &str, mime: &str, bytes: &[u8]) -> bool {
         let Some(path) = plenty_shell::files::shared_file(self.0, name) else {
             return false;
@@ -738,7 +753,31 @@ fn client(p: &ShellPhone) -> Option<std::sync::Arc<plenty_sync::Client>> {
             let store =
                 std::sync::Arc::new(plenty_store::Store::open(&files.join("connect")).ok()?);
             if let Some(dir) = files.parent() {
-                let left = plenty_store::takeover::read_left(dir, &["plenty_connect"]);
+                use plenty_sync::shared_contacts as shared;
+                let left = plenty_store::takeover::read_left(
+                    dir,
+                    &[
+                        "plenty_connect",
+                        shared::KOTLIN_PREFS,
+                        shared::KOTLIN_PULL_PREFS,
+                    ],
+                );
+                let plain = |name: &str| -> std::collections::BTreeMap<String, serde_json::Value> {
+                    left.prefs
+                        .get(name)
+                        .map(|m| m.iter().map(|(k, v)| (k.clone(), v.plain())).collect())
+                        .unwrap_or_default()
+                };
+                // 0.20.4's shared contacts: the same private contacts stay in step, nothing comes down twice
+                let n = shared::take_over(
+                    store.as_ref(),
+                    &plain(shared::KOTLIN_PREFS),
+                    &plain(shared::KOTLIN_PULL_PREFS),
+                )
+                .unwrap_or(0);
+                if n > 0 {
+                    p.log(&format!("connect: took over {n} shared contacts"));
+                }
                 if let Some(old) = left.prefs.get("plenty_connect") {
                     let old: std::collections::BTreeMap<String, serde_json::Value> =
                         old.iter().map(|(k, v)| (k.clone(), v.plain())).collect();
@@ -807,9 +846,22 @@ fn connect_round(p: &ShellPhone) -> Result<(usize, usize), String> {
     let hook = Hook(p);
     let mut k = kept(p);
     talk_logic::sync::scan_all(&mut k, &hook);
-    let _ = c.hello();
+    let hello = c.hello().ok();
+    // contacts shared with you (the household's in "Family", groups shared with you), kept as private contacts, first
+    if let Some(st) = &k.store {
+        let book = talk_logic::shared::Book {
+            store: st,
+            now: now(),
+        };
+        match plenty_sync::shared_contacts::sync(&c, &book, hello.as_ref()) {
+            Ok(n) => p.log(&format!("shared contacts: got {n}")),
+            Err(e) if e.code == "unreachable" => return Err(e.message),
+            Err(e) => p.log(&format!("shared contacts: {}", e.code)),
+        }
+    }
+    let theirs = |r: &talk_logic::sync::SyncRecord| plenty_sync::shared_contacts::handles(&c, r);
     let result = match &k.store {
-        Some(st) => plenty_sync::Engine::new(&c, &talk_logic::sync::Source(st))
+        Some(st) => plenty_sync::Engine::new(&c, &talk_logic::sync::Source(st, &theirs))
             .sync()
             .map(|r| (r.sent, r.received))
             .map_err(|e| e.message),
@@ -1049,6 +1101,8 @@ fn sync_action(
             std::thread::spawn(move || {
                 if let Some(c) = client(p) {
                     let _ = c.leave(all);
+                    // shared contacts stay as ordinary private contacts; nothing is in step any more
+                    let _ = plenty_sync::shared_contacts::forget(&c);
                 }
                 let _ = plenty_shell::background::cancel(
                     p,

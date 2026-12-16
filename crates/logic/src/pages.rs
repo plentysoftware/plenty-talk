@@ -342,6 +342,100 @@ pub fn keep_lock(k: &mut Kept, lock: &plenty_ui::lock::Lock) {
     }
 }
 
+/// The person's shared settings (look, accessibility, language and region), from 0.20.4's own `Prefs` keys.
+pub fn shared(k: &Kept) -> plenty_ui::shared::Shared {
+    plenty_ui::shared::Shared::from_prefs(&k.files.get(MAIN).cloned().unwrap_or_default())
+}
+
+/// A shared setting changed (Make it yours, Accessibility, Language and region, Format), kept under its own key in
+/// `Prefs` as 0.20.4 kept it; nothing else is written. False when it isn't a shared one.
+pub fn set_shared(k: &mut Kept, key: &str, v: &plenty_ui::settings::Value) -> bool {
+    let mut s = shared(k);
+    if !s.set(key, v) {
+        return false;
+    }
+    let f = k.files.entry(MAIN.to_string()).or_default();
+    match s.to_prefs().remove(key) {
+        Some(x) => {
+            f.insert(key.to_string(), x);
+        }
+        None => {
+            f.remove(key);
+        }
+    }
+    true
+}
+
+/// What the projects the apps are built with are, for About.
+pub fn credits() -> Vec<String> {
+    [
+        "Plenty Core (GPL-3.0)",
+        "Slint (GPL-3.0)",
+        "whisper.cpp (MIT), with FUTO's voice models",
+        "serde and serde_json (MIT or Apache-2.0)",
+        "rusqlite and SQLite (MIT, public domain)",
+        "Ideas from Fossify Phone, Messages and Contacts (GPL-3.0), which 0.20.4 was built on",
+    ]
+    .iter()
+    .map(|s| s.to_string())
+    .collect()
+}
+
+/// What Plenty Core's shared pages need: `phone_country` the phone's region ("AU"), `today` the date.
+pub fn ctx(
+    f: Flavour,
+    k: &Kept,
+    phone_country: &str,
+    phone_first_day: Option<i32>,
+    today: (i32, u32, u32),
+) -> plenty_ui::shared::Ctx {
+    let (bar, accent) = f.colours();
+    let l = lock(k);
+    let online = vec![
+        Row::Note {
+            text: w("talk_online_connect"),
+        },
+        Row::Note {
+            text: w("talk_online_words"),
+        },
+    ];
+    plenty_ui::shared::Ctx {
+        app: app(f),
+        bar,
+        accent,
+        phone_country: phone_country.to_string(),
+        phone_first_day,
+        today,
+        licence: "GPL-3.0".into(),
+        credits: credits(),
+        internet: true,
+        your_data: Vec::new(),
+        lock: (l.on, l.after_ms),
+        online,
+    }
+}
+
+/// The shared pages Plenty Core builds (Make it yours, Accessibility, Language and region, Format, About), or
+/// `None` for any other.
+pub fn shared_page(k: &Kept, id: &str, cx: &plenty_ui::shared::Ctx) -> Option<Page> {
+    use plenty_ui::settings::ids as shared_ids;
+    if !matches!(
+        id,
+        shared_ids::MAKE_IT_YOURS
+            | shared_ids::ACCESSIBILITY
+            | shared_ids::LANGUAGE
+            | shared_ids::FORMAT
+            | shared_ids::ABOUT
+    ) {
+        return None;
+    }
+    let nav = plenty_ui::shared::Nav {
+        stack: vec![id.to_string()],
+        ..plenty_ui::shared::Nav::default()
+    };
+    Some(nav.page(&shared(k), cx, &|_| None))
+}
+
 /// Hide from screenshots (on unless turned off: family answer 23).
 pub fn hide_screens(k: &Kept) -> bool {
     k.files
@@ -502,5 +596,37 @@ mod tests {
         toggled(Flavour::Phone, &mut k, "talk_tab_contacts", false);
         assert_eq!(Flavour::Phone.shown_tabs(&hidden_tabs(&k)).len(), 1);
         assert_eq!(hidden_tabs(&k), vec![Tab::Calls]);
+    }
+
+    #[test]
+    fn the_shared_pages_open_and_keep_their_own_key() {
+        use plenty_ui::settings::{ids as shared_ids, Value as V};
+        let (_d, mut k) = kept();
+        k.set(MAIN, SECURE_SCREEN, json!(false));
+        let cx = ctx(Flavour::Talk, &k, "AU", None, (2026, 12, 17));
+        // every row on the main page opens a page: Plenty Core builds the five shared ones
+        for id in [
+            shared_ids::MAKE_IT_YOURS,
+            shared_ids::ACCESSIBILITY,
+            shared_ids::LANGUAGE,
+            shared_ids::FORMAT,
+            shared_ids::ABOUT,
+        ] {
+            let p = shared_page(&k, id, &cx).unwrap();
+            assert_eq!(p.id, id);
+            assert!(!p.sections.is_empty());
+        }
+        assert!(shared_page(&k, ids::CALLS, &cx).is_none());
+        assert!(set_shared(&mut k, "plenty_bold", &V::Bool(true)));
+        assert!(set_shared(&mut k, "plenty_accent_color", &V::Int(0x17A35B)));
+        assert!(!set_shared(&mut k, "dialpad_beeps", &V::Bool(true)));
+        assert_eq!(k.get(MAIN, "plenty_bold"), Some(json!(true)));
+        assert_eq!(
+            k.get(MAIN, "plenty_accent_color"),
+            Some(json!(i64::from((0xFF17_A35Bu32) as i32)))
+        );
+        assert!(shared(&k).choices.bold);
+        // only the key changed is written: Hide from screenshots stays as the person left it
+        assert!(!hide_screens(&k));
     }
 }

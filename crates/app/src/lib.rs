@@ -218,6 +218,24 @@ pub trait AppPhone {
     fn open_app(&self, _package: &str) {}
     /// Opens one of Android's own settings pages (`plenty_shell::files::open_system`'s names).
     fn open_system(&self, _page: &str) {}
+    /// Whether the app has an Android permission.
+    fn has_permission(&self, _permission: &str) -> bool {
+        false
+    }
+    /// The phone's region ("AU"), "" when it can't be read.
+    fn region(&self) -> String {
+        String::new()
+    }
+    /// The first day of the week for the phone's region (Format's examples).
+    fn first_day(&self) -> Option<i32> {
+        None
+    }
+    /// Whether the phone is in its dark look (for "Follow the phone").
+    fn phone_dark(&self) -> bool {
+        true
+    }
+    /// Puts words on the clipboard (About's version numbers).
+    fn copy_text(&self, _label: &str, _text: &str) {}
 }
 
 // App lock's screen (Plenty Core's, as Bookmarks): `open_lock` and `wire_lock`
@@ -481,6 +499,12 @@ fn load_contacts(phone: &dyn AppPhone, u: &mut Ui) {
         .query(&talk_logic::rows::contacts_query())
         .map(|r| talk_logic::rows::contacts_from_rows(&r, &groups))
         .unwrap_or_default();
+    // private contacts (only in Plenty apps), the household's "Family" among them, as 0.20.4
+    if u.k.on("show_private_contacts") {
+        if let Some(st) = &u.k.store {
+            u.contacts.extend(talk_logic::shared::phone_contacts(st));
+        }
+    }
     let surname = u.k.on("start_name_with_surname");
     u.contacts
         .sort_by_key(|c| c.contact.display(surname).to_lowercase());
@@ -1225,7 +1249,13 @@ fn refresh_call_state(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui) {
 
 fn show_settings(win: &TalkWindow, u: &mut Ui) {
     let page = match u.settings_stack.last() {
-        Some(id) => talk_logic::pages::page(u.f, &u.k, id).or_else(|| u.phone.shared_page(id)),
+        Some(id) => talk_logic::pages::page(u.f, &u.k, id)
+            .or_else(|| u.phone.shared_page(id))
+            .or_else(|| talk_logic::pages::shared_page(&u.k, id, &settings_ctx(u)))
+            .or_else(|| {
+                (id == plenty_ui::settings::ids::PERMISSIONS)
+                    .then(|| permissions_page(u.f, u.phone.as_ref()))
+            }),
         None => Some(talk_logic::pages::main(u.f)),
     };
     let Some(p) = page else {
@@ -1252,6 +1282,112 @@ fn show_settings(win: &TalkWindow, u: &mut Ui) {
     u.settings_rows = p.sections.iter().map(|s| s.rows.clone()).collect();
     win.set_settings_sections(settings_sections(&p));
     win.set_screen(screen::SETTINGS);
+}
+
+/// What Plenty Core's shared Settings pages need.
+fn settings_ctx(u: &Ui) -> plenty_ui::shared::Ctx {
+    let now = u.phone.now();
+    let (_, y, m, d) = civil(now + u.phone.offset(now));
+    talk_logic::pages::ctx(
+        u.f,
+        &u.k,
+        &u.phone.region(),
+        u.phone.first_day(),
+        (i32::try_from(y).unwrap_or(2026), m, d),
+    )
+}
+
+const PERM_CONTACTS: &[&str] = &[
+    "android.permission.READ_CONTACTS",
+    "android.permission.WRITE_CONTACTS",
+];
+const PERM_PHONE: &[&str] = &[
+    "android.permission.READ_PHONE_STATE",
+    "android.permission.CALL_PHONE",
+];
+const PERM_CALL_LOG: &[&str] = &[
+    "android.permission.READ_CALL_LOG",
+    "android.permission.WRITE_CALL_LOG",
+];
+const PERM_SMS: &[&str] = &[
+    "android.permission.READ_SMS",
+    "android.permission.SEND_SMS",
+    "android.permission.RECEIVE_SMS",
+];
+const PERM_NOTIFICATIONS: &[&str] = &["android.permission.POST_NOTIFICATIONS"];
+
+/// What each app may ask for, and why (Settings › Permissions): the row's id, its words, Android's permissions.
+fn needs(f: Flavour) -> Vec<(&'static str, String, String, &'static [&'static str])> {
+    let mut out = vec![(
+        "contacts",
+        w("plenty_perm_contacts"),
+        w("plenty_perm_contacts_why"),
+        PERM_CONTACTS,
+    )];
+    if f.calls() {
+        out.push((
+            "phone",
+            w("plenty_perm_phone"),
+            w("plenty_perm_phone_why"),
+            PERM_PHONE,
+        ));
+        out.push((
+            "call_log",
+            w("plenty_perm_call_log"),
+            w("plenty_perm_call_log_why"),
+            PERM_CALL_LOG,
+        ));
+    }
+    if f.texting() {
+        out.push(("sms", w("talk_perm_sms"), w("talk_perm_sms_why"), PERM_SMS));
+    }
+    out.push((
+        "notifications",
+        w("plenty_perm_notifications"),
+        w("talk_perm_notifications_why"),
+        PERM_NOTIFICATIONS,
+    ));
+    out
+}
+
+/// Settings › Permissions: each thing the app may ask for, Allowed or Not allowed, then Android's own page.
+fn permissions_page(f: Flavour, phone: &dyn AppPhone) -> plenty_ui::settings::Page {
+    let list: Vec<plenty_ui::settings::Need> = needs(f)
+        .into_iter()
+        .map(|(id, title, why, perms)| plenty_ui::settings::Need {
+            id,
+            title,
+            why,
+            allowed: perms.iter().all(|p| phone.has_permission(p)),
+        })
+        .collect();
+    plenty_ui::settings::permissions(&list, Vec::new())
+}
+
+/// A Permissions row tapped: Android's question when it isn't allowed, else the app's page in Android's settings.
+/// False when it isn't one.
+pub(crate) fn permission_tapped(f: Flavour, phone: &dyn AppPhone, id: &str) -> bool {
+    let Some((_, _, _, perms)) = needs(f).into_iter().find(|n| n.0 == id) else {
+        return false;
+    };
+    if perms.iter().all(|p| phone.has_permission(p)) {
+        phone.open_system("app");
+    } else {
+        phone.ask(perms);
+    }
+    true
+}
+
+/// The person's look (Make it yours, Accessibility) on the window.
+pub(crate) fn apply_look(win: &TalkWindow, u: &Ui) {
+    let (bar, accent) = u.f.colours();
+    apply_theme(
+        win,
+        &talk_logic::pages::shared(&u.k).choices,
+        u.phone.phone_dark(),
+        bar,
+        accent,
+    );
 }
 
 fn first_open_words(win: &TalkWindow, f: Flavour) {
@@ -1419,6 +1555,8 @@ pub fn run(win: &TalkWindow, phone: Rc<dyn AppPhone>, opened: Option<String>) {
         more: more::More::default(),
         phone: phone.clone(),
     }));
+    // the person's own look (Make it yours, Accessibility), as 0.20.4 kept it
+    apply_look(win, &u.borrow());
     win.set_app_name(f.name().into());
     win.set_app_colour(col(bar));
     let logo: &[u8] = match f {
@@ -2049,6 +2187,16 @@ fn wire(win: &TalkWindow, phone: Rc<dyn AppPhone>, u: Shared) {
                 Some(c @ plenty_ui::settings::Row::Choice { .. }) => {
                     shared_rows::open_choice(&w, &c);
                 }
+                // Make it yours' app colour and accent
+                Some(plenty_ui::settings::Row::Colour {
+                    title,
+                    key,
+                    palette,
+                    chosen,
+                    ..
+                }) => {
+                    open_colour(&w, &title, key, &palette, chosen);
+                }
                 _ => {}
             }
         });
@@ -2078,6 +2226,14 @@ fn wire(win: &TalkWindow, phone: Rc<dyn AppPhone>, u: Shared) {
                 let f = s.f;
                 if talk_logic::pages::toggled(f, &mut s.k, key, on) {
                     save(phone.as_ref(), &mut s);
+                } else if talk_logic::pages::set_shared(
+                    &mut s.k,
+                    key,
+                    &plenty_ui::settings::Value::Bool(on),
+                ) {
+                    // Make it yours and Accessibility's switches, kept as 0.20.4 kept them
+                    save(phone.as_ref(), &mut s);
+                    apply_look(&w, &s);
                 }
                 show_settings(&w, &mut s);
             }

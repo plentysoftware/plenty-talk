@@ -262,6 +262,11 @@ pub(crate) fn chose(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, i: i32) 
     if talk_logic::pages::chosen(&mut u.k, key, v) {
         crate::save(phone, u);
         refresh(win, u);
+    } else if talk_logic::pages::set_shared(&mut u.k, key, v) {
+        // Make it yours, Accessibility, Language and region, Format: kept as 0.20.4 kept them
+        crate::save(phone, u);
+        crate::apply_look(win, u);
+        refresh(win, u);
     } else if phone.shared_choice(key, v) {
         refresh(win, u);
     }
