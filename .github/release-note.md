@@ -1,5 +1,22 @@
-** 0.20.4 (beta)**
+**Plenty Talk, Phone, Messages and Contacts 0.21.0 (beta): rewritten in Rust on Plenty Core**
 
-- Plenty Talk, Phone, Messages and Contacts each keep their settings on your Plenty Connect server, privately (needs Plenty Connect 0.21.3): a new phone gets them back.
-- "Message not sent" says "this person" now, in plain Australian English.
-- About has a Privacy row, the same in every Plenty app. Sync now says when it's done, and big moves to a new phone go a piece at a time.
+All four apps update together, in place. Your settings, call notes, private contacts, archived conversations, drafts and the recycle bin come across by themselves the first time each one opens. Your contacts, calls and texts stay where they always were, in Android's own lists.
+
+**New**
+- **Use the app during a call.** Opening Talk (or Phone, Messages or Contacts) while you're on a call no longer jumps to the call screen. A call bar sits at the top with Mute, Speaker and End; tap it for the full call screen, and **Back to Talk** leaves the call running. If you tap Call while already on one, it asks: Add call, Swap or Cancel. An incoming call still rings full screen.
+- **Scam checks, on the phone.** Incoming calls and texts are checked against the patterns scammers use (one-ring numbers on international networks, a number made to look like your own, a text with a link and scam wording) and the numbers you've marked **This is a scam**. Mark any number **Not a scam**. **Send scam numbers to voicemail** is there if you want it (off to start). Numbers are never sent anywhere for this. There's no downloaded scam list: no free list covers Australian numbers, so that download is off.
+- **Missed-call notifications** with Call back and Text, now that Talk is the phone app that has to post them.
+- **A colour for each person,** from a wheel or picked from their photo. It shows round their photo, on their page, in their texts and when they call, and travels with the contact.
+- **Voicemail turned into words on the phone,** for carriers with visual voicemail: one download of the speech model (about 80 MB, from FUTO) after you say yes. Nothing you hear is sent anywhere.
+- **Pair with another device** by QR code, the six digits checked on both, then contacts, call history (with notes) and texts stay in step every 15 minutes over your own Wi-Fi, encrypted.
+- **Backups** daily or weekly, keeping as many as you choose, and locked with a password if you like.
+- First open is one screen, then one step to make it your phone and texting app. Settings, the recycle bin, Make it yours and Your data look and work like every Plenty app.
+
+**Still here**
+- Pinned people, Needs you, the dialler and speed dial, call notes, hold, merge and swap, blocking and Silence unknown callers.
+- Texts and picture messages, archive, quick replies, the Copy button for one-time codes, reactions from iPhones and Google Messages, picture messages as big as your carrier allows.
+- Every account in one list, private contacts shared between the four apps, the 30-day recycle bin, Plenty Connect and sync through a folder.
+
+**Not in 0.21.0 yet:** choosing a SIM for each number and a ringtone for each person, and a downloaded scam list.
+
+Needs Android 8.0 or newer. App 0.21.0 · Plenty Core (version set at release).
