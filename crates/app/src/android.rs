@@ -156,6 +156,28 @@ impl AppPhone for Android {
     fn over_lock(&self, on: bool) {
         let _ = plenty_shell::screen::over_lock(self.0, on);
     }
+    fn batch(&self, authority: &str, ops: &[rows::Op]) -> bool {
+        rows::batch(self.0, authority, ops).is_some()
+    }
+    fn insert(&self, uri: &str, values: &Map<String, serde_json::Value>) -> bool {
+        rows::insert(self.0, uri, values).is_some()
+    }
+    fn pick_photo(&self, then: Box<dyn FnOnce(Option<Vec<u8>>) + Send>) {
+        let p: &'static ShellPhone = self.0;
+        let _ = plenty_shell::files::pick(p, &plenty_shell::files::Pick::Image, move |got| {
+            then(
+                got.and_then(|address| plenty_shell::files::read(p, &address).ok())
+                    .filter(|b| b.len() < 64 * 1024 * 1024),
+            );
+        });
+    }
+    fn share_file(&self, name: &str, mime: &str, bytes: &[u8]) -> bool {
+        let Some(path) = plenty_shell::files::shared_file(self.0, name) else {
+            return false;
+        };
+        std::fs::write(&path, bytes).is_ok()
+            && plenty_shell::files::share_file(self.0, &path, mime, name).is_ok()
+    }
 }
 
 /// The Talk family's events (handover §8.3): every answer is plain Rust from `talk-logic`.

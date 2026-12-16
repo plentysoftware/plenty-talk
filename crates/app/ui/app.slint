@@ -4,9 +4,10 @@
 // 2026); Settings. One window for all four apps: Phone, Messages and Contacts are Talk's screens without the parts
 // they don't have. Made only of plenty-ui pieces (plenty.slint and people.slint).
 import { PlentyTheme, PlentyWindow, FirstOpen, Point, TopBar, BottomBar, Tab, Card, Row, Button, MainAction, IconButton, EmptyScreen, SectionTitle, SettingsPage, SettingsList, SettingsSectionData, SettingsRowData, Dialog, Message, NeedsYou, NeedRow, TextBox } from "@plenty/plenty.slint";
+import { FormScreen, RecycleBin, BinItem, SwatchPicker, SwitchRow, ColourPicker } from "@plenty/plenty.slint";
 import { Person, PinnedPeople, PinnedPerson, RoundCallButton, CallGrid, CallKey, CallCard, CallBar, DialKeys } from "@plenty/people.slint";
 import { ListView, ScrollView } from "std-widgets.slint";
-export { PlentyTheme, SettingsSectionData, SettingsRowData, Point, Tab, NeedRow, PinnedPerson, CallKey }
+export { BinItem, PlentyTheme, SettingsSectionData, SettingsRowData, Point, Tab, NeedRow, PinnedPerson, CallKey }
 
 // A line in Calls: who, how many, the direction and time, the call note, the scam label.
 export struct CallLine { title: string, line: string, note: string, warning: string, initial: string, colour: color, ink: color, spoken: string, missed: bool, head: string }
@@ -19,6 +20,8 @@ export struct Bubble { text: string, mine: bool, time: string, head: string, rea
 // A row on a contact's page: a group label, or a value with its kind and an action.
 export struct DetailLine { label: string, value: string, kind: string, action: string, group: bool }
 // A dialpad match.
+export struct EditLine { key: string, label: string, value: string, kind: string, on: bool }
+
 export struct MatchLine { title: string, number: string, initial: string, colour: color, ink: color }
 
 export component TalkWindow inherits PlentyWindow {
@@ -119,6 +122,8 @@ export component TalkWindow inherits PlentyWindow {
     in property <color> person-colour;
     in property <color> person-ink;
     in property <[DetailLine]> details;
+    in property <image> person-photo;
+    in property <bool> person-has-photo;
     callback person-call();
     callback person-text();
     callback detail-tapped(int);
@@ -179,9 +184,93 @@ export component TalkWindow inherits PlentyWindow {
     in-out property <string> message;
     callback sub-back();
 
-    depth: (root.ask-open ? 1 : 0) + (root.screen >= 4 && root.screen != 7 ? 1 : 0) + (root.screen == 7 && !root.call-ringing ? 1 : 0) + (root.screen == 2 ? 1 : 0);
+    // Edit contact and New contact (handover §6.2)
+    in property <string> edit-title;
+    in property <[EditLine]> edit-lines;
+    in-out property <bool> edit-asking;
+    in property <string> edit-initial;
+    in property <color> edit-colour;
+    in property <color> edit-ink;
+    in property <image> edit-photo;
+    in property <bool> edit-has-photo;
+    in property <[color]> edit-swatches;
+    in property <[string]> edit-swatch-spoken;
+    in-out property <int> edit-swatch: -1;
+    in property <bool> edit-can-delete;
+    in property <string> w-save;
+    in property <string> w-throw-title;
+    in property <string> w-throw;
+    in property <string> w-keep;
+    in property <string> w-change-photo;
+    in property <string> w-add-photo;
+    in property <string> w-remove-photo;
+    in property <string> w-colour-wheel;
+    in property <string> w-automatic;
+    in property <string> w-delete-contact;
+    in property <string> w-edit;
+    in property <string> w-pick-from-photo;
+    in property <string> w-use;
+    callback person-edit();
+    callback new-contact();
+    callback edit-back();
+    callback edit-save();
+    callback edit-throw();
+    callback edit-typed(int, string);
+    callback edit-tapped(int);
+    callback edit-photo-pick();
+    callback edit-photo-remove();
+    callback edit-swatch-picked(int);
+    callback edit-wheel();
+    callback edit-automatic();
+    callback edit-delete();
+    callback colour-from-photo();
+    // the colour dialog (handover §6.3), driven by Plenty Core's colour_glue
+    in-out property <int> dialog;
+    in property <string> colour-title;
+    in property <[color]> colour-palette;
+    in property <color> colour-chosen;
+    in property <image> colour-wheel;
+    in-out property <float> colour-brightness: 1.0;
+    in-out property <string> colour-code;
+    in property <string> colour-swatch;
+    in property <string> colour-brightness-label;
+    in property <string> colour-code-label;
+    in property <string> colour-hint;
+    callback colour-swatch-chosen(int);
+    callback colour-picked(length, length, length);
+    callback colour-brightness-moved(float);
+    callback colour-code-typed(string);
+    callback colour-use();
+    // a question with one red answer (Empty bin…)
+    in property <string> confirm-title;
+    in property <string> confirm-body;
+    in property <string> confirm-main;
+    callback confirm-yes();
+    // the recycle bin (handover §5.15)
+    in property <string> bin-title;
+    in property <string> bin-explain;
+    in property <string> bin-nothing;
+    in property <string> bin-empty-label;
+    in property <string> bin-restore;
+    in property <[BinItem]> bin-items;
+    in-out property <bool> bin-use: true;
+    in property <string> bin-use-label;
+    in property <string> bin-use-info;
+    in property <string> bin-export-label;
+    callback bin-use-toggled(bool);
+    callback bin-export();
+    callback bin-restored(int);
+    callback bin-emptied();
+    // the short message's button (Undo)
+    in property <string> undo-label;
+    callback undo();
+
+    depth: (root.ask-open ? 1 : 0) + (root.dialog != 0 ? 1 : 0) + (root.edit-asking ? 1 : 0) + (root.screen >= 4 && root.screen != 7 ? 1 : 0) + (root.screen == 7 && !root.call-ringing ? 1 : 0) + (root.screen == 2 ? 1 : 0);
     go-back => {
         if (root.ask-open) { root.ask-cancel(); }
+        else if (root.dialog != 0) { root.dialog = 0; }
+        else if (root.edit-asking) { root.edit-asking = false; }
+        else if (root.screen == 9) { root.edit-back(); }
         else if (root.screen == 7) { root.call-back-to-app(); }
         else if (root.screen == 8) { root.settings-back(); }
         else { root.sub-back(); }
@@ -452,7 +541,12 @@ export component TalkWindow inherits PlentyWindow {
             mute-label: root.w-mute; speaker-label: root.w-speaker; end-label: root.w-end; open-spoken: root.bar-spoken;
             open => { root.bar-open(); } mute => { root.bar-mute(); } speaker-pressed => { root.bar-speaker-pressed(); } end => { root.bar-end(); }
         }
-        TopBar { title: root.person-title; back: true; go-back => { root.sub-back(); } }
+        TopBar {
+            title: root.person-title;
+            back: true;
+            go-back => { root.sub-back(); }
+            IconButton { icon: @image-url("../../../plenty-core/crates/plenty-ui/ui/icons/edit.svg"); label: root.w-edit; clicked => { root.person-edit(); } }
+        }
         ScrollView {
             vertical-stretch: 1;
             VerticalLayout {
@@ -465,7 +559,7 @@ export component TalkWindow inherits PlentyWindow {
                         spacing: 12px;
                         HorizontalLayout {
                             alignment: center;
-                            Person { initial: root.person-initial; colour: root.person-colour; ink: root.person-ink; size: 96px; }
+                            Person { photo: root.person-photo; has-photo: root.person-has-photo; initial: root.person-initial; colour: root.person-colour; ink: root.person-ink; size: 96px; }
                         }
                         Text { text: root.person-title; color: PlentyTheme.text; font-size: 1.571rem; horizontal-alignment: center; wrap: word-wrap; }
                         HorizontalLayout {
@@ -528,6 +622,113 @@ export component TalkWindow inherits PlentyWindow {
         }
     }
 
+    if root.screen == 9: FormScreen {
+        title: root.edit-title;
+        save-label: root.w-save;
+        asking <=> root.edit-asking;
+        ask-title: root.w-throw-title;
+        throw-label: root.w-throw;
+        keep-label: root.w-keep;
+        message <=> root.message;
+        go-back => { root.edit-back(); }
+        save => { root.edit-save(); }
+        throw-away => { root.edit-throw(); }
+        VerticalLayout {
+            padding: 16px;
+            spacing: 10px;
+            HorizontalLayout {
+                alignment: center;
+                Person { photo: root.edit-photo; has-photo: root.edit-has-photo; initial: root.edit-initial; colour: root.edit-colour; ink: root.edit-ink; size: 96px; }
+            }
+            HorizontalLayout {
+                alignment: center;
+                spacing: 8px;
+                Button { label: root.edit-has-photo ? root.w-change-photo : root.w-add-photo; tonal: true; clicked => { root.edit-photo-pick(); } }
+                if root.edit-has-photo: Button { label: root.w-remove-photo; danger: true; clicked => { root.edit-photo-remove(); } }
+            }
+            SwatchPicker { colours: root.edit-swatches; spoken: root.edit-swatch-spoken; chosen <=> root.edit-swatch; picked(i) => { root.edit-swatch-picked(i); } }
+            HorizontalLayout {
+                spacing: 8px;
+                Button { label: root.w-colour-wheel; tonal: true; clicked => { root.edit-wheel(); } }
+                Button { label: root.w-automatic; clicked => { root.edit-automatic(); } }
+            }
+            for e[i] in root.edit-lines: VerticalLayout {
+                if e.kind == "head": SectionTitle { text: e.label; }
+                if e.kind == "note": Text { text: e.value; color: PlentyTheme.quiet; wrap: word-wrap; }
+                if e.kind == "text": TextBox { label: e.label; text: e.value; edited(t) => { root.edit-typed(i, t); } }
+                if e.kind == "type": Row { label: e.label; value: e.value; opens: true; clicked => { root.edit-tapped(i); } }
+                if e.kind == "remove": Row { label: e.label; danger: true; clicked => { root.edit-tapped(i); } }
+                if e.kind == "add": Button { label: e.label; tonal: true; clicked => { root.edit-tapped(i); } }
+                if e.kind == "switch": SwitchRow { label: e.label; on: e.on; toggled(on) => { root.edit-tapped(i); } }
+            }
+            if root.edit-can-delete: Button { label: root.w-delete-contact; danger: true; clicked => { root.edit-delete(); } }
+        }
+    }
+
+    if root.screen == 10: RecycleBin {
+        title: root.bin-title;
+        explain: root.bin-explain;
+        nothing: root.bin-nothing;
+        empty-label: root.bin-empty-label;
+        restore-label: root.bin-restore;
+        items: root.bin-items;
+        use-bin <=> root.bin-use;
+        use-label: root.bin-use-label;
+        use-info: root.bin-use-info;
+        export-label: root.bin-export-label;
+        use-toggled(on) => { root.bin-use-toggled(on); }
+        export => { root.bin-export(); }
+        go-back => { root.sub-back(); }
+        chosen(i) => { root.bin-restored(i); }
+        restored(i) => { root.bin-restored(i); }
+        empty => { root.bin-emptied(); }
+    }
+
+    if root.dialog == 1: Dialog {
+        title: root.colour-title;
+        main-label: root.w-use;
+        cancel-label: root.w-cancel;
+        VerticalLayout {
+            spacing: 8px;
+            HorizontalLayout {
+                alignment: center;
+                Person { photo: root.edit-photo; has-photo: root.edit-has-photo; initial: root.edit-initial; colour: root.colour-chosen; ink: (root.colour-chosen.red * 0.299 + root.colour-chosen.green * 0.587 + root.colour-chosen.blue * 0.114) > 150 ? #000000 : #FFFFFF; size: 64px; }
+            }
+            ColourPicker {
+                palette: root.colour-palette;
+                chosen: root.colour-chosen;
+                wheel: root.colour-wheel;
+                brightness <=> root.colour-brightness;
+                code <=> root.colour-code;
+                swatch-label: root.colour-swatch;
+                brightness-label: root.colour-brightness-label;
+                code-label: root.colour-code-label;
+                wheel-hint: root.colour-hint;
+                swatch(i) => { root.colour-swatch-chosen(i); }
+                picked(x, y, s) => { root.colour-picked(x, y, s); }
+                brightness-moved(v) => { root.colour-brightness-moved(v); }
+                code-typed(t) => { root.colour-code-typed(t); }
+            }
+            HorizontalLayout {
+                spacing: 8px;
+                if root.edit-has-photo: Button { label: root.w-pick-from-photo; tonal: true; clicked => { root.colour-from-photo(); } }
+                Button { label: root.w-automatic; clicked => { root.dialog = 0; root.edit-automatic(); } }
+            }
+        }
+        main => { root.colour-use(); root.dialog = 0; }
+        cancel => { root.dialog = 0; }
+    }
+
+    if root.dialog == 2: Dialog {
+        title: root.confirm-title;
+        main-label: root.confirm-main;
+        main-danger: true;
+        cancel-label: root.w-cancel;
+        main => { root.dialog = 0; root.confirm-yes(); }
+        cancel => { root.dialog = 0; }
+        Text { text: root.confirm-body; color: PlentyTheme.text; wrap: word-wrap; }
+    }
+
     if root.ask-open: Dialog {
         title: root.ask-title;
         main-label: root.ask-add;
@@ -539,11 +740,14 @@ export component TalkWindow inherits PlentyWindow {
         Text { text: root.ask-body; color: PlentyTheme.text; wrap: word-wrap; }
     }
 
-    if root.message != "" && root.screen != 8: Message {
+    if root.message != "" && root.screen != 8 && root.screen != 9: Message {
         x: 0px;
         width: root.width;
         y: root.height - self.height - 96px;
         text: root.message;
+        can-undo: root.undo-label != "";
+        action-label: root.undo-label;
+        undo => { root.undo(); root.message = ""; }
         gone => { root.message = ""; }
     }
 }

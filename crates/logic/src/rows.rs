@@ -357,6 +357,82 @@ pub fn insert_ops(c: &Contact, groups: &BTreeMap<String, i64>) -> Vec<Op> {
     ops
 }
 
+/// The query for one contact's photo (the full-size one where Android has it, else the small one in the row).
+pub fn photo_query(contact_id: &str) -> Query {
+    Query::new(DATA)
+        .columns(&["data15"])
+        .filter(
+            "contact_id = ? AND mimetype = ?",
+            &[contact_id, mime::PHOTO],
+        )
+        .max(1)
+}
+
+/// The photo's bytes from [`photo_query`]'s rows.
+pub fn photo_from_rows(rows: &[Row]) -> Option<Vec<u8>> {
+    use base64::Engine as _;
+    let text = rows.first()?.get("data15")?.as_str()?;
+    base64::engine::general_purpose::STANDARD
+        .decode(text)
+        .ok()
+        .filter(|b| !b.is_empty())
+}
+
+/// The ops that change a contact's photo: the old one taken away, and the new one (a JPEG) put in when there is
+/// one. `raw_id` is the raw contact; `None` for a contact being added in the same batch (its raw contact is op 0).
+pub fn photo_ops(raw_id: Option<&str>, photo: Option<&[u8]>) -> Vec<Op> {
+    use base64::Engine as _;
+    let mut ops = Vec::new();
+    if let Some(raw) = raw_id {
+        ops.push(Op {
+            op: "delete".into(),
+            uri: DATA.into(),
+            filter: Some((
+                "raw_contact_id = ? AND mimetype = ?".into(),
+                vec![raw.to_string(), mime::PHOTO.to_string()],
+            )),
+            ..Op::default()
+        });
+    }
+    if let Some(bytes) = photo {
+        let mut v = Map::new();
+        v.insert("mimetype".into(), json!(mime::PHOTO));
+        v.insert(
+            "data15".into(),
+            json!({ "base64": base64::engine::general_purpose::STANDARD.encode(bytes) }),
+        );
+        let mut op = Op {
+            op: "insert".into(),
+            uri: DATA.into(),
+            ..Op::default()
+        };
+        match raw_id {
+            Some(raw) => {
+                v.insert(
+                    "raw_contact_id".into(),
+                    json!(raw.parse::<i64>().unwrap_or(0)),
+                );
+            }
+            None => op.back = vec![("raw_contact_id".into(), 0)],
+        }
+        op.values = v;
+        ops.push(op);
+    }
+    ops
+}
+
+/// The ops that delete a contact from Android (each of its raw contacts; Android tells the accounts).
+pub fn delete_ops(raw: &[String]) -> Vec<Op> {
+    raw.iter()
+        .map(|r| Op {
+            op: "delete".into(),
+            uri: RAW.into(),
+            filter: Some(("_id = ?".into(), vec![r.clone()])),
+            ..Op::default()
+        })
+        .collect()
+}
+
 /// The batch that saves an edited contact in its raw contact: the kinds this app writes are replaced, every other
 /// kind (anything an account holds that isn't listed) is left untouched (handover §6.2 item 8).
 pub fn update_ops(raw_id: &str, c: &Contact, groups: &BTreeMap<String, i64>) -> Vec<Op> {
@@ -689,5 +765,22 @@ mod tests {
             outbox_values("0400", "hi", 5, 1, 3).get("type"),
             Some(&json!(4))
         );
+    }
+
+    #[test]
+    fn photos_and_deletes() {
+        let ops = photo_ops(Some("12"), Some(&[1, 2, 3]));
+        assert_eq!(ops.len(), 2);
+        assert_eq!(ops[0].op, "delete");
+        assert_eq!(ops[1].values["raw_contact_id"], 12);
+        assert_eq!(ops[1].values["data15"]["base64"], "AQID");
+        let new = photo_ops(None, Some(&[1]));
+        assert_eq!(new.len(), 1);
+        assert_eq!(new[0].back, vec![("raw_contact_id".to_string(), 0)]);
+        assert!(photo_ops(None, None).is_empty());
+        let mut r = Row::new();
+        r.insert("data15".into(), json!("AQID"));
+        assert_eq!(photo_from_rows(&[r]), Some(vec![1, 2, 3]));
+        assert_eq!(delete_ops(&["5".into()])[0].uri, RAW);
     }
 }

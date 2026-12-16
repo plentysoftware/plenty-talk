@@ -1,0 +1,658 @@
+//! The screens beyond the main ones: Edit contact and New contact with each contact's colour (handover §6.2, §6.3)
+//! and the recycle bin (§5.15). Every handler tries its one borrow; anything that answers later (Android's photo
+//! picker) comes back through the event loop to [`with_app`].
+
+use std::cell::RefCell;
+use std::rc::Rc;
+
+use slint::{ComponentHandle, SharedString};
+use talk::records::Contact;
+use talk_logic::edit::{self, Kind};
+use talk_logic::{bin, fill, w as tw};
+
+use crate::{col, model, screen, AppPhone, BinItem, EditLine, Shared, TalkWindow, Ui};
+
+/// What the extra screens keep.
+#[derive(Default)]
+pub(crate) struct More {
+    /// The contact being edited.
+    pub editing: Option<Editing>,
+    /// The bin as shown.
+    pub bin: Vec<bin::Entry>,
+    /// What Undo brings back (a bin id).
+    pub undo: Option<String>,
+    /// What the red question's yes does.
+    pub confirm: Option<String>,
+}
+
+/// A contact being edited or added.
+pub(crate) struct Editing {
+    before: Contact,
+    now: Contact,
+    lookup: String,
+    raw: Vec<String>,
+    back_to: i32,
+    lines: Vec<edit::Line>,
+}
+
+type App = (slint::Weak<TalkWindow>, Rc<dyn AppPhone>, Shared);
+
+thread_local! {
+    static APP: RefCell<Option<App>> = const { RefCell::new(None) };
+}
+
+/// Runs `f` with the window, the phone and the state, if they're all there and the state isn't borrowed.
+pub(crate) fn with_app(f: impl FnOnce(&TalkWindow, &dyn AppPhone, &mut Ui)) {
+    let app = APP.with(|a| a.borrow().clone());
+    if let Some((ww, phone, u)) = app {
+        if let (Some(win), Ok(mut s)) = (ww.upgrade(), u.try_borrow_mut()) {
+            f(&win, phone.as_ref(), &mut s);
+        }
+    }
+}
+
+/// A picture's bytes as a Slint image (nothing when it can't be read).
+pub(crate) fn image_of(bytes: &[u8], side: u32) -> Option<slint::Image> {
+    let p = plenty_ui::picture::decode(
+        bytes,
+        &plenty_ui::picture::Read {
+            max_side: side,
+            upright: true,
+        },
+    )
+    .ok()?;
+    Some(slint::Image::from_rgba8(slint::SharedPixelBuffer::<
+        slint::Rgba8Pixel,
+    >::clone_from_slice(
+        &p.to_rgba(), p.width, p.height
+    )))
+}
+
+/// A contact's photo from Android, if it has one.
+pub(crate) fn photo_of(phone: &dyn AppPhone, contact_id: &str) -> Option<Vec<u8>> {
+    if contact_id.is_empty() {
+        return None;
+    }
+    phone
+        .query(&talk_logic::rows::photo_query(contact_id))
+        .and_then(|r| talk_logic::rows::photo_from_rows(&r))
+}
+
+fn colour_now(e: &Editing) -> u32 {
+    talk::colour::of(e.now.colour.as_deref(), &e.now.display(false))
+}
+
+/// Opens Edit contact for contact `i`, or New contact with `None`.
+pub(crate) fn open_edit(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, i: Option<usize>) {
+    let (mut c, lookup, raw) = match i.and_then(|i| u.contacts.get(i)) {
+        Some(pc) => (pc.contact.clone(), pc.lookup.clone(), pc.raw.clone()),
+        None => (Contact::default(), String::new(), Vec::new()),
+    };
+    if !c.id.is_empty() {
+        c.photo = photo_of(phone, &c.id);
+        c.colour = u.colours.get(&lookup).cloned();
+    }
+    let back_to = win.get_screen();
+    u.more.editing = Some(Editing {
+        before: c.clone(),
+        now: c,
+        lookup,
+        raw,
+        back_to,
+        lines: Vec::new(),
+    });
+    win.set_edit_title(
+        w(if i.is_some() {
+            "talk_edit_contact"
+        } else {
+            "talk_new_contact"
+        })
+        .into(),
+    );
+    win.set_edit_can_delete(i.is_some());
+    win.set_edit_asking(false);
+    show_edit(win, u, true);
+    win.set_screen(screen::EDIT);
+}
+
+fn show_edit(win: &TalkWindow, u: &mut Ui, lines_too: bool) {
+    let Some(e) = u.more.editing.as_mut() else {
+        return;
+    };
+    let colour = colour_now(e);
+    let name = e.now.display(false);
+    win.set_edit_initial(plenty_ui::people::initial(&name).into());
+    win.set_edit_colour(col(colour));
+    win.set_edit_ink(col(plenty_ui::people::ink(colour)));
+    let img = e.now.photo.as_deref().and_then(|b| image_of(b, 288));
+    win.set_edit_has_photo(img.is_some());
+    win.set_edit_photo(img.unwrap_or_default());
+    let sw = edit::swatches();
+    win.set_edit_swatches(model(sw.iter().map(|c| col(*c)).collect()));
+    win.set_edit_swatch_spoken(model(
+        (0..sw.len())
+            .map(|i| {
+                SharedString::from(fill(
+                    "talk_swatch_spoken",
+                    &[&(i + 1).to_string(), &sw.len().to_string()],
+                ))
+            })
+            .collect(),
+    ));
+    let chosen = e
+        .now
+        .colour
+        .as_deref()
+        .and_then(talk::colour::parse_hex)
+        .and_then(|c| sw.iter().position(|x| *x == c))
+        .map(|i| i as i32)
+        .unwrap_or(-1);
+    win.set_edit_swatch(chosen);
+    if lines_too {
+        e.lines = edit::lines(&e.now);
+        win.set_edit_lines(model(
+            e.lines
+                .iter()
+                .map(|l| EditLine {
+                    key: l.key.clone().into(),
+                    label: l.label.clone().into(),
+                    value: l.value.clone().into(),
+                    kind: l.kind.name().into(),
+                    on: l.on,
+                })
+                .collect(),
+        ));
+    }
+}
+
+fn leave_edit(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui) {
+    let back = u
+        .more
+        .editing
+        .take()
+        .map(|e| e.back_to)
+        .unwrap_or(screen::TABS);
+    win.set_edit_asking(false);
+    if back == screen::CONTACT {
+        if let Some(i) = u.person {
+            crate::open_person(win, phone, u, i);
+            win.set_screen(screen::CONTACT);
+            return;
+        }
+    }
+    crate::show_tab(win, phone, u);
+    win.set_screen(screen::TABS);
+}
+
+fn group_ids(phone: &dyn AppPhone) -> std::collections::BTreeMap<String, i64> {
+    phone
+        .query(&talk_logic::rows::groups_query())
+        .map(|r| talk_logic::rows::groups_from_rows(&r))
+        .unwrap_or_default()
+        .into_iter()
+        .map(|(id, name)| (name, id))
+        .collect()
+}
+
+/// Adds a contact to Android (with its photo); then its colour once Android has given it a lookup key.
+pub(crate) fn add_contact(phone: &dyn AppPhone, u: &mut Ui, c: &Contact) -> bool {
+    let mut ops = talk_logic::rows::insert_ops(c, &group_ids(phone));
+    ops.extend(talk_logic::rows::photo_ops(None, c.photo.as_deref()));
+    if !phone.batch(talk_logic::rows::CONTACTS_AUTHORITY, &ops) {
+        return false;
+    }
+    crate::load_contacts(phone, u);
+    if c.colour.is_some() {
+        let key = talk::records::key(
+            &c.given,
+            &c.family,
+            &c.phones.iter().map(|p| p.value.clone()).collect::<Vec<_>>(),
+            &c.emails.iter().map(|e| e.value.clone()).collect::<Vec<_>>(),
+        );
+        let found: Vec<String> = u
+            .contacts
+            .iter()
+            .filter(|p| {
+                talk::records::key(
+                    &p.contact.given,
+                    &p.contact.family,
+                    &p.contact
+                        .phones
+                        .iter()
+                        .map(|x| x.value.clone())
+                        .collect::<Vec<_>>(),
+                    &p.contact
+                        .emails
+                        .iter()
+                        .map(|x| x.value.clone())
+                        .collect::<Vec<_>>(),
+                ) == key
+            })
+            .map(|p| p.lookup.clone())
+            .collect();
+        // only when exactly one contact fits (handover §6.1)
+        if let [lookup] = found.as_slice() {
+            u.k.set_colour(lookup, c.colour.as_deref(), phone.now());
+            u.colours = u.k.colours();
+        }
+    }
+    true
+}
+
+fn save_edit(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui) {
+    let Some(e) = u.more.editing.as_ref() else {
+        return;
+    };
+    if let Err(problem) = edit::ready(&e.now) {
+        win.set_message(problem.into());
+        return;
+    }
+    let c = edit::tidy(&e.now);
+    let ok = match e.raw.first() {
+        Some(raw) => {
+            let mut ops = talk_logic::rows::update_ops(raw, &c, &group_ids(phone));
+            if c.photo != e.before.photo {
+                ops.extend(talk_logic::rows::photo_ops(Some(raw), c.photo.as_deref()));
+            }
+            let ok = phone.batch(talk_logic::rows::CONTACTS_AUTHORITY, &ops);
+            if ok && c.colour != e.before.colour {
+                u.k.set_colour(&e.lookup, c.colour.as_deref(), phone.now());
+            }
+            if ok {
+                crate::load_contacts(phone, u);
+            }
+            ok
+        }
+        None => add_contact(phone, u, &c),
+    };
+    if !ok {
+        phone.ask(&["android.permission.WRITE_CONTACTS"]);
+        win.set_message(tw("talk_not_saved").into());
+        return;
+    }
+    // the contact's place in the list may have moved
+    let name = c.display(false);
+    u.person = u
+        .contacts
+        .iter()
+        .position(|p| p.contact.display(false) == name)
+        .or(u.person);
+    leave_edit(win, phone, u);
+    win.set_undo_label(SharedString::new());
+    win.set_message(tw("talk_saved").into());
+}
+
+/// Deletes contact `i`: to the bin (as a vCard with its photo and colour), with Undo.
+pub(crate) fn delete_contact(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, i: usize) {
+    let Some(pc) = u.contacts.get(i).cloned() else {
+        return;
+    };
+    let mut c = pc.contact.clone();
+    c.photo = photo_of(phone, &c.id);
+    c.colour = u.colours.get(&pc.lookup).cloned();
+    let title = c.display(u.k.on("start_name_with_surname"));
+    let use_bin = u.k.on("use_recycle_bin");
+    let card = talk::vcard::write(std::slice::from_ref(&c), false);
+    let bin_id = if use_bin {
+        bin::put(
+            &u.k,
+            bin::kind::CONTACT,
+            &c.id,
+            &title,
+            serde_json::json!({ "vcard": card }),
+            phone.now(),
+        )
+    } else {
+        None
+    };
+    if !phone.batch(
+        talk_logic::rows::CONTACTS_AUTHORITY,
+        &talk_logic::rows::delete_ops(&pc.raw),
+    ) {
+        if let Some(id) = &bin_id {
+            bin::forget(&u.k, id);
+        }
+        win.set_message(tw("talk_not_saved").into());
+        return;
+    }
+    let _ = u.k.set_colour(&pc.lookup, None, phone.now());
+    u.more.editing = None;
+    u.person = None;
+    crate::load_contacts(phone, u);
+    crate::show_tab(win, phone, u);
+    win.set_screen(screen::TABS);
+    u.more.undo = bin_id.clone();
+    win.set_undo_label(
+        if bin_id.is_some() {
+            tw("talk_undo")
+        } else {
+            String::new()
+        }
+        .into(),
+    );
+    win.set_message(tw("talk_moved_to_bin").into());
+}
+
+/// Brings a thing back from the bin into Android's store.
+fn bring_back(phone: &dyn AppPhone, u: &mut Ui, id: &str) -> bool {
+    let Some(e) = bin::take(&u.k, id) else {
+        return false;
+    };
+    let ok = match e.kind.as_str() {
+        bin::kind::CONTACT => {
+            let card = e.data.get("vcard").and_then(|v| v.as_str()).unwrap_or("");
+            let cs = talk::vcard::read(card);
+            !cs.is_empty() && cs.iter().all(|c| add_contact(phone, u, c))
+        }
+        _ => {
+            // a call or a text: its row back where Android keeps it
+            let uri = e.data.get("uri").and_then(|v| v.as_str()).unwrap_or("");
+            match e.data.get("values").and_then(|v| v.as_object()) {
+                Some(values) if !uri.is_empty() => phone.insert(uri, values),
+                _ => false,
+            }
+        }
+    };
+    if !ok {
+        // still in the bin
+        let _ = bin::put(
+            &u.k,
+            &e.kind,
+            id.split_once('-').map(|x| x.1).unwrap_or(id),
+            &e.title,
+            e.data,
+            e.deleted_at,
+        );
+    }
+    ok
+}
+
+fn show_bin(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui) {
+    let now = phone.now();
+    u.more.bin = bin::entries(&u.k, now);
+    let offset = phone.offset(now) / 60_000;
+    let words = plenty_ui::bin::words();
+    win.set_bin_title(tw("talk_bin_title").into());
+    win.set_bin_explain(tw("talk_bin_explain").into());
+    win.set_bin_nothing(tw("talk_bin_nothing").into());
+    win.set_bin_empty_label(words.empty.into());
+    win.set_bin_restore(words.restore.into());
+    win.set_bin_use_label(words.use_label.into());
+    win.set_bin_use_info(words.use_info.into());
+    win.set_bin_export_label(words.export.into());
+    win.set_bin_use(u.k.on("use_recycle_bin"));
+    win.set_bin_items(model(
+        u.more
+            .bin
+            .iter()
+            .map(|e| BinItem {
+                title: format!("{} · {}", bin::kind_word(&e.kind), e.title).into(),
+                line: plenty_ui::bin::line(e.deleted_at, now, offset, "d MMMM yyyy", false).into(),
+            })
+            .collect(),
+    ));
+    win.set_screen(screen::BIN);
+}
+
+/// Opens the recycle bin.
+pub(crate) fn open_bin(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui) {
+    u.before_sub = screen::SETTINGS;
+    show_bin(win, phone, u);
+}
+
+/// Wires the extra screens.
+pub(crate) fn wire(win: &TalkWindow, phone: Rc<dyn AppPhone>, u: Shared) {
+    APP.with(|a| *a.borrow_mut() = Some((win.as_weak(), phone.clone(), u.clone())));
+    for (set, key) in [
+        (
+            TalkWindow::set_w_change_photo as fn(&TalkWindow, SharedString),
+            "talk_change_photo",
+        ),
+        (TalkWindow::set_w_add_photo, "talk_add_photo"),
+        (TalkWindow::set_w_remove_photo, "talk_remove_photo"),
+        (TalkWindow::set_w_colour_wheel, "talk_colour_wheel"),
+        (TalkWindow::set_w_automatic, "talk_back_to_automatic"),
+        (TalkWindow::set_w_delete_contact, "talk_delete_contact"),
+        (TalkWindow::set_w_edit, "talk_edit"),
+        (TalkWindow::set_w_pick_from_photo, "talk_pick_from_photo"),
+        (TalkWindow::set_w_use, "talk_use"),
+    ] {
+        set(win, w(key).into());
+    }
+    // "Save your changes?" · Save / Don't save (the playbook: forms ask on leaving)
+    let (title, _, save, dont) = plenty_ui::form::save_changes();
+    win.set_w_throw_title(title.into());
+    win.set_w_save(save.into());
+    win.set_w_throw(dont.into());
+    win.set_w_keep(plenty_ui::words::word("cancel").to_string().into());
+
+    let ww = win.as_weak();
+    macro_rules! with {
+        (|$w:ident, $p:ident, $s:ident $(, $a:ident: $t:ty)*| $body:block) => {{
+            let ww = ww.clone();
+            let phone = phone.clone();
+            let u = u.clone();
+            move |$($a: $t),*| {
+                let (Some($w), Ok(mut $s)) = (ww.upgrade(), u.try_borrow_mut()) else {
+                    return;
+                };
+                let $p: &dyn AppPhone = phone.as_ref();
+                let _ = &$p;
+                $body
+            }
+        }};
+    }
+
+    win.on_person_edit(with!(|w, p, s| {
+        let i = s.person;
+        if i.is_some() {
+            open_edit(&w, p, &mut s, i);
+        }
+    }));
+    win.on_new_contact(with!(|w, p, s| {
+        open_edit(&w, p, &mut s, None);
+    }));
+    win.on_edit_typed(with!(|w, p, s, i: i32, t: SharedString| {
+        let _ = &w;
+        let mut name = false;
+        if let Some(e) = s.more.editing.as_mut() {
+            if let Some(l) = e.lines.get(i as usize) {
+                if l.kind == Kind::Text {
+                    let key = l.key.clone();
+                    name = ["given", "family", "nickname", "prefix", "middle", "suffix"]
+                        .contains(&key.as_str());
+                    edit::typed(&mut e.now, &key, t.as_str());
+                }
+            }
+        }
+        if name {
+            // the name changed: the initial and the automatic colour follow
+            show_edit(&w, &mut s, false);
+        }
+    }));
+    win.on_edit_tapped(with!(|w, p, s, i: i32| {
+        let mut again = false;
+        if let Some(e) = s.more.editing.as_mut() {
+            if let Some(key) = e.lines.get(i as usize).map(|l| l.key.clone()) {
+                again = edit::tapped(&mut e.now, &key);
+            }
+        }
+        if again {
+            show_edit(&w, &mut s, true);
+        }
+    }));
+    win.on_edit_back(with!(|w, p, s| {
+        let changed = s
+            .more
+            .editing
+            .as_ref()
+            .is_some_and(|e| edit::changed(&e.before, &e.now));
+        match plenty_ui::form::leave(changed) {
+            plenty_ui::form::Leave::Ask => w.set_edit_asking(true),
+            _ => leave_edit(&w, p, &mut s),
+        }
+    }));
+    win.on_edit_throw(with!(|w, p, s| {
+        leave_edit(&w, p, &mut s);
+    }));
+    win.on_edit_save(with!(|w, p, s| {
+        save_edit(&w, p, &mut s);
+    }));
+    win.on_edit_photo_pick(with!(|w, p, s| {
+        let _ = (&w, &s);
+        p.pick_photo(Box::new(|got| {
+            let Some(bytes) = got else {
+                return;
+            };
+            let _ = slint::invoke_from_event_loop(move || {
+                with_app(|w, _p, s| match edit::photo(&bytes) {
+                    Ok(jpeg) => {
+                        if let Some(e) = s.more.editing.as_mut() {
+                            e.now.photo = Some(jpeg);
+                        }
+                        show_edit(w, s, false);
+                    }
+                    Err(problem) => w.set_message(problem.into()),
+                });
+            });
+        }));
+    }));
+    win.on_edit_photo_remove(with!(|w, p, s| {
+        if let Some(e) = s.more.editing.as_mut() {
+            e.now.photo = None;
+        }
+        show_edit(&w, &mut s, false);
+    }));
+    win.on_edit_swatch_picked(with!(|w, p, s, i: i32| {
+        if let (Some(e), Some(c)) = (
+            s.more.editing.as_mut(),
+            edit::swatches().get(i as usize).copied(),
+        ) {
+            e.now.colour = Some(talk::colour::hex(c));
+        }
+        show_edit(&w, &mut s, false);
+    }));
+    win.on_edit_automatic(with!(|w, p, s| {
+        if let Some(e) = s.more.editing.as_mut() {
+            e.now.colour = None;
+        }
+        show_edit(&w, &mut s, false);
+    }));
+    win.on_edit_wheel(with!(|w, p, s| {
+        if let Some(e) = s.more.editing.as_ref() {
+            let name = e.now.display(false);
+            let title = if name.trim().is_empty() {
+                tw("talk_colour_title_new")
+            } else {
+                fill("talk_colour_title", &[&name])
+            };
+            crate::open_colour(
+                &w,
+                &title,
+                "contact",
+                &edit::dialog_palette(),
+                colour_now(e),
+            );
+        }
+    }));
+    win.on_colour_from_photo(with!(|w, p, s| {
+        let c = s
+            .more
+            .editing
+            .as_ref()
+            .and_then(|e| e.now.photo.as_deref())
+            .and_then(edit::photo_colour);
+        match c {
+            Some(c) => {
+                if let Some(e) = s.more.editing.as_mut() {
+                    e.now.colour = Some(talk::colour::hex(c));
+                }
+                w.set_dialog(0);
+                show_edit(&w, &mut s, false);
+            }
+            None => w.set_message(tw("talk_photo_no_colour").into()),
+        }
+    }));
+    {
+        let u = u.clone();
+        let ww = ww.clone();
+        crate::wire_colour(win, move |_key, colour| {
+            let (Some(w), Ok(mut s)) = (ww.upgrade(), u.try_borrow_mut()) else {
+                return;
+            };
+            if let Some(e) = s.more.editing.as_mut() {
+                e.now.colour = Some(talk::colour::hex(colour));
+            }
+            show_edit(&w, &mut s, false);
+        });
+    }
+    win.on_edit_delete(with!(|w, p, s| {
+        if let Some(i) = s.person {
+            delete_contact(&w, p, &mut s, i);
+        }
+    }));
+    win.on_undo(with!(|w, p, s| {
+        if let Some(id) = s.more.undo.take() {
+            if bring_back(p, &mut s, &id) {
+                crate::reload(&w, p, &mut s);
+                w.set_undo_label(SharedString::new());
+            }
+        }
+    }));
+
+    // the recycle bin
+    win.on_bin_restored(with!(|w, p, s, i: i32| {
+        let id = s.more.bin.get(i as usize).map(|e| e.id.clone());
+        if let Some(id) = id {
+            let ok = bring_back(p, &mut s, &id);
+            crate::reload(&w, p, &mut s);
+            show_bin(&w, p, &mut s);
+            w.set_undo_label(SharedString::new());
+            w.set_message(
+                w(if ok {
+                    "talk_brought_back"
+                } else {
+                    "talk_not_saved"
+                })
+                .into(),
+            );
+        }
+    }));
+    win.on_bin_emptied(with!(|w, p, s| {
+        let ask = plenty_ui::bin::words();
+        s.more.confirm = Some("empty_bin".into());
+        w.set_confirm_title(ask.empty.clone().into());
+        w.set_confirm_body(tw("talk_bin_empty_body").into());
+        w.set_confirm_main(ask.empty.into());
+        w.set_dialog(2);
+    }));
+    win.on_confirm_yes(with!(|w, p, s| {
+        if s.more.confirm.take().as_deref() == Some("empty_bin") {
+            bin::empty(&s.k);
+            show_bin(&w, p, &mut s);
+        }
+    }));
+    win.on_bin_use_toggled(with!(|w, p, s, on: bool| {
+        let f = s.f;
+        if talk_logic::pages::toggled(f, &mut s.k, "talk_use_bin", on) {
+            crate::save(p, &mut s);
+        }
+        show_bin(&w, p, &mut s);
+    }));
+    win.on_bin_export(with!(|w, p, s| {
+        let items: Vec<serde_json::Value> = s
+            .more
+            .bin
+            .iter()
+            .map(|e| {
+                serde_json::json!({
+                    "kind": e.kind, "title": e.title, "deleted": e.deleted_at, "data": e.data
+                })
+            })
+            .collect();
+        let text = serde_json::to_string_pretty(&items).unwrap_or_default();
+        if !p.share_file("recycle-bin.json", "application/json", text.as_bytes()) {
+            w.set_message(tw("talk_not_saved").into());
+        }
+    }));
+}
