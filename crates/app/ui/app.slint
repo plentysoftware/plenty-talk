@@ -22,6 +22,8 @@ export struct DetailLine { label: string, value: string, kind: string, action: s
 // A dialpad match.
 export struct EditLine { key: string, label: string, value: string, kind: string, on: bool }
 
+export struct ItemLine { title: string, line: string, note: string, initial: string, colour: color, ink: color, person: bool, head: string, unread: bool, a1: string, a2: string, a3: string, danger-last: bool }
+
 export struct MatchLine { title: string, number: string, initial: string, colour: color, ink: color }
 
 export component TalkWindow inherits PlentyWindow {
@@ -210,6 +212,8 @@ export component TalkWindow inherits PlentyWindow {
     in property <string> w-edit;
     in property <string> w-pick-from-photo;
     in property <string> w-use;
+    in property <string> w-details;
+    in property <string> w-see-everything;
     callback person-edit();
     callback new-contact();
     callback edit-back();
@@ -265,12 +269,40 @@ export component TalkWindow inherits PlentyWindow {
     in property <string> undo-label;
     callback undo();
 
+    // the list screens (Voicemail and handover §5.16), from talk_logic::lists
+    in property <string> list-title;
+    in property <string> list-search-hint;
+    in-out property <string> list-search;
+    in property <string> list-header;
+    in property <string> list-header-action;
+    in property <string> list-add-hint;
+    in property <string> list-add-label;
+    in-out property <string> list-add-text;
+    in property <string> list-note;
+    in property <string> list-empty;
+    in property <[ItemLine]> list-items;
+    callback list-searched(string);
+    callback list-tapped(int);
+    callback list-act(int, int);
+    callback list-header-pressed();
+    callback list-add-pressed();
+    callback list-back();
+    callback conv-info();
+    callback person-timeline();
+    callback chip-held(int);
+    // a call's note
+    in property <string> note-title;
+    in property <string> note-hint;
+    in-out property <string> note-text;
+    callback note-save();
+
     depth: (root.ask-open ? 1 : 0) + (root.dialog != 0 ? 1 : 0) + (root.edit-asking ? 1 : 0) + (root.screen >= 4 && root.screen != 7 ? 1 : 0) + (root.screen == 7 && !root.call-ringing ? 1 : 0) + (root.screen == 2 ? 1 : 0);
     go-back => {
         if (root.ask-open) { root.ask-cancel(); }
         else if (root.dialog != 0) { root.dialog = 0; }
         else if (root.edit-asking) { root.edit-asking = false; }
         else if (root.screen == 9) { root.edit-back(); }
+        else if (root.screen == 11) { root.list-back(); }
         else if (root.screen == 7) { root.call-back-to-app(); }
         else if (root.screen == 8) { root.settings-back(); }
         else { root.sub-back(); }
@@ -308,6 +340,8 @@ export component TalkWindow inherits PlentyWindow {
             chips: root.chips;
             chip <=> root.chip;
             chip-chosen(i) => { root.chip-chosen(i); }
+            chips-hold: root.tab-kind == 2;
+            chip-held(i) => { root.chip-held(i); }
             if root.tab-kind == 0 && root.w-voicemail != "": IconButton { icon: @image-url("../../../plenty-core/crates/plenty-ui/ui/icons/voicemail.svg"); label: root.w-voicemail; clicked => { root.open-voicemail(); } }
             IconButton { icon: @image-url("../../../plenty-core/crates/plenty-ui/ui/icons/gear.svg"); label: root.w-settings; clicked => { root.open-settings(); } }
         }
@@ -498,6 +532,7 @@ export component TalkWindow inherits PlentyWindow {
             back: true;
             go-back => { root.sub-back(); }
             if root.can-call: IconButton { icon: @image-url("../../../plenty-core/crates/plenty-ui/ui/icons/call.svg"); label: root.w-call; clicked => { root.conv-call(); } }
+            IconButton { icon: @image-url("../../../plenty-core/crates/plenty-ui/ui/icons/info.svg"); label: root.w-details; clicked => { root.conv-info(); } }
         }
         if root.conv-warning != "": Text { text: root.conv-warning; color: PlentyTheme.danger; font-weight: 600; horizontal-alignment: center; }
         ListView {
@@ -570,6 +605,7 @@ export component TalkWindow inherits PlentyWindow {
                         }
                     }
                 }
+                Row { label: root.w-see-everything; opens: true; clicked => { root.person-timeline(); } }
                 for d[i] in root.details: VerticalLayout {
                     if d.group: SectionTitle { text: d.label; }
                     if !d.group: Row { label: d.value; line: d.kind; opens: d.action != ""; clicked => { root.detail-tapped(i); } }
@@ -727,6 +763,106 @@ export component TalkWindow inherits PlentyWindow {
         main => { root.dialog = 0; root.confirm-yes(); }
         cancel => { root.dialog = 0; }
         Text { text: root.confirm-body; color: PlentyTheme.text; wrap: word-wrap; }
+    }
+
+    if root.screen == 11: VerticalLayout {
+        if root.bar-shown: CallBar {
+            title: root.bar-title; time: root.bar-time; muted: root.bar-muted; speaker: root.bar-speaker;
+            mute-label: root.w-mute; speaker-label: root.w-speaker; end-label: root.w-end; open-spoken: root.bar-spoken;
+            open => { root.bar-open(); } mute => { root.bar-mute(); } speaker-pressed => { root.bar-speaker-pressed(); } end => { root.bar-end(); }
+        }
+        TopBar {
+            title: root.list-title;
+            back: true;
+            searchable: root.list-search-hint != "";
+            search-hint: root.list-search-hint;
+            search <=> root.list-search;
+            searched(t) => { root.list-searched(t); }
+            go-back => { root.list-back(); }
+        }
+        ScrollView {
+            vertical-stretch: 1;
+            VerticalLayout {
+            alignment: start;
+            if root.list-header != "" || root.list-add-hint != "": VerticalLayout {
+                padding: 12px;
+                spacing: 8px;
+                if root.list-header != "": Card {
+                    VerticalLayout {
+                        padding: 16px;
+                        spacing: 12px;
+                        Text { text: root.list-header; color: PlentyTheme.text; wrap: word-wrap; font-size: 1rem; }
+                        if root.list-header-action != "": Button { label: root.list-header-action; main: true; clicked => { root.list-header-pressed(); } }
+                    }
+                }
+                if root.list-add-hint != "": HorizontalLayout {
+                    spacing: 8px;
+                    TextBox { horizontal-stretch: 1; hint: root.list-add-hint; text <=> root.list-add-text; }
+                    Button { label: root.list-add-label; tonal: true; clicked => { root.list-add-pressed(); } }
+                }
+            }
+            if root.list-items.length == 0 && root.list-empty != "": Text {
+                text: root.list-empty;
+                color: PlentyTheme.quiet;
+                wrap: word-wrap;
+                horizontal-alignment: center;
+            }
+            for it[i] in root.list-items: VerticalLayout {
+                padding-left: 12px;
+                padding-right: 12px;
+                if it.head != "": SectionTitle { text: it.head; }
+                Rectangle {
+                    min-height: 56px;
+                    accessible-role: button;
+                    accessible-label: it.title + ", " + it.line + (it.note != "" ? ", " + it.note : "");
+                    accessible-action-default => { root.list-tapped(i); }
+                    TouchArea { clicked => { root.list-tapped(i); } }
+                    VerticalLayout {
+                        padding-top: 8px;
+                        padding-bottom: 8px;
+                        spacing: 4px;
+                        HorizontalLayout {
+                            spacing: 12px;
+                            if it.person: Person { initial: it.initial; colour: it.colour; ink: it.ink; size: 44px; }
+                            VerticalLayout {
+                                alignment: center;
+                                horizontal-stretch: 1;
+                                HorizontalLayout {
+                                    spacing: 6px;
+                                    if it.unread: Rectangle { width: 8px; height: 8px; border-radius: 4px; background: PlentyTheme.text-accent; y: (parent.height - self.height) / 2; }
+                                    Text { text: it.title; color: PlentyTheme.text; font-size: 1.071rem; font-weight: it.unread ? 700 : 400; overflow: elide; horizontal-stretch: 1; accessible-role: none; }
+                                }
+                                if it.line != "": Text { text: it.line; color: PlentyTheme.quiet; font-size: 0.857rem; wrap: word-wrap; accessible-role: none; }
+                                if it.note != "": Text { text: it.note; color: PlentyTheme.text-accent; font-size: 0.929rem; wrap: word-wrap; accessible-role: none; }
+                            }
+                        }
+                        if it.a1 != "": HorizontalLayout {
+                            alignment: end;
+                            spacing: 8px;
+                            Button { label: it.a1; tonal: true; danger: it.danger-last && it.a2 == ""; clicked => { root.list-act(i, 0); } }
+                            if it.a2 != "": Button { label: it.a2; tonal: it.a3 != "" || !it.danger-last; danger: it.danger-last && it.a3 == ""; clicked => { root.list-act(i, 1); } }
+                            if it.a3 != "": Button { label: it.a3; danger: it.danger-last; tonal: !it.danger-last; clicked => { root.list-act(i, 2); } }
+                        }
+                    }
+                }
+            }
+            if root.list-note != "": Text {
+                text: root.list-note;
+                color: PlentyTheme.quiet;
+                wrap: word-wrap;
+                font-size: 0.857rem;
+            }
+            }
+        }
+    }
+
+    if root.dialog == 3: Dialog {
+        title: root.note-title;
+        main-label: root.w-save;
+        cancel-label: root.w-cancel;
+        TextBox { hint: root.note-hint; text <=> root.note-text; long: true; }
+        main => { root.dialog = 0; root.note-save(); }
+        cancel => { root.dialog = 0; }
     }
 
     if root.ask-open: Dialog {

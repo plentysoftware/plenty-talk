@@ -186,6 +186,7 @@ pub fn page(f: Flavour, k: &Kept, id: &str) -> Option<Page> {
                 section(
                     Some("talk_dialpad"),
                     vec![
+                        open_row("talk_speed_dial", "speed_dial"),
                         toggle(k, "talk_open_dialpad_at_start", "open_dial_pad_at_launch"),
                         toggle(k, "talk_hide_dialpad_numbers", "hide_dialpad_numbers"),
                         toggle(k, "talk_dialpad_vibrate", "dialpad_vibration"),
@@ -220,6 +221,8 @@ pub fn page(f: Flavour, k: &Kept, id: &str) -> Option<Page> {
                 section(
                     None,
                     vec![
+                        open_row("talk_quick_replies", "quick_replies"),
+                        open_row("talk_archived", "archived"),
                         toggle(k, "talk_keep_archived", "keep_conversations_archived"),
                         toggle(k, "talk_use_bin", "use_recycle_bin"),
                     ],
@@ -233,6 +236,7 @@ pub fn page(f: Flavour, k: &Kept, id: &str) -> Option<Page> {
                 section(
                     None,
                     vec![
+                        open_row("talk_import_contacts", "import_contacts"),
                         toggle(k, "talk_merge_duplicates", "merge_duplicate_contacts"),
                         toggle(k, "talk_show_private", "show_private_contacts"),
                         toggle(k, "talk_start_with_surname", "start_name_with_surname"),
@@ -255,6 +259,8 @@ pub fn page(f: Flavour, k: &Kept, id: &str) -> Option<Page> {
         ),
         ids::BLOCKING => {
             let mut rows = vec![
+                open_row("talk_blocked_numbers", "blocked_numbers"),
+                open_row("talk_blocked_import", "import_blocked"),
                 toggle(k, "talk_block_unknown", "block_unknown_numbers"),
                 toggle(k, "talk_block_hidden", "block_hidden_numbers"),
             ];
@@ -281,7 +287,19 @@ pub fn page(f: Flavour, k: &Kept, id: &str) -> Option<Page> {
                 vec![section(None, rows)],
             )
         }
-        ids::VOICEMAIL if f.calls() => ("talk_voicemail", "talk_voicemail_line", Vec::new()),
+        ids::VOICEMAIL if f.calls() => (
+            "talk_voicemail",
+            "talk_voicemail_line",
+            vec![section(
+                None,
+                vec![
+                    open_row("talk_voicemail", "open_voicemail"),
+                    Row::Note {
+                        text: w("talk_voicemail_note"),
+                    },
+                ],
+            )],
+        ),
         ids::ACCOUNTS => ("talk_accounts", "talk_accounts_line", Vec::new()),
         _ => return None,
     };
@@ -291,6 +309,18 @@ pub fn page(f: Flavour, k: &Kept, id: &str) -> Option<Page> {
         description: w(line),
         sections,
     })
+}
+
+/// A row that opens one of the apps' screens (handled by the app by its id).
+fn open_row(title: &str, id: &'static str) -> Row {
+    Row::Action {
+        title: w(title),
+        info: None,
+        id,
+        value: None,
+        danger: false,
+        icon: None,
+    }
 }
 
 /// A switch on one of the apps' pages was turned. Returns whether it was one of theirs.

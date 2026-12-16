@@ -171,6 +171,51 @@ impl AppPhone for Android {
             );
         });
     }
+    fn read_bytes(&self, uri: &str, max: i32) -> Option<Vec<u8>> {
+        rows::read(self.0, uri, max).and_then(|t| talk_logic::rows::unbase64(&t))
+    }
+    fn update(&self, uri: &str, values: &Map<String, serde_json::Value>) -> bool {
+        rows::update(self.0, uri, values, "", &[]).is_some()
+    }
+    fn play_audio(&self, name: &str, bytes: &[u8], title: &str) -> bool {
+        let Some(path) = plenty_shell::files::shared_file(self.0, name) else {
+            return false;
+        };
+        std::fs::write(&path, bytes).is_ok()
+            && plenty_shell::media::play(
+                self.0,
+                &path.to_string_lossy(),
+                &plenty_shell::media::Play {
+                    title: title.into(),
+                    speed: 1.0,
+                    looping: false,
+                    mute: false,
+                    start_ms: 0,
+                },
+            )
+    }
+    fn block(&self, number: &str, on: bool) -> bool {
+        telecom::block(self.0, number, on)
+    }
+    fn blocked(&self) -> Option<Vec<String>> {
+        telecom::blocked(self.0)
+    }
+    fn carrier(&self) -> String {
+        telecom::carrier(self.0)
+    }
+    fn pick_file(&self, mime: &str, then: Box<dyn FnOnce(Option<Vec<u8>>) + Send>) {
+        let p: &'static ShellPhone = self.0;
+        let _ = plenty_shell::files::pick(
+            p,
+            &plenty_shell::files::Pick::Open(mime.into()),
+            move |got| {
+                then(
+                    got.and_then(|address| plenty_shell::files::read(p, &address).ok())
+                        .filter(|b| b.len() < 64 * 1024 * 1024),
+                );
+            },
+        );
+    }
     fn share_file(&self, name: &str, mime: &str, bytes: &[u8]) -> bool {
         let Some(path) = plenty_shell::files::shared_file(self.0, name) else {
             return false;

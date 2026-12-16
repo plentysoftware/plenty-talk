@@ -5,7 +5,7 @@
 use std::cell::RefCell;
 use std::rc::Rc;
 
-use slint::{ComponentHandle, SharedString};
+use slint::{ComponentHandle, Model, SharedString};
 use talk::records::Contact;
 use talk_logic::edit::{self, Kind};
 use talk_logic::{bin, fill, w as tw};
@@ -23,6 +23,15 @@ pub(crate) struct More {
     pub undo: Option<String>,
     /// What the red question's yes does.
     pub confirm: Option<String>,
+    /// The list screen.
+    pub list: crate::lists::Listing,
+}
+
+impl More {
+    /// The kind of list on screen.
+    pub fn list_kind(&self) -> String {
+        self.list.kind()
+    }
 }
 
 /// A contact being edited or added.
@@ -113,6 +122,19 @@ pub(crate) fn open_edit(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, i: O
     win.set_edit_asking(false);
     show_edit(win, u, true);
     win.set_screen(screen::EDIT);
+}
+
+/// New contact with a number already in (Add to contacts from a conversation).
+pub(crate) fn prefill_number(win: &TalkWindow, u: &mut Ui, number: &str) {
+    if let Some(e) = u.more.editing.as_mut() {
+        e.now.phones.push(talk::records::Labelled {
+            value: number.to_string(),
+            kind: 2,
+            label: String::new(),
+        });
+        e.before = e.now.clone();
+    }
+    show_edit(win, u, true);
 }
 
 fn show_edit(win: &TalkWindow, u: &mut Ui, lines_too: bool) {
@@ -400,6 +422,65 @@ pub(crate) fn open_bin(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui) {
     show_bin(win, phone, u);
 }
 
+/// A Settings row that opens one of the apps' screens or files.
+pub(crate) fn settings_action(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, id: &str) {
+    use talk_logic::lists::kind;
+    let list = match id {
+        "open_voicemail" => Some(kind::VOICEMAIL),
+        "speed_dial" => Some(kind::SPEED_DIAL),
+        "quick_replies" => Some(kind::QUICK_REPLIES),
+        "blocked_numbers" => Some(kind::BLOCKED),
+        "archived" => Some(kind::ARCHIVED),
+        _ => None,
+    };
+    if let Some(k) = list {
+        crate::lists::open(win, phone, u, k, "");
+        return;
+    }
+    match id {
+        "import_blocked" => phone.pick_file(
+            "text/plain",
+            Box::new(|got| {
+                let Some(bytes) = got else {
+                    return;
+                };
+                let _ = slint::invoke_from_event_loop(move || {
+                    with_app(|w, p, _s| {
+                        let text = String::from_utf8_lossy(&bytes).to_string();
+                        let n = talk_logic::lists::blocked_import(&text)
+                            .iter()
+                            .filter(|x| p.block(x, true))
+                            .count();
+                        w.set_undo_label(SharedString::new());
+                        w.set_message(fill("talk_added", &[&n.to_string()]).into());
+                    });
+                });
+            }),
+        ),
+        "import_contacts" => phone.pick_file(
+            "*/*",
+            Box::new(|got| {
+                let Some(bytes) = got else {
+                    return;
+                };
+                let _ = slint::invoke_from_event_loop(move || {
+                    with_app(|w, p, s| {
+                        open_vcard(w, p, s, &bytes);
+                    });
+                });
+            }),
+        ),
+        _ => {}
+    }
+}
+
+/// The vCard viewer for a .vcf's bytes.
+pub(crate) fn open_vcard(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, bytes: &[u8]) {
+    let text = String::from_utf8_lossy(bytes).to_string();
+    u.more.list.vcard = talk::vcard::read(&text);
+    crate::lists::open(win, phone, u, talk_logic::lists::kind::VCARD, "");
+}
+
 /// Wires the extra screens.
 pub(crate) fn wire(win: &TalkWindow, phone: Rc<dyn AppPhone>, u: Shared) {
     APP.with(|a| *a.borrow_mut() = Some((win.as_weak(), phone.clone(), u.clone())));
@@ -597,6 +678,56 @@ pub(crate) fn wire(win: &TalkWindow, phone: Rc<dyn AppPhone>, u: Shared) {
                 crate::reload(&w, p, &mut s);
                 w.set_undo_label(SharedString::new());
             }
+        }
+    }));
+
+    // the list screens
+    win.on_list_searched(with!(|w, p, s, _t: SharedString| {
+        let k = s.more.list_kind();
+        crate::lists::refresh(&w, p, &mut s, &k);
+    }));
+    win.on_list_tapped(with!(|w, p, s, i: i32| {
+        crate::lists::tapped(&w, p, &mut s, i as usize);
+    }));
+    win.on_list_act(with!(|w, p, s, i: i32, b: i32| {
+        crate::lists::button(&w, p, &mut s, i as usize, b as usize);
+    }));
+    win.on_list_header_pressed(with!(|w, p, s| {
+        crate::lists::header(&w, p, &mut s);
+    }));
+    win.on_list_add_pressed(with!(|w, p, s| {
+        crate::lists::add(&w, p, &mut s);
+    }));
+    win.on_list_back(with!(|w, p, s| {
+        crate::lists::back(&w, p, &mut s);
+    }));
+    win.on_note_save(with!(|w, p, s| {
+        crate::lists::save_note(&w, p, &mut s);
+    }));
+    win.on_conv_info(with!(|w, p, s| {
+        let t = s
+            .thread
+            .as_ref()
+            .map(|t| t.thread.to_string())
+            .unwrap_or_default();
+        crate::lists::open(&w, p, &mut s, talk_logic::lists::kind::CONVERSATION, &t);
+    }));
+    win.on_person_timeline(with!(|w, p, s| {
+        crate::lists::open(&w, p, &mut s, talk_logic::lists::kind::TIMELINE, "");
+    }));
+    win.on_chip_held(with!(|w, p, s, i: i32| {
+        let name = w
+            .get_chips()
+            .iter()
+            .nth(i as usize)
+            .map(|c| c.to_string())
+            .unwrap_or_default();
+        let is_group = s
+            .contacts
+            .iter()
+            .any(|c| c.contact.groups.iter().any(|g| *g == name));
+        if is_group {
+            crate::lists::open(&w, p, &mut s, talk_logic::lists::kind::GROUP, &name);
         }
     }));
 

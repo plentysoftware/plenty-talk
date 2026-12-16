@@ -37,6 +37,7 @@ pub use ui::*;
 plenty_ui::slint_glue!(TalkWindow);
 plenty_ui::colour_glue!(TalkWindow, 1);
 
+mod lists;
 mod more;
 
 #[cfg(target_os = "android")]
@@ -96,6 +97,20 @@ pub trait AppPhone {
     fn pick_photo(&self, then: Box<dyn FnOnce(Option<Vec<u8>>) + Send>);
     /// Android's share sheet with a file.
     fn share_file(&self, name: &str, mime: &str, bytes: &[u8]) -> bool;
+    /// A stream's bytes (a voicemail's recording, a picture message's part), at most `max`.
+    fn read_bytes(&self, uri: &str, max: i32) -> Option<Vec<u8>>;
+    /// Changes a row in one of Android's stores.
+    fn update(&self, uri: &str, values: &serde_json::Map<String, serde_json::Value>) -> bool;
+    /// Plays a recording with Android's own player; `name` is the file it's kept in while it plays.
+    fn play_audio(&self, name: &str, bytes: &[u8], title: &str) -> bool;
+    /// Blocks or unblocks a number (Android's blocked numbers; only the default phone or texting app may).
+    fn block(&self, number: &str, on: bool) -> bool;
+    /// Android's blocked numbers (`None` when this app may not see them).
+    fn blocked(&self) -> Option<Vec<String>>;
+    /// The SIM's carrier.
+    fn carrier(&self) -> String;
+    /// Android's file picker for one file of `mime`; `then` gets its bytes, on another thread.
+    fn pick_file(&self, mime: &str, then: Box<dyn FnOnce(Option<Vec<u8>>) + Send>);
 }
 
 /// A computer: no phone (the app's own tests).
@@ -164,6 +179,27 @@ impl AppPhone for NoPhone {
     fn share_file(&self, _n: &str, _m: &str, _b: &[u8]) -> bool {
         false
     }
+    fn read_bytes(&self, _u: &str, _m: i32) -> Option<Vec<u8>> {
+        None
+    }
+    fn update(&self, _u: &str, _v: &serde_json::Map<String, serde_json::Value>) -> bool {
+        false
+    }
+    fn play_audio(&self, _n: &str, _b: &[u8], _t: &str) -> bool {
+        false
+    }
+    fn block(&self, _n: &str, _on: bool) -> bool {
+        false
+    }
+    fn blocked(&self) -> Option<Vec<String>> {
+        None
+    }
+    fn carrier(&self) -> String {
+        String::new()
+    }
+    fn pick_file(&self, _m: &str, then: Box<dyn FnOnce(Option<Vec<u8>>) + Send>) {
+        then(None);
+    }
 }
 
 /// The privacy policy's address (handover §5.1).
@@ -193,6 +229,8 @@ pub mod screen {
     pub const EDIT: i32 = 9;
     /// The recycle bin.
     pub const BIN: i32 = 10;
+    /// A list (Voicemail, call details, blocked numbers…).
+    pub const LIST: i32 = 11;
 }
 
 /// What's on screen and what it was built from.
@@ -767,7 +805,7 @@ fn open_person(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, i: usize) {
             d.push(DetailLine {
                 label: SharedString::new(),
                 value: talk::numbers::format_au(&p.value).into(),
-                kind: talk::records::phone_type(p.kind, &p.label).into(),
+                kind: talk_logic::edit::phone_word(p.kind, &p.label).into(),
                 action: format!("call:{}", p.value).into(),
                 group: false,
             });
@@ -779,7 +817,7 @@ fn open_person(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, i: usize) {
             d.push(DetailLine {
                 label: SharedString::new(),
                 value: e.value.clone().into(),
-                kind: talk::records::kind_type(e.kind, &e.label).into(),
+                kind: talk_logic::edit::place_word(e.kind, &e.label).into(),
                 action: SharedString::new(),
                 group: false,
             });
@@ -806,7 +844,7 @@ fn open_person(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, i: usize) {
                     parts.join(", ")
                 }
                 .into(),
-                kind: talk::records::kind_type(a.kind, &a.label).into(),
+                kind: talk_logic::edit::place_word(a.kind, &a.label).into(),
                 action: SharedString::new(),
                 group: false,
             });
@@ -1250,6 +1288,8 @@ pub fn run(win: &TalkWindow, phone: Rc<dyn AppPhone>, opened: Option<String>) {
         (TalkWindow::set_ask_add, "talk_add_to_call"),
         (TalkWindow::set_ask_swap, "talk_hold_and_call"),
         (TalkWindow::set_w_back, "plenty_core_back"),
+        (TalkWindow::set_w_details, "talk_details"),
+        (TalkWindow::set_w_see_everything, "talk_see_everything"),
     ] {
         set(win, w(key).into());
     }
@@ -1394,9 +1434,7 @@ fn wire(win: &TalkWindow, phone: Rc<dyn AppPhone>, u: Shared) {
         show_settings(&w, &mut s);
     }));
     win.on_open_voicemail(with!(|w, p, s| {
-        let _ = (&w, &s);
-        let vm = p.voicemail();
-        call(&w, p, &mut s, &vm);
+        lists::open(&w, p, &mut s, talk_logic::lists::kind::VOICEMAIL, "");
     }));
     win.on_off_pressed(with!(|w, p, s| {
         let _ = &w;
@@ -1413,9 +1451,7 @@ fn wire(win: &TalkWindow, phone: Rc<dyn AppPhone>, u: Shared) {
                 w.set_screen(screen::DIALPAD);
             }
             2 => more::open_edit(&w, p, &mut s, None),
-            _ => {
-                w.set_message(w_soon().into());
-            }
+            _ => lists::open(&w, p, &mut s, talk_logic::lists::kind::NEW_CONVERSATION, ""),
         }
     }));
     win.on_empty_pressed(with!(|w, p, s| {
@@ -1427,18 +1463,18 @@ fn wire(win: &TalkWindow, phone: Rc<dyn AppPhone>, u: Shared) {
         } else if w.get_tab_kind() == 2 {
             more::open_edit(&w, p, &mut s, None);
         } else {
-            w.set_message(w_soon().into());
+            lists::open(&w, p, &mut s, talk_logic::lists::kind::NEW_CONVERSATION, "");
         }
     }));
     win.on_call_tapped(with1!(|w, p, s, i: i32| {
-        let n = s
-            .lines
-            .get(i as usize)
-            .and_then(|g| g.first())
-            .map(|c| c.number.clone());
-        if let Some(n) = n {
-            call(&w, p, &mut s, &n);
-        }
+        // a line opens its details (each call and its note); the call button beside it calls back
+        lists::open(
+            &w,
+            p,
+            &mut s,
+            talk_logic::lists::kind::CALL_DETAILS,
+            &i.to_string(),
+        );
     }));
     win.on_call_back(with1!(|w, p, s, i: i32| {
         let n = s
@@ -1478,8 +1514,7 @@ fn wire(win: &TalkWindow, phone: Rc<dyn AppPhone>, u: Shared) {
         }
     }));
     win.on_open_archive(with!(|w, p, s| {
-        let _ = (p, &s);
-        w.set_message(w_soon().into());
+        lists::open(&w, p, &mut s, talk_logic::lists::kind::ARCHIVED, "");
     }));
     win.on_contact_tapped(with1!(|w, p, s, i: i32| {
         let _ = p;
@@ -1536,8 +1571,14 @@ fn wire(win: &TalkWindow, phone: Rc<dyn AppPhone>, u: Shared) {
                 call(&w, p, &mut s, &vm);
             }
             other => {
-                s.dial.push_str(other);
-                show_dialpad(&w, &s);
+                // speed dial: a held key calls its number
+                match talk_logic::lists::speed_dial_for(&s.k.text("speed_dial"), other) {
+                    Some(n) => call(&w, p, &mut s, &n),
+                    None => {
+                        s.dial.push_str(other);
+                        show_dialpad(&w, &s);
+                    }
+                }
             }
         }
     }));
@@ -1695,6 +1736,12 @@ fn wire(win: &TalkWindow, phone: Rc<dyn AppPhone>, u: Shared) {
                 s.before_sub = screen::TABS;
                 w.set_screen(screen::DIALPAD);
             }
+            5 if !now.calls.iter().any(|c| c.state == "holding")
+                && now.calls.iter().any(|c| !c.parent.is_empty()) =>
+            {
+                // a group call and nothing to swap with: Manage
+                lists::open(&w, p, &mut s, talk_logic::lists::kind::CONFERENCE, "");
+            }
             5 => {
                 p.act(
                     "",
@@ -1763,6 +1810,9 @@ fn wire(win: &TalkWindow, phone: Rc<dyn AppPhone>, u: Shared) {
                 }
                 Some(plenty_ui::settings::Row::Action { id: "bin", .. }) => {
                     more::open_bin(&w, phone.as_ref(), &mut s);
+                }
+                Some(plenty_ui::settings::Row::Action { id, .. }) => {
+                    more::settings_action(&w, phone.as_ref(), &mut s, id);
                 }
                 _ => {}
             }
