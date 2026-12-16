@@ -423,7 +423,30 @@ pub(crate) fn open_bin(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui) {
 }
 
 /// A Settings row that opens one of the apps' screens or files.
-pub(crate) fn settings_action(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, id: &str) {
+pub(crate) fn settings_action(
+    win: &TalkWindow,
+    phone: &dyn AppPhone,
+    u: &mut Ui,
+    id: &str,
+    row: usize,
+) {
+    // the shared sync, backup and data rows: done on the phone, the words shown when it's finished
+    let done: Box<dyn FnOnce(String) + Send> = Box::new(|said| {
+        let _ = slint::invoke_from_event_loop(move || {
+            with_app(|w, _p, s| {
+                if !said.is_empty() {
+                    w.set_undo_label(SharedString::new());
+                    w.set_message(said.into());
+                }
+                if w.get_screen() == screen::SETTINGS {
+                    crate::show_settings(w, s);
+                }
+            });
+        });
+    });
+    if phone.shared_action(id, row, done) {
+        return;
+    }
     use talk_logic::lists::kind;
     let list = match id {
         "open_voicemail" => Some(kind::VOICEMAIL),
