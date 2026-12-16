@@ -2,7 +2,130 @@
 
 ## Problems
 
-- sideways: no Settings button on the main screen
+None.
 
 ## sideways
 
+- `001.png` sideways: first open 1
+- `002.png` sideways: main screen
+- `003.png` sideways: Settings
+- `004.png` sideways: Settings › Plenty Connect
+  - Plenty Connect: opened Plenty Connect
+  - Scan the QR code: opened another app or Android's own screen
+- `005.png` sideways: Settings › Plenty Connect › OK (over the page)
+  - OK: changed the page
+- `006.png` sideways: Settings › Other ways to sync
+  - Other ways to sync: opened Other ways to sync
+  - Sync with another device, Off: did nothing on screen
+  - Sync through a folder, Off: did nothing on screen
+- `007.png` sideways: Settings › Your data
+  - Your data: opened Your data
+  - Choose what to export: opened another app or Android's own screen
+  - Choose what to import: opened another app or Android's own screen
+  - Transfer between devices: did nothing on screen
+  - What's stored: did nothing on screen
+- `008.png` sideways: Settings › Backups
+  - Backups: opened Backups
+  - Backup folder, Not chosen: opened another app or Android's own screen
+- `009.png` sideways: Settings › Backups › How often, Off (over the page)
+  - How often, Off: opened a dialog
+- `010.png` sideways: Settings › Backups › Keep, The newest 7 (a list of 9)
+  - Keep, The newest 7: opened a list of 9 choices
+- `011.png` sideways: Settings › Backups › Password for backups (switched)
+  - Password for backups: switched on, then back
+- `012.png` sideways: Settings › Backups › Back up now, Never (over the page)
+  - Back up now, Never: changed the page
+- `013.png` sideways: Settings › Recycle bin
+  - Recycle bin: opened Recycle bin
+- `014.png` sideways: Settings › Recycle bin › Use the recycle bin (switched)
+  - Use the recycle bin: switched (no change shown), then back
+- `015.png` sideways: Settings › Contacts
+  - Contacts: opened Contacts
+  - Import contacts from a file: opened another app or Android's own screen
+- `016.png` sideways: Settings › Contacts › Merge duplicate contacts (switched)
+  - Merge duplicate contacts: switched on, then back
+- `017.png` sideways: Settings › Contacts › Show private contacts (switched)
+  - Show private contacts: switched on, then back
+- `018.png` sideways: Settings › Contacts › Start names with surname (switched)
+  - Start names with surname: switched on, then back
+- `019.png` sideways: Settings › Contacts › Format phone numbers (switched)
+  - Format phone numbers: switched on, then back
+- `020.png` sideways: Settings › Contacts › Only contacts with numbers (switched)
+  - Only contacts with numbers: switched on, then back
+- `021.png` sideways: Settings › Contacts › Show contact photos (switched)
+  - Show contact photos: switched on, then back
+- `022.png` sideways: Settings › Contacts › Show numbers in the list (switched)
+  - Show numbers in the list: switched on, then back
+- `023.png` sideways: Settings › Contacts › Emergency contacts
+  - Emergency contacts: opened Emergency contacts
+  - Your phone's emergency information: opened another app or Android's own screen
+- `024.png` sideways: Settings › Contacts › Birthdays in Plenty Calendar (over the page)
+  - Birthdays in Plenty Calendar: opened a dialog
+- `025.png` sideways: Settings › Contacts › Find duplicates
+  - Find duplicates: opened Find duplicates
+- `026.png` sideways: Settings › Blocking
+  - Blocking: opened Blocking
+- `027.png` sideways: Settings › Blocking › Blocked numbers
+  - Blocked numbers: opened Blocked numbers
+  - Import blocked numbers: opened another app or Android's own screen
+- `028.png` sideways: Settings › Blocking › Block numbers not in contacts (switched)
+  - Block numbers not in contacts: switched on, then back
+- `029.png` sideways: Settings › Blocking › Block hidden numbers (switched)
+  - Block hidden numbers: switched on, then back
+- `030.png` sideways: Settings › Accounts
+  - Accounts: opened Accounts
+- `031.png` sideways: Settings › Notifications
+  - Notifications: opened Notifications
+  - Notification settings: opened another app or Android's own screen
+- `032.png` sideways: Settings › Permissions
+  - Permissions: opened Permissions
+  - Contacts, Not allowed: opened another app or Android's own screen
+  - Notifications, Allowed: opened another app or Android's own screen
+  - App permissions: opened another app or Android's own screen
+- `033.png` sideways: Settings › Make it yours
+  - Make it yours: opened Make it yours
+- `034.png` sideways: Settings › Make it yours › Theme, Follow phone (over the page)
+  - Theme, Follow phone: opened a dialog
+- `035.png` sideways: Settings › Make it yours › App colour (a list of 10)
+  - App colour: opened a list of 10 choices
+- `036.png` sideways: Settings › Make it yours › Accent (a list of 10)
+  - Accent: opened a list of 10 choices
+- `037.png` sideways: Settings › Make it yours › Same colours in every Plenty app (switched)
+  - Same colours in every Plenty app: switched on, then back
+- `038.png` sideways: Settings › Make it yours › Style, Plenty (over the page)
+  - Style, Plenty: opened a dialog
+- `039.png` sideways: Settings › Make it yours › Corners, Round (over the page)
+  - Corners, Round: opened a dialog
+- `040.png` sideways: Settings › Make it yours › Spacing, Normal (over the page)
+  - Spacing, Normal: opened a dialog
+- `041.png` sideways: Settings › Accessibility
+  - Accessibility: opened Accessibility
+- `042.png` sideways: Settings › Accessibility › Text size, Normal (over the page)
+  - Text size, Normal: opened a dialog
+- `043.png` sideways: Settings › Accessibility › Bold text. Heavier letters everywhere, easier to read. (switched)
+  - Bold text. Heavier letters everywhere, easier to read.: switched on, then back
+- `044.png` sideways: Settings › Accessibility › Bold text (switched)
+  - Bold text: switched on, then back
+- `045.png` sideways: Settings › Accessibility › High contrast (switched)
+  - High contrast: switched on, then back
+- `046.png` sideways: Settings › Accessibility › Easier reading spacing. More space between letters and lines. Can help with dyslexia. (switched)
+  - Easier reading spacing. More space between letters and lines. Can help with dyslexia.: switched on, then back
+- `047.png` sideways: Settings › Accessibility › Easier reading spacing (switched)
+  - Easier reading spacing: switched on, then back
+- `048.png` sideways: Settings › Accessibility › Show ticks on switches (switched)
+  - Show ticks on switches: switched on, then back
+- `049.png` sideways: Settings › Accessibility › Bigger buttons. Every button, tab and row at least finger-sized. (switched)
+  - Bigger buttons. Every button, tab and row at least finger-sized.: switched on, then back
+- `050.png` sideways: Settings › Accessibility › Bigger buttons (switched)
+  - Bigger buttons: switched on, then back
+- `051.png` sideways: Settings › Accessibility › No swiping. Nothing happens by swiping; use the buttons instead. (switched)
+  - No swiping. Nothing happens by swiping; use the buttons instead.: switched on, then back
+- `052.png` sideways: Settings › Accessibility › No swiping (switched)
+  - No swiping: switched on, then back
+- `053.png` sideways: Settings › Accessibility › Less motion (switched)
+  - Less motion: switched on, then back
+- `054.png` sideways: Settings › Accessibility › Messages stay longer. Short messages at the bottom of the screen stay longer. (switched)
+  - Messages stay longer. Short messages at the bottom of the screen stay longer.: switched on, then back
+- `055.png` sideways: Settings › Accessibility › Messages stay longer (switched)
+  - Messages stay longer: switched on, then back
+  - Phone's accessibility settings: opened another app or Android's own screen
