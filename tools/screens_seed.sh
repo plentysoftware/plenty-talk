@@ -14,7 +14,9 @@ kept="<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
     <boolean name=\"plenty_screenshots_asked\" value=\"true\" />
     <boolean name=\"plenty_secure_screen\" value=\"false\" />
 </map>"
-printf '%s' "$kept" | adb exec-in "run-as $pkg sh -c 'mkdir -p ${file%/*} && cat > $file'"
+# handed over as base64 inside the command (adb exec-in's stdin didn't reach run-as on the emulator)
+b64="$(printf '%s' "$kept" | base64 -w0)"
+adb shell "echo $b64 | run-as $pkg sh -c 'mkdir -p ${file%/*} && base64 -d > $file'"
 back="$(adb exec-out run-as "$pkg" cat "$file")"
 if [ "$back" != "$kept" ]; then
   echo "screenshots not allowed: $file reads '$back'"
