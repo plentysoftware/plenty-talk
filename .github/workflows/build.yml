@@ -52,21 +52,36 @@ jobs:
           cargo test --release
       - name: Android's platform 36
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" > /dev/null
-      - name: Rust for Android
+      - name: Rust for Android, CMake and clang for whisper.cpp (voicemail's Turn into words)
         run: |
           rustup target add aarch64-linux-android armv7-linux-androideabi x86_64-linux-android
           cargo install cargo-ndk --locked
-      - name: Clippy for Android (arm64)
+          sudo apt-get install -y -q cmake libclang-dev > /dev/null
+      - name: Clippy for Android (arm64, with whisper.cpp)
         working-directory: crates/app
+        env:
+          GGML_NATIVE: "OFF"
+          GGML_CPU_ARM_ARCH: armv8.2-a+dotprod+fp16
         run: |
           export ANDROID_JAR="$ANDROID_HOME/platforms/android-36/android.jar" ANDROID_NDK_HOME="$ANDROID_NDK_LATEST_HOME"
           rustup component add clippy
-          cargo ndk -t arm64-v8a clippy -- -D warnings
-      - name: The app's library (phones and the emulator; one for all four apps)
+          cargo ndk -t arm64-v8a --platform 26 clippy -- -D warnings
+      - name: The app's library for arm64 phones (whisper.cpp for ARMv8.2; one library for all four apps)
         working-directory: crates/app
+        env:
+          GGML_NATIVE: "OFF"
+          GGML_CPU_ARM_ARCH: armv8.2-a+dotprod+fp16
         run: |
           export ANDROID_JAR="$ANDROID_HOME/platforms/android-36/android.jar" ANDROID_NDK_HOME="$ANDROID_NDK_LATEST_HOME"
-          cargo ndk --platform 26 -t arm64-v8a -t armeabi-v7a -t x86_64 -o jniLibs build --release
+          cargo ndk --platform 26 -t arm64-v8a -o jniLibs build --release
+      - name: The app's library for 32-bit phones and the emulator (whisper.cpp's plain build, NEON on 32-bit phones)
+        working-directory: crates/app
+        env:
+          GGML_NATIVE: "OFF"
+        run: |
+          export ANDROID_JAR="$ANDROID_HOME/platforms/android-36/android.jar" ANDROID_NDK_HOME="$ANDROID_NDK_LATEST_HOME"
+          # 32-bit ARM through Plenty Core's android-bindgen.sh: whisper-rs's bindings made for it (the versioned target)
+          ../../plenty-core/tools/android-bindgen.sh cargo ndk --platform 26 -t armeabi-v7a -t x86_64 -o jniLibs build --release
       - uses: gradle/actions/setup-gradle@v4
       - name: The four Android apps (debug)
         run: ./gradlew --no-daemon --stacktrace --max-workers=1 -p android assembleDebug

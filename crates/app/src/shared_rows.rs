@@ -1,0 +1,329 @@
+//! The shared Settings pages' rows that need a dialog (Plenty Core's pages, the family's way, as Little Joey and
+//! Recipes): pairing with another device (this device's code in Core's `QrCode`, or the other's scanned, then the six
+//! digits checked on both), a choice (Backups' how often and how many kept), and a password (the backup password, or
+//! a locked backup's when it's brought in). Every answer from another thread comes back through [`with_app`].
+
+use std::cell::RefCell;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::Arc;
+
+use slint::SharedString;
+use talk_logic::{fill, w};
+
+use crate::more::with_app;
+use crate::{AppPhone, TalkWindow, Ui};
+
+/// A pairing under way.
+#[derive(Default)]
+struct Pairing {
+    /// Stops showing this device's code.
+    stop: Option<Arc<AtomicBool>>,
+    /// The answer to "Do the codes match?".
+    answer: Option<std::sync::mpsc::Sender<bool>>,
+}
+
+/// What the open dialog is for.
+#[derive(Default)]
+struct Asking {
+    /// A choice: its key and its values, in order.
+    choice: Option<(&'static str, Vec<plenty_ui::settings::Value>)>,
+    /// A password: `set` (the backup password) or `open_backup`.
+    password: String,
+    /// What a yes to a question does (the speech model's download).
+    yes: Option<Then>,
+}
+
+/// Something done later with the window, the phone and the state.
+type Then = Box<dyn FnOnce(&TalkWindow, &dyn AppPhone, &mut Ui)>;
+
+thread_local! {
+    static PAIRING: RefCell<Pairing> = RefCell::new(Pairing::default());
+    static ASKING: RefCell<Asking> = RefCell::new(Asking::default());
+}
+
+fn pairing<R>(f: impl FnOnce(&mut Pairing) -> R) -> R {
+    PAIRING.with(|p| f(&mut p.borrow_mut()))
+}
+
+fn asking<R>(f: impl FnOnce(&mut Asking) -> R) -> R {
+    ASKING.with(|a| f(&mut a.borrow_mut()))
+}
+
+/// Later, on the screen's thread, with the window, the phone and the state.
+fn later(f: impl FnOnce(&TalkWindow, &dyn AppPhone, &mut Ui) + Send + 'static) {
+    let _ = slint::invoke_from_event_loop(move || with_app(f));
+}
+
+fn say(win: &TalkWindow, words: &str) {
+    if !words.is_empty() {
+        win.set_undo_label(SharedString::new());
+        win.set_message(words.into());
+    }
+}
+
+fn refresh(win: &TalkWindow, u: &mut Ui) {
+    if win.get_screen() == crate::screen::SETTINGS {
+        crate::show_settings(win, u);
+    }
+}
+
+/// A pairing row (Pair with another device, Show this device's code, Scan the other's); false when it isn't one.
+pub(crate) fn action(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, id: &str) -> bool {
+    match id {
+        "pair" => {
+            u.settings_stack.push("pair".into());
+            crate::show_settings(win, u);
+        }
+        "pair_show" => pair(phone, None),
+        "pair_scan" => phone.scan_code(
+            &w("plenty_sync_scan_prompt"),
+            Box::new(|code| {
+                let Some(code) = code else { return };
+                later(move |win, phone, _u| {
+                    say(win, &w("plenty_sync_connecting"));
+                    pair(phone, Some(code));
+                });
+            }),
+        ),
+        _ => return false,
+    }
+    true
+}
+
+fn pair(phone: &dyn AppPhone, scanned: Option<String>) {
+    let stop = Arc::new(AtomicBool::new(false));
+    if scanned.is_none() {
+        if let Some(old) = pairing(|p| p.stop.replace(stop.clone())) {
+            old.store(true, Ordering::Relaxed);
+        }
+    }
+    // the check waits on the pairing's own thread for the person's answer (three minutes at most)
+    let check: Box<dyn Fn(String, String) -> bool + Send + Sync> = Box::new(|name, code| {
+        let (tx, rx) = std::sync::mpsc::channel::<bool>();
+        later(move |win, _phone, _u| {
+            pairing(|p| p.answer = Some(tx));
+            let (title, body, yes, no) = plenty_ui::settings::pair_check(&name, &code);
+            win.set_check_title(title.into());
+            win.set_check_body(body.into());
+            win.set_check_yes(yes.into());
+            win.set_check_no(no.into());
+            win.set_dialog(5);
+        });
+        rx.recv_timeout(std::time::Duration::from_secs(180))
+            .unwrap_or(false)
+    });
+    phone.pair(
+        scanned,
+        Box::new(|link| {
+            later(move |win, phone, _u| {
+                win.set_qr_title(w("plenty_sync_pair_title").into());
+                if let Some((wd, ht, px)) = plenty_ui::qr::rgba(&link, 6) {
+                    let buf = slint::SharedPixelBuffer::<slint::Rgba8Pixel>::clone_from_slice(
+                        &px, wd, ht,
+                    );
+                    win.set_qr_code(slint::Image::from_rgba8(buf));
+                }
+                let app = talk::flavour::Flavour::from_package(&phone.package());
+                win.set_qr_hint(fill("plenty_sync_qr_hint", &[app.name()]).into());
+                win.set_dialog(4);
+            });
+        }),
+        check,
+        stop,
+        Box::new(|r| {
+            later(move |win, _phone, u| {
+                pairing(|p| {
+                    p.stop = None;
+                    p.answer = None;
+                });
+                if win.get_dialog() == 4 || win.get_dialog() == 5 {
+                    win.set_dialog(0);
+                }
+                match r {
+                    Ok(name) => {
+                        if u.settings_stack.last().map(String::as_str) == Some("pair") {
+                            u.settings_stack.pop();
+                        }
+                        say(win, &fill("plenty_sync_paired_with", &[&name]));
+                        refresh(win, u);
+                    }
+                    Err(problem) => say(win, &problem),
+                }
+            });
+        }),
+    );
+}
+
+/// This device's code was closed: nobody can use it any more.
+pub(crate) fn code_closed() {
+    if let Some(stop) = pairing(|p| p.stop.take()) {
+        stop.store(true, Ordering::Relaxed);
+    }
+}
+
+/// The answer to "Do the codes match?", or to another question asked with [`ask`].
+pub(crate) fn check_answered(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, yes: bool) {
+    if let Some(tx) = pairing(|p| p.answer.take()) {
+        let _ = tx.send(yes);
+        return;
+    }
+    if let Some(then) = asking(|a| a.yes.take()) {
+        if yes {
+            then(win, phone, u);
+        }
+    }
+}
+
+/// A question with a yes and a no; `then` runs on a yes.
+pub(crate) fn ask(
+    win: &TalkWindow,
+    title: &str,
+    body: &str,
+    yes: &str,
+    no: &str,
+    then: impl FnOnce(&TalkWindow, &dyn AppPhone, &mut Ui) + 'static,
+) {
+    asking(|a| a.yes = Some(Box::new(then)));
+    win.set_check_title(title.into());
+    win.set_check_body(body.into());
+    win.set_check_yes(yes.into());
+    win.set_check_no(no.into());
+    win.set_dialog(5);
+}
+
+/// A choice row tapped: its dialog.
+pub(crate) fn open_choice(win: &TalkWindow, row: &plenty_ui::settings::Row) -> bool {
+    let plenty_ui::settings::Row::Choice {
+        title,
+        key,
+        options,
+        chosen,
+        ..
+    } = row.base()
+    else {
+        return false;
+    };
+    let at = options.iter().position(|(v, _)| v == chosen).unwrap_or(0);
+    win.set_choice_title(title.clone().into());
+    win.set_choice_index(at as i32);
+    win.set_choice_options(crate::model(
+        options
+            .iter()
+            .map(|(_, n)| SharedString::from(n.as_str()))
+            .collect(),
+    ));
+    asking(|a| a.choice = Some((*key, options.iter().map(|(v, _)| v.clone()).collect())));
+    win.set_dialog(6);
+    true
+}
+
+/// A choice made.
+pub(crate) fn chose(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, i: i32) {
+    let Some((key, values)) = asking(|a| a.choice.take()) else {
+        return;
+    };
+    let Some(v) = usize::try_from(i).ok().and_then(|i| values.get(i)) else {
+        return;
+    };
+    if phone.shared_choice(key, v) {
+        refresh(win, u);
+    }
+}
+
+fn open_password(win: &TalkWindow, for_what: &str, title: &str, body: &str, problem: &str) {
+    asking(|a| a.password = for_what.to_string());
+    win.set_pw_title(title.into());
+    win.set_pw_body(body.into());
+    win.set_pw_label(w("plenty_protect_password").into());
+    win.set_pw_problem(problem.into());
+    win.set_pw_main(w("ok").into());
+    win.set_pw_text(SharedString::new());
+    win.set_dialog(7);
+}
+
+/// The backup password's switch; false when it isn't that switch.
+pub(crate) fn toggled(win: &TalkWindow, phone: &dyn AppPhone, key: &str, on: bool) -> bool {
+    if key != "plenty_backup_password" {
+        return false;
+    }
+    if on {
+        open_password(
+            win,
+            "set",
+            &w("plenty_backup_password"),
+            &w("plenty_backup_password_info"),
+            "",
+        );
+    } else {
+        phone.backup_password("set", None, words_then_refresh());
+    }
+    true
+}
+
+/// What a Bring in said: a locked backup asks for its password; anything else is words to show.
+pub(crate) fn brought_in(win: &TalkWindow, said: &str) -> bool {
+    if said != talk_logic::backups::ASK_PASSWORD {
+        return false;
+    }
+    open_password(
+        win,
+        "open_backup",
+        &w("talk_backup_locked_title"),
+        &w("talk_backup_locked_body"),
+        "",
+    );
+    true
+}
+
+fn words_then_refresh() -> Box<dyn FnOnce(String) + Send> {
+    Box::new(|said| {
+        later(move |win, _phone, u| {
+            say(win, &said);
+            refresh(win, u);
+        });
+    })
+}
+
+/// The password typed.
+pub(crate) fn password_done(win: &TalkWindow, phone: &dyn AppPhone, text: &str) {
+    if text.trim().is_empty() {
+        return;
+    }
+    win.set_dialog(0);
+    win.set_pw_text(SharedString::new());
+    let what = asking(|a| std::mem::take(&mut a.password));
+    if what == "open_backup" {
+        phone.backup_password(
+            "open_backup",
+            Some(text.to_string()),
+            Box::new(|said| {
+                later(move |win, _phone, u| {
+                    if said == w("talk_backup_wrong_password") {
+                        open_password(
+                            win,
+                            "open_backup",
+                            &w("talk_backup_locked_title"),
+                            &w("talk_backup_locked_body"),
+                            &said,
+                        );
+                    } else {
+                        say(win, &said);
+                        refresh(win, u);
+                    }
+                });
+            }),
+        );
+    } else {
+        phone.backup_password("set", Some(text.to_string()), words_then_refresh());
+    }
+}
+
+/// The password dialog closed without one.
+pub(crate) fn password_cancelled(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui) {
+    let what = asking(|a| std::mem::take(&mut a.password));
+    if what == "open_backup" {
+        // the locked backup waiting is let go
+        phone.backup_password("open_backup", None, Box::new(|_| {}));
+    }
+    refresh(win, u);
+}

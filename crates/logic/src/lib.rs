@@ -10,6 +10,7 @@
 //! - [`answers`]: the answers to the phone's events: a call to screen, the call notification's words, a text that
 //!   arrived, the call bar.
 //! - [`pages`]: Settings: the shared main page in the family order, and the apps' own pages.
+//! - [`speech`]: voicemail's Turn into words, on the phone (Plenty Core's transcription, FUTO's English-74).
 #![cfg_attr(
     test,
     allow(
@@ -29,6 +30,7 @@ pub mod kept;
 pub mod lists;
 pub mod pages;
 pub mod rows;
+pub mod speech;
 pub mod sync;
 pub mod takeover;
 pub mod words;

@@ -298,6 +298,34 @@ fn last_id(uri: &str) -> String {
     uri.rsplit('/').next().unwrap_or("").to_string()
 }
 
+/// A contact's colour from another device, kept against its lookup key here (only when it differs).
+fn set_colour(k: &Kept, s: &dyn Stores, contact_id: &str, colour: Option<&str>) {
+    let lookup = s
+        .query(
+            &Query::new(rows::CONTACTS)
+                .columns(&["lookup"])
+                .filter("_id = ?", &[contact_id])
+                .max(1),
+        )
+        .and_then(|r| {
+            r.first()
+                .and_then(|x| x.get("lookup"))
+                .and_then(Value::as_str)
+                .map(str::to_string)
+        })
+        .filter(|l| !l.is_empty());
+    let Some(lookup) = lookup else {
+        return;
+    };
+    let now = k.colours().get(&lookup).cloned();
+    let wanted = colour
+        .and_then(talk::colour::parse_hex)
+        .map(talk::colour::hex);
+    if now != wanted {
+        let _ = k.set_colour(&lookup, wanted.as_deref(), s.now());
+    }
+}
+
 /// Step 3: writes what came in to Android's stores. How many were written.
 pub fn write_back(
     k: &mut Kept,
@@ -339,9 +367,15 @@ pub fn write_back(
                     .and_then(|r| r.first().and_then(|x| x.get("_id")).map(|v| v.to_string()))
                 });
                 let ok = match raw {
-                    Some(raw) => s
-                        .batch(&rows::update_ops(raw.trim_matches('"'), &c, &groups))
-                        .is_some(),
+                    Some(raw) => {
+                        let ok = s
+                            .batch(&rows::update_ops(raw.trim_matches('"'), &c, &groups))
+                            .is_some();
+                        if let (true, Some(l)) = (ok, local.as_ref()) {
+                            set_colour(k, s, l, c.colour.as_deref());
+                        }
+                        ok
+                    }
                     None => match s.batch(&rows::insert_ops(&c, &groups)) {
                         Some(uris) => {
                             let raw_id = uris
@@ -362,6 +396,7 @@ pub fn write_back(
                                 });
                             if let Some(cid) = contact {
                                 ids.link(collection, &cid, shared);
+                                set_colour(k, s, &cid, c.colour.as_deref());
                             }
                             true
                         }
@@ -600,6 +635,7 @@ mod tests {
         calls: RefCell<Vec<Value>>,
         texts: RefCell<Vec<Map<String, Value>>>,
         both: bool,
+        contacts_added: RefCell<usize>,
     }
 
     impl Stores for Fake {
@@ -620,6 +656,19 @@ mod tests {
                         })
                         .collect(),
                 );
+            }
+            // one contact added by a batch: raw contact 40 of contact 4, lookup key 0r4-ABC
+            if *self.contacts_added.borrow() > 0 {
+                if q.uri == rows::RAW {
+                    let mut r = Map::new();
+                    r.insert("contact_id".into(), json!(4));
+                    return Some(vec![r]);
+                }
+                if q.uri == rows::CONTACTS {
+                    let mut r = Map::new();
+                    r.insert("lookup".into(), json!("0r4-ABC"));
+                    return Some(vec![r]);
+                }
             }
             Some(Vec::new())
         }
@@ -646,7 +695,8 @@ mod tests {
             Some(format!("content://sms/{}", self.texts.borrow().len()))
         }
         fn batch(&self, _ops: &[Op]) -> Option<Vec<String>> {
-            None
+            *self.contacts_added.borrow_mut() += 1;
+            Some(vec![format!("{}/40", rows::RAW)])
         }
         fn delete(&self, _uri: &str, _f: &str, _a: &[&str]) -> bool {
             false
@@ -749,6 +799,29 @@ mod tests {
         assert_eq!(write_back_all(&mut k, &fake), 1);
         assert_eq!(fake.texts.borrow()[0]["thread_id"], 3);
         assert_eq!(Ids::load(&k).shared(records::MESSAGES, "sms1"), "sms55");
+    }
+
+    #[test]
+    fn a_contacts_colour_comes_with_it() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut k = Kept::load(dir.path());
+        let fake = Fake::default();
+        k.store
+            .as_ref()
+            .unwrap()
+            .put(
+                records::CONTACTS,
+                "other-4",
+                json!({"name": {"given": "Jess", "family": "Lee"}, "phones": [], "colour": "#e8735a"}),
+                1,
+            )
+            .unwrap();
+        assert_eq!(write_back_all(&mut k, &fake), 1);
+        assert_eq!(*fake.contacts_added.borrow(), 1);
+        assert_eq!(
+            k.colours().get("0r4-ABC").map(String::as_str),
+            Some("#E8735A")
+        );
     }
 
     #[test]

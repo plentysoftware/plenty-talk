@@ -43,8 +43,11 @@ jobs:
           rustup toolchain install stable --profile minimal
           rustup target add x86_64-linux-android
           cargo install cargo-ndk --locked
-      - name: The app's library (the emulator's x86_64)
+          sudo apt-get install -y -q cmake libclang-dev > /dev/null
+      - name: The app's library (the emulator's x86_64, whisper.cpp's plain build)
         working-directory: crates/app
+        env:
+          GGML_NATIVE: "OFF"
         run: |
           set -o pipefail
           export ANDROID_JAR="$ANDROID_HOME/platforms/android-36/android.jar" ANDROID_NDK_HOME="$ANDROID_NDK_LATEST_HOME"

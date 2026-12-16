@@ -8,6 +8,11 @@ use std::io::{Cursor, Read, Write};
 use talk::backup::{self, Backed, RecentCall};
 use talk::records::Contact;
 
+use plenty_backup::schedule;
+pub use plenty_backup::schedule::Every;
+use serde_json::{json, Value};
+
+use crate::kept::Kept;
 use crate::w;
 
 /// What goes in a backup.
@@ -93,6 +98,89 @@ pub fn to_remove(mut names: Vec<String>, app: &str, keep: usize) -> Vec<String> 
     names.into_iter().take(n).collect()
 }
 
+/// 0.20.4's backup settings file (`plenty_talk_backup.xml`), taken over as it is.
+pub const FILE: &str = "plenty_talk_backup";
+
+/// A locked backup's file name ends with this (after `.zip`).
+pub const LOCKED: &str = schedule::LOCKED;
+
+/// How often backups go into the folder: the person's choice (`every`: `OFF`, `DAILY`, `WEEKLY`), else 0.20.4's
+/// `daily` switch.
+pub fn every(k: &Kept) -> Every {
+    match k.get(FILE, "every").as_ref().and_then(Value::as_str) {
+        Some(name) => Every::from_name(name),
+        None if k.on_in(FILE, "daily") => Every::Daily,
+        None => Every::Off,
+    }
+}
+
+/// How many backups stay in the folder: the person's choice, else 7 for daily and 4 for weekly.
+pub fn keep(k: &Kept) -> usize {
+    let chosen = k
+        .get(FILE, "keep")
+        .and_then(|v| v.as_u64())
+        .and_then(|n| usize::try_from(n).ok());
+    schedule::default_keep(every(k), chosen)
+}
+
+/// A backup is due: how often it's set, and when the last was.
+pub fn due_now(k: &Kept, now: i64) -> bool {
+    let last = k
+        .get(FILE, "last_backup")
+        .and_then(|v| v.as_i64())
+        .unwrap_or(0);
+    schedule::due(every(k), last, now)
+}
+
+/// A choice on the Backups page (`every` or `keep`); false when it isn't one. `daily` follows `every`, so 0.20.4's
+/// switch reads the same.
+pub fn choose(k: &mut Kept, key: &str, value: &Value) -> bool {
+    match (key, value) {
+        ("every", Value::String(name)) => {
+            let e = Every::from_name(name);
+            let name = match e {
+                Every::Off => "OFF",
+                Every::Daily => "DAILY",
+                Every::Weekly => "WEEKLY",
+            };
+            k.set(FILE, "every", json!(name));
+            k.set(FILE, "daily", json!(e != Every::Off));
+            true
+        }
+        ("keep", Value::Number(n)) => {
+            let n = n.as_u64().unwrap_or(7).clamp(1, 100);
+            k.set(FILE, "keep", json!(n));
+            true
+        }
+        _ => false,
+    }
+}
+
+/// A backup locked with the backup password (the same locked file as every Plenty app's), or the .zip as it is.
+pub fn lock(zip: &[u8], password: Option<&str>) -> Result<Vec<u8>, String> {
+    let Some(p) = password else {
+        return Ok(zip.to_vec());
+    };
+    let mut out = Vec::new();
+    schedule::lock(p, &mut &zip[..], &mut out).map_err(|_| w("talk_backup_failed"))?;
+    Ok(out)
+}
+
+/// What a Bring in hands the screens when a locked backup needs its password typed (never shown).
+pub const ASK_PASSWORD: &str = "\u{1}password";
+
+/// Whether a file brought in is a locked backup (so its password is asked for).
+pub fn is_locked(bytes: &[u8]) -> bool {
+    plenty_crypto::locked::is_locked(bytes)
+}
+
+/// A locked backup opened with its password, then read. A wrong password is said in plain words.
+pub fn read_locked(bytes: &[u8], password: &str) -> Result<Parts, String> {
+    let zip = plenty_crypto::locked::unlock(bytes, password)
+        .map_err(|_| w("talk_backup_wrong_password"))?;
+    read(&zip)
+}
+
 /// An SMS row as the backup keeps it.
 pub fn sms_of(t: &talk::records::Text) -> Backed {
     Backed::Sms {
@@ -152,5 +240,37 @@ mod tests {
         assert!(gone[0].contains("12-01"));
         assert!(due(0, 86_400_000));
         assert!(!due(86_400_000, 86_400_000 + 1000));
+    }
+
+    #[test]
+    fn how_often_and_how_many() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut k = Kept::load(dir.path());
+        assert_eq!(every(&k), Every::Off);
+        // 0.20.4's switch
+        k.set(FILE, "daily", json!(true));
+        assert_eq!(every(&k), Every::Daily);
+        assert_eq!(keep(&k), 7);
+        assert!(choose(&mut k, "every", &json!("WEEKLY")));
+        assert_eq!(every(&k), Every::Weekly);
+        assert_eq!(keep(&k), 4);
+        assert!(k.on_in(FILE, "daily"));
+        assert!(choose(&mut k, "keep", &json!(10)));
+        assert_eq!(keep(&k), 10);
+        assert!(choose(&mut k, "every", &json!("OFF")));
+        assert!(!k.on_in(FILE, "daily"));
+        assert!(!due_now(&k, 10 * 86_400_000));
+        assert!(!choose(&mut k, "other", &json!(1)));
+    }
+
+    #[test]
+    fn a_locked_backup_opens_only_with_its_password() {
+        let z = write(&Parts::default()).unwrap();
+        assert_eq!(lock(&z, None).unwrap(), z);
+        let locked = lock(&z, Some("bin night kettle reef")).unwrap();
+        assert!(is_locked(&locked));
+        assert!(!is_locked(&z));
+        assert!(read_locked(&locked, "bin night kettle reef").is_ok());
+        assert!(read_locked(&locked, "wrong").is_err());
     }
 }

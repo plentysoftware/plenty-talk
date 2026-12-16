@@ -23,6 +23,11 @@ plenty-sync = { path = "../../plenty-core/crates/plenty-sync", default-features 
 serde_json = { version = "1", features = ["preserve_order"] }
 slint = { path = "/home/dev/plenty/trial-deps/slint-a11y-a7e339888/api/rs/slint", default-features = false, features = ["std", "compat-1-2", "backend-android-activity-06", "accessibility", "renderer-femtovg"] }
 
+# on the phone: whisper.cpp for voicemail's Turn into words (built by GitHub, never on the laptop; 32-bit ARM and the
+# emulator through plenty-core/tools/android-bindgen.sh, as Plenty Voice Recorder)
+[target.'cfg(target_os = "android")'.dependencies]
+plenty-transcribe = { path = "../../plenty-core/crates/plenty-transcribe", features = ["whisper"] }
+
 [build-dependencies]
 slint-build = { path = "/home/dev/plenty/trial-deps/slint-a11y-a7e339888/api/rs/build" }
 plenty-ui = { path = "../../plenty-core/crates/plenty-ui" }
