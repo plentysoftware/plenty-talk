@@ -228,6 +228,13 @@ impl AppPhone for Android {
     fn thread_for(&self, numbers: &[String]) -> Option<i64> {
         texting::thread(self.0, numbers)
     }
+    fn shared_page(&self, id: &str) -> Option<plenty_ui::settings::Page> {
+        sync_page(self.0, id).or_else(|| crate::backups::page(self.0, id))
+    }
+    fn shared_action(&self, id: &str, row: usize, done: Box<dyn FnOnce(String) + Send>) -> bool {
+        let p: &'static ShellPhone = self.0;
+        sync_action(p, id, row, done) || crate::backups::action(p, id, done)
+    }
     fn share_file(&self, name: &str, mime: &str, bytes: &[u8]) -> bool {
         let Some(path) = plenty_shell::files::shared_file(self.0, name) else {
             return false;
@@ -515,7 +522,389 @@ fn keep_mms_in(p: &ShellPhone, m: &talk::mms::Pdu) {
     );
 }
 
-fn background_hook(_job: &str, _p: &ShellPhone) -> bool {
+// ---------------------------------------------------------------- Plenty Connect and other sync (handover §9.2)
+
+/// Android's stores as sync sees them.
+struct Hook<'a>(&'a ShellPhone);
+
+impl talk_logic::sync::Stores for Hook<'_> {
+    fn now(&self) -> i64 {
+        now()
+    }
+    fn query(&self, q: &Query) -> Option<Vec<rows::Row>> {
+        rows::query(self.0, q)
+    }
+    fn call_log(&self) -> String {
+        telecom::call_log(self.0, 20_000)
+    }
+    fn add_call(&self, json: &str) -> String {
+        telecom::add_call(self.0, json)
+    }
+    fn delete_calls(&self, ids: &[String]) -> bool {
+        telecom::delete_calls(self.0, ids) >= 0
+    }
+    fn insert(&self, uri: &str, values: &Map<String, serde_json::Value>) -> Option<String> {
+        rows::insert(self.0, uri, values)
+    }
+    fn batch(&self, ops: &[rows::Op]) -> Option<Vec<String>> {
+        rows::batch(self.0, talk_logic::rows::CONTACTS_AUTHORITY, ops)
+    }
+    fn delete(&self, uri: &str, filter: &str, args: &[&str]) -> bool {
+        rows::delete(self.0, uri, filter, args).is_some()
+    }
+    fn thread_for(&self, number: &str) -> Option<i64> {
+        texting::thread(self.0, &[number.to_string()])
+    }
+    fn holds_both(&self) -> bool {
+        telecom::holds(self.0, Role::Dialer) && telecom::holds(self.0, Role::Sms)
+    }
+}
+
+static CLIENT: std::sync::OnceLock<Option<std::sync::Arc<plenty_sync::Client>>> =
+    std::sync::OnceLock::new();
+/// One sync at a time.
+static SYNCING: std::sync::Mutex<()> = std::sync::Mutex::new(());
+
+/// Plenty Connect's client (details in the app's `connect` folder, 0.20.4's taken over once; a Keystore key).
+fn client(p: &ShellPhone) -> Option<std::sync::Arc<plenty_sync::Client>> {
+    CLIENT
+        .get_or_init(|| {
+            let files = p.files()?;
+            let store =
+                std::sync::Arc::new(plenty_store::Store::open(&files.join("connect")).ok()?);
+            if let Some(dir) = files.parent() {
+                let left = plenty_store::takeover::read_left(dir, &["plenty_connect"]);
+                if let Some(old) = left.prefs.get("plenty_connect") {
+                    let old: std::collections::BTreeMap<String, serde_json::Value> =
+                        old.iter().map(|(k, v)| (k.clone(), v.plain())).collect();
+                    let n = plenty_sync::client::take_over(store.as_ref(), &old).unwrap_or(0);
+                    p.log(&format!("connect: took over {n} details"));
+                }
+            }
+            let app = flavour(p).id();
+            let key =
+                plenty_shell::android::KeystoreKey::for_phone(p, &plenty_shell::key_alias(app))
+                    .ok()?;
+            let info = plenty_sync::AppInfo {
+                app: app.into(),
+                version: talk_logic::VERSION.into(),
+                group: plenty_shell::phone::group(p),
+                install: plenty_shell::phone::install(p),
+            };
+            Some(std::sync::Arc::new(plenty_sync::Client::new(
+                info,
+                std::sync::Arc::new(plenty_sync::http::UreqHttp::new()),
+                std::sync::Arc::new(key),
+                store,
+                std::sync::Arc::new(plenty_sync::SystemClock),
+            )))
+        })
+        .clone()
+}
+
+/// Sync with another device's keep (0.20.4's settings taken over once).
+fn sync_keep(p: &ShellPhone) -> Option<std::sync::Arc<plenty_sync::phone::keep::Keep>> {
+    static KEEP: std::sync::OnceLock<std::sync::Arc<plenty_sync::phone::keep::Keep>> =
+        std::sync::OnceLock::new();
+    if let Some(k) = KEEP.get() {
+        return Some(k.clone());
+    }
+    let dir = p.no_backup()?.join("plenty_sync");
+    let sealer = plenty_shell::secret::KeystoreSealer::sync(p).ok()?;
+    let keep = plenty_sync::phone::keep::Keep::new(dir, Box::new(sealer));
+    if !keep.has_status() {
+        let xml = p
+            .files()
+            .and_then(|f| {
+                f.parent()
+                    .map(|d| d.join("shared_prefs/plenty_connect_othersync.xml"))
+            })
+            .and_then(|f| std::fs::read_to_string(f).ok());
+        let prefs: Map<String, serde_json::Value> = xml
+            .and_then(|x| plenty_store::takeover::read_prefs(&x).ok())
+            .map(|m| m.iter().map(|(k, v)| (k.clone(), v.plain())).collect())
+            .unwrap_or_default();
+        keep.take_over(&prefs);
+    }
+    Some(KEEP.get_or_init(|| std::sync::Arc::new(keep)).clone())
+}
+
+const SYNC_FILE: &str = "talk_sync";
+
+/// One Plenty Connect round: Android's records into the mirror, the round, what came back into Android's stores.
+fn connect_round(p: &ShellPhone) -> Result<(usize, usize), String> {
+    let Some(c) = client(p).filter(|c| c.is_joined()) else {
+        return Ok((0, 0));
+    };
+    let Ok(_one) = SYNCING.lock() else {
+        return Ok((0, 0));
+    };
+    let hook = Hook(p);
+    let mut k = kept(p);
+    talk_logic::sync::scan_all(&mut k, &hook);
+    let _ = c.hello();
+    let result = match &k.store {
+        Some(st) => plenty_sync::Engine::new(&c, &talk_logic::sync::Source(st))
+            .sync()
+            .map(|r| (r.sent, r.received))
+            .map_err(|e| e.message),
+        None => Err(w("talk_not_saved")),
+    };
+    match &result {
+        Ok((sent, got)) => {
+            if *got > 0 {
+                talk_logic::sync::write_back_all(&mut k, &hook);
+            }
+            k.set(SYNC_FILE, "last", json!(now()));
+            k.set(SYNC_FILE, "problem", json!(""));
+            p.log(&format!("sync: sent {sent} got {got}"));
+        }
+        Err(e) => {
+            k.set(SYNC_FILE, "problem", json!(e));
+        }
+    }
+    let _ = k.save();
+    result
+}
+
+/// One sync with paired devices and the folder.
+fn other_sync_here(
+    p: &ShellPhone,
+    listen_ms: i64,
+    manual: bool,
+) -> plenty_sync::phone::runner::Ran {
+    use plenty_sync::phone::runner;
+    let (Some(keep), Ok(wifi)) = (sync_keep(p), plenty_shell::nearby::Wifi::new(p)) else {
+        return runner::Ran::default();
+    };
+    let Ok(_one) = SYNCING.lock() else {
+        return runner::Ran::default();
+    };
+    let hook = Hook(p);
+    let mut k = kept(p);
+    talk_logic::sync::scan_all(&mut k, &hook);
+    let Some(st) = k.store.as_ref() else {
+        return runner::Ran::default();
+    };
+    let joined = client(p).is_some_and(|c| c.is_joined());
+    let phones = talk_logic::sync::Phones { store: st, joined };
+    let name = plenty_shell::phone::device_name(p);
+    let app = runner::App {
+        app: flavour(p).id(),
+        name: &name,
+        collections: talk_logic::sync::COLLECTIONS
+            .iter()
+            .map(|c| (*c).to_string())
+            .collect(),
+        store: &phones,
+        phone: true,
+        folder: true,
+        files: false,
+    };
+    let open = |tree: &str| -> Option<Box<dyn plenty_sync::phone::folder::Folder + '_>> {
+        Some(Box::new(plenty_shell::files::TreeFolder::new(p, tree)))
+    };
+    let password = || plenty_shell::secret::backup_password(p);
+    let ran = runner::run(
+        &keep, &app, &wifi, &open, &password, listen_ms, manual, &now,
+    );
+    if ran.changed > 0 {
+        talk_logic::sync::write_back_all(&mut k, &hook);
+    }
+    ran
+}
+
+/// The shared Settings pages for sync, built from what's kept now.
+fn sync_page(p: &ShellPhone, id: &str) -> Option<plenty_ui::settings::Page> {
+    use plenty_ui::settings::{self as s, ids};
+    let n = now();
+    if id == ids::CONNECT {
+        let c = client(p);
+        let k = kept(p);
+        let last = k
+            .get(SYNC_FILE, "last")
+            .and_then(|v| v.as_i64())
+            .unwrap_or(0);
+        let problem = k
+            .get(SYNC_FILE, "problem")
+            .and_then(|v| v.as_str().map(str::to_string))
+            .filter(|x| !x.is_empty());
+        let encrypted = match c.as_ref() {
+            Some(c) if c.needs_rejoin() => s::Encrypted::Rejoin,
+            Some(c) if c.is_key_checked() => s::Encrypted::Yes,
+            Some(c) if c.is_encrypted() => s::Encrypted::Unchecked,
+            _ => s::Encrypted::No,
+        };
+        let mut page = s::connect(&s::Connect {
+            description: None,
+            note: None,
+            joined: c.as_ref().is_some_and(|c| c.is_joined()),
+            needs_rejoin: c.as_ref().is_some_and(|c| c.needs_rejoin()),
+            server: c.as_ref().and_then(|c| c.server_name()),
+            person: c.as_ref().and_then(|c| c.person_name()),
+            device: c.as_ref().and_then(|c| c.device_name()),
+            home: c.as_ref().and_then(|c| c.home()),
+            away: c.as_ref().and_then(|c| c.away()),
+            encrypted,
+            last_sync: last,
+            now: n,
+            last_problem: problem,
+            sync_now: s::SyncNow::Idle,
+            waiting_for: None,
+            every: 15,
+            kinds: Vec::new(),
+            stays_here: Vec::new(),
+            welcome_back: None,
+        });
+        // joining is by the server's code (scan); pasting a link isn't offered here
+        for sec in &mut page.sections {
+            sec.rows
+                .retain(|r| !matches!(r, s::Row::Action { id: "paste", .. }));
+        }
+        page.sections.retain(|x| !x.rows.is_empty());
+        return Some(page);
+    }
+    let keep = sync_keep(p)?;
+    let st = keep.status();
+    let o = s::OtherSync {
+        app: flavour(p).name().into(),
+        phone: true,
+        folder: true,
+        paired: keep
+            .pairs(n)
+            .into_iter()
+            .map(|x| s::Paired {
+                last: st.pair_sync.get(&x.id).copied().unwrap_or(0),
+                problem: st.pair_problem.get(&x.id).cloned(),
+                name: x.name,
+            })
+            .collect(),
+        running: plenty_sync::phone::runner::running(&keep),
+        folder_name: st.folder_name.clone(),
+        lock: keep.lock().name().into(),
+        folder_last: st.folder_sync,
+        folder_problem: st.folder_problem.clone(),
+        every: 15,
+        now: n,
+    };
+    match id {
+        ids::OTHER_SYNC => Some(s::other_sync(&o)),
+        s::PHONE => Some(s::phone_sync(&o)),
+        s::FOLDER => Some(s::folder_sync(&o)),
+        _ => None,
+    }
+}
+
+/// A sync row on those pages; `done` gets the words to show.
+fn sync_action(
+    p: &'static ShellPhone,
+    id: &str,
+    row: usize,
+    done: Box<dyn FnOnce(String) + Send>,
+) -> bool {
+    use plenty_shell::background::{schedule, When};
+    match id {
+        "sync_now" => {
+            let _ = schedule(p, talk_logic::sync::JOB, When::Once(1), true);
+            done(w("plenty_connect_syncing"));
+        }
+        "scan" => {
+            let _ = plenty_shell::files::pick(
+                p,
+                &plenty_shell::files::Pick::Code(w("plenty_connect_scan")),
+                move |got| {
+                    let Some(text) = got else {
+                        return;
+                    };
+                    let Some(link) = plenty_sync::link::JoinLink::parse(&text) else {
+                        done(w("plenty_connect_bad_link"));
+                        return;
+                    };
+                    let Some(c) = client(p) else {
+                        done(w("plenty_connect_bad_link"));
+                        return;
+                    };
+                    std::thread::spawn(move || {
+                        match c.join(&link, &plenty_shell::phone::device_name(p), None) {
+                            Ok(_) => {
+                                let _ = schedule(
+                                    p,
+                                    &format!("{}_every", talk_logic::sync::JOB),
+                                    When::Every(15),
+                                    true,
+                                );
+                                let _ = schedule(p, talk_logic::sync::JOB, When::Once(1), true);
+                                done(w("plenty_connect_syncing"));
+                            }
+                            Err(e) => done(e.message),
+                        }
+                    });
+                },
+            );
+        }
+        "leave" | "leave_all" => {
+            let all = id == "leave_all";
+            std::thread::spawn(move || {
+                if let Some(c) = client(p) {
+                    let _ = c.leave(all);
+                }
+                let _ = plenty_shell::background::cancel(
+                    p,
+                    &format!("{}_every", talk_logic::sync::JOB),
+                );
+                done(String::new());
+            });
+        }
+        "phone_sync_now" | "folder_sync_now" => {
+            std::thread::spawn(move || {
+                let ran = other_sync_here(p, plenty_sync::phone::runner::NOW_MS, true);
+                done(ran.problem.unwrap_or_default());
+            });
+        }
+        "choose_folder" => {
+            let _ = plenty_shell::files::pick(p, &plenty_shell::files::Pick::Folder, move |got| {
+                if let (Some(tree), Some(keep)) = (got, sync_keep(p)) {
+                    let name = tree.rsplit("%3A").next().unwrap_or("").replace("%2F", "/");
+                    keep.set_folder(Some(&tree), Some(&name));
+                    let _ = schedule(p, talk_logic::sync::OTHER_JOB, When::Every(15), true);
+                    let _ = schedule(p, talk_logic::sync::OTHER_JOB, When::Once(1), true);
+                }
+                done(String::new());
+            });
+        }
+        "folder_stop" => {
+            if let Some(keep) = sync_keep(p) {
+                keep.set_folder(None, None);
+            }
+            done(String::new());
+        }
+        "unpair" => {
+            if let Some(keep) = sync_keep(p) {
+                if let Some(x) = keep.pairs(now()).into_iter().nth(row) {
+                    keep.remove_pair(&x.id, true, now());
+                }
+            }
+            done(String::new());
+        }
+        _ => return false,
+    }
+    true
+}
+
+fn background_hook(job: &str, p: &ShellPhone) -> bool {
+    if job.starts_with(talk_logic::sync::OTHER_JOB) {
+        let _ = other_sync_here(p, plenty_sync::phone::runner::BACKGROUND_MS, false);
+        return true;
+    }
+    if job.starts_with(talk_logic::sync::JOB) {
+        if let Err(e) = connect_round(p) {
+            p.log(&format!("sync: {}", e.len()));
+        }
+        if sync_keep(p).is_some_and(|keep| keep.is_set_up(now())) {
+            let _ = other_sync_here(p, plenty_sync::phone::runner::QUICK_MS, false);
+        }
+    }
+    crate::backups::when_due(p);
     true
 }
 

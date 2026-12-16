@@ -333,6 +333,11 @@ const WORDS: &[(&str, &str)] = &[
     ("talk_add_picture", "Add a picture"),
     ("talk_picture", "Picture"),
     ("talk_picture_not_sent", "The picture message couldn't be sent. Check Talk is your texting app."),
+    ("talk_backup_failed", "The backup couldn't be written. Check the folder is still there."),
+    ("talk_backup_unreadable", "That file isn't a backup these apps can read."),
+    ("talk_backup_empty", "There was nothing in that backup to bring in."),
+    ("talk_backup_no_folder", "Choose a folder for backups first."),
+    ("talk_backup_done", "Backed up"),
     ("talk_coming_soon", "This part of the rewrite comes in the next build."),
 ];
 

@@ -37,6 +37,8 @@ pub use ui::*;
 plenty_ui::slint_glue!(TalkWindow);
 plenty_ui::colour_glue!(TalkWindow, 1);
 
+#[cfg(target_os = "android")]
+mod backups;
 mod lists;
 mod more;
 
@@ -121,6 +123,10 @@ pub trait AppPhone {
     fn send_mms(&self, pdu: &[u8], id: &str) -> bool;
     /// The conversation for these numbers (made when new).
     fn thread_for(&self, numbers: &[String]) -> Option<i64>;
+    /// A shared Settings page this phone builds (Plenty Connect, Sync with another device, Backups, Your data).
+    fn shared_page(&self, id: &str) -> Option<plenty_ui::settings::Page>;
+    /// A row on those pages; `done` gets the words to show (on another thread). False when it isn't one.
+    fn shared_action(&self, id: &str, row: usize, done: Box<dyn FnOnce(String) + Send>) -> bool;
     /// Android's file picker for one file of `mime`; `then` gets its bytes, on another thread.
     fn pick_file(&self, mime: &str, then: Box<dyn FnOnce(Option<Vec<u8>>) + Send>);
 }
@@ -212,6 +218,12 @@ impl AppPhone for NoPhone {
     fn pick_file(&self, _m: &str, then: Box<dyn FnOnce(Option<Vec<u8>>) + Send>) {
         then(None);
     }
+    fn shared_page(&self, _id: &str) -> Option<plenty_ui::settings::Page> {
+        None
+    }
+    fn shared_action(&self, _id: &str, _row: usize, _done: Box<dyn FnOnce(String) + Send>) -> bool {
+        false
+    }
     fn insert_uri(
         &self,
         _u: &str,
@@ -282,6 +294,7 @@ pub struct Ui {
     ringing_shown: Option<String>,
     over_lock: bool,
     more: more::More,
+    phone: Rc<dyn AppPhone>,
 }
 
 fn model<T: Clone + 'static>(v: Vec<T>) -> ModelRc<T> {
@@ -1110,7 +1123,7 @@ fn refresh_call_state(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui) {
 
 fn show_settings(win: &TalkWindow, u: &mut Ui) {
     let page = match u.settings_stack.last() {
-        Some(id) => talk_logic::pages::page(u.f, &u.k, id),
+        Some(id) => talk_logic::pages::page(u.f, &u.k, id).or_else(|| u.phone.shared_page(id)),
         None => Some(talk_logic::pages::main(u.f)),
     };
     let Some(p) = page else {
@@ -1302,6 +1315,7 @@ pub fn run(win: &TalkWindow, phone: Rc<dyn AppPhone>, opened: Option<String>) {
         ringing_shown: None,
         over_lock: false,
         more: more::More::default(),
+        phone: phone.clone(),
     }));
     win.set_app_name(f.name().into());
     win.set_app_colour(col(bar));
@@ -1889,7 +1903,7 @@ fn wire(win: &TalkWindow, phone: Rc<dyn AppPhone>, u: Shared) {
                     more::open_bin(&w, phone.as_ref(), &mut s);
                 }
                 Some(plenty_ui::settings::Row::Action { id, .. }) => {
-                    more::settings_action(&w, phone.as_ref(), &mut s, id);
+                    more::settings_action(&w, phone.as_ref(), &mut s, id, r as usize);
                 }
                 _ => {}
             }
