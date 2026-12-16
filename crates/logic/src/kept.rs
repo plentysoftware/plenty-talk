@@ -81,7 +81,12 @@ impl Kept {
         let local: Vec<String> = v
             .get("groups_local")
             .and_then(Value::as_array)
-            .map(|a| a.iter().filter_map(Value::as_str).map(str::to_string).collect())
+            .map(|a| {
+                a.iter()
+                    .filter_map(Value::as_str)
+                    .map(str::to_string)
+                    .collect()
+            })
             .unwrap_or_default();
         let shares = files
             .get(settings::CONTACT_GROUPS)
@@ -97,7 +102,12 @@ impl Kept {
             not_scam: v
                 .get("not_scam")
                 .and_then(Value::as_array)
-                .map(|a| a.iter().filter_map(Value::as_str).map(str::to_string).collect())
+                .map(|a| {
+                    a.iter()
+                        .filter_map(Value::as_str)
+                        .map(str::to_string)
+                        .collect()
+                })
                 .unwrap_or_default(),
             opened: flag("opened"),
             asked_default: flag("asked_default"),
@@ -134,7 +144,8 @@ impl Kept {
             "asked_default": self.asked_default,
             "took_over": self.took_over,
         });
-        let text = serde_json::to_string_pretty(&v).map_err(|_| Problem("couldn't write".into()))?;
+        let text =
+            serde_json::to_string_pretty(&v).map_err(|_| Problem("couldn't write".into()))?;
         fs::create_dir_all(&self.dir).map_err(|_| storage())?;
         let tmp = self.dir.join(format!("{STATE_FILE}.new"));
         fs::write(&tmp, text).map_err(|_| storage())?;
@@ -158,7 +169,9 @@ impl Kept {
 
     /// A switch in a file.
     pub fn on_in(&self, file: &str, key: &str) -> bool {
-        self.get(file, key).and_then(|v| v.as_bool()).unwrap_or(false)
+        self.get(file, key)
+            .and_then(|v| v.as_bool())
+            .unwrap_or(false)
     }
 
     /// A text in `Prefs` ("" when not set).
@@ -207,7 +220,12 @@ impl Kept {
         };
         match colour.and_then(talk::colour::parse_hex) {
             Some(c) => st
-                .put(coll::COLOUR, lookup, json!({ "colour": talk::colour::hex(c) }), now)
+                .put(
+                    coll::COLOUR,
+                    lookup,
+                    json!({ "colour": talk::colour::hex(c) }),
+                    now,
+                )
                 .is_ok(),
             None => st.forget(coll::COLOUR, lookup).is_ok(),
         }
@@ -233,7 +251,9 @@ impl Kept {
     pub fn report_scam(&self, number: &str, now: i64) -> bool {
         let d = talk::numbers::digits(number);
         match &self.store {
-            Some(st) if !d.is_empty() => st.put(coll::SCAM, &d, scam::report_record(number, now), now).is_ok(),
+            Some(st) if !d.is_empty() => st
+                .put(coll::SCAM, &d, scam::report_record(number, now), now)
+                .is_ok(),
             _ => false,
         }
     }
@@ -271,14 +291,18 @@ mod tests {
         assert!(!k.set(MAIN, "talk_start_tab", json!("HOME")));
         assert!(k.set(MAIN, "talk_start_tab", json!("CONTACTS")));
         talk::notes::set(&mut k.notes, "12", 1000, Some("Ring back"), 5);
-        k.groups.set("Family", "household", talk::groups::Place::Family);
+        k.groups
+            .set("Family", "household", talk::groups::Place::Family);
         k.opened = true;
         k.mark_not_scam("+61 400 999 888");
         k.save().unwrap();
         let again = Kept::load(dir.path());
         assert!(again.on("hide_dialpad_numbers"));
         assert_eq!(again.text("talk_start_tab"), "CONTACTS");
-        assert_eq!(talk::notes::note(&again.notes, "12", 1000).as_deref(), Some("Ring back"));
+        assert_eq!(
+            talk::notes::note(&again.notes, "12", 1000).as_deref(),
+            Some("Ring back")
+        );
         assert_eq!(again.groups.share_of("Family"), "household");
         assert!(again.opened);
         assert_eq!(again.not_scam, vec!["400999888".to_string()]);
@@ -289,7 +313,10 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let k = Kept::load(dir.path());
         assert!(k.set_colour("0r4-ABC", Some("#e8735a"), 1));
-        assert_eq!(k.colours().get("0r4-ABC").map(String::as_str), Some("#E8735A"));
+        assert_eq!(
+            k.colours().get("0r4-ABC").map(String::as_str),
+            Some("#E8735A")
+        );
         assert!(k.set_colour("0r4-ABC", None, 2));
         assert!(k.colours().is_empty());
         assert!(k.report_scam("0400 999 888", 3));

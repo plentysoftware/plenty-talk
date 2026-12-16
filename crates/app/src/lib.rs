@@ -1,0 +1,1816 @@
+//! Plenty Talk, Phone, Messages and Contacts in Rust (design handover 1.0.0): the screens wired to the engine
+//! (`talk`), the app logic (`talk-logic`) and Plenty Core's pieces. One library for all four apps: it knows which it
+//! is from its package name. The phone is reached only through [`AppPhone`] (the shell on Android, nothing on a
+//! computer). Every handler borrows the state with `try_borrow_mut`, and nothing calls the store from inside a store
+//! callback (the playbook's mistakes list).
+
+// each handler takes the state mutably whether or not it changes it (one borrow, tried, per handler)
+#![allow(unused_mut)]
+
+use std::cell::RefCell;
+use std::path::PathBuf;
+use std::rc::Rc;
+
+use plenty_shell::rows::{Query, Row};
+use plenty_shell::telecom::{CallsNow, Role};
+use plenty_shell::texting::Outgoing;
+use slint::{ComponentHandle, Model, ModelRc, SharedString, VecModel};
+use talk::callbar::{self, Dial, Show};
+use talk::flavour::{Flavour, Tab as TalkTab};
+use talk_logic::kept::Kept;
+use talk_logic::rows::{Conversation, PhoneContact};
+use talk_logic::{fill, w};
+
+// Slint's generated code isn't held to the apps' lints (it indexes and unwraps its own layout caches)
+#[allow(
+    clippy::all,
+    clippy::unwrap_used,
+    clippy::expect_used,
+    clippy::indexing_slicing,
+    clippy::panic,
+    missing_docs
+)]
+mod ui {
+    slint::include_modules!();
+}
+pub use ui::*;
+
+plenty_ui::slint_glue!(TalkWindow);
+
+#[cfg(target_os = "android")]
+mod android;
+
+/// What the screens ask of the phone (the shell on Android).
+pub trait AppPhone {
+    /// The package name (which of the four apps).
+    fn package(&self) -> String;
+    /// Now (ms).
+    fn now(&self) -> i64;
+    /// The phone's time zone's offset at a moment (ms).
+    fn offset(&self, at: i64) -> i64;
+    /// A line for the phone's log (ids and counts only).
+    fn log(&self, line: &str);
+    /// The app's own folder for what it keeps.
+    fn files(&self) -> Option<PathBuf>;
+    /// The app's whole private folder (where 0.20.4's files are).
+    fn app_dir(&self) -> Option<PathBuf>;
+    /// The phone's country calling code ("61").
+    fn country_code(&self) -> String;
+    /// Reads rows from one of Android's stores.
+    fn query(&self, q: &Query) -> Option<Vec<Row>>;
+    /// The call log's newest calls (JSON).
+    fn call_log(&self, max: i32) -> String;
+    /// The calls now.
+    fn calls_now(&self) -> CallsNow;
+    /// Places a call.
+    fn place_call(&self, number: &str) -> bool;
+    /// Does something to a call.
+    fn act(&self, id: &str, what: &str, key: &str) -> bool;
+    /// Mutes or unmutes.
+    fn mute(&self, on: bool);
+    /// Sends the sound somewhere.
+    fn route(&self, to: &str);
+    /// Whether this app holds a role.
+    fn holds(&self, role: Role) -> bool;
+    /// Asks for a role.
+    fn ask_role(&self, role: Role);
+    /// Opens Android's Default apps.
+    fn open_default_apps(&self);
+    /// Sends a text, keeping it in the outbox first.
+    fn send_text(&self, to: &str, body: &str) -> bool;
+    /// Opens a web address.
+    fn open_link(&self, link: &str);
+    /// Asks for permissions the screen needs now.
+    fn ask(&self, permissions: &[&str]);
+    /// The carrier's voicemail number ("" when not known).
+    fn voicemail(&self) -> String;
+    /// Shows the app over the lock screen (only while the call screen is up: the rest of the app never is).
+    fn over_lock(&self, on: bool);
+}
+
+/// A computer: no phone (the app's own tests).
+pub struct NoPhone;
+
+impl AppPhone for NoPhone {
+    fn package(&self) -> String {
+        "org.plentysoftware.talk".into()
+    }
+    fn now(&self) -> i64 {
+        0
+    }
+    fn offset(&self, _at: i64) -> i64 {
+        0
+    }
+    fn log(&self, _line: &str) {}
+    fn files(&self) -> Option<PathBuf> {
+        None
+    }
+    fn app_dir(&self) -> Option<PathBuf> {
+        None
+    }
+    fn country_code(&self) -> String {
+        "61".into()
+    }
+    fn query(&self, _q: &Query) -> Option<Vec<Row>> {
+        None
+    }
+    fn call_log(&self, _max: i32) -> String {
+        "[]".into()
+    }
+    fn calls_now(&self) -> CallsNow {
+        CallsNow::default()
+    }
+    fn place_call(&self, _n: &str) -> bool {
+        false
+    }
+    fn act(&self, _i: &str, _w: &str, _k: &str) -> bool {
+        false
+    }
+    fn mute(&self, _on: bool) {}
+    fn route(&self, _to: &str) {}
+    fn holds(&self, _r: Role) -> bool {
+        false
+    }
+    fn ask_role(&self, _r: Role) {}
+    fn open_default_apps(&self) {}
+    fn send_text(&self, _t: &str, _b: &str) -> bool {
+        false
+    }
+    fn open_link(&self, _l: &str) {}
+    fn ask(&self, _p: &[&str]) {}
+    fn voicemail(&self) -> String {
+        String::new()
+    }
+    fn over_lock(&self, _on: bool) {}
+}
+
+/// The privacy policy's address (handover §5.1).
+pub const PRIVACY: &str = "https://apps.plentysoftware.org/privacy/";
+
+/// The screens (the window's `screen`).
+pub mod screen {
+    /// First open.
+    pub const FIRST: i32 = 0;
+    /// The default-app step.
+    pub const DEFAULT: i32 = 1;
+    /// Its help.
+    pub const HELP: i32 = 2;
+    /// The tabs.
+    pub const TABS: i32 = 3;
+    /// The dialpad.
+    pub const DIALPAD: i32 = 4;
+    /// A conversation.
+    pub const CONVERSATION: i32 = 5;
+    /// A contact.
+    pub const CONTACT: i32 = 6;
+    /// The call screen.
+    pub const CALL: i32 = 7;
+    /// Settings.
+    pub const SETTINGS: i32 = 8;
+}
+
+/// What's on screen and what it was built from.
+pub struct Ui {
+    f: Flavour,
+    k: Kept,
+    contacts: Vec<PhoneContact>,
+    colours: std::collections::BTreeMap<String, String>,
+    shown_contacts: Vec<usize>,
+    lines: Vec<talk::calls::Group>,
+    convs: Vec<Conversation>,
+    thread: Option<Conversation>,
+    person: Option<usize>,
+    dial: String,
+    pending: Option<String>,
+    before_call: i32,
+    before_sub: i32,
+    settings_stack: Vec<String>,
+    settings_rows: Vec<Vec<plenty_ui::settings::Row>>,
+    tabs: Vec<TalkTab>,
+    ringing_shown: Option<String>,
+    over_lock: bool,
+}
+
+fn model<T: Clone + 'static>(v: Vec<T>) -> ModelRc<T> {
+    ModelRc::new(VecModel::from(v))
+}
+
+fn col(c: u32) -> slint::Color {
+    slint::Color::from_rgb_u8((c >> 16) as u8, (c >> 8) as u8, c as u8)
+}
+
+/// Days since 1970 and the civil date for a local time (ms).
+fn civil(local_ms: i64) -> (i64, i64, u32, u32) {
+    let days = local_ms.div_euclid(86_400_000);
+    // Howard Hinnant's days-to-civil
+    let z = days + 719_468;
+    let era = z.div_euclid(146_097);
+    let doe = z - era * 146_097;
+    let yoe = (doe - doe / 1460 + doe / 36_524 - doe / 146_096) / 365;
+    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+    let mp = (5 * doy + 2) / 153;
+    let d = (doy - (153 * mp + 2) / 5 + 1) as u32;
+    let m = if mp < 10 { mp + 3 } else { mp - 9 } as u32;
+    let y = yoe + era * 400 + i64::from(m <= 2);
+    (days, y, m, d)
+}
+
+const MONTHS: [&str; 12] = [
+    "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
+];
+
+/// "Today", "Yesterday" or "14 Dec".
+fn day_label(at: i64, now: i64, offset: i64) -> String {
+    let (d, _, m, day) = civil(at + offset);
+    let (today, ..) = civil(now + offset);
+    match today - d {
+        0 => w("talk_today"),
+        1 => w("talk_yesterday"),
+        _ => format!(
+            "{day} {}",
+            MONTHS
+                .get((m as usize).saturating_sub(1))
+                .copied()
+                .unwrap_or("")
+        ),
+    }
+}
+
+/// "6:05 pm".
+fn time_label(at: i64, offset: i64) -> String {
+    let mins = (at + offset).div_euclid(60_000).rem_euclid(24 * 60);
+    let (h, m) = (mins / 60, mins % 60);
+    let h12 = if h % 12 == 0 { 12 } else { h % 12 };
+    format!("{h12}:{m:02} {}", if h < 12 { "am" } else { "pm" })
+}
+
+impl Ui {
+    fn name_for(&self, number: &str) -> Option<String> {
+        self.contacts
+            .iter()
+            .find(|c| {
+                c.contact
+                    .phones
+                    .iter()
+                    .any(|p| talk::numbers::same(&p.value, number))
+            })
+            .map(|c| c.contact.display(self.k.on("start_name_with_surname")))
+    }
+
+    fn colour_of(&self, c: &PhoneContact) -> u32 {
+        talk::colour::of(
+            self.colours.get(&c.lookup).map(String::as_str),
+            &c.contact.display(false),
+        )
+    }
+}
+
+type Shared = Rc<RefCell<Ui>>;
+
+fn load_contacts(phone: &dyn AppPhone, u: &mut Ui) {
+    let groups = phone
+        .query(&talk_logic::rows::groups_query())
+        .map(|r| talk_logic::rows::groups_from_rows(&r))
+        .unwrap_or_default();
+    u.contacts = phone
+        .query(&talk_logic::rows::contacts_query())
+        .map(|r| talk_logic::rows::contacts_from_rows(&r, &groups))
+        .unwrap_or_default();
+    let surname = u.k.on("start_name_with_surname");
+    u.contacts
+        .sort_by_key(|c| c.contact.display(surname).to_lowercase());
+    u.colours = u.k.colours();
+}
+
+fn load_calls(phone: &dyn AppPhone, u: &mut Ui) {
+    let now = phone.now();
+    let offset = phone.offset(now);
+    let rows = talk_logic::rows::calls_from_log(&phone.call_log(2000), |ms| civil(ms + offset).0);
+    u.lines = talk::calls::group(&rows, u.k.on("group_subsequent_calls"));
+}
+
+fn load_conversations(phone: &dyn AppPhone, u: &mut Ui) {
+    let canonical = phone
+        .query(&talk_logic::rows::canonical_query())
+        .unwrap_or_default();
+    u.convs = phone
+        .query(&talk_logic::rows::conversations_query())
+        .map(|r| talk_logic::rows::conversations_from_rows(&r, &canonical))
+        .unwrap_or_default();
+}
+
+fn person_line(u: &Ui, number: &str, title: &str) -> (String, slint::Color, slint::Color) {
+    let c = u.contacts.iter().find(|c| {
+        c.contact
+            .phones
+            .iter()
+            .any(|p| talk::numbers::same(&p.value, number))
+    });
+    let colour = c
+        .map(|c| u.colour_of(c))
+        .unwrap_or_else(|| talk::colour::automatic(title));
+    (
+        plenty_ui::people::initial(title),
+        col(colour),
+        col(plenty_ui::people::ink(colour)),
+    )
+}
+
+fn show_tab(win: &TalkWindow, phone: &dyn AppPhone, u: &Ui) {
+    let Some(tab) = u
+        .tabs
+        .get(win.get_tab() as usize)
+        .copied()
+        .or(if u.f == Flavour::Contacts {
+            Some(TalkTab::Contacts)
+        } else {
+            None
+        })
+    else {
+        return;
+    };
+    let now = phone.now();
+    let offset = phone.offset(now);
+    let app = u.f.short_name();
+    win.set_off_card(SharedString::new());
+    win.set_main_label(SharedString::new());
+    win.set_archive_label(SharedString::new());
+    let pinned: Vec<PinnedPerson> = u
+        .contacts
+        .iter()
+        .filter(|c| c.contact.starred)
+        .take(8)
+        .map(|c| {
+            let name = c.contact.display(false);
+            let colour = u.colour_of(c);
+            PinnedPerson {
+                name: c.contact.given.clone().into(),
+                spoken: name.clone().into(),
+                initial: plenty_ui::people::initial(&name).into(),
+                photo: slint::Image::default(),
+                has_photo: false,
+                colour: col(colour),
+                ink: col(plenty_ui::people::ink(colour)),
+            }
+        })
+        .collect();
+    win.set_can_pin(pinned.len() < 8);
+    win.set_pinned(model(pinned));
+    match tab {
+        TalkTab::Calls => {
+            win.set_tab_kind(0);
+            win.set_tab_title(w("talk_calls").into());
+            win.set_search_hint(w("talk_search_calls").into());
+            win.set_main_label(w("talk_dialpad").into());
+            if !phone.holds(Role::Dialer) {
+                win.set_off_card(fill("talk_phone_off", &[app]).into());
+                win.set_off_button(fill("talk_use_for_calls", &[app]).into());
+            }
+            let mut last_head = String::new();
+            let calls: Vec<CallLine> = u
+                .lines
+                .iter()
+                .filter_map(|g| {
+                    let c = g.first()?;
+                    let title = u.name_for(&c.number).unwrap_or_else(|| c.name.clone());
+                    let (initial, colour, ink) = person_line(u, &c.number, &title);
+                    let head = day_label(c.start, now, offset);
+                    let show_head = if head != last_head {
+                        last_head = head.clone();
+                        head
+                    } else {
+                        String::new()
+                    };
+                    let count = if g.count() > 1 {
+                        format!(" ({})", g.count())
+                    } else {
+                        String::new()
+                    };
+                    let note = talk::notes::note(&u.k.notes, &c.id, c.start).unwrap_or_default();
+                    Some(CallLine {
+                        title: format!("{title}{count}").into(),
+                        line: format!(
+                            "{} · {}",
+                            talk::numbers::format_au(&c.number),
+                            time_label(c.start, offset)
+                        )
+                        .into(),
+                        note: note.into(),
+                        warning: SharedString::new(),
+                        initial: initial.into(),
+                        colour,
+                        ink,
+                        spoken: format!("{title}{count}, {}", time_label(c.start, offset)).into(),
+                        missed: c.kind == talk::records::call_type::MISSED,
+                        head: show_head.into(),
+                    })
+                })
+                .collect();
+            let needs: Vec<NeedRow> = if u.k.on("talk_show_needs_you") {
+                talk::calls::needs_you(&u.lines, &[], now)
+                    .into_iter()
+                    .take(talk::calls::MAX)
+                    .filter_map(|n| match n {
+                        talk::calls::Need::Call(g, count) => {
+                            let c = g.first()?;
+                            let who = u.name_for(&c.number).unwrap_or_else(|| c.name.clone());
+                            let what = if count > 1 {
+                                fill("talk_missed_calls", &[&count.to_string()])
+                            } else {
+                                w("talk_missed_call")
+                            };
+                            Some(NeedRow {
+                                icon: slint::Image::load_from_svg_data(
+                                    plenty_ui::icons::svg("call").unwrap_or_default(),
+                                )
+                                .unwrap_or_default(),
+                                text: format!("{who} · {what}").into(),
+                                button: w("talk_call_back").into(),
+                            })
+                        }
+                        talk::calls::Need::Text(_) => None,
+                    })
+                    .collect()
+            } else {
+                Vec::new()
+            };
+            win.set_needs(model(needs));
+            if calls.is_empty() {
+                win.set_empty_line(w("talk_calls_empty").into());
+                win.set_empty_button(w("talk_open_dialpad").into());
+            } else {
+                win.set_empty_line(SharedString::new());
+            }
+            win.set_calls(model(calls));
+        }
+        TalkTab::Messages => {
+            win.set_tab_kind(1);
+            win.set_tab_title(w("talk_messages").into());
+            win.set_search_hint(w("talk_search_messages").into());
+            win.set_main_label(w("talk_start_conversation").into());
+            if !phone.holds(Role::Sms) {
+                win.set_off_card(fill("talk_texting_off", &[app]).into());
+                win.set_off_button(fill("talk_use_for_texts", &[app]).into());
+            }
+            let archived: Vec<i64> =
+                u.k.get(talk_logic::takeover::TEXTS_FILE, "archived")
+                    .and_then(|v| serde_json::from_value(v).ok())
+                    .unwrap_or_default();
+            if !archived.is_empty() {
+                win.set_archive_label(
+                    fill("talk_archive_count", &[&archived.len().to_string()]).into(),
+                );
+            }
+            let convs: Vec<ConvLine> = u
+                .convs
+                .iter()
+                .filter(|c| !archived.contains(&c.thread))
+                .map(|c| {
+                    let names: Vec<String> = c
+                        .numbers
+                        .iter()
+                        .map(|n| u.name_for(n).unwrap_or_else(|| talk::numbers::format_au(n)))
+                        .collect();
+                    let title = names.join(", ");
+                    let (initial, colour, ink) = person_line(
+                        u,
+                        c.numbers.first().map(String::as_str).unwrap_or(""),
+                        &title,
+                    );
+                    let code = if u.k.on_in(talk::settings::MESSAGE_EXTRAS, "copy_codes") {
+                        talk::texts::code_in(&c.snippet)
+                            .map(|code| fill("talk_copy_code", &[&code]))
+                            .unwrap_or_default()
+                    } else {
+                        String::new()
+                    };
+                    ConvLine {
+                        spoken: format!("{title}: {}", c.snippet).into(),
+                        title: title.into(),
+                        snippet: c.snippet.clone().into(),
+                        time: if day_label(c.date, now, offset) == w("talk_today") {
+                            time_label(c.date, offset)
+                        } else {
+                            day_label(c.date, now, offset)
+                        }
+                        .into(),
+                        unread: !c.read,
+                        initial: initial.into(),
+                        colour,
+                        ink,
+                        code: code.into(),
+                        warning: SharedString::new(),
+                    }
+                })
+                .collect();
+            if convs.is_empty() {
+                win.set_empty_line(w("talk_messages_empty").into());
+                win.set_empty_button(w("talk_start_conversation").into());
+            } else {
+                win.set_empty_line(SharedString::new());
+            }
+            win.set_conversations(model(convs));
+        }
+        TalkTab::Contacts => {
+            win.set_tab_kind(2);
+            win.set_tab_title(w("talk_contacts").into());
+            win.set_search_hint(w("talk_search_contacts").into());
+            win.set_main_label(w("talk_add_contact").into());
+            let mut groups: Vec<String> = Vec::new();
+            for c in &u.contacts {
+                for g in &c.contact.groups {
+                    if !groups.contains(g) {
+                        groups.push(g.clone());
+                    }
+                }
+            }
+            groups.sort();
+            let mut chips = vec![w("talk_all")];
+            chips.extend(groups.iter().cloned());
+            let chip = win.get_chip() as usize;
+            let group = chip.checked_sub(1).and_then(|i| groups.get(i)).cloned();
+            win.set_chips(model(chips.into_iter().map(SharedString::from).collect()));
+            let search = win.get_search().to_lowercase();
+            let surname = u.k.on("start_name_with_surname");
+            let only_numbers = u.k.on("show_only_contacts_with_numbers");
+            let mut last = String::new();
+            let mut idx = Vec::new();
+            let lines: Vec<ContactLine> = u
+                .contacts
+                .iter()
+                .enumerate()
+                .filter(|(_, c)| group.as_ref().is_none_or(|g| c.contact.groups.contains(g)))
+                .filter(|(_, c)| !only_numbers || !c.contact.phones.is_empty())
+                .filter(|(_, c)| {
+                    search.is_empty()
+                        || c.contact.display(surname).to_lowercase().contains(&search)
+                        || c.contact
+                            .phones
+                            .iter()
+                            .any(|p| talk::numbers::dial_match(&search, "", &p.value).is_some())
+                })
+                .map(|(i, c)| {
+                    idx.push(i);
+                    let name = c.contact.display(surname);
+                    let letter = plenty_ui::people::letter(&name);
+                    let head = if letter != last {
+                        last = letter.clone();
+                        letter
+                    } else {
+                        String::new()
+                    };
+                    let colour = u.colour_of(c);
+                    ContactLine {
+                        title: name.clone().into(),
+                        line: c.contact.groups.first().cloned().unwrap_or_default().into(),
+                        initial: plenty_ui::people::initial(&name).into(),
+                        colour: col(colour),
+                        ink: col(plenty_ui::people::ink(colour)),
+                        head: head.into(),
+                        emergency: false,
+                    }
+                })
+                .collect();
+            if lines.is_empty() && search.is_empty() {
+                win.set_empty_line(w("talk_contacts_empty").into());
+                win.set_empty_button(w("talk_add_contact").into());
+            } else {
+                win.set_empty_line(SharedString::new());
+            }
+            win.set_contacts(model(lines));
+            let _ = idx;
+        }
+    }
+}
+
+fn contact_indexes(u: &Ui, win: &TalkWindow) -> Vec<usize> {
+    // the same filter as the list shows
+    let search = win.get_search().to_lowercase();
+    let surname = u.k.on("start_name_with_surname");
+    let mut groups: Vec<String> = Vec::new();
+    for c in &u.contacts {
+        for g in &c.contact.groups {
+            if !groups.contains(g) {
+                groups.push(g.clone());
+            }
+        }
+    }
+    groups.sort();
+    let group = (win.get_chip() as usize)
+        .checked_sub(1)
+        .and_then(|i| groups.get(i))
+        .cloned();
+    let only_numbers = u.k.on("show_only_contacts_with_numbers");
+    u.contacts
+        .iter()
+        .enumerate()
+        .filter(|(_, c)| group.as_ref().is_none_or(|g| c.contact.groups.contains(g)))
+        .filter(|(_, c)| !only_numbers || !c.contact.phones.is_empty())
+        .filter(|(_, c)| {
+            search.is_empty()
+                || c.contact.display(surname).to_lowercase().contains(&search)
+                || c.contact
+                    .phones
+                    .iter()
+                    .any(|p| talk::numbers::dial_match(&search, "", &p.value).is_some())
+        })
+        .map(|(i, _)| i)
+        .collect()
+}
+
+fn show_dialpad(win: &TalkWindow, u: &Ui) {
+    win.set_dial_number(u.dial.clone().into());
+    win.set_dial_hidden(u.k.on("hide_dialpad_numbers"));
+    let mut matches = Vec::new();
+    if !u.dial.is_empty() {
+        for c in &u.contacts {
+            let name = c.contact.display(false);
+            if let Some(p) = c
+                .contact
+                .phones
+                .iter()
+                .find(|p| talk::numbers::dial_match(&u.dial, &name, &p.value).is_some())
+            {
+                let colour = u.colour_of(c);
+                matches.push(MatchLine {
+                    title: name.clone().into(),
+                    number: p.value.clone().into(),
+                    initial: plenty_ui::people::initial(&name).into(),
+                    colour: col(colour),
+                    ink: col(plenty_ui::people::ink(colour)),
+                });
+            }
+        }
+    }
+    let more = matches.len().saturating_sub(3);
+    matches.truncate(3);
+    win.set_dial_more(if more > 0 {
+        format!("+{more}").into()
+    } else {
+        SharedString::new()
+    });
+    win.set_dial_matches(model(matches));
+}
+
+fn open_conversation(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, c: Conversation) {
+    let now = phone.now();
+    let offset = phone.offset(now);
+    let texts = phone
+        .query(&talk_logic::rows::thread_texts_query(c.thread))
+        .map(|r| talk_logic::rows::texts_from_rows(&r))
+        .unwrap_or_default();
+    let list: Vec<(i64, String)> = texts.iter().map(|t| (t.id, t.body.clone())).collect();
+    let found = talk::texts::collect(&list);
+    let mut last = String::new();
+    let bubbles: Vec<Bubble> = texts
+        .iter()
+        .filter(|t| !found.hidden.contains(&t.id))
+        .map(|t| {
+            let day = day_label(t.date, now, offset);
+            let head = if day != last {
+                last = day.clone();
+                day
+            } else {
+                String::new()
+            };
+            Bubble {
+                text: t.body.clone().into(),
+                mine: t.kind != 1,
+                time: time_label(t.date, offset).into(),
+                head: head.into(),
+                reactions: found
+                    .on_message
+                    .get(&t.id)
+                    .map(|r| r.join(" "))
+                    .unwrap_or_default()
+                    .into(),
+            }
+        })
+        .collect();
+    let title: Vec<String> = c
+        .numbers
+        .iter()
+        .map(|n| u.name_for(n).unwrap_or_else(|| talk::numbers::format_au(n)))
+        .collect();
+    let first = c.numbers.first().cloned().unwrap_or_default();
+    let (_, colour, _) = person_line(u, &first, &title.join(", "));
+    win.set_person_colour(colour);
+    win.set_conv_title(title.join(", ").into());
+    win.set_conv_line(talk::numbers::format_au(&first).into());
+    win.set_bubbles(model(bubbles));
+    let replies = talk::extras::quick_replies(
+        &u.k.get(talk::settings::MESSAGE_EXTRAS, "quick_replies")
+            .and_then(|v| v.as_str().map(str::to_string))
+            .unwrap_or_default(),
+    )
+    .unwrap_or_default();
+    win.set_quick_replies(model(replies.into_iter().map(SharedString::from).collect()));
+    win.set_draft_hint(w("talk_text_message").into());
+    win.set_can_call(u.f.calls());
+    u.thread = Some(c);
+    u.before_sub = win.get_screen();
+    win.set_screen(screen::CONVERSATION);
+}
+
+fn open_person(win: &TalkWindow, u: &mut Ui, i: usize) {
+    let Some(c) = u.contacts.get(i) else {
+        return;
+    };
+    let name = c.contact.display(u.k.on("start_name_with_surname"));
+    let colour = u.colour_of(c);
+    win.set_person_title(name.clone().into());
+    win.set_person_initial(plenty_ui::people::initial(&name).into());
+    win.set_person_colour(col(colour));
+    win.set_person_ink(col(plenty_ui::people::ink(colour)));
+    let mut d: Vec<DetailLine> = Vec::new();
+    let group = |label: &str| DetailLine {
+        label: w(label).into(),
+        value: SharedString::new(),
+        kind: SharedString::new(),
+        action: SharedString::new(),
+        group: true,
+    };
+    if !c.contact.phones.is_empty() {
+        d.push(group("talk_phone_numbers"));
+        for p in &c.contact.phones {
+            d.push(DetailLine {
+                label: SharedString::new(),
+                value: talk::numbers::format_au(&p.value).into(),
+                kind: talk::records::phone_type(p.kind, &p.label).into(),
+                action: format!("call:{}", p.value).into(),
+                group: false,
+            });
+        }
+    }
+    if !c.contact.emails.is_empty() {
+        d.push(group("talk_emails"));
+        for e in &c.contact.emails {
+            d.push(DetailLine {
+                label: SharedString::new(),
+                value: e.value.clone().into(),
+                kind: talk::records::kind_type(e.kind, &e.label).into(),
+                action: SharedString::new(),
+                group: false,
+            });
+        }
+    }
+    if !c.contact.addresses.is_empty() {
+        d.push(group("talk_addresses"));
+        for a in &c.contact.addresses {
+            let parts: Vec<&str> = [
+                a.street.as_str(),
+                a.city.as_str(),
+                a.region.as_str(),
+                a.postcode.as_str(),
+                a.country.as_str(),
+            ]
+            .into_iter()
+            .filter(|s| !s.is_empty())
+            .collect();
+            d.push(DetailLine {
+                label: SharedString::new(),
+                value: if parts.is_empty() {
+                    a.value.clone()
+                } else {
+                    parts.join(", ")
+                }
+                .into(),
+                kind: talk::records::kind_type(a.kind, &a.label).into(),
+                action: SharedString::new(),
+                group: false,
+            });
+        }
+    }
+    if !c.contact.dates.is_empty() {
+        d.push(group("talk_dates"));
+        for x in &c.contact.dates {
+            d.push(DetailLine {
+                label: SharedString::new(),
+                value: x.value.clone().into(),
+                kind: SharedString::new(),
+                action: SharedString::new(),
+                group: false,
+            });
+        }
+    }
+    if !c.contact.company.is_empty() || !c.contact.job.is_empty() {
+        d.push(group("talk_work"));
+        d.push(DetailLine {
+            label: SharedString::new(),
+            value: [c.contact.company.as_str(), c.contact.job.as_str()]
+                .into_iter()
+                .filter(|s| !s.is_empty())
+                .collect::<Vec<_>>()
+                .join(", ")
+                .into(),
+            kind: SharedString::new(),
+            action: SharedString::new(),
+            group: false,
+        });
+    }
+    if !c.contact.notes.is_empty() {
+        d.push(group("talk_notes"));
+        d.push(DetailLine {
+            label: SharedString::new(),
+            value: c.contact.notes.clone().into(),
+            kind: SharedString::new(),
+            action: SharedString::new(),
+            group: false,
+        });
+    }
+    win.set_details(model(d));
+    u.person = Some(i);
+    u.before_sub = win.get_screen();
+    win.set_screen(screen::CONTACT);
+}
+
+/// Calls a number from the app's own shortcuts: never a second call without asking (Declan, 16 December 2026).
+fn call(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, number: &str) {
+    if number.trim().is_empty() {
+        return;
+    }
+    let now = phone.calls_now();
+    let calls = talk_logic::answers::bar_calls(&now, &|n: &str| u.name_for(n));
+    match callbar::dial(&calls, number) {
+        Dial::Now => {
+            if !phone.place_call(&talk::numbers::dialable(number)) {
+                phone.ask(&["android.permission.CALL_PHONE"]);
+            }
+        }
+        Dial::OpenCall(_) => {
+            u.before_call = win.get_screen();
+            win.set_screen(screen::CALL);
+        }
+        Dial::Ask => {
+            let who = u
+                .name_for(number)
+                .unwrap_or_else(|| talk::numbers::format_au(number));
+            u.pending = Some(number.to_string());
+            win.set_ask_title(w("talk_on_a_call_title").into());
+            win.set_ask_body(fill("talk_on_a_call_body", &[&who]).into());
+            win.set_ask_open(true);
+        }
+    }
+}
+
+fn refresh_calls(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui) {
+    refresh_call_state(win, phone, u);
+    let on_call_screen = win.get_screen() == screen::CALL;
+    if u.over_lock != on_call_screen {
+        u.over_lock = on_call_screen;
+        phone.over_lock(on_call_screen);
+    }
+}
+
+fn refresh_call_state(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui) {
+    let now = phone.calls_now();
+    let calls = talk_logic::answers::bar_calls(&now, &|n: &str| u.name_for(n));
+    match callbar::show(&calls, phone.now()) {
+        Show::Nothing => {
+            win.set_bar_shown(false);
+            u.ringing_shown = None;
+            if win.get_screen() == screen::CALL {
+                win.set_screen(u.before_call.max(screen::TABS));
+            }
+        }
+        Show::Ringing(id) => {
+            let c = now.calls.iter().find(|c| c.id == id);
+            let number = c.map(|c| c.number.clone()).unwrap_or_default();
+            let title = if talk::numbers::hidden(&number) {
+                w("talk_hidden_number")
+            } else {
+                u.name_for(&number)
+                    .unwrap_or_else(|| talk::numbers::format_au(&number))
+            };
+            let (initial, colour, ink) = person_line(u, &number, &title);
+            win.set_call_ringing(true);
+            win.set_call_top(w("talk_incoming_call").into());
+            win.set_call_name(title.into());
+            win.set_call_number(talk::numbers::format_au(&number).into());
+            win.set_call_initial(initial.into());
+            win.set_call_colour(colour);
+            win.set_call_ink(ink);
+            if u.ringing_shown.as_deref() != Some(id.as_str()) {
+                u.ringing_shown = Some(id);
+                if win.get_screen() != screen::CALL {
+                    u.before_call = win.get_screen();
+                }
+                win.set_screen(screen::CALL);
+            }
+        }
+        Show::Bar(b) => {
+            u.ringing_shown = None;
+            win.set_call_ringing(false);
+            win.set_bar_shown(true);
+            win.set_bar_title(b.title.clone().into());
+            let time = b.time.clone().unwrap_or_else(|| w("talk_calling"));
+            win.set_bar_time(time.clone().into());
+            win.set_bar_muted(now.muted);
+            win.set_bar_speaker(now.route == "speaker");
+            win.set_bar_spoken(talk_logic::answers::bar_spoken(&b.title, &time).into());
+            win.set_call_top(time.into());
+            win.set_call_name(b.title.into());
+            let icon = |n: &str| {
+                slint::Image::load_from_svg_data(plenty_ui::icons::svg(n).unwrap_or_default())
+                    .unwrap_or_default()
+            };
+            let main = now.calls.iter().find(|c| c.id == b.call);
+            let two = now.calls.iter().filter(|c| c.state != "ended").count() > 1;
+            let keys = vec![
+                CallKey {
+                    icon: icon("mute"),
+                    label: w("talk_mute").into(),
+                    on: now.muted,
+                    enabled: true,
+                },
+                CallKey {
+                    icon: icon("dialpad"),
+                    label: w("talk_keypad").into(),
+                    on: false,
+                    enabled: true,
+                },
+                CallKey {
+                    icon: icon("speaker"),
+                    label: w("talk_speaker").into(),
+                    on: now.route == "speaker",
+                    enabled: true,
+                },
+                CallKey {
+                    icon: icon("hold"),
+                    label: w("talk_hold").into(),
+                    on: main.is_some_and(|c| c.state == "holding"),
+                    enabled: main.is_some_and(|c| c.can_hold),
+                },
+                CallKey {
+                    icon: icon("add-call"),
+                    label: w("talk_add_call").into(),
+                    on: false,
+                    enabled: true,
+                },
+                CallKey {
+                    icon: icon(if two { "merge" } else { "swap" }),
+                    label: w(if main.is_some_and(|c| c.conference) {
+                        "talk_swap"
+                    } else {
+                        "talk_merge"
+                    })
+                    .into(),
+                    on: false,
+                    enabled: two || main.is_some_and(|c| c.can_merge || c.can_swap),
+                },
+            ];
+            win.set_call_keys(model(keys));
+        }
+    }
+}
+
+fn show_settings(win: &TalkWindow, u: &mut Ui) {
+    let page = match u.settings_stack.last() {
+        Some(id) => talk_logic::pages::page(u.f, &u.k, id),
+        None => Some(talk_logic::pages::main(u.f)),
+    };
+    let Some(p) = page else {
+        u.settings_stack.pop();
+        return;
+    };
+    win.set_settings_title(
+        if u.settings_stack.is_empty() {
+            w("settings")
+        } else {
+            p.title.clone()
+        }
+        .into(),
+    );
+    win.set_settings_header(
+        if u.settings_stack.is_empty() {
+            u.f.short_name().to_string()
+        } else {
+            p.title.clone()
+        }
+        .into(),
+    );
+    win.set_settings_line(p.description.clone().into());
+    u.settings_rows = p.sections.iter().map(|s| s.rows.clone()).collect();
+    win.set_settings_sections(settings_sections(&p));
+    win.set_screen(screen::SETTINGS);
+}
+
+fn first_open_words(win: &TalkWindow, f: Flavour) {
+    win.set_fo_title(f.name().into());
+    win.set_fo_body(
+        w(match f {
+            Flavour::Talk => "talk_promise_talk",
+            Flavour::Phone => "talk_promise_phone",
+            Flavour::Messages => "talk_promise_messages",
+            Flavour::Contacts => "talk_promise_contacts",
+        })
+        .into(),
+    );
+    win.set_fo_points(model(Vec::new()));
+    win.set_fo_main(w("plenty_welcome_backup_no").into());
+    win.set_fo_second(w("plenty_welcome_backup_yes").into());
+    win.set_fo_third(w("plenty_core_join_connect").into());
+    win.set_fo_link(w("plenty_core_privacy_link").into());
+}
+
+fn default_step_words(win: &TalkWindow, f: Flavour) {
+    let (title, go) = match f {
+        Flavour::Talk => ("talk_default_title_both", "talk_default_go_both"),
+        Flavour::Phone => ("talk_default_title_phone", "talk_default_go_phone"),
+        _ => ("talk_default_title_texts", "talk_default_go_texts"),
+    };
+    win.set_fo_title(w(title).into());
+    win.set_fo_body(SharedString::new());
+    let mut points = Vec::new();
+    if f.calls() {
+        points.push(Point {
+            title: w("talk_calls").into(),
+            body: w("talk_default_phone_line").into(),
+        });
+    }
+    if f.texting() {
+        points.push(Point {
+            title: w("talk_messages").into(),
+            body: w("talk_default_texts_line").into(),
+        });
+    }
+    points.push(Point {
+        title: SharedString::new(),
+        body: w(if f == Flavour::Talk {
+            "talk_default_twice"
+        } else {
+            "talk_default_once"
+        })
+        .into(),
+    });
+    win.set_fo_points(model(points));
+    win.set_fo_main(w(go).into());
+    win.set_fo_second(w("talk_not_now").into());
+    win.set_fo_third(SharedString::new());
+    win.set_fo_link(SharedString::new());
+}
+
+fn help_words(win: &TalkWindow, f: Flavour) {
+    let app = f.short_name();
+    win.set_fo_title(fill("talk_android_said_no_title", &[app]).into());
+    win.set_fo_body(w("talk_android_said_no").into());
+    let mut steps = vec![w("talk_android_step_1")];
+    if f.calls() {
+        steps.push(fill("talk_android_step_2", &[app]));
+    }
+    if f.texting() {
+        steps.push(fill("talk_android_step_3", &[app]));
+    }
+    steps.push(w("talk_android_step_4"));
+    win.set_fo_points(model(
+        steps
+            .into_iter()
+            .enumerate()
+            .map(|(i, s)| Point {
+                title: format!("{}", i + 1).into(),
+                body: s.into(),
+            })
+            .collect(),
+    ));
+    win.set_fo_main(w("talk_open_default_apps").into());
+    win.set_fo_second(w("talk_not_now").into());
+    win.set_fo_third(SharedString::new());
+    win.set_fo_link(SharedString::new());
+}
+
+fn needs_roles(phone: &dyn AppPhone, f: Flavour) -> bool {
+    (f.calls() && !phone.holds(Role::Dialer)) || (f.texting() && !phone.holds(Role::Sms))
+}
+
+fn ask_next_role(phone: &dyn AppPhone, f: Flavour) -> bool {
+    if f.calls() && !phone.holds(Role::Dialer) {
+        phone.ask_role(Role::Dialer);
+        return true;
+    }
+    if f.texting() && !phone.holds(Role::Sms) {
+        phone.ask_role(Role::Sms);
+        return true;
+    }
+    false
+}
+
+fn reload(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui) {
+    load_contacts(phone, u);
+    if u.f.calls() {
+        load_calls(phone, u);
+    }
+    if u.f.texting() {
+        load_conversations(phone, u);
+    }
+    show_tab(win, phone, u);
+}
+
+fn save(phone: &dyn AppPhone, u: &mut Ui) {
+    if u.k.save().is_err() {
+        phone.log("kept: couldn't save");
+    }
+}
+
+/// Starts the app on its window. `opened`: where it was asked to open (`call` from the call notification).
+pub fn run(win: &TalkWindow, phone: Rc<dyn AppPhone>, opened: Option<String>) {
+    let f = Flavour::from_package(&phone.package());
+    let (bar, accent) = f.colours();
+    let choices = plenty_ui::theme::Choices::default();
+    apply_theme(win, &choices, true, bar, accent);
+    let dir = phone
+        .files()
+        .unwrap_or_else(std::env::temp_dir)
+        .join("talk");
+    let mut k = Kept::load(&dir);
+    if let Some(app) = phone.app_dir() {
+        let rep = talk_logic::takeover::run(&app, &mut k, phone.now());
+        phone.log(&format!(
+            "takeover: {} settings, {} notes, {} private",
+            rep.settings, rep.notes, rep.private
+        ));
+    }
+    let hidden: Vec<TalkTab> = k
+        .get(talk::settings::MAIN, "talk_hidden_tabs")
+        .and_then(|v| v.as_array().cloned())
+        .unwrap_or_default()
+        .iter()
+        .filter_map(|x| x.as_str().and_then(TalkTab::from_name))
+        .collect();
+    let tabs = f.shown_tabs(&hidden);
+    let start = f.start_tab(Some(k.text("talk_start_tab").as_str()), None, &hidden);
+    let u = Rc::new(RefCell::new(Ui {
+        f,
+        k,
+        contacts: Vec::new(),
+        colours: Default::default(),
+        shown_contacts: Vec::new(),
+        lines: Vec::new(),
+        convs: Vec::new(),
+        thread: None,
+        person: None,
+        dial: String::new(),
+        pending: None,
+        before_call: screen::TABS,
+        before_sub: screen::TABS,
+        settings_stack: Vec::new(),
+        settings_rows: Vec::new(),
+        tabs: tabs.clone(),
+        ringing_shown: None,
+        over_lock: false,
+    }));
+    win.set_app_name(f.name().into());
+    win.set_app_colour(col(bar));
+    let logo: &[u8] = match f {
+        Flavour::Talk => include_bytes!("../ui/logos/talk.svg"),
+        Flavour::Phone => include_bytes!("../ui/logos/phone.svg"),
+        Flavour::Messages => include_bytes!("../ui/logos/messages.svg"),
+        Flavour::Contacts => include_bytes!("../ui/logos/contacts.svg"),
+    };
+    win.set_logo(slint::Image::load_from_svg_data(logo).unwrap_or_default());
+    let icon = |n: &str| {
+        slint::Image::load_from_svg_data(plenty_ui::icons::svg(n).unwrap_or_default())
+            .unwrap_or_default()
+    };
+    win.set_tabs(model(
+        tabs.iter()
+            .map(|t| match t {
+                TalkTab::Calls => Tab {
+                    label: w("talk_calls").into(),
+                    icon: icon("call"),
+                    action: false,
+                },
+                TalkTab::Messages => Tab {
+                    label: w("talk_messages").into(),
+                    icon: icon("message"),
+                    action: false,
+                },
+                TalkTab::Contacts => Tab {
+                    label: w("talk_contacts").into(),
+                    icon: icon("person"),
+                    action: false,
+                },
+            })
+            .collect(),
+    ));
+    win.set_tab(
+        start
+            .and_then(|s| tabs.iter().position(|t| *t == s))
+            .unwrap_or(0) as i32,
+    );
+    for (set, key) in [
+        (
+            TalkWindow::set_w_settings as fn(&TalkWindow, SharedString),
+            "settings",
+        ),
+        (TalkWindow::set_w_send, "talk_send"),
+        (TalkWindow::set_w_call, "talk_call"),
+        (TalkWindow::set_w_text, "talk_text"),
+        (TalkWindow::set_w_dialpad, "talk_dialpad"),
+        (TalkWindow::set_w_needs_you, "talk_needs_you"),
+        (TalkWindow::set_w_pin, "talk_pin"),
+        (TalkWindow::set_w_answer, "talk_answer"),
+        (TalkWindow::set_w_decline, "talk_decline"),
+        (TalkWindow::set_w_end, "talk_end_call"),
+        (TalkWindow::set_w_silence, "talk_silence"),
+        (TalkWindow::set_w_mute, "talk_mute"),
+        (TalkWindow::set_w_speaker, "talk_speaker"),
+        (TalkWindow::set_w_cancel, "cancel"),
+        (TalkWindow::set_ask_add, "talk_add_to_call"),
+        (TalkWindow::set_ask_swap, "talk_hold_and_call"),
+        (TalkWindow::set_w_back, "plenty_core_back"),
+    ] {
+        set(win, w(key).into());
+    }
+    win.set_w_voicemail(if f.calls() {
+        w("talk_voicemail").into()
+    } else {
+        SharedString::new()
+    });
+    win.set_w_back_to_app(fill("talk_back_to_app", &[f.short_name()]).into());
+
+    // where it starts
+    {
+        let Ok(mut s) = u.try_borrow_mut() else {
+            return;
+        };
+        if !s.k.opened {
+            first_open_words(win, f);
+            win.set_screen(screen::FIRST);
+        } else if !s.k.asked_default && needs_roles(phone.as_ref(), f) {
+            default_step_words(win, f);
+            win.set_screen(screen::DEFAULT);
+        } else {
+            reload(win, phone.as_ref(), &mut s);
+            win.set_screen(screen::TABS);
+            if s.k.on("open_dial_pad_at_launch") && f.calls() {
+                show_dialpad(win, &s);
+                win.set_screen(screen::DIALPAD);
+            }
+        }
+        if opened.as_deref() == Some("call") {
+            s.before_call = win.get_screen();
+            refresh_calls(win, phone.as_ref(), &mut s);
+            win.set_screen(screen::CALL);
+        }
+    }
+
+    wire(win, phone, u);
+}
+
+fn wire(win: &TalkWindow, phone: Rc<dyn AppPhone>, u: Shared) {
+    let ww = win.as_weak();
+    macro_rules! with {
+        (|$w:ident, $p:ident, $s:ident| $body:block) => {{
+            let ww = ww.clone();
+            let phone = phone.clone();
+            let u = u.clone();
+            move || {
+                let (Some($w), Ok(mut $s)) = (ww.upgrade(), u.try_borrow_mut()) else {
+                    return;
+                };
+                let $p: &dyn AppPhone = phone.as_ref();
+                let _ = &$p;
+                $body
+            }
+        }};
+    }
+    macro_rules! with1 {
+        (|$w:ident, $p:ident, $s:ident, $a:ident: $t:ty| $body:block) => {{
+            let ww = ww.clone();
+            let phone = phone.clone();
+            let u = u.clone();
+            move |$a: $t| {
+                let (Some($w), Ok(mut $s)) = (ww.upgrade(), u.try_borrow_mut()) else {
+                    return;
+                };
+                let $p: &dyn AppPhone = phone.as_ref();
+                let _ = &$p;
+                $body
+            }
+        }};
+    }
+
+    // first open, the default-app step and its help
+    win.on_fo_main_pressed(with!(|w, p, s| {
+        match w.get_screen() {
+            screen::FIRST => {
+                s.k.opened = true;
+                save(p, &mut s);
+                if needs_roles(p, s.f) {
+                    default_step_words(&w, s.f);
+                    w.set_screen(screen::DEFAULT);
+                } else {
+                    reload(&w, p, &mut s);
+                    w.set_screen(screen::TABS);
+                }
+            }
+            screen::DEFAULT => {
+                s.k.asked_default = true;
+                save(p, &mut s);
+                ask_next_role(p, s.f);
+                reload(&w, p, &mut s);
+                w.set_screen(screen::TABS);
+            }
+            _ => {
+                p.open_default_apps();
+                w.set_screen(screen::TABS);
+            }
+        }
+    }));
+    win.on_fo_second_pressed(with!(|w, p, s| {
+        if w.get_screen() == screen::FIRST {
+            // Bring in a backup: through Your data (Settings) once the app is open
+            s.k.opened = true;
+            save(p, &mut s);
+            s.settings_stack = vec![plenty_ui::settings::ids::YOUR_DATA.into()];
+        } else {
+            s.k.asked_default = true;
+            save(p, &mut s);
+        }
+        reload(&w, p, &mut s);
+        w.set_screen(screen::TABS);
+    }));
+    win.on_fo_third_pressed(with!(|w, p, s| {
+        s.k.opened = true;
+        save(p, &mut s);
+        reload(&w, p, &mut s);
+        s.settings_stack = vec![plenty_ui::settings::ids::CONNECT.into()];
+        show_settings(&w, &mut s);
+    }));
+    win.on_fo_link_pressed(with!(|w, p, s| {
+        let _ = (&w, &s);
+        p.open_link(PRIVACY);
+    }));
+
+    // the tabs
+    win.on_tab_chosen(with1!(|w, p, s, i: i32| {
+        w.set_tab(i);
+        w.set_search(SharedString::new());
+        show_tab(&w, p, &s);
+    }));
+    win.on_searched(with1!(|w, p, s, _t: SharedString| {
+        show_tab(&w, p, &s);
+    }));
+    win.on_chip_chosen(with1!(|w, p, s, i: i32| {
+        w.set_chip(i);
+        show_tab(&w, p, &s);
+    }));
+    win.on_open_settings(with!(|w, p, s| {
+        let _ = p;
+        s.settings_stack.clear();
+        show_settings(&w, &mut s);
+    }));
+    win.on_open_voicemail(with!(|w, p, s| {
+        let _ = (&w, &s);
+        let vm = p.voicemail();
+        call(&w, p, &mut s, &vm);
+    }));
+    win.on_off_pressed(with!(|w, p, s| {
+        let _ = &w;
+        if !ask_next_role(p, s.f) {
+            help_words(&w, s.f);
+            w.set_screen(screen::HELP);
+        }
+    }));
+    win.on_main_pressed(with!(|w, p, s| {
+        match w.get_tab_kind() {
+            0 => {
+                show_dialpad(&w, &s);
+                s.before_sub = screen::TABS;
+                w.set_screen(screen::DIALPAD);
+            }
+            _ => {
+                let _ = p;
+                w.set_message(w_soon().into());
+            }
+        }
+    }));
+    win.on_empty_pressed(with!(|w, p, s| {
+        let _ = p;
+        if w.get_tab_kind() == 0 {
+            show_dialpad(&w, &s);
+            s.before_sub = screen::TABS;
+            w.set_screen(screen::DIALPAD);
+        } else {
+            w.set_message(w_soon().into());
+        }
+    }));
+    win.on_call_tapped(with1!(|w, p, s, i: i32| {
+        let n = s
+            .lines
+            .get(i as usize)
+            .and_then(|g| g.first())
+            .map(|c| c.number.clone());
+        if let Some(n) = n {
+            call(&w, p, &mut s, &n);
+        }
+    }));
+    win.on_call_back(with1!(|w, p, s, i: i32| {
+        let n = s
+            .lines
+            .get(i as usize)
+            .and_then(|g| g.first())
+            .map(|c| c.number.clone());
+        if let Some(n) = n {
+            call(&w, p, &mut s, &n);
+        }
+    }));
+    win.on_need_acted(with1!(|w, p, s, i: i32| {
+        let n = talk::calls::needs_you(&s.lines, &[], p.now())
+            .into_iter()
+            .filter_map(|n| match n {
+                talk::calls::Need::Call(g, _) => g.first().map(|c| c.number.clone()),
+                talk::calls::Need::Text(_) => None,
+            })
+            .nth(i as usize);
+        if let Some(n) = n {
+            call(&w, p, &mut s, &n);
+        }
+    }));
+    win.on_conversation_tapped(with1!(|w, p, s, i: i32| {
+        let archived: Vec<i64> =
+            s.k.get(talk_logic::takeover::TEXTS_FILE, "archived")
+                .and_then(|v| serde_json::from_value(v).ok())
+                .unwrap_or_default();
+        let c = s
+            .convs
+            .iter()
+            .filter(|c| !archived.contains(&c.thread))
+            .nth(i as usize)
+            .cloned();
+        if let Some(c) = c {
+            open_conversation(&w, p, &mut s, c);
+        }
+    }));
+    win.on_open_archive(with!(|w, p, s| {
+        let _ = (p, &s);
+        w.set_message(w_soon().into());
+    }));
+    win.on_contact_tapped(with1!(|w, p, s, i: i32| {
+        let _ = p;
+        let idx = contact_indexes(&s, &w);
+        s.shown_contacts = idx.clone();
+        if let Some(c) = idx.get(i as usize).copied() {
+            open_person(&w, &mut s, c);
+        }
+    }));
+    let pin_tap = with1!(|w, p, s, i: i32| {
+        let n = s
+            .contacts
+            .iter()
+            .filter(|c| c.contact.starred)
+            .nth(i as usize)
+            .and_then(|c| c.contact.phones.first())
+            .map(|ph| ph.value.clone());
+        if let Some(n) = n {
+            call(&w, p, &mut s, &n);
+        }
+    });
+    win.on_pinned_tapped(pin_tap);
+    win.on_pinned_held(with1!(|w, p, s, i: i32| {
+        let _ = p;
+        let idx: Option<usize> = s
+            .contacts
+            .iter()
+            .enumerate()
+            .filter(|(_, c)| c.contact.starred)
+            .nth(i as usize)
+            .map(|(j, _)| j);
+        if let Some(j) = idx {
+            open_person(&w, &mut s, j);
+        }
+    }));
+    win.on_pin_add(with!(|w, p, s| {
+        let _ = (p, &s);
+        w.set_message(w_soon().into());
+    }));
+
+    // the dialpad
+    win.on_dial_key(with1!(|w, p, s, d: SharedString| {
+        let _ = p;
+        s.dial.push_str(d.as_str());
+        show_dialpad(&w, &s);
+    }));
+    win.on_dial_held(with1!(|w, p, s, d: SharedString| {
+        match d.as_str() {
+            "0" => {
+                s.dial.push('+');
+                show_dialpad(&w, &s);
+            }
+            "1" => {
+                let vm = p.voicemail();
+                call(&w, p, &mut s, &vm);
+            }
+            other => {
+                s.dial.push_str(other);
+                show_dialpad(&w, &s);
+            }
+        }
+    }));
+    win.on_dial_delete(with!(|w, p, s| {
+        let _ = p;
+        s.dial.pop();
+        show_dialpad(&w, &s);
+    }));
+    win.on_dial_clear(with!(|w, p, s| {
+        let _ = p;
+        s.dial.clear();
+        show_dialpad(&w, &s);
+    }));
+    win.on_dial_call(with!(|w, p, s| {
+        let n = s.dial.clone();
+        call(&w, p, &mut s, &n);
+    }));
+    win.on_dial_match(with1!(|w, p, s, i: i32| {
+        let n = w
+            .get_dial_matches()
+            .iter()
+            .nth(i as usize)
+            .map(|m| m.number.to_string());
+        if let Some(n) = n {
+            call(&w, p, &mut s, &n);
+        }
+    }));
+
+    // a conversation
+    win.on_send_pressed(with!(|w, p, s| {
+        let body = w.get_draft().to_string();
+        let to = s.thread.as_ref().and_then(|t| t.numbers.first().cloned());
+        if let (Some(to), false) = (to, body.trim().is_empty()) {
+            if p.send_text(&to, &body) {
+                w.set_draft(SharedString::new());
+                if let Some(t) = s.thread.clone() {
+                    open_conversation(&w, p, &mut s, t);
+                }
+            }
+        }
+    }));
+    win.on_quick_reply(with1!(|w, p, s, i: i32| {
+        let _ = (p, &s);
+        if let Some(q) = w.get_quick_replies().iter().nth(i as usize) {
+            w.set_draft(q);
+        }
+    }));
+    win.on_conv_call(with!(|w, p, s| {
+        let n = s.thread.as_ref().and_then(|t| t.numbers.first().cloned());
+        if let Some(n) = n {
+            call(&w, p, &mut s, &n);
+        }
+    }));
+
+    // a contact
+    win.on_person_call(with!(|w, p, s| {
+        let n = s
+            .person
+            .and_then(|i| s.contacts.get(i))
+            .and_then(|c| c.contact.phones.first())
+            .map(|x| x.value.clone());
+        if let Some(n) = n {
+            call(&w, p, &mut s, &n);
+        }
+    }));
+    win.on_person_text(with!(|w, p, s| {
+        let n = s
+            .person
+            .and_then(|i| s.contacts.get(i))
+            .and_then(|c| c.contact.phones.first())
+            .map(|x| x.value.clone());
+        if let Some(n) = n {
+            let found = s
+                .convs
+                .iter()
+                .find(|c| c.numbers.iter().any(|x| talk::numbers::same(x, &n)))
+                .cloned();
+            let c = found.unwrap_or(Conversation {
+                thread: 0,
+                numbers: vec![n],
+                ..Conversation::default()
+            });
+            open_conversation(&w, p, &mut s, c);
+        }
+    }));
+    win.on_detail_tapped(with1!(|w, p, s, i: i32| {
+        let a = w
+            .get_details()
+            .iter()
+            .nth(i as usize)
+            .map(|d| d.action.to_string())
+            .unwrap_or_default();
+        if let Some(n) = a.strip_prefix("call:") {
+            call(&w, p, &mut s, n);
+        }
+    }));
+
+    // the call screen and the bar
+    win.on_call_answer(with!(|w, p, s| {
+        let _ = (&w, &s);
+        p.act("", "answer", "");
+    }));
+    win.on_call_decline(with!(|w, p, s| {
+        let _ = (&w, &s);
+        p.act("", "decline", "");
+    }));
+    win.on_call_silence(with!(|w, p, s| {
+        let _ = (&w, &s);
+        p.act("", "silence", "");
+    }));
+    win.on_call_end(with!(|w, p, s| {
+        let _ = (&w, &s);
+        p.act("", "end", "");
+    }));
+    win.on_bar_end(with!(|w, p, s| {
+        let _ = (&w, &s);
+        p.act("", "end", "");
+    }));
+    win.on_bar_mute(with!(|w, p, s| {
+        let _ = &s;
+        p.mute(!w.get_bar_muted());
+    }));
+    win.on_bar_speaker_pressed(with!(|w, p, s| {
+        let _ = &s;
+        p.route(if w.get_bar_speaker() {
+            "earpiece"
+        } else {
+            "speaker"
+        });
+    }));
+    win.on_bar_open(with!(|w, p, s| {
+        let _ = p;
+        s.before_call = w.get_screen();
+        w.set_screen(screen::CALL);
+    }));
+    win.on_call_back_to_app(with!(|w, p, s| {
+        show_tab(&w, p, &s);
+        w.set_screen(s.before_call.clamp(screen::TABS, screen::CONTACT));
+    }));
+    win.on_call_key(with1!(|w, p, s, i: i32| {
+        let now = p.calls_now();
+        match i {
+            0 => p.mute(!now.muted),
+            2 => p.route(if now.route == "speaker" {
+                "earpiece"
+            } else {
+                "speaker"
+            }),
+            3 => {
+                let held = now.calls.iter().any(|c| c.state == "holding");
+                p.act("", if held { "unhold" } else { "hold" }, "");
+            }
+            4 => {
+                show_dialpad(&w, &s);
+                s.before_sub = screen::TABS;
+                w.set_screen(screen::DIALPAD);
+            }
+            5 => {
+                p.act(
+                    "",
+                    if now.calls.iter().any(|c| c.conference) {
+                        "swap"
+                    } else {
+                        "merge"
+                    },
+                    "",
+                );
+            }
+            _ => {}
+        }
+    }));
+    win.on_ask_add_pressed(with!(|w, p, s| {
+        w.set_ask_open(false);
+        if let Some(n) = s.pending.take() {
+            p.place_call(&talk::numbers::dialable(&n));
+        }
+    }));
+    win.on_ask_swap_pressed(with!(|w, p, s| {
+        w.set_ask_open(false);
+        if let Some(n) = s.pending.take() {
+            let (hold, place) = callbar::act(callbar::Choice::Swap);
+            if hold {
+                p.act("", "hold", "");
+            }
+            if place {
+                p.place_call(&talk::numbers::dialable(&n));
+            }
+        }
+    }));
+    win.on_ask_cancel(with!(|w, p, s| {
+        let _ = p;
+        s.pending = None;
+        w.set_ask_open(false);
+    }));
+
+    // Settings
+    win.on_settings_back(with!(|w, p, s| {
+        if s.settings_stack.pop().is_some() {
+            show_settings(&w, &mut s);
+        } else {
+            reload(&w, p, &mut s);
+            w.set_screen(screen::TABS);
+        }
+    }));
+    {
+        let ww = ww.clone();
+        let phone = phone.clone();
+        let u = u.clone();
+        win.on_settings_tapped(move |sec: i32, r: i32| {
+            let (Some(w), Ok(mut s)) = (ww.upgrade(), u.try_borrow_mut()) else {
+                return;
+            };
+            let _ = &phone;
+            let row = s
+                .settings_rows
+                .get(sec as usize)
+                .and_then(|x| x.get(r as usize))
+                .cloned();
+            if let Some(plenty_ui::settings::Row::Page { page, .. }) =
+                row.as_ref().map(|x| x.base().clone())
+            {
+                s.settings_stack.push(page);
+                show_settings(&w, &mut s);
+            }
+        });
+    }
+    {
+        let ww = ww.clone();
+        let phone = phone.clone();
+        let u = u.clone();
+        win.on_settings_toggled(move |sec: i32, r: i32, on: bool| {
+            let (Some(w), Ok(mut s)) = (ww.upgrade(), u.try_borrow_mut()) else {
+                return;
+            };
+            let row = s
+                .settings_rows
+                .get(sec as usize)
+                .and_then(|x| x.get(r as usize))
+                .cloned();
+            if let Some(plenty_ui::settings::Row::Toggle { key, .. }) =
+                row.as_ref().map(|x| x.base().clone())
+            {
+                let f = s.f;
+                if talk_logic::pages::toggled(f, &mut s.k, key, on) {
+                    save(phone.as_ref(), &mut s);
+                }
+                show_settings(&w, &mut s);
+            }
+        });
+    }
+
+    // Back from a sub-screen
+    win.on_sub_back(with!(|w, p, s| {
+        match w.get_screen() {
+            screen::HELP => w.set_screen(screen::TABS),
+            screen::DIALPAD => {
+                s.dial.clear();
+                w.set_screen(s.before_sub.max(screen::TABS));
+            }
+            _ => {
+                show_tab(&w, p, &s);
+                w.set_screen(screen::TABS);
+            }
+        }
+    }));
+
+    // every second: the calls (the bar, ringing, the running time)
+    let timer = slint::Timer::default();
+    timer.start(
+        slint::TimerMode::Repeated,
+        std::time::Duration::from_secs(1),
+        with!(|w, p, s| {
+            refresh_calls(&w, p, &mut s);
+        }),
+    );
+    std::mem::forget(timer);
+}
+
+fn w_soon() -> String {
+    w("talk_coming_soon")
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn dates_and_times() {
+        // 16 December 2026, 9:30 am in Brisbane (UTC+10)
+        let at = 1_797_377_400_000;
+        let offset = 10 * 3_600_000;
+        let (_, y, m, d) = civil(at + offset);
+        assert_eq!((y, m, d), (2026, 12, 16));
+        assert_eq!(time_label(at, offset), "9:30 am");
+        assert_eq!(day_label(at, at, offset), "Today");
+        assert_eq!(day_label(at - 86_400_000, at, offset), "Yesterday");
+        assert_eq!(day_label(at - 2 * 86_400_000, at, offset), "14 Dec");
+        assert_eq!(time_label(at + 3 * 3_600_000, offset), "12:30 pm");
+    }
+
+    #[test]
+    fn the_window_starts_on_a_computer() {
+        let Ok(win) = TalkWindow::new() else {
+            // no screen on this computer: nothing to check
+            return;
+        };
+        run(&win, Rc::new(NoPhone), None);
+        assert_eq!(win.get_app_name(), "Plenty Talk");
+    }
+}

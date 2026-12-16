@@ -1,0 +1,381 @@
+//! Settings (handover §7): the shared main page in the family order (`plenty_ui::settings::main`), with the apps'
+//! own section (Tabs, Calls and dialpad, Voicemail, Messages, Contacts, Blocking, Accounts, only where the app has
+//! them), and the apps' own pages. Keys are 0.20.4's, so settings files keep working.
+
+use plenty_ui::settings::{App, Page, Row, Section};
+use serde_json::{json, Value};
+use talk::flavour::{Flavour, Tab};
+use talk::settings::{MAIN, MESSAGE_EXTRAS};
+
+use crate::kept::Kept;
+use crate::w;
+
+/// The apps' own pages.
+pub mod ids {
+    /// Tabs.
+    pub const TABS: &str = "talk_tabs";
+    /// Calls and dialpad.
+    pub const CALLS: &str = "talk_calls_and_dialpad";
+    /// Voicemail.
+    pub const VOICEMAIL: &str = "talk_voicemail";
+    /// Messages.
+    pub const MESSAGES: &str = "talk_messages";
+    /// Contacts.
+    pub const CONTACTS: &str = "talk_contacts";
+    /// Blocking.
+    pub const BLOCKING: &str = "talk_blocking";
+    /// Accounts.
+    pub const ACCOUNTS: &str = "talk_accounts";
+}
+
+fn page_row(title: &str, icon: &'static str, id: &str) -> Row {
+    Row::Page {
+        title: w(title),
+        icon,
+        page: id.into(),
+        summary: None,
+    }
+}
+
+/// What the shared main page needs to know about this app.
+pub fn app(f: Flavour) -> App {
+    let mut rows = Vec::new();
+    if f != Flavour::Contacts {
+        rows.push(page_row("talk_tabs", "home", ids::TABS));
+    }
+    if f.calls() {
+        rows.push(page_row("talk_calls_and_dialpad", "call", ids::CALLS));
+        rows.push(page_row("talk_voicemail", "voicemail", ids::VOICEMAIL));
+    }
+    if f.texting() {
+        rows.push(page_row("talk_messages", "message", ids::MESSAGES));
+    }
+    rows.push(page_row("talk_contacts", "person", ids::CONTACTS));
+    rows.push(page_row("talk_blocking", "block", ids::BLOCKING));
+    rows.push(page_row("talk_accounts", "people", ids::ACCOUNTS));
+    App {
+        name: f.short_name().into(),
+        description: w(match f {
+            Flavour::Talk => "talk_settings_line_talk",
+            Flavour::Phone => "talk_settings_line_phone",
+            Flavour::Messages => "talk_settings_line_messages",
+            Flavour::Contacts => "talk_settings_line_contacts",
+        }),
+        connect: true,
+        other_sync: true,
+        backups: true,
+        bin: true,
+        own: vec![Section {
+            label: Some(f.short_name().into()),
+            rows,
+        }],
+        notifications: true,
+        permissions: true,
+        advanced: false,
+        help_page: None,
+        version: crate::VERSION.into(),
+        home_assistant: false,
+        widgets: Vec::new(),
+        bottom_bar: f != Flavour::Contacts,
+    }
+}
+
+/// The main page.
+pub fn main(f: Flavour) -> Page {
+    plenty_ui::settings::main(&app(f))
+}
+
+/// Which file a switch's key lives in.
+pub fn file_of(key: &str) -> &'static str {
+    match key {
+        "copy_codes" | "delete_codes" | "mms_carrier_max" => MESSAGE_EXTRAS,
+        _ => MAIN,
+    }
+}
+
+fn toggle(k: &Kept, title: &str, key: &'static str) -> Row {
+    Row::Toggle {
+        title: w(title),
+        info: None,
+        key,
+        on: k.on_in(file_of(key), key),
+        summary: None,
+    }
+}
+
+fn toggle_info(k: &Kept, title: &str, key: &'static str, info: &str) -> Row {
+    Row::Toggle {
+        title: w(title),
+        info: Some(w(info)),
+        key,
+        on: k.on_in(file_of(key), key),
+        summary: None,
+    }
+}
+
+fn hidden_tabs(k: &Kept) -> Vec<Tab> {
+    k.get(MAIN, "talk_hidden_tabs")
+        .and_then(|v| v.as_array().cloned())
+        .unwrap_or_default()
+        .iter()
+        .filter_map(|x| x.as_str().and_then(Tab::from_name))
+        .collect()
+}
+
+fn tab_key(t: Tab) -> &'static str {
+    match t {
+        Tab::Calls => "talk_tab_calls",
+        Tab::Messages => "talk_tab_messages",
+        Tab::Contacts => "talk_tab_contacts",
+    }
+}
+
+fn section(label: Option<&str>, rows: Vec<Row>) -> Section {
+    Section {
+        label: label.map(w),
+        rows,
+    }
+}
+
+/// One of the apps' own pages, or `None` when the app hasn't it.
+pub fn page(f: Flavour, k: &Kept, id: &str) -> Option<Page> {
+    let (title, line, sections) = match id {
+        ids::TABS if f != Flavour::Contacts => {
+            let hidden = hidden_tabs(k);
+            let rows = f
+                .tabs()
+                .iter()
+                .map(|t| Row::Toggle {
+                    title: w(match t {
+                        Tab::Calls => "talk_show_calls_tab",
+                        Tab::Messages => "talk_show_messages_tab",
+                        Tab::Contacts => "talk_show_contacts_tab",
+                    }),
+                    info: None,
+                    key: tab_key(*t),
+                    on: !hidden.contains(t),
+                    summary: None,
+                })
+                .chain([Row::Note {
+                    text: w("talk_tabs_note"),
+                }])
+                .collect();
+            ("talk_tabs", "talk_tabs_line", vec![section(None, rows)])
+        }
+        ids::CALLS if f.calls() => (
+            "talk_calls_and_dialpad",
+            "talk_calls_and_dialpad_line",
+            vec![
+                section(
+                    Some("talk_calls"),
+                    vec![
+                        toggle(k, "talk_show_needs_you", "talk_show_needs_you"),
+                        toggle(k, "talk_group_calls", "group_subsequent_calls"),
+                        toggle(k, "talk_ask_before_calling", "show_call_confirmation"),
+                        Row::Toggle {
+                            title: w("talk_screen_off_at_ear"),
+                            info: None,
+                            key: "talk_screen_off_at_ear",
+                            on: !k.on("disable_proximity_sensor"),
+                            summary: None,
+                        },
+                        toggle(k, "talk_tap_to_answer", "disable_swipe_to_answer"),
+                        toggle(k, "talk_full_screen_calls", "always_show_fullscreen"),
+                    ],
+                ),
+                section(
+                    Some("talk_dialpad"),
+                    vec![
+                        toggle(k, "talk_open_dialpad_at_start", "open_dial_pad_at_launch"),
+                        toggle(k, "talk_hide_dialpad_numbers", "hide_dialpad_numbers"),
+                        toggle(k, "talk_dialpad_vibrate", "dialpad_vibration"),
+                        toggle(k, "talk_dialpad_tones", "dialpad_beeps"),
+                    ],
+                ),
+            ],
+        ),
+        ids::MESSAGES if f.texting() => (
+            "talk_messages",
+            "talk_messages_line",
+            vec![
+                section(
+                    None,
+                    vec![
+                        toggle(k, "talk_show_character_count", "show_character_counter"),
+                        toggle(k, "talk_simple_characters", "use_simple_characters"),
+                        toggle(k, "talk_enter_sends", "send_on_enter"),
+                        toggle(k, "talk_delivery_reports", "enable_delivery_reports"),
+                        toggle(k, "talk_long_as_mms", "send_long_message_mms"),
+                        toggle(k, "talk_group_as_mms", "send_group_message_mms"),
+                        toggle(k, "talk_carrier_max", "mms_carrier_max"),
+                    ],
+                ),
+                section(
+                    None,
+                    vec![
+                        toggle(k, "talk_copy_codes", "copy_codes"),
+                        toggle(k, "talk_tidy_codes", "delete_codes"),
+                    ],
+                ),
+                section(
+                    None,
+                    vec![
+                        toggle(k, "talk_keep_archived", "keep_conversations_archived"),
+                        toggle(k, "talk_use_bin", "use_recycle_bin"),
+                    ],
+                ),
+            ],
+        ),
+        ids::CONTACTS => (
+            "talk_contacts",
+            "talk_contacts_line",
+            vec![
+                section(
+                    None,
+                    vec![
+                        toggle(k, "talk_merge_duplicates", "merge_duplicate_contacts"),
+                        toggle(k, "talk_show_private", "show_private_contacts"),
+                        toggle(k, "talk_start_with_surname", "start_name_with_surname"),
+                        toggle(k, "talk_format_numbers", "format_phone_numbers"),
+                    ],
+                ),
+                section(
+                    None,
+                    vec![
+                        toggle(
+                            k,
+                            "talk_only_with_numbers",
+                            "show_only_contacts_with_numbers",
+                        ),
+                        toggle(k, "talk_show_photos", "show_contact_thumbnails"),
+                        toggle(k, "talk_show_numbers", "show_phone_numbers"),
+                    ],
+                ),
+            ],
+        ),
+        ids::BLOCKING => {
+            let mut rows = vec![
+                toggle(k, "talk_block_unknown", "block_unknown_numbers"),
+                toggle(k, "talk_block_hidden", "block_hidden_numbers"),
+            ];
+            if f.calls() {
+                rows.push(toggle(k, "talk_silence_unknown", "plenty_silence_unknown"));
+            }
+            if f.calls() || f.texting() {
+                rows.push(toggle_info(
+                    k,
+                    "talk_scam_check",
+                    talk::settings::SCAM_CHECK,
+                    "talk_scam_check_info",
+                ));
+                rows.push(toggle_info(
+                    k,
+                    "talk_scam_block",
+                    talk::settings::SCAM_BLOCK,
+                    "talk_scam_block_info",
+                ));
+            }
+            (
+                "talk_blocking",
+                "talk_blocking_line",
+                vec![section(None, rows)],
+            )
+        }
+        ids::VOICEMAIL if f.calls() => ("talk_voicemail", "talk_voicemail_line", Vec::new()),
+        ids::ACCOUNTS => ("talk_accounts", "talk_accounts_line", Vec::new()),
+        _ => return None,
+    };
+    Some(Page {
+        id: id.into(),
+        title: w(title),
+        description: w(line),
+        sections,
+    })
+}
+
+/// A switch on one of the apps' pages was turned. Returns whether it was one of theirs.
+pub fn toggled(f: Flavour, k: &mut Kept, key: &str, on: bool) -> bool {
+    match key {
+        "talk_tab_calls" | "talk_tab_messages" | "talk_tab_contacts" => {
+            let t = match key {
+                "talk_tab_calls" => Tab::Calls,
+                "talk_tab_messages" => Tab::Messages,
+                _ => Tab::Contacts,
+            };
+            let mut hidden = hidden_tabs(k);
+            hidden.retain(|x| *x != t);
+            if !on {
+                hidden.push(t);
+            }
+            // at least one of the app's tabs stays
+            if f.tabs().iter().any(|x| !hidden.contains(x)) {
+                let names: Vec<Value> = hidden.iter().map(|t| json!(t.name())).collect();
+                k.set(MAIN, "talk_hidden_tabs", Value::Array(names));
+            }
+            true
+        }
+        "talk_screen_off_at_ear" => k.set(MAIN, "disable_proximity_sensor", json!(!on)),
+        _ => {
+            let known = talk::settings::all()
+                .iter()
+                .any(|s| s.key == key && s.default.is_boolean());
+            known && k.set(file_of(key), key, json!(on))
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn kept() -> (tempfile::TempDir, Kept) {
+        let d = tempfile::tempdir().unwrap();
+        let k = Kept::load(d.path());
+        (d, k)
+    }
+
+    fn titles(p: &Page) -> Vec<String> {
+        p.sections
+            .iter()
+            .flat_map(|s| s.rows.iter().map(|r| r.title().to_string()))
+            .collect()
+    }
+
+    #[test]
+    fn each_app_has_only_its_own_pages() {
+        let (_d, k) = kept();
+        assert!(page(Flavour::Contacts, &k, ids::TABS).is_none());
+        assert!(page(Flavour::Messages, &k, ids::CALLS).is_none());
+        assert!(page(Flavour::Phone, &k, ids::MESSAGES).is_none());
+        assert!(page(Flavour::Talk, &k, ids::CALLS).is_some());
+        let main = titles(&main(Flavour::Contacts));
+        assert!(main.contains(&w("talk_contacts")));
+        assert!(!main.contains(&w("talk_tabs")));
+        assert!(!main.contains(&w("talk_calls_and_dialpad")));
+        let talk = titles(&main(Flavour::Talk));
+        assert!(talk.contains(&w("talk_voicemail")));
+        assert!(talk.contains(&w("talk_messages")));
+    }
+
+    #[test]
+    fn switches_keep_todays_keys() {
+        let (_d, mut k) = kept();
+        assert!(toggled(Flavour::Talk, &mut k, "dialpad_beeps", false));
+        assert!(!k.on("dialpad_beeps"));
+        assert!(toggled(Flavour::Talk, &mut k, "copy_codes", false));
+        assert!(!k.on_in(MESSAGE_EXTRAS, "copy_codes"));
+        assert!(toggled(
+            Flavour::Talk,
+            &mut k,
+            "talk_screen_off_at_ear",
+            false
+        ));
+        assert!(k.on("disable_proximity_sensor"));
+        assert!(!toggled(Flavour::Talk, &mut k, "not_a_key", true));
+        // tabs: one always stays
+        toggled(Flavour::Phone, &mut k, "talk_tab_calls", false);
+        toggled(Flavour::Phone, &mut k, "talk_tab_contacts", false);
+        assert_eq!(Flavour::Phone.shown_tabs(&hidden_tabs(&k)).len(), 1);
+        assert_eq!(hidden_tabs(&k), vec![Tab::Calls]);
+    }
+}

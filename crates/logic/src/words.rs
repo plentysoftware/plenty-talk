@@ -173,6 +173,8 @@ const WORDS: &[(&str, &str)] = &[
     ("talk_show_numbers", "Show numbers in the list"),
     ("talk_show_private", "Show private contacts"),
     ("talk_merge_duplicates", "Merge duplicate contacts"),
+    ("talk_copy_code", "Copy %1$s"),
+    ("talk_coming_soon", "This part of the rewrite comes in the next build."),
 ];
 
 /// Whether the apps have a word of their own for `key`.
@@ -209,9 +211,15 @@ mod tests {
     #[test]
     fn words_and_blanks() {
         assert_eq!(w("talk_calls"), "Calls");
-        assert_eq!(fill_text(&w("talk_use_for_texts"), &["Talk"]), "Use Talk for texts");
         assert_eq!(
-            fill_text(&w("talk_sync_named"), &["Sam", "it's too big for the server"]),
+            fill_text(&w("talk_use_for_texts"), &["Talk"]),
+            "Use Talk for texts"
+        );
+        assert_eq!(
+            fill_text(
+                &w("talk_sync_named"),
+                &["Sam", "it's too big for the server"]
+            ),
             "Sam wasn't kept: it's too big for the server."
         );
         // no key twice
@@ -219,7 +227,14 @@ mod tests {
             assert!(!WORDS.iter().skip(i + 1).any(|(x, _)| x == k), "{k}");
         }
         // every refused-word key the engine names is here
-        for code in ["too-big", "full", "private-only", "taken", "too-long", "odd"] {
+        for code in [
+            "too-big",
+            "full",
+            "private-only",
+            "taken",
+            "too-long",
+            "odd",
+        ] {
             let key = talk::records::refused_word(Some(code)).unwrap_or("");
             assert!(has(key), "{key}");
         }
