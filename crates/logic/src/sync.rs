@@ -67,9 +67,15 @@ pub trait Stores {
     fn holds_both(&self) -> bool;
 }
 
-/// Local ids (Android's) and the ids other phones know the records by.
+/// Local ids (Android's, or a private contact's) and the ids other phones know the records by. A record made here
+/// is known by this install's prefix and its local id (`dev_abcdefgh.123`), as 0.20.4's `ConnectPush` named it, so
+/// the records 0.20.4 sent are the same records now; the third value is that prefix ("" before joining).
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
-pub struct Ids(BTreeMap<String, String>, std::collections::BTreeSet<String>);
+pub struct Ids(
+    BTreeMap<String, String>,
+    std::collections::BTreeSet<String>,
+    String,
+);
 
 impl Ids {
     /// Loads the map.
@@ -81,6 +87,7 @@ impl Ids {
             k.get(IDS_FILE, "seen")
                 .and_then(|v| serde_json::from_value(v).ok())
                 .unwrap_or_default(),
+            prefix(k),
         )
     }
     /// Keeps the map.
@@ -88,12 +95,12 @@ impl Ids {
         k.set(IDS_FILE, "ids", json!(self.0));
         k.set(IDS_FILE, "seen", json!(self.1));
     }
-    /// The shared id for a local one (the local id itself when not linked).
+    /// The shared id for a local one (this install's prefix and the local id when not linked, as 0.20.4).
     pub fn shared(&self, collection: &str, local: &str) -> String {
         self.0
             .get(&format!("{collection}:{local}"))
             .cloned()
-            .unwrap_or_else(|| local.to_string())
+            .unwrap_or_else(|| format!("{}{}", self.2, take(local, 110)))
     }
     /// The local id for a shared one, if this phone has it.
     pub fn local(
@@ -107,6 +114,13 @@ impl Ids {
             .iter()
             .find(|(k, v)| *v == shared && k.starts_with(&prefix))
             .map(|(k, _)| k.trim_start_matches(&prefix).to_string())
+            .or_else(|| {
+                shared
+                    .strip_prefix(self.2.as_str())
+                    .filter(|_| !self.2.is_empty())
+                    .filter(|l| locals.contains_key(*l))
+                    .map(str::to_string)
+            })
             .or_else(|| locals.contains_key(shared).then(|| shared.to_string()))
     }
     /// Links a local id to a shared one.
@@ -118,7 +132,70 @@ impl Ids {
     }
 }
 
-/// Android's records for one collection, by local id.
+fn take(s: &str, n: usize) -> &str {
+    match s.char_indices().nth(n) {
+        Some((i, _)) => s.get(..i).unwrap_or(s),
+        None => s,
+    }
+}
+
+/// This install's prefix on Plenty Connect (`dev_abcdefgh.`), "" before joining.
+pub fn prefix(k: &Kept) -> String {
+    k.get(IDS_FILE, "prefix")
+        .and_then(|v| v.as_str().map(str::to_string))
+        .unwrap_or_default()
+}
+
+/// What a sync round knows of Plenty Connect, kept for the scans: this install's prefix, the people things can be
+/// shared with (their ids), and the private contacts that are someone else's shared contacts (never sent as yours).
+pub fn set_connect(k: &mut Kept, prefix: &str, people: &[String], theirs: &[String]) {
+    k.set(IDS_FILE, "prefix", json!(prefix));
+    k.set(IDS_FILE, "people", json!(people));
+    k.set(IDS_FILE, "theirs", json!(theirs));
+}
+
+fn strings_of(k: &Kept, key: &str) -> Vec<String> {
+    k.get(IDS_FILE, key)
+        .and_then(|v| serde_json::from_value(v).ok())
+        .unwrap_or_default()
+}
+
+/// Whether a local contact id is one of the private contacts (kept in Plenty Core's store, never in Android's).
+pub fn is_private(k: &Kept, local: &str) -> bool {
+    k.store.as_ref().is_some_and(|st| {
+        st.get(coll::PRIVATE, local)
+            .ok()
+            .flatten()
+            .is_some_and(|r| !r.deleted)
+    })
+}
+
+/// Each contact's share (`ContactGroups.shareFor`: shared as its shared groups are; a group as itself), by local id.
+pub fn shares(k: &Kept, s: &dyn Stores) -> BTreeMap<String, String> {
+    let people = strings_of(k, "people");
+    let mut out = BTreeMap::new();
+    for (local, r) in locals(k, s, records::CONTACTS) {
+        if r.get("kind").and_then(Value::as_str) == Some("group") {
+            let name = r.get("name").and_then(Value::as_str).unwrap_or("");
+            out.insert(local, k.groups.share_of(name));
+            continue;
+        }
+        let groups: Vec<String> = r
+            .get("groups")
+            .and_then(Value::as_array)
+            .map(|a| {
+                a.iter()
+                    .filter_map(Value::as_str)
+                    .map(str::to_string)
+                    .collect()
+            })
+            .unwrap_or_default();
+        out.insert(local, k.groups.share_for(&groups, &people));
+    }
+    out
+}
+
+/// Android's records for one collection, by local id (contacts: the private contacts too).
 pub fn locals(k: &Kept, s: &dyn Stores, collection: &str) -> BTreeMap<String, Value> {
     let mut out = BTreeMap::new();
     match collection {
@@ -133,6 +210,7 @@ pub fn locals(k: &Kept, s: &dyn Stores, collection: &str) -> BTreeMap<String, Va
                 .unwrap_or_default();
             let colours = k.colours();
             let surname = k.on("start_name_with_surname");
+            let pre = prefix(k);
             let mut names: Vec<String> = Vec::new();
             for pc in contacts {
                 // contacts in groups kept on this phone are never sent
@@ -143,7 +221,7 @@ pub fn locals(k: &Kept, s: &dyn Stores, collection: &str) -> BTreeMap<String, Va
                     .contact
                     .groups
                     .iter()
-                    .map(|g| records::group_id(g.as_str()))
+                    .map(|g| format!("{pre}{}", records::group_id(g.as_str())))
                     .collect();
                 let mut r = records::contact_record(&pc.contact, surname, &ids);
                 crate::put(
@@ -156,6 +234,36 @@ pub fn locals(k: &Kept, s: &dyn Stores, collection: &str) -> BTreeMap<String, Va
                 );
                 names.extend(pc.contact.groups.iter().cloned());
                 out.insert(pc.contact.id.clone(), r);
+            }
+            // the private contacts are yours too (0.20.4 sent them), but not the ones shared with you
+            let theirs = strings_of(k, "theirs");
+            if let Some(st) = &k.store {
+                for r in st.list(coll::PRIVATE).unwrap_or_default() {
+                    if r.deleted || theirs.contains(&r.id) {
+                        continue;
+                    }
+                    let c = records::contact_from_record(&r.id, &r.data);
+                    if c.groups.iter().any(|g| k.groups.is_local(g)) {
+                        continue;
+                    }
+                    let ids: Vec<String> = c
+                        .groups
+                        .iter()
+                        .map(|g| format!("{pre}{}", records::group_id(g.as_str())))
+                        .collect();
+                    let mut rec = records::contact_record(&c, surname, &ids);
+                    let lookup = format!("{}{}", crate::shared::PREFIX, r.id);
+                    crate::put(
+                        &mut rec,
+                        "colour",
+                        colours
+                            .get(&lookup)
+                            .map(|c| json!(c))
+                            .unwrap_or(Value::Null),
+                    );
+                    names.extend(c.groups.iter().cloned());
+                    out.insert(r.id.clone(), rec);
+                }
             }
             names.sort();
             names.dedup();
@@ -334,6 +442,41 @@ fn set_colour(k: &Kept, s: &dyn Stores, contact_id: &str, colour: Option<&str>) 
     }
 }
 
+/// A contact record from another device written over a private contact (`local`), or as a new one: what the record
+/// says replaces what's there, the photo kept. Its id.
+fn write_private(k: &Kept, local: Option<&str>, data: &Value, now: i64) -> Option<String> {
+    let st = k.store.as_ref()?;
+    let id = match local {
+        Some(l) => l.to_string(),
+        None => crate::shared::next_id(st),
+    };
+    let mut c = records::contact_from_record(&id, data);
+    c.photo = st
+        .get(coll::PRIVATE, &id)
+        .ok()
+        .flatten()
+        .and_then(|r| {
+            r.data
+                .get("photo")
+                .and_then(Value::as_str)
+                .map(str::to_string)
+        })
+        .and_then(|p| crate::rows::unbase64(&p));
+    if !crate::shared::save(st, &id, &c, now) {
+        return None;
+    }
+    let colour = data
+        .get("colour")
+        .and_then(Value::as_str)
+        .and_then(talk::colour::parse_hex)
+        .map(talk::colour::hex);
+    let lookup = format!("{}{id}", crate::shared::PREFIX);
+    if k.colours().get(&lookup).cloned() != colour {
+        let _ = k.set_colour(&lookup, colour.as_deref(), now);
+    }
+    Some(id)
+}
+
 /// Step 3: writes what came in to Android's stores. How many were written.
 pub fn write_back(
     k: &mut Kept,
@@ -355,6 +498,20 @@ pub fn write_back(
                 },
             ) => {
                 if data.get("kind").and_then(Value::as_str) == Some("group") {
+                    continue;
+                }
+                // a private contact (here, or made private on another phone) stays one: never in Android's lists
+                let private_here = local.as_ref().filter(|l| is_private(k, l)).cloned();
+                let private_new = local.is_none()
+                    && data.get("source").and_then(Value::as_str)
+                        == Some(talk::takeover::PRIVATE_SOURCE);
+                if private_here.is_some() || private_new {
+                    if let Some(id) = write_private(k, private_here.as_deref(), data, s.now()) {
+                        if private_new {
+                            ids.link(collection, &id, shared);
+                        }
+                        done += 1;
+                    }
                     continue;
                 }
                 let c = records::contact_from_record(shared, data);
@@ -411,6 +568,13 @@ pub fn write_back(
                         None => false,
                     },
                 };
+                done += usize::from(ok);
+            }
+            (records::CONTACTS, Incoming::Delete(local)) if is_private(k, local) => {
+                let ok = k
+                    .store
+                    .as_ref()
+                    .is_some_and(|st| crate::shared::delete(st, local, s.now()));
                 done += usize::from(ok);
             }
             (records::CONTACTS, Incoming::Delete(local)) => {
@@ -525,6 +689,18 @@ pub fn scan_all(k: &mut Kept, s: &dyn Stores) -> usize {
         let here = locals(k, s, c);
         if let Some(st) = &k.store {
             changed += scan(st, &mut ids, c, &here, s.now());
+        }
+    }
+    // each contact shared as its groups are, each group as itself (0.20.4's `shareFor`)
+    if let Some(st) = &k.store {
+        for (local, share) in shares(k, s) {
+            let id = ids.shared(records::CONTACTS, &local);
+            let now = st.get(records::CONTACTS, &id).ok().flatten();
+            if now.is_some_and(|r| !r.deleted && r.share != share)
+                && st.set_share(records::CONTACTS, &id, &share).is_ok()
+            {
+                changed += 1;
+            }
         }
     }
     ids.save(k);
@@ -860,6 +1036,104 @@ mod tests {
             incoming(&st, &Ids::default(), records::CONTACTS, &here),
             vec![Incoming::Delete("c1".into())]
         );
+    }
+
+    #[test]
+    fn private_contacts_go_as_yours_under_0_20_4s_ids() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut k = Kept::load(dir.path());
+        let fake = Fake::default();
+        {
+            let st = k.store.as_ref().unwrap();
+            st.put(
+                coll::PRIVATE,
+                "1000001",
+                json!({"name": {"given": "Jess", "family": "Lee"}, "phones": [{"type": "mobile", "number": "0400 111 222"}],
+                       "groups": ["Footy"], "source": "smt_private", "photo": "AAEC"}),
+                1,
+            )
+            .unwrap();
+            // someone else's, shared with you: never sent as yours
+            st.put(
+                coll::PRIVATE,
+                "1000002",
+                json!({"name": {"given": "Nan"}, "groups": ["Family"]}),
+                1,
+            )
+            .unwrap();
+        }
+        k.groups
+            .set("Footy", "household", talk::groups::Place::Family);
+        set_connect(&mut k, "dev_abcdefgh.", &[], &["1000002".to_string()]);
+        scan_all(&mut k, &fake);
+        let group = format!("dev_abcdefgh.{}", records::group_id("Footy"));
+        {
+            let st = k.store.as_ref().unwrap();
+            let jess = st
+                .get(records::CONTACTS, "dev_abcdefgh.1000001")
+                .unwrap()
+                .unwrap();
+            assert_eq!(jess.data["name"]["given"], "Jess");
+            assert_eq!(jess.data["source"], "smt_private");
+            assert!(jess.data.get("photo").is_none());
+            assert_eq!(jess.data["groupIds"], json!([group]));
+            assert_eq!(jess.share, "household");
+            assert_eq!(
+                st.get(records::CONTACTS, &group).unwrap().unwrap().share,
+                "household"
+            );
+            assert!(st
+                .get(records::CONTACTS, "dev_abcdefgh.1000002")
+                .unwrap()
+                .is_none());
+            // changed on another phone (the last change wins), and one made private on another phone
+            st.mark_sent(records::CONTACTS, "dev_abcdefgh.1000001", 3)
+                .unwrap();
+            let src = Source(st, &|_: &SyncRecord| false);
+            let rec = |id: &str, deleted: bool, data: Value| -> SyncRecord {
+                serde_json::from_value(
+                    json!({"c": "contacts", "id": id, "rev": 4, "owner": "per_me000001",
+                    "share": "private", "deleted": deleted, "updated": 6, "data": data}),
+                )
+                .unwrap()
+            };
+            src.apply(&rec(
+                "dev_abcdefgh.1000001",
+                false,
+                json!({"name": {"given": "Jessica", "family": "Lee"}, "phones": [], "groups": ["Footy"], "source": "smt_private"}),
+            ))
+            .unwrap();
+            src.apply(&rec(
+                "dev_otherphon.7",
+                false,
+                json!({"name": {"given": "Bo"}, "phones": [], "source": "smt_private"}),
+            ))
+            .unwrap();
+        }
+        write_back_all(&mut k, &fake);
+        assert_eq!(*fake.contacts_added.borrow(), 0);
+        let private = crate::family::private_contacts(&k);
+        let jess = private.iter().find(|c| c.id == "1000001").unwrap();
+        assert_eq!(jess.given, "Jessica");
+        assert_eq!(jess.photo.as_deref(), Some(&[0u8, 1, 2][..]));
+        assert!(private.iter().any(|c| c.id == "1000003" && c.given == "Bo"));
+        // deleted on another phone: gone here too
+        {
+            let st = k.store.as_ref().unwrap();
+            st.mark_sent(records::CONTACTS, "dev_abcdefgh.1000001", 5)
+                .unwrap();
+            Source(st, &|_: &SyncRecord| false)
+                .apply(
+                    &serde_json::from_value(json!({"c": "contacts", "id": "dev_abcdefgh.1000001", "rev": 6,
+                        "owner": "per_me000001", "share": "private", "deleted": true, "updated": 7, "data": null}))
+                    .unwrap(),
+                )
+                .unwrap();
+        }
+        write_back_all(&mut k, &fake);
+        assert!(!crate::family::private_contacts(&k)
+            .iter()
+            .any(|c| c.id == "1000001"));
     }
 
     #[test]

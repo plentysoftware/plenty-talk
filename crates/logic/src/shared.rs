@@ -131,24 +131,13 @@ impl ContactBook for Book<'_> {
         let (id, mut data) = match existing {
             Some(r) => (r.id, r.data.as_object().cloned().unwrap_or_default()),
             None => {
-                let next = self
-                    .store
-                    .list(coll::PRIVATE)
-                    .unwrap_or_default()
-                    .iter()
-                    .filter_map(|r| r.id.parse::<i64>().ok())
-                    .max()
-                    .unwrap_or(0)
-                    + 1;
+                let next = next_id(self.store);
                 let c = Contact {
                     source: talk::takeover::PRIVATE_SOURCE.into(),
                     ..Contact::default()
                 };
                 let fresh = records::contact_record(&c, false, &[]);
-                (
-                    next.to_string(),
-                    fresh.as_object().cloned().unwrap_or_default(),
-                )
+                (next, fresh.as_object().cloned().unwrap_or_default())
             }
         };
         apply_card(&mut data, card);
@@ -183,6 +172,22 @@ impl ContactBook for Book<'_> {
                 .put(coll::PRIVATE, &r.id, Value::Object(data), self.now);
         }
     }
+}
+
+/// The first private contact's id (0.20.4's `FIRST_CONTACT_ID`), so a private contact's id is never one of
+/// Android's.
+pub const FIRST_ID: i64 = 1_000_000;
+
+/// The id for a new private contact: one past the highest, never under [`FIRST_ID`].
+pub fn next_id(st: &Store) -> String {
+    let top = st
+        .list(coll::PRIVATE)
+        .unwrap_or_default()
+        .iter()
+        .filter_map(|r| r.id.parse::<i64>().ok())
+        .max()
+        .unwrap_or(0);
+    (top + 1).max(FIRST_ID).to_string()
 }
 
 /// How a private contact's id starts in the lists, so it's never taken for one of Android's.
@@ -277,18 +282,18 @@ mod tests {
                 },
             )
             .unwrap();
-        assert_eq!(id, "5");
+        assert_eq!(id, "1000000");
         let all = crate::family::private_contacts_in(&st);
-        let bob = all.iter().find(|c| c.id == "5").unwrap();
+        let bob = all.iter().find(|c| c.id == "1000000").unwrap();
         assert_eq!(bob.groups, vec!["Family".to_string()]);
         assert_eq!(bob.source, "smt_private");
         book.rename_group("Family", "Footy · Emily");
         assert_eq!(
-            book.get("5").unwrap().groups,
+            book.get("1000000").unwrap().groups,
             vec!["Footy · Emily".to_string()]
         );
-        book.delete("5");
-        assert!(book.get("5").is_none());
+        book.delete("1000000");
+        assert!(book.get("1000000").is_none());
         // in the lists, never taken for one of Android's; an edit keeps what Edit contact doesn't show
         let listed = phone_contacts(&st);
         assert_eq!(listed[0].lookup, "private:4");

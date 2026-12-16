@@ -19,7 +19,7 @@ The family rule: a rewrite keeps every feature, the same data, the same app IDs 
 
 ## Contacts
 
-- [x] Every account in one list, private contacts (in the lists under Show private contacts, edited and deleted in Plenty Core's store), groups and their sharing, Edit contact, colours, the timeline, vCard in and out · E · L · A
+- [x] Every account in one list, private contacts (in the lists under Show private contacts, edited and deleted in Plenty Core's store; synced as yours as 0.20.4 did, under its ids `<prefix>.<id>` with their groups' share, never written into Android's lists; a private contact from another phone stays private; new ones from 1000000, 0.20.4's first id), groups and their sharing, Edit contact, colours, the timeline, vCard in and out · E · L · A
 - [x] Emergency contacts: the "Emergency contacts" group (any case), made in the contact's own account, red ✱, on a contact's page and in Settings › Contacts, then Android's emergency information offered · L · A
 - [x] Find duplicates (same name, number or email) and merge: keep one, the others' details copied in, the others to the bin · E · L · A
 - [x] Birthdays in Plenty Calendar: as 0.20.4, Calendar reads them from the contacts; the row opens Calendar, or says where to get it · L · A
@@ -28,7 +28,7 @@ The family rule: a rewrite keeps every feature, the same data, the same app IDs 
 
 ## Everywhere
 
-- [x] Plenty Connect, phone-to-phone, folder sync, backups, Your data, the bin (a contact, call or text deleted on another device now goes from Android's lists too: the store's list leaves deleted ones out, so its bin is read as well) · L · A
+- [x] Plenty Connect, phone-to-phone, folder sync, backups, Your data, the bin. Records are named as 0.20.4's `ConnectPush` named them (this install's prefix and the local id, `dev_abcdefgh.123`; the prefix comes across with the join), so what 0.20.4 sent is the same records now, not copies, and two phones' contact 123 never meet; each contact carries its groups' share (`shareFor`). A contact, call or text deleted on another device goes from this phone too (the store's bin is read as well) · L · A
 - [x] App lock (0.20.4's keys in `Prefs`, this phone's own; PIN, pattern or fingerprint; Lock after) and Hide from screenshots (on unless turned off) · L · A
 - [x] Notifications page (sounds, muted conversations, the ringtone's note, Android's settings) and Privacy and security page · L · A
 - [x] About, Make it yours, Accessibility, Language and region, Format (Plenty Core's pages, kept in 0.20.4's `Prefs` keys, the look applied at start), Permissions (contacts, phone, call history, texts, notifications, each app its own) and the Plenty Software and About links · L · A

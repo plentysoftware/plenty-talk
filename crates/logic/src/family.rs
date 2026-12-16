@@ -186,13 +186,14 @@ pub fn answer(k: &mut Kept, method: &str, arg: Option<&str>, now: i64) -> Option
             let v: Value = serde_json::from_str(arg.unwrap_or("")).ok()?;
             let mut c = from_local(&v, &groups_of(&all));
             if c.id.is_empty() || c.id == "0" {
+                // one past the highest, never one of Android's ids (0.20.4's FIRST_CONTACT_ID)
                 let next = all
                     .iter()
                     .filter_map(|x| x.id.parse::<i64>().ok())
                     .max()
                     .unwrap_or(0)
                     + 1;
-                c.id = next.to_string();
+                c.id = next.max(crate::shared::FIRST_ID).to_string();
             }
             c.source = "smt_private".into();
             keep(k, &c, now).then(|| c.id.clone())
@@ -256,15 +257,15 @@ mod tests {
             "photo":[-1,-40,1],"photoUri":"","phoneNumbers":[{"value":"0412 345 678","type":2,"label":"","normalizedNumber":"+61412345678","isPrimary":false}],
             "emails":[],"events":[],"starred":0,"addresses":[],"notes":"","groups":[],"company":"","jobPosition":"","websites":[],"IMs":[],"ringtone":null}"#;
         let id = answer(&mut k, "contact.put", Some(put), 1000).unwrap();
-        assert_eq!(id, "1");
+        assert_eq!(id, "1000000");
         let got = answer(&mut k, "contact.number", Some("+61412345678"), 1000).unwrap();
         let v: Value = serde_json::from_str(&got).unwrap();
         assert_eq!(v[0]["firstName"], "Jess");
         assert_eq!(v[0]["photo"], json!([-1, -40, 1]));
-        answer(&mut k, "contact.star", Some("1:1"), 1000);
+        answer(&mut k, "contact.star", Some("1000000:1"), 1000);
         let starred = answer(&mut k, "read:/contacts/starred", None, 1000).unwrap();
         assert!(starred.contains("Nguyen"));
-        answer(&mut k, "contact.delete", Some("1"), 2000);
+        answer(&mut k, "contact.delete", Some("1000000"), 2000);
         assert_eq!(answer(&mut k, "read:/contacts", None, 2000).unwrap(), "[]");
         assert_eq!(answer(&mut k, "read:/bin", None, 2000).unwrap(), "[]");
         answer(&mut k, "write:/bin", Some(r#"[{"id":"x"}]"#), 2000);
