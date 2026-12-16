@@ -13,7 +13,6 @@ use std::rc::Rc;
 
 use plenty_shell::rows::{Query, Row};
 use plenty_shell::telecom::{CallsNow, Role};
-use plenty_shell::texting::Outgoing;
 use slint::{ComponentHandle, Model, ModelRc, SharedString, VecModel};
 use talk::callbar::{self, Dial, Show};
 use talk::flavour::{Flavour, Tab as TalkTab};
@@ -333,6 +332,7 @@ fn show_tab(win: &TalkWindow, phone: &dyn AppPhone, u: &Ui) {
     let offset = phone.offset(now);
     let app = u.f.short_name();
     win.set_off_card(SharedString::new());
+    win.set_chips(model(Vec::new()));
     win.set_main_label(SharedString::new());
     win.set_archive_label(SharedString::new());
     let pinned: Vec<PinnedPerson> = u

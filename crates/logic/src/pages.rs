@@ -348,10 +348,10 @@ mod tests {
         assert!(page(Flavour::Messages, &k, ids::CALLS).is_none());
         assert!(page(Flavour::Phone, &k, ids::MESSAGES).is_none());
         assert!(page(Flavour::Talk, &k, ids::CALLS).is_some());
-        let main = titles(&main(Flavour::Contacts));
-        assert!(main.contains(&w("talk_contacts")));
-        assert!(!main.contains(&w("talk_tabs")));
-        assert!(!main.contains(&w("talk_calls_and_dialpad")));
+        let contacts = titles(&main(Flavour::Contacts));
+        assert!(contacts.contains(&w("talk_contacts")));
+        assert!(!contacts.contains(&w("talk_tabs")));
+        assert!(!contacts.contains(&w("talk_calls_and_dialpad")));
         let talk = titles(&main(Flavour::Talk));
         assert!(talk.contains(&w("talk_voicemail")));
         assert!(talk.contains(&w("talk_messages")));

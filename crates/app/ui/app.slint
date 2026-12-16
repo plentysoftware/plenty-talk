@@ -216,7 +216,7 @@ export component TalkWindow inherits PlentyWindow {
             search-hint: root.search-hint;
             search <=> root.search;
             searched(t) => { root.searched(t); }
-            chips: root.tab-kind == 2 ? root.chips : [];
+            chips: root.chips;
             chip <=> root.chip;
             chip-chosen(i) => { root.chip-chosen(i); }
             if root.tab-kind == 0 && root.w-voicemail != "": IconButton { icon: @image-url("../../../plenty-core/crates/plenty-ui/ui/icons/voicemail.svg"); label: root.w-voicemail; clicked => { root.open-voicemail(); } }
@@ -540,7 +540,7 @@ export component TalkWindow inherits PlentyWindow {
     }
 
     if root.message != "" && root.screen != 8: Message {
-        x: 0;
+        x: 0px;
         width: root.width;
         y: root.height - self.height - 96px;
         text: root.message;
