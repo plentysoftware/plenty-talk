@@ -193,6 +193,8 @@ export component TalkWindow inherits PlentyWindow {
     // Settings
     in property <string> settings-title;
     in property <string> settings-header;
+    // Settings' first page (its header card shows the app's icon)
+    in property <bool> settings-main;
     in property <string> settings-line;
     in property <[SettingsSectionData]> settings-sections;
     callback settings-back();
@@ -730,6 +732,10 @@ export component TalkWindow inherits PlentyWindow {
         title: root.settings-title;
         header: root.settings-header;
         header-line: root.settings-line;
+        // the app's own icon on Settings' header card (Standard §8.1)
+        header-icon: root.logo;
+        has-header-icon: root.settings-main;
+        header-is-app: root.settings-main;
         message <=> root.message;
         go-back => { root.settings-back(); }
         SettingsList {

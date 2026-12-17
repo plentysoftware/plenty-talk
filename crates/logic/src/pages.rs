@@ -417,7 +417,8 @@ pub fn ctx(
     }
 }
 
-/// The shared pages Plenty Core builds (Make it yours, Accessibility, Language and region, Format, About), or
+/// The shared pages Plenty Core builds (Make it yours, Accessibility, Language and region, Format, About, Transfer
+/// between devices), or
 /// `None` for any other.
 pub fn shared_page(k: &Kept, id: &str, cx: &plenty_ui::shared::Ctx) -> Option<Page> {
     use plenty_ui::settings::ids as shared_ids;
@@ -428,6 +429,7 @@ pub fn shared_page(k: &Kept, id: &str, cx: &plenty_ui::shared::Ctx) -> Option<Pa
             | shared_ids::LANGUAGE
             | shared_ids::FORMAT
             | shared_ids::ABOUT
+            | "move"
     ) {
         return None;
     }
