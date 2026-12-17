@@ -67,27 +67,13 @@ None.
   - Block numbers not in contacts: switched on, then back
 - `026.png` large-text: Settings › Blocking › Block hidden numbers (switched)
   - Block hidden numbers: switched on, then back
-  - Accounts: did nothing on screen
-- `027.png` large-text: Settings › Notifications
+- `027.png` large-text: Settings › Accounts
+  - Accounts: opened Accounts
+- `028.png` large-text: Settings › Notifications
   - Notifications: opened Notifications
   - Notification settings: opened another app or Android's own screen
-- `028.png` large-text: Settings › Permissions
+- `029.png` large-text: Settings › Permissions
   - Permissions: opened Permissions
   - Contacts, Not allowed: opened another app or Android's own screen
   - Notifications, Allowed: opened another app or Android's own screen
   - App permissions: opened another app or Android's own screen
-- `029.png` large-text: Settings › Make it yours
-  - Make it yours: opened Make it yours
-- `030.png` large-text: Settings › Make it yours › Theme, Follow phone (over the page)
-  - Theme, Follow phone: opened a dialog
-  - App colour: did nothing on screen
-- `031.png` large-text: Settings › Make it yours › Accent (a list of 10)
-  - Accent: opened a list of 10 choices
-- `032.png` large-text: Settings › Make it yours › Same colours in every Plenty app (switched)
-  - Same colours in every Plenty app: switched on, then back
-- `033.png` large-text: Settings › Make it yours › Style, Plenty (over the page)
-  - Style, Plenty: opened a dialog
-- `034.png` large-text: Settings › Make it yours › Corners, Round (over the page)
-  - Corners, Round: opened a dialog
-- `035.png` large-text: Settings › Make it yours › Spacing, Normal (over the page)
-  - Spacing, Normal: opened a dialog
