@@ -892,11 +892,24 @@ fn connect_round(p: &ShellPhone) -> Result<(usize, usize), String> {
     );
     talk_logic::sync::scan_all(&mut k, &hook);
     let theirs = |r: &talk_logic::sync::SyncRecord| plenty_sync::shared_contacts::handles(&c, r);
+    // contacts, calls and texts every round; scam reports in a round of their own once the server keeps them (until
+    // then they wait here, with no problem shown)
+    let scam = talk_logic::sync::server_has(hello.as_ref(), talk_logic::kept::coll::SCAM);
     let result = match &k.store {
-        Some(st) => plenty_sync::Engine::new(&c, &talk_logic::sync::Source(st, &theirs))
-            .sync()
-            .map(|r| (r.sent, r.received))
-            .map_err(|e| e.message),
+        Some(st) => {
+            let round = |colls: &[&str]| {
+                plenty_sync::Engine::new(&c, &talk_logic::sync::Source(st, &theirs, colls))
+                    .sync()
+                    .map(|r| (r.sent, r.received))
+                    .map_err(|e| e.message)
+            };
+            round(&talk_logic::sync::CONNECT[..]).and_then(|(sent, got)| {
+                if !scam {
+                    return Ok((sent, got));
+                }
+                round(&talk_logic::sync::SCAM_ONLY[..]).map(|(s, g)| (sent + s, got + g))
+            })
+        }
         None => Err(w("talk_not_saved")),
     };
     match &result {
