@@ -25,12 +25,13 @@
 
 ## Held, with a suggestion
 - A Kotlin member on the same phone keeping the Family group too would pull a second copy until it updates.
-- **Scam list fetch:** off (16 Dec): the FTC files change daily and can't be pinned. Suggested: a weekly signed list on apps.plentysoftware.org. **Question for Declan:** that, or own reports and patterns only?
 - Scheduled picture messages from 0.20.4 go as their words; a scheduled group text goes to each person as a text.
 
 ## Decisions made for Declan
 
 - 16 and 17 Dec (git history of this file has details): the call bar, scam checks, missed calls, `.family`, numbers, voicemail words, a number's type, the bin as a vCard, picture messages, group ids, FUTO's English-74 after a yes, a backup folder starts daily backups.
+- 17 Dec, Declan ("all yes"): **the scam check is the person's own reports plus number patterns only; no downloaded or weekly fetched list.** The list code (the FTC reader, the pinned check, `talk_scam_list_at`) is gone, and `talk_scam_check_info` no longer says "yet".
+- 17 Dec, Declan: Screens pictures keep showing the app already set up for first open (no change). Every app's backup carries the bin (Talk's does: the bin's records go in with the rest).
 - 17 Dec: scheduled texts from a conversation's details; a person's extras are lines on their page. Shared contacts are kept where 0.20.4 kept them (private contacts, Core's store, same ids), not as Android contacts (any app could read those); so private contacts now show in the lists. The main engine leaves others' contact records to `shared_contacts`.
 
 ## Part B checks (the Pixel, later)

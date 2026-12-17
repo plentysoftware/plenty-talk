@@ -430,7 +430,6 @@ impl AppPhone for Android {
 fn telecom_hook(e: &Event, p: &ShellPhone) -> Option<String> {
     let f = flavour(p);
     let cc = calling_code(p);
-    let list = talk::scam::List::default();
     match e.kind.as_str() {
         "calls" if f.calls() => {
             let k = kept(p);
@@ -439,7 +438,7 @@ fn telecom_hook(e: &Event, p: &ShellPhone) -> Option<String> {
             let warning = ringing
                 .map(|c| {
                     let known = name_of(p, &c.number).is_some();
-                    answers::verdict_words(&answers::scam_verdict(&k, &list, &cc, &c.number, known))
+                    answers::verdict_words(&answers::scam_verdict(&k, &cc, &c.number, known))
                 })
                 .unwrap_or_default();
             let names = |n: &str| name_of(p, n);
@@ -449,7 +448,7 @@ fn telecom_hook(e: &Event, p: &ShellPhone) -> Option<String> {
             let k = kept(p);
             let s: Screen = telecom::parse(&e.json);
             let known = name_of(p, &s.number).is_some();
-            let v = answers::scam_verdict(&k, &list, &cc, &s.number, known);
+            let v = answers::scam_verdict(&k, &cc, &s.number, known);
             Some(answers::screen(&k, &s.number, s.hidden, known, &v).to_json())
         }
         "call_button" => {
@@ -480,7 +479,7 @@ fn telecom_hook(e: &Event, p: &ShellPhone) -> Option<String> {
             let k = kept(p);
             let t: SmsIn = telecom::parse(&e.json);
             let name = name_of(p, &t.address);
-            let a = answers::text_in(&k, &t, name.is_some(), false, &list, &cc);
+            let a = answers::text_in(&k, &t, name.is_some(), false, &cc);
             if a.keep
                 && rows::insert(
                     p,

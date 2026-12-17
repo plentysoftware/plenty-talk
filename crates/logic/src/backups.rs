@@ -24,6 +24,8 @@ pub struct Parts {
     pub calls: Vec<RecentCall>,
     /// The texts.
     pub texts: Vec<Backed>,
+    /// The recycle bin (`bin.json`; older backups have none).
+    pub bin: Vec<crate::bin::Entry>,
 }
 
 /// The .zip's bytes.
@@ -38,6 +40,7 @@ pub fn write(p: &Parts) -> Result<Vec<u8>, String> {
         ),
         (backup::CALLS_FILE, backup::write_calls(&p.calls)),
         (backup::TEXTS_FILE, backup::write_texts(&p.texts)),
+        (crate::bin::FILE, crate::bin::to_json(&p.bin).to_string()),
     ];
     for (name, text) in files {
         z.start_file(name, opts)
@@ -75,10 +78,14 @@ pub fn read(bytes: &[u8]) -> Result<Parts, String> {
             backup::CONTACTS_FILE => out.contacts = talk::vcard::read(&text),
             backup::CALLS_FILE => out.calls = backup::read_calls(&text).unwrap_or_default(),
             backup::TEXTS_FILE => out.texts = backup::read_texts(&text).unwrap_or_default(),
+            crate::bin::FILE => {
+                out.bin = crate::bin::from_json(&serde_json::from_str(&text).unwrap_or_default())
+            }
             _ => {}
         }
     }
-    if out.contacts.is_empty() && out.calls.is_empty() && out.texts.is_empty() {
+    if out.contacts.is_empty() && out.calls.is_empty() && out.texts.is_empty() && out.bin.is_empty()
+    {
         return Err(w("talk_backup_empty"));
     }
     Ok(out)
@@ -220,9 +227,17 @@ mod tests {
                 read: true,
                 ..talk::records::Text::default()
             })],
+            bin: vec![crate::bin::Entry {
+                id: "text-9".into(),
+                kind: crate::bin::kind::TEXT.into(),
+                title: "Sam".into(),
+                deleted_at: 5,
+                data: json!({"body": "Bye"}),
+            }],
         };
         let z = write(&p).unwrap();
         let back = read(&z).unwrap();
+        assert_eq!(back.bin, p.bin);
         assert_eq!(back.contacts[0].given, "Jess");
         assert_eq!(back.contacts[0].colour.as_deref(), Some("#E8735A"));
         assert_eq!(back.texts.len(), 1);

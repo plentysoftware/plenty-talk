@@ -1,6 +1,7 @@
 //! The recycle bin (handover §5.15, family answer 36): deleted contacts (as a vCard, with photo and colour), calls
 //! and texts wait in Plenty Core's store for 30 days. Delete goes straight to the bin, with Undo; Bring it back puts
-//! the thing back in Android's own store. The bin never leaves the phone (it isn't one of the synced collections).
+//! the thing back in Android's own store. The bin isn't one of the synced collections, but it goes in backups
+//! (`bin.json`; Declan, 17 December 2026: restoring a backup brings back what was binned in the last 30 days).
 
 use plenty_store::Stored;
 use serde_json::{json, Value};
@@ -117,6 +118,69 @@ pub fn empty(k: &Kept) -> usize {
     ids.iter().filter(|id| st.forget(COLL, id).is_ok()).count()
 }
 
+/// The bin's file in a backup.
+pub const FILE: &str = "bin.json";
+
+/// The bin as it goes in a backup: each thing's id, kind, title, when it was deleted and what brings it back.
+pub fn to_json(entries: &[Entry]) -> Value {
+    Value::Array(
+        entries
+            .iter()
+            .map(|e| {
+                json!({ "id": e.id, "kind": e.kind, "title": e.title, "deletedAt": e.deleted_at, "data": e.data })
+            })
+            .collect(),
+    )
+}
+
+/// A backup's bin read back (anything not a list, or an entry without an id, is left out).
+pub fn from_json(v: &Value) -> Vec<Entry> {
+    v.as_array()
+        .map(|a| {
+            a.iter()
+                .filter_map(|x| {
+                    let s = |k: &str| x.get(k).and_then(Value::as_str).unwrap_or("").to_string();
+                    let id = s("id");
+                    (!id.is_empty()).then(|| Entry {
+                        id,
+                        kind: s("kind"),
+                        title: s("title"),
+                        deleted_at: x.get("deletedAt").and_then(Value::as_i64).unwrap_or(0),
+                        data: x.get("data").cloned().unwrap_or(Value::Null),
+                    })
+                })
+                .collect()
+        })
+        .unwrap_or_default()
+}
+
+/// Puts a backup's bin back in the bin, each with the day it was deleted, so its 30 days run on as before. What's
+/// in the bin already, or waited 30 days, is left. How many went in.
+pub fn bring_in(k: &Kept, entries: &[Entry], now: i64) -> usize {
+    let Some(st) = k.store.as_ref() else {
+        return 0;
+    };
+    let here: Vec<String> = st
+        .bin(COLL)
+        .unwrap_or_default()
+        .into_iter()
+        .map(|s| s.id)
+        .collect();
+    let mut added = 0;
+    for e in entries {
+        if here.contains(&e.id) || now - e.deleted_at >= 30 * 86_400_000 {
+            continue;
+        }
+        let data = json!({ "kind": e.kind, "title": e.title, "data": e.data });
+        if st.put(COLL, &e.id, data, e.deleted_at).is_ok()
+            && st.delete(COLL, &e.id, e.deleted_at).is_ok()
+        {
+            added += 1;
+        }
+    }
+    added
+}
+
 /// The words for a kind in the bin's list ("Contact", "Call", "Text").
 pub fn kind_word(what: &str) -> String {
     crate::w(match what {
@@ -164,5 +228,40 @@ mod tests {
         assert!(entries(&k, 2000 + 31 * 86_400_000).is_empty());
         put(&k, kind::TEXT, "1", "Sam", json!({}), 5000).unwrap();
         assert_eq!(empty(&k), 1);
+    }
+
+    #[test]
+    fn the_bin_goes_in_the_backup_and_comes_back_to_the_bin() {
+        let dir = tempfile::tempdir().unwrap();
+        let k = Kept::load(dir.path());
+        put(
+            &k,
+            kind::CONTACT,
+            "42",
+            "Jess",
+            json!({"vcard": "BEGIN:VCARD"}),
+            1000,
+        )
+        .unwrap();
+        put(&k, kind::CALL, "7", "0412 345 678", json!({}), 2000).unwrap();
+        let saved = to_json(&entries(&k, 3000));
+        let back = from_json(&serde_json::from_str(&saved.to_string()).unwrap());
+        assert_eq!(back.len(), 2);
+        // a new phone: both come back to the bin, with the day they were deleted
+        let dir2 = tempfile::tempdir().unwrap();
+        let k2 = Kept::load(dir2.path());
+        assert_eq!(bring_in(&k2, &back, 3000), 2);
+        let e = entries(&k2, 3000);
+        assert_eq!(e.len(), 2);
+        assert_eq!(e[1].title, "Jess");
+        assert_eq!(e[1].deleted_at, 1000);
+        assert_eq!(e[1].data["vcard"], "BEGIN:VCARD");
+        // brought in again: nothing twice
+        assert_eq!(bring_in(&k2, &back, 3000), 0);
+        // what has waited 30 days stays out
+        let dir3 = tempfile::tempdir().unwrap();
+        let k3 = Kept::load(dir3.path());
+        assert_eq!(bring_in(&k3, &back, 1500 + 30 * 86_400_000), 1);
+        assert!(from_json(&json!({"not": "a list"})).is_empty());
     }
 }
