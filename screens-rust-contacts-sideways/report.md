@@ -90,38 +90,37 @@ None.
   - Same colours in every Plenty app: switched on, then back
 - `036.png` sideways: Settings › Make it yours › Style, Plenty (over the page)
   - Style, Plenty: opened a dialog
-- `037.png` sideways: Settings › Make it yours › Corners, Round (over the page)
-  - Corners, Round: opened a dialog
-- `038.png` sideways: Settings › Make it yours › Spacing, Normal (over the page)
+  - Corners, Round: did nothing on screen
+- `037.png` sideways: Settings › Make it yours › Spacing, Normal (over the page)
   - Spacing, Normal: opened a dialog
-- `039.png` sideways: Settings › Accessibility
+- `038.png` sideways: Settings › Accessibility
   - Accessibility: opened Accessibility
-- `040.png` sideways: Settings › Accessibility › Text size, Normal (over the page)
+- `039.png` sideways: Settings › Accessibility › Text size, Normal (over the page)
   - Text size, Normal: opened a dialog
-- `041.png` sideways: Settings › Accessibility › Bold text. Heavier letters everywhere, easier to read. (switched)
+- `040.png` sideways: Settings › Accessibility › Bold text. Heavier letters everywhere, easier to read. (switched)
   - Bold text. Heavier letters everywhere, easier to read.: switched on, then back
-- `042.png` sideways: Settings › Accessibility › Bold text (switched)
+- `041.png` sideways: Settings › Accessibility › Bold text (switched)
   - Bold text: switched on, then back
-- `043.png` sideways: Settings › Accessibility › High contrast (switched)
+- `042.png` sideways: Settings › Accessibility › High contrast (switched)
   - High contrast: switched on, then back
-- `044.png` sideways: Settings › Accessibility › Easier reading spacing. More space between letters and lines. Can help with dyslexia. (switched)
+- `043.png` sideways: Settings › Accessibility › Easier reading spacing. More space between letters and lines. Can help with dyslexia. (switched)
   - Easier reading spacing. More space between letters and lines. Can help with dyslexia.: switched on, then back
-- `045.png` sideways: Settings › Accessibility › Easier reading spacing (switched)
+- `044.png` sideways: Settings › Accessibility › Easier reading spacing (switched)
   - Easier reading spacing: switched on, then back
-- `046.png` sideways: Settings › Accessibility › Show ticks on switches (switched)
+- `045.png` sideways: Settings › Accessibility › Show ticks on switches (switched)
   - Show ticks on switches: switched on, then back
-- `047.png` sideways: Settings › Accessibility › Bigger buttons. Every button, tab and row at least finger-sized. (switched)
+- `046.png` sideways: Settings › Accessibility › Bigger buttons. Every button, tab and row at least finger-sized. (switched)
   - Bigger buttons. Every button, tab and row at least finger-sized.: switched on, then back
-- `048.png` sideways: Settings › Accessibility › Bigger buttons (switched)
+- `047.png` sideways: Settings › Accessibility › Bigger buttons (switched)
   - Bigger buttons: switched on, then back
-- `049.png` sideways: Settings › Accessibility › No swiping. Nothing happens by swiping; use the buttons instead. (switched)
+- `048.png` sideways: Settings › Accessibility › No swiping. Nothing happens by swiping; use the buttons instead. (switched)
   - No swiping. Nothing happens by swiping; use the buttons instead.: switched on, then back
-- `050.png` sideways: Settings › Accessibility › No swiping (switched)
+- `049.png` sideways: Settings › Accessibility › No swiping (switched)
   - No swiping: switched on, then back
-- `051.png` sideways: Settings › Accessibility › Less motion (switched)
+- `050.png` sideways: Settings › Accessibility › Less motion (switched)
   - Less motion: switched on, then back
-- `052.png` sideways: Settings › Accessibility › Messages stay longer. Short messages at the bottom of the screen stay longer. (switched)
+- `051.png` sideways: Settings › Accessibility › Messages stay longer. Short messages at the bottom of the screen stay longer. (switched)
   - Messages stay longer. Short messages at the bottom of the screen stay longer.: switched on, then back
-- `053.png` sideways: Settings › Accessibility › Messages stay longer (switched)
-  - Messages stay longer: switched (no change shown), then back
+- `052.png` sideways: Settings › Accessibility › Messages stay longer (switched)
+  - Messages stay longer: switched on, then back
   - Phone's accessibility settings: opened another app or Android's own screen
