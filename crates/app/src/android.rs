@@ -337,6 +337,30 @@ impl AppPhone for Android {
         let uri = uri.to_string();
         std::thread::spawn(move || then(voicemail_words(p, &uri)));
     }
+    fn join_preview(
+        &self,
+        link: &plenty_sync::link::JoinLink,
+        then: Box<dyn FnOnce(Option<String>, Option<String>) + Send>,
+    ) {
+        let p: &'static ShellPhone = self.0;
+        let link = link.clone();
+        std::thread::spawn(move || {
+            let preview = client(p).and_then(|c| c.preview(&link).ok().flatten());
+            match preview {
+                Some(v) => then(Some(v.house), v.person),
+                None => then(None, None),
+            }
+        });
+    }
+    fn join(
+        &self,
+        link: plenty_sync::link::JoinLink,
+        name: Option<String>,
+        then: Box<dyn FnOnce(Result<String, String>) + Send>,
+    ) {
+        let p: &'static ShellPhone = self.0;
+        std::thread::spawn(move || then(join_with(p, &link, name.as_deref())));
+    }
     fn scan_code(&self, prompt: &str, then: Box<dyn FnOnce(Option<String>) + Send>) {
         let _ = plenty_shell::files::pick(
             self.0,
@@ -975,6 +999,28 @@ fn other_sync_here(
     ran
 }
 
+/// Joins the household with a join link (scanned, or opened as a `plentyconnect://join` link), with the name typed
+/// unless the code was made for a person, then sync runs now and every 15 minutes. The household's name, or the
+/// problem in words. Called away from the screen (it waits on the server).
+fn join_with(
+    p: &'static ShellPhone,
+    link: &plenty_sync::link::JoinLink,
+    name: Option<&str>,
+) -> Result<String, String> {
+    use plenty_shell::background::{schedule, When};
+    let c = client(p).ok_or_else(|| w("plenty_move_failed"))?;
+    c.join(link, &plenty_shell::phone::device_name(p), name)
+        .map_err(|e| e.message)?;
+    let _ = schedule(
+        p,
+        &format!("{}_every", talk_logic::sync::JOB),
+        When::Every(15),
+        true,
+    );
+    let _ = schedule(p, talk_logic::sync::JOB, When::Once(1), true);
+    Ok(c.server_name().unwrap_or_default())
+}
+
 /// The shared Settings pages for sync, built from what's kept now.
 fn sync_page(p: &ShellPhone, id: &str) -> Option<plenty_ui::settings::Page> {
     use plenty_ui::settings::{self as s, ids};
@@ -1082,24 +1128,9 @@ fn sync_action(
                         done(w("plenty_connect_bad_link"));
                         return;
                     };
-                    let Some(c) = client(p) else {
-                        done(w("plenty_connect_bad_link"));
-                        return;
-                    };
-                    std::thread::spawn(move || {
-                        match c.join(&link, &plenty_shell::phone::device_name(p), None) {
-                            Ok(_) => {
-                                let _ = schedule(
-                                    p,
-                                    &format!("{}_every", talk_logic::sync::JOB),
-                                    When::Every(15),
-                                    true,
-                                );
-                                let _ = schedule(p, talk_logic::sync::JOB, When::Once(1), true);
-                                done(w("plenty_connect_syncing"));
-                            }
-                            Err(e) => done(e.message),
-                        }
+                    std::thread::spawn(move || match join_with(p, &link, None) {
+                        Ok(_) => done(w("plenty_connect_syncing")),
+                        Err(e) => done(e),
                     });
                 },
             );
@@ -1203,7 +1234,11 @@ fn android_main(app: slint::android::AndroidApp) {
     let Ok(phone) = ShellPhone::kept(&app2) else {
         return;
     };
-    let opened = plenty_shell::widget::opened_at(phone, &[]);
+    let opened = plenty_shell::widget::opened_at(phone, &[]).or_else(|| {
+        // a plentyconnect://join link (the server's QR code, opened by the camera, or a link tapped)
+        plenty_shell::widget::opened_link(phone, "plentyconnect")
+            .map(|l| format!("{}{l}", crate::JOIN_PLACE))
+    });
     if let Ok(win) = TalkWindow::new() {
         crate::run(&win, Rc::new(Android(phone)), opened);
         let _ = slint::ComponentHandle::run(&win);

@@ -65,6 +65,17 @@
                 <data android:mimeType="text/vcard" />
             </intent-filter>
         </activity>
+        <!-- Plenty Connect: the server's QR code holds a plentyconnect://join link, which the phone's camera opens
+             here; plenty-shell's PlentyOpen opens the app afresh with the link, at the join screen -->
+        <activity android:name="org.plentysoftware.connect.ConnectJoinActivity" android:exported="true"
+            android:theme="@android:style/Theme.NoDisplay" android:excludeFromRecents="true" android:noHistory="true">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="plentyconnect" android:host="join" />
+            </intent-filter>
+        </activity>
         <!-- 0.20.4's launcher names (its icon colours), kept so the icon and pinned shortcuts stay -->
         <activity-alias android:name="org.fossify.phone.activities.SplashActivity.Red" android:enabled="false"
             android:exported="true" android:label="@string/app_home_name" android:targetActivity="org.plentysoftware.shell.PlentyActivity">
