@@ -1,133 +1,133 @@
 # household: success
 
-- commit: 77aed9e421f000ce56829b04fad99881c76c63f7
+- commit: eed43353ac1ea3dea437fd09d1e867fc94e6d10a
 - ref: main
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/49176010499
-- time: 2026-12-14T02:17:38Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50052819745
+- time: 2026-12-17T12:48:04Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
-- Settings > Notifications > Muted conversations: opened a new screen
-- Settings > Notifications > Notification settings: opened another app (com.android.settings)
-- Settings > Notifications > About Notification settings: opened a dialog
-- Settings > Permissions: opened a new screen
-- Settings > Permissions > Notifications, Allowed: opened another app (com.android.settings)
-- Settings > Permissions > About Notifications: opened a dialog
-- Settings > Permissions > Contacts, Allowed: opened another app (com.android.settings)
-- Settings > Permissions > About Contacts: opened a dialog
-- Settings > Permissions > Phone, Allowed: opened another app (com.android.settings)
-- Settings > Permissions > About Phone: opened a dialog
-- Settings > Permissions > Texts, Allowed: opened another app (com.android.settings)
-- Settings > Permissions > About Texts: opened a dialog
-- Settings > Permissions > Microphone, Allowed: opened another app (com.android.settings)
-- Settings > Permissions > About Microphone: opened a dialog
-- Settings > Permissions > Camera, Allowed: opened another app (com.android.settings)
-- Settings > Permissions > About Camera: opened a dialog
-- Settings > Permissions > Alarms and reminders, Not allowed: opened another app (com.android.settings)
-- Settings > Permissions > About Alarms and reminders: opened a dialog
-- Settings > Permissions > Full-screen alerts, Allowed: opened another app (com.android.settings)
-- Settings > Permissions > About Full-screen alerts: opened a dialog
-- Settings > Permissions > Phone app, Allowed: opened another app (com.google.android.permissioncontroller)
-- Settings > Permissions > About Phone app: opened a dialog
-- Settings > Permissions > Texting app, Allowed: opened another app (com.google.android.permissioncontroller)
-- Settings > Permissions > About Texting app: opened a dialog
-- Settings > Permissions > Set as default: opened a dialog
-- Settings > Permissions > About Set as default: opened a dialog
-- Settings > Permissions > App permissions: opened another app (com.android.settings)
-- Settings > Permissions > About App permissions: opened a dialog
-- Settings > Make it yours: opened a new screen
-- Settings > Make it yours > Light or dark, Follow phone: opened a dialog
-- Settings > Make it yours > About Light or dark: opened a dialog
-- Settings > Make it yours > Style, Plenty: opened a dialog
-- Settings > Make it yours > About Style: opened a dialog
-- Settings > Make it yours > True black in dark mode: changed something on the page
-- Settings > Make it yours > About True black in dark mode: opened a dialog
-- Settings > Make it yours > Use the Plenty Apps colours: changed something on the page
-- Settings > Make it yours > About Use the Plenty Apps colours: opened a dialog
-- Settings > Make it yours > Accent colour, Green #17A35B: opened a dialog
-- Settings > Make it yours > About Accent colour: opened a dialog
-- Settings > Make it yours > Theme colour, Dark blue #13233F: opened a dialog
-- Settings > Make it yours > About Theme colour: opened a dialog
-- Settings > Make it yours > Corners, Round: opened a dialog
-- Settings > Make it yours > About Corners: opened a dialog
-- Settings > Make it yours > Spacing, Normal: opened a dialog
-- Settings > Make it yours > About Spacing: opened a dialog
-- Settings > Make it yours > Names under the tabs, Always: opened a dialog
-- Settings > Make it yours > About Names under the tabs: opened a dialog
-- Settings > Accessibility: opened a new screen
-- Settings > Accessibility > Bold text: changed something on the page
-- Settings > Accessibility > About Bold text: opened a dialog
-- Settings > Accessibility > High contrast: changed something on the page
-- Settings > Accessibility > About High contrast: opened a dialog
-- Settings > Accessibility > Easier reading spacing: changed something on the page
-- Settings > Accessibility > About Easier reading spacing: opened a dialog
-- Settings > Accessibility > Show ticks on switches: changed something on the page
-- Settings > Accessibility > About Show ticks on switches: opened a dialog
-- Settings > Accessibility > Bigger buttons: changed something on the page
-- Settings > Accessibility > About Bigger buttons: opened a dialog
-- Settings > Accessibility > No swiping: changed something on the page
-- Settings > Accessibility > About No swiping: opened a dialog
-- Settings > Accessibility > Less motion: changed something on the page
-- Settings > Accessibility > About Less motion: opened a dialog
-- Settings > Accessibility > Messages stay longer: changed something on the page
-- Settings > Accessibility > About Messages stay longer: opened a dialog
-- Settings > Accessibility > Phone's accessibility settings: opened another app (com.android.settings)
-- Settings > Language and region: opened a new screen
-- Settings > Language and region > Language, English: opened a dialog
-- Settings > Language and region > About Language: opened a dialog
-- Settings > Language and region > Region, As the phone: United States: opened a dialog
-- Settings > Language and region > About Region: opened a dialog
-- Settings > Language and region > Format: opened a new screen
-- Settings > Language and region > Format > Units, Region default: Imperial: opened a dialog
-- Settings > Language and region > Format > About Units: opened a dialog
-- Settings > Language and region > Format > Temperature, Region default: Fahrenheit (°F): opened a dialog
-- Settings > Language and region > Format > About Temperature: opened a dialog
-- Settings > Language and region > Format > Currency, Region default: US Dollar (USD): opened a dialog
-- Settings > Language and region > Format > About Currency: opened a dialog
-- Settings > Language and region > Format > Date format, Region default: 12/14/2026: opened a dialog
-- Settings > Language and region > Format > About Date format: opened a dialog
-- Settings > Language and region > Format > Time format, Region default: 12-hour: opened a dialog
-- Settings > Language and region > Format > About Time format: opened a dialog
-- Settings > Language and region > Format > First day of the week, Region default: Sunday: opened a dialog
-- Settings > Language and region > Format > About First day of the week: opened a dialog
-- Settings > Format: opened a new screen
-- Settings > Format > Units, Region default: Imperial: opened a dialog
-- Settings > Format > About Units: opened a dialog
-- Settings > Format > Temperature, Region default: Fahrenheit (°F): opened a dialog
-- Settings > Format > About Temperature: opened a dialog
-- Settings > Format > Currency, Region default: US Dollar (USD): opened a dialog
-- Settings > Format > About Currency: opened a dialog
-- Settings > Format > Date format, Region default: 12/14/2026: opened a dialog
-- Settings > Format > About Date format: opened a dialog
-- Settings > Format > Time format, Region default: 12-hour: opened a dialog
-- Settings > Format > About Time format: opened a dialog
-- Settings > Format > First day of the week, Region default: Sunday: opened a dialog
-- Settings > Format > About First day of the week: opened a dialog
-- Settings > Privacy and security: opened a new screen
-- Settings > Privacy and security > App lock, Off: opened a dialog
-- Settings > Privacy and security > About App lock: opened a dialog
-- Settings > Privacy and security > Hide from screenshots: changed something on the page
-- Settings > Privacy and security > About Hide from screenshots: opened a dialog
-- Settings > Help: opened another app (com.android.chrome)
-- Settings > About: opened a new screen
-- Settings > About > Version, 0.20.4 (24): changed something on the page
-- Settings > About > About Version: opened a dialog
-- Settings > About > Made by, Plenty Software: opened another app (com.android.chrome)
-- Settings > About > Privacy: opened another app (com.android.chrome)
-- Settings > About > About Privacy: opened a dialog
-- Settings > About > What's new: opened another app (com.android.chrome)
-- Settings > About > Fossify: opened a web page in the browser
-- Settings > About > About Fossify: opened a dialog
-- Settings > About > Fossify Phone, Messages and Contacts, by the Fossify team: opened another app (com.android.chrome)
-- Settings > About > libphonenumber: opened another app (com.android.chrome)
+> Task :app:mergePhoneDebugResources
+> Task :app:createPhoneDebugCompatibleScreenManifests
+> Task :app:extractDeepLinksPhoneDebug
 
-## Scenarios (checked on the server)
+> Task :app:processPhoneDebugMainManifest
+/home/runner/work/plenty-talk/plenty-talk/android/app/src/main/AndroidManifest.xml:38:37-70 Warning:
+	android:extractNativeLibs should not be specified in this source AndroidManifest.xml file. See https://d.android.com/guide/topics/manifest/application-element#extractNativeLibs for more information.
+The AGP Upgrade Assistant can remove the attribute from the AndroidManifest.xml file and update the build file accordingly. See https://d.android.com/studio/build/agp-upgrade-assistant for more information.
 
-- first install, after the Plenty Connect app: {"devices": [["s1:emFMt3lyptKFd2PmupNYIloj3Y5hA34R8N75ntaGliX9pZ9aAA", "dev_1OLTfnRz.", "removed", null], ["s1:H8-SCLfRd1hoiWR86Co3j7d-hrw9Rm--33oMqRvtqJWgTqwEJzU", "dev_GWjQIJAa.", "on", null], ["s1:y9UVeX-qlf4ABDCtIxhuwIBnpIJB41KhE2xR11QMpeJOjmWJnSDPt3MpsZoOzXQrF88lfMee", "dev_V9OXjyC5.", "on", null]], "records": {"contacts": {"dev_1C3DMq5v.": 1, "dev_GWjQIJAa.": 1, "dev_V9OXjyC5.": 1, "dev_YxQx_2gC.": 1}, "calls": {"dev_GWjQIJAa.": 1, "dev_MDIp5U0q.": 1, "dev_V9OXjyC5.": 1, "dev_kJx5baS7.": 1}, "messages": {"dev_9pJKShLq.": 1, "dev_GWjQIJAa.": 1, "dev_PkvPKmJT.": 1, "dev_V9OXjyC5.": 1}}}
-- uninstalled and installed again: {"devices": [["s1:emFMt3lyptKFd2PmupNYIloj3Y5hA34R8N75ntaGliX9pZ9aAA", "dev_1OLTfnRz.", "removed", null], ["s1:H8-SCLfRd1hoiWR86Co3j7d-hrw9Rm--33oMqRvtqJWgTqwEJzU", "dev_GWjQIJAa.", "on", null], ["s1:y9UVeX-qlf4ABDCtIxhuwIBnpIJB41KhE2xR11QMpeJOjmWJnSDPt3MpsZoOzXQrF88lfMee", "dev_V9OXjyC5.", "removed", "dev_0B1YdlnRnCaS"], ["s1:y9UVeX-qlf4ABDCtIxhuwIBnpIJB41KhE2xR11QMpeJOjmWJnSDPt3MpsZoOzXQrF88lfMee", "dev_0B1YdlnR.", "on", null]], "records": {"contacts": {"dev_0B1YdlnR.": 1, "dev_1C3DMq5v.": 1, "dev_GWjQIJAa.": 1, "dev_YxQx_2gC.": 1}, "calls": {"dev_0B1YdlnR.": 1, "dev_GWjQIJAa.": 1, "dev_MDIp5U0q.": 1, "dev_kJx5baS7.": 1}, "messages": {"dev_0B1YdlnR.": 1, "dev_9pJKShLq.": 1, "dev_GWjQIJAa.": 1, "dev_PkvPKmJT.": 1}}}
-- left and joined again: {"devices": [["s1:emFMt3lyptKFd2PmupNYIloj3Y5hA34R8N75ntaGliX9pZ9aAA", "dev_1OLTfnRz.", "removed", null], ["s1:H8-SCLfRd1hoiWR86Co3j7d-hrw9Rm--33oMqRvtqJWgTqwEJzU", "dev_GWjQIJAa.", "on", null], ["s1:y9UVeX-qlf4ABDCtIxhuwIBnpIJB41KhE2xR11QMpeJOjmWJnSDPt3MpsZoOzXQrF88lfMee", "dev_V9OXjyC5.", "removed", "dev_0B1YdlnRnCaS"], ["s1:y9UVeX-qlf4ABDCtIxhuwIBnpIJB41KhE2xR11QMpeJOjmWJnSDPt3MpsZoOzXQrF88lfMee", "dev_0B1YdlnR.", "on", null]], "records": {"contacts": {"dev_0B1YdlnR.": 1, "dev_1C3DMq5v.": 1, "dev_GWjQIJAa.": 1, "dev_YxQx_2gC.": 1}, "calls": {"dev_0B1YdlnR.": 1, "dev_GWjQIJAa.": 1, "dev_MDIp5U0q.": 1, "dev_kJx5baS7.": 1}, "messages": {"dev_0B1YdlnR.": 1, "dev_9pJKShLq.": 1, "dev_GWjQIJAa.": 1, "dev_PkvPKmJT.": 1}}}
-0 problems
+> Task :app:processPhoneDebugManifest
+> Task :app:processPhoneDebugManifestForPackage
+> Task :app:processPhoneDebugResources
+> Task :app:dexBuilderPhoneDebug
+> Task :app:mergeProjectDexPhoneDebug
+> Task :app:mergePhoneDebugJniLibFolders
+> Task :app:mergePhoneDebugNativeLibs
+
+> Task :app:stripPhoneDebugDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libc++_shared.so, libplenty_talk.so. Run with --info option to learn more.
+
+> Task :app:validateSigningPhoneDebug
+> Task :app:writePhoneDebugAppMetadata
+> Task :app:writePhoneDebugSigningConfigVersions
+
+> Task :app:packagePhoneDebug
+There are no .so files available to package in the APK for armeabi-v7a.
+There are no .so files available to package in the APK for arm64-v8a.
+
+> Task :app:createPhoneDebugApkListingFileRedirect
+> Task :app:assemblePhoneDebug
+> Task :app:preTalkDebugBuild UP-TO-DATE
+> Task :app:mergeTalkDebugNativeDebugMetadata NO-SOURCE
+> Task :app:generateTalkDebugResValues
+> Task :app:generateTalkDebugResources
+> Task :app:packageTalkDebugResources
+> Task :app:processTalkDebugNavigationResources
+> Task :app:parseTalkDebugLocalResources
+> Task :app:generateTalkDebugRFile
+> Task :app:compileTalkDebugKotlin NO-SOURCE
+> Task :app:javaPreCompileTalkDebug
+> Task :app:compileTalkDebugJavaWithJavac
+> Task :app:generateTalkDebugAssets UP-TO-DATE
+> Task :app:mergeTalkDebugAssets
+> Task :app:compressTalkDebugAssets
+> Task :app:generateTalkDebugGlobalSynthetics
+> Task :app:checkTalkDebugDuplicateClasses
+> Task :app:desugarTalkDebugFileDependencies
+> Task :app:mergeExtDexTalkDebug
+> Task :app:mergeLibDexTalkDebug
+> Task :app:checkTalkDebugAarMetadata
+> Task :app:mapTalkDebugSourceSetPaths
+> Task :app:compileTalkDebugNavigationResources
+> Task :app:mergeTalkDebugResources
+> Task :app:createTalkDebugCompatibleScreenManifests
+> Task :app:extractDeepLinksTalkDebug
+
+> Task :app:processTalkDebugMainManifest
+/home/runner/work/plenty-talk/plenty-talk/android/app/src/talk/AndroidManifest.xml:25:5-75 Warning:
+	Element uses-permission#android.permission.READ_PHONE_STATE at AndroidManifest.xml:25:5-75 duplicated with element declared at AndroidManifest.xml:6:5-75
+/home/runner/work/plenty-talk/plenty-talk/android/app/src/main/AndroidManifest.xml:38:37-70 Warning:
+	android:extractNativeLibs should not be specified in this source AndroidManifest.xml file. See https://d.android.com/guide/topics/manifest/application-element#extractNativeLibs for more information.
+The AGP Upgrade Assistant can remove the attribute from the AndroidManifest.xml file and update the build file accordingly. See https://d.android.com/studio/build/agp-upgrade-assistant for more information.
+
+> Task :app:processTalkDebugManifest
+/home/runner/work/plenty-talk/plenty-talk/android/app/build/intermediates/merged_manifest/talkDebug/processTalkDebugMainManifest/AndroidManifest.xml:32:5-75 Warning:
+	Element uses-permission#android.permission.READ_PHONE_STATE at AndroidManifest.xml:32:5-75 duplicated with element declared at AndroidManifest.xml:13:5-75
+/home/runner/work/plenty-talk/plenty-talk/android/app/build/intermediates/merged_manifest/talkDebug/processTalkDebugMainManifest/AndroidManifest.xml:32:5-75 Warning:
+	Element uses-permission#android.permission.READ_PHONE_STATE at AndroidManifest.xml:32:5-75 duplicated with element declared at AndroidManifest.xml:13:5-75
+
+> Task :app:processTalkDebugManifestForPackage
+> Task :app:processTalkDebugResources
+> Task :app:dexBuilderTalkDebug
+> Task :app:mergeProjectDexTalkDebug
+> Task :app:compressTalkDebugJavaRes NO-SOURCE
+> Task :app:mergeTalkDebugJavaResource
+> Task :app:mergeTalkDebugJniLibFolders
+> Task :app:mergeTalkDebugNativeLibs
+
+> Task :app:stripTalkDebugDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libc++_shared.so, libplenty_talk.so. Run with --info option to learn more.
+
+> Task :app:validateSigningTalkDebug
+> Task :app:writeTalkDebugAppMetadata
+> Task :app:writeTalkDebugSigningConfigVersions
+
+> Task :app:packageTalkDebug
+There are no .so files available to package in the APK for armeabi-v7a.
+There are no .so files available to package in the APK for arm64-v8a.
+
+> Task :app:createTalkDebugApkListingFileRedirect
+> Task :app:assembleTalkDebug
+> Task :app:assembleDebug
+> Task :shell:checkDebugAarMetadata
+> Task :shell:stripDebugDebugSymbols NO-SOURCE
+> Task :shell:copyDebugJniLibsProjectAndLocalJars
+> Task :shell:extractDebugAnnotations
+> Task :shell:extractDeepLinksForAarDebug
+> Task :shell:mergeDebugGeneratedProguardFiles
+> Task :shell:mergeDebugConsumerProguardFiles
+> Task :shell:prepareDebugArtProfile
+> Task :shell:prepareLintJarForPublish
+> Task :shell:mergeDebugJavaResource
+> Task :shell:syncDebugLibJars
+> Task :shell:bundleDebugAar
+> Task :shell:assembleDebug
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_4-1797510789545.json
+
+[Incubating] Problems report is available at: file:///home/runner/work/plenty-talk/plenty-talk/android/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 1m 19s
+172 actionable tasks: 172 executed
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
+screenshots allowed (shared_prefs/Prefs.xml)
+35 screenshots, 0 problems: out/report.md
 ```
