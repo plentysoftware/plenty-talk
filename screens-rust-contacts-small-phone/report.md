@@ -19,109 +19,84 @@ None.
   - Your data: opened Your data
   - Choose what to export: opened another app or Android's own screen
   - Choose what to import: opened another app or Android's own screen
-  - Transfer between devices: did nothing on screen
+- `007.png` small-phone: Settings › Your data › Transfer between devices
+  - Transfer between devices: opened Move your data
+  - Save to a folder: did nothing on screen
+  - Share: did nothing on screen
+  - Send to a device nearby: did nothing on screen
+  - From a file: did nothing on screen
+  - Scan another device's code: did nothing on screen
   - What's stored: did nothing on screen
-- `007.png` small-phone: Settings › Backups
+- `008.png` small-phone: Settings › Backups
   - Backups: opened Backups
   - Backup folder, Not chosen: opened another app or Android's own screen
-- `008.png` small-phone: Settings › Backups › How often, Off (over the page)
+- `009.png` small-phone: Settings › Backups › How often, Off (over the page)
   - How often, Off: opened a dialog
-- `009.png` small-phone: Settings › Backups › Keep, The newest 7 (a list of 9)
+- `010.png` small-phone: Settings › Backups › Keep, The newest 7 (a list of 9)
   - Keep, The newest 7: opened a list of 9 choices
-- `010.png` small-phone: Settings › Backups › Password for backups (switched)
+- `011.png` small-phone: Settings › Backups › Password for backups (switched)
   - Password for backups: switched on, then back
-- `011.png` small-phone: Settings › Backups › Back up now, Never (over the page)
+- `012.png` small-phone: Settings › Backups › Back up now, Never (over the page)
   - Back up now, Never: changed the page
-- `012.png` small-phone: Settings › Recycle bin
+- `013.png` small-phone: Settings › Recycle bin
   - Recycle bin: opened Recycle bin
-- `013.png` small-phone: Settings › Recycle bin › Use the recycle bin (switched)
+- `014.png` small-phone: Settings › Recycle bin › Use the recycle bin (switched)
   - Use the recycle bin: switched (no change shown), then back
-- `014.png` small-phone: Settings › Contacts
+- `015.png` small-phone: Settings › Contacts
   - Contacts: opened Contacts
   - Import contacts from a file: opened another app or Android's own screen
-- `015.png` small-phone: Settings › Contacts › Merge duplicate contacts (switched)
+- `016.png` small-phone: Settings › Contacts › Merge duplicate contacts (switched)
   - Merge duplicate contacts: switched on, then back
-- `016.png` small-phone: Settings › Contacts › Show private contacts (switched)
+- `017.png` small-phone: Settings › Contacts › Show private contacts (switched)
   - Show private contacts: switched on, then back
-- `017.png` small-phone: Settings › Contacts › Start names with surname (switched)
+- `018.png` small-phone: Settings › Contacts › Start names with surname (switched)
   - Start names with surname: switched on, then back
-- `018.png` small-phone: Settings › Contacts › Format phone numbers (switched)
+- `019.png` small-phone: Settings › Contacts › Format phone numbers (switched)
   - Format phone numbers: switched on, then back
-- `019.png` small-phone: Settings › Contacts › Only contacts with numbers (switched)
+- `020.png` small-phone: Settings › Contacts › Only contacts with numbers (switched)
   - Only contacts with numbers: switched on, then back
-- `020.png` small-phone: Settings › Contacts › Show contact photos (switched)
+- `021.png` small-phone: Settings › Contacts › Show contact photos (switched)
   - Show contact photos: switched on, then back
-- `021.png` small-phone: Settings › Contacts › Show numbers in the list (switched)
+- `022.png` small-phone: Settings › Contacts › Show numbers in the list (switched)
   - Show numbers in the list: switched on, then back
-- `022.png` small-phone: Settings › Contacts › Emergency contacts
+- `023.png` small-phone: Settings › Contacts › Emergency contacts
   - Emergency contacts: opened Emergency contacts
   - Your phone's emergency information: opened another app or Android's own screen
   - Birthdays in Plenty Calendar: did nothing on screen
-- `023.png` small-phone: Settings › Contacts › Find duplicates
+- `024.png` small-phone: Settings › Contacts › Find duplicates
   - Find duplicates: opened Find duplicates
-- `024.png` small-phone: Settings › Blocking
+- `025.png` small-phone: Settings › Blocking
   - Blocking: opened Blocking
-- `025.png` small-phone: Settings › Blocking › Blocked numbers
+- `026.png` small-phone: Settings › Blocking › Blocked numbers
   - Blocked numbers: opened Blocked numbers
   - Import blocked numbers: opened another app or Android's own screen
-- `026.png` small-phone: Settings › Blocking › Block numbers not in contacts (switched)
+- `027.png` small-phone: Settings › Blocking › Block numbers not in contacts (switched)
   - Block numbers not in contacts: switched on, then back
-- `027.png` small-phone: Settings › Blocking › Block hidden numbers (switched)
+- `028.png` small-phone: Settings › Blocking › Block hidden numbers (switched)
   - Block hidden numbers: switched on, then back
-- `028.png` small-phone: Settings › Accounts
+- `029.png` small-phone: Settings › Accounts
   - Accounts: opened Accounts
-- `029.png` small-phone: Settings › Notifications
+- `030.png` small-phone: Settings › Notifications
   - Notifications: opened Notifications
   - Notification settings: opened another app or Android's own screen
-- `030.png` small-phone: Settings › Permissions
+- `031.png` small-phone: Settings › Permissions
   - Permissions: opened Permissions
   - Contacts, Not allowed: opened another app or Android's own screen
   - Notifications, Allowed: opened another app or Android's own screen
   - App permissions: opened another app or Android's own screen
-- `031.png` small-phone: Settings › Make it yours
+- `032.png` small-phone: Settings › Make it yours
   - Make it yours: opened Make it yours
-- `032.png` small-phone: Settings › Make it yours › Theme, Follow phone (over the page)
+- `033.png` small-phone: Settings › Make it yours › Theme, Follow phone (over the page)
   - Theme, Follow phone: opened a dialog
-- `033.png` small-phone: Settings › Make it yours › App colour (a list of 10)
+- `034.png` small-phone: Settings › Make it yours › App colour (a list of 10)
   - App colour: opened a list of 10 choices
-- `034.png` small-phone: Settings › Make it yours › Accent (a list of 10)
+- `035.png` small-phone: Settings › Make it yours › Accent (a list of 10)
   - Accent: opened a list of 10 choices
-- `035.png` small-phone: Settings › Make it yours › Same colours in every Plenty app (switched)
+- `036.png` small-phone: Settings › Make it yours › Same colours in every Plenty app (switched)
   - Same colours in every Plenty app: switched on, then back
-- `036.png` small-phone: Settings › Make it yours › Style, Plenty (over the page)
+- `037.png` small-phone: Settings › Make it yours › Style, Plenty (over the page)
   - Style, Plenty: opened a dialog
-- `037.png` small-phone: Settings › Make it yours › Corners, Round (over the page)
+- `038.png` small-phone: Settings › Make it yours › Corners, Round (over the page)
   - Corners, Round: opened a dialog
-- `038.png` small-phone: Settings › Make it yours › Spacing, Normal (over the page)
+- `039.png` small-phone: Settings › Make it yours › Spacing, Normal (over the page)
   - Spacing, Normal: opened a dialog
-- `039.png` small-phone: Settings › Accessibility
-  - Accessibility: opened Accessibility
-- `040.png` small-phone: Settings › Accessibility › Text size, Normal (over the page)
-  - Text size, Normal: opened a dialog
-- `041.png` small-phone: Settings › Accessibility › Bold text. Heavier letters everywhere, easier to read. (switched)
-  - Bold text. Heavier letters everywhere, easier to read.: switched on, then back
-- `042.png` small-phone: Settings › Accessibility › Bold text (switched)
-  - Bold text: switched on, then back
-- `043.png` small-phone: Settings › Accessibility › High contrast (switched)
-  - High contrast: switched on, then back
-- `044.png` small-phone: Settings › Accessibility › Easier reading spacing. More space between letters and lines. Can help with dyslexia. (switched)
-  - Easier reading spacing. More space between letters and lines. Can help with dyslexia.: switched on, then back
-- `045.png` small-phone: Settings › Accessibility › Easier reading spacing (switched)
-  - Easier reading spacing: switched on, then back
-- `046.png` small-phone: Settings › Accessibility › Show ticks on switches (switched)
-  - Show ticks on switches: switched on, then back
-- `047.png` small-phone: Settings › Accessibility › Bigger buttons. Every button, tab and row at least finger-sized. (switched)
-  - Bigger buttons. Every button, tab and row at least finger-sized.: switched on, then back
-- `048.png` small-phone: Settings › Accessibility › Bigger buttons (switched)
-  - Bigger buttons: switched on, then back
-- `049.png` small-phone: Settings › Accessibility › No swiping. Nothing happens by swiping; use the buttons instead. (switched)
-  - No swiping. Nothing happens by swiping; use the buttons instead.: switched on, then back
-- `050.png` small-phone: Settings › Accessibility › No swiping (switched)
-  - No swiping: switched on, then back
-- `051.png` small-phone: Settings › Accessibility › Less motion (switched)
-  - Less motion: switched on, then back
-- `052.png` small-phone: Settings › Accessibility › Messages stay longer. Short messages at the bottom of the screen stay longer. (switched)
-  - Messages stay longer. Short messages at the bottom of the screen stay longer.: switched on, then back
-- `053.png` small-phone: Settings › Accessibility › Messages stay longer (switched)
-  - Messages stay longer: switched (no change shown), then back
-  - Phone's accessibility settings: opened another app or Android's own screen
