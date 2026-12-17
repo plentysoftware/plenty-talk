@@ -11,75 +11,68 @@ None.
 - `003.png` large-text: Settings
 - `004.png` large-text: Settings › Plenty Connect
   - Plenty Connect: opened Plenty Connect
-  - Scan the QR code: opened another app or Android's own screen
-- `005.png` large-text: Settings › Plenty Connect › OK (over the page)
-  - OK: changed the page
-- `006.png` large-text: Settings › Other ways to sync
+- `005.png` large-text: Settings › Other ways to sync
   - Other ways to sync: opened Other ways to sync
   - Sync with another device, Off: did nothing on screen
   - Sync through a folder, Off: did nothing on screen
-- `007.png` large-text: Settings › Your data
+- `006.png` large-text: Settings › Your data
   - Your data: opened Your data
   - Choose what to export: opened another app or Android's own screen
   - Choose what to import: opened another app or Android's own screen
   - Transfer between devices: did nothing on screen
   - What's stored: did nothing on screen
-- `008.png` large-text: Settings › Backups
+- `007.png` large-text: Settings › Backups
   - Backups: opened Backups
   - Backup folder, Not chosen: opened another app or Android's own screen
-- `009.png` large-text: Settings › Backups › How often, Off (over the page)
+- `008.png` large-text: Settings › Backups › How often, Off (over the page)
   - How often, Off: opened a dialog
-- `010.png` large-text: Settings › Backups › Keep, The newest 7 (a list of 9)
+- `009.png` large-text: Settings › Backups › Keep, The newest 7 (a list of 9)
   - Keep, The newest 7: opened a list of 9 choices
-- `011.png` large-text: Settings › Backups › Password for backups (switched)
+- `010.png` large-text: Settings › Backups › Password for backups (switched)
   - Password for backups: switched on, then back
-- `012.png` large-text: Settings › Backups › Cancel (over the page)
+- `011.png` large-text: Settings › Backups › Cancel (over the page)
   - Cancel: changed the page
-- `013.png` large-text: Settings › Backups › Back up now, Never (over the page)
-  - Back up now, Never: changed the page
-- `014.png` large-text: Settings › Recycle bin
-  - Recycle bin: opened Recycle bin
-- `015.png` large-text: Settings › Recycle bin › Use the recycle bin (switched)
-  - Use the recycle bin: switched (no change shown), then back
-- `016.png` large-text: Settings › Contacts
+  - Back up now, Never: did nothing on screen
+  - Recycle bin: did nothing on screen
+- `012.png` large-text: Settings › Contacts
   - Contacts: opened Contacts
   - Import contacts from a file: opened another app or Android's own screen
-- `017.png` large-text: Settings › Contacts › Merge duplicate contacts (switched)
+- `013.png` large-text: Settings › Contacts › Merge duplicate contacts (switched)
   - Merge duplicate contacts: switched on, then back
-- `018.png` large-text: Settings › Contacts › Show private contacts (switched)
+- `014.png` large-text: Settings › Contacts › Show private contacts (switched)
   - Show private contacts: switched on, then back
-- `019.png` large-text: Settings › Contacts › Start names with surname (switched)
+- `015.png` large-text: Settings › Contacts › Start names with surname (switched)
   - Start names with surname: switched on, then back
-- `020.png` large-text: Settings › Contacts › Format phone numbers (switched)
+- `016.png` large-text: Settings › Contacts › Format phone numbers (switched)
   - Format phone numbers: switched on, then back
-- `021.png` large-text: Settings › Contacts › Only contacts with numbers (switched)
+- `017.png` large-text: Settings › Contacts › Only contacts with numbers (switched)
   - Only contacts with numbers: switched on, then back
-- `022.png` large-text: Settings › Contacts › Show contact photos (switched)
+- `018.png` large-text: Settings › Contacts › Show contact photos (switched)
   - Show contact photos: switched on, then back
-- `023.png` large-text: Settings › Contacts › Show numbers in the list (switched)
+- `019.png` large-text: Settings › Contacts › Show numbers in the list (switched)
   - Show numbers in the list: switched on, then back
-- `024.png` large-text: Settings › Contacts › Emergency contacts
+- `020.png` large-text: Settings › Contacts › Emergency contacts
   - Emergency contacts: opened Emergency contacts
   - Your phone's emergency information: opened another app or Android's own screen
-- `025.png` large-text: Settings › Contacts › Birthdays in Plenty Calendar (over the page)
+- `021.png` large-text: Settings › Contacts › Birthdays in Plenty Calendar (over the page)
   - Birthdays in Plenty Calendar: opened a dialog
-- `026.png` large-text: Settings › Contacts › Find duplicates
+- `022.png` large-text: Settings › Contacts › Find duplicates
   - Find duplicates: opened Find duplicates
-- `027.png` large-text: Settings › Blocking
+- `023.png` large-text: Settings › Blocking
   - Blocking: opened Blocking
-- `028.png` large-text: Settings › Blocking › Blocked numbers
+- `024.png` large-text: Settings › Blocking › Blocked numbers
   - Blocked numbers: opened Blocked numbers
   - Import blocked numbers: opened another app or Android's own screen
-- `029.png` large-text: Settings › Blocking › Block numbers not in contacts (switched)
+- `025.png` large-text: Settings › Blocking › Block numbers not in contacts (switched)
   - Block numbers not in contacts: switched on, then back
-- `030.png` large-text: Settings › Blocking › Block hidden numbers (switched)
+- `026.png` large-text: Settings › Blocking › Block hidden numbers (switched)
   - Block hidden numbers: switched on, then back
-- `031.png` large-text: Settings › Accounts
+- `027.png` large-text: Settings › Accounts
   - Accounts: opened Accounts
-- `032.png` large-text: Settings › Notifications
+- `028.png` large-text: Settings › Notifications
   - Notifications: opened Notifications
   - Notification settings: opened another app or Android's own screen
-- `033.png` large-text: Settings › Permissions
+- `029.png` large-text: Settings › Permissions
   - Permissions: opened Permissions
   - Contacts, Not allowed: opened another app or Android's own screen
   - Notifications, Allowed: opened another app or Android's own screen
