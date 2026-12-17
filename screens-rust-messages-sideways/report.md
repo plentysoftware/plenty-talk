@@ -12,62 +12,113 @@ None.
 - `004.png` sideways: Settings
 - `005.png` sideways: Settings › Plenty Connect
   - Plenty Connect: opened Plenty Connect
-  - Scan the QR code: opened another app or Android's own screen
-- `006.png` sideways: Settings › Plenty Connect › OK (over the page)
-  - OK: changed the page
-- `007.png` sideways: Settings › Other ways to sync
+- `006.png` sideways: Settings › Other ways to sync
   - Other ways to sync: opened Other ways to sync
   - Sync with another device, Off: did nothing on screen
   - Sync through a folder, Off: did nothing on screen
-- `008.png` sideways: Settings › Your data
+- `007.png` sideways: Settings › Your data
   - Your data: opened Your data
   - Choose what to export: opened another app or Android's own screen
   - Choose what to import: opened another app or Android's own screen
   - Transfer between devices: did nothing on screen
   - What's stored: did nothing on screen
-- `009.png` sideways: Settings › Backups
+- `008.png` sideways: Settings › Backups
   - Backups: opened Backups
   - Backup folder, Not chosen: opened another app or Android's own screen
-- `010.png` sideways: Settings › Backups › How often, Off (over the page)
+- `009.png` sideways: Settings › Backups › How often, Off (over the page)
   - How often, Off: opened a dialog
-- `011.png` sideways: Settings › Backups › Keep, The newest 7 (a list of 9)
+- `010.png` sideways: Settings › Backups › Keep, The newest 7 (a list of 9)
   - Keep, The newest 7: opened a list of 9 choices
-- `012.png` sideways: Settings › Backups › Password for backups (switched)
+- `011.png` sideways: Settings › Backups › Password for backups (switched)
   - Password for backups: switched on, then back
-- `013.png` sideways: Settings › Backups › Back up now, Never (over the page)
+- `012.png` sideways: Settings › Backups › Back up now, Never (over the page)
   - Back up now, Never: changed the page
-- `014.png` sideways: Settings › Recycle bin
+- `013.png` sideways: Settings › Recycle bin
   - Recycle bin: opened Recycle bin
-- `015.png` sideways: Settings › Recycle bin › Use the recycle bin (switched)
+- `014.png` sideways: Settings › Recycle bin › Use the recycle bin (switched)
   - Use the recycle bin: switched (no change shown), then back
-- `016.png` sideways: Settings › Tabs
+- `015.png` sideways: Settings › Tabs
   - Tabs: opened Tabs
-- `017.png` sideways: Settings › Tabs › Show the Messages tab (switched)
+- `016.png` sideways: Settings › Tabs › Show the Messages tab (switched)
   - Show the Messages tab: switched on, then back
-- `018.png` sideways: Settings › Tabs › Show the Contacts tab (switched)
+- `017.png` sideways: Settings › Tabs › Show the Contacts tab (switched)
   - Show the Contacts tab: switched on, then back
-- `019.png` sideways: Settings › Messages
+- `018.png` sideways: Settings › Messages
   - Messages: opened Messages
-- `020.png` sideways: Settings › Messages › Show character count (switched)
+- `019.png` sideways: Settings › Messages › Show character count (switched)
   - Show character count: switched on, then back
-- `021.png` sideways: Settings › Messages › Use simple characters (switched)
+- `020.png` sideways: Settings › Messages › Use simple characters (switched)
   - Use simple characters: switched on, then back
-- `022.png` sideways: Settings › Messages › Enter key sends (switched)
+- `021.png` sideways: Settings › Messages › Enter key sends (switched)
   - Enter key sends: switched on, then back
-- `023.png` sideways: Settings › Messages › Delivery reports (switched)
+- `022.png` sideways: Settings › Messages › Delivery reports (switched)
   - Delivery reports: switched on, then back
-- `024.png` sideways: Settings › Messages › Send long texts as picture messages (switched)
+- `023.png` sideways: Settings › Messages › Send long texts as picture messages (switched)
   - Send long texts as picture messages: switched on, then back
-- `025.png` sideways: Settings › Messages › Send group texts as picture messages (switched)
+- `024.png` sideways: Settings › Messages › Send group texts as picture messages (switched)
   - Send group texts as picture messages: switched on, then back
-- `026.png` sideways: Settings › Messages › As big as my carrier allows (switched)
+- `025.png` sideways: Settings › Messages › As big as my carrier allows (switched)
   - As big as my carrier allows: switched on, then back
-- `027.png` sideways: Settings › Messages › Copy button for codes (switched)
+- `026.png` sideways: Settings › Messages › Copy button for codes (switched)
   - Copy button for codes: switched on, then back
-- `028.png` sideways: Settings › Messages › Tidy away codes after a day (switched)
+- `027.png` sideways: Settings › Messages › Tidy away codes after a day (switched)
   - Tidy away codes after a day: switched on, then back
-- `029.png` sideways: Settings › Messages › Quick replies
-  - Quick replies: opened Quick replies
-  - Add: did nothing on screen
-  - (came back to Quick replies, not Messages)
-  - (came back to Quick replies, not Settings)
+  - Quick replies: did nothing on screen
+- `028.png` sideways: Settings › Messages › Archived conversations
+  - Archived conversations: opened Archived conversations
+- `029.png` sideways: Settings › Messages › Keep chats archived (switched)
+  - Keep chats archived: switched on, then back
+- `030.png` sideways: Settings › Messages › Use the recycle bin (switched)
+  - Use the recycle bin: switched on, then back
+- `031.png` sideways: Settings › Contacts
+  - Contacts: opened Contacts
+  - Import contacts from a file: opened another app or Android's own screen
+- `032.png` sideways: Settings › Contacts › Merge duplicate contacts (switched)
+  - Merge duplicate contacts: switched on, then back
+- `033.png` sideways: Settings › Contacts › Show private contacts (switched)
+  - Show private contacts: switched on, then back
+- `034.png` sideways: Settings › Contacts › Start names with surname (switched)
+  - Start names with surname: switched on, then back
+- `035.png` sideways: Settings › Contacts › Format phone numbers (switched)
+  - Format phone numbers: switched on, then back
+- `036.png` sideways: Settings › Contacts › Only contacts with numbers (switched)
+  - Only contacts with numbers: switched on, then back
+- `037.png` sideways: Settings › Contacts › Show contact photos (switched)
+  - Show contact photos: switched on, then back
+- `038.png` sideways: Settings › Contacts › Show numbers in the list (switched)
+  - Show numbers in the list: switched on, then back
+- `039.png` sideways: Settings › Contacts › Emergency contacts
+  - Emergency contacts: opened Emergency contacts
+  - Your phone's emergency information: opened another app or Android's own screen
+- `040.png` sideways: Settings › Contacts › Birthdays in Plenty Calendar (over the page)
+  - Birthdays in Plenty Calendar: opened a dialog
+- `041.png` sideways: Settings › Contacts › Find duplicates
+  - Find duplicates: opened Find duplicates
+- `042.png` sideways: Settings › Blocking
+  - Blocking: opened Blocking
+- `043.png` sideways: Settings › Blocking › Blocked numbers
+  - Blocked numbers: opened Blocked numbers
+  - Import blocked numbers: opened another app or Android's own screen
+- `044.png` sideways: Settings › Blocking › Block numbers not in contacts (switched)
+  - Block numbers not in contacts: switched on, then back
+- `045.png` sideways: Settings › Blocking › Block hidden numbers (switched)
+  - Block hidden numbers: switched on, then back
+- `046.png` sideways: Settings › Blocking › Check calls and texts for scams (switched)
+  - Check calls and texts for scams: switched on, then back
+- `047.png` sideways: Settings › Blocking › Send scam numbers to voicemail (switched)
+  - Send scam numbers to voicemail: switched on, then back
+- `048.png` sideways: Settings › Accounts
+  - Accounts: opened Accounts
+- `049.png` sideways: Settings › Notifications
+  - Notifications: opened Notifications
+- `050.png` sideways: Settings › Notifications › Sounds for people and groups
+  - Sounds for people and groups: opened Sounds for people and groups
+- `051.png` sideways: Settings › Notifications › Muted conversations
+  - Muted conversations: opened Muted conversations
+  - Notification settings: opened another app or Android's own screen
+- `052.png` sideways: Settings › Permissions
+  - Permissions: opened Permissions
+  - Contacts, Not allowed: opened another app or Android's own screen
+  - Texts, Not allowed: opened another app or Android's own screen
+  - Notifications, Allowed: opened another app or Android's own screen
+  - App permissions: opened another app or Android's own screen
