@@ -20,105 +20,105 @@ None.
   - Your data: opened Your data
   - Choose what to export: opened another app or Android's own screen
   - Choose what to import: opened another app or Android's own screen
-  - Transfer between devices: did nothing on screen
+- `008.png` dark: Settings › Your data › Transfer between devices
+  - Transfer between devices: opened Move your data
+  - Save to a folder: did nothing on screen
+  - Share: did nothing on screen
+  - Send to a device nearby: did nothing on screen
+  - From a file: did nothing on screen
+  - Scan another device's code: did nothing on screen
   - What's stored: did nothing on screen
-- `008.png` dark: Settings › Backups
+- `009.png` dark: Settings › Backups
   - Backups: opened Backups
   - Backup folder, Not chosen: opened another app or Android's own screen
-- `009.png` dark: Settings › Backups › How often, Off (over the page)
+- `010.png` dark: Settings › Backups › How often, Off (over the page)
   - How often, Off: opened a dialog
-- `010.png` dark: Settings › Backups › Keep, The newest 7 (a list of 9)
+- `011.png` dark: Settings › Backups › Keep, The newest 7 (a list of 9)
   - Keep, The newest 7: opened a list of 9 choices
-- `011.png` dark: Settings › Backups › Password for backups (switched)
+- `012.png` dark: Settings › Backups › Password for backups (switched)
   - Password for backups: switched on, then back
-- `012.png` dark: Settings › Backups › Back up now, Never (over the page)
+- `013.png` dark: Settings › Backups › Back up now, Never (over the page)
   - Back up now, Never: changed the page
-- `013.png` dark: Settings › Recycle bin
+- `014.png` dark: Settings › Recycle bin
   - Recycle bin: opened Recycle bin
-- `014.png` dark: Settings › Recycle bin › Use the recycle bin (switched)
+- `015.png` dark: Settings › Recycle bin › Use the recycle bin (switched)
   - Use the recycle bin: switched (no change shown), then back
-- `015.png` dark: Settings › Tabs
+- `016.png` dark: Settings › Tabs
   - Tabs: opened Tabs
-- `016.png` dark: Settings › Tabs › Show the Messages tab (switched)
+- `017.png` dark: Settings › Tabs › Show the Messages tab (switched)
   - Show the Messages tab: switched on, then back
-- `017.png` dark: Settings › Tabs › Show the Contacts tab (switched)
+- `018.png` dark: Settings › Tabs › Show the Contacts tab (switched)
   - Show the Contacts tab: switched on, then back
-- `018.png` dark: Settings › Messages
+- `019.png` dark: Settings › Messages
   - Messages: opened Messages
-- `019.png` dark: Settings › Messages › Show character count (switched)
+- `020.png` dark: Settings › Messages › Show character count (switched)
   - Show character count: switched on, then back
-- `020.png` dark: Settings › Messages › Use simple characters (switched)
+- `021.png` dark: Settings › Messages › Use simple characters (switched)
   - Use simple characters: switched on, then back
-- `021.png` dark: Settings › Messages › Enter key sends (switched)
+- `022.png` dark: Settings › Messages › Enter key sends (switched)
   - Enter key sends: switched on, then back
-- `022.png` dark: Settings › Messages › Delivery reports (switched)
+- `023.png` dark: Settings › Messages › Delivery reports (switched)
   - Delivery reports: switched on, then back
-- `023.png` dark: Settings › Messages › Send long texts as picture messages (switched)
+- `024.png` dark: Settings › Messages › Send long texts as picture messages (switched)
   - Send long texts as picture messages: switched on, then back
-- `024.png` dark: Settings › Messages › Send group texts as picture messages (switched)
+- `025.png` dark: Settings › Messages › Send group texts as picture messages (switched)
   - Send group texts as picture messages: switched on, then back
-- `025.png` dark: Settings › Messages › As big as my carrier allows (switched)
+- `026.png` dark: Settings › Messages › As big as my carrier allows (switched)
   - As big as my carrier allows: switched on, then back
-- `026.png` dark: Settings › Messages › Copy button for codes (switched)
+- `027.png` dark: Settings › Messages › Copy button for codes (switched)
   - Copy button for codes: switched on, then back
-- `027.png` dark: Settings › Messages › Tidy away codes after a day (switched)
+- `028.png` dark: Settings › Messages › Tidy away codes after a day (switched)
   - Tidy away codes after a day: switched on, then back
   - Quick replies: did nothing on screen
-- `028.png` dark: Settings › Messages › Archived conversations
+- `029.png` dark: Settings › Messages › Archived conversations
   - Archived conversations: opened Archived conversations
-- `029.png` dark: Settings › Messages › Keep chats archived (switched)
+- `030.png` dark: Settings › Messages › Keep chats archived (switched)
   - Keep chats archived: switched on, then back
-- `030.png` dark: Settings › Messages › Use the recycle bin (switched)
+- `031.png` dark: Settings › Messages › Use the recycle bin (switched)
   - Use the recycle bin: switched on, then back
-- `031.png` dark: Settings › Contacts
+- `032.png` dark: Settings › Contacts
   - Contacts: opened Contacts
   - Import contacts from a file: opened another app or Android's own screen
-- `032.png` dark: Settings › Contacts › Merge duplicate contacts (switched)
+- `033.png` dark: Settings › Contacts › Merge duplicate contacts (switched)
   - Merge duplicate contacts: switched on, then back
-- `033.png` dark: Settings › Contacts › Show private contacts (switched)
+- `034.png` dark: Settings › Contacts › Show private contacts (switched)
   - Show private contacts: switched on, then back
-- `034.png` dark: Settings › Contacts › Start names with surname (switched)
+- `035.png` dark: Settings › Contacts › Start names with surname (switched)
   - Start names with surname: switched on, then back
-- `035.png` dark: Settings › Contacts › Format phone numbers (switched)
+- `036.png` dark: Settings › Contacts › Format phone numbers (switched)
   - Format phone numbers: switched on, then back
-- `036.png` dark: Settings › Contacts › Only contacts with numbers (switched)
+- `037.png` dark: Settings › Contacts › Only contacts with numbers (switched)
   - Only contacts with numbers: switched on, then back
-- `037.png` dark: Settings › Contacts › Show contact photos (switched)
+- `038.png` dark: Settings › Contacts › Show contact photos (switched)
   - Show contact photos: switched on, then back
-- `038.png` dark: Settings › Contacts › Show numbers in the list (switched)
+- `039.png` dark: Settings › Contacts › Show numbers in the list (switched)
   - Show numbers in the list: switched on, then back
-- `039.png` dark: Settings › Contacts › Emergency contacts
+- `040.png` dark: Settings › Contacts › Emergency contacts
   - Emergency contacts: opened Emergency contacts
   - Your phone's emergency information: opened another app or Android's own screen
-- `040.png` dark: Settings › Contacts › Birthdays in Plenty Calendar (over the page)
+- `041.png` dark: Settings › Contacts › Birthdays in Plenty Calendar (over the page)
   - Birthdays in Plenty Calendar: opened a dialog
-- `041.png` dark: Settings › Contacts › Find duplicates
+- `042.png` dark: Settings › Contacts › Find duplicates
   - Find duplicates: opened Find duplicates
-- `042.png` dark: Settings › Blocking
+- `043.png` dark: Settings › Blocking
   - Blocking: opened Blocking
-- `043.png` dark: Settings › Blocking › Blocked numbers
+- `044.png` dark: Settings › Blocking › Blocked numbers
   - Blocked numbers: opened Blocked numbers
   - Import blocked numbers: opened another app or Android's own screen
-- `044.png` dark: Settings › Blocking › Block numbers not in contacts (switched)
+- `045.png` dark: Settings › Blocking › Block numbers not in contacts (switched)
   - Block numbers not in contacts: switched on, then back
-- `045.png` dark: Settings › Blocking › Block hidden numbers (switched)
+- `046.png` dark: Settings › Blocking › Block hidden numbers (switched)
   - Block hidden numbers: switched on, then back
-- `046.png` dark: Settings › Blocking › Check calls and texts for scams (switched)
+- `047.png` dark: Settings › Blocking › Check calls and texts for scams (switched)
   - Check calls and texts for scams: switched on, then back
-- `047.png` dark: Settings › Blocking › Send scam numbers to voicemail (switched)
+- `048.png` dark: Settings › Blocking › Send scam numbers to voicemail (switched)
   - Send scam numbers to voicemail: switched on, then back
-- `048.png` dark: Settings › Accounts
+- `049.png` dark: Settings › Accounts
   - Accounts: opened Accounts
-- `049.png` dark: Settings › Notifications
+- `050.png` dark: Settings › Notifications
   - Notifications: opened Notifications
-- `050.png` dark: Settings › Notifications › Sounds for people and groups
+- `051.png` dark: Settings › Notifications › Sounds for people and groups
   - Sounds for people and groups: opened Sounds for people and groups
-- `051.png` dark: Settings › Notifications › Muted conversations
+- `052.png` dark: Settings › Notifications › Muted conversations
   - Muted conversations: opened Muted conversations
   - Notification settings: opened another app or Android's own screen
-- `052.png` dark: Settings › Permissions
-  - Permissions: opened Permissions
-  - Contacts, Not allowed: opened another app or Android's own screen
-  - Texts, Not allowed: opened another app or Android's own screen
-  - Notifications, Allowed: opened another app or Android's own screen
-  - App permissions: opened another app or Android's own screen
