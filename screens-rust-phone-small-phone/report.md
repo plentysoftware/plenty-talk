@@ -20,44 +20,50 @@ None.
   - Your data: opened Your data
   - Choose what to export: opened another app or Android's own screen
   - Choose what to import: opened another app or Android's own screen
-  - Transfer between devices: did nothing on screen
+- `008.png` small-phone: Settings › Your data › Transfer between devices
+  - Transfer between devices: opened Move your data
+  - Save to a folder: did nothing on screen
+  - Share: did nothing on screen
+  - Send to a device nearby: did nothing on screen
+  - From a file: did nothing on screen
+  - Scan another device's code: did nothing on screen
   - What's stored: did nothing on screen
-- `008.png` small-phone: Settings › Backups
+- `009.png` small-phone: Settings › Backups
   - Backups: opened Backups
   - Backup folder, Not chosen: opened another app or Android's own screen
-- `009.png` small-phone: Settings › Backups › How often, Off (over the page)
+- `010.png` small-phone: Settings › Backups › How often, Off (over the page)
   - How often, Off: opened a dialog
-- `010.png` small-phone: Settings › Backups › Keep, The newest 7 (a list of 9)
+- `011.png` small-phone: Settings › Backups › Keep, The newest 7 (a list of 9)
   - Keep, The newest 7: opened a list of 9 choices
-- `011.png` small-phone: Settings › Backups › Password for backups (switched)
+- `012.png` small-phone: Settings › Backups › Password for backups (switched)
   - Password for backups: switched on, then back
-- `012.png` small-phone: Settings › Backups › Back up now, Never (over the page)
+- `013.png` small-phone: Settings › Backups › Back up now, Never (over the page)
   - Back up now, Never: changed the page
-- `013.png` small-phone: Settings › Recycle bin
+- `014.png` small-phone: Settings › Recycle bin
   - Recycle bin: opened Recycle bin
-- `014.png` small-phone: Settings › Recycle bin › Use the recycle bin (switched)
+- `015.png` small-phone: Settings › Recycle bin › Use the recycle bin (switched)
   - Use the recycle bin: switched (no change shown), then back
-- `015.png` small-phone: Settings › Tabs
+- `016.png` small-phone: Settings › Tabs
   - Tabs: opened Tabs
-- `016.png` small-phone: Settings › Tabs › Show the Calls tab (switched)
+- `017.png` small-phone: Settings › Tabs › Show the Calls tab (switched)
   - Show the Calls tab: switched on, then back
-- `017.png` small-phone: Settings › Tabs › Show the Contacts tab (switched)
+- `018.png` small-phone: Settings › Tabs › Show the Contacts tab (switched)
   - Show the Contacts tab: switched on, then back
-- `018.png` small-phone: Settings › Calls and dialpad
+- `019.png` small-phone: Settings › Calls and dialpad
   - Calls and dialpad: opened Calls and dialpad
-- `019.png` small-phone: Settings › Calls and dialpad › Show "Needs you" (switched)
+- `020.png` small-phone: Settings › Calls and dialpad › Show "Needs you" (switched)
   - Show "Needs you": switched on, then back
-- `020.png` small-phone: Settings › Calls and dialpad › Group calls from the same person (switched)
+- `021.png` small-phone: Settings › Calls and dialpad › Group calls from the same person (switched)
   - Group calls from the same person: switched on, then back
-- `021.png` small-phone: Settings › Calls and dialpad › Ask before calling (switched)
+- `022.png` small-phone: Settings › Calls and dialpad › Ask before calling (switched)
   - Ask before calling: switched on, then back
-- `022.png` small-phone: Settings › Calls and dialpad › Turn the screen off at your ear (switched)
+- `023.png` small-phone: Settings › Calls and dialpad › Turn the screen off at your ear (switched)
   - Turn the screen off at your ear: switched on, then back
-- `023.png` small-phone: Settings › Calls and dialpad › Tap to answer (switched)
+- `024.png` small-phone: Settings › Calls and dialpad › Tap to answer (switched)
   - Tap to answer: switched on, then back
-- `024.png` small-phone: Settings › Calls and dialpad › Incoming calls full screen (switched)
+- `025.png` small-phone: Settings › Calls and dialpad › Incoming calls full screen (switched)
   - Incoming calls full screen: switched on, then back
-- `025.png` small-phone: Settings › Calls and dialpad › Speed dial
+- `026.png` small-phone: Settings › Calls and dialpad › Speed dial
   - Speed dial: opened Speed dial
   - Set: did nothing on screen
   - 2, Not set: did nothing on screen
@@ -68,16 +74,16 @@ None.
   - 7, Not set: did nothing on screen
   - 8, Not set: did nothing on screen
   - 9, Not set: did nothing on screen
-- `026.png` small-phone: Settings › Calls and dialpad › Open the dialpad when the app opens (switched)
+- `027.png` small-phone: Settings › Calls and dialpad › Open the dialpad when the app opens (switched)
   - Open the dialpad when the app opens: switched on, then back
-- `027.png` small-phone: Settings › Calls and dialpad › Hide dialpad numbers (switched)
+- `028.png` small-phone: Settings › Calls and dialpad › Hide dialpad numbers (switched)
   - Hide dialpad numbers: switched on, then back
-- `028.png` small-phone: Settings › Calls and dialpad › Vibrate on key press (switched)
+- `029.png` small-phone: Settings › Calls and dialpad › Vibrate on key press (switched)
   - Vibrate on key press: switched (no change shown), then back
-- `029.png` small-phone: Settings › Calls and dialpad › Key tones (switched)
+- `030.png` small-phone: Settings › Calls and dialpad › Key tones (switched)
   - Key tones: switched on, then back
-- `030.png` small-phone: Settings › Voicemail
+- `031.png` small-phone: Settings › Voicemail
   - Voicemail: opened Voicemail
-- `031.png` small-phone: Settings › Voicemail › Voicemail (over the page)
+- `032.png` small-phone: Settings › Voicemail › Voicemail (over the page)
   - Voicemail: changed the page
   - (came back to Voicemail, not Settings)
