@@ -610,7 +610,8 @@ fn show_tab(win: &TalkWindow, phone: &dyn AppPhone, u: &Ui) {
             }
         })
         .collect();
-    win.set_can_pin(pinned.len() < 8);
+    // no + on the Pin row until pinning from it is built (a person's page pins them)
+    win.set_can_pin(false);
     win.set_pinned(model(pinned));
     match tab {
         TalkTab::Calls => {
@@ -1305,6 +1306,7 @@ fn show_settings(win: &TalkWindow, u: &mut Ui) {
         .into(),
     );
     win.set_settings_line(p.description.clone().into());
+    win.set_settings_main(u.settings_stack.is_empty());
     u.settings_rows = p.sections.iter().map(|s| s.rows.clone()).collect();
     win.set_settings_sections(settings_sections(&p));
     win.set_screen(screen::SETTINGS);
@@ -2077,9 +2079,9 @@ fn wire(win: &TalkWindow, phone: Rc<dyn AppPhone>, u: Shared) {
             open_person(&w, p, &mut s, j);
         }
     }));
+    // the + isn't shown until pinning from it (pick a contact) is built; a person's page pins them
     win.on_pin_add(with!(|w, p, s| {
-        let _ = (p, &s);
-        w.set_message(w_soon().into());
+        let _ = (&w, p, &s);
     }));
 
     // the dialpad
@@ -2341,6 +2343,11 @@ fn wire(win: &TalkWindow, phone: Rc<dyn AppPhone>, u: Shared) {
                 Some(plenty_ui::settings::Row::Action { id: "bin", .. }) => {
                     more::open_bin(&w, phone.as_ref(), &mut s);
                 }
+                // Your data › Transfer between devices: Plenty Core's page (it did nothing)
+                Some(plenty_ui::settings::Row::Action { id: "move", .. }) => {
+                    s.settings_stack.push("move".into());
+                    show_settings(&w, &mut s);
+                }
                 Some(plenty_ui::settings::Row::Action { id, .. }) => {
                     more::settings_action(&w, phone.as_ref(), &mut s, id, r as usize);
                 }
@@ -2442,10 +2449,6 @@ fn wire(win: &TalkWindow, phone: Rc<dyn AppPhone>, u: Shared) {
         }),
     );
     std::mem::forget(timer);
-}
-
-fn w_soon() -> String {
-    w("talk_coming_soon")
 }
 
 #[cfg(test)]
