@@ -26,13 +26,33 @@ use talk::records::{self, Call, NoteField};
 use crate::kept::{coll, Kept};
 use crate::rows;
 
-/// The collections that sync.
+/// The collections that sync (with paired phones and the folder, all four).
 pub const COLLECTIONS: [&str; 4] = [
     records::CONTACTS,
     records::CALLS,
     records::MESSAGES,
     coll::SCAM,
 ];
+
+/// What every Plenty Connect round syncs: contacts, calls and texts (0.20.4's three).
+pub const CONNECT: [&str; 3] = [records::CONTACTS, records::CALLS, records::MESSAGES];
+
+/// Scam reports, in a Plenty Connect round of their own, only once the server keeps them (its hello lists
+/// `scam-reports`; Plenty Connect 0.34.0 doesn't). Until then they wait on this phone and the rest syncs, with no
+/// problem shown. Their own round leaves the other three's pull mark the same either way.
+pub const SCAM_ONLY: [&str; 1] = [coll::SCAM];
+
+/// Whether the server's hello lists this collection (`collections`, as names or `{"name": ...}`); no hello, no.
+pub fn server_has(hello: Option<&Value>, collection: &str) -> bool {
+    hello
+        .and_then(|h| h.get("collections"))
+        .and_then(Value::as_array)
+        .is_some_and(|a| {
+            a.iter().any(|x| {
+                x.as_str().or_else(|| x.get("name").and_then(Value::as_str)) == Some(collection)
+            })
+        })
+}
 
 /// The job that runs a Plenty Connect round in the background.
 pub const JOB: &str = "talk_sync";
@@ -727,14 +747,19 @@ pub fn write_back_all(k: &mut Kept, s: &dyn Stores) -> usize {
     done
 }
 
-/// The store, always syncing the four collections (so a new phone pulls). The second value says which pulled
-/// records are someone else's shared contacts (Plenty Core's `shared_contacts` keeps those as private contacts), so
-/// they never come into the mirror, nor go back as the person's own.
-pub struct Source<'a>(pub &'a Store, pub &'a (dyn Fn(&SyncRecord) -> bool + Sync));
+/// The store, always syncing the collections given ([`CONNECT`], and [`SCAM_ONLY`] once the server keeps scam
+/// reports), so a new phone pulls. The second value says which pulled records are someone else's shared contacts
+/// (Plenty Core's `shared_contacts` keeps those as private contacts), so they never come into the mirror, nor go back
+/// as the person's own.
+pub struct Source<'a>(
+    pub &'a Store,
+    pub &'a (dyn Fn(&SyncRecord) -> bool + Sync),
+    pub &'a [&'a str],
+);
 
 impl SyncSource for Source<'_> {
     fn collections(&self) -> Vec<String> {
-        COLLECTIONS.iter().map(|c| (*c).to_string()).collect()
+        self.2.iter().map(|c| (*c).to_string()).collect()
     }
     fn pending(&self, collection: &str) -> Result<Vec<Pending>, SourceError> {
         self.0.pending(collection)
@@ -1020,7 +1045,7 @@ mod tests {
         st.put(records::CONTACTS, "c1", json!({"name": "Jess"}), 1)
             .unwrap();
         let theirs = |r: &SyncRecord| r.owner == "household";
-        let src = Source(&st, &theirs);
+        let src = Source(&st, &theirs, &CONNECT);
         let rec = |id: &str, owner: &str, deleted: bool| -> SyncRecord {
             serde_json::from_value(json!({"c": "contacts", "id": id, "rev": 3, "owner": owner, "share": "private",
                 "deleted": deleted, "updated": 5, "data": if deleted { Value::Null } else { json!({"name": "Nan"}) }}))
@@ -1089,7 +1114,7 @@ mod tests {
             // changed on another phone (the last change wins), and one made private on another phone
             st.mark_sent(records::CONTACTS, "dev_abcdefgh.1000001", 3)
                 .unwrap();
-            let src = Source(st, &|_: &SyncRecord| false);
+            let src = Source(st, &|_: &SyncRecord| false, &CONNECT);
             let rec = |id: &str, deleted: bool, data: Value| -> SyncRecord {
                 serde_json::from_value(
                     json!({"c": "contacts", "id": id, "rev": 4, "owner": "per_me000001",
@@ -1122,7 +1147,7 @@ mod tests {
             let st = k.store.as_ref().unwrap();
             st.mark_sent(records::CONTACTS, "dev_abcdefgh.1000001", 5)
                 .unwrap();
-            Source(st, &|_: &SyncRecord| false)
+            Source(st, &|_: &SyncRecord| false, &CONNECT)
                 .apply(
                     &serde_json::from_value(json!({"c": "contacts", "id": "dev_abcdefgh.1000001", "rev": 6,
                         "owner": "per_me000001", "share": "private", "deleted": true, "updated": 7, "data": null}))
@@ -1134,6 +1159,35 @@ mod tests {
         assert!(!crate::family::private_contacts(&k)
             .iter()
             .any(|c| c.id == "1000001"));
+    }
+
+    #[test]
+    fn scam_reports_sync_only_once_the_server_keeps_them() {
+        // Plenty Connect 0.34.0's hello: no scam-reports, so they wait here and the other three sync
+        let old = json!({"collections": ["contacts", "calls", "messages", "notes"]});
+        assert!(!server_has(Some(&old), coll::SCAM));
+        assert!(server_has(Some(&old), records::CALLS));
+        assert!(server_has(
+            Some(&json!({"collections": ["contacts", {"name": "scam-reports"}]})),
+            coll::SCAM
+        ));
+        assert!(!server_has(None, coll::SCAM));
+        assert!(!server_has(Some(&json!({})), coll::SCAM));
+        let dir = tempfile::tempdir().unwrap();
+        let st = Store::open(dir.path()).unwrap();
+        let none = |_: &SyncRecord| false;
+        assert_eq!(
+            Source(&st, &none, &CONNECT).collections(),
+            vec!["contacts", "calls", "messages"]
+        );
+        assert_eq!(
+            Source(&st, &none, &SCAM_ONLY).collections(),
+            vec!["scam-reports"]
+        );
+        assert!(!CONNECT.contains(&coll::SCAM));
+        assert!(COLLECTIONS
+            .iter()
+            .all(|c| CONNECT.contains(c) || SCAM_ONLY.contains(c)));
     }
 
     #[test]
