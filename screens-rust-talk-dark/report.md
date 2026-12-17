@@ -20,46 +20,52 @@ None.
   - Your data: opened Your data
   - Choose what to export: opened another app or Android's own screen
   - Choose what to import: opened another app or Android's own screen
-  - Transfer between devices: did nothing on screen
+- `008.png` dark: Settings › Your data › Transfer between devices
+  - Transfer between devices: opened Move your data
+  - Save to a folder: did nothing on screen
+  - Share: did nothing on screen
+  - Send to a device nearby: did nothing on screen
+  - From a file: did nothing on screen
+  - Scan another device's code: did nothing on screen
   - What's stored: did nothing on screen
-- `008.png` dark: Settings › Backups
+- `009.png` dark: Settings › Backups
   - Backups: opened Backups
   - Backup folder, Not chosen: opened another app or Android's own screen
-- `009.png` dark: Settings › Backups › How often, Off (over the page)
+- `010.png` dark: Settings › Backups › How often, Off (over the page)
   - How often, Off: opened a dialog
-- `010.png` dark: Settings › Backups › Keep, The newest 7 (a list of 9)
+- `011.png` dark: Settings › Backups › Keep, The newest 7 (a list of 9)
   - Keep, The newest 7: opened a list of 9 choices
-- `011.png` dark: Settings › Backups › Password for backups (switched)
+- `012.png` dark: Settings › Backups › Password for backups (switched)
   - Password for backups: switched on, then back
-- `012.png` dark: Settings › Backups › Back up now, Never (over the page)
+- `013.png` dark: Settings › Backups › Back up now, Never (over the page)
   - Back up now, Never: changed the page
-- `013.png` dark: Settings › Recycle bin
+- `014.png` dark: Settings › Recycle bin
   - Recycle bin: opened Recycle bin
-- `014.png` dark: Settings › Recycle bin › Use the recycle bin (switched)
+- `015.png` dark: Settings › Recycle bin › Use the recycle bin (switched)
   - Use the recycle bin: switched (no change shown), then back
-- `015.png` dark: Settings › Tabs
+- `016.png` dark: Settings › Tabs
   - Tabs: opened Tabs
-- `016.png` dark: Settings › Tabs › Show the Calls tab (switched)
+- `017.png` dark: Settings › Tabs › Show the Calls tab (switched)
   - Show the Calls tab: switched on, then back
-- `017.png` dark: Settings › Tabs › Show the Messages tab (switched)
+- `018.png` dark: Settings › Tabs › Show the Messages tab (switched)
   - Show the Messages tab: switched on, then back
-- `018.png` dark: Settings › Tabs › Show the Contacts tab (switched)
+- `019.png` dark: Settings › Tabs › Show the Contacts tab (switched)
   - Show the Contacts tab: switched on, then back
-- `019.png` dark: Settings › Calls and dialpad
+- `020.png` dark: Settings › Calls and dialpad
   - Calls and dialpad: opened Calls and dialpad
-- `020.png` dark: Settings › Calls and dialpad › Show "Needs you" (switched)
+- `021.png` dark: Settings › Calls and dialpad › Show "Needs you" (switched)
   - Show "Needs you": switched on, then back
-- `021.png` dark: Settings › Calls and dialpad › Group calls from the same person (switched)
+- `022.png` dark: Settings › Calls and dialpad › Group calls from the same person (switched)
   - Group calls from the same person: switched on, then back
-- `022.png` dark: Settings › Calls and dialpad › Ask before calling (switched)
+- `023.png` dark: Settings › Calls and dialpad › Ask before calling (switched)
   - Ask before calling: switched on, then back
-- `023.png` dark: Settings › Calls and dialpad › Turn the screen off at your ear (switched)
+- `024.png` dark: Settings › Calls and dialpad › Turn the screen off at your ear (switched)
   - Turn the screen off at your ear: switched on, then back
-- `024.png` dark: Settings › Calls and dialpad › Tap to answer (switched)
+- `025.png` dark: Settings › Calls and dialpad › Tap to answer (switched)
   - Tap to answer: switched on, then back
-- `025.png` dark: Settings › Calls and dialpad › Incoming calls full screen (switched)
+- `026.png` dark: Settings › Calls and dialpad › Incoming calls full screen (switched)
   - Incoming calls full screen: switched on, then back
-- `026.png` dark: Settings › Calls and dialpad › Speed dial
+- `027.png` dark: Settings › Calls and dialpad › Speed dial
   - Speed dial: opened Speed dial
   - Set: did nothing on screen
   - 2, Not set: did nothing on screen
@@ -70,16 +76,16 @@ None.
   - 7, Not set: did nothing on screen
   - 8, Not set: did nothing on screen
   - 9, Not set: did nothing on screen
-- `027.png` dark: Settings › Calls and dialpad › Open the dialpad when the app opens (switched)
+- `028.png` dark: Settings › Calls and dialpad › Open the dialpad when the app opens (switched)
   - Open the dialpad when the app opens: switched on, then back
-- `028.png` dark: Settings › Calls and dialpad › Hide dialpad numbers (switched)
+- `029.png` dark: Settings › Calls and dialpad › Hide dialpad numbers (switched)
   - Hide dialpad numbers: switched on, then back
-- `029.png` dark: Settings › Calls and dialpad › Vibrate on key press (switched)
+- `030.png` dark: Settings › Calls and dialpad › Vibrate on key press (switched)
   - Vibrate on key press: switched on, then back
-- `030.png` dark: Settings › Calls and dialpad › Key tones (switched)
+- `031.png` dark: Settings › Calls and dialpad › Key tones (switched)
   - Key tones: switched on, then back
-- `031.png` dark: Settings › Voicemail
+- `032.png` dark: Settings › Voicemail
   - Voicemail: opened Voicemail
-- `032.png` dark: Settings › Voicemail › Voicemail (over the page)
+- `033.png` dark: Settings › Voicemail › Voicemail (over the page)
   - Voicemail: changed the page
   - (came back to Voicemail, not Settings)
