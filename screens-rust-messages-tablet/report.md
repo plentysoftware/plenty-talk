@@ -195,13 +195,18 @@ None.
   - First day of the week, Region default: Sunday: opened a dialog
 - `089.png` tablet: Settings › Format
   - Format: opened Format
-  - Privacy and security: did nothing on screen
+- `090.png` tablet: Settings › Privacy and security
+  - Privacy and security: opened Privacy and security
+- `091.png` tablet: Settings › Privacy and security › App lock, Off (a list of 16)
+  - App lock, Off: opened a list of 16 choices
+- `092.png` tablet: Settings › Privacy and security › Hide from screenshots (switched)
+  - Hide from screenshots: switched on, then back
   - Help: opened another app or Android's own screen
-- `090.png` tablet: Settings › About
+- `093.png` tablet: Settings › About
   - About: opened About
-- `091.png` tablet: Settings › About › App version, 0.21.0 (over the page)
+- `094.png` tablet: Settings › About › App version, 0.21.0 (over the page)
   - App version, 0.21.0: changed the page
-- `092.png` tablet: Settings › About › Core version, 0.31.1 (over the page)
+- `095.png` tablet: Settings › About › Core version, 0.31.1 (over the page)
   - Core version, 0.31.1: changed the page
   - Made by, Plenty Software: opened another app or Android's own screen
   - Privacy: opened another app or Android's own screen
