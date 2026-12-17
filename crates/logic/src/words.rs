@@ -110,7 +110,7 @@ const WORDS: &[(&str, &str)] = &[
     ("talk_not_a_scam", "Not a scam"),
     ("talk_this_is_a_scam", "This is a scam"),
     ("talk_scam_check", "Check calls and texts for scams"),
-    ("talk_scam_check_info", "Calls and texts are checked on this phone for the signs scammers use (overseas numbers known for one-ring scams, a number made to look like yours, a text with a link and scam wording) and against the numbers you've reported. There's no downloaded list of scam numbers yet, and nothing is looked up online."),
+    ("talk_scam_check_info", "Calls and texts are checked on this phone for the signs scammers use (overseas numbers known for one-ring scams, a number made to look like yours, a text with a link and scam wording) and against the numbers you've reported. No list of scam numbers is downloaded, and nothing is looked up online."),
     ("talk_scam_block", "Send scam numbers to voicemail"),
     ("talk_scam_block_info", "Calls from numbers you've reported as a scam go to voicemail and still show in Calls. Texts from them go to Blocked."),
     // the server's reasons (TalkSync.refusedWords)

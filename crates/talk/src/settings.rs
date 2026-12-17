@@ -130,7 +130,7 @@ pub const LOCK_SCREEN_SENDER_MESSAGE: i64 = 1;
 
 /// Scam checks on (new; Talk, Phone and Messages: the Messages app checks texts by the same setting).
 pub const SCAM_CHECK: &str = "talk_scam_check";
-/// Send numbers on the scam list to voicemail (new, off).
+/// Send numbers the person reported as a scam to voicemail (new, off).
 pub const SCAM_BLOCK: &str = "talk_scam_block";
 
 /// Whether a key in a file stays on this phone (never in a settings file, Move or phone sync): 0.20.4's
@@ -142,7 +142,6 @@ pub fn stays_here(file: &str, key: &str) -> bool {
                 || key.starts_with("use_sim_id_")
                 || key == "talk_last_tab"
                 || key == "talk_scam_not_scam"
-                || key == "talk_scam_list_at"
                 // App lock (Fossify's keys, as plenty_ui::lock keeps them)
                 || key.starts_with("app_password_")
                 || key == "app_protection_type"

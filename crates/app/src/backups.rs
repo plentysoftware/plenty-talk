@@ -96,6 +96,7 @@ fn parts(p: &ShellPhone, k: &Kept) -> Parts {
         contacts,
         calls,
         texts,
+        bin: talk_logic::bin::entries(k, now()),
     }
 }
 
@@ -372,7 +373,7 @@ pub fn action(p: &'static ShellPhone, id: &str, done: Box<dyn FnOnce(String) + S
 }
 
 /// Brings a backup's contacts in (each once: a contact already here by name and numbers is left). Calls and texts
-/// go in too while the app is the default phone and texting app.
+/// go in too while the app is the default phone and texting app. The backup's bin goes back in the bin.
 fn bring_in(p: &ShellPhone, parts: &Parts) -> String {
     let groups = rows::query(p, &talk_logic::rows::groups_query())
         .map(|r| talk_logic::rows::groups_from_rows(&r))
@@ -414,5 +415,6 @@ fn bring_in(p: &ShellPhone, parts: &Parts) -> String {
             }
         }
     }
+    added += talk_logic::bin::bring_in(&kept(p), &parts.bin, now());
     talk_logic::fill("talk_added", &[&added.to_string()])
 }

@@ -23,17 +23,11 @@ impl<F: Fn(&str) -> Option<String>> Names for F {
 }
 
 /// The scam check for a number, by the settings (`Clear` when the checks are off).
-pub fn scam_verdict(
-    k: &Kept,
-    list: &scam::List,
-    country_code: &str,
-    number: &str,
-    known: bool,
-) -> Verdict {
+pub fn scam_verdict(k: &Kept, country_code: &str, number: &str, known: bool) -> Verdict {
     if !k.on(talk::settings::SCAM_CHECK) {
         return Verdict::Clear;
     }
-    scam::check_number(number, country_code, list, &k.scam_own(), known, &[])
+    scam::check_number(number, country_code, &k.scam_own(), known, &[])
 }
 
 /// The answer to a call before it rings (the call-screening service).
@@ -202,14 +196,7 @@ pub struct TextIn {
 
 /// Decides about a text that arrived: blocked words (`blocked_keywords`), numbers not in contacts or hidden when
 /// those are blocked, scam numbers when they're sent away; muted conversations keep it but stay quiet.
-pub fn text_in(
-    k: &Kept,
-    t: &SmsIn,
-    known: bool,
-    muted: bool,
-    list: &scam::List,
-    country_code: &str,
-) -> TextIn {
+pub fn text_in(k: &Kept, t: &SmsIn, known: bool, muted: bool, country_code: &str) -> TextIn {
     let lower = t.body.to_lowercase();
     let words: Vec<String> = k
         .get(talk::settings::MAIN, "blocked_keywords")
@@ -220,15 +207,7 @@ pub fn text_in(
         .filter(|s| !s.is_empty())
         .collect();
     let verdict = if k.on(talk::settings::SCAM_CHECK) {
-        scam::check_text(
-            &t.address,
-            &t.body,
-            country_code,
-            list,
-            &k.scam_own(),
-            known,
-            &[],
-        )
+        scam::check_text(&t.address, &t.body, country_code, &k.scam_own(), known, &[])
     } else {
         Verdict::Clear
     };
@@ -325,7 +304,7 @@ mod tests {
         );
         k.set(MAIN, "block_hidden_numbers", json!(true));
         assert!(screen(&k, "", true, false, &clear).block);
-        let scam = Verdict::Scam(scam::Why::List);
+        let scam = Verdict::Scam(scam::Why::Reported);
         assert!(!screen(&k, "0400", false, true, &scam).block);
         k.set(MAIN, talk::settings::SCAM_BLOCK, json!(true));
         assert!(screen(&k, "0400", false, true, &scam).block);
@@ -384,19 +363,18 @@ mod tests {
             body: "Your verification code is 482913".into(),
             ..SmsIn::default()
         };
-        let list = scam::List::default();
-        let a = text_in(&k, &t, true, false, &list, "61");
+        let a = text_in(&k, &t, true, false, "61");
         assert!(a.keep && a.notify);
         assert_eq!(a.code.as_deref(), Some("482913"));
-        assert!(!text_in(&k, &t, true, true, &list, "61").notify);
+        assert!(!text_in(&k, &t, true, true, "61").notify);
         k.set(MAIN, "blocked_keywords", json!(["Verification"]));
-        assert!(!text_in(&k, &t, true, false, &list, "61").keep);
+        assert!(!text_in(&k, &t, true, false, "61").keep);
         let scammy = SmsIn {
             address: "0400 555 000".into(),
             body: "Linkt: unpaid toll, pay at https://linkt-au.top/pay".into(),
             ..SmsIn::default()
         };
-        let a = text_in(&k, &scammy, false, false, &list, "61");
+        let a = text_in(&k, &scammy, false, false, "61");
         assert_eq!(a.verdict, Verdict::Suspicious(scam::Why::TextPattern));
         assert!(a.keep);
         assert_eq!(verdict_words(&a.verdict), "Suspicious number");
