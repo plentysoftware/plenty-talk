@@ -3,7 +3,7 @@
 - commit: c3ed2d754c654bbbcacc69bc30ed7a1d67552950
 - ref: rust
 - run: https://github.com/plentysoftware/plenty-talk/actions/runs/50014955790
-- time: 2026-12-17T09:00:31Z
+- time: 2026-12-17T09:14:07Z
 
 ## Errors
 ```
@@ -17,9 +17,9 @@ A problem occurred configuring root project 'plenty-talk'.
 ```
 ## End of the log
 ```
-         > Could not resolve com.google.code.gson:gson:2.11.0.
-            > Could not get resource 'https://repo.maven.apache.org/maven2/com/google/code/gson/gson/2.11.0/gson-2.11.0.pom'.
-               > Could not GET 'https://repo.maven.apache.org/maven2/com/google/code/gson/gson/2.11.0/gson-2.11.0.pom'.
+         > Could not resolve com.google.protobuf:protobuf-java:3.25.5.
+            > Could not get resource 'https://repo.maven.apache.org/maven2/com/google/protobuf/protobuf-java/3.25.5/protobuf-java-3.25.5.pom'.
+               > Could not GET 'https://repo.maven.apache.org/maven2/com/google/protobuf/protobuf-java/3.25.5/protobuf-java-3.25.5.pom'.
                   > Received status code 429 from server: Too Many Requests
    > Could not resolve org.ow2.asm:asm:9.9.
      Required by:
@@ -94,25 +94,25 @@ A problem occurred configuring root project 'plenty-talk'.
          > Could not get resource 'https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-gradle-plugin/2.2.10/kotlin-gradle-plugin-2.2.10.pom'.
             > Could not GET 'https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-gradle-plugin/2.2.10/kotlin-gradle-plugin-2.2.10.pom'.
                > Received status code 429 from server: Too Many Requests
-   > Could not resolve com.google.protobuf:protobuf-java:3.25.5.
-     Required by:
-         buildscript of root project 'plenty-talk' > com.android.application:com.android.application.gradle.plugin:9.5.1 > com.android.tools.build:gradle:9.5.1
-         buildscript of root project 'plenty-talk' > com.android.application:com.android.application.gradle.plugin:9.5.1 > com.android.tools.build:gradle:9.5.1 > com.android.tools.ddms:ddmlib:32.5.1
-         buildscript of root project 'plenty-talk' > com.android.application:com.android.application.gradle.plugin:9.5.1 > com.android.tools.build:gradle:9.5.1 > com.android.tools:sdk-common:32.5.1
-         buildscript of root project 'plenty-talk' > com.android.application:com.android.application.gradle.plugin:9.5.1 > com.android.tools.build:gradle:9.5.1 > com.android.tools.build:aaptcompiler:9.5.1
-         buildscript of root project 'plenty-talk' > com.android.application:com.android.application.gradle.plugin:9.5.1 > com.android.tools.build:gradle:9.5.1 > com.android.tools.build:builder:9.5.1 > com.android.tools.analytics-library:tracker:32.5.1
-         buildscript of root project 'plenty-talk' > com.android.application:com.android.application.gradle.plugin:9.5.1 > com.android.tools.build:gradle:9.5.1 > com.android.tools.build:aapt2-proto:9.5.1-16666295
-         buildscript of root project 'plenty-talk' > com.android.application:com.android.application.gradle.plugin:9.5.1 > com.android.tools.build:gradle:9.5.1 > com.android.tools.analytics-library:shared:32.5.1 > com.android.tools.analytics-library:protos:32.5.1
-      > Could not resolve com.google.protobuf:protobuf-java:3.25.5.
-         > Could not get resource 'https://repo.maven.apache.org/maven2/com/google/protobuf/protobuf-java/3.25.5/protobuf-java-3.25.5.pom'.
-            > Could not GET 'https://repo.maven.apache.org/maven2/com/google/protobuf/protobuf-java/3.25.5/protobuf-java-3.25.5.pom'.
-               > Received status code 429 from server: Too Many Requests
    > Could not resolve com.google.protobuf:protobuf-java-util:3.25.5.
      Required by:
          buildscript of root project 'plenty-talk' > com.android.application:com.android.application.gradle.plugin:9.5.1 > com.android.tools.build:gradle:9.5.1
       > Could not resolve com.google.protobuf:protobuf-java-util:3.25.5.
          > Could not get resource 'https://repo.maven.apache.org/maven2/com/google/protobuf/protobuf-java-util/3.25.5/protobuf-java-util-3.25.5.pom'.
             > Could not GET 'https://repo.maven.apache.org/maven2/com/google/protobuf/protobuf-java-util/3.25.5/protobuf-java-util-3.25.5.pom'.
+               > Received status code 429 from server: Too Many Requests
+   > Could not resolve com.google.code.gson:gson:2.11.0.
+     Required by:
+         buildscript of root project 'plenty-talk' > com.android.application:com.android.application.gradle.plugin:9.5.1 > com.android.tools.build:gradle:9.5.1
+         buildscript of root project 'plenty-talk' > com.android.application:com.android.application.gradle.plugin:9.5.1 > com.android.tools.build:gradle:9.5.1 > com.android.tools.build:builder:9.5.1
+         buildscript of root project 'plenty-talk' > com.android.application:com.android.application.gradle.plugin:9.5.1 > com.android.tools.build:gradle:9.5.1 > com.android.tools.build:builder:9.5.1 > com.android.tools.build:manifest-merger:32.5.1
+         buildscript of root project 'plenty-talk' > com.android.application:com.android.application.gradle.plugin:9.5.1 > com.android.tools.build:gradle:9.5.1 > com.android.tools:sdk-common:32.5.1
+         buildscript of root project 'plenty-talk' > com.android.application:com.android.application.gradle.plugin:9.5.1 > com.android.tools.build:gradle:9.5.1 > com.android.tools:sdklib:32.5.1
+         buildscript of root project 'plenty-talk' > com.android.application:com.android.application.gradle.plugin:9.5.1 > com.android.tools.build:gradle:9.5.1 > com.android.tools.analytics-library:shared:32.5.1
+         buildscript of root project 'plenty-talk' > com.android.application:com.android.application.gradle.plugin:9.5.1 > com.android.tools.build:gradle:9.5.1 > androidx.databinding:databinding-compiler-common:9.5.1
+      > Could not resolve com.google.code.gson:gson:2.11.0.
+         > Could not get resource 'https://repo.maven.apache.org/maven2/com/google/code/gson/gson/2.11.0/gson-2.11.0.pom'.
+            > Could not GET 'https://repo.maven.apache.org/maven2/com/google/code/gson/gson/2.11.0/gson-2.11.0.pom'.
                > Received status code 429 from server: Too Many Requests
    > Could not resolve com.google.crypto.tink:tink:1.7.0.
      Required by:
@@ -136,5 +136,5 @@ A problem occurred configuring root project 'plenty-talk'.
 > Run with --scan to get full insights from a Build Scan (powered by Develocity).
 > Get more help at https://help.gradle.org.
 
-BUILD FAILED in 11s
+BUILD FAILED in 12s
 ```
