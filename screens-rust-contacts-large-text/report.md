@@ -19,75 +19,62 @@ None.
   - Your data: opened Your data
   - Choose what to export: opened another app or Android's own screen
   - Choose what to import: opened another app or Android's own screen
-  - Transfer between devices: did nothing on screen
+- `007.png` large-text: Settings › Your data › Transfer between devices
+  - Transfer between devices: opened Move your data
+  - Save to a folder: did nothing on screen
+  - Share: did nothing on screen
+  - Send to a device nearby: did nothing on screen
+  - From a file: did nothing on screen
+  - Scan another device's code: did nothing on screen
   - What's stored: did nothing on screen
-- `007.png` large-text: Settings › Backups
-  - Backups: opened Backups
-  - Backup folder, Not chosen: opened another app or Android's own screen
-- `008.png` large-text: Settings › Backups › How often, Off (over the page)
-  - How often, Off: opened a dialog
-- `009.png` large-text: Settings › Backups › Keep, The newest 7 (a list of 9)
-  - Keep, The newest 7: opened a list of 9 choices
-- `010.png` large-text: Settings › Backups › Password for backups (switched)
-  - Password for backups: switched on, then back
-- `011.png` large-text: Settings › Backups › Cancel (over the page)
-  - Cancel: changed the page
-  - Back up now, Never: did nothing on screen
-  - Recycle bin: did nothing on screen
-- `012.png` large-text: Settings › Contacts
+  - Backups: did nothing on screen
+- `008.png` large-text: Settings › Recycle bin
+  - Recycle bin: opened Recycle bin
+- `009.png` large-text: Settings › Recycle bin › Use the recycle bin (switched)
+  - Use the recycle bin: switched (no change shown), then back
+- `010.png` large-text: Settings › Contacts
   - Contacts: opened Contacts
   - Import contacts from a file: opened another app or Android's own screen
-- `013.png` large-text: Settings › Contacts › Merge duplicate contacts (switched)
+- `011.png` large-text: Settings › Contacts › Merge duplicate contacts (switched)
   - Merge duplicate contacts: switched on, then back
-- `014.png` large-text: Settings › Contacts › Show private contacts (switched)
+- `012.png` large-text: Settings › Contacts › Show private contacts (switched)
   - Show private contacts: switched on, then back
-- `015.png` large-text: Settings › Contacts › Start names with surname (switched)
+- `013.png` large-text: Settings › Contacts › Start names with surname (switched)
   - Start names with surname: switched on, then back
-- `016.png` large-text: Settings › Contacts › Format phone numbers (switched)
+- `014.png` large-text: Settings › Contacts › Format phone numbers (switched)
   - Format phone numbers: switched on, then back
-- `017.png` large-text: Settings › Contacts › Only contacts with numbers (switched)
+- `015.png` large-text: Settings › Contacts › Only contacts with numbers (switched)
   - Only contacts with numbers: switched on, then back
-- `018.png` large-text: Settings › Contacts › Show contact photos (switched)
+- `016.png` large-text: Settings › Contacts › Show contact photos (switched)
   - Show contact photos: switched on, then back
-- `019.png` large-text: Settings › Contacts › Show numbers in the list (switched)
+- `017.png` large-text: Settings › Contacts › Show numbers in the list (switched)
   - Show numbers in the list: switched on, then back
-- `020.png` large-text: Settings › Contacts › Emergency contacts
+- `018.png` large-text: Settings › Contacts › Emergency contacts
   - Emergency contacts: opened Emergency contacts
   - Your phone's emergency information: opened another app or Android's own screen
-- `021.png` large-text: Settings › Contacts › Birthdays in Plenty Calendar (over the page)
+- `019.png` large-text: Settings › Contacts › Birthdays in Plenty Calendar (over the page)
   - Birthdays in Plenty Calendar: opened a dialog
-- `022.png` large-text: Settings › Contacts › Find duplicates
+- `020.png` large-text: Settings › Contacts › Find duplicates
   - Find duplicates: opened Find duplicates
-- `023.png` large-text: Settings › Blocking
-  - Blocking: opened Blocking
-- `024.png` large-text: Settings › Blocking › Blocked numbers
-  - Blocked numbers: opened Blocked numbers
-  - Import blocked numbers: opened another app or Android's own screen
-- `025.png` large-text: Settings › Blocking › Block numbers not in contacts (switched)
-  - Block numbers not in contacts: switched on, then back
-- `026.png` large-text: Settings › Blocking › Block hidden numbers (switched)
-  - Block hidden numbers: switched on, then back
-  - Accounts: did nothing on screen
-- `027.png` large-text: Settings › Notifications
+  - Blocking: did nothing on screen
+- `021.png` large-text: Settings › Accounts
+  - Accounts: opened Accounts
+- `022.png` large-text: Settings › Notifications
   - Notifications: opened Notifications
   - Notification settings: opened another app or Android's own screen
-- `028.png` large-text: Settings › Permissions
-  - Permissions: opened Permissions
-  - Contacts, Not allowed: opened another app or Android's own screen
-  - Notifications, Allowed: opened another app or Android's own screen
-  - App permissions: opened another app or Android's own screen
-- `029.png` large-text: Settings › Make it yours
+  - Permissions: did nothing on screen
+- `023.png` large-text: Settings › Make it yours
   - Make it yours: opened Make it yours
-- `030.png` large-text: Settings › Make it yours › Theme, Follow phone (over the page)
+- `024.png` large-text: Settings › Make it yours › Theme, Follow phone (over the page)
   - Theme, Follow phone: opened a dialog
   - App colour: did nothing on screen
-- `031.png` large-text: Settings › Make it yours › Accent (a list of 10)
+- `025.png` large-text: Settings › Make it yours › Accent (a list of 10)
   - Accent: opened a list of 10 choices
-- `032.png` large-text: Settings › Make it yours › Same colours in every Plenty app (switched)
+- `026.png` large-text: Settings › Make it yours › Same colours in every Plenty app (switched)
   - Same colours in every Plenty app: switched on, then back
-- `033.png` large-text: Settings › Make it yours › Style, Plenty (over the page)
+- `027.png` large-text: Settings › Make it yours › Style, Plenty (over the page)
   - Style, Plenty: opened a dialog
-- `034.png` large-text: Settings › Make it yours › Corners, Round (over the page)
+- `028.png` large-text: Settings › Make it yours › Corners, Round (over the page)
   - Corners, Round: opened a dialog
-- `035.png` large-text: Settings › Make it yours › Spacing, Normal (over the page)
+- `029.png` large-text: Settings › Make it yours › Spacing, Normal (over the page)
   - Spacing, Normal: opened a dialog
