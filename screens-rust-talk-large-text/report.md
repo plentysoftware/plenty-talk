@@ -73,7 +73,7 @@ None.
 - `026.png` large-text: Settings › Calls and dialpad › Hide dialpad numbers (switched)
   - Hide dialpad numbers: switched on, then back
 - `027.png` large-text: Settings › Calls and dialpad › Vibrate on key press (switched)
-  - Vibrate on key press: switched on, then back
+  - Vibrate on key press: switched (no change shown), then back
 - `028.png` large-text: Settings › Calls and dialpad › Key tones (switched)
   - Key tones: switched on, then back
 - `029.png` large-text: Settings › Voicemail
