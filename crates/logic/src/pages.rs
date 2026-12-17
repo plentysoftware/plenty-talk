@@ -77,6 +77,7 @@ pub fn app(f: Flavour) -> App {
         home_assistant: false,
         widgets: Vec::new(),
         bottom_bar: f != Flavour::Contacts,
+        export: Default::default(),
     }
 }
 
@@ -412,6 +413,7 @@ pub fn ctx(
         your_data: Vec::new(),
         lock: (l.on, l.after_ms),
         online,
+        privacy: Default::default(),
     }
 }
 
