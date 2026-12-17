@@ -20,92 +20,62 @@ None.
   - Your data: opened Your data
   - Choose what to export: opened another app or Android's own screen
   - Choose what to import: opened another app or Android's own screen
-  - Transfer between devices: did nothing on screen
+- `008.png` large-text: Settings › Your data › Transfer between devices
+  - Transfer between devices: opened Move your data
+  - Save to a folder: did nothing on screen
+  - Share: did nothing on screen
+  - Send to a device nearby: did nothing on screen
+  - From a file: did nothing on screen
+  - Scan another device's code: did nothing on screen
   - What's stored: did nothing on screen
-- `008.png` large-text: Settings › Backups
-  - Backups: opened Backups
-  - Backup folder, Not chosen: opened another app or Android's own screen
-- `009.png` large-text: Settings › Backups › How often, Off (over the page)
-  - How often, Off: opened a dialog
-- `010.png` large-text: Settings › Backups › Keep, The newest 7 (a list of 9)
-  - Keep, The newest 7: opened a list of 9 choices
-- `011.png` large-text: Settings › Backups › Password for backups (switched)
-  - Password for backups: switched on, then back
-- `012.png` large-text: Settings › Backups › Cancel (over the page)
-  - Cancel: changed the page
-  - Back up now, Never: did nothing on screen
-  - Recycle bin: did nothing on screen
-- `013.png` large-text: Settings › Tabs
+  - Backups: did nothing on screen
+- `009.png` large-text: Settings › Recycle bin
+  - Recycle bin: opened Recycle bin
+- `010.png` large-text: Settings › Recycle bin › Use the recycle bin (switched)
+  - Use the recycle bin: switched (no change shown), then back
+- `011.png` large-text: Settings › Tabs
   - Tabs: opened Tabs
-- `014.png` large-text: Settings › Tabs › Show the Messages tab (switched)
+- `012.png` large-text: Settings › Tabs › Show the Messages tab (switched)
   - Show the Messages tab: switched on, then back
-- `015.png` large-text: Settings › Tabs › Show the Contacts tab (switched)
+- `013.png` large-text: Settings › Tabs › Show the Contacts tab (switched)
   - Show the Contacts tab: switched on, then back
-- `016.png` large-text: Settings › Messages
-  - Messages: opened Messages
-- `017.png` large-text: Settings › Messages › Show character count (switched)
-  - Show character count: switched on, then back
-- `018.png` large-text: Settings › Messages › Use simple characters (switched)
-  - Use simple characters: switched on, then back
-- `019.png` large-text: Settings › Messages › Enter key sends (switched)
-  - Enter key sends: switched on, then back
-- `020.png` large-text: Settings › Messages › Delivery reports (switched)
-  - Delivery reports: switched on, then back
-- `021.png` large-text: Settings › Messages › Send long texts as picture messages (switched)
-  - Send long texts as picture messages: switched (no change shown), then back
-- `022.png` large-text: Settings › Messages › Send group texts as picture messages (switched)
-  - Send group texts as picture messages: switched on, then back
-- `023.png` large-text: Settings › Messages › As big as my carrier allows (switched)
-  - As big as my carrier allows: switched on, then back
-- `024.png` large-text: Settings › Messages › Copy button for codes (switched)
-  - Copy button for codes: switched on, then back
-- `025.png` large-text: Settings › Messages › Tidy away codes after a day (switched)
-  - Tidy away codes after a day: switched on, then back
-- `026.png` large-text: Settings › Messages › Quick replies
-  - Quick replies: opened Quick replies
-  - Add: did nothing on screen
-- `027.png` large-text: Settings › Messages › Archived conversations
-  - Archived conversations: opened Archived conversations
-- `028.png` large-text: Settings › Messages › Keep chats archived (switched)
-  - Keep chats archived: switched on, then back
-- `029.png` large-text: Settings › Messages › Use the recycle bin (switched)
-  - Use the recycle bin: switched on, then back
-- `030.png` large-text: Settings › Contacts
+  - Messages: did nothing on screen
+- `014.png` large-text: Settings › Contacts
   - Contacts: opened Contacts
   - Import contacts from a file: opened another app or Android's own screen
-- `031.png` large-text: Settings › Contacts › Merge duplicate contacts (switched)
+- `015.png` large-text: Settings › Contacts › Merge duplicate contacts (switched)
   - Merge duplicate contacts: switched on, then back
-- `032.png` large-text: Settings › Contacts › Show private contacts (switched)
+- `016.png` large-text: Settings › Contacts › Show private contacts (switched)
   - Show private contacts: switched on, then back
-- `033.png` large-text: Settings › Contacts › Start names with surname (switched)
+- `017.png` large-text: Settings › Contacts › Start names with surname (switched)
   - Start names with surname: switched on, then back
-- `034.png` large-text: Settings › Contacts › Format phone numbers (switched)
+- `018.png` large-text: Settings › Contacts › Format phone numbers (switched)
   - Format phone numbers: switched on, then back
-- `035.png` large-text: Settings › Contacts › Only contacts with numbers (switched)
+- `019.png` large-text: Settings › Contacts › Only contacts with numbers (switched)
   - Only contacts with numbers: switched on, then back
-- `036.png` large-text: Settings › Contacts › Show contact photos (switched)
+- `020.png` large-text: Settings › Contacts › Show contact photos (switched)
   - Show contact photos: switched on, then back
-- `037.png` large-text: Settings › Contacts › Show numbers in the list (switched)
+- `021.png` large-text: Settings › Contacts › Show numbers in the list (switched)
   - Show numbers in the list: switched on, then back
-- `038.png` large-text: Settings › Contacts › Emergency contacts
+- `022.png` large-text: Settings › Contacts › Emergency contacts
   - Emergency contacts: opened Emergency contacts
   - Your phone's emergency information: opened another app or Android's own screen
-- `039.png` large-text: Settings › Contacts › Birthdays in Plenty Calendar (over the page)
+- `023.png` large-text: Settings › Contacts › Birthdays in Plenty Calendar (over the page)
   - Birthdays in Plenty Calendar: opened a dialog
-- `040.png` large-text: Settings › Contacts › Find duplicates
+- `024.png` large-text: Settings › Contacts › Find duplicates
   - Find duplicates: opened Find duplicates
-- `041.png` large-text: Settings › Blocking
+- `025.png` large-text: Settings › Blocking
   - Blocking: opened Blocking
-- `042.png` large-text: Settings › Blocking › Blocked numbers
+- `026.png` large-text: Settings › Blocking › Blocked numbers
   - Blocked numbers: opened Blocked numbers
   - Import blocked numbers: opened another app or Android's own screen
-- `043.png` large-text: Settings › Blocking › Block numbers not in contacts (switched)
+- `027.png` large-text: Settings › Blocking › Block numbers not in contacts (switched)
   - Block numbers not in contacts: switched on, then back
-- `044.png` large-text: Settings › Blocking › Block hidden numbers (switched)
+- `028.png` large-text: Settings › Blocking › Block hidden numbers (switched)
   - Block hidden numbers: switched on, then back
-- `045.png` large-text: Settings › Blocking › Check calls and texts for scams (switched)
+- `029.png` large-text: Settings › Blocking › Check calls and texts for scams (switched)
   - Check calls and texts for scams: switched on, then back
-- `046.png` large-text: Settings › Blocking › Send scam numbers to voicemail (switched)
+- `030.png` large-text: Settings › Blocking › Send scam numbers to voicemail (switched)
   - Send scam numbers to voicemail: switched on, then back
-- `047.png` large-text: Settings › Accounts
+- `031.png` large-text: Settings › Accounts
   - Accounts: opened Accounts
