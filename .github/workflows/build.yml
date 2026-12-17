@@ -88,7 +88,7 @@ jobs:
           ../../plenty-core/tools/android-bindgen.sh cargo ndk --platform 26 -t armeabi-v7a -t x86_64 --link-libcxx-shared -o jniLibs build --release
       - uses: gradle/actions/setup-gradle@v4
       - name: The four Android apps (debug)
-        run: ./gradlew --no-daemon --stacktrace --max-workers=1 -p android assembleDebug
+        run: ./gradlew --no-daemon -Dorg.gradle.jvmargs=-Xmx4g --stacktrace --max-workers=1 -p android assembleDebug
       - name: Every APK carries the C++ library the app's library needs
         run: |
           n=0

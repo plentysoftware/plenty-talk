@@ -61,7 +61,7 @@ jobs:
       - name: Package the app (debug)
         run: |
           set -o pipefail
-          ./gradlew --no-daemon --max-workers=1 -p android assembleDebug 2>&1 | tee -a build.log
+          ./gradlew --no-daemon -Dorg.gradle.jvmargs=-Xmx4g --max-workers=1 -p android assembleDebug 2>&1 | tee -a build.log
           for f in talk phone messages contacts; do cp "$(ls android/app/build/outputs/apk/$f/debug/*x86_64*.apk | head -1)" "screens-$f.apk"; done
       - uses: actions/upload-artifact@v4
         with:

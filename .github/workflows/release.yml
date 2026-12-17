@@ -112,7 +112,7 @@ jobs:
           SIGNING_KEY_PASSWORD: ${{ secrets.PLENTY_KEYSTORE_PASSWORD }}
           TAG: ${{ steps.version.outputs.tag }}
         run: |
-          ./gradlew --no-daemon -p android assembleRelease
+          ./gradlew --no-daemon -Dorg.gradle.jvmargs=-Xmx4g -p android assembleRelease
           mkdir -p out
           for f in talk phone messages contacts; do
             d=android/app/build/outputs/apk/$f/release
