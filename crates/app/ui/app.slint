@@ -4,7 +4,7 @@
 // 2026); Settings. One window for all four apps: Phone, Messages and Contacts are Talk's screens without the parts
 // they don't have. Made only of plenty-ui pieces (plenty.slint and people.slint).
 import { PlentyTheme, PlentyWindow, FirstOpen, Point, TopBar, BottomBar, Tab, Card, Row, Button, MainAction, IconButton, EmptyScreen, SectionTitle, SettingsPage, SettingsList, SettingsSectionData, SettingsRowData, Dialog, Message, NeedsYou, NeedRow, TextBox } from "@plenty/plenty.slint";
-import { FormScreen, RecycleBin, BinItem, SwatchPicker, SwitchRow, ColourPicker, Choice, QrCode, LockScreen } from "@plenty/plenty.slint";
+import { FormScreen, RecycleBin, BinItem, SwatchPicker, SwitchRow, ColourPicker, Choice, QrCode, LockScreen, JoinScreen } from "@plenty/plenty.slint";
 import { Person, PinnedPeople, PinnedPerson, RoundCallButton, CallGrid, CallKey, CallCard, CallBar, DialKeys } from "@plenty/people.slint";
 import { ListView, ScrollView } from "std-widgets.slint";
 export { BinItem, PlentyTheme, SettingsSectionData, SettingsRowData, Point, Tab, NeedRow, PinnedPerson, CallKey }
@@ -29,7 +29,8 @@ export struct MatchLine { title: string, number: string, initial: string, colour
 export component TalkWindow inherits PlentyWindow {
     title: root.app-name;
     // 0 first open, 1 the default-app step, 2 its help, 3 the tabs, 4 dialpad, 5 a conversation, 6 a contact,
-    // 7 the call screen, 8 Settings
+    // 7 the call screen, 8 Settings, 9 Edit contact, 10 the recycle bin, 11 a list, 12 the join screen (a
+    // plentyconnect://join link)
     in-out property <int> screen: 3;
     in property <string> app-name;
     in property <image> logo;
@@ -57,6 +58,27 @@ export component TalkWindow inherits PlentyWindow {
     callback fo-second-pressed();
     callback fo-third-pressed();
     callback fo-link-pressed();
+    // the join screen (Plenty Core's JoinScreen)
+    in property <string> j-bar;
+    in property <string> j-title;
+    in property <string> j-house;
+    in property <string> j-text;
+    in property <string> j-home-label;
+    in property <string> j-home;
+    in property <string> j-away-label;
+    in property <string> j-away;
+    in property <string> j-checked;
+    in property <string> j-hint;
+    in property <string> j-note;
+    in property <bool> j-locked;
+    in property <bool> j-show-name;
+    in-out property <string> j-name;
+    in property <string> j-button;
+    in property <bool> j-enabled: true;
+    in property <bool> j-busy;
+    in property <string> j-status;
+    callback join-back();
+    callback join-pressed();
     // the tabs
     in property <[Tab]> tabs;
     in-out property <int> tab;
@@ -361,6 +383,7 @@ export component TalkWindow inherits PlentyWindow {
         else if (root.screen == 11) { root.list-back(); }
         else if (root.screen == 7) { root.call-back-to-app(); }
         else if (root.screen == 8) { root.settings-back(); }
+        else if (root.screen == 12) { root.join-back(); }
         else { root.sub-back(); }
     }
 
@@ -974,6 +997,29 @@ export component TalkWindow inherits PlentyWindow {
         other => { root.ask-swap-pressed(); }
         cancel => { root.ask-cancel(); }
         Text { text: root.ask-body; color: PlentyTheme.text; wrap: word-wrap; }
+    }
+
+    if root.screen == 12: JoinScreen {
+        bar-title: root.j-bar;
+        title: root.j-title;
+        house: root.j-house;
+        text: root.j-text;
+        home-label: root.j-home-label;
+        home: root.j-home;
+        away-label: root.j-away-label;
+        away: root.j-away;
+        checked-line: root.j-checked;
+        name-hint: root.j-hint;
+        name-note: root.j-note;
+        name-locked: root.j-locked;
+        show-name: root.j-show-name;
+        name <=> root.j-name;
+        button: root.j-button;
+        enabled: root.j-enabled;
+        busy: root.j-busy;
+        status: root.j-status;
+        go-back => { root.join-back(); }
+        pressed => { root.join-pressed(); }
     }
 
     if root.message != "" && root.screen != 8 && root.screen != 9: Message {

@@ -174,6 +174,25 @@ pub trait AppPhone {
     fn words_of(&self, _uri: &str, then: Box<dyn FnOnce(Result<String, String>) + Send>) {
         then(Err(String::new()));
     }
+    /// Who a Plenty Connect join link is for, asked of its server: the household's name and the person the code was
+    /// made for; `then` gets them on another thread (both None when the server didn't say).
+    fn join_preview(
+        &self,
+        _link: &plenty_sync::link::JoinLink,
+        then: Box<dyn FnOnce(Option<String>, Option<String>) + Send>,
+    ) {
+        then(None, None);
+    }
+    /// Joins the household with a join link, with the name typed (None when the code was made for a person), then
+    /// sync runs; `then` gets the household's name, or the problem in words, on another thread.
+    fn join(
+        &self,
+        _link: plenty_sync::link::JoinLink,
+        _name: Option<String>,
+        then: Box<dyn FnOnce(Result<String, String>) + Send>,
+    ) {
+        then(Err(String::new()));
+    }
     /// Scans a code with the camera; `then` gets what it says.
     fn scan_code(&self, _prompt: &str, then: Box<dyn FnOnce(Option<String>) + Send>) {
         then(None);
@@ -388,7 +407,12 @@ pub mod screen {
     pub const BIN: i32 = 10;
     /// A list (Voicemail, call details, blocked numbers…).
     pub const LIST: i32 = 11;
+    /// The join screen: a `plentyconnect://join` link opened with the app.
+    pub const JOIN: i32 = 12;
 }
+
+/// Where a `plentyconnect://join` link opens the app (`run`'s `opened`): this, then the link.
+pub const JOIN_PLACE: &str = "join_link:";
 
 /// What's on screen and what it was built from.
 pub struct Ui {
@@ -411,6 +435,8 @@ pub struct Ui {
     ringing_shown: Option<String>,
     over_lock: bool,
     more: more::More,
+    /// The join link on the join screen.
+    join_link: Option<plenty_sync::link::JoinLink>,
     phone: Rc<dyn AppPhone>,
 }
 
@@ -1506,6 +1532,97 @@ fn save(phone: &dyn AppPhone, u: &mut Ui) {
     }
 }
 
+// ---------------------------------------------------------------- Plenty Connect's join screen
+
+/// The join screen for a link, the person it was made for and where the join is.
+fn show_join(
+    win: &TalkWindow,
+    link: &plenty_sync::link::JoinLink,
+    person: Option<&str>,
+    state: &plenty_ui::join::State,
+) {
+    let v = plenty_ui::join::view(
+        link.home.as_deref(),
+        link.away.as_deref(),
+        link.fingerprint.is_some(),
+        person,
+        state,
+    );
+    win.set_j_bar(w("plenty_connect").into());
+    win.set_j_title(v.title.into());
+    win.set_j_house(v.house.into());
+    win.set_j_text(v.text.into());
+    win.set_j_home_label(v.home.0.into());
+    win.set_j_home(v.home.1.into());
+    win.set_j_away_label(v.away.0.into());
+    win.set_j_away(v.away.1.into());
+    win.set_j_checked(v.checked_line.into());
+    win.set_j_hint(v.name_hint.into());
+    win.set_j_note(v.name_note.into());
+    win.set_j_locked(v.locked_name.is_some());
+    if let Some(n) = v.locked_name {
+        win.set_j_name(n.into());
+    }
+    win.set_j_show_name(v.show_name);
+    win.set_j_button(v.button.into());
+    win.set_j_enabled(v.enabled);
+    win.set_j_busy(matches!(
+        state,
+        plenty_ui::join::State::Joining | plenty_ui::join::State::Checking
+    ));
+    win.set_j_status(v.status.into());
+}
+
+/// A join link the app was opened with: the join screen, with the household's name asked of the server away from
+/// the screen. A link that isn't one says so.
+fn start_join(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, text: &str) {
+    let Some(link) = plenty_sync::link::JoinLink::parse(text.trim()) else {
+        win.set_undo_label(SharedString::new());
+        win.set_message(w("plenty_connect_bad_link").into());
+        return;
+    };
+    u.join_link = Some(link.clone());
+    show_join(win, &link, None, &plenty_ui::join::State::Checking);
+    win.set_screen(screen::JOIN);
+    let weak = win.as_weak();
+    let shown = link.clone();
+    phone.join_preview(
+        &link,
+        Box::new(move |house, person| {
+            let _ = slint::invoke_from_event_loop(move || {
+                if let Some(win) = weak.upgrade() {
+                    show_join(
+                        &win,
+                        &shown,
+                        person.as_deref(),
+                        &plenty_ui::join::State::Ready { house },
+                    );
+                }
+            });
+        }),
+    );
+}
+
+/// Off the join screen (back, or Got it once joined): Settings › Plenty Connect for someone already using the app;
+/// joining at the very start counts as first open's choice, so the app opens as it would after first open.
+fn after_join(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui) {
+    if u.k.opened {
+        reload(win, phone, u);
+        u.settings_stack = vec![plenty_ui::settings::ids::CONNECT.into()];
+        show_settings(win, u);
+        return;
+    }
+    u.k.opened = true;
+    save(phone, u);
+    if needs_roles(phone, u.f) {
+        default_step_words(win, u.f);
+        win.set_screen(screen::DEFAULT);
+    } else {
+        reload(win, phone, u);
+        win.set_screen(screen::TABS);
+    }
+}
+
 /// Starts the app on its window. `opened`: where it was asked to open (`call` from the call notification).
 pub fn run(win: &TalkWindow, phone: Rc<dyn AppPhone>, opened: Option<String>) {
     let f = Flavour::from_package(&phone.package());
@@ -1553,6 +1670,7 @@ pub fn run(win: &TalkWindow, phone: Rc<dyn AppPhone>, opened: Option<String>) {
         ringing_shown: None,
         over_lock: false,
         more: more::More::default(),
+        join_link: None,
         phone: phone.clone(),
     }));
     // the person's own look (Make it yours, Accessibility), as 0.20.4 kept it
@@ -1656,6 +1774,9 @@ pub fn run(win: &TalkWindow, phone: Rc<dyn AppPhone>, opened: Option<String>) {
             s.before_call = win.get_screen();
             refresh_calls(win, phone.as_ref(), &mut s);
             win.set_screen(screen::CALL);
+        }
+        if let Some(link) = opened.as_deref().and_then(|o| o.strip_prefix(JOIN_PLACE)) {
+            start_join(win, phone.as_ref(), &mut s, link);
         }
     }
     // Hide from screenshots, the scheduled texts set again, App lock
@@ -1781,6 +1902,45 @@ fn wire(win: &TalkWindow, phone: Rc<dyn AppPhone>, u: Shared) {
     win.on_fo_link_pressed(with!(|w, p, s| {
         let _ = (&w, &s);
         p.open_link(PRIVACY);
+    }));
+
+    // the join screen (a plentyconnect://join link)
+    win.on_join_back(with!(|w, p, s| {
+        s.join_link = None;
+        after_join(&w, p, &mut s);
+    }));
+    win.on_join_pressed(with!(|w, p, s| {
+        let Some(link) = s.join_link.clone() else {
+            return;
+        };
+        if w.get_j_button() == plenty_ui::words::word("plenty_got_it") {
+            s.join_link = None;
+            after_join(&w, p, &mut s);
+            return;
+        }
+        let name = w.get_j_name().trim().to_string();
+        let given = (!w.get_j_locked() && !name.is_empty()).then_some(name);
+        show_join(&w, &link, None, &plenty_ui::join::State::Joining);
+        let weak = w.as_weak();
+        let shown = link.clone();
+        p.join(
+            link,
+            given,
+            Box::new(move |result| {
+                let _ = slint::invoke_from_event_loop(move || {
+                    if let Some(win) = weak.upgrade() {
+                        let state = match result {
+                            Ok(house) => plenty_ui::join::State::Joined { house },
+                            Err(e) if e.is_empty() => plenty_ui::join::State::Failed(
+                                talk_logic::w("plenty_connect_failed"),
+                            ),
+                            Err(e) => plenty_ui::join::State::Failed(e),
+                        };
+                        show_join(&win, &shown, None, &state);
+                    }
+                });
+            }),
+        );
     }));
 
     // the tabs

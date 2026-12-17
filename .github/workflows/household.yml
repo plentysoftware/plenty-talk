@@ -4,6 +4,8 @@ name: Household
 # on, made by tools/screens-household.mjs), the app opened with the household's join link and joined with its Join
 # button, then Plenty Core's screens check (plenty-core/tools/screens.py), as Plenty Connect's own Rust app is checked.
 # Screenshots and a report go to the ci-results branch: folder "household", or "household-<branch>" for a work branch.
+# Before the first start, tools/screens_seed.sh has the made-up person allow screenshots (a new install hides itself
+# from them until asked), as in Screens, so the pictures show the app; a broken seed fails the check.
 on:
   workflow_dispatch:
   push:
@@ -88,7 +90,8 @@ jobs:
           script: |
             adb install -r household.apk
             for p in POST_NOTIFICATIONS; do adb shell pm grant org.plentysoftware.talk.debug android.permission.$p || true; done
-            bash -c 'set -o pipefail; PLENTY_SCREEN_VARIANTS=normal python3 plenty-core/tools/screens.py org.plentysoftware.talk.debug out 2>&1 | tee -a build.log'
+            bash -c 'set -o pipefail; bash tools/screens_seed.sh org.plentysoftware.talk.debug 2>&1 | tee -a build.log'
+            bash -c 'set -o pipefail; PLENTY_SCREEN_VARIANTS=normal python3 plenty-core/tools/screens.py org.plentysoftware.talk.debug out 2>&1 | tee -a build.log || { echo "what was in front, and any crash:"; adb shell dumpsys activity activities | grep -m1 topResumedActivity; adb logcat -d -b crash | tail -80; exit 1; }'
       - name: Save the screenshots and report
         if: always()
         env:
