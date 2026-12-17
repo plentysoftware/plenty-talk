@@ -1,0 +1,118 @@
+# Screens check: org.plentysoftware.phone.debug
+
+## Problems
+
+None.
+
+## large-text
+
+- `001.png` large-text: first open 1
+- `002.png` large-text: first open 2
+- `003.png` large-text: main screen
+- `004.png` large-text: Settings
+- `005.png` large-text: Settings › Plenty Connect
+  - Plenty Connect: opened Plenty Connect
+- `006.png` large-text: Settings › Other ways to sync
+  - Other ways to sync: opened Other ways to sync
+  - Sync with another device, Off: did nothing on screen
+  - Sync through a folder, Off: did nothing on screen
+- `007.png` large-text: Settings › Your data
+  - Your data: opened Your data
+  - Choose what to export: opened another app or Android's own screen
+  - Choose what to import: opened another app or Android's own screen
+  - Transfer between devices: did nothing on screen
+  - What's stored: did nothing on screen
+- `008.png` large-text: Settings › Backups
+  - Backups: opened Backups
+  - Backup folder, Not chosen: opened another app or Android's own screen
+- `009.png` large-text: Settings › Backups › How often, Off (over the page)
+  - How often, Off: opened a dialog
+- `010.png` large-text: Settings › Backups › Keep, The newest 7 (a list of 9)
+  - Keep, The newest 7: opened a list of 9 choices
+- `011.png` large-text: Settings › Backups › Password for backups (switched)
+  - Password for backups: switched on, then back
+- `012.png` large-text: Settings › Backups › Cancel (over the page)
+  - Cancel: changed the page
+  - Back up now, Never: did nothing on screen
+  - Recycle bin: did nothing on screen
+- `013.png` large-text: Settings › Tabs
+  - Tabs: opened Tabs
+- `014.png` large-text: Settings › Tabs › Show the Calls tab (switched)
+  - Show the Calls tab: switched on, then back
+- `015.png` large-text: Settings › Tabs › Show the Contacts tab (switched)
+  - Show the Contacts tab: switched on, then back
+- `016.png` large-text: Settings › Calls and dialpad
+  - Calls and dialpad: opened Calls and dialpad
+- `017.png` large-text: Settings › Calls and dialpad › Show "Needs you" (switched)
+  - Show "Needs you": switched on, then back
+- `018.png` large-text: Settings › Calls and dialpad › Group calls from the same person (switched)
+  - Group calls from the same person: switched on, then back
+- `019.png` large-text: Settings › Calls and dialpad › Ask before calling (switched)
+  - Ask before calling: switched on, then back
+- `020.png` large-text: Settings › Calls and dialpad › Turn the screen off at your ear (switched)
+  - Turn the screen off at your ear: switched on, then back
+- `021.png` large-text: Settings › Calls and dialpad › Tap to answer (switched)
+  - Tap to answer: switched (no change shown), then back
+- `022.png` large-text: Settings › Calls and dialpad › Incoming calls full screen (switched)
+  - Incoming calls full screen: switched on, then back
+- `023.png` large-text: Settings › Calls and dialpad › Speed dial
+  - Speed dial: opened Speed dial
+  - Set: did nothing on screen
+  - 2, Not set: did nothing on screen
+  - 3, Not set: did nothing on screen
+  - 4, Not set: did nothing on screen
+  - 5, Not set: did nothing on screen
+  - 6, Not set: did nothing on screen
+  - 7, Not set: did nothing on screen
+  - 8, Not set: did nothing on screen
+  - 9, Not set: did nothing on screen
+- `024.png` large-text: Settings › Calls and dialpad › Open the dialpad when the app opens (switched)
+  - Open the dialpad when the app opens: switched on, then back
+- `025.png` large-text: Settings › Calls and dialpad › Hide dialpad numbers (switched)
+  - Hide dialpad numbers: switched on, then back
+- `026.png` large-text: Settings › Calls and dialpad › Vibrate on key press (switched)
+  - Vibrate on key press: switched on, then back
+- `027.png` large-text: Settings › Calls and dialpad › Key tones (switched)
+  - Key tones: switched on, then back
+  - Voicemail: did nothing on screen
+- `028.png` large-text: Settings › Contacts
+  - Contacts: opened Contacts
+  - Import contacts from a file: opened another app or Android's own screen
+- `029.png` large-text: Settings › Contacts › Merge duplicate contacts (switched)
+  - Merge duplicate contacts: switched on, then back
+- `030.png` large-text: Settings › Contacts › Show private contacts (switched)
+  - Show private contacts: switched on, then back
+- `031.png` large-text: Settings › Contacts › Start names with surname (switched)
+  - Start names with surname: switched on, then back
+- `032.png` large-text: Settings › Contacts › Format phone numbers (switched)
+  - Format phone numbers: switched on, then back
+- `033.png` large-text: Settings › Contacts › Only contacts with numbers (switched)
+  - Only contacts with numbers: switched on, then back
+- `034.png` large-text: Settings › Contacts › Show contact photos (switched)
+  - Show contact photos: switched on, then back
+- `035.png` large-text: Settings › Contacts › Show numbers in the list (switched)
+  - Show numbers in the list: switched on, then back
+- `036.png` large-text: Settings › Contacts › Emergency contacts
+  - Emergency contacts: opened Emergency contacts
+  - Your phone's emergency information: opened another app or Android's own screen
+- `037.png` large-text: Settings › Contacts › Birthdays in Plenty Calendar (over the page)
+  - Birthdays in Plenty Calendar: opened a dialog
+- `038.png` large-text: Settings › Contacts › Find duplicates
+  - Find duplicates: opened Find duplicates
+- `039.png` large-text: Settings › Blocking
+  - Blocking: opened Blocking
+- `040.png` large-text: Settings › Blocking › Blocked numbers
+  - Blocked numbers: opened Blocked numbers
+  - Import blocked numbers: opened another app or Android's own screen
+- `041.png` large-text: Settings › Blocking › Block numbers not in contacts (switched)
+  - Block numbers not in contacts: switched on, then back
+- `042.png` large-text: Settings › Blocking › Block hidden numbers (switched)
+  - Block hidden numbers: switched on, then back
+- `043.png` large-text: Settings › Blocking › Silence unknown callers (switched)
+  - Silence unknown callers: switched on, then back
+- `044.png` large-text: Settings › Blocking › Check calls and texts for scams (switched)
+  - Check calls and texts for scams: switched on, then back
+- `045.png` large-text: Settings › Blocking › Send scam numbers to voicemail (switched)
+  - Send scam numbers to voicemail: switched on, then back
+- `046.png` large-text: Settings › Accounts
+  - Accounts: opened Accounts
