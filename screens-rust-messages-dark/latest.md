@@ -1,9 +1,9 @@
 # screens-rust-messages-dark: success
 
-- commit: c3ed2d754c654bbbcacc69bc30ed7a1d67552950
+- commit: 8035152e93869fe075d1128baa860b21965fa90c
 - ref: rust
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50014955790
-- time: 2026-12-17T09:50:44Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50031976314
+- time: 2026-12-17T10:54:31Z
 
 ## Errors
 ```
@@ -115,7 +115,7 @@ There are no .so files available to package in the APK for arm64-v8a.
 > Task :shell:syncDebugLibJars
 > Task :shell:bundleDebugAar
 > Task :shell:assembleDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_4-1797499693706.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_4-1797503551160.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/plenty-talk/plenty-talk/android/build/reports/problems/problems-report.html
 
@@ -125,9 +125,9 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 1m 48s
+BUILD SUCCESSFUL in 1m 22s
 172 actionable tasks: 172 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
 screenshots allowed (shared_prefs/Prefs.xml)
-57 screenshots, 0 problems: out/report.md
+52 screenshots, 0 problems: out/report.md
 ```

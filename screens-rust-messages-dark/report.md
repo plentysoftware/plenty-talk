@@ -109,27 +109,16 @@ None.
   - Send scam numbers to voicemail: switched on, then back
 - `048.png` dark: Settings › Accounts
   - Accounts: opened Accounts
-  - Notifications: did nothing on screen
-- `049.png` dark: Settings › Permissions
+- `049.png` dark: Settings › Notifications
+  - Notifications: opened Notifications
+- `050.png` dark: Settings › Notifications › Sounds for people and groups
+  - Sounds for people and groups: opened Sounds for people and groups
+- `051.png` dark: Settings › Notifications › Muted conversations
+  - Muted conversations: opened Muted conversations
+  - Notification settings: opened another app or Android's own screen
+- `052.png` dark: Settings › Permissions
   - Permissions: opened Permissions
   - Contacts, Not allowed: opened another app or Android's own screen
   - Texts, Not allowed: opened another app or Android's own screen
   - Notifications, Allowed: opened another app or Android's own screen
   - App permissions: opened another app or Android's own screen
-- `050.png` dark: Settings › Make it yours
-  - Make it yours: opened Make it yours
-- `051.png` dark: Settings › Make it yours › Theme, Follow phone (over the page)
-  - Theme, Follow phone: opened a dialog
-- `052.png` dark: Settings › Make it yours › App colour (a list of 10)
-  - App colour: opened a list of 10 choices
-  - Accent: did nothing on screen
-- `053.png` dark: Settings › Make it yours › Same colours in every Plenty app (switched)
-  - Same colours in every Plenty app: switched on, then back
-- `054.png` dark: Settings › Make it yours › Style, Plenty (over the page)
-  - Style, Plenty: opened a dialog
-- `055.png` dark: Settings › Make it yours › Corners, Round (over the page)
-  - Corners, Round: opened a dialog
-- `056.png` dark: Settings › Make it yours › Spacing, Normal (over the page)
-  - Spacing, Normal: opened a dialog
-- `057.png` dark: Settings › Make it yours › Names under the tabs, Always (over the page)
-  - Names under the tabs, Always: opened a dialog
