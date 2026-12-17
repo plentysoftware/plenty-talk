@@ -90,33 +90,32 @@ None.
 - `039.png` small-phone: Settings › Contacts › Emergency contacts
   - Emergency contacts: opened Emergency contacts
   - Your phone's emergency information: opened another app or Android's own screen
-- `040.png` small-phone: Settings › Contacts › Birthdays in Plenty Calendar (over the page)
-  - Birthdays in Plenty Calendar: opened a dialog
-- `041.png` small-phone: Settings › Contacts › Find duplicates
+  - Birthdays in Plenty Calendar: did nothing on screen
+- `040.png` small-phone: Settings › Contacts › Find duplicates
   - Find duplicates: opened Find duplicates
-- `042.png` small-phone: Settings › Blocking
+- `041.png` small-phone: Settings › Blocking
   - Blocking: opened Blocking
-- `043.png` small-phone: Settings › Blocking › Blocked numbers
+- `042.png` small-phone: Settings › Blocking › Blocked numbers
   - Blocked numbers: opened Blocked numbers
   - Import blocked numbers: opened another app or Android's own screen
-- `044.png` small-phone: Settings › Blocking › Block numbers not in contacts (switched)
+- `043.png` small-phone: Settings › Blocking › Block numbers not in contacts (switched)
   - Block numbers not in contacts: switched on, then back
-- `045.png` small-phone: Settings › Blocking › Block hidden numbers (switched)
+- `044.png` small-phone: Settings › Blocking › Block hidden numbers (switched)
   - Block hidden numbers: switched on, then back
-- `046.png` small-phone: Settings › Blocking › Check calls and texts for scams (switched)
+- `045.png` small-phone: Settings › Blocking › Check calls and texts for scams (switched)
   - Check calls and texts for scams: switched on, then back
-- `047.png` small-phone: Settings › Blocking › Send scam numbers to voicemail (switched)
+- `046.png` small-phone: Settings › Blocking › Send scam numbers to voicemail (switched)
   - Send scam numbers to voicemail: switched on, then back
-- `048.png` small-phone: Settings › Accounts
+- `047.png` small-phone: Settings › Accounts
   - Accounts: opened Accounts
-- `049.png` small-phone: Settings › Notifications
+- `048.png` small-phone: Settings › Notifications
   - Notifications: opened Notifications
-- `050.png` small-phone: Settings › Notifications › Sounds for people and groups
+- `049.png` small-phone: Settings › Notifications › Sounds for people and groups
   - Sounds for people and groups: opened Sounds for people and groups
-- `051.png` small-phone: Settings › Notifications › Muted conversations
+- `050.png` small-phone: Settings › Notifications › Muted conversations
   - Muted conversations: opened Muted conversations
   - Notification settings: opened another app or Android's own screen
-- `052.png` small-phone: Settings › Permissions
+- `051.png` small-phone: Settings › Permissions
   - Permissions: opened Permissions
   - Contacts, Not allowed: opened another app or Android's own screen
   - Texts, Not allowed: opened another app or Android's own screen
