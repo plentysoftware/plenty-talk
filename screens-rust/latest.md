@@ -1,16 +1,16 @@
 # screens-rust: failure
 
-- commit: 0a7525955bd496bafd1487cd096e2bdedb429379
+- commit: 899226abc2b3a67bba2f6132f1857ec04096b9a0
 - ref: rust
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/49999715073
-- time: 2026-12-17T07:26:16Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50001465088
+- time: 2026-12-17T07:38:58Z
 
 ## Errors
 ```
 FAILURE: Build failed with an exception.
 
 * What went wrong:
-Execution failed for task ':app:packageMessagesDebug' (registered by plugin 'com.android.internal.application').
+Execution failed for task ':app:packageTalkDebug' (registered by plugin 'com.android.internal.application').
 > A failure occurred while executing com.android.build.gradle.tasks.PackageAndroidArtifact$IncrementalSplitterRunnable
 
 * Try:
@@ -18,110 +18,110 @@ Execution failed for task ':app:packageMessagesDebug' (registered by plugin 'com
 ```
 ## End of the log
 ```
-> Task :app:mergeLibDexContactsDebug
-> Task :shell:writeDebugAarMetadata
-> Task :app:checkContactsDebugAarMetadata
-> Task :app:mapContactsDebugSourceSetPaths
-> Task :app:compileContactsDebugNavigationResources
-> Task :app:mergeContactsDebugResources
-> Task :app:createContactsDebugCompatibleScreenManifests
-> Task :app:extractDeepLinksContactsDebug
-> Task :shell:extractDeepLinksDebug
+> Task :app:mergeLibDexPhoneDebug
+> Task :app:compressPhoneDebugJavaRes NO-SOURCE
+> Task :app:mergePhoneDebugJavaResource
+> Task :app:checkPhoneDebugAarMetadata
+> Task :app:mapPhoneDebugSourceSetPaths
+> Task :app:compilePhoneDebugNavigationResources
+> Task :app:mergePhoneDebugResources
+> Task :app:createPhoneDebugCompatibleScreenManifests
+> Task :app:extractDeepLinksPhoneDebug
 
-> Task :shell:processDebugManifest
-/home/runner/work/plenty-talk/plenty-talk/plenty-core/crates/plenty-shell/android/src/main/AndroidManifest.xml:95:9-96:96 Warning:
-	activity#com.journeyapps.barcodescanner.CaptureActivity@android:screenOrientation was tagged at AndroidManifest.xml:95 to replace other declarations but no other declaration present
-
-> Task :app:processContactsDebugMainManifest
+> Task :app:processPhoneDebugMainManifest
 /home/runner/work/plenty-talk/plenty-talk/android/app/src/main/AndroidManifest.xml:38:37-70 Warning:
 	android:extractNativeLibs should not be specified in this source AndroidManifest.xml file. See https://d.android.com/guide/topics/manifest/application-element#extractNativeLibs for more information.
 The AGP Upgrade Assistant can remove the attribute from the AndroidManifest.xml file and update the build file accordingly. See https://d.android.com/studio/build/agp-upgrade-assistant for more information.
 
-> Task :app:processContactsDebugManifest
-> Task :app:processContactsDebugManifestForPackage
-> Task :shell:mapDebugSourceSetPaths
-> Task :shell:compileDebugLibraryResources
-> Task :app:processContactsDebugResources
-> Task :app:dexBuilderContactsDebug
-> Task :app:mergeProjectDexContactsDebug
-> Task :app:mergeContactsDebugJniLibFolders
-> Task :shell:mergeDebugJniLibFolders
-> Task :shell:mergeDebugNativeLibs NO-SOURCE
-> Task :shell:copyDebugJniLibsProjectOnly
-> Task :app:mergeContactsDebugNativeLibs
+> Task :app:processPhoneDebugManifest
+> Task :app:processPhoneDebugManifestForPackage
+> Task :app:processPhoneDebugResources
+> Task :app:dexBuilderPhoneDebug
+> Task :app:mergeProjectDexPhoneDebug
+> Task :app:mergePhoneDebugJniLibFolders
+> Task :app:mergePhoneDebugNativeLibs
 
-> Task :app:stripContactsDebugDebugSymbols
+> Task :app:stripPhoneDebugDebugSymbols
 Unable to strip the following libraries, packaging them as they are: libc++_shared.so, libplenty_talk.so. Run with --info option to learn more.
 
-> Task :app:validateSigningContactsDebug
-> Task :app:writeContactsDebugAppMetadata
-> Task :app:writeContactsDebugSigningConfigVersions
+> Task :app:validateSigningPhoneDebug
+> Task :app:writePhoneDebugAppMetadata
+> Task :app:writePhoneDebugSigningConfigVersions
 
-> Task :app:packageContactsDebug
+> Task :app:packagePhoneDebug
 There are no .so files available to package in the APK for armeabi-v7a.
 There are no .so files available to package in the APK for arm64-v8a.
 
-> Task :app:createContactsDebugApkListingFileRedirect
-> Task :app:assembleContactsDebug
-> Task :app:preMessagesDebugBuild UP-TO-DATE
-> Task :app:mergeMessagesDebugNativeDebugMetadata NO-SOURCE
-> Task :app:generateMessagesDebugResValues
-> Task :app:generateMessagesDebugResources
-> Task :app:packageMessagesDebugResources
-> Task :app:processMessagesDebugNavigationResources
-> Task :app:parseMessagesDebugLocalResources
-> Task :app:generateMessagesDebugRFile
-> Task :app:compileMessagesDebugKotlin NO-SOURCE
-> Task :app:javaPreCompileMessagesDebug
-> Task :app:compileMessagesDebugJavaWithJavac NO-SOURCE
-> Task :app:generateMessagesDebugAssets UP-TO-DATE
-> Task :app:mergeMessagesDebugAssets
-> Task :app:compressMessagesDebugAssets
-> Task :app:generateMessagesDebugGlobalSynthetics
-> Task :app:checkMessagesDebugDuplicateClasses
-> Task :app:desugarMessagesDebugFileDependencies
-> Task :app:mergeExtDexMessagesDebug
-> Task :app:mergeLibDexMessagesDebug
-> Task :app:compressMessagesDebugJavaRes NO-SOURCE
-> Task :app:mergeMessagesDebugJavaResource
-> Task :app:checkMessagesDebugAarMetadata
-> Task :app:mapMessagesDebugSourceSetPaths
-> Task :app:compileMessagesDebugNavigationResources
-> Task :app:mergeMessagesDebugResources
-> Task :app:createMessagesDebugCompatibleScreenManifests
-> Task :app:extractDeepLinksMessagesDebug
+> Task :app:createPhoneDebugApkListingFileRedirect
+> Task :app:assemblePhoneDebug
+> Task :app:preTalkDebugBuild UP-TO-DATE
+> Task :app:mergeTalkDebugNativeDebugMetadata NO-SOURCE
+> Task :app:generateTalkDebugResValues
+> Task :app:generateTalkDebugResources
+> Task :app:packageTalkDebugResources
+> Task :app:processTalkDebugNavigationResources
+> Task :app:parseTalkDebugLocalResources
+> Task :app:generateTalkDebugRFile
+> Task :app:compileTalkDebugKotlin NO-SOURCE
+> Task :app:javaPreCompileTalkDebug
+> Task :app:compileTalkDebugJavaWithJavac NO-SOURCE
+> Task :app:generateTalkDebugAssets UP-TO-DATE
+> Task :app:mergeTalkDebugAssets
+> Task :app:compressTalkDebugAssets
+> Task :app:generateTalkDebugGlobalSynthetics
+> Task :app:checkTalkDebugDuplicateClasses
+> Task :app:desugarTalkDebugFileDependencies
+> Task :app:mergeExtDexTalkDebug
+> Task :app:mergeLibDexTalkDebug
+> Task :app:checkTalkDebugAarMetadata
+> Task :app:mapTalkDebugSourceSetPaths
+> Task :app:compileTalkDebugNavigationResources
+> Task :app:mergeTalkDebugResources
+> Task :app:createTalkDebugCompatibleScreenManifests
+> Task :app:extractDeepLinksTalkDebug
 
-> Task :app:processMessagesDebugMainManifest
+> Task :app:processTalkDebugMainManifest
+/home/runner/work/plenty-talk/plenty-talk/android/app/src/talk/AndroidManifest.xml:25:5-75 Warning:
+	Element uses-permission#android.permission.READ_PHONE_STATE at AndroidManifest.xml:25:5-75 duplicated with element declared at AndroidManifest.xml:6:5-75
 /home/runner/work/plenty-talk/plenty-talk/android/app/src/main/AndroidManifest.xml:38:37-70 Warning:
 	android:extractNativeLibs should not be specified in this source AndroidManifest.xml file. See https://d.android.com/guide/topics/manifest/application-element#extractNativeLibs for more information.
 The AGP Upgrade Assistant can remove the attribute from the AndroidManifest.xml file and update the build file accordingly. See https://d.android.com/studio/build/agp-upgrade-assistant for more information.
 
-> Task :app:processMessagesDebugManifest
-> Task :app:processMessagesDebugManifestForPackage
-> Task :app:processMessagesDebugResources
-> Task :app:dexBuilderMessagesDebug
-> Task :app:mergeProjectDexMessagesDebug
-> Task :app:mergeMessagesDebugJniLibFolders
-> Task :app:mergeMessagesDebugNativeLibs
+> Task :app:processTalkDebugManifest
+/home/runner/work/plenty-talk/plenty-talk/android/app/build/intermediates/merged_manifest/talkDebug/processTalkDebugMainManifest/AndroidManifest.xml:32:5-75 Warning:
+	Element uses-permission#android.permission.READ_PHONE_STATE at AndroidManifest.xml:32:5-75 duplicated with element declared at AndroidManifest.xml:13:5-75
+/home/runner/work/plenty-talk/plenty-talk/android/app/build/intermediates/merged_manifest/talkDebug/processTalkDebugMainManifest/AndroidManifest.xml:32:5-75 Warning:
+	Element uses-permission#android.permission.READ_PHONE_STATE at AndroidManifest.xml:32:5-75 duplicated with element declared at AndroidManifest.xml:13:5-75
 
-> Task :app:stripMessagesDebugDebugSymbols
+> Task :app:processTalkDebugManifestForPackage
+> Task :app:processTalkDebugResources
+> Task :app:dexBuilderTalkDebug
+> Task :app:mergeProjectDexTalkDebug
+> Task :app:compressTalkDebugJavaRes NO-SOURCE
+> Task :app:mergeTalkDebugJavaResource
+> Task :app:mergeTalkDebugJniLibFolders
+> Task :app:mergeTalkDebugNativeLibs
+
+> Task :app:stripTalkDebugDebugSymbols
 Unable to strip the following libraries, packaging them as they are: libc++_shared.so, libplenty_talk.so. Run with --info option to learn more.
 
-> Task :app:validateSigningMessagesDebug
-> Task :app:writeMessagesDebugAppMetadata
-> Task :app:writeMessagesDebugSigningConfigVersions
+> Task :app:validateSigningTalkDebug
+> Task :app:writeTalkDebugAppMetadata
+> Task :app:writeTalkDebugSigningConfigVersions
 
-> Task :app:packageMessagesDebug FAILED
+> Task :app:packageTalkDebug
 There are no .so files available to package in the APK for armeabi-v7a.
 There are no .so files available to package in the APK for arm64-v8a.
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_4-1797492145881.json
+
+> Task :app:packageTalkDebug FAILED
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_4-1797492861881.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/plenty-talk/plenty-talk/android/build/reports/problems/problems-report.html
 
 FAILURE: Build failed with an exception.
 
 * What went wrong:
-Execution failed for task ':app:packageMessagesDebug' (registered by plugin 'com.android.internal.application').
+Execution failed for task ':app:packageTalkDebug' (registered by plugin 'com.android.internal.application').
 > A failure occurred while executing com.android.build.gradle.tasks.PackageAndroidArtifact$IncrementalSplitterRunnable
 
 * Try:
@@ -136,6 +136,6 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD FAILED in 1m 10s
-86 actionable tasks: 86 executed
+BUILD FAILED in 1m 45s
+156 actionable tasks: 156 executed
 ```
