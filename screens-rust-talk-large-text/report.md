@@ -73,11 +73,75 @@ None.
 - `026.png` large-text: Settings › Calls and dialpad › Hide dialpad numbers (switched)
   - Hide dialpad numbers: switched on, then back
 - `027.png` large-text: Settings › Calls and dialpad › Vibrate on key press (switched)
-  - Vibrate on key press: switched (no change shown), then back
+  - Vibrate on key press: switched on, then back
 - `028.png` large-text: Settings › Calls and dialpad › Key tones (switched)
   - Key tones: switched on, then back
-- `029.png` large-text: Settings › Voicemail
-  - Voicemail: opened Voicemail
-- `030.png` large-text: Settings › Voicemail › Voicemail (over the page)
-  - Voicemail: changed the page
-  - (came back to Voicemail, not Settings)
+  - Voicemail: did nothing on screen
+- `029.png` large-text: Settings › Messages
+  - Messages: opened Messages
+- `030.png` large-text: Settings › Messages › Show character count (switched)
+  - Show character count: switched on, then back
+- `031.png` large-text: Settings › Messages › Use simple characters (switched)
+  - Use simple characters: switched on, then back
+- `032.png` large-text: Settings › Messages › Enter key sends (switched)
+  - Enter key sends: switched on, then back
+- `033.png` large-text: Settings › Messages › Delivery reports (switched)
+  - Delivery reports: switched on, then back
+- `034.png` large-text: Settings › Messages › Send long texts as picture messages (switched)
+  - Send long texts as picture messages: switched (no change shown), then back
+- `035.png` large-text: Settings › Messages › Send group texts as picture messages (switched)
+  - Send group texts as picture messages: switched on, then back
+- `036.png` large-text: Settings › Messages › As big as my carrier allows (switched)
+  - As big as my carrier allows: switched on, then back
+- `037.png` large-text: Settings › Messages › Copy button for codes (switched)
+  - Copy button for codes: switched on, then back
+- `038.png` large-text: Settings › Messages › Tidy away codes after a day (switched)
+  - Tidy away codes after a day: switched on, then back
+- `039.png` large-text: Settings › Messages › Quick replies
+  - Quick replies: opened Quick replies
+  - Add: did nothing on screen
+- `040.png` large-text: Settings › Messages › Archived conversations
+  - Archived conversations: opened Archived conversations
+- `041.png` large-text: Settings › Messages › Keep chats archived (switched)
+  - Keep chats archived: switched on, then back
+- `042.png` large-text: Settings › Messages › Use the recycle bin (switched)
+  - Use the recycle bin: switched on, then back
+- `043.png` large-text: Settings › Contacts
+  - Contacts: opened Contacts
+  - Import contacts from a file: opened another app or Android's own screen
+- `044.png` large-text: Settings › Contacts › Merge duplicate contacts (switched)
+  - Merge duplicate contacts: switched on, then back
+- `045.png` large-text: Settings › Contacts › Show private contacts (switched)
+  - Show private contacts: switched on, then back
+- `046.png` large-text: Settings › Contacts › Start names with surname (switched)
+  - Start names with surname: switched on, then back
+- `047.png` large-text: Settings › Contacts › Format phone numbers (switched)
+  - Format phone numbers: switched on, then back
+- `048.png` large-text: Settings › Contacts › Only contacts with numbers (switched)
+  - Only contacts with numbers: switched on, then back
+- `049.png` large-text: Settings › Contacts › Show contact photos (switched)
+  - Show contact photos: switched on, then back
+- `050.png` large-text: Settings › Contacts › Show numbers in the list (switched)
+  - Show numbers in the list: switched on, then back
+- `051.png` large-text: Settings › Contacts › Emergency contacts
+  - Emergency contacts: opened Emergency contacts
+  - Your phone's emergency information: opened another app or Android's own screen
+- `052.png` large-text: Settings › Contacts › Birthdays in Plenty Calendar (over the page)
+  - Birthdays in Plenty Calendar: opened a dialog
+- `053.png` large-text: Settings › Contacts › Find duplicates
+  - Find duplicates: opened Find duplicates
+- `054.png` large-text: Settings › Blocking
+  - Blocking: opened Blocking
+- `055.png` large-text: Settings › Blocking › Blocked numbers
+  - Blocked numbers: opened Blocked numbers
+  - Import blocked numbers: opened another app or Android's own screen
+- `056.png` large-text: Settings › Blocking › Block numbers not in contacts (switched)
+  - Block numbers not in contacts: switched on, then back
+- `057.png` large-text: Settings › Blocking › Block hidden numbers (switched)
+  - Block hidden numbers: switched on, then back
+- `058.png` large-text: Settings › Blocking › Silence unknown callers (switched)
+  - Silence unknown callers: switched on, then back
+- `059.png` large-text: Settings › Blocking › Check calls and texts for scams (switched)
+  - Check calls and texts for scams: switched on, then back
+- `060.png` large-text: Settings › Blocking › Send scam numbers to voicemail (switched)
+  - Send scam numbers to voicemail: switched on, then back
