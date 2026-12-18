@@ -322,7 +322,11 @@ pub(crate) fn refresh(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, which:
                 } else {
                     "talk_pin_conversation"
                 }),
-                tap: format!("{}:{}", if pinned { "unpin_conv" } else { "pin_conv" }, c.thread),
+                tap: format!(
+                    "{}:{}",
+                    if pinned { "unpin_conv" } else { "pin_conv" },
+                    c.thread
+                ),
                 ..lists::Item::default()
             });
             page.items.push(lists::Item {
