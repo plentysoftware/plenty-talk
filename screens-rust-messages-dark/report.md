@@ -42,7 +42,7 @@ The app's language: en-AU.
   - Share: opened another app or Android's own screen
 - `017.png` dark: Settings › Your data › Transfer between devices › Send to a device nearby (over the page)
   - Send to a device nearby: opened a dialog
-  - From a file: did nothing on screen
+  - From a file: opened another app or Android's own screen
   - What's stored: did nothing on screen
 - `018.png` dark: Settings › Backups
   - Backups: opened Backups
@@ -106,7 +106,7 @@ The app's language: en-AU.
 - `047.png` dark: Settings › Messages › Keep chats archived (switched)
   - Keep chats archived: switched on, then back
 - `048.png` dark: Settings › Messages › Use the recycle bin (switched)
-  - Use the recycle bin: switched on, then back
+  - Use the recycle bin: switched (no change shown), then back
 - `049.png` dark: Settings › Contacts
   - Contacts: opened Contacts
 - `050.png` dark: Settings › Contacts › Tapping a contact, Opens their page (over the page)
@@ -150,84 +150,106 @@ The app's language: en-AU.
   - Check calls and texts for scams: switched on, then back
 - `068.png` dark: Settings › Blocking and scams › Send scam numbers to voicemail (switched)
   - Send scam numbers to voicemail: switched (no change shown), then back
-  - Accounts: did nothing on screen
-- `069.png` dark: Settings › Notifications
+- `069.png` dark: Settings › Accounts
+  - Accounts: opened Accounts
+- `070.png` dark: Settings › Accounts › This phone, 0 shown (over the page)
+  - This phone, 0 shown: changed the page
+- `071.png` dark: Settings › Accounts › This phone, Hidden (over the page)
+  - This phone, Hidden: changed the page
+- `072.png` dark: Settings › Accounts › New contacts go to, This phone (over the page)
+  - New contacts go to, This phone: opened a dialog
+- `073.png` dark: Settings › Notifications
   - Notifications: opened Notifications
-- `070.png` dark: Settings › Notifications › Sounds for people and groups
+- `074.png` dark: Settings › Notifications › Sounds for people and groups
   - Sounds for people and groups: opened Sounds for people and groups
-- `071.png` dark: Settings › Notifications › Muted conversations
+- `075.png` dark: Settings › Notifications › Muted conversations
   - Muted conversations: opened Muted conversations
   - Notification settings: opened another app or Android's own screen
-- `072.png` dark: Settings › Permissions
+- `076.png` dark: Settings › Permissions
   - Permissions: opened Permissions
   - Contacts, Not allowed: opened another app or Android's own screen
   - Texts, Not allowed: opened another app or Android's own screen
   - Notifications, Allowed: opened another app or Android's own screen
   - App permissions: opened another app or Android's own screen
-  - Make it yours: did nothing on screen
-- `073.png` dark: Settings › Accessibility
+- `077.png` dark: Settings › Make it yours
+  - Make it yours: opened Make it yours
+- `078.png` dark: Settings › Make it yours › Theme, True black (over the page)
+  - Theme, True black: opened a dialog
+- `079.png` dark: Settings › Make it yours › App colour (a list of 10)
+  - App colour: opened a list of 10 choices
+  - Accent: did nothing on screen
+- `080.png` dark: Settings › Make it yours › Same colours in every Plenty app (switched)
+  - Same colours in every Plenty app: switched on, then back
+- `081.png` dark: Settings › Make it yours › Style, Plenty (over the page)
+  - Style, Plenty: opened a dialog
+  - Corners, Round: did nothing on screen
+- `082.png` dark: Settings › Make it yours › Spacing, Normal (over the page)
+  - Spacing, Normal: opened a dialog
+- `083.png` dark: Settings › Make it yours › Names under the tabs, Always (over the page)
+  - Names under the tabs, Always: opened a dialog
+- `084.png` dark: Settings › Accessibility
   - Accessibility: opened Accessibility
-- `074.png` dark: Settings › Accessibility › Text size, Normal (over the page)
+- `085.png` dark: Settings › Accessibility › Text size, Normal (over the page)
   - Text size, Normal: opened a dialog
-- `075.png` dark: Settings › Accessibility › Bold text. Heavier letters everywhere, easier to read. (switched)
+- `086.png` dark: Settings › Accessibility › Bold text. Heavier letters everywhere, easier to read. (switched)
   - Bold text. Heavier letters everywhere, easier to read.: switched on, then back
-- `076.png` dark: Settings › Accessibility › Bold text (switched)
+- `087.png` dark: Settings › Accessibility › Bold text (switched)
   - Bold text: switched on, then back
-- `077.png` dark: Settings › Accessibility › High contrast (switched)
+- `088.png` dark: Settings › Accessibility › High contrast (switched)
   - High contrast: switched on, then back
-- `078.png` dark: Settings › Accessibility › Easier reading spacing. More space between letters and lines. Can help with dyslexia. (switched)
+- `089.png` dark: Settings › Accessibility › Easier reading spacing. More space between letters and lines. Can help with dyslexia. (switched)
   - Easier reading spacing. More space between letters and lines. Can help with dyslexia.: switched on, then back
-- `079.png` dark: Settings › Accessibility › Easier reading spacing (switched)
+- `090.png` dark: Settings › Accessibility › Easier reading spacing (switched)
   - Easier reading spacing: switched on, then back
-- `080.png` dark: Settings › Accessibility › Show ticks on switches (switched)
+- `091.png` dark: Settings › Accessibility › Show ticks on switches (switched)
   - Show ticks on switches: switched on, then back
-- `081.png` dark: Settings › Accessibility › Bigger buttons. Every button, tab and row at least finger-sized. (switched)
+- `092.png` dark: Settings › Accessibility › Bigger buttons. Every button, tab and row at least finger-sized. (switched)
   - Bigger buttons. Every button, tab and row at least finger-sized.: switched on, then back
-- `082.png` dark: Settings › Accessibility › Bigger buttons (switched)
+- `093.png` dark: Settings › Accessibility › Bigger buttons (switched)
   - Bigger buttons: switched on, then back
-- `083.png` dark: Settings › Accessibility › No swiping. Nothing happens by swiping; use the buttons instead. (switched)
+- `094.png` dark: Settings › Accessibility › No swiping. Nothing happens by swiping; use the buttons instead. (switched)
   - No swiping. Nothing happens by swiping; use the buttons instead.: switched on, then back
-- `084.png` dark: Settings › Accessibility › No swiping (switched)
+- `095.png` dark: Settings › Accessibility › No swiping (switched)
   - No swiping: switched on, then back
-- `085.png` dark: Settings › Accessibility › Less motion (switched)
+- `096.png` dark: Settings › Accessibility › Less motion (switched)
   - Less motion: switched on, then back
-- `086.png` dark: Settings › Accessibility › Messages stay longer. Short messages at the bottom of the screen stay longer. (switched)
+- `097.png` dark: Settings › Accessibility › Messages stay longer. Short messages at the bottom of the screen stay longer. (switched)
   - Messages stay longer. Short messages at the bottom of the screen stay longer.: switched on, then back
-- `087.png` dark: Settings › Accessibility › Messages stay longer (switched)
+- `098.png` dark: Settings › Accessibility › Messages stay longer (switched)
   - Messages stay longer: switched on, then back
   - Phone's accessibility settings: opened another app or Android's own screen
-- `088.png` dark: Settings › Language and region
+- `099.png` dark: Settings › Language and region
   - Language and region: opened Language and region
-- `089.png` dark: Settings › Language and region › Language, English (over the page)
+- `100.png` dark: Settings › Language and region › Language, English (over the page)
   - Language, English: opened a dialog
-- `090.png` dark: Settings › Language and region › Region, As the phone: Australia (a list of 9)
+- `101.png` dark: Settings › Language and region › Region, As the phone: Australia (a list of 9)
   - Region, As the phone: Australia: opened a list of 9 choices
-- `091.png` dark: Settings › Language and region › Format
+- `102.png` dark: Settings › Language and region › Format
   - Format: opened Format
-- `092.png` dark: Settings › Language and region › Format › Units, Region default: Metric (over the page)
+- `103.png` dark: Settings › Language and region › Format › Units, Region default: Metric (over the page)
   - Units, Region default: Metric: opened a dialog
-- `093.png` dark: Settings › Language and region › Format › Temperature, Region default: Celsius (°C) (over the page)
+- `104.png` dark: Settings › Language and region › Format › Temperature, Region default: Celsius (°C) (over the page)
   - Temperature, Region default: Celsius (°C): opened a dialog
-- `094.png` dark: Settings › Language and region › Format › Currency, Region default: AUD (a list of 9)
+- `105.png` dark: Settings › Language and region › Format › Currency, Region default: AUD (a list of 9)
   - Currency, Region default: AUD: opened a list of 9 choices
-- `095.png` dark: Settings › Language and region › Format › Thousands marks, $1,234.00 (over the page)
+- `106.png` dark: Settings › Language and region › Format › Thousands marks, $1,234.00 (over the page)
   - Thousands marks, $1,234.00: opened a dialog
-- `096.png` dark: Settings › Language and region › Format › Energy, Region default: Kilojoules (kJ) (over the page)
+- `107.png` dark: Settings › Language and region › Format › Energy, Region default: Kilojoules (kJ) (over the page)
   - Energy, Region default: Kilojoules (kJ): opened a dialog
   - Date format, Region default: 18/12/2026: did nothing on screen
-- `097.png` dark: Settings › Language and region › Format › Time format, Region default: 12-hour (over the page)
+- `108.png` dark: Settings › Language and region › Format › Time format, Region default: 12-hour (over the page)
   - Time format, Region default: 12-hour: opened a dialog
-- `098.png` dark: Settings › Language and region › Format › First day of the week, Region default: Monday (over the page)
+- `109.png` dark: Settings › Language and region › Format › First day of the week, Region default: Monday (over the page)
   - First day of the week, Region default: Monday: opened a dialog
-- `099.png` dark: Settings › Format
+- `110.png` dark: Settings › Format
   - Format: opened Format
-- `100.png` dark: Settings › Privacy and security
+- `111.png` dark: Settings › Privacy and security
   - Privacy and security: opened Privacy and security
-- `101.png` dark: Settings › Privacy and security › App lock, Off (a list of 16)
+- `112.png` dark: Settings › Privacy and security › App lock, Off (a list of 16)
   - App lock, Off: opened a list of 16 choices
-- `102.png` dark: Settings › Privacy and security › Hide from screenshots (switched)
+- `113.png` dark: Settings › Privacy and security › Hide from screenshots (switched)
   - Hide from screenshots: switched on, then back
-- `103.png` dark: Settings › Help
+- `114.png` dark: Settings › Help
   - Help: opened Help
   - How do I make Talk my phone and texting app?: did nothing on screen
   - Where are my calls, texts and contacts?: did nothing on screen
@@ -237,13 +259,13 @@ The app's language: en-AU.
   - How do I keep my things safe?: did nothing on screen
   - How do I get updates?: did nothing on screen
   - More help on the web: opened another app or Android's own screen
-- `104.png` dark: Settings › About
+- `115.png` dark: Settings › About
   - About: opened About
-- `105.png` dark: Settings › About › App version, 0.22.0 (over the page)
+- `116.png` dark: Settings › About › App version, 0.22.0 (over the page)
   - App version, 0.22.0: changed the page
-- `106.png` dark: Settings › About › Core version, 0.33.0 (over the page)
+- `117.png` dark: Settings › About › Core version, 0.33.0 (over the page)
   - Core version, 0.33.0: changed the page
   - Made by, Plenty Software: opened another app or Android's own screen
   - What's new: opened another app or Android's own screen
   - Privacy: opened another app or Android's own screen
-  - Plenty Software: opened another app or Android's own screen
+  - Plenty Software: did nothing on screen
