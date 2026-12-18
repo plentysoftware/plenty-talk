@@ -79,11 +79,12 @@ The app's language: en-AU.
   - Show contact photos: switched (no change shown), then back
 - `032.png` sideways: Settings › Contacts › Show numbers in the list (switched)
   - Show numbers in the list: switched on, then back
-  - Emergency contacts: did nothing on screen
-- `033.png` sideways: Settings › Contacts › Birthdays in Plenty Calendar (over the page)
+- `033.png` sideways: Settings › Contacts › Emergency contacts
+  - Emergency contacts: opened Emergency contacts
+  - Your phone's emergency information: opened another app or Android's own screen
+- `034.png` sideways: Settings › Contacts › Birthdays in Plenty Calendar (over the page)
   - Birthdays in Plenty Calendar: opened a dialog
-- `034.png` sideways: Settings › Contacts › Find duplicates
-  - Find duplicates: opened Find duplicates
+  - Find duplicates: did nothing on screen
   - Blocking and scams: did nothing on screen
 - `035.png` sideways: Settings › Accounts
   - Accounts: opened Accounts
@@ -103,19 +104,19 @@ The app's language: en-AU.
   - App permissions: did nothing on screen
 - `041.png` sideways: Settings › Make it yours
   - Make it yours: opened Make it yours
-- `042.png` sideways: Settings › Make it yours › Theme, True black (over the page)
-  - Theme, True black: opened a dialog
-- `043.png` sideways: Settings › Make it yours › App colour (a list of 10)
+  - Theme, True black: did nothing on screen
+- `042.png` sideways: Settings › Make it yours › App colour (a list of 10)
   - App colour: opened a list of 10 choices
-- `044.png` sideways: Settings › Make it yours › Accent (a list of 10)
+- `043.png` sideways: Settings › Make it yours › Accent (a list of 10)
   - Accent: opened a list of 10 choices
-- `045.png` sideways: Settings › Make it yours › Same colours in every Plenty app (switched)
+- `044.png` sideways: Settings › Make it yours › Same colours in every Plenty app (switched)
   - Same colours in every Plenty app: switched on, then back
-- `046.png` sideways: Settings › Make it yours › Style, Plenty (over the page)
+- `045.png` sideways: Settings › Make it yours › Style, Plenty (over the page)
   - Style, Plenty: opened a dialog
-- `047.png` sideways: Settings › Make it yours › Corners, Round (over the page)
+- `046.png` sideways: Settings › Make it yours › Corners, Round (over the page)
   - Corners, Round: opened a dialog
-  - Spacing, Normal: did nothing on screen
+- `047.png` sideways: Settings › Make it yours › Spacing, Normal (over the page)
+  - Spacing, Normal: opened a dialog
 - `048.png` sideways: Settings › Accessibility
   - Accessibility: opened Accessibility
 - `049.png` sideways: Settings › Accessibility › Text size, Normal (over the page)
@@ -171,23 +172,20 @@ The app's language: en-AU.
   - First day of the week, Region default: Monday: did nothing on screen
 - `073.png` sideways: Settings › Format
   - Format: opened Format
-  - Privacy and security: did nothing on screen
-- `074.png` sideways: Settings › Help
-  - Help: opened Help
-  - How do I make Talk my phone and texting app?: did nothing on screen
-  - Where are my calls, texts and contacts?: did nothing on screen
-  - Is it really free? What's the catch?: did nothing on screen
-  - Do I need a server or an account?: did nothing on screen
-  - How do I keep my things safe?: did nothing on screen
-  - How do I get updates?: did nothing on screen
-  - More help on the web: opened another app or Android's own screen
-- `075.png` sideways: Settings › About
+- `074.png` sideways: Settings › Privacy and security
+  - Privacy and security: opened Privacy and security
+- `075.png` sideways: Settings › Privacy and security › App lock, Off (a list of 12)
+  - App lock, Off: opened a list of 12 choices
+- `076.png` sideways: Settings › Privacy and security › Hide from screenshots (switched)
+  - Hide from screenshots: switched on, then back
+  - Help: did nothing on screen
+- `077.png` sideways: Settings › About
   - About: opened About
-- `076.png` sideways: Settings › About › App version, 0.22.0 (over the page)
+- `078.png` sideways: Settings › About › App version, 0.22.0 (over the page)
   - App version, 0.22.0: changed the page
-- `077.png` sideways: Settings › About › Core version, 0.33.0 (over the page)
+- `079.png` sideways: Settings › About › Core version, 0.33.0 (over the page)
   - Core version, 0.33.0: changed the page
   - Made by, Plenty Software: opened another app or Android's own screen
-  - What's new: did nothing on screen
+  - What's new: opened another app or Android's own screen
   - Privacy: opened another app or Android's own screen
   - Plenty Software: opened another app or Android's own screen
