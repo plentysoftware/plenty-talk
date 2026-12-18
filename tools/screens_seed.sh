@@ -13,6 +13,7 @@ kept="<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
 <map>
     <boolean name=\"plenty_screenshots_asked\" value=\"true\" />
     <boolean name=\"plenty_secure_screen\" value=\"false\" />
+    <int name=\"plenty_theme_mode\" value=\"3\" />
 </map>"
 # handed over as base64 inside the command (adb exec-in's stdin didn't reach run-as on the emulator)
 b64="$(printf '%s' "$kept" | base64 -w0)"

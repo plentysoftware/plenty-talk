@@ -21,6 +21,8 @@ pub(crate) struct Listing {
     pub vcard: Vec<Contact>,
     /// The call a note is being written for: (call id, start).
     note_for: Option<(String, i64)>,
+    /// Select calls: the call lines picked (places in the call list).
+    picked: Vec<usize>,
 }
 
 impl Listing {
@@ -104,6 +106,9 @@ pub(crate) fn open(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, which: &s
         u.more.list.back_to = here;
     }
     u.more.list.about = about.to_string();
+    if which == kind::SELECT_CALLS {
+        u.more.list.picked.clear();
+    }
     win.set_list_search(SharedString::new());
     win.set_list_add_text(SharedString::new());
     refresh(win, phone, u, which);
@@ -121,6 +126,48 @@ fn extras_text(u: &Ui, key: &str) -> String {
         Some(v) => v.to_string(),
         None => String::new(),
     }
+}
+
+/// Blocked words, as 0.20.4 kept them (`blocked_keywords` in `Prefs`).
+fn blocked_words(u: &Ui) -> Vec<String> {
+    u.k.get(talk::settings::MAIN, "blocked_keywords")
+        .and_then(|v| serde_json::from_value(v).ok())
+        .unwrap_or_default()
+}
+
+fn keep_blocked_words(phone: &dyn AppPhone, u: &mut Ui, words: &[String]) {
+    u.k.set(
+        talk::settings::MAIN,
+        "blocked_keywords",
+        serde_json::json!(words),
+    );
+    crate::save(phone, u);
+}
+
+/// Deletes call lines (every call in each) from the call log; the next sync takes them from the other devices.
+fn delete_lines(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, lines: &[usize]) -> bool {
+    let ids: Vec<String> = lines
+        .iter()
+        .filter_map(|i| u.lines.get(*i))
+        .flat_map(|g| g.calls.iter().map(|c| c.id.clone()))
+        .collect();
+    if ids.is_empty() {
+        return false;
+    }
+    if !phone.delete_calls(&ids) {
+        done(win, "talk_calls_not_deleted");
+        return false;
+    }
+    crate::load_calls(phone, u);
+    win.set_undo_label(SharedString::new());
+    win.set_message(fill("talk_calls_deleted", &[&ids.len().to_string()]).into());
+    true
+}
+
+/// Clears the whole call history (Settings › Calls and dialpad › Clear call history, after the question).
+pub(crate) fn clear_calls(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui) {
+    let all: Vec<usize> = (0..u.lines.len()).collect();
+    delete_lines(win, phone, u, &all);
 }
 
 fn replies(u: &Ui) -> Vec<String> {
@@ -171,8 +218,36 @@ pub(crate) fn refresh(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, which:
                     .unwrap_or_else(|| talk::numbers::format_au(&number))
             };
             let note = |id: &str, start: i64| talk::notes::note(&u.k.notes, id, start);
-            lists::call_details(g, &title, &note, &when(phone))
+            let blocked = phone.blocked().unwrap_or_default();
+            let digits = talk::numbers::digits(&number);
+            let known = u.contacts.iter().find(|c| {
+                c.contact
+                    .phones
+                    .iter()
+                    .any(|p| talk::numbers::same(&p.value, &number))
+            });
+            let can = lists::DetailsCan {
+                contact: known.map(|c| c.lookup.clone()),
+                blocked: blocked.iter().any(|b| talk::numbers::same(b, &number)),
+                reported: !digits.is_empty() && u.k.scam_own().reported.contains(&digits),
+                verdict: talk_logic::answers::verdict_words(&talk_logic::answers::scam_verdict(
+                    &u.k,
+                    &phone.country_code(),
+                    &number,
+                    known.is_some(),
+                )),
+                line: about.parse().unwrap_or(0),
+            };
+            lists::call_details(g, &title, &note, &when(phone), &can)
         }
+        kind::SELECT_CALLS => {
+            let picked = u.more.list.picked.clone();
+            let title_of = |n: &str| u.name_for(n).unwrap_or_else(|| talk::numbers::format_au(n));
+            lists::select_calls(&u.lines, &picked, &title_of, &when(phone))
+        }
+        kind::BLOCKED_WORDS => lists::blocked_words(&blocked_words(u)),
+        kind::PIN_PICK => crate::people::pin_pick(u, &query),
+        kind::SPEED_PICK => crate::people::speed_pick(u, &query, &about),
         kind::CONFERENCE => {
             let now = phone.calls_now();
             let members: Vec<lists::Member> = now
@@ -473,6 +548,7 @@ pub(crate) fn act(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, what: &str
                     .into(),
             );
             u.more.list.note_for = Some((id, start));
+            u.more.text_for = None;
             win.set_dialog(3);
         }
         "split" | "hangup" => {
@@ -502,6 +578,97 @@ pub(crate) fn act(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, what: &str
         "add_contact" => {
             crate::more::open_edit(win, phone, u, None);
             crate::more::prefill_number(win, u, arg);
+        }
+        "copy" => {
+            phone.copy_text(&tw("talk_this_number"), arg);
+            done(win, "talk_copied");
+        }
+        "scam" => {
+            if u.k.report_scam(arg, phone.now()) {
+                // a report takes back an earlier Not a scam
+                let d = talk::numbers::digits(arg);
+                u.k.not_scam.retain(|x| *x != d);
+                crate::save(phone, u);
+                done(win, "talk_scam_reported");
+            } else {
+                done(win, "talk_not_saved");
+            }
+            refresh(win, phone, u, &which);
+        }
+        "not_scam" => {
+            u.k.mark_not_scam(arg);
+            crate::save(phone, u);
+            done(win, "talk_scam_cleared");
+            refresh(win, phone, u, &which);
+        }
+        "delete_calls" => {
+            let line: usize = arg.parse().unwrap_or(usize::MAX);
+            if delete_lines(win, phone, u, &[line]) {
+                crate::show_tab(win, phone, u);
+                win.set_screen(screen::TABS);
+            }
+        }
+        "pick_call" => {
+            if let Ok(i) = arg.parse::<usize>() {
+                let picked = &mut u.more.list.picked;
+                if picked.contains(&i) {
+                    picked.retain(|x| *x != i);
+                } else {
+                    picked.push(i);
+                }
+            }
+            refresh(win, phone, u, &which);
+        }
+        "delete_picked" => {
+            let picked = std::mem::take(&mut u.more.list.picked);
+            delete_lines(win, phone, u, &picked);
+            refresh(win, phone, u, &which);
+        }
+        "reply_edit" => {
+            if let Some(r) = arg
+                .parse::<usize>()
+                .ok()
+                .and_then(|i| replies(u).get(i).cloned())
+            {
+                u.more.text_for = Some(format!("reply:{arg}"));
+                win.set_note_title(tw("talk_change_reply").into());
+                win.set_note_hint(tw("talk_new_reply").into());
+                win.set_note_text(r.into());
+                win.set_dialog(3);
+            }
+        }
+        "speed_pick" => {
+            open(win, phone, u, kind::SPEED_PICK, arg);
+        }
+        "speed_set" => {
+            let mut parts = arg.splitn(2, ':');
+            let key = parts.next().unwrap_or("");
+            let number = parts.next().unwrap_or("");
+            let names = |n: &str| u.name_for(n);
+            if let Some(t) =
+                lists::set_speed_dial(&u.k.text("speed_dial"), &format!("{key} {number}"), &names)
+            {
+                u.k.set(
+                    talk::settings::MAIN,
+                    "speed_dial",
+                    serde_json::Value::String(t),
+                );
+                crate::save(phone, u);
+            }
+            open(win, phone, u, kind::SPEED_DIAL, "");
+        }
+        "word_remove" => {
+            let mut words = blocked_words(u);
+            if let Ok(i) = arg.parse::<usize>() {
+                if i < words.len() {
+                    words.remove(i);
+                }
+            }
+            keep_blocked_words(phone, u, &words);
+            refresh(win, phone, u, &which);
+        }
+        "pin" => {
+            crate::people::pin(win, phone, u, arg);
         }
         "mute" => {
             let mut p = arg.split(':');
@@ -585,6 +752,12 @@ pub(crate) fn act(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, what: &str
 pub(crate) fn add(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui) {
     let typed = win.get_list_add_text().to_string();
     if typed.trim().is_empty() {
+        // the button did nothing with the box empty: say what goes in it
+        let hint = win.get_list_add_hint().to_string();
+        if !hint.is_empty() {
+            win.set_undo_label(SharedString::new());
+            win.set_message(fill("talk_type_first", &[&hint]).into());
+        }
         return;
     }
     let which = u.more.list.page.kind.clone();
@@ -611,6 +784,14 @@ pub(crate) fn add(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui) {
                 None => done(win, "talk_speed_dial_hint"),
             }
         }
+        kind::BLOCKED_WORDS => {
+            let mut words = blocked_words(u);
+            let t = typed.trim().to_string();
+            if !words.iter().any(|x| x.eq_ignore_ascii_case(&t)) {
+                words.push(t);
+            }
+            keep_blocked_words(phone, u, &words);
+        }
         kind::QUICK_REPLIES => {
             let mut r = replies(u);
             r.push(typed.trim().to_string());
@@ -625,6 +806,31 @@ pub(crate) fn add(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui) {
     }
     win.set_list_add_text(SharedString::new());
     refresh(win, phone, u, &which);
+}
+
+/// A quick reply changed in its dialog (an empty one is taken away).
+pub(crate) fn change_reply(
+    win: &TalkWindow,
+    phone: &dyn AppPhone,
+    u: &mut Ui,
+    i: usize,
+    text: &str,
+) {
+    let mut r = replies(u);
+    if i < r.len() {
+        if text.trim().is_empty() {
+            r.remove(i);
+        } else if let Some(x) = r.get_mut(i) {
+            *x = text.trim().to_string();
+        }
+    }
+    u.k.set(
+        talk::settings::MESSAGE_EXTRAS,
+        "quick_replies",
+        serde_json::Value::String(lists::quick_replies_text(&r)),
+    );
+    crate::save(phone, u);
+    refresh(win, phone, u, kind::QUICK_REPLIES);
 }
 
 /// The note dialog's Save.

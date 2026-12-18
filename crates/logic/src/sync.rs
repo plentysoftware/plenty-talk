@@ -16,7 +16,7 @@ use std::io::Read;
 use plenty_model::record::Change;
 /// A record as the server sends it.
 pub use plenty_model::record::Record as SyncRecord;
-use plenty_model::source::{FileHash, Pending, SourceError, SyncSource};
+use plenty_model::source::{FileHash, Pending, RestoreApp, SourceError, SyncSource};
 use plenty_shell::rows::{Op, Query, Row};
 use plenty_store::Store;
 use plenty_sync::phone::core::{Records, Store as PhoneStore};
@@ -52,6 +52,32 @@ pub fn server_has(hello: Option<&Value>, collection: &str) -> bool {
                 x.as_str().or_else(|| x.get("name").and_then(Value::as_str)) == Some(collection)
             })
         })
+}
+
+/// What the person turned off under Settings › Plenty Connect › What this app sends (Standard §8.3: one switch per
+/// kind, honoured by Plenty Connect, Sync with another device and the folder alike). Its own file, so a round in the
+/// background never writes over a switch just turned.
+pub const SENDS_FILE: &str = "talk_sends";
+
+/// Whether this kind (`contacts`, `calls`, `messages`) syncs (on until turned off).
+pub fn sends(k: &Kept, collection: &str) -> bool {
+    k.get(SENDS_FILE, collection)
+        .and_then(|v| v.as_bool())
+        .unwrap_or(true)
+}
+
+/// Turns a kind's syncing on or off.
+pub fn set_sends(k: &mut Kept, collection: &str, on: bool) {
+    k.set(SENDS_FILE, collection, json!(on));
+}
+
+/// The collections a round carries: these, less the kinds turned off.
+pub fn sending<'a>(k: &Kept, collections: &[&'a str]) -> Vec<&'a str> {
+    collections
+        .iter()
+        .copied()
+        .filter(|c| sends(k, c))
+        .collect()
 }
 
 /// The job that runs a Plenty Connect round in the background.
@@ -751,6 +777,56 @@ pub fn write_back_all(k: &mut Kept, s: &dyn Stores) -> usize {
 /// reports), so a new phone pulls. The second value says which pulled records are someone else's shared contacts
 /// (Plenty Core's `shared_contacts` keeps those as private contacts), so they never come into the mirror, nor go back
 /// as the person's own.
+/// Your own things taken back after a reinstall (Plenty Core 0.32.0's restore, run before each Plenty Connect round):
+/// only from an old install on this same phone, whose local ids are still Android's own rows here, so the mirror's
+/// records are the same ones and nothing is made twice. An old install on another phone is left out: its records
+/// come down as another device's and are written into Android's stores as they always were.
+pub struct Restore<'a> {
+    inner: plenty_store::StoreRestore<'a>,
+    same_phone: std::collections::BTreeSet<String>,
+}
+
+impl<'a> Restore<'a> {
+    /// The restore for the mirror `store`: `prefix` is this install's, `collections` the round's, `same_phone` the
+    /// old installs on this phone (`Client::restore_sources`' prefixes with `same_phone`).
+    pub fn new(
+        store: &'a Store,
+        prefix: &str,
+        collections: &[&str],
+        same_phone: impl IntoIterator<Item = String>,
+    ) -> Restore<'a> {
+        Restore {
+            inner: plenty_store::StoreRestore::new(store, prefix, collections),
+            same_phone: same_phone.into_iter().collect(),
+        }
+    }
+
+    fn from_this_phone(&self, id: &str) -> bool {
+        id.get(..13).is_some_and(|p| self.same_phone.contains(p))
+    }
+}
+
+impl RestoreApp for Restore<'_> {
+    fn restore_collections(&self) -> Vec<String> {
+        self.inner.restore_collections()
+    }
+    fn is_here(&self, record: &SyncRecord, local_id: &str) -> bool {
+        self.inner.is_here(record, local_id)
+    }
+    fn restore(&self, record: &SyncRecord) -> Option<String> {
+        if !self.from_this_phone(&record.id) {
+            return None;
+        }
+        self.inner.restore(record)
+    }
+    fn moved(&self, collection: &str, id: &str, rev: i64) {
+        self.inner.moved(collection, id, rev);
+    }
+    fn discard(&self, record: &SyncRecord, local_id: &str) {
+        self.inner.discard(record, local_id);
+    }
+}
+
 pub struct Source<'a>(
     pub &'a Store,
     pub &'a (dyn Fn(&SyncRecord) -> bool + Sync),
@@ -1203,5 +1279,60 @@ mod tests {
         assert_eq!(ids.local("calls", "a", &here).as_deref(), Some("5"));
         assert_eq!(ids.local("calls", "6", &here).as_deref(), Some("6"));
         assert_eq!(ids.local("calls", "zz", &here), None);
+    }
+
+    #[test]
+    fn what_this_app_sends_turns_a_kind_off_everywhere() {
+        let d = tempfile::tempdir().unwrap();
+        let mut k = Kept::load(d.path());
+        assert_eq!(sending(&k, &CONNECT), CONNECT.to_vec());
+        set_sends(&mut k, records::CALLS, false);
+        assert_eq!(
+            sending(&k, &CONNECT),
+            vec![records::CONTACTS, records::MESSAGES]
+        );
+        assert!(!sends(&k, records::CALLS));
+        set_sends(&mut k, records::CALLS, true);
+        assert!(sends(&k, records::CALLS));
+    }
+
+    #[test]
+    fn a_reinstall_takes_back_only_this_phones_own() {
+        let d = tempfile::tempdir().unwrap();
+        let st = Store::open(d.path()).unwrap();
+        let back = Restore::new(
+            &st,
+            "dev_newnewne.",
+            &CONNECT,
+            vec!["dev_oldoldol.".to_string()],
+        );
+        let rec = |id: &str| SyncRecord {
+            c: records::CONTACTS.into(),
+            id: id.into(),
+            rev: 7,
+            owner: "p1".into(),
+            share: "private".into(),
+            deleted: false,
+            updated: None,
+            data: json!({"given": "Sam"}),
+            gone: None,
+            other: Map::new(),
+        };
+        // an old install on this phone: the same Android row, now under this install's name
+        assert_eq!(
+            back.restore(&rec("dev_oldoldol.123")),
+            Some("123".to_string())
+        );
+        assert!(st
+            .get(records::CONTACTS, "dev_newnewne.123")
+            .unwrap()
+            .is_some());
+        // another phone's old install: left to come down as another device's
+        assert_eq!(back.restore(&rec("dev_otherphn.5")), None);
+        assert!(st
+            .get(records::CONTACTS, "dev_newnewne.5")
+            .unwrap()
+            .is_none());
+        assert_eq!(back.restore_collections().len(), 3);
     }
 }

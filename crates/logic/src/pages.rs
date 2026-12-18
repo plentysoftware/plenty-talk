@@ -184,6 +184,21 @@ pub fn page(f: Flavour, k: &Kept, id: &str) -> Option<Page> {
                         toggle(k, "talk_full_screen_calls", "always_show_fullscreen"),
                     ],
                 ),
+                // 0.20.4's call history: delete some, or all of it
+                section(
+                    Some("talk_call_history"),
+                    vec![
+                        open_row("talk_delete_some_calls", "select_calls"),
+                        Row::Action {
+                            title: w("talk_clear_calls"),
+                            info: None,
+                            id: "clear_calls",
+                            value: None,
+                            danger: true,
+                            icon: None,
+                        },
+                    ],
+                ),
                 section(
                     Some("talk_dialpad"),
                     vec![
@@ -278,9 +293,14 @@ pub fn page(f: Flavour, k: &Kept, id: &str) -> Option<Page> {
             let mut rows = vec![
                 open_row("talk_blocked_numbers", "blocked_numbers"),
                 open_row("talk_blocked_import", "import_blocked"),
+            ];
+            if f.texting() {
+                rows.push(open_row("talk_blocked_words", "blocked_words"));
+            }
+            rows.extend([
                 toggle(k, "talk_block_unknown", "block_unknown_numbers"),
                 toggle(k, "talk_block_hidden", "block_hidden_numbers"),
-            ];
+            ]);
             if f.calls() {
                 rows.push(toggle(k, "talk_silence_unknown", "plenty_silence_unknown"));
             }
@@ -304,20 +324,22 @@ pub fn page(f: Flavour, k: &Kept, id: &str) -> Option<Page> {
                 vec![section(None, rows)],
             )
         }
+        // the messages (played, turned into words), calling it, and where its words come from; the rows' names
+        // aren't the page's own, so it reads as a page and not a loop (the screens walk stopped here)
         ids::VOICEMAIL if f.calls() => (
             "talk_voicemail",
             "talk_voicemail_line",
             vec![section(
                 None,
                 vec![
-                    open_row("talk_voicemail", "open_voicemail"),
+                    open_row("talk_voicemail_messages", "open_voicemail"),
+                    open_row("talk_call_voicemail", "call_voicemail"),
                     Row::Note {
                         text: w("talk_voicemail_note"),
                     },
                 ],
             )],
         ),
-        ids::ACCOUNTS => ("talk_accounts", "talk_accounts_line", Vec::new()),
         plenty_ui::settings::ids::PRIVACY => return Some(privacy(k)),
         plenty_ui::settings::ids::NOTIFICATIONS => return Some(notifications(f)),
         _ => return None,
@@ -328,6 +350,166 @@ pub fn page(f: Flavour, k: &Kept, id: &str) -> Option<Page> {
         description: w(line),
         sections,
     })
+}
+
+/// An account contacts are kept in (as 0.20.4's Accounts showed them).
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct Account {
+    /// Its name ("jess@example.com"; "" for this phone).
+    pub name: String,
+    /// Its type (`com.google`, DAVx⁵'s `bitfire.at.davdroid`; "" for this phone; private contacts' own).
+    pub kind: String,
+    /// How many contacts are in it.
+    pub count: usize,
+}
+
+impl Account {
+    /// How it's kept in the settings: the type, a new line, the name ("" and "" for this phone).
+    pub fn key(&self) -> String {
+        format!("{}\n{}", self.kind, self.name)
+    }
+    /// What it's called on screen ("Google · jess@example.com", "This phone", "Private contacts").
+    pub fn title(&self) -> String {
+        let kind = match self.kind.as_str() {
+            "" => return w("talk_this_phone"),
+            talk::takeover::PRIVATE_SOURCE => return w("talk_private_contacts"),
+            "com.google" => "Google".to_string(),
+            "bitfire.at.davdroid" | "at.bitfire.davdroid" => "DAVx⁵".to_string(),
+            "com.android.exchange" | "com.google.android.gm.exchange" => "Exchange".to_string(),
+            other => other.rsplit('.').next().unwrap_or(other).to_string(),
+        };
+        if self.name.is_empty() {
+            kind
+        } else {
+            format!("{kind} · {}", self.name)
+        }
+    }
+    /// Whether contacts can be added to it here (not private contacts, which have their own place).
+    pub fn takes_new(&self) -> bool {
+        self.kind != talk::takeover::PRIVATE_SOURCE
+    }
+}
+
+/// The accounts the contacts are in, the biggest first (this phone's own always among them).
+pub fn accounts_of(contacts: &[crate::rows::PhoneContact]) -> Vec<Account> {
+    let mut list: Vec<Account> = vec![Account::default()];
+    for c in contacts {
+        let (name, kind) = (c.contact.source.clone(), c.account_type.clone());
+        let (name, kind) = if kind.is_empty() && name != talk::takeover::PRIVATE_SOURCE {
+            (String::new(), String::new())
+        } else if name == talk::takeover::PRIVATE_SOURCE {
+            (String::new(), talk::takeover::PRIVATE_SOURCE.to_string())
+        } else {
+            (name, kind)
+        };
+        match list.iter_mut().find(|a| a.name == name && a.kind == kind) {
+            Some(a) => a.count += 1,
+            None => list.push(Account {
+                name,
+                kind,
+                count: 1,
+            }),
+        }
+    }
+    list.sort_by(|a, b| b.count.cmp(&a.count).then(a.title().cmp(&b.title())));
+    list
+}
+
+/// Accounts whose contacts aren't shown (their keys).
+pub const HIDDEN_ACCOUNTS: &str = "talk_hidden_accounts";
+/// Where new contacts go (an account's key; "\n" for this phone).
+pub const NEW_CONTACTS_TO: &str = "talk_new_contacts_to";
+
+/// The hidden accounts' keys.
+pub fn hidden_accounts(k: &Kept) -> Vec<String> {
+    k.get(MAIN, HIDDEN_ACCOUNTS)
+        .and_then(|v| serde_json::from_value(v).ok())
+        .unwrap_or_default()
+}
+
+/// Whether a contact's account is shown in Contacts (0.20.4's accounts to show).
+pub fn account_shown(hidden: &[String], c: &crate::rows::PhoneContact) -> bool {
+    if hidden.is_empty() {
+        return true;
+    }
+    let one = accounts_of(std::slice::from_ref(c));
+    let key = one
+        .iter()
+        .find(|a| a.count > 0)
+        .map(Account::key)
+        .unwrap_or_default();
+    !hidden.contains(&key)
+}
+
+/// Shows or hides an account's contacts.
+pub fn toggle_account(k: &mut Kept, a: &Account) {
+    let mut hidden = hidden_accounts(k);
+    let key = a.key();
+    if hidden.contains(&key) {
+        hidden.retain(|x| *x != key);
+    } else {
+        hidden.push(key);
+    }
+    k.set(MAIN, HIDDEN_ACCOUNTS, json!(hidden));
+}
+
+/// Where new contacts go: the account chosen (when it's still here), else the one most contacts are in (the phone's
+/// own place on a phone with no accounts). `(name, type)`; both "" for this phone.
+pub fn new_contacts_to(k: &Kept, accounts: &[Account]) -> (String, String) {
+    let chosen = k
+        .get(MAIN, NEW_CONTACTS_TO)
+        .and_then(|v| v.as_str().map(str::to_string));
+    let pick = chosen
+        .and_then(|key| accounts.iter().find(|a| a.key() == key && a.takes_new()))
+        .or_else(|| accounts.iter().find(|a| a.takes_new()));
+    pick.map(|a| (a.name.clone(), a.kind.clone()))
+        .unwrap_or_default()
+}
+
+/// Settings › Accounts: which accounts' contacts are shown (a tap shows or hides one; rows in `accounts`' order),
+/// and where new contacts go.
+pub fn accounts(k: &Kept, accounts: &[Account]) -> Page {
+    let hidden = hidden_accounts(k);
+    let shown_rows = accounts
+        .iter()
+        .map(|a| Row::Action {
+            title: a.title(),
+            info: None,
+            id: "account_shown",
+            value: Some(if hidden.contains(&a.key()) {
+                w("talk_account_hidden")
+            } else {
+                crate::fill("talk_account_count", &[&a.count.to_string()])
+            }),
+            danger: false,
+            icon: None,
+        })
+        .collect();
+    let (name, kind) = new_contacts_to(k, accounts);
+    let chosen = format!("{kind}\n{name}");
+    let options = accounts
+        .iter()
+        .filter(|a| a.takes_new())
+        .map(|a| (plenty_ui::settings::Value::Text(a.key()), a.title()))
+        .collect();
+    Page {
+        id: ids::ACCOUNTS.into(),
+        title: w("talk_accounts"),
+        description: w("talk_accounts_line"),
+        sections: vec![
+            section(Some("talk_accounts_shown"), shown_rows),
+            section(
+                None,
+                vec![Row::Choice {
+                    title: w("talk_new_contacts_to"),
+                    info: Some(w("talk_new_contacts_to_info")),
+                    key: NEW_CONTACTS_TO,
+                    options,
+                    chosen: plenty_ui::settings::Value::Text(chosen),
+                }],
+            ),
+        ],
+    }
 }
 
 /// App lock as kept (0.20.4's keys in `Prefs`, this phone's own).
@@ -493,6 +675,10 @@ pub fn notifications(f: Flavour) -> Page {
 /// A choice on one of the apps' pages (App lock's Lock after); false when it isn't one.
 pub fn chosen(k: &mut Kept, key: &str, v: &plenty_ui::settings::Value) -> bool {
     match (key, v) {
+        (NEW_CONTACTS_TO, plenty_ui::settings::Value::Text(t)) => {
+            k.set(MAIN, NEW_CONTACTS_TO, json!(t));
+            true
+        }
         ("unlock_timeout_duration_ms", plenty_ui::settings::Value::Int(ms)) => {
             let mut l = lock(k);
             l.after_ms = (*ms).max(0);
@@ -578,6 +764,56 @@ mod tests {
         let talk = titles(&main(Flavour::Talk));
         assert!(talk.contains(&w("talk_voicemail")));
         assert!(talk.contains(&w("talk_messages")));
+    }
+
+    #[test]
+    fn accounts_are_listed_shown_and_chosen_for_new_contacts() {
+        use crate::rows::PhoneContact;
+        let pc = |name: &str, kind: &str| PhoneContact {
+            contact: talk::records::Contact {
+                source: name.into(),
+                ..Default::default()
+            },
+            account_type: kind.into(),
+            ..Default::default()
+        };
+        let list = vec![
+            pc("jess@example.com", "com.google"),
+            pc("jess@example.com", "com.google"),
+            pc("", ""),
+            pc(talk::takeover::PRIVATE_SOURCE, ""),
+        ];
+        let accounts = accounts_of(&list);
+        assert_eq!(accounts.len(), 3);
+        assert_eq!(accounts[0].title(), "Google · jess@example.com");
+        assert_eq!(accounts[0].count, 2);
+        let (_d, mut k) = kept();
+        // the biggest account takes new contacts until another is chosen
+        assert_eq!(
+            new_contacts_to(&k, &accounts),
+            ("jess@example.com".to_string(), "com.google".to_string())
+        );
+        assert!(chosen(
+            &mut k,
+            NEW_CONTACTS_TO,
+            &plenty_ui::settings::Value::Text("\n".into())
+        ));
+        assert_eq!(
+            new_contacts_to(&k, &accounts),
+            (String::new(), String::new())
+        );
+        // hiding Google's leaves this phone's and the private ones shown
+        toggle_account(&mut k, &accounts[0]);
+        let hidden = hidden_accounts(&k);
+        assert!(!account_shown(&hidden, &list[0]));
+        assert!(account_shown(&hidden, &list[2]));
+        assert!(account_shown(&hidden, &list[3]));
+        let p = accounts_page_titles(&k, &accounts);
+        assert!(p.contains(&w("talk_new_contacts_to")));
+    }
+
+    fn accounts_page_titles(k: &Kept, a: &[Account]) -> Vec<String> {
+        titles(&accounts(k, a))
     }
 
     #[test]

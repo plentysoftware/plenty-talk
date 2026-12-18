@@ -25,6 +25,11 @@ pub(crate) struct More {
     pub confirm: Option<String>,
     /// The list screen.
     pub list: crate::lists::Listing,
+    /// What the text dialog is for besides a call's note: `paste` (Settings › Plenty Connect › Paste a join link)
+    /// or `reply:<place>` (changing a quick reply).
+    pub text_for: Option<String>,
+    /// Settings was opened from first open (Join Plenty Connect, Bring in a backup): Back goes back there.
+    pub from_first: bool,
 }
 
 impl More {
@@ -218,9 +223,25 @@ fn group_ids(phone: &dyn AppPhone) -> std::collections::BTreeMap<String, i64> {
 
 /// Adds a contact to Android (with its photo); then its colour once Android has given it a lookup key.
 pub(crate) fn add_contact(phone: &dyn AppPhone, u: &mut Ui, c: &Contact) -> bool {
-    let mut ops = talk_logic::rows::insert_ops(c, &group_ids(phone));
-    ops.extend(talk_logic::rows::photo_ops(None, c.photo.as_deref()));
-    if !phone.batch(talk_logic::rows::CONTACTS_AUTHORITY, &ops) {
+    // in the account chosen in Settings › Accounts (the one most contacts are in until one's chosen); when that
+    // place won't take it (Android 16 on a phone with a Google account turned "this phone" away, Pixel 18 Dec), the
+    // other accounts are tried in turn
+    let accounts = talk_logic::pages::accounts_of(&u.contacts);
+    let first = talk_logic::pages::new_contacts_to(&u.k, &accounts);
+    let mut places = vec![first];
+    for a in accounts.iter().filter(|a| a.takes_new()) {
+        let p = (a.name.clone(), a.kind.clone());
+        if !places.contains(&p) {
+            places.push(p);
+        }
+    }
+    let groups = group_ids(phone);
+    let added = places.iter().any(|(name, kind)| {
+        let mut ops = talk_logic::rows::insert_ops_in(c, &groups, (name.as_str(), kind.as_str()));
+        ops.extend(talk_logic::rows::photo_ops(None, c.photo.as_deref()));
+        phone.batch(talk_logic::rows::CONTACTS_AUTHORITY, &ops)
+    });
+    if !added {
         return false;
     }
     crate::load_contacts(phone, u);
@@ -307,8 +328,21 @@ fn save_edit(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui) {
         },
     };
     if !ok {
-        phone.ask(&["android.permission.WRITE_CONTACTS"]);
-        win.set_message(tw("talk_not_saved").into());
+        // only blamed on the permission when it really isn't given (it said so with contacts allowed)
+        if phone.has_permission("android.permission.WRITE_CONTACTS") {
+            let accounts = talk_logic::pages::accounts_of(&u.contacts);
+            let (name, kind) = talk_logic::pages::new_contacts_to(&u.k, &accounts);
+            let place = talk_logic::pages::Account {
+                name,
+                kind,
+                count: 0,
+            }
+            .title();
+            win.set_message(fill("talk_contact_not_saved_in", &[&place]).into());
+        } else {
+            phone.ask(&["android.permission.WRITE_CONTACTS"]);
+            win.set_message(tw("talk_not_saved").into());
+        }
         return;
     }
     // the contact's place in the list may have moved
@@ -480,6 +514,9 @@ pub(crate) fn settings_action(
     if crate::shared_rows::action(win, phone, u, id) {
         return;
     }
+    if transfer_action(win, phone, u, id, row) {
+        return;
+    }
     if crate::people::settings_action(win, phone, u, id) {
         return;
     }
@@ -498,6 +535,8 @@ pub(crate) fn settings_action(
         "speed_dial" => Some(kind::SPEED_DIAL),
         "quick_replies" => Some(kind::QUICK_REPLIES),
         "blocked_numbers" => Some(kind::BLOCKED),
+        "blocked_words" => Some(kind::BLOCKED_WORDS),
+        "select_calls" => Some(kind::SELECT_CALLS),
         "archived" => Some(kind::ARCHIVED),
         _ => None,
     };
@@ -506,6 +545,22 @@ pub(crate) fn settings_action(
         return;
     }
     match id {
+        "call_voicemail" => {
+            let n = phone.voicemail();
+            if n.is_empty() {
+                win.set_undo_label(SharedString::new());
+                win.set_message(tw("talk_voicemail_no_number").into());
+            } else {
+                crate::call(win, phone, u, &n);
+            }
+        }
+        "clear_calls" => {
+            u.more.confirm = Some("clear_calls".into());
+            win.set_confirm_title(tw("talk_clear_calls").into());
+            win.set_confirm_body(tw("talk_clear_calls_body").into());
+            win.set_confirm_main(tw("talk_clear_calls").into());
+            win.set_dialog(2);
+        }
         "import_blocked" => phone.pick_file(
             "text/plain",
             Box::new(|got| {
@@ -540,6 +595,169 @@ pub(crate) fn settings_action(
         ),
         _ => {}
     }
+}
+
+/// Other ways to sync's two rows (Plenty Core 0.32.0 gives them as `open_phone` and `open_folder`: this app builds
+/// those pages itself, with its pairs and folder), and Transfer between devices' buttons that need the screen (Send
+/// to a device nearby, Scan another device's code) and What's stored. Save to a folder, Share and From a file go
+/// through the phone's backups. False when it isn't one of these.
+fn transfer_action(
+    win: &TalkWindow,
+    phone: &dyn AppPhone,
+    u: &mut Ui,
+    id: &str,
+    row: usize,
+) -> bool {
+    match id {
+        // Plenty Connect's Paste a join link: a box for the link, then the join screen
+        "paste" | "join_link" => {
+            u.more.text_for = Some("paste".into());
+            win.set_note_title(talk_logic::w("plenty_connect_paste").into());
+            win.set_note_hint(talk_logic::w("talk_paste_hint").into());
+            win.set_note_text(SharedString::new());
+            win.set_dialog(3);
+        }
+        // Settings › Accounts: a tap shows or hides that account's contacts
+        "account_shown" => {
+            let accounts = talk_logic::pages::accounts_of(&u.contacts);
+            if let Some(a) = accounts.get(row) {
+                talk_logic::pages::toggle_account(&mut u.k, a);
+                crate::save(phone, u);
+            }
+            crate::show_settings(win, u);
+        }
+        "open_phone" | "open_folder" => {
+            u.settings_stack.push(
+                if id == "open_phone" {
+                    plenty_ui::settings::PHONE
+                } else {
+                    plenty_ui::settings::FOLDER
+                }
+                .into(),
+            );
+            crate::show_settings(win, u);
+        }
+        "move_nearby" => send_nearby(win, phone),
+        "move_scan" => phone.scan_code(
+            &talk_logic::w("plenty_move_scan"),
+            Box::new(|code| {
+                let Some(code) = code else {
+                    return;
+                };
+                let _ = slint::invoke_from_event_loop(move || {
+                    with_app(|w, p, _s| receive_nearby(w, p, &code));
+                });
+            }),
+        ),
+        "whats_stored" => {
+            let mut own = Vec::new();
+            let bin = talk_logic::bin::entries(&u.k, phone.now()).len();
+            if bin > 0 {
+                own.push(talk_logic::fill("talk_stored_bin", &[&bin.to_string()]));
+            }
+            own.push(talk_logic::w("talk_stored_android"));
+            let (title, body) = plenty_ui::transfer::whats_stored(phone.app_dir().as_deref(), &own);
+            crate::shared_rows::ask(
+                win,
+                &title,
+                &body,
+                &plenty_ui::words::word("ok"),
+                "",
+                |_w, _p, _u| {},
+            );
+        }
+        _ => return false,
+    }
+    true
+}
+
+/// Send to a device nearby: everything offered once over the Wi-Fi, its code shown for the other device to scan
+/// (Plenty Core's `lan`). The code closes itself once it's been fetched.
+fn send_nearby(win: &TalkWindow, phone: &dyn AppPhone) {
+    let say = |text: String| {
+        win.set_undo_label(SharedString::new());
+        win.set_message(text.into());
+    };
+    let Some((host, package)) = phone.nearby() else {
+        say(talk_logic::w("plenty_move_no_wifi"));
+        return;
+    };
+    let Some((_, bytes)) = phone.everything() else {
+        say(tw("talk_backup_failed"));
+        return;
+    };
+    let app = talk::flavour::Flavour::from_package(&phone.package()).name();
+    match plenty_backup::lan::send(&host, &package, app, bytes) {
+        Ok((offer, sender)) => {
+            let title = talk_logic::w("plenty_move_nearby");
+            win.set_qr_title(title.clone().into());
+            if let Some((wd, ht, px)) = plenty_ui::qr::rgba(&offer.link(), 6) {
+                let buf =
+                    slint::SharedPixelBuffer::<slint::Rgba8Pixel>::clone_from_slice(&px, wd, ht);
+                win.set_qr_code(slint::Image::from_rgba8(buf));
+            }
+            win.set_qr_hint(talk_logic::fill("plenty_move_nearby_hint", &[app]).into());
+            win.set_dialog(4);
+            std::thread::spawn(move || {
+                let sent = sender.join().unwrap_or(false);
+                let _ = slint::invoke_from_event_loop(move || {
+                    with_app(|w, _p, _s| {
+                        if w.get_dialog() == 4 && w.get_qr_title().as_str() == title {
+                            w.set_dialog(0);
+                        }
+                        if sent {
+                            w.set_undo_label(SharedString::new());
+                            w.set_message(talk_logic::w("plenty_move_nearby_done").into());
+                        }
+                    });
+                });
+            });
+        }
+        Err(_) => say(talk_logic::w("plenty_move_no_wifi")),
+    }
+}
+
+/// Scan another device's code: what it offers, fetched over the Wi-Fi and brought in as a backup file would be.
+fn receive_nearby(win: &TalkWindow, phone: &dyn AppPhone, code: &str) {
+    let say = |text: String| {
+        win.set_undo_label(SharedString::new());
+        win.set_message(text.into());
+    };
+    let Some(offer) = plenty_backup::lan::Offer::parse(code.trim()) else {
+        say(talk_logic::w("plenty_move_failed"));
+        return;
+    };
+    say(talk_logic::w("plenty_move_receiving"));
+    std::thread::spawn(move || {
+        let mut got = Vec::new();
+        let ok = plenty_backup::lan::receive(&offer, &mut got).is_ok() && !got.is_empty();
+        let _ = slint::invoke_from_event_loop(move || {
+            with_app(|w, p, _s| {
+                if !ok {
+                    w.set_undo_label(SharedString::new());
+                    w.set_message(talk_logic::w("plenty_move_failed").into());
+                    return;
+                }
+                p.bring_in(
+                    got,
+                    Box::new(|said| {
+                        let _ = slint::invoke_from_event_loop(move || {
+                            with_app(|w, p, s| {
+                                if crate::shared_rows::brought_in(w, &said) {
+                                    return;
+                                }
+                                crate::reload(w, p, s);
+                                if !said.is_empty() {
+                                    w.set_undo_label(SharedString::new());
+                                    w.set_message(said.into());
+                                }
+                            });
+                        });
+                    }),
+                );
+            });
+        });
+    });
 }
 
 /// The shared pages' own actions (Plenty Core's `actions::action`): About's links and version numbers, Help, the
@@ -892,7 +1110,16 @@ pub(crate) fn wire(win: &TalkWindow, phone: Rc<dyn AppPhone>, u: Shared) {
         crate::lists::back(&w, p, &mut s);
     }));
     win.on_note_save(with!(|w, p, s| {
-        crate::lists::save_note(&w, p, &mut s);
+        let text = w.get_note_text().to_string();
+        match s.more.text_for.take() {
+            Some(f) if f == "paste" => crate::start_join(&w, p, &mut s, &text),
+            Some(f) => {
+                if let Some(i) = f.strip_prefix("reply:").and_then(|i| i.parse().ok()) {
+                    crate::lists::change_reply(&w, p, &mut s, i, &text);
+                }
+            }
+            None => crate::lists::save_note(&w, p, &mut s),
+        }
     }));
     win.on_conv_info(with!(|w, p, s| {
         let t = s
@@ -945,9 +1172,16 @@ pub(crate) fn wire(win: &TalkWindow, phone: Rc<dyn AppPhone>, u: Shared) {
         w.set_dialog(2);
     }));
     win.on_confirm_yes(with!(|w, p, s| {
-        if s.more.confirm.take().as_deref() == Some("empty_bin") {
-            bin::empty(&s.k);
-            show_bin(&w, p, &mut s);
+        match s.more.confirm.take().as_deref() {
+            Some("empty_bin") => {
+                bin::empty(&s.k);
+                show_bin(&w, p, &mut s);
+            }
+            Some("clear_calls") => {
+                crate::lists::clear_calls(&w, p, &mut s);
+                crate::show_settings(&w, &mut s);
+            }
+            _ => {}
         }
     }));
     win.on_bin_use_toggled(with!(|w, p, s, on: bool| {

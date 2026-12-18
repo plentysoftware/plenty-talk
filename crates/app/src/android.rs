@@ -368,6 +368,23 @@ impl AppPhone for Android {
             then,
         );
     }
+    fn delete_calls(&self, ids: &[String]) -> bool {
+        telecom::delete_calls(self.0, ids) >= 0
+    }
+    fn joined(&self) -> bool {
+        client(self.0).is_some_and(|c| c.is_joined())
+    }
+    fn nearby(&self) -> Option<(String, String)> {
+        let host = plenty_shell::net::local_address(self.0)?.to_string();
+        Some((host, plenty_shell::phone::package(self.0)?))
+    }
+    fn everything(&self) -> Option<(String, Vec<u8>)> {
+        crate::backups::everything(self.0).ok()
+    }
+    fn bring_in(&self, bytes: Vec<u8>, done: Box<dyn FnOnce(String) + Send>) {
+        let p: &'static ShellPhone = self.0;
+        std::thread::spawn(move || done(crate::backups::bring_in_bytes(p, bytes)));
+    }
     fn shared_action(&self, id: &str, row: usize, done: Box<dyn FnOnce(String) + Send>) -> bool {
         let p: &'static ShellPhone = self.0;
         if crate::backups::is_action(id) {
@@ -897,13 +914,30 @@ fn connect_round(p: &ShellPhone) -> Result<(usize, usize), String> {
     let scam = talk_logic::sync::server_has(hello.as_ref(), talk_logic::kept::coll::SCAM);
     let result = match &k.store {
         Some(st) => {
+            // your own things back after a reinstall first (Plenty Core 0.32.0: only an old install on this phone)
+            let same_phone: Vec<String> = c
+                .restore_sources()
+                .into_iter()
+                .filter(|s| s.same_phone)
+                .map(|s| s.prefix)
+                .collect();
+            let prefix = c.prefix().unwrap_or_default();
             let round = |colls: &[&str]| {
+                let back =
+                    talk_logic::sync::Restore::new(st, &prefix, colls, same_phone.iter().cloned());
                 plenty_sync::Engine::new(&c, &talk_logic::sync::Source(st, &theirs, colls))
-                    .sync()
-                    .map(|r| (r.sent, r.received))
+                    .sync_restoring(&back)
+                    .map(|(r, _)| (r.sent, r.received))
                     .map_err(|e| e.message)
             };
-            round(&talk_logic::sync::CONNECT[..]).and_then(|(sent, got)| {
+            // only the kinds left on under What this app sends
+            let colls = talk_logic::sync::sending(&k, &talk_logic::sync::CONNECT);
+            let first = if colls.is_empty() {
+                Ok((0, 0))
+            } else {
+                round(colls.as_slice())
+            };
+            first.and_then(|(sent, got)| {
                 if !scam {
                     return Ok((sent, got));
                 }
@@ -990,7 +1024,7 @@ fn other_sync_here(
     let app = runner::App {
         app: flavour(p).id(),
         name: &name,
-        collections: talk_logic::sync::COLLECTIONS
+        collections: talk_logic::sync::sending(&k, &talk_logic::sync::COLLECTIONS)
             .iter()
             .map(|c| (*c).to_string())
             .collect(),
@@ -1072,16 +1106,11 @@ fn sync_page(p: &ShellPhone, id: &str) -> Option<plenty_ui::settings::Page> {
             sync_now: s::SyncNow::Idle,
             waiting_for: None,
             every: 15,
-            kinds: Vec::new(),
+            kinds: sends_kinds(p, &k),
             stays_here: Vec::new(),
             welcome_back: None,
         });
-        // joining is by the server's code (scan); pasting a link isn't offered here
-        for sec in &mut page.sections {
-            sec.rows
-                .retain(|r| !matches!(r, s::Row::Action { id: "paste", .. }));
-        }
-        page.sections.retain(|x| !x.rows.is_empty());
+        // joining is by the server's code (scan) or a join link pasted (the page says both)
         return Some(page);
     }
     let keep = sync_keep(p)?;
@@ -1114,6 +1143,23 @@ fn sync_page(p: &ShellPhone, id: &str) -> Option<plenty_ui::settings::Page> {
         s::FOLDER => Some(s::folder_sync(&o)),
         _ => None,
     }
+}
+
+/// What this app sends (Standard §8.3): the kinds this app has, each on until turned off.
+fn sends_kinds(p: &ShellPhone, k: &Kept) -> Vec<(String, String, bool)> {
+    use talk::records::{CALLS, CONTACTS, MESSAGES};
+    let f = flavour(p);
+    let mut kinds = vec![(CONTACTS, w("talk_contacts"))];
+    if f.calls() {
+        kinds.push((CALLS, w("talk_call_history")));
+    }
+    if f.texting() {
+        kinds.push((MESSAGES, w("talk_texts_kind")));
+    }
+    kinds
+        .into_iter()
+        .map(|(c, title)| (c.to_string(), title, talk_logic::sync::sends(k, c)))
+        .collect()
 }
 
 /// A sync row on those pages; `done` gets the words to show.
