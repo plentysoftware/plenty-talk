@@ -1,15 +1,23 @@
 # screens-rust-messages-small-phone: success
 
-- commit: 0a0a76092d83980cc41ad0b4986db2ead1a063aa
+- commit: 06ec2ebf10f1ca95054ca1e09f1650d1b26a6fd0
 - ref: rust
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50371861042
-- time: 2026-12-18T20:33:40Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50391033396
+- time: 2026-12-18T23:42:13Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
+walk: small-phone: Settings › Your data › Transfer between devices › From a file
+walk: small-phone: Settings › Your data › What's stored
+walk: small-phone: Settings › Backups
+walk: small-phone: Settings › Backups › Backup folder, Not chosen
+walk: small-phone: Settings › Backups › How often, Off
+walk: small-phone: Settings › Backups › Keep, The newest 7
+walk: small-phone: Settings › Backups › Password for backups
+walk: small-phone: Settings › Backups › Back up now, Never
 walk: small-phone: Settings › Recycle bin
 walk: small-phone: Settings › Recycle bin › Use the recycle bin
 walk: small-phone: Settings › Tabs
@@ -73,14 +81,6 @@ walk: small-phone: Settings › Permissions › Texts, Not allowed
 walk: small-phone: Settings › Permissions › Notifications, Allowed
 walk: small-phone: Settings › Permissions › App permissions
 walk: small-phone: Settings › Make it yours
-walk: small-phone: Settings › Make it yours › Theme, True black
-walk: small-phone: Settings › Make it yours › App colour
-walk: small-phone: Settings › Make it yours › Accent
-walk: small-phone: Settings › Make it yours › Same colours in every Plenty app
-walk: small-phone: Settings › Make it yours › Style, Plenty
-walk: small-phone: Settings › Make it yours › Corners, Round
-walk: small-phone: Settings › Make it yours › Spacing, Normal
-walk: small-phone: Settings › Make it yours › Names under the tabs, Always
 walk: small-phone: Settings › Accessibility
 walk: small-phone: Settings › Accessibility › Text size, Normal
 walk: small-phone: Settings › Accessibility › Bold text. Heavier letters everywhere, easier to read.
@@ -129,5 +129,5 @@ walk: small-phone: Settings › About › Made by, Plenty Software
 walk: small-phone: Settings › About › What's new
 walk: small-phone: Settings › About › Privacy
 walk: small-phone: Settings › Plenty Software
-121 screenshots, 0 problems: out/report.md
+112 screenshots, 0 problems: out/report.md
 ```
