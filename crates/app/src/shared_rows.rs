@@ -80,9 +80,13 @@ pub(crate) fn action(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, id: &st
             crate::show_settings(win, u);
         }
         "pair_show" => pair(phone, None),
-        // Make it yours' Back to the app's own colours
+        // Make it yours' Back to the app's own colours: Plenty Core's own setting (Shared::set answers it)
         "reset_colours" => {
-            talk_logic::pages::reset_colours(&mut u.k);
+            talk_logic::pages::set_shared(
+                &mut u.k,
+                plenty_ui::shared::RESET_COLOURS,
+                &plenty_ui::settings::Value::Bool(true),
+            );
             let _ = u.k.save();
             crate::apply_look(win, u);
             crate::show_settings(win, u);
@@ -267,6 +271,9 @@ pub(crate) fn chose(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, i: i32) 
     };
     // the apps' own choices (App lock's Lock after), then the phone's shared pages' (Backups)
     if talk_logic::pages::chosen(&mut u.k, key, v) {
+        if key == talk_logic::pages::LOCK_SCREEN {
+            phone.lock_screen(&talk_logic::pages::lock_screen(&u.k));
+        }
         crate::save(phone, u);
         refresh(win, u);
     } else if talk_logic::pages::set_shared(&mut u.k, key, v) {

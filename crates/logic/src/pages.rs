@@ -253,6 +253,7 @@ pub fn page(f: Flavour, k: &Kept, id: &str) -> Option<Page> {
                         toggle(k, "talk_carrier_max", "mms_carrier_max"),
                     ],
                 ),
+                section(None, vec![lock_screen_row(k)]),
                 section(
                     None,
                     vec![
@@ -623,6 +624,11 @@ pub fn set_shared(k: &mut Kept, key: &str, v: &plenty_ui::settings::Value) -> bo
     if !s.set(key, v) {
         return false;
     }
+    // Make it yours' Back to the app's own colours (Plenty Core answers it as a setting of its own, kept nowhere)
+    if key == plenty_ui::shared::RESET_COLOURS {
+        reset_colours(k);
+        return true;
+    }
     let f = k.files.entry(MAIN.to_string()).or_default();
     match s.to_prefs().remove(key) {
         Some(x) => {
@@ -776,6 +782,12 @@ pub fn chosen(k: &mut Kept, key: &str, v: &plenty_ui::settings::Value) -> bool {
             k.set(MAIN, "on_contact_click", json!(n));
             true
         }
+        (LOCK_SCREEN, plenty_ui::settings::Value::Text(t))
+            if matches!(t.as_str(), "everything" | "words" | "nothing") =>
+        {
+            k.set(MAIN, LOCK_SCREEN, json!(t));
+            true
+        }
         (NEW_CONTACTS_TO, plenty_ui::settings::Value::Text(t)) => {
             k.set(MAIN, NEW_CONTACTS_TO, json!(t));
             true
@@ -787,6 +799,33 @@ pub fn chosen(k: &mut Kept, key: &str, v: &plenty_ui::settings::Value) -> bool {
             true
         }
         _ => false,
+    }
+}
+
+/// Where the texts' notifications' lock-screen choice is kept (`everything`, `words`, `nothing`).
+pub const LOCK_SCREEN: &str = "talk_lock_screen";
+
+/// What new texts' notifications show on a locked phone (Plenty Core 0.33.0's lock-screen words): everything, as
+/// Android's own setting allows; only "New message"; or nothing.
+pub fn lock_screen(k: &Kept) -> String {
+    k.get(MAIN, LOCK_SCREEN)
+        .and_then(|v| v.as_str().map(str::to_string))
+        .filter(|v| matches!(v.as_str(), "everything" | "words" | "nothing"))
+        .unwrap_or_else(|| "everything".into())
+}
+
+fn lock_screen_row(k: &Kept) -> Row {
+    let v = |s: &str| plenty_ui::settings::Value::Text(s.into());
+    Row::Choice {
+        title: w("talk_lock_screen"),
+        info: Some(w("talk_lock_screen_info")),
+        key: LOCK_SCREEN,
+        options: vec![
+            (v("everything"), w("talk_lock_screen_everything")),
+            (v("words"), w("talk_lock_screen_words")),
+            (v("nothing"), w("talk_lock_screen_nothing")),
+        ],
+        chosen: v(&lock_screen(k)),
     }
 }
 
@@ -975,9 +1014,24 @@ mod tests {
             Some(0x17A35B)
         );
         assert!(set_shared(&mut k, "plenty_bar_color", &V::Int(0x1E4FB3)));
-        reset_colours(&mut k);
+        assert!(set_shared(
+            &mut k,
+            plenty_ui::shared::RESET_COLOURS,
+            &V::Bool(true)
+        ));
         assert_eq!(shared(&k).choices.accent, None);
         assert_eq!(shared(&k).choices.bar, None);
         assert!(shared(&k).choices.bold);
+    }
+
+    #[test]
+    fn what_the_lock_screen_shows() {
+        use plenty_ui::settings::Value as V;
+        let (_d, mut k) = kept();
+        assert_eq!(lock_screen(&k), "everything");
+        assert!(chosen(&mut k, LOCK_SCREEN, &V::Text("words".into())));
+        assert_eq!(lock_screen(&k), "words");
+        assert!(!chosen(&mut k, LOCK_SCREEN, &V::Text("all".into())));
+        assert_eq!(lock_screen(&k), "words");
     }
 }

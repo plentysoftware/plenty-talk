@@ -5,9 +5,10 @@
 // they don't have. Made only of plenty-ui pieces (plenty.slint and people.slint).
 import { PlentyTheme, PlentyWindow, FirstOpen, Point, TopBar, BottomBar, Tab, Card, Row, Button, MainAction, IconButton, EmptyScreen, SectionTitle, SettingsPage, SettingsList, SettingsSectionData, SettingsRowData, Dialog, Message, NeedsYou, NeedRow, TextBox } from "@plenty/plenty.slint";
 import { FormScreen, RecycleBin, BinItem, SwatchPicker, SwitchRow, ColourPicker, Choice, QrCode, LockScreen, JoinScreen } from "@plenty/plenty.slint";
+import { PlentyJoin, JoinStart, HelpScreen, HelpItem, FeedbackScreen } from "@plenty/plenty.slint";
 import { Person, PinnedPeople, PinnedPerson, RoundCallButton, CallGrid, CallKey, CallCard, CallBar, DialKeys } from "@plenty/people.slint";
 import { ListView, ScrollView } from "std-widgets.slint";
-export { BinItem, PlentyTheme, SettingsSectionData, SettingsRowData, Point, Tab, NeedRow, PinnedPerson, CallKey }
+export { BinItem, PlentyTheme, PlentyJoin, HelpItem, SettingsSectionData, SettingsRowData, Point, Tab, NeedRow, PinnedPerson, CallKey }
 
 // A line in Calls: who, how many, the direction and time, the call note, the scam label.
 export struct CallLine { title: string, line: string, note: string, warning: string, initial: string, colour: color, ink: color, spoken: string, missed: bool, head: string }
@@ -32,6 +33,23 @@ export component TalkWindow inherits PlentyWindow {
     // 7 the call screen, 8 Settings, 9 Edit contact, 10 the recycle bin, 11 a list, 12 the join screen (a
     // plentyconnect://join link)
     in-out property <int> screen: 3;
+    // Two columns on a tablet or sideways (Plenty Core 0.33.0's list_detail rule: 840px across, or 600px across held
+    // sideways): the tabs on the left, and a conversation, a person or a list opened from them on the right
+    property <bool> wide: root.width >= 840px || (root.width >= 600px && root.width > root.height);
+    property <length> list-width: clamp(root.width * 0.38, 300px, 420px);
+    // the thing on screen was opened from the tabs (or from something beside them): it shows beside them
+    in-out property <bool> from-tabs;
+    property <bool> beside: root.wide && root.from-tabs && (root.screen == 5 || root.screen == 6 || root.screen == 11);
+    property <bool> left: root.wide && (root.screen == 3 || root.beside);
+    // Help and Send feedback (Plenty Core 0.33.0's HelpScreen and FeedbackScreen)
+    in property <[HelpItem]> help-items;
+    in property <string> feedback-details;
+    in-out property <int> feedback-from: 8;
+    callback help-web();
+    callback feedback-send(bool, string, bool);
+    in property <string> w-choose-call;
+    in property <string> w-choose-conversation;
+    in property <string> w-choose-person;
     in property <string> app-name;
     in property <image> logo;
     in property <color> app-colour;
@@ -388,12 +406,13 @@ export component TalkWindow inherits PlentyWindow {
     callback lock-fingerprint();
     callback lock-cancel();
 
-    depth: (root.lock-shown && root.screen != 7) ? (root.lock-can-cancel ? 1 : 0) : (root.ask-open ? 1 : 0) + (root.dialog != 0 ? 1 : 0) + (root.edit-asking ? 1 : 0) + (root.screen >= 4 && root.screen != 7 ? 1 : 0) + (root.screen == 7 && !root.call-ringing ? 1 : 0) + (root.screen == 2 ? 1 : 0);
+    depth: (PlentyJoin.open ? 1 : 0) + ((root.lock-shown && root.screen != 7) ? (root.lock-can-cancel ? 1 : 0) : (root.ask-open ? 1 : 0) + (root.dialog != 0 ? 1 : 0) + (root.edit-asking ? 1 : 0) + (root.screen >= 4 && root.screen != 7 ? 1 : 0) + (root.screen == 7 && !root.call-ringing ? 1 : 0) + (root.screen == 2 ? 1 : 0));
     // a screen changed: the text box that had the focus may be gone with the old screen, and then Back closed the
     // app (New contact's Back, a conversation's Back, Pixel 18 Dec): the window takes the focus back, so Back arrives
     changed screen => { self.take-back-focus(); }
     go-back => {
-        if (root.lock-shown && root.screen != 7) { if (root.lock-can-cancel) { root.lock-cancel(); } }
+        if (PlentyJoin.open) { PlentyJoin.tapped("back"); }
+        else if (root.lock-shown && root.screen != 7) { if (root.lock-can-cancel) { root.lock-cancel(); } }
         else if (root.ask-open) { root.ask-cancel(); }
         else if (root.dialog == 4) { root.dialog = 0; root.qr-closed(); }
         else if (root.dialog == 5) { root.dialog = 0; root.check-answered(false); }
@@ -406,6 +425,8 @@ export component TalkWindow inherits PlentyWindow {
         else if (root.screen == 7) { root.call-back-to-app(); }
         else if (root.screen == 8) { root.settings-back(); }
         else if (root.screen == 12) { root.join-back(); }
+        else if (root.screen == 13) { root.screen = 8; }
+        else if (root.screen == 14) { root.screen = root.feedback-from; }
         else { root.sub-back(); }
     }
 
@@ -426,8 +447,23 @@ export component TalkWindow inherits PlentyWindow {
         link-pressed => { root.fo-link-pressed(); }
     }
 
-    if root.screen == 3: VerticalLayout {
-        if root.bar-shown: CallBar {
+    if root.screen == 3 && root.wide: Rectangle {
+        x: root.list-width;
+        width: root.width - root.list-width;
+        background: PlentyTheme.page;
+        Text {
+            text: root.tab-kind == 0 ? root.w-choose-call : root.tab-kind == 1 ? root.w-choose-conversation : root.w-choose-person;
+            color: PlentyTheme.quiet;
+            font-size: 1.214rem;
+            horizontal-alignment: center;
+            vertical-alignment: center;
+            wrap: word-wrap;
+            width: parent.width - 48px;
+        }
+    }
+    if root.screen == 3 || root.beside: VerticalLayout {
+        width: root.left ? root.list-width : root.width;
+        if root.bar-shown && !root.beside: CallBar {
             title: root.bar-title; time: root.bar-time; muted: root.bar-muted; speaker: root.bar-speaker;
             mute-label: root.w-mute; speaker-label: root.w-speaker; end-label: root.w-end; open-spoken: root.bar-spoken;
             open => { root.bar-open(); } mute => { root.bar-mute(); } speaker-pressed => { root.bar-speaker-pressed(); } end => { root.bar-end(); }
@@ -623,6 +659,8 @@ export component TalkWindow inherits PlentyWindow {
     }
 
     if root.screen == 5: VerticalLayout {
+        x: root.beside ? root.list-width + 1px : 0px;
+        width: root.beside ? root.width - root.list-width - 1px : root.width;
         if root.bar-shown: CallBar {
             title: root.bar-title; time: root.bar-time; muted: root.bar-muted; speaker: root.bar-speaker;
             mute-label: root.w-mute; speaker-label: root.w-speaker; end-label: root.w-end; open-spoken: root.bar-spoken;
@@ -679,6 +717,8 @@ export component TalkWindow inherits PlentyWindow {
     }
 
     if root.screen == 6: VerticalLayout {
+        x: root.beside ? root.list-width + 1px : 0px;
+        width: root.beside ? root.width - root.list-width - 1px : root.width;
         if root.bar-shown: CallBar {
             title: root.bar-title; time: root.bar-time; muted: root.bar-muted; speaker: root.bar-speaker;
             mute-label: root.w-mute; speaker-label: root.w-speaker; end-label: root.w-end; open-spoken: root.bar-spoken;
@@ -720,6 +760,13 @@ export component TalkWindow inherits PlentyWindow {
                 }
             }
         }
+    }
+
+    // the line between the two columns
+    if root.beside || (root.screen == 3 && root.wide): Rectangle {
+        x: root.list-width;
+        width: 1px;
+        background: PlentyTheme.quiet.with-alpha(0.3);
     }
 
     if root.screen == 7: VerticalLayout {
@@ -894,6 +941,8 @@ export component TalkWindow inherits PlentyWindow {
     }
 
     if root.screen == 11: VerticalLayout {
+        x: root.beside ? root.list-width + 1px : 0px;
+        width: root.beside ? root.width - root.list-width - 1px : root.width;
         if root.bar-shown: CallBar {
             title: root.bar-title; time: root.bar-time; muted: root.bar-muted; speaker: root.bar-speaker;
             mute-label: root.w-mute; speaker-label: root.w-speaker; end-label: root.w-end; open-spoken: root.bar-spoken;
@@ -1046,6 +1095,19 @@ export component TalkWindow inherits PlentyWindow {
         Text { text: root.ask-body; color: PlentyTheme.text; wrap: word-wrap; }
     }
 
+    if root.screen == 13: HelpScreen {
+        items: root.help-items;
+        go-back => { root.screen = 8; }
+        web => { root.help-web(); }
+        feedback => { root.feedback-from = 13; root.screen = 14; }
+    }
+    if root.screen == 14: FeedbackScreen {
+        details: root.feedback-details;
+        go-back => { root.screen = root.feedback-from; }
+        email(m, d) => { root.feedback-send(true, m, d); }
+        github(m, d) => { root.feedback-send(false, m, d); }
+    }
+
     if root.screen == 12: JoinScreen {
         bar-title: root.j-bar;
         title: root.j-title;
@@ -1103,4 +1165,7 @@ export component TalkWindow inherits PlentyWindow {
         fingerprint => { root.lock-fingerprint(); }
         cancel => { root.lock-cancel(); }
     }
+
+    // Join Plenty Connect (Plenty Core 0.33.0), over everything
+    if PlentyJoin.open: JoinStart { }
 }

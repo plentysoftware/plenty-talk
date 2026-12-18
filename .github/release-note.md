@@ -27,8 +27,11 @@ All four apps update together, in place. Your contacts, calls and texts stay whe
 - **What this app sends:** under Settings › Plenty Connect, turn contacts, call history or texts off, and they stop syncing with Plenty Connect, a paired device and the folder alike.
 
 **Also**
+- **Joining Plenty Connect is one simple page:** if another Plenty app on your phone is already joined, one tap joins Talk as the same person; otherwise scan the QR code or paste the join link, both on the same page.
+- **Help** opens in the app, with answers to the common questions, and **Send feedback** is a short form: email it or report it on GitHub, adding the app's version and your phone's model only if you tick the box.
+- **On the lock screen** (Settings › Messages): choose whether a new text's notification shows everything, only "New message", or nothing while the phone is locked.
 - **Your scam reports sync** with your other phones through Plenty Connect (private to you, never shown on the web page), once your server has the newest Plenty Connect.
 - After a reinstall on the same phone, your own contacts, calls and texts on Plenty Connect are known as this phone's again, rather than sent a second time.
-- Built on Plenty Core 0.32.0.
+- Built on Plenty Core 0.33.0.
 
-Not yet checked on a real phone with calls and texts going through it: that's next. Needs Android 8.0 or newer. App 0.22.0 · Plenty Core 0.32.0.
+Not yet checked on a real phone with calls and texts going through it: that's next. Needs Android 8.0 or newer. App 0.22.0 · Plenty Core 0.33.0.

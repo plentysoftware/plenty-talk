@@ -25,8 +25,7 @@ pub(crate) struct More {
     pub confirm: Option<String>,
     /// The list screen.
     pub list: crate::lists::Listing,
-    /// What the text dialog is for besides a call's note: `paste` (Settings › Plenty Connect › Paste a join link)
-    /// or `reply:<place>` (changing a quick reply).
+    /// What the text dialog is for besides a call's note: `reply:<place>` (changing a quick reply).
     pub text_for: Option<String>,
     /// Settings was opened from first open (Join Plenty Connect, Bring in a backup): Back goes back there.
     pub from_first: bool,
@@ -544,6 +543,11 @@ pub(crate) fn settings_action(
             });
         });
     });
+    // Settings › Plenty Connect's Join Plenty Connect: Plenty Core's one join flow
+    if id == plenty_ui::join_start::JOIN_ID {
+        crate::open_join(win, phone, u);
+        return;
+    }
     if crate::shared_rows::action(win, phone, u, id) {
         return;
     }
@@ -642,14 +646,6 @@ fn transfer_action(
     row: usize,
 ) -> bool {
     match id {
-        // Plenty Connect's Paste a join link: a box for the link, then the join screen
-        "paste" | "join_link" => {
-            u.more.text_for = Some("paste".into());
-            win.set_note_title(talk_logic::w("plenty_connect_paste").into());
-            win.set_note_hint(talk_logic::w("talk_paste_hint").into());
-            win.set_note_text(SharedString::new());
-            win.set_dialog(3);
-        }
         // Settings › Accounts: a tap shows or hides that account's contacts
         "account_shown" => {
             let accounts = talk_logic::pages::accounts_of(&u.contacts);
@@ -925,6 +921,13 @@ fn shared_action(win: &TalkWindow, phone: &dyn AppPhone, u: &Ui, id: &str) -> bo
         Some(Do::System(System::Accessibility)) => phone.open_system("accessibility"),
         Some(Do::System(System::Notifications)) => phone.open_system("notifications"),
         Some(Do::System(System::AppDetails)) => phone.open_system("app"),
+        // Help and Send feedback: the app's own pages (Plenty Core 0.33.0)
+        Some(Do::Help) => crate::open_help(win, u),
+        Some(Do::Feedback) => {
+            win.set_feedback_details(phone.feedback_details().into());
+            win.set_feedback_from(win.get_screen());
+            win.set_screen(crate::screen::FEEDBACK);
+        }
         // Reset settings is on Advanced, which these apps haven't got
         Some(Do::Confirm { .. } | Do::ResetSettings) | None => return false,
     }
@@ -1263,7 +1266,6 @@ pub(crate) fn wire(win: &TalkWindow, phone: Rc<dyn AppPhone>, u: Shared) {
     win.on_note_save(with!(|w, p, s| {
         let text = w.get_note_text().to_string();
         match s.more.text_for.take() {
-            Some(f) if f == "paste" => crate::start_join(&w, p, &mut s, &text),
             Some(f) => {
                 if let Some(i) = f.strip_prefix("reply:").and_then(|i| i.parse().ok()) {
                     crate::lists::change_reply(&w, p, &mut s, i, &text);
