@@ -48,3 +48,5 @@ Against 0.20.4 (README, `docs`, its activities and Fossify's settings keys) and 
 Every screen in all four apps with Talk as the phone and texting app; the banner gone; New contact saved; Back on every page; Paste a join link; pairing and folder sync; Transfer's buttons; call details' actions; Select calls and Clear call history; blocked words; Copy, Forward and Delete on a text; Delete conversation; pinned conversations; scheduled text from the clock; Accounts; pin from +; speed dial pick; Contacts' Accent; a SIM per number on a dual-SIM phone; App lock.
 
 ## Runs
+
+Paused 18 Dec, 18:50 (laptop drive at 63°C), watching the 0.22.0 runs. Build 50248893538 green (84ec940); Screens 50248893543 (84ec940) queued; Household 50254118439 (1307d89) running. Next: watch them to the end, fix anything red, then fill this section with the final ids.
