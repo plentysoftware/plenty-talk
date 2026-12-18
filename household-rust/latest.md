@@ -1,9 +1,9 @@
-# household-rust: success
+# household-rust: failure
 
-- commit: eed43353ac1ea3dea437fd09d1e867fc94e6d10a
+- commit: 1307d899810cf8c8b63ee5deeabebce2c4a020de
 - ref: rust
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50046657981
-- time: 2026-12-17T12:12:49Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50254118439
+- time: 2026-12-18T09:11:34Z
 
 ## Errors
 ```
@@ -74,10 +74,10 @@ There are no .so files available to package in the APK for arm64-v8a.
 The AGP Upgrade Assistant can remove the attribute from the AndroidManifest.xml file and update the build file accordingly. See https://d.android.com/studio/build/agp-upgrade-assistant for more information.
 
 > Task :app:processTalkDebugManifest
-/home/runner/work/plenty-talk/plenty-talk/android/app/build/intermediates/merged_manifest/talkDebug/processTalkDebugMainManifest/AndroidManifest.xml:32:5-75 Warning:
-	Element uses-permission#android.permission.READ_PHONE_STATE at AndroidManifest.xml:32:5-75 duplicated with element declared at AndroidManifest.xml:13:5-75
-/home/runner/work/plenty-talk/plenty-talk/android/app/build/intermediates/merged_manifest/talkDebug/processTalkDebugMainManifest/AndroidManifest.xml:32:5-75 Warning:
-	Element uses-permission#android.permission.READ_PHONE_STATE at AndroidManifest.xml:32:5-75 duplicated with element declared at AndroidManifest.xml:13:5-75
+/home/runner/work/plenty-talk/plenty-talk/android/app/build/intermediates/merged_manifest/talkDebug/processTalkDebugMainManifest/AndroidManifest.xml:17:5-75 Warning:
+	Element uses-permission#android.permission.READ_PHONE_STATE at AndroidManifest.xml:17:5-75 duplicated with element declared at AndroidManifest.xml:16:5-75
+/home/runner/work/plenty-talk/plenty-talk/android/app/build/intermediates/merged_manifest/talkDebug/processTalkDebugMainManifest/AndroidManifest.xml:17:5-75 Warning:
+	Element uses-permission#android.permission.READ_PHONE_STATE at AndroidManifest.xml:17:5-75 duplicated with element declared at AndroidManifest.xml:16:5-75
 
 > Task :app:processTalkDebugManifestForPackage
 > Task :app:processTalkDebugResources
@@ -115,7 +115,7 @@ There are no .so files available to package in the APK for arm64-v8a.
 > Task :shell:syncDebugLibJars
 > Task :shell:bundleDebugAar
 > Task :shell:assembleDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_4-1797508573895.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_4-1797583627972.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/plenty-talk/plenty-talk/android/build/reports/problems/problems-report.html
 
@@ -125,9 +125,9 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 1m 20s
+BUILD SUCCESSFUL in 48s
 172 actionable tasks: 172 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
 screenshots allowed (shared_prefs/Prefs.xml)
-35 screenshots, 0 problems: out/report.md
+49 screenshots, 3 problems: out/report.md
 ```
