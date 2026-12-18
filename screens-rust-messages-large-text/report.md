@@ -42,7 +42,7 @@ The app's language: en-AU.
   - Share: opened another app or Android's own screen
 - `017.png` large-text: Settings › Your data › Transfer between devices › Send to a device nearby (over the page)
   - Send to a device nearby: opened a dialog
-  - From a file: did nothing on screen
+  - From a file: opened another app or Android's own screen
 - `018.png` large-text: Settings › Your data › What's stored (over the page)
   - What's stored: opened a dialog
 - `019.png` large-text: Settings › Backups
@@ -204,7 +204,7 @@ The app's language: en-AU.
 - `091.png` large-text: Settings › Accessibility › Show ticks on switches (switched)
   - Show ticks on switches: switched on, then back
 - `092.png` large-text: Settings › Accessibility › Bigger buttons. Every button, tab and row at least finger-sized. (switched)
-  - Bigger buttons. Every button, tab and row at least finger-sized.: switched (no change shown), then back
+  - Bigger buttons. Every button, tab and row at least finger-sized.: switched on, then back
 - `093.png` large-text: Settings › Accessibility › Bigger buttons (switched)
   - Bigger buttons: switched on, then back
 - `094.png` large-text: Settings › Accessibility › No swiping. Nothing happens by swiping; use the buttons instead. (switched)
@@ -212,7 +212,7 @@ The app's language: en-AU.
 - `095.png` large-text: Settings › Accessibility › No swiping (switched)
   - No swiping: switched on, then back
 - `096.png` large-text: Settings › Accessibility › Less motion (switched)
-  - Less motion: switched (no change shown), then back
+  - Less motion: switched on, then back
 - `097.png` large-text: Settings › Accessibility › Messages stay longer. Short messages at the bottom of the screen stay longer. (switched)
   - Messages stay longer. Short messages at the bottom of the screen stay longer.: switched on, then back
 - `098.png` large-text: Settings › Accessibility › Messages stay longer (switched)
