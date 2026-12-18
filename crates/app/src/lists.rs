@@ -659,7 +659,7 @@ pub(crate) fn act(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, what: &str
             refresh(win, phone, u, &which);
         }
         "not_scam" => {
-            u.k.mark_not_scam(arg);
+            u.k.mark_not_scam(arg, phone.now());
             crate::save(phone, u);
             done(win, "talk_scam_cleared");
             refresh(win, phone, u, &which);

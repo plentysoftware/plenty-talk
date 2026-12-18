@@ -1158,6 +1158,7 @@ pub(crate) fn wire(win: &TalkWindow, phone: Rc<dyn AppPhone>, u: Shared) {
             } else {
                 fill("talk_colour_title", &[&name])
             };
+            w.set_colour_for_person(true);
             crate::open_colour(
                 &w,
                 &title,

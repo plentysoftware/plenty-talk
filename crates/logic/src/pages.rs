@@ -635,6 +635,14 @@ pub fn set_shared(k: &mut Kept, key: &str, v: &plenty_ui::settings::Value) -> bo
     true
 }
 
+/// Make it yours' Back to the app's own colours: the chosen app colour and accent forgotten.
+pub fn reset_colours(k: &mut Kept) {
+    if let Some(f) = k.files.get_mut(MAIN) {
+        f.remove("plenty_bar_color");
+        f.remove("plenty_accent_color");
+    }
+}
+
 /// What the projects the apps are built with are, for About.
 pub fn credits() -> Vec<String> {
     [
@@ -675,7 +683,7 @@ pub fn ctx(
         phone_country: phone_country.to_string(),
         phone_first_day,
         today,
-        licence: "GPL-3.0".into(),
+        licence: "GPL-3.0-only".into(),
         credits: credits(),
         internet: true,
         your_data: Vec::new(),
@@ -961,5 +969,15 @@ mod tests {
         assert!(shared(&k).choices.bold);
         // only the key changed is written: Hide from screenshots stays as the person left it
         assert!(!hide_screens(&k));
+        // the accent chosen is the one drawn, and Back to the app's own colours forgets it
+        assert_eq!(
+            shared(&k).choices.accent.map(|c| c & 0xFFFFFF),
+            Some(0x17A35B)
+        );
+        assert!(set_shared(&mut k, "plenty_bar_color", &V::Int(0x1E4FB3)));
+        reset_colours(&mut k);
+        assert_eq!(shared(&k).choices.accent, None);
+        assert_eq!(shared(&k).choices.bar, None);
+        assert!(shared(&k).choices.bold);
     }
 }

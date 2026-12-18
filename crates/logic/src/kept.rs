@@ -273,33 +273,59 @@ impl Kept {
 
     /// What the person said about numbers: their reports (from the store) and Not a scam.
     pub fn scam_own(&self) -> scam::Own {
-        let reported = self
-            .store
-            .as_ref()
-            .and_then(|st| st.list(coll::SCAM).ok())
-            .unwrap_or_default()
+        let mut reported: Vec<String> = self
+            .scam_reports()
             .into_iter()
-            .map(|r| r.id)
+            .map(|(_, digits)| digits)
             .collect();
+        reported.sort();
+        reported.dedup();
         scam::Own {
             reported,
             not_scam: self.not_scam.clone(),
         }
     }
 
-    /// "This is a scam": kept and synced.
+    /// The person's own reports in the store: each record's id and its number's last nine digits (from `number`, or
+    /// the id's last part for a record without one).
+    fn scam_reports(&self) -> Vec<(String, String)> {
+        self.store
+            .as_ref()
+            .and_then(|st| st.list(coll::SCAM).ok())
+            .unwrap_or_default()
+            .into_iter()
+            .filter(|r| !r.deleted)
+            .filter_map(|r| {
+                let d = scam_digits(&r.id, &r.data);
+                (!d.is_empty()).then_some((r.id, d))
+            })
+            .collect()
+    }
+
+    /// "This is a scam": kept and synced, under the person's id once on Plenty Connect (`<person>.scam.<digits>`,
+    /// as Plenty Connect's `scam-reports` keeps them: one record per number for the person, on all their phones).
     pub fn report_scam(&self, number: &str, now: i64) -> bool {
         let d = talk::numbers::digits(number);
         match &self.store {
-            Some(st) if !d.is_empty() => st
-                .put(coll::SCAM, &d, scam::report_record(number, now), now)
-                .is_ok(),
+            Some(st) if !d.is_empty() => {
+                if self.scam_reports().iter().any(|(_, x)| *x == d) {
+                    return true;
+                }
+                st.put(
+                    coll::SCAM,
+                    &scam_id(&crate::sync::person(self), &d),
+                    scam::report_record(number, now),
+                    now,
+                )
+                .is_ok()
+            }
             _ => false,
         }
     }
 
-    /// "Not a scam" (this phone's own); also takes away the person's own report.
-    pub fn mark_not_scam(&mut self, number: &str) {
+    /// "Not a scam" (this phone's own); also takes away the person's own report, on their other phones too (a
+    /// report the server already has is deleted there; one it never had is just dropped).
+    pub fn mark_not_scam(&mut self, number: &str, now: i64) {
         let d = talk::numbers::digits(number);
         if d.is_empty() {
             return;
@@ -308,8 +334,35 @@ impl Kept {
             self.not_scam.push(d.clone());
         }
         if let Some(st) = &self.store {
-            let _ = st.forget(coll::SCAM, &d);
+            for r in st.list(coll::SCAM).unwrap_or_default() {
+                if r.deleted || scam_digits(&r.id, &r.data) != d {
+                    continue;
+                }
+                let _ = if r.rev > 0 {
+                    st.delete(coll::SCAM, &r.id, now)
+                } else {
+                    st.forget(coll::SCAM, &r.id)
+                };
+            }
         }
+    }
+}
+
+/// A scam report's id: `<person>.scam.<last nine digits>` once the person is known on Plenty Connect, the digits
+/// alone before (moved by [`crate::sync::rekey_scam`] when the phone joins).
+pub fn scam_id(person: &str, digits: &str) -> String {
+    if person.is_empty() {
+        digits.to_string()
+    } else {
+        format!("{person}.scam.{digits}")
+    }
+}
+
+/// A scam report's number (its last nine digits): the record's `number`, or its id's last part.
+pub fn scam_digits(id: &str, data: &Value) -> String {
+    match data.get("number").and_then(Value::as_str) {
+        Some(n) => talk::numbers::digits(n),
+        None => talk::numbers::digits(id.rsplit('.').next().unwrap_or(id)),
     }
 }
 
@@ -334,7 +387,7 @@ mod tests {
         k.groups
             .set("Family", "household", talk::groups::Place::Family);
         k.opened = true;
-        k.mark_not_scam("+61 400 999 888");
+        k.mark_not_scam("+61 400 999 888", 4);
         k.save().unwrap();
         let again = Kept::load(dir.path());
         assert!(again.on("hide_dialpad_numbers"));
@@ -378,6 +431,54 @@ mod tests {
         assert!(k.colours().is_empty());
         assert!(k.report_scam("0400 999 888", 3));
         assert_eq!(k.scam_own().reported, vec!["400999888".to_string()]);
+        // before joining the id is the digits; reported again, still one report
+        assert!(k
+            .store
+            .as_ref()
+            .unwrap()
+            .get(coll::SCAM, "400999888")
+            .unwrap()
+            .is_some());
+        assert!(k.report_scam("+61 400 999 888", 4));
+        assert_eq!(k.store.as_ref().unwrap().list(coll::SCAM).unwrap().len(), 1);
+    }
+
+    #[test]
+    fn scam_reports_go_under_the_persons_id_and_not_a_scam_takes_them_away() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut k = Kept::load(dir.path());
+        crate::sync::set_person(&mut k, "per_aaaaaaaa");
+        assert!(k.report_scam("0412 345 678", 3));
+        let st = k.store.as_ref().unwrap();
+        let r = st
+            .get(coll::SCAM, "per_aaaaaaaa.scam.412345678")
+            .unwrap()
+            .unwrap();
+        assert_eq!(r.data["number"], "412345678");
+        // one the server sent (another of the person's phones), with a rev: Not a scam deletes it, so it goes there too
+        st.take_in(&plenty_store::TakenIn {
+            collection: coll::SCAM.into(),
+            id: "per_aaaaaaaa.scam.298765432".into(),
+            rev: 7,
+            deleted: false,
+            deleted_at: None,
+            waiting: false,
+            data: json!({"number": "298765432", "at": 1}),
+        })
+        .unwrap();
+        assert_eq!(k.scam_own().reported, vec!["298765432", "412345678"]);
+        k.mark_not_scam("02 9876 5432", 9);
+        k.mark_not_scam("0412 345 678", 9);
+        assert!(k.scam_own().reported.is_empty());
+        let st = k.store.as_ref().unwrap();
+        assert!(st
+            .get(coll::SCAM, "per_aaaaaaaa.scam.412345678")
+            .unwrap()
+            .is_none());
+        assert!(st
+            .get(coll::SCAM, "per_aaaaaaaa.scam.298765432")
+            .unwrap()
+            .is_some_and(|r| r.deleted));
     }
 
     #[test]
