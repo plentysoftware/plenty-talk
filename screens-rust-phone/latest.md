@@ -1,15 +1,16 @@
-# screens-rust-phone: success
+# screens-rust-phone: cancelled
 
-- commit: eeb1eb8c190fb104b916838f38a299201f6fc394
+- commit: 84ec94063557c8b393b167a47b0c87753fcbe886
 - ref: rust
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50216667426
-- time: 2026-12-18T03:41:53Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50248893543
+- time: 2026-12-18T09:17:05Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
+> Task :app:compilePhoneDebugNavigationResources
 > Task :app:mergePhoneDebugResources
 > Task :app:createPhoneDebugCompatibleScreenManifests
 > Task :app:extractDeepLinksPhoneDebug
@@ -115,7 +116,7 @@ There are no .so files available to package in the APK for arm64-v8a.
 > Task :shell:syncDebugLibJars
 > Task :shell:bundleDebugAar
 > Task :shell:assembleDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_4-1797564324632.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_4-1797580241038.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/plenty-talk/plenty-talk/android/build/reports/problems/problems-report.html
 
@@ -125,9 +126,8 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 41s
+BUILD SUCCESSFUL in 39s
 172 actionable tasks: 172 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
 screenshots allowed (shared_prefs/Prefs.xml)
-32 screenshots, 0 problems: out/report.md
 ```
