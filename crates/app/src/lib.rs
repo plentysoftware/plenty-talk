@@ -106,6 +106,10 @@ pub trait AppPhone {
     fn delete_calls(&self, _ids: &[String]) -> bool {
         false
     }
+    /// Deletes rows from one of Android's stores (a text, a conversation); false when it couldn't.
+    fn delete_rows(&self, _uri: &str, _filter: &str, _args: &[&str]) -> bool {
+        false
+    }
     /// Whether this app is joined to a Plenty Connect server.
     fn joined(&self) -> bool {
         false
@@ -932,7 +936,9 @@ fn conv_indexes(u: &Ui, win: &TalkWindow) -> Vec<usize> {
             .and_then(|v| serde_json::from_value(v).ok())
             .unwrap_or_default();
     let search = win.get_search().to_lowercase();
-    u.convs
+    let pinned = talk_logic::pages::pinned_conversations(&u.k);
+    let mut out: Vec<usize> = u
+        .convs
         .iter()
         .enumerate()
         .filter(|(_, c)| !archived.contains(&c.thread))
@@ -946,7 +952,14 @@ fn conv_indexes(u: &Ui, win: &TalkWindow) -> Vec<usize> {
                 })
         })
         .map(|(i, _)| i)
-        .collect()
+        .collect();
+    // pinned conversations first (0.20.4), each list still newest first
+    out.sort_by_key(|i| {
+        !u.convs
+            .get(*i)
+            .is_some_and(|c| pinned.contains(&c.thread))
+    });
+    out
 }
 
 /// Contacts' chips: All, Favourites (when someone's starred), then each group. `None` for All, `Some("")` for
@@ -1113,6 +1126,7 @@ fn open_conversation(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, c: Conv
                     .map(|r| r.join(" "))
                     .unwrap_or_default()
                     .into(),
+                key: i32::try_from(t.id).unwrap_or(0),
             }
         })
         .collect();
@@ -1137,6 +1151,10 @@ fn open_conversation(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, c: Conv
     win.set_draft_hint(w("talk_text_message").into());
     win.set_can_call(u.f.calls());
     win.set_can_text(u.f.texting());
+    // a text being forwarded goes in the box of the conversation chosen for it
+    if let Some(text) = u.more.forward.take() {
+        win.set_draft(text.into());
+    }
     u.thread = Some(c);
     u.before_sub = win.get_screen();
     win.set_screen(screen::CONVERSATION);
@@ -2236,7 +2254,22 @@ fn wire(win: &TalkWindow, phone: Rc<dyn AppPhone>, u: Shared) {
         let idx = contact_indexes(&s, &w);
         s.shown_contacts = idx.clone();
         if let Some(c) = idx.get(i as usize).copied() {
-            open_person(&w, p, &mut s, c);
+            // 0.20.4's Tapping a contact: open their page, call them, or edit them
+            let number = s
+                .contacts
+                .get(c)
+                .and_then(|pc| pc.contact.phones.first())
+                .map(|x| x.value.clone());
+            match (talk_logic::pages::contact_tap(&s.k), number) {
+                (talk::settings::ON_CLICK_CALL_CONTACT, Some(n)) if s.f.calls() => {
+                    call(&w, p, &mut s, &n);
+                }
+                (talk::settings::ON_CLICK_EDIT_CONTACT, _) => {
+                    s.person = Some(c);
+                    more::open_edit(&w, p, &mut s, Some(c));
+                }
+                _ => open_person(&w, p, &mut s, c),
+            }
         }
     }));
     let pin_tap = with1!(|w, p, s, i: i32| {
@@ -2323,6 +2356,13 @@ fn wire(win: &TalkWindow, phone: Rc<dyn AppPhone>, u: Shared) {
     }));
 
     // a conversation
+    win.on_bubble_tapped(with1!(|w, p, s, i: i32| {
+        let _ = p;
+        let Some(b) = w.get_bubbles().row_data(i as usize) else {
+            return;
+        };
+        more::message_actions(&w, &mut s, b.key, b.text.to_string());
+    }));
     win.on_schedule_pressed(with!(|w, p, s| {
         people::schedule_draft(&w, p, &mut s);
     }));

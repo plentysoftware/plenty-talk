@@ -30,6 +30,8 @@ pub(crate) struct More {
     pub text_for: Option<String>,
     /// Settings was opened from first open (Join Plenty Connect, Bring in a backup): Back goes back there.
     pub from_first: bool,
+    /// A text being forwarded: it goes in the box of the conversation chosen next.
+    pub forward: Option<String>,
 }
 
 impl More {
@@ -138,6 +140,25 @@ pub(crate) fn prefill_number(win: &TalkWindow, u: &mut Ui, number: &str) {
             label: String::new(),
         });
         e.before = e.now.clone();
+    }
+    show_edit(win, u, true);
+}
+
+/// Adds a number to the contact being edited, as a change still to save (0.20.4's Add to an existing contact).
+pub(crate) fn add_number_to_edit(win: &TalkWindow, u: &mut Ui, number: &str) {
+    if let Some(e) = u.more.editing.as_mut() {
+        if !e
+            .now
+            .phones
+            .iter()
+            .any(|p| talk::numbers::same(&p.value, number))
+        {
+            e.now.phones.push(talk::records::Labelled {
+                value: number.to_string(),
+                kind: 2,
+                label: String::new(),
+            });
+        }
     }
     show_edit(win, u, true);
 }
@@ -760,6 +781,120 @@ fn receive_nearby(win: &TalkWindow, phone: &dyn AppPhone, code: &str) {
     });
 }
 
+/// A text's actions (0.20.4's long press on a message): Copy, Forward, Delete. `key`: the SMS id (a picture
+/// message's is below 0).
+pub(crate) fn message_actions(win: &TalkWindow, _u: &mut Ui, key: i32, text: String) {
+    let options = vec![tw("talk_copy_text"), tw("talk_forward"), tw("talk_delete")];
+    crate::shared_rows::choose(win, &tw("talk_message"), options, move |w, p, s, i| {
+        match i {
+            0 => {
+                p.copy_text(&tw("talk_message"), &text);
+                w.set_undo_label(SharedString::new());
+                w.set_message(tw("talk_copied").into());
+            }
+            1 => {
+                s.more.forward = Some(text);
+                crate::lists::open(w, p, s, talk_logic::lists::kind::NEW_CONVERSATION, "");
+            }
+            _ => delete_text(w, p, s, i64::from(key)),
+        }
+    });
+}
+
+/// Deletes one text: to the bin (when it's on) with Undo, then from Android's store.
+fn delete_text(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, id: i64) {
+    let Some(c) = u.thread.clone() else {
+        return;
+    };
+    let uri = if id < 0 {
+        format!("content://mms/{}", -id)
+    } else {
+        format!("content://sms/{id}")
+    };
+    let mut bin_id = None;
+    if id > 0 && u.k.on("use_recycle_bin") {
+        let texts = phone
+            .query(&talk_logic::rows::thread_texts_query(c.thread))
+            .map(|r| talk_logic::rows::texts_from_rows(&r))
+            .unwrap_or_default();
+        if let Some(t) = texts.iter().find(|t| t.id == id) {
+            bin_id = bin::put(
+                &u.k,
+                bin::kind::TEXT,
+                &t.id.to_string(),
+                &t.body.chars().take(60).collect::<String>(),
+                serde_json::json!({
+                    "uri": "content://sms",
+                    "values": {
+                        "address": t.address, "body": t.body, "date": t.date, "type": t.kind,
+                        "read": 1, "thread_id": t.thread
+                    }
+                }),
+                phone.now(),
+            );
+        }
+    }
+    if !phone.delete_rows(&uri, "", &[]) {
+        if let Some(b) = &bin_id {
+            bin::forget(&u.k, b);
+        }
+        win.set_undo_label(SharedString::new());
+        win.set_message(tw("talk_not_deleted").into());
+        return;
+    }
+    u.more.undo = bin_id.clone();
+    win.set_undo_label(
+        if bin_id.is_some() {
+            tw("talk_undo")
+        } else {
+            String::new()
+        }
+        .into(),
+    );
+    win.set_message(tw("talk_text_deleted").into());
+    crate::load_conversations(phone, u);
+    crate::open_conversation(win, phone, u, c);
+}
+
+/// Deletes a whole conversation (after the question): each text to the bin when it's on, then the conversation.
+pub(crate) fn delete_conversation(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, thread: i64) {
+    if u.k.on("use_recycle_bin") {
+        let texts = phone
+            .query(&talk_logic::rows::thread_texts_query(thread))
+            .map(|r| talk_logic::rows::texts_from_rows(&r))
+            .unwrap_or_default();
+        for t in &texts {
+            let _ = bin::put(
+                &u.k,
+                bin::kind::TEXT,
+                &t.id.to_string(),
+                &t.body.chars().take(60).collect::<String>(),
+                serde_json::json!({
+                    "uri": "content://sms",
+                    "values": {
+                        "address": t.address, "body": t.body, "date": t.date, "type": t.kind,
+                        "read": 1, "thread_id": t.thread
+                    }
+                }),
+                phone.now(),
+            );
+        }
+    }
+    let ok = phone.delete_rows(&format!("content://sms/conversations/{thread}"), "", &[]);
+    win.set_undo_label(SharedString::new());
+    win.set_message(
+        tw(if ok {
+            "talk_conversation_deleted"
+        } else {
+            "talk_not_deleted"
+        })
+        .into(),
+    );
+    crate::load_conversations(phone, u);
+    crate::show_tab(win, phone, u);
+    win.set_screen(screen::TABS);
+}
+
 /// The shared pages' own actions (Plenty Core's `actions::action`): About's links and version numbers, Help, the
 /// Plenty Software row, and Android's own pages. False when it isn't one.
 fn shared_action(win: &TalkWindow, phone: &dyn AppPhone, u: &Ui, id: &str) -> bool {
@@ -1176,6 +1311,11 @@ pub(crate) fn wire(win: &TalkWindow, phone: Rc<dyn AppPhone>, u: Shared) {
             Some("empty_bin") => {
                 bin::empty(&s.k);
                 show_bin(&w, p, &mut s);
+            }
+            Some(c) if c.starts_with("delete_conv:") => {
+                if let Some(t) = c.strip_prefix("delete_conv:").and_then(|t| t.parse().ok()) {
+                    delete_conversation(&w, p, &mut s, t);
+                }
             }
             Some("clear_calls") => {
                 crate::lists::clear_calls(&w, p, &mut s);

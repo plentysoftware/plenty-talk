@@ -773,10 +773,6 @@ pub fn write_back_all(k: &mut Kept, s: &dyn Stores) -> usize {
     done
 }
 
-/// The store, always syncing the collections given ([`CONNECT`], and [`SCAM_ONLY`] once the server keeps scam
-/// reports), so a new phone pulls. The second value says which pulled records are someone else's shared contacts
-/// (Plenty Core's `shared_contacts` keeps those as private contacts), so they never come into the mirror, nor go back
-/// as the person's own.
 /// Your own things taken back after a reinstall (Plenty Core 0.32.0's restore, run before each Plenty Connect round):
 /// only from an old install on this same phone, whose local ids are still Android's own rows here, so the mirror's
 /// records are the same ones and nothing is made twice. An old install on another phone is left out: its records
@@ -801,7 +797,7 @@ impl<'a> Restore<'a> {
         }
     }
 
-    fn from_this_phone(&self, id: &str) -> bool {
+    fn is_from_this_phone(&self, id: &str) -> bool {
         id.get(..13).is_some_and(|p| self.same_phone.contains(p))
     }
 }
@@ -814,7 +810,7 @@ impl RestoreApp for Restore<'_> {
         self.inner.is_here(record, local_id)
     }
     fn restore(&self, record: &SyncRecord) -> Option<String> {
-        if !self.from_this_phone(&record.id) {
+        if !self.is_from_this_phone(&record.id) {
             return None;
         }
         self.inner.restore(record)
@@ -827,6 +823,10 @@ impl RestoreApp for Restore<'_> {
     }
 }
 
+/// The store, always syncing the collections given ([`CONNECT`], and [`SCAM_ONLY`] once the server keeps scam
+/// reports), so a new phone pulls. The second value says which pulled records are someone else's shared contacts
+/// (Plenty Core's `shared_contacts` keeps those as private contacts), so they never come into the mirror, nor go back
+/// as the person's own.
 pub struct Source<'a>(
     pub &'a Store,
     pub &'a (dyn Fn(&SyncRecord) -> bool + Sync),

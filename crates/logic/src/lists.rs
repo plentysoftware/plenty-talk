@@ -108,6 +108,8 @@ pub mod kind {
     pub const PIN_PICK: &str = "pin_pick";
     /// Pick someone for a speed dial key.
     pub const SPEED_PICK: &str = "speed_pick";
+    /// Pick someone to add a number to.
+    pub const ADD_TO: &str = "add_to";
 }
 
 fn act(label: &str, what: &str) -> (String, String) {
@@ -293,6 +295,12 @@ pub fn call_details(
                     None => act("talk_add_contact", &format!("add_contact:{number}")),
                 },
                 act("talk_copy_number", &format!("copy:{number}")),
+                // a fourth, on its own line: 0.20.4's Add to an existing contact
+                if can.contact.is_none() {
+                    act("talk_add_to_someone", &format!("add_to:{number}"))
+                } else {
+                    (String::new(), String::new())
+                },
             ],
             ..Item::default()
         });
