@@ -1,22 +1,23 @@
 # screens-rust-contacts-small-phone: success
 
-- commit: 0a0a76092d83980cc41ad0b4986db2ead1a063aa
+- commit: 06ec2ebf10f1ca95054ca1e09f1650d1b26a6fd0
 - ref: rust
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50371861042
-- time: 2026-12-18T20:19:39Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50391033396
+- time: 2026-12-18T23:26:12Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
+
 Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
 
 You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
 
 For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 55s
+BUILD SUCCESSFUL in 47s
 172 actionable tasks: 172 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
 screenshots allowed (shared_prefs/Prefs.xml)
@@ -56,7 +57,6 @@ walk: small-phone: Settings › Contacts › Only contacts with numbers
 walk: small-phone: Settings › Contacts › Show contact photos
 walk: small-phone: Settings › Contacts › Show numbers in the list
 walk: small-phone: Settings › Contacts › Emergency contacts
-walk: small-phone: Settings › Contacts › Emergency contacts › Your phone's emergency information
 walk: small-phone: Settings › Contacts › Birthdays in Plenty Calendar
 walk: small-phone: Settings › Contacts › Find duplicates
 walk: small-phone: Settings › Blocking and scams
@@ -129,5 +129,5 @@ walk: small-phone: Settings › About › Made by, Plenty Software
 walk: small-phone: Settings › About › What's new
 walk: small-phone: Settings › About › Privacy
 walk: small-phone: Settings › Plenty Software
-89 screenshots, 0 problems: out/report.md
+87 screenshots, 0 problems: out/report.md
 ```
