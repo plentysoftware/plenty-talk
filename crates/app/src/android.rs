@@ -1406,6 +1406,11 @@ fn opening(p: &ShellPhone) -> Option<String> {
             return Some(format!("text:{number}\n{body}"));
         }
     }
+    if let Some((uri, kind)) = plenty_shell::widget::opened_stream(p) {
+        if kind.starts_with("image/") {
+            return Some(format!("share_picture:{uri}"));
+        }
+    }
     opened_text(p).map(|t| format!("share:{t}"))
 }
 
