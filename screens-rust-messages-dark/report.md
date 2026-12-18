@@ -106,7 +106,7 @@ The app's language: en-AU.
 - `047.png` dark: Settings › Messages › Keep chats archived (switched)
   - Keep chats archived: switched on, then back
 - `048.png` dark: Settings › Messages › Use the recycle bin (switched)
-  - Use the recycle bin: switched (no change shown), then back
+  - Use the recycle bin: switched on, then back
 - `049.png` dark: Settings › Contacts
   - Contacts: opened Contacts
 - `050.png` dark: Settings › Contacts › Tapping a contact, Opens their page (over the page)
@@ -257,8 +257,8 @@ The app's language: en-AU.
   - About: opened About
 - `113.png` dark: Settings › About › App version, 0.22.0 (over the page)
   - App version, 0.22.0: changed the page
-- `114.png` dark: Settings › About › Core version, 0.32.0 (over the page)
-  - Core version, 0.32.0: changed the page
+- `114.png` dark: Settings › About › Core version, 0.33.0 (over the page)
+  - Core version, 0.33.0: changed the page
   - Made by, Plenty Software: opened another app or Android's own screen
   - What's new: opened another app or Android's own screen
   - Privacy: opened another app or Android's own screen
