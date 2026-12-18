@@ -154,7 +154,7 @@ The app's language: en-AU.
 - `067.png` small-phone: Settings › Accessibility › Messages stay longer. Short messages at the bottom of the screen stay longer. (switched)
   - Messages stay longer. Short messages at the bottom of the screen stay longer.: switched on, then back
 - `068.png` small-phone: Settings › Accessibility › Messages stay longer (switched)
-  - Messages stay longer: switched (no change shown), then back
+  - Messages stay longer: switched on, then back
   - Phone's accessibility settings: opened another app or Android's own screen
 - `069.png` small-phone: Settings › Language and region
   - Language and region: opened Language and region
