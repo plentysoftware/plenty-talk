@@ -18,6 +18,7 @@
 - **Quick replies:** 0.20.4's five defaults until the list is changed (none were offered).
 - **Openings:** `tel:` links open the dialpad with the number; `sms:`/`smsto:`/`mms:` links open the conversation with the body; shared words and pictures go into a new text; notification taps (`calls`, `text:<number>`) and all of these while the app is already open (Resume and `took_new_intent`). Before, every one of these just opened the app.
 - **Voicemail** not on the phone yet is fetched from the carrier's voicemail app.
+- **Two columns on a tablet or sideways** (part 3 §0.8, branch `talk-twocol`): Plenty Core 0.33.0's rule (`list_detail::wide`: 840px across, or 600px across held sideways); the tabs on the left at Core's list width, and a conversation, a person or a list opened from them on the right, with "Choose a conversation to read it here" until one is chosen. Opened from Settings, a list fills the screen as before.
 
 ## Feature parity (0.22.0)
 Against 0.20.4 (README, `docs`, its activities and Fossify's settings keys) and everything agreed since. ✓ built and tested in the logic or engine; ◐ built, waits for the Pixel.
@@ -42,7 +43,6 @@ Against 0.20.4 (README, `docs`, its activities and Fossify's settings keys) and 
 ## Left, and why
 - **Old GitHub releases** (v0.20.1 back to v0.1.0, 23; Standard §16.5 keeps two): deleting them was refused by this session's permission check (a destructive action). Needs the main session or Declan: `for t in v0.20.1 v0.20.0 v0.9.0 v0.8.4 v0.8.3 v0.8.2 v0.8.1 v0.8.0 v0.7.4 v0.7.3 v0.7.2 v0.7.1 v0.7.0 v0.6.3 v0.6.2 v0.6.1 v0.6.0 v0.5.0 v0.4.0 v0.3.0 v0.2.0 v0.1.1 v0.1.0; do gh release delete "$t" --repo plentysoftware/plenty-talk --yes; done` (tags stay).
 - **Update test** (findings part 3 §0.3): `.github/workflows/update-test.yml` with `tools/update_test.sh`, run by hand after the release: each app installed over 0.20.4 (the Kotlin release) and 0.21.0, and 0.20.4 straight to the newest, started and still running without a crash each time. Filling 0.20.4 with made-up data first needs a driver for its Kotlin screens; the takeover itself is tested byte for byte in `crates/logic/src/takeover.rs`.
-- **Tablets' one stretched column** (part 3 §0.8): waits for Plenty Core's two-column list piece.
 - Scam reports reach other phones once the household's server runs Plenty Connect 0.35.0 (`connect-0350`, PR #13); until then they wait on the phone.
 
 ## Held, with a suggestion

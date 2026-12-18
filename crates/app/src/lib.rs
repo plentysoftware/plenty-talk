@@ -1176,6 +1176,7 @@ fn open_conversation(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, c: Conv
         win.set_draft(text.into());
     }
     u.thread = Some(c);
+    mark_beside(win);
     u.before_sub = win.get_screen();
     win.set_screen(screen::CONVERSATION);
     // a picture shared to the app: sent here as a picture message (with any words in the box) once the person says
@@ -1303,6 +1304,7 @@ fn open_person(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, i: usize) {
     d.extend(people::contact_lines(phone, u, i));
     win.set_details(model(d));
     u.person = Some(i);
+    mark_beside(win);
     u.before_sub = win.get_screen();
     win.set_screen(screen::CONTACT);
 }
@@ -1884,6 +1886,21 @@ pub(crate) fn go_to(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, place: &
     }
 }
 
+/// A conversation, a person or a list is opening: on a tablet or sideways it shows beside the tabs when it's opened
+/// from them, or from something already beside them (a conversation's details, a person's timeline, Edit contact
+/// saved); anything opened from Settings fills the screen.
+pub(crate) fn mark_beside(win: &TalkWindow) {
+    let from = win.get_screen();
+    win.set_from_tabs(
+        from == screen::TABS
+            || (win.get_from_tabs()
+                && matches!(
+                    from,
+                    screen::CONVERSATION | screen::CONTACT | screen::LIST | screen::EDIT
+                )),
+    );
+}
+
 /// Opens the conversation with a number (a new one when there's none yet).
 pub(crate) fn text_number(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, n: &str) {
     let found = u
@@ -2019,6 +2036,9 @@ pub fn run(win: &TalkWindow, phone: Rc<dyn AppPhone>, opened: Option<String>) {
         (TalkWindow::set_w_end, "talk_end_call"),
         (TalkWindow::set_w_silence, "talk_silence"),
         (TalkWindow::set_w_hide_keypad, "talk_hide_keypad"),
+        (TalkWindow::set_w_choose_call, "talk_choose_call"),
+        (TalkWindow::set_w_choose_conversation, "talk_choose_conversation"),
+        (TalkWindow::set_w_choose_person, "talk_choose_person"),
         (TalkWindow::set_w_reply_with_text, "talk_reply_with_text"),
         (TalkWindow::set_w_mute, "talk_mute"),
         (TalkWindow::set_w_speaker, "talk_speaker"),
