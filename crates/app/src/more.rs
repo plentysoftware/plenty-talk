@@ -666,7 +666,7 @@ fn transfer_action(
                     return;
                 };
                 let _ = slint::invoke_from_event_loop(move || {
-                    with_app(|w, p, _s| receive_nearby(w, p, &code));
+                    with_app(|w, _p, _s| receive_nearby(w, &code));
                 });
             }),
         ),
@@ -682,7 +682,7 @@ fn transfer_action(
                 win,
                 &title,
                 &body,
-                &plenty_ui::words::word("ok"),
+                plenty_ui::words::word("ok"),
                 "",
                 |_w, _p, _u| {},
             );
@@ -739,7 +739,7 @@ fn send_nearby(win: &TalkWindow, phone: &dyn AppPhone) {
 }
 
 /// Scan another device's code: what it offers, fetched over the Wi-Fi and brought in as a backup file would be.
-fn receive_nearby(win: &TalkWindow, phone: &dyn AppPhone, code: &str) {
+fn receive_nearby(win: &TalkWindow, code: &str) {
     let say = |text: String| {
         win.set_undo_label(SharedString::new());
         win.set_message(text.into());
