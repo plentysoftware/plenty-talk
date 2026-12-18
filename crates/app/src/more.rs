@@ -582,15 +582,7 @@ pub(crate) fn settings_action(
         return;
     }
     match id {
-        "call_voicemail" => {
-            let n = phone.voicemail();
-            if n.is_empty() {
-                win.set_undo_label(SharedString::new());
-                win.set_message(tw("talk_voicemail_no_number").into());
-            } else {
-                crate::call(win, phone, u, &n);
-            }
-        }
+        "call_voicemail" => crate::call_voicemail(win, phone, u),
         "clear_calls" => {
             u.more.confirm = Some("clear_calls".into());
             win.set_confirm_title(tw("talk_clear_calls").into());
@@ -908,7 +900,7 @@ pub(crate) fn delete_conversation(win: &TalkWindow, phone: &dyn AppPhone, u: &mu
 
 /// The shared pages' own actions (Plenty Core's `actions::action`): About's links and version numbers, Help, the
 /// Plenty Software row, and Android's own pages. False when it isn't one.
-fn shared_action(win: &TalkWindow, phone: &dyn AppPhone, u: &Ui, id: &str) -> bool {
+fn shared_action(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, id: &str) -> bool {
     use plenty_ui::actions::{action, Do, System};
     let app = talk_logic::pages::app(u.f);
     match action(id, &app, "") {
@@ -928,8 +920,30 @@ fn shared_action(win: &TalkWindow, phone: &dyn AppPhone, u: &Ui, id: &str) -> bo
             win.set_feedback_from(win.get_screen());
             win.set_screen(crate::screen::FEEDBACK);
         }
-        // Reset settings is on Advanced, which these apps haven't got
-        Some(Do::Confirm { .. } | Do::ResetSettings) | None => return false,
+        // Your data › Reset all settings: asked first, then the look, accessibility and language settings put back
+        // as they started (it did nothing)
+        Some(Do::Confirm {
+            title,
+            body,
+            button,
+            then,
+            ..
+        }) => {
+            u.more.confirm = Some(format!("action:{then}"));
+            win.set_confirm_title(title.into());
+            win.set_confirm_body(body.into());
+            win.set_confirm_main(button.into());
+            win.set_dialog(2);
+        }
+        Some(Do::ResetSettings) => {
+            talk_logic::pages::reset_shared(&mut u.k);
+            crate::save(phone, u);
+            crate::apply_look(win, u);
+            crate::show_settings(win, u);
+            win.set_undo_label(SharedString::new());
+            win.set_message(talk_logic::w("talk_settings_reset").into());
+        }
+        None => return false,
     }
     true
 }
@@ -1334,6 +1348,10 @@ pub(crate) fn wire(win: &TalkWindow, phone: Rc<dyn AppPhone>, u: Shared) {
                 if let Some(t) = c.strip_prefix("delete_conv:").and_then(|t| t.parse().ok()) {
                     delete_conversation(&w, p, &mut s, t);
                 }
+            }
+            Some(c) if c.starts_with("action:") => {
+                let then = c.trim_start_matches("action:").to_string();
+                shared_action(&w, p, &mut s, &then);
             }
             Some("clear_calls") => {
                 crate::lists::clear_calls(&w, p, &mut s);
