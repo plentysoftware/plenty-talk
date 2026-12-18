@@ -1,9 +1,9 @@
 # household-rust: failure
 
-- commit: 1307d899810cf8c8b63ee5deeabebce2c4a020de
+- commit: 1fd74e7a2729fdae4964cbed5cd604d63fd06aa9
 - ref: rust
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50254118439
-- time: 2026-12-18T09:11:34Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50264197141
+- time: 2026-12-18T09:27:20Z
 
 ## Errors
 ```
@@ -115,7 +115,7 @@ There are no .so files available to package in the APK for arm64-v8a.
 > Task :shell:syncDebugLibJars
 > Task :shell:bundleDebugAar
 > Task :shell:assembleDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_4-1797583627972.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_4-1797585691002.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/plenty-talk/plenty-talk/android/build/reports/problems/problems-report.html
 
@@ -129,5 +129,5 @@ BUILD SUCCESSFUL in 48s
 172 actionable tasks: 172 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
 screenshots allowed (shared_prefs/Prefs.xml)
-49 screenshots, 3 problems: out/report.md
+3 screenshots, 1 problems: out/report.md
 ```
