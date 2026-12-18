@@ -1,15 +1,23 @@
 # screens-rust-talk-sideways: success
 
-- commit: 0a0a76092d83980cc41ad0b4986db2ead1a063aa
+- commit: 06ec2ebf10f1ca95054ca1e09f1650d1b26a6fd0
 - ref: rust
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50371861042
-- time: 2026-12-18T20:36:38Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50391033396
+- time: 2026-12-18T23:30:04Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
+walk: sideways: Settings › Calls and dialpad › Turn the screen off at your ear
+walk: sideways: Settings › Calls and dialpad › Tap to answer
+walk: sideways: Settings › Calls and dialpad › Incoming calls full screen
+walk: sideways: Settings › Calls and dialpad › Speed dial
+walk: sideways: Settings › Calls and dialpad › Speed dial › Set
+walk: sideways: Settings › Calls and dialpad › Speed dial › 2, Not set
+walk: sideways: Settings › Calls and dialpad › Speed dial › 3, Not set
+walk: sideways: Settings › Calls and dialpad › Speed dial › 4, Not set
 walk: sideways: Settings › Calls and dialpad › Speed dial › 5, Not set
 walk: sideways: Settings › Calls and dialpad › Speed dial › 6, Not set
 walk: sideways: Settings › Calls and dialpad › Speed dial › 7, Not set
@@ -42,19 +50,6 @@ walk: sideways: Settings › Messages › Archived conversations
 walk: sideways: Settings › Messages › Keep chats archived
 walk: sideways: Settings › Messages › Use the recycle bin
 walk: sideways: Settings › Contacts
-walk: sideways: Settings › Contacts › Tapping a contact, Opens their page
-walk: sideways: Settings › Contacts › Import contacts from a file
-walk: sideways: Settings › Contacts › Merge duplicate contacts
-walk: sideways: Settings › Contacts › Show private contacts
-walk: sideways: Settings › Contacts › Start names with surname
-walk: sideways: Settings › Contacts › Format phone numbers
-walk: sideways: Settings › Contacts › Only contacts with numbers
-walk: sideways: Settings › Contacts › Show contact photos
-walk: sideways: Settings › Contacts › Show numbers in the list
-walk: sideways: Settings › Contacts › Emergency contacts
-walk: sideways: Settings › Contacts › Emergency contacts › Your phone's emergency information
-walk: sideways: Settings › Contacts › Birthdays in Plenty Calendar
-walk: sideways: Settings › Contacts › Find duplicates
 walk: sideways: Settings › Blocking and scams
 walk: sideways: Settings › Blocking and scams › Blocked numbers
 walk: sideways: Settings › Blocking and scams › Import blocked numbers
@@ -74,6 +69,11 @@ walk: sideways: Settings › Notifications › Sounds for people and groups
 walk: sideways: Settings › Notifications › Muted conversations
 walk: sideways: Settings › Notifications › Notification settings
 walk: sideways: Settings › Permissions
+walk: sideways: Settings › Permissions › Contacts, Not allowed
+walk: sideways: Settings › Permissions › Phone, Not allowed
+walk: sideways: Settings › Permissions › Texts, Not allowed
+walk: sideways: Settings › Permissions › Notifications, Allowed
+walk: sideways: Settings › Permissions › App permissions
 walk: sideways: Settings › Make it yours
 walk: sideways: Settings › Make it yours › Theme, True black
 walk: sideways: Settings › Make it yours › App colour
@@ -129,5 +129,5 @@ walk: sideways: Settings › About › Made by, Plenty Software
 walk: sideways: Settings › About › What's new
 walk: sideways: Settings › About › Privacy
 walk: sideways: Settings › Plenty Software
-137 screenshots, 0 problems: out/report.md
+126 screenshots, 0 problems: out/report.md
 ```
