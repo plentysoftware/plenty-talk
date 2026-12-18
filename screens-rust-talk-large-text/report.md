@@ -114,7 +114,7 @@ The app's language: en-AU.
 - `051.png` large-text: Settings › Calls and dialpad › Vibrate on key press (switched)
   - Vibrate on key press: switched on, then back
 - `052.png` large-text: Settings › Calls and dialpad › Key tones (switched)
-  - Key tones: switched (no change shown), then back
+  - Key tones: switched on, then back
 - `053.png` large-text: Settings › Voicemail
   - Voicemail: opened Voicemail
 - `054.png` large-text: Settings › Voicemail › Voicemail messages
@@ -201,7 +201,7 @@ The app's language: en-AU.
 - `093.png` large-text: Settings › Blocking and scams › Silence unknown callers (switched)
   - Silence unknown callers: switched on, then back
 - `094.png` large-text: Settings › Blocking and scams › Check calls and texts for scams (switched)
-  - Check calls and texts for scams: switched (no change shown), then back
+  - Check calls and texts for scams: switched on, then back
 - `095.png` large-text: Settings › Blocking and scams › Send scam numbers to voicemail (switched)
   - Send scam numbers to voicemail: switched on, then back
 - `096.png` large-text: Settings › Accounts
