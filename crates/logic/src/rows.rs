@@ -727,6 +727,12 @@ pub fn conversations_from_rows(rows: &[Row], canonical: &[Row]) -> Vec<Conversat
         .map(|r| (s(r, "_id"), s(r, "address")))
         .collect();
     rows.iter()
+        // a conversation whose texts are all gone (Android keeps the empty thread) isn't listed: it showed blank and
+        // opened empty
+        .filter(|r| match r.get("message_count") {
+            Some(Value::Number(_) | Value::String(_)) => n(r, "message_count") > 0,
+            _ => true,
+        })
         .map(|r| Conversation {
             thread: n(r, "_id"),
             numbers: s(r, "recipient_ids")
@@ -1092,6 +1098,14 @@ mod tests {
             vec!["0400".to_string(), "0411".to_string()]
         );
         assert!(!conv[0].read);
+        // an empty thread Android kept isn't a conversation
+        assert!(conversations_from_rows(
+            &[row(
+                json!({"_id": 4, "recipient_ids": "11", "snippet": "", "date": 6, "read": 1, "message_count": 0})
+            )],
+            &[row(json!({"_id": 11, "address": "0400"}))],
+        )
+        .is_empty());
         let t = texts_from_rows(&[row(
             json!({"_id": 9, "thread_id": 3, "address": "0400", "type": 1, "body": "hi", "date": 2, "read": 1, "sub_id": 1}),
         )]);

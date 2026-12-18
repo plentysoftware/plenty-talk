@@ -461,11 +461,18 @@ impl Account {
             "" => return w("talk_this_phone"),
             talk::takeover::PRIVATE_SOURCE => return w("talk_private_contacts"),
             "com.google" => "Google".to_string(),
-            "bitfire.at.davdroid" | "at.bitfire.davdroid" => "DAVx⁵".to_string(),
+            // DAVx⁵'s accounts and its address books (`bitfire.at.davdroid.address_book`)
+            k if k.starts_with("bitfire.at.davdroid") || k.starts_with("at.bitfire.davdroid") => {
+                "DAVx⁵".to_string()
+            }
+            "org.thoughtcrime.securesms" => "Signal".to_string(),
+            "com.whatsapp" | "com.whatsapp.w4b" => "WhatsApp".to_string(),
+            "org.telegram.messenger" => "Telegram".to_string(),
+            "com.samsung.android.coreapps" | "com.osp.app.signin" => "Samsung".to_string(),
             "com.android.exchange" | "com.google.android.gm.exchange" => "Exchange".to_string(),
             other => other.rsplit('.').next().unwrap_or(other).to_string(),
         };
-        if self.name.is_empty() {
+        if self.name.is_empty() || self.name == kind {
             kind
         } else {
             format!("{kind} · {}", self.name)
@@ -639,6 +646,23 @@ pub fn set_shared(k: &mut Kept, key: &str, v: &plenty_ui::settings::Value) -> bo
         }
     }
     true
+}
+
+/// Your data › Reset all settings: the shared settings (Make it yours, Accessibility, Language and region, Format)
+/// back as they started; everything else (the app's own settings, App lock, its data) stays.
+pub fn reset_shared(k: &mut Kept) {
+    let keys: Vec<String> = plenty_ui::shared::Shared::default()
+        .to_prefs()
+        .keys()
+        .cloned()
+        .collect();
+    if let Some(f) = k.files.get_mut(MAIN) {
+        for key in keys {
+            f.remove(&key);
+        }
+        f.remove("plenty_bar_color");
+        f.remove("plenty_accent_color");
+    }
 }
 
 /// Make it yours' Back to the app's own colours: the chosen app colour and accent forgotten.
@@ -926,6 +950,20 @@ mod tests {
         let accounts = accounts_of(&list);
         assert_eq!(accounts.len(), 3);
         assert_eq!(accounts[0].title(), "Google · jess@example.com");
+        // the app's name, not its raw account type (the Pixel, 19 Dec: "address_book · …", "securesms · Signal")
+        let named = |kind: &str, name: &str| Account {
+            kind: kind.into(),
+            name: name.into(),
+            count: 1,
+        };
+        assert_eq!(
+            named("bitfire.at.davdroid.address_book", "Home #15").title(),
+            "DAVx⁵ · Home #15"
+        );
+        assert_eq!(
+            named("org.thoughtcrime.securesms", "Signal").title(),
+            "Signal"
+        );
         assert_eq!(accounts[0].count, 2);
         let (_d, mut k) = kept();
         // the biggest account takes new contacts until another is chosen
@@ -1022,6 +1060,20 @@ mod tests {
         assert_eq!(shared(&k).choices.accent, None);
         assert_eq!(shared(&k).choices.bar, None);
         assert!(shared(&k).choices.bold);
+    }
+
+    #[test]
+    fn reset_all_settings_puts_the_look_back() {
+        use plenty_ui::settings::Value as V;
+        let (_d, mut k) = kept();
+        assert!(set_shared(&mut k, "plenty_bold", &V::Bool(true)));
+        assert!(set_shared(&mut k, "plenty_accent_color", &V::Int(0x17A35B)));
+        k.set(MAIN, "talk_start_tab", json!("CONTACTS"));
+        reset_shared(&mut k);
+        assert!(!shared(&k).choices.bold);
+        assert_eq!(shared(&k).choices.accent, None);
+        // the app's own settings stay
+        assert_eq!(k.get(MAIN, "talk_start_tab"), Some(json!("CONTACTS")));
     }
 
     #[test]

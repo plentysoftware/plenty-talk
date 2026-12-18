@@ -462,6 +462,8 @@ export component TalkWindow inherits PlentyWindow {
         }
     }
     if root.screen == 3 || root.beside: VerticalLayout {
+        // on the left (with only a width, Slint centred it over the right column: the Pixel sideways, 19 Dec)
+        x: 0px;
         width: root.left ? root.list-width : root.width;
         if root.bar-shown && !root.beside: CallBar {
             title: root.bar-title; time: root.bar-time; muted: root.bar-muted; speaker: root.bar-speaker;
@@ -618,6 +620,8 @@ export component TalkWindow inherits PlentyWindow {
                     TouchArea { clicked => { root.dial-match(i); } }
                     accessible-role: button;
                     accessible-label: m.title + ", " + m.number;
+                    // a screen reader's double tap picks it, as a tap does (it was a button that couldn't be pressed)
+                    accessible-action-default => { root.dial-match(i); }
                     HorizontalLayout {
                         padding: 10px;
                         spacing: 12px;

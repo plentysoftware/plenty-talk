@@ -708,7 +708,16 @@ fn show_tab(win: &TalkWindow, phone: &dyn AppPhone, u: &Ui) {
                     let warning = talk_logic::answers::verdict_words(
                         &talk_logic::answers::scam_verdict(&u.k, &cc, &c.number, known.is_some()),
                     );
-                    let title = known.unwrap_or_else(|| c.name.clone());
+                    // a hidden number has no name and no number: say so (it showed as " (2)")
+                    let title = known.unwrap_or_else(|| {
+                        if talk::numbers::hidden(&c.number) || c.number.trim().is_empty() {
+                            w("talk_hidden_number")
+                        } else if c.name.trim().is_empty() {
+                            talk::numbers::format_au(&c.number)
+                        } else {
+                            c.name.clone()
+                        }
+                    });
                     let (initial, colour, ink) = person_line(u, &c.number, &title);
                     let head = day_label(c.start, now, offset);
                     let show_head = if head != last_head {
@@ -732,11 +741,22 @@ fn show_tab(win: &TalkWindow, phone: &dyn AppPhone, u: &Ui) {
                         )
                         .into(),
                         note: note.into(),
-                        warning: warning.into(),
+                        warning: warning.clone().into(),
                         initial: initial.into(),
                         colour,
                         ink,
-                        spoken: format!("{title}{count}, {}", time_label(c.start, offset)).into(),
+                        // what a screen reader says: who, missed, when, and the scam mark
+                        spoken: {
+                            let mut words = format!("{title}{count}");
+                            if c.kind == talk::records::call_type::MISSED {
+                                words.push_str(&format!(", {}", w("talk_missed_call")));
+                            }
+                            words.push_str(&format!(", {}", time_label(c.start, offset)));
+                            if !warning.is_empty() {
+                                words.push_str(&format!(", {warning}"));
+                            }
+                            words.into()
+                        },
                         missed: c.kind == talk::records::call_type::MISSED,
                         head: show_head.into(),
                     })
@@ -2041,6 +2061,18 @@ pub(crate) fn mark_beside(win: &TalkWindow) {
     );
 }
 
+/// Calls voicemail: its number when the carrier gives one, else the phone's own voicemail, Android finding the
+/// number (as 0.20.4: the Pixel's carrier gives apps no number, and Call voicemail did nothing).
+pub(crate) fn call_voicemail(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui) {
+    let n = phone.voicemail();
+    if !n.is_empty() {
+        call(win, phone, u, &n);
+    } else if !phone.place_call("voicemail:") {
+        win.set_undo_label(SharedString::new());
+        win.set_message(w("talk_voicemail_cant_call").into());
+    }
+}
+
 /// Opens the conversation with a number (a new one when there's none yet).
 pub(crate) fn text_number(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, n: &str) {
     let found = u
@@ -2562,10 +2594,7 @@ fn wire(win: &TalkWindow, phone: Rc<dyn AppPhone>, u: Shared) {
                 s.dial.push('+');
                 show_dialpad(&w, &s);
             }
-            "1" => {
-                let vm = p.voicemail();
-                call(&w, p, &mut s, &vm);
-            }
+            "1" => call_voicemail(&w, p, &mut s),
             other => {
                 // speed dial: a held key calls its number
                 match talk_logic::lists::speed_dial_for(&s.k.text("speed_dial"), other) {
