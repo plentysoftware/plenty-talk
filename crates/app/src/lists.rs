@@ -154,7 +154,34 @@ fn delete_lines(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, lines: &[usi
     if ids.is_empty() {
         return false;
     }
+    // to the bin first when it's on (0.20.4: deleted calls wait 30 days)
+    let mut binned = Vec::new();
+    if u.k.on("use_recycle_bin") {
+        for c in lines
+            .iter()
+            .filter_map(|i| u.lines.get(*i))
+            .flat_map(|g| g.calls.iter())
+        {
+            let title = u
+                .name_for(&c.number)
+                .unwrap_or_else(|| talk::numbers::format_au(&c.number));
+            binned.extend(talk_logic::bin::put(
+                &u.k,
+                talk_logic::bin::kind::CALL,
+                &c.id,
+                &title,
+                serde_json::json!({
+                    "uri": "content://call_log/calls",
+                    "values": { "number": c.number, "type": c.kind, "date": c.start, "duration": 0, "new": 0 }
+                }),
+                phone.now(),
+            ));
+        }
+    }
     if !phone.delete_calls(&ids) {
+        for b in &binned {
+            let _ = talk_logic::bin::forget(&u.k, b);
+        }
         done(win, "talk_calls_not_deleted");
         return false;
     }
@@ -248,6 +275,7 @@ pub(crate) fn refresh(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, which:
         kind::BLOCKED_WORDS => lists::blocked_words(&blocked_words(u)),
         kind::PIN_PICK => crate::people::pin_pick(u, &query),
         kind::SPEED_PICK => crate::people::speed_pick(u, &query, &about),
+        kind::ADD_TO => crate::people::add_to_pick(u, &query, &about),
         kind::CONFERENCE => {
             let now = phone.calls_now();
             let members: Vec<lists::Member> = now
@@ -276,7 +304,7 @@ pub(crate) fn refresh(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, which:
             let blocked = phone.blocked().unwrap_or_default();
             let is_blocked = |n: &str| blocked.iter().any(|b| talk::numbers::same(b, n));
             let waiting = talk_logic::scheduled::for_conversation(&u.k, c.thread, &c.numbers).len();
-            lists::conversation_details(
+            let mut page = lists::conversation_details(
                 &c,
                 &names,
                 muted,
@@ -285,7 +313,38 @@ pub(crate) fn refresh(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, which:
                 u.f.calls(),
                 &when(phone),
                 waiting,
-            )
+            );
+            // 0.20.4's pin to the top of Messages
+            let pinned = talk_logic::pages::pinned_conversations(&u.k).contains(&c.thread);
+            page.items.push(lists::Item {
+                title: tw(if pinned {
+                    "talk_unpin_conversation"
+                } else {
+                    "talk_pin_conversation"
+                }),
+                tap: format!("{}:{}", if pinned { "unpin_conv" } else { "pin_conv" }, c.thread),
+                ..lists::Item::default()
+            });
+            page.items.push(lists::Item {
+                title: tw("talk_delete_conversation"),
+                tap: format!("delete_conv:{}", c.thread),
+                ..lists::Item::default()
+            });
+            // and This is a scam for someone texting on their own
+            if let [n] = c.numbers.as_slice() {
+                let d = talk::numbers::digits(n);
+                let reported = !d.is_empty() && u.k.scam_own().reported.contains(&d);
+                page.items.push(lists::Item {
+                    title: tw(if reported {
+                        "talk_not_a_scam"
+                    } else {
+                        "talk_is_a_scam"
+                    }),
+                    tap: format!("{}:{n}", if reported { "not_scam" } else { "scam" }),
+                    ..lists::Item::default()
+                });
+            }
+            page
         }
         kind::NEW_CONVERSATION => {
             lists::new_conversation(&u.contacts, &query, u.k.on("start_name_with_surname"))
@@ -637,6 +696,17 @@ pub(crate) fn act(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, what: &str
                 win.set_dialog(3);
             }
         }
+        "add_to" => {
+            open(win, phone, u, kind::ADD_TO, arg);
+        }
+        "add_number" => {
+            let (lookup, number) = arg.split_once('|').unwrap_or((arg, ""));
+            if let Some(i) = u.contacts.iter().position(|c| c.lookup == lookup) {
+                u.person = Some(i);
+                crate::more::open_edit(win, phone, u, Some(i));
+                crate::more::add_number_to_edit(win, u, number);
+            }
+        }
         "speed_pick" => {
             open(win, phone, u, kind::SPEED_PICK, arg);
         }
@@ -656,6 +726,20 @@ pub(crate) fn act(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, what: &str
                 crate::save(phone, u);
             }
             open(win, phone, u, kind::SPEED_DIAL, "");
+        }
+        "delete_conv" => {
+            u.more.confirm = Some(format!("delete_conv:{arg}"));
+            win.set_confirm_title(tw("talk_delete_conversation").into());
+            win.set_confirm_body(tw("talk_delete_conversation_body").into());
+            win.set_confirm_main(tw("talk_delete").into());
+            win.set_dialog(2);
+        }
+        "pin_conv" | "unpin_conv" => {
+            if let Ok(t) = arg.parse::<i64>() {
+                talk_logic::pages::pin_conversation(&mut u.k, t, verb == "pin_conv");
+                crate::save(phone, u);
+            }
+            refresh(win, phone, u, &which);
         }
         "word_remove" => {
             let mut words = blocked_words(u);

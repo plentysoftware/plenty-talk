@@ -371,6 +371,9 @@ impl AppPhone for Android {
     fn delete_calls(&self, ids: &[String]) -> bool {
         telecom::delete_calls(self.0, ids) >= 0
     }
+    fn delete_rows(&self, uri: &str, filter: &str, args: &[&str]) -> bool {
+        rows::delete(self.0, uri, filter, args).is_some()
+    }
     fn joined(&self) -> bool {
         client(self.0).is_some_and(|c| c.is_joined())
     }

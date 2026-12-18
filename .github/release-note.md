@@ -1,23 +1,27 @@
-**Plenty Talk, Phone, Messages and Contacts 0.21.0 (beta): rewritten in Rust on Plenty Core**
+**Plenty Talk, Phone, Messages and Contacts 0.22.0 (beta): fixes from the first real-phone check, and what 0.20.4 had that was missing**
 
-All four apps update together, in place. Your settings, call notes, private contacts, archived conversations, drafts and the recycle bin come across by themselves the first time each one opens. Your contacts, calls and texts stay where they always were, in Android's own lists.
+All four apps update together, in place. Your contacts, calls and texts stay where they always were, in Android's own lists, and your settings come across as before.
 
-This beta has been through GitHub's checks (every screen of all four apps on an emulator, and joined to a test Plenty Connect household), but it hasn't been checked on a real phone yet: that comes next, and fixes follow in 0.21.x. Calls, the call bar, picture messages, voicemail, pairing two phones and scheduled texts are the parts most worth a look. If anything goes wrong, a backup made first (Settings › Backups) keeps you safe.
+**Fixed**
+- **Talk notices when it's your texting app.** The Messages tab kept asking you to make Talk your messaging app after you had, and the "Make Talk your phone and texting app?" question came back every time the app started. Both are gone once Talk holds the role.
+- **New contacts save.** A new contact goes to the account most of your contacts are in (or the one you choose in Settings › Accounts › New contacts go to); if that place won't take it, the others are tried. The message no longer blames the contacts permission when it's given.
+- **Back goes back.** Back from New contact, a conversation and other pages goes up one level instead of leaving the app.
+- **Joining Plenty Connect by link:** Settings › Plenty Connect has Paste a join link again. Back from Join Plenty Connect or Bring in a backup on the first screen goes back to it.
+- **Other ways to sync and Transfer between devices** work: pair with another device, sync through a folder, Save to a folder, Share, Send to a device nearby, From a file, Scan another device's code and What's stored.
+- A number saved twice on a contact shows once. Empty tabs show one line and one button. New contact asks for the name before the colour. Settings' search finds settings on every page. Speed dial's keys pick a contact when tapped, and a quick reply can be changed by tapping it.
 
-**New**
-- **Use the app during a call.** Opening Talk (or Phone, Messages or Contacts) while you're on a call no longer jumps to the call screen. A call bar sits at the top with Mute, Speaker and End; tap it for the full call screen, and **Back to Talk** leaves the call running. If you tap Call while already on one, it asks: Add call, Swap or Cancel. An incoming call still rings full screen.
-- **Scam checks, on the phone.** Incoming calls and texts are checked against the patterns scammers use (one-ring numbers on international networks, a number made to look like your own, a text with a link and scam wording) and the numbers you've marked **This is a scam**. Mark any number **Not a scam**. **Send scam numbers to voicemail** is there if you want it (off to start). Numbers are never sent anywhere for this. There's no downloaded scam list: no free list covers Australian numbers, so that download is off. Your scam reports sync through Plenty Connect from its next update; until then they stay on the phone (and go to a paired phone), and contacts, calls and texts sync as before.
-- **Missed-call notifications** with Call back and Text, now that Talk is the phone app that has to post them.
-- **A colour for each person,** from a wheel or picked from their photo. It shows round their photo, on their page, in their texts and when they call, and travels with the contact.
-- **Voicemail turned into words on the phone,** for carriers with visual voicemail: one download of the speech model (about 80 MB, from FUTO) after you say yes. Nothing you hear is sent anywhere.
-- **Pair with another device** by QR code, the six digits checked on both, then contacts, call history (with notes) and texts stay in step every 15 minutes over your own Wi-Fi, encrypted.
-- **Backups** daily or weekly, keeping as many as you choose, and locked with a password if you like.
-- **Back from 0.20.4, rebuilt:** scheduled texts (yours from 0.20.4 still send), emergency contacts with a red ✱, Find duplicates and merge, birthdays in Plenty Calendar, a ringtone for each person, a message sound for a person or a contact group, muting for 1 to 24 hours, sharing a contact by QR code, App lock and Hide from screenshots, the SIM you chose for each number, and the household's **Family** contacts group: the contacts your household shares on Plenty Connect (and the contact groups people share with you) kept as private contacts, changes going both ways where you're allowed to edit.
-- First open is one screen, then one step to make it your phone and texting app. Settings, the recycle bin and Your data look and work like every Plenty app, with Make it yours, Accessibility, Language and region, Format, Permissions and About.
+**Back from 0.20.4**
+- **Call details** have Text, Add a contact (or Add to someone you already have), Copy, Block or Unblock, This is a scam or Not a scam, and Delete.
+- **Call history:** filter by All, Missed, Incoming and Outgoing, search it, select calls to delete, or clear it all (Settings › Calls and dialpad). Deleted calls and texts wait in the recycle bin.
+- **Scam marks:** Suspicious number and Potential scam show on calls and conversations again. Mark a number from call details or a conversation's details.
+- **Blocked words** for texts (Settings › Blocking and scams), beside blocked numbers, Silence unknown callers and the scam check.
+- **Messages:** tap a text to copy, forward or delete it; delete a whole conversation; pin conversations to the top; search your conversations; the clock beside Send schedules what you've typed for a day and time you pick.
+- **Contacts:** a Favourites chip beside your groups; Settings › Accounts chooses which accounts' contacts show and where new ones go; tapping a contact can open them, call them or edit them; Open on picks the tab the app starts on.
+- **Pin someone** from the + on the pinned row.
+- **What this app sends:** under Settings › Plenty Connect, turn contacts, call history or texts off, and they stop syncing with Plenty Connect, a paired device and the folder alike.
 
-**Still here**
-- Pinned people, Needs you, the dialler and speed dial, call notes, hold, merge and swap, blocking and Silence unknown callers.
-- Texts and picture messages, archive, quick replies, the Copy button for one-time codes, reactions from iPhones and Google Messages, picture messages as big as your carrier allows.
-- Every account in one list, private contacts shared between the four apps (and kept in step on Plenty Connect and your other phone, as before), the 30-day recycle bin, Plenty Connect and sync through a folder.
+**Also**
+- After a reinstall on the same phone, your own contacts, calls and texts on Plenty Connect are known as this phone's again, rather than sent a second time.
+- Built on Plenty Core 0.32.0.
 
-Needs Android 8.0 or newer. App 0.21.0 · Plenty Core 0.31.1.
+Not yet checked on a real phone with calls and texts going through it: that's next. Needs Android 8.0 or newer. App 0.22.0 · Plenty Core 0.32.0.

@@ -161,7 +161,33 @@ pub fn page(f: Flavour, k: &Kept, id: &str) -> Option<Page> {
                     text: w("talk_tabs_note"),
                 }])
                 .collect();
-            ("talk_tabs", "talk_tabs_line", vec![section(None, rows)])
+            // 0.20.4's tab to open on: the last one used, or one of the app's
+            let mut options = vec![(
+                plenty_ui::settings::Value::Text(String::new()),
+                w("talk_open_on_last"),
+            )];
+            options.extend(f.tabs().iter().map(|t| {
+                (
+                    plenty_ui::settings::Value::Text(t.name().to_string()),
+                    w(match t {
+                        Tab::Calls => "talk_calls",
+                        Tab::Messages => "talk_messages",
+                        Tab::Contacts => "talk_contacts",
+                    }),
+                )
+            }));
+            let open_on = Row::Choice {
+                title: w("talk_open_on"),
+                info: None,
+                key: "talk_start_tab",
+                options,
+                chosen: plenty_ui::settings::Value::Text(k.text("talk_start_tab")),
+            };
+            (
+                "talk_tabs",
+                "talk_tabs_line",
+                vec![section(None, rows), section(None, vec![open_on])],
+            )
         }
         ids::CALLS if f.calls() => (
             "talk_calls_and_dialpad",
@@ -249,6 +275,35 @@ pub fn page(f: Flavour, k: &Kept, id: &str) -> Option<Page> {
             "talk_contacts",
             "talk_contacts_line",
             vec![
+                section(
+                    None,
+                    vec![Row::Choice {
+                        title: w("talk_contact_tap"),
+                        info: None,
+                        key: "on_contact_click",
+                        options: vec![
+                            (
+                                plenty_ui::settings::Value::Int(
+                                    talk::settings::ON_CLICK_VIEW_CONTACT,
+                                ),
+                                w("talk_contact_tap_open"),
+                            ),
+                            (
+                                plenty_ui::settings::Value::Int(
+                                    talk::settings::ON_CLICK_CALL_CONTACT,
+                                ),
+                                w("talk_contact_tap_call"),
+                            ),
+                            (
+                                plenty_ui::settings::Value::Int(
+                                    talk::settings::ON_CLICK_EDIT_CONTACT,
+                                ),
+                                w("talk_contact_tap_edit"),
+                            ),
+                        ],
+                        chosen: plenty_ui::settings::Value::Int(contact_tap(k)),
+                    }],
+                ),
                 section(
                     None,
                     vec![
@@ -350,6 +405,34 @@ pub fn page(f: Flavour, k: &Kept, id: &str) -> Option<Page> {
         description: w(line),
         sections,
     })
+}
+
+/// What tapping a contact does (0.20.4's `on_contact_click`): open their page, call them, or edit them.
+pub fn contact_tap(k: &Kept) -> i64 {
+    k.get(MAIN, "on_contact_click")
+        .and_then(|v| v.as_i64())
+        .unwrap_or(talk::settings::ON_CLICK_VIEW_CONTACT)
+}
+
+/// Conversations pinned to the top of Messages (0.20.4's `pinned_conversations`, thread ids).
+pub fn pinned_conversations(k: &Kept) -> Vec<i64> {
+    k.get(MAIN, "pinned_conversations")
+        .and_then(|v| v.as_array().cloned())
+        .unwrap_or_default()
+        .iter()
+        .filter_map(|x| x.as_i64().or_else(|| x.as_str().and_then(|t| t.parse().ok())))
+        .collect()
+}
+
+/// Pins a conversation to the top, or takes it off (kept as 0.20.4 kept them, ids as words).
+pub fn pin_conversation(k: &mut Kept, thread: i64, on: bool) {
+    let mut list = pinned_conversations(k);
+    list.retain(|t| *t != thread);
+    if on {
+        list.push(thread);
+    }
+    let words: Vec<String> = list.iter().map(i64::to_string).collect();
+    k.set(MAIN, "pinned_conversations", json!(words));
 }
 
 /// An account contacts are kept in (as 0.20.4's Accounts showed them).
@@ -675,6 +758,13 @@ pub fn notifications(f: Flavour) -> Page {
 /// A choice on one of the apps' pages (App lock's Lock after); false when it isn't one.
 pub fn chosen(k: &mut Kept, key: &str, v: &plenty_ui::settings::Value) -> bool {
     match (key, v) {
+        ("talk_start_tab", plenty_ui::settings::Value::Text(t)) => {
+            k.set(MAIN, "talk_start_tab", json!(t))
+        }
+        ("on_contact_click", plenty_ui::settings::Value::Int(n)) => {
+            k.set(MAIN, "on_contact_click", json!(n));
+            true
+        }
         (NEW_CONTACTS_TO, plenty_ui::settings::Value::Text(t)) => {
             k.set(MAIN, NEW_CONTACTS_TO, json!(t));
             true

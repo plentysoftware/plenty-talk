@@ -246,6 +246,34 @@ pub(crate) fn speed_pick(u: &Ui, query: &str, key: &str) -> talk_logic::lists::L
     }
 }
 
+/// Pick someone to add `number` to (their Edit contact opens with it added).
+pub(crate) fn add_to_pick(u: &Ui, query: &str, number: &str) -> talk_logic::lists::ListPage {
+    let surname = u.k.on("start_name_with_surname");
+    let q = query.trim().to_lowercase();
+    let items = u
+        .contacts
+        .iter()
+        .filter(|c| q.is_empty() || c.contact.display(surname).to_lowercase().contains(&q))
+        .map(|c| {
+            let name = c.contact.display(surname);
+            talk_logic::lists::Item {
+                tap: format!("add_number:{}|{number}", c.lookup),
+                title: name.clone(),
+                person: name,
+                ..talk_logic::lists::Item::default()
+            }
+        })
+        .collect();
+    talk_logic::lists::ListPage {
+        kind: kind::ADD_TO.into(),
+        title: fill("talk_add_to_title", &[&talk::numbers::format_au(number)]),
+        search_hint: w("talk_search_contacts"),
+        empty: w("talk_contacts_empty"),
+        items,
+        ..talk_logic::lists::ListPage::default()
+    }
+}
+
 /// Pins someone (Android's starred, as a person's page does), then back to the tabs.
 pub(crate) fn pin(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, lookup: &str) {
     let Some(c) = u.contacts.iter().find(|c| c.lookup == lookup).cloned() else {

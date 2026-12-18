@@ -16,7 +16,7 @@ export struct ConvLine { title: string, snippet: string, time: string, unread: b
 // A contact in Contacts (head: the letter label above it when it starts a letter).
 export struct ContactLine { title: string, line: string, initial: string, colour: color, ink: color, head: string, emergency: bool }
 // A text in a conversation.
-export struct Bubble { text: string, mine: bool, time: string, head: string, reactions: string, picture: image, has-picture: bool }
+export struct Bubble { text: string, mine: bool, time: string, head: string, reactions: string, picture: image, has-picture: bool, key: int }
 // A row on a contact's page: a group label, or a value with its kind and an action.
 export struct DetailLine { label: string, value: string, kind: string, action: string, group: bool }
 // A dialpad match.
@@ -141,6 +141,7 @@ export component TalkWindow inherits PlentyWindow {
     in property <bool> can-call;
     callback send-pressed();
     callback schedule-pressed();
+    callback bubble-tapped(int);
     in property <string> w-schedule;
     callback attach-pressed();
     in property <bool> can-text;
@@ -628,7 +629,7 @@ export component TalkWindow inherits PlentyWindow {
         if root.conv-warning != "": Text { text: root.conv-warning; color: PlentyTheme.danger; font-weight: 600; horizontal-alignment: center; }
         ListView {
             vertical-stretch: 1;
-            for b in root.bubbles: VerticalLayout {
+            for b[i] in root.bubbles: VerticalLayout {
                 padding-left: 12px;
                 padding-right: 12px;
                 padding-top: 4px;
@@ -639,6 +640,8 @@ export component TalkWindow inherits PlentyWindow {
                         max-width: 300px;
                         border-radius: 18px;
                         background: b.mine ? PlentyTheme.bar : root.person-colour.darker(0.5);
+                        // a tap: Copy, Forward or Delete (0.20.4's message actions)
+                        TouchArea { clicked => { root.bubble-tapped(i); } }
                         VerticalLayout {
                             padding: 10px;
                             if b.has-picture: Image { source: b.picture; width: 220px; height: 220px * self.source.height / max(1, self.source.width); image-fit: contain; accessible-role: image; accessible-label: root.w-picture; }
