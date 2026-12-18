@@ -1,110 +1,15 @@
 # screens-rust-contacts-large-text: success
 
-- commit: e05337c8bf82256f941b1c0858901cb61ff5cc9a
+- commit: 0a0a76092d83980cc41ad0b4986db2ead1a063aa
 - ref: rust
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50316993211
-- time: 2026-12-18T15:24:36Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50371861042
+- time: 2026-12-18T20:20:08Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
-> Task :app:mergePhoneDebugResources
-> Task :app:createPhoneDebugCompatibleScreenManifests
-> Task :app:extractDeepLinksPhoneDebug
-
-> Task :app:processPhoneDebugMainManifest
-/home/runner/work/plenty-talk/plenty-talk/android/app/src/main/AndroidManifest.xml:38:37-70 Warning:
-	android:extractNativeLibs should not be specified in this source AndroidManifest.xml file. See https://d.android.com/guide/topics/manifest/application-element#extractNativeLibs for more information.
-The AGP Upgrade Assistant can remove the attribute from the AndroidManifest.xml file and update the build file accordingly. See https://d.android.com/studio/build/agp-upgrade-assistant for more information.
-
-> Task :app:processPhoneDebugManifest
-> Task :app:processPhoneDebugManifestForPackage
-> Task :app:processPhoneDebugResources
-> Task :app:dexBuilderPhoneDebug
-> Task :app:mergeProjectDexPhoneDebug
-> Task :app:mergePhoneDebugJniLibFolders
-> Task :app:mergePhoneDebugNativeLibs
-
-> Task :app:stripPhoneDebugDebugSymbols
-Unable to strip the following libraries, packaging them as they are: libc++_shared.so, libplenty_talk.so. Run with --info option to learn more.
-
-> Task :app:validateSigningPhoneDebug
-> Task :app:writePhoneDebugAppMetadata
-> Task :app:writePhoneDebugSigningConfigVersions
-
-> Task :app:packagePhoneDebug
-There are no .so files available to package in the APK for armeabi-v7a.
-There are no .so files available to package in the APK for arm64-v8a.
-
-> Task :app:createPhoneDebugApkListingFileRedirect
-> Task :app:assemblePhoneDebug
-> Task :app:preTalkDebugBuild UP-TO-DATE
-> Task :app:mergeTalkDebugNativeDebugMetadata NO-SOURCE
-> Task :app:generateTalkDebugResValues
-> Task :app:generateTalkDebugResources
-> Task :app:packageTalkDebugResources
-> Task :app:processTalkDebugNavigationResources
-> Task :app:parseTalkDebugLocalResources
-> Task :app:generateTalkDebugRFile
-> Task :app:compileTalkDebugKotlin NO-SOURCE
-> Task :app:javaPreCompileTalkDebug
-> Task :app:compileTalkDebugJavaWithJavac
-> Task :app:generateTalkDebugAssets UP-TO-DATE
-> Task :app:mergeTalkDebugAssets
-> Task :app:compressTalkDebugAssets
-> Task :app:generateTalkDebugGlobalSynthetics
-> Task :app:checkTalkDebugDuplicateClasses
-> Task :app:desugarTalkDebugFileDependencies
-> Task :app:mergeExtDexTalkDebug
-> Task :app:mergeLibDexTalkDebug
-> Task :app:checkTalkDebugAarMetadata
-> Task :app:mapTalkDebugSourceSetPaths
-> Task :app:compileTalkDebugNavigationResources
-> Task :app:mergeTalkDebugResources
-> Task :app:createTalkDebugCompatibleScreenManifests
-> Task :app:extractDeepLinksTalkDebug
-
-> Task :app:processTalkDebugMainManifest
-/home/runner/work/plenty-talk/plenty-talk/android/app/src/talk/AndroidManifest.xml:25:5-75 Warning:
-	Element uses-permission#android.permission.READ_PHONE_STATE at AndroidManifest.xml:25:5-75 duplicated with element declared at AndroidManifest.xml:6:5-75
-/home/runner/work/plenty-talk/plenty-talk/android/app/src/main/AndroidManifest.xml:38:37-70 Warning:
-	android:extractNativeLibs should not be specified in this source AndroidManifest.xml file. See https://d.android.com/guide/topics/manifest/application-element#extractNativeLibs for more information.
-The AGP Upgrade Assistant can remove the attribute from the AndroidManifest.xml file and update the build file accordingly. See https://d.android.com/studio/build/agp-upgrade-assistant for more information.
-
-> Task :app:processTalkDebugManifest
-/home/runner/work/plenty-talk/plenty-talk/android/app/build/intermediates/merged_manifest/talkDebug/processTalkDebugMainManifest/AndroidManifest.xml:17:5-75 Warning:
-	Element uses-permission#android.permission.READ_PHONE_STATE at AndroidManifest.xml:17:5-75 duplicated with element declared at AndroidManifest.xml:16:5-75
-/home/runner/work/plenty-talk/plenty-talk/android/app/build/intermediates/merged_manifest/talkDebug/processTalkDebugMainManifest/AndroidManifest.xml:17:5-75 Warning:
-	Element uses-permission#android.permission.READ_PHONE_STATE at AndroidManifest.xml:17:5-75 duplicated with element declared at AndroidManifest.xml:16:5-75
-
-> Task :app:processTalkDebugManifestForPackage
-> Task :app:processTalkDebugResources
-> Task :app:dexBuilderTalkDebug
-> Task :app:mergeProjectDexTalkDebug
-> Task :app:compressTalkDebugJavaRes NO-SOURCE
-> Task :app:mergeTalkDebugJavaResource
-> Task :app:mergeTalkDebugJniLibFolders
-> Task :app:mergeTalkDebugNativeLibs
-
-> Task :app:stripTalkDebugDebugSymbols
-Unable to strip the following libraries, packaging them as they are: libc++_shared.so, libplenty_talk.so. Run with --info option to learn more.
-
-> Task :app:validateSigningTalkDebug
-> Task :app:writeTalkDebugAppMetadata
-> Task :app:writeTalkDebugSigningConfigVersions
-
-> Task :app:packageTalkDebug
-There are no .so files available to package in the APK for armeabi-v7a.
-There are no .so files available to package in the APK for arm64-v8a.
-
-> Task :app:createTalkDebugApkListingFileRedirect
-> Task :app:assembleTalkDebug
-> Task :app:assembleDebug
-> Task :shell:checkDebugAarMetadata
-> Task :shell:stripDebugDebugSymbols NO-SOURCE
-> Task :shell:copyDebugJniLibsProjectAndLocalJars
 > Task :shell:extractDebugAnnotations
 > Task :shell:extractDeepLinksForAarDebug
 > Task :shell:mergeDebugGeneratedProguardFiles
@@ -115,7 +20,7 @@ There are no .so files available to package in the APK for arm64-v8a.
 > Task :shell:syncDebugLibJars
 > Task :shell:bundleDebugAar
 > Task :shell:assembleDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_4-1797604750286.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_4-1797622425365.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/plenty-talk/plenty-talk/android/build/reports/problems/problems-report.html
 
@@ -125,9 +30,104 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 38s
+BUILD SUCCESSFUL in 55s
 172 actionable tasks: 172 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
 screenshots allowed (shared_prefs/Prefs.xml)
-78 screenshots, 0 problems: out/report.md
+walk: large-text: Settings › Plenty Connect
+walk: large-text: Settings › Plenty Connect › Join Plenty Connect
+walk: large-text: Settings › Other ways to sync
+walk: large-text: Settings › Other ways to sync › Sync with another device, Off
+walk: large-text: Settings › Other ways to sync › Sync with another device, Off › Pair a device
+walk: large-text: Settings › Other ways to sync › Sync through a folder, Off
+walk: large-text: Settings › Other ways to sync › Sync through a folder, Off › Choose folder, None
+walk: large-text: Settings › Other ways to sync › Sync through a folder, Off › Lock the sync files, With the backup password
+walk: large-text: Settings › Your data
+walk: large-text: Settings › Your data › Choose what to export
+walk: large-text: Settings › Your data › Choose what to import
+walk: large-text: Settings › Your data › Transfer between devices
+walk: large-text: Settings › Your data › Transfer between devices › Save to a folder
+walk: large-text: Settings › Your data › Transfer between devices › Share
+walk: large-text: Settings › Your data › Transfer between devices › Send to a device nearby
+walk: large-text: Settings › Your data › Transfer between devices › From a file
+walk: large-text: Settings › Your data › What's stored
+walk: large-text: Settings › Backups
+walk: large-text: Settings › Backups › Backup folder, Not chosen
+walk: large-text: Settings › Backups › How often, Off
+walk: large-text: Settings › Backups › Keep, The newest 7
+walk: large-text: Settings › Backups › Password for backups
+walk: large-text: Settings › Backups › Cancel
+walk: large-text: Settings › Backups › Back up now, Never
+walk: large-text: Settings › Recycle bin
+walk: large-text: Settings › Contacts
+walk: large-text: Settings › Contacts › Tapping a contact, Opens their page
+walk: large-text: Settings › Contacts › Import contacts from a file
+walk: large-text: Settings › Contacts › Merge duplicate contacts
+walk: large-text: Settings › Contacts › Show private contacts
+walk: large-text: Settings › Contacts › Start names with surname
+walk: large-text: Settings › Contacts › Format phone numbers
+walk: large-text: Settings › Contacts › Only contacts with numbers
+walk: large-text: Settings › Contacts › Show contact photos
+walk: large-text: Settings › Contacts › Show numbers in the list
+walk: large-text: Settings › Contacts › Emergency contacts
+walk: large-text: Settings › Contacts › Emergency contacts › Your phone's emergency information
+walk: large-text: Settings › Contacts › Birthdays in Plenty Calendar
+walk: large-text: Settings › Contacts › Find duplicates
+walk: large-text: Settings › Blocking and scams
+walk: large-text: Settings › Accounts
+walk: large-text: Settings › Accounts › This phone, 0 shown
+walk: large-text: Settings › Accounts › This phone, Hidden
+walk: large-text: Settings › Accounts › New contacts go to, This phone
+walk: large-text: Settings › Notifications
+walk: large-text: Settings › Notifications › Notification settings
+walk: large-text: Settings › Permissions
+walk: large-text: Settings › Make it yours
+walk: large-text: Settings › Make it yours › Theme, True black
+walk: large-text: Settings › Make it yours › App colour
+walk: large-text: Settings › Make it yours › Accent
+walk: large-text: Settings › Make it yours › Same colours in every Plenty app
+walk: large-text: Settings › Make it yours › Style, Plenty
+walk: large-text: Settings › Make it yours › Corners, Round
+walk: large-text: Settings › Make it yours › Spacing, Normal
+walk: large-text: Settings › Accessibility
+walk: large-text: Settings › Accessibility › Text size, Normal
+walk: large-text: Settings › Accessibility › Bold text. Heavier letters everywhere, easier to read.
+walk: large-text: Settings › Accessibility › Bold text
+walk: large-text: Settings › Accessibility › High contrast
+walk: large-text: Settings › Accessibility › Easier reading spacing. More space between letters and lines. Can help with dyslexia.
+walk: large-text: Settings › Accessibility › Easier reading spacing
+walk: large-text: Settings › Accessibility › Show ticks on switches
+walk: large-text: Settings › Accessibility › Bigger buttons. Every button, tab and row at least finger-sized.
+walk: large-text: Settings › Accessibility › Bigger buttons
+walk: large-text: Settings › Accessibility › No swiping. Nothing happens by swiping; use the buttons instead.
+walk: large-text: Settings › Accessibility › No swiping
+walk: large-text: Settings › Accessibility › Less motion
+walk: large-text: Settings › Accessibility › Messages stay longer. Short messages at the bottom of the screen stay longer.
+walk: large-text: Settings › Accessibility › Messages stay longer
+walk: large-text: Settings › Accessibility › Phone's accessibility settings
+walk: large-text: Settings › Language and region
+walk: large-text: Settings › Language and region › Language, English
+walk: large-text: Settings › Language and region › Region, As the phone: Australia
+walk: large-text: Settings › Language and region › Format
+walk: large-text: Settings › Language and region › Format › Units, Region default: Metric
+walk: large-text: Settings › Language and region › Format › Temperature, Region default: Celsius (°C)
+walk: large-text: Settings › Language and region › Format › Currency, Region default: AUD
+walk: large-text: Settings › Language and region › Format › Thousands marks, $1,234.00
+walk: large-text: Settings › Language and region › Format › Energy, Region default: Kilojoules (kJ)
+walk: large-text: Settings › Language and region › Format › Date format, Region default: 18/12/2026
+walk: large-text: Settings › Language and region › Format › Time format, Region default: 12-hour
+walk: large-text: Settings › Language and region › Format › First day of the week, Region default: Monday
+walk: large-text: Settings › Format
+walk: large-text: Settings › Privacy and security
+walk: large-text: Settings › Privacy and security › App lock, Off
+walk: large-text: Settings › Privacy and security › Hide from screenshots
+walk: large-text: Settings › Help
+walk: large-text: Settings › About
+walk: large-text: Settings › About › App version, 0.22.0
+walk: large-text: Settings › About › Core version, 0.33.0
+walk: large-text: Settings › About › Made by, Plenty Software
+walk: large-text: Settings › About › What's new
+walk: large-text: Settings › About › Privacy
+walk: large-text: Settings › Plenty Software
+80 screenshots, 0 problems: out/report.md
 ```
