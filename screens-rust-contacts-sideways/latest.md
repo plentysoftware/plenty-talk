@@ -1,23 +1,19 @@
 # screens-rust-contacts-sideways: success
 
-- commit: 0a0a76092d83980cc41ad0b4986db2ead1a063aa
+- commit: 06ec2ebf10f1ca95054ca1e09f1650d1b26a6fd0
 - ref: rust
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50371861042
-- time: 2026-12-18T20:13:31Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50391033396
+- time: 2026-12-18T23:17:41Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
-> Task :shell:mergeDebugConsumerProguardFiles
-> Task :shell:prepareDebugArtProfile
-> Task :shell:prepareLintJarForPublish
-> Task :shell:mergeDebugJavaResource
 > Task :shell:syncDebugLibJars
 > Task :shell:bundleDebugAar
 > Task :shell:assembleDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_4-1797622425365.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_4-1797629996007.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/plenty-talk/plenty-talk/android/build/reports/problems/problems-report.html
 
@@ -27,7 +23,7 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 55s
+BUILD SUCCESSFUL in 47s
 172 actionable tasks: 172 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
 screenshots allowed (shared_prefs/Prefs.xml)
@@ -67,7 +63,6 @@ walk: sideways: Settings › Contacts › Only contacts with numbers
 walk: sideways: Settings › Contacts › Show contact photos
 walk: sideways: Settings › Contacts › Show numbers in the list
 walk: sideways: Settings › Contacts › Emergency contacts
-walk: sideways: Settings › Contacts › Emergency contacts › Your phone's emergency information
 walk: sideways: Settings › Contacts › Birthdays in Plenty Calendar
 walk: sideways: Settings › Contacts › Find duplicates
 walk: sideways: Settings › Blocking and scams
@@ -109,19 +104,24 @@ walk: sideways: Settings › Language and region
 walk: sideways: Settings › Language and region › Language, English
 walk: sideways: Settings › Language and region › Region, As the phone: Australia
 walk: sideways: Settings › Language and region › Format
-walk: sideways: Settings › Language and region › Format › Units, Region default: Metric
-walk: sideways: Settings › Language and region › Format › Temperature, Region default: Celsius (°C)
-walk: sideways: Settings › Language and region › Format › Currency, Region default: AUD
-walk: sideways: Settings › Language and region › Format › Thousands marks, $1,234.00
-walk: sideways: Settings › Language and region › Format › Energy, Region default: Kilojoules (kJ)
-walk: sideways: Settings › Language and region › Format › Date format, Region default: 18/12/2026
-walk: sideways: Settings › Language and region › Format › Time format, Region default: 12-hour
-walk: sideways: Settings › Language and region › Format › First day of the week, Region default: Monday
 walk: sideways: Settings › Format
+walk: sideways: Settings › Format › Units, Region default: Metric
+walk: sideways: Settings › Format › Temperature, Region default: Celsius (°C)
+walk: sideways: Settings › Format › Currency, Region default: AUD
+walk: sideways: Settings › Format › Thousands marks, $1,234.00
+walk: sideways: Settings › Format › Energy, Region default: Kilojoules (kJ)
+walk: sideways: Settings › Format › Date format, Region default: 18/12/2026
+walk: sideways: Settings › Format › Time format, Region default: 12-hour
+walk: sideways: Settings › Format › First day of the week, Region default: Monday
 walk: sideways: Settings › Privacy and security
-walk: sideways: Settings › Privacy and security › App lock, Off
-walk: sideways: Settings › Privacy and security › Hide from screenshots
 walk: sideways: Settings › Help
+walk: sideways: Settings › Help › How do I make Talk my phone and texting app?
+walk: sideways: Settings › Help › Where are my calls, texts and contacts?
+walk: sideways: Settings › Help › Is it really free? What's the catch?
+walk: sideways: Settings › Help › Do I need a server or an account?
+walk: sideways: Settings › Help › How do I keep my things safe?
+walk: sideways: Settings › Help › How do I get updates?
+walk: sideways: Settings › Help › More help on the web
 walk: sideways: Settings › About
 walk: sideways: Settings › About › App version, 0.22.0
 walk: sideways: Settings › About › Core version, 0.33.0
@@ -129,5 +129,5 @@ walk: sideways: Settings › About › Made by, Plenty Software
 walk: sideways: Settings › About › What's new
 walk: sideways: Settings › About › Privacy
 walk: sideways: Settings › Plenty Software
-79 screenshots, 0 problems: out/report.md
+77 screenshots, 0 problems: out/report.md
 ```
