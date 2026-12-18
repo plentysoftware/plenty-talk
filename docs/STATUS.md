@@ -68,4 +68,6 @@ Every screen in all four apps with Talk as the phone and texting app; the banner
 
 Earlier this round: Build 50284218937 green on eb0c2c3 (its Screens failed only Join's camera line sideways and at large text; its Household's reinstall walk used a join code past its 15 minutes); Screens 50271502086 green on 59db80c.
 
-Next: the phone round (Part B checks above) with Talk as the phone and texting app; not released (the main session releases).
+**Phone round (19 Dec): on hold, waiting for Declan.** The 0a50277 debug APKs wouldn't install over the test Talk on the Pixel (`talk.debug` 0.21.0 from 18 Dec, still the default phone and texting app): each GitHub debug build was signed with its runner's own random key, so Android refused the update (INSTALL_FAILED_UPDATE_INCOMPATIBLE), and uninstalling first was refused (it deletes the app's own data). Nothing on the phone was changed. The four `.debug` apps' own data (Talk's store with colours, scam reports, private contacts and call notes; its Plenty Connect join and install id) and their granted permissions are copied to `~/phone-tmp/talk022/backup` on the laptop, kept. Declan chooses: uninstall and restore (the data put back with `run-as`, the permissions and roles given again), or the release-signed build beside his real Talk. From now on debug builds are signed with `android/app/debug.keystore` (in the repo, a debug key only), so later debug builds install over each other.
+
+Not released (the main session releases).
