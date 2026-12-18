@@ -2037,7 +2037,10 @@ pub fn run(win: &TalkWindow, phone: Rc<dyn AppPhone>, opened: Option<String>) {
         (TalkWindow::set_w_silence, "talk_silence"),
         (TalkWindow::set_w_hide_keypad, "talk_hide_keypad"),
         (TalkWindow::set_w_choose_call, "talk_choose_call"),
-        (TalkWindow::set_w_choose_conversation, "talk_choose_conversation"),
+        (
+            TalkWindow::set_w_choose_conversation,
+            "talk_choose_conversation",
+        ),
         (TalkWindow::set_w_choose_person, "talk_choose_person"),
         (TalkWindow::set_w_reply_with_text, "talk_reply_with_text"),
         (TalkWindow::set_w_mute, "talk_mute"),
