@@ -9,16 +9,26 @@
 - **Alignment findings part 3 §1:** the Pin row's + picks someone to pin; Transfer between devices works; empty screens; speed dial's keys pick a contact, Set and Add say what to type when the box is empty, a quick reply opens to change it; What this app sends (contacts, call history, texts) honoured by Plenty Connect, the paired device and the folder (`sync::SENDS_FILE`); Screens pictures in True black (seed); Screens up to 180 minutes; Household walks again after a reinstall and joining again.
 - Runs: see the end.
 
+## 0.22.0, second pass (18 Dec evening, Talk first)
+- **Plenty Core:** branch `talk-core` = `core-0320` (v0.32.0 to be) with `talk-roles` (plenty-core#16) merged, plus Talk's pieces on top: `notify::show_with_reply` (Reply typed in a notification, Android's RemoteInput), `telecom::act` `silence` (TelecomManager.silenceRinger), `telecom::fetch_voicemail`, `widget::opened_stream` (a picture shared in). These four need merging into Plenty Core (a PR from `talk-core`) before the release points at a tag.
+- **Contacts' Accent:** the colour dialog was the contact editor's (a person's picture, From the photo, Automatic changing the contact being edited); Make it yours' colours now get a plain swatch and no contact buttons, and Back to the app's own colours (`reset_colours`, which no app answered) works.
+- **Scam reports** sync as Plenty Connect 0.35.0 (`connect-0350`) keeps them: id `<person>.scam.<last nine digits>`, data `{number, at}`, private; ones made before joining move to the person's id before they're sent; Not a scam deletes the report on the server too. Tested against the server's id rule (`plenty_model::ids::may_make_id`).
+- **The call screen against 0.20.4's CallActivity:** Keypad (it did nothing) sends DTMF tones; Swap and Merge are separate with two calls (Swap only worked inside a group call); Manage for a group call; Sound picks Bluetooth or a headset when there are more than two routes; Silence really silences (it sent a key-up); Reply with a text declines with a quick reply; Hold acts on the call shown.
+- **Text notifications against 0.20.4's NotificationHelper:** Reply (with the quick replies as choices), Copy the code, Mark as read (there were no buttons); muted conversations stay quiet (mute was ignored); opening a conversation marks it read and takes its notification away (texts stayed unread).
+- **Quick replies:** 0.20.4's five defaults until the list is changed (none were offered).
+- **Openings:** `tel:` links open the dialpad with the number; `sms:`/`smsto:`/`mms:` links open the conversation with the body; shared words and pictures go into a new text; notification taps (`calls`, `text:<number>`) and all of these while the app is already open (Resume and `took_new_intent`). Before, every one of these just opened the app.
+- **Voicemail** not on the phone yet is fetched from the carrier's voicemail app.
+
 ## Feature parity (0.22.0)
 Against 0.20.4 (README, `docs`, its activities and Fossify's settings keys) and everything agreed since. ✓ built and tested in the logic or engine; ◐ built, waits for the Pixel.
 - ✓ Calls list, grouping, Needs you, call notes · ✓ filter All/Missed/Incoming/Outgoing and search (0.22.0) · ✓ select calls to delete, Clear call history (0.22.0) · ✓ deleted calls and texts to the recycle bin (0.22.0)
 - ✓ Call details: each call and its note, Call, Text, Add a contact or Add to someone, Copy, Block/Unblock, This is a scam/Not a scam, Delete (0.22.0)
-- ◐ Dialpad, speed dial (keys pick a contact, 0.22.0), the call screen, the call bar, hold, merge, swap, conference · ◐ missed-call notification with Call back and Text
+- ◐ Dialpad, speed dial (keys pick a contact, 0.22.0), the call screen, the call bar, hold, merge and swap as two buttons, conference and Manage, the in-call keypad's tones, Sound to Bluetooth or a headset, Silence, Reply with a text (0.22.0) · ◐ missed-call notification with Call back and Text · ✓ `tel:`, `sms:` and `smsto:` links, shared words and pictures (0.22.0)
 - ✓ Blocking: blocked numbers (list, add, import, export), from call details and a conversation · ✓ blocked words (0.22.0) · ✓ block unknown and hidden numbers · ✓ Silence unknown callers
 - ✓ Scam checks (patterns and your own reports, no list) · ✓ Suspicious number and Potential scam on calls and conversations (0.22.0) · ✓ send scam numbers to voicemail
 - ◐ SIM per number (with two SIMs a contact's page picks it; otherwise Android asks)
 - ✓ Voicemail list, play, delete, Turn into words on the phone · ✓ Call voicemail
-- ✓ Conversations, picture messages, reactions, one-time codes, quick replies (add, change, remove), archive, drafts, delivery reports, long and group texts as MMS, carrier's size
+- ◐ Text notifications with Reply (quick replies offered), Copy code and Mark as read; quiet while muted (0.22.0) · ✓ Conversations, picture messages, reactions, one-time codes, quick replies (add, change, remove; 0.20.4's five to start), archive, drafts, delivery reports, long and group texts as MMS, carrier's size
 - ✓ Message actions: Copy, Forward, Delete (0.22.0) · ✓ delete a conversation (0.22.0) · ✓ pin conversations to the top (0.22.0, 0.20.4's `pinned_conversations`) · ✓ search conversations (0.22.0)
 - ✓ Scheduled texts (the clock beside Send, 0.22.0; a conversation's details › Scheduled texts) · ✓ mute 1 to 24 hours or until unmuted · ✓ a message sound per person and per group
 - ✓ Contacts: every account in one list, private contacts, groups and their chips, Favourites chip (0.22.0), a contact's groups switched on Edit contact (0.22.0), Edit contact, colours, timeline, vCard in and out, Share by QR code
@@ -31,10 +41,9 @@ Against 0.20.4 (README, `docs`, its activities and Fossify's settings keys) and 
 
 ## Left, and why
 - **Old GitHub releases** (v0.20.1 back to v0.1.0, 23; Standard §16.5 keeps two): deleting them was refused by this session's permission check (a destructive action). Needs the main session or Declan: `for t in v0.20.1 v0.20.0 v0.9.0 v0.8.4 v0.8.3 v0.8.2 v0.8.1 v0.8.0 v0.7.4 v0.7.3 v0.7.2 v0.7.1 v0.7.0 v0.6.3 v0.6.2 v0.6.1 v0.6.0 v0.5.0 v0.4.0 v0.3.0 v0.2.0 v0.1.1 v0.1.0; do gh release delete "$t" --repo plentysoftware/plenty-talk --yes; done` (tags stay).
-- **Contacts › Make it yours › Accent did nothing on the Screens walk:** the row is Plenty Core's colour row, the same in all four apps and handled the same way; nothing in the code differs for Contacts. Check on the Pixel.
 - **Update test** (findings part 3 §0.3): `.github/workflows/update-test.yml` with `tools/update_test.sh`, run by hand after the release: each app installed over 0.20.4 (the Kotlin release) and 0.21.0, and 0.20.4 straight to the newest, started and still running without a crash each time. Filling 0.20.4 with made-up data first needs a driver for its Kotlin screens; the takeover itself is tested byte for byte in `crates/logic/src/takeover.rs`.
 - **Tablets' one stretched column** (part 3 §0.8): waits for Plenty Core's two-column list piece.
-- Scam reports sync once Plenty Connect has `scam-reports` (plenty-connect#12).
+- Scam reports reach other phones once the household's server runs Plenty Connect 0.35.0 (`connect-0350`, PR #13); until then they wait on the phone.
 
 ## Held, with a suggestion
 - A Kotlin member on the same phone keeping the Family group too would pull a second copy until it updates.
