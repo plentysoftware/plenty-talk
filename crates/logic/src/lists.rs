@@ -254,7 +254,8 @@ pub fn voicemail(
     let number = talk::numbers::format_au(voicemail_number);
     ListPage {
         kind: kind::VOICEMAIL.into(),
-        title: w("talk_voicemail"),
+        // named as the row that opens it, not "Voicemail" (the settings page it opens from has that name)
+        title: w("talk_voicemail_messages"),
         search_hint: w("talk_search_voicemail"),
         header: if voicemail_number.is_empty() {
             w("talk_voicemail_no_number")
