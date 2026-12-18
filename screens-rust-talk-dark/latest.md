@@ -1,15 +1,20 @@
 # screens-rust-talk-dark: success
 
-- commit: 0a0a76092d83980cc41ad0b4986db2ead1a063aa
+- commit: 06ec2ebf10f1ca95054ca1e09f1650d1b26a6fd0
 - ref: rust
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50371861042
-- time: 2026-12-18T20:33:00Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50391033396
+- time: 2026-12-18T23:52:59Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
+walk: dark: Settings › Tabs › Open on, The tab used last
+walk: dark: Settings › Calls and dialpad
+walk: dark: Settings › Calls and dialpad › Show "Needs you"
+walk: dark: Settings › Calls and dialpad › Group calls from the same person
+walk: dark: Settings › Calls and dialpad › Ask before calling
 walk: dark: Settings › Calls and dialpad › Turn the screen off at your ear
 walk: dark: Settings › Calls and dialpad › Tap to answer
 walk: dark: Settings › Calls and dialpad › Incoming calls full screen
@@ -69,11 +74,6 @@ walk: dark: Settings › Notifications › Sounds for people and groups
 walk: dark: Settings › Notifications › Muted conversations
 walk: dark: Settings › Notifications › Notification settings
 walk: dark: Settings › Permissions
-walk: dark: Settings › Permissions › Contacts, Not allowed
-walk: dark: Settings › Permissions › Phone, Not allowed
-walk: dark: Settings › Permissions › Texts, Not allowed
-walk: dark: Settings › Permissions › Notifications, Allowed
-walk: dark: Settings › Permissions › App permissions
 walk: dark: Settings › Make it yours
 walk: dark: Settings › Make it yours › Theme, True black
 walk: dark: Settings › Make it yours › App colour
@@ -129,5 +129,5 @@ walk: dark: Settings › About › Made by, Plenty Software
 walk: dark: Settings › About › What's new
 walk: dark: Settings › About › Privacy
 walk: dark: Settings › Plenty Software
-129 screenshots, 0 problems: out/report.md
+128 screenshots, 0 problems: out/report.md
 ```
