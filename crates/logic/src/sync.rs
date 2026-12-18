@@ -192,6 +192,43 @@ pub fn prefix(k: &Kept) -> String {
         .unwrap_or_default()
 }
 
+/// The person this phone is on Plenty Connect (`per_xxxxxxxx`), kept each round: scam reports go under their id.
+pub fn set_person(k: &mut Kept, person: &str) {
+    k.set(IDS_FILE, "person", json!(person));
+}
+
+/// The person this phone is on Plenty Connect, "" before joining.
+pub fn person(k: &Kept) -> String {
+    k.get(IDS_FILE, "person")
+        .and_then(|v| v.as_str().map(str::to_string))
+        .unwrap_or_default()
+}
+
+/// Scam reports made before the person was known (their id the digits alone) move to `<person>.scam.<digits>`, the
+/// id Plenty Connect keeps them by, before they're first sent; one the person already has there is only dropped.
+/// Gives how many moved.
+pub fn rekey_scam(st: &Store, person: &str) -> usize {
+    if person.is_empty() {
+        return 0;
+    }
+    let all = st.list(coll::SCAM).unwrap_or_default();
+    let mut moved = 0;
+    for r in all.iter().filter(|r| r.rev == 0 && !r.id.contains('.')) {
+        let digits = crate::kept::scam_digits(&r.id, &r.data);
+        if digits.is_empty() {
+            continue;
+        }
+        let to = crate::kept::scam_id(person, &digits);
+        let there = all.iter().any(|x| x.id == to);
+        if (there || st.put(coll::SCAM, &to, r.data.clone(), 0).is_ok())
+            && st.forget(coll::SCAM, &r.id).is_ok()
+        {
+            moved += 1;
+        }
+    }
+    moved
+}
+
 /// What a sync round knows of Plenty Connect, kept for the scans: this install's prefix, the people things can be
 /// shared with (their ids), and the private contacts that are someone else's shared contacts (never sent as yours).
 pub fn set_connect(k: &mut Kept, prefix: &str, people: &[String], theirs: &[String]) {
@@ -1264,6 +1301,59 @@ mod tests {
         assert!(COLLECTIONS
             .iter()
             .all(|c| CONNECT.contains(c) || SCAM_ONLY.contains(c)));
+    }
+
+    #[test]
+    fn scam_reports_made_before_joining_move_to_the_persons_id() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut k = Kept::load(dir.path());
+        assert!(k.report_scam("0412 345 678", 1));
+        assert!(k.report_scam("0298 765 432", 1));
+        let st = k.store.as_ref().unwrap();
+        // the same number already under the person's id (from another of their phones)
+        st.put(
+            coll::SCAM,
+            "per_aaaaaaaa.scam.298765432",
+            json!({"number": "298765432", "at": 0}),
+            0,
+        )
+        .unwrap();
+        assert_eq!(rekey_scam(st, ""), 0, "nothing moves before joining");
+        assert_eq!(rekey_scam(st, "per_aaaaaaaa"), 2);
+        let ids: Vec<String> = st
+            .list(coll::SCAM)
+            .unwrap()
+            .into_iter()
+            .map(|r| r.id)
+            .collect();
+        assert_eq!(
+            ids,
+            vec!["per_aaaaaaaa.scam.298765432", "per_aaaaaaaa.scam.412345678"]
+        );
+        assert_eq!(rekey_scam(st, "per_aaaaaaaa"), 0);
+        set_person(&mut k, "per_aaaaaaaa");
+        assert_eq!(person(&k), "per_aaaaaaaa");
+        // Plenty Connect 0.35.0's rule for a new record's id: the person's own, nobody else's
+        use plenty_model::ids::{may_make_id, Maker};
+        let maker = |person| Maker {
+            device_prefix: "dev_aaaaaaaa.",
+            person,
+            admin: false,
+            own_device_prefixes: &[],
+        };
+        assert!(may_make_id(&ids[1], coll::SCAM, &maker("per_aaaaaaaa")));
+        assert!(!may_make_id(&ids[1], coll::SCAM, &maker("per_bbbbbbbb")));
+        // its record as Plenty Connect's scam-reports keeps it: the last nine digits and when
+        let r = k
+            .store
+            .as_ref()
+            .unwrap()
+            .get(coll::SCAM, &ids[1])
+            .unwrap()
+            .unwrap();
+        assert_eq!(r.data["number"], "412345678");
+        assert_eq!(r.data["at"], 1);
+        assert_eq!(k.scam_own().reported, vec!["298765432", "412345678"]);
     }
 
     #[test]

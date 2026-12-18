@@ -910,6 +910,13 @@ fn connect_round(p: &ShellPhone) -> Result<(usize, usize), String> {
         &people,
         &plenty_sync::shared_contacts::local_ids(&c),
     );
+    // scam reports go under the person's id (Plenty Connect's `<person>.scam.<digits>`); those made before joining
+    // move there before they're first sent
+    let person = c.person_id().unwrap_or_default();
+    talk_logic::sync::set_person(&mut k, &person);
+    if let Some(st) = &k.store {
+        talk_logic::sync::rekey_scam(st, &person);
+    }
     talk_logic::sync::scan_all(&mut k, &hook);
     let theirs = |r: &talk_logic::sync::SyncRecord| plenty_sync::shared_contacts::handles(&c, r);
     // contacts, calls and texts every round; scam reports in a round of their own once the server keeps them (until

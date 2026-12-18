@@ -266,6 +266,8 @@ export component TalkWindow inherits PlentyWindow {
     // the colour dialog (handover §6.3), driven by Plenty Core's colour_glue
     in-out property <int> dialog;
     in property <string> colour-title;
+    // true: a contact's colour (their picture, From the photo, Automatic); false: Make it yours' colours
+    in property <bool> colour-for-person;
     in property <[color]> colour-palette;
     in property <color> colour-chosen;
     in property <image> colour-wheel;
@@ -834,7 +836,8 @@ export component TalkWindow inherits PlentyWindow {
             spacing: 8px;
             HorizontalLayout {
                 alignment: center;
-                Person { photo: root.edit-photo; has-photo: root.edit-has-photo; initial: root.edit-initial; colour: root.colour-chosen; ink: (root.colour-chosen.red * 0.299 + root.colour-chosen.green * 0.587 + root.colour-chosen.blue * 0.114) > 150 ? #000000 : #FFFFFF; size: 64px; }
+                if root.colour-for-person: Person { photo: root.edit-photo; has-photo: root.edit-has-photo; initial: root.edit-initial; colour: root.colour-chosen; ink: (root.colour-chosen.red * 0.299 + root.colour-chosen.green * 0.587 + root.colour-chosen.blue * 0.114) > 150 ? #000000 : #FFFFFF; size: 64px; }
+                if !root.colour-for-person: Rectangle { width: 64px; height: 64px; border-radius: 32px; background: root.colour-chosen; border-width: 1px; border-color: PlentyTheme.quiet; }
             }
             ColourPicker {
                 palette: root.colour-palette;
@@ -851,7 +854,7 @@ export component TalkWindow inherits PlentyWindow {
                 brightness-moved(v) => { root.colour-brightness-moved(v); }
                 code-typed(t) => { root.colour-code-typed(t); }
             }
-            HorizontalLayout {
+            if root.colour-for-person: HorizontalLayout {
                 spacing: 8px;
                 if root.edit-has-photo: Button { label: root.w-pick-from-photo; tonal: true; clicked => { root.colour-from-photo(); } }
                 Button { label: root.w-automatic; clicked => { root.dialog = 0; root.edit-automatic(); } }

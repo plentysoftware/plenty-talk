@@ -2611,6 +2611,9 @@ fn wire(win: &TalkWindow, phone: Rc<dyn AppPhone>, u: Shared) {
                     chosen,
                     ..
                 }) => {
+                    // a swatch, not a person: Automatic and From the photo are a contact's (Contacts' Accent
+                    // changed the contact being edited, not the app)
+                    w.set_colour_for_person(false);
                     open_colour(&w, &title, key, &palette, chosen);
                 }
                 _ => {}

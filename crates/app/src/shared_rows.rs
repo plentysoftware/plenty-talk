@@ -80,6 +80,13 @@ pub(crate) fn action(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, id: &st
             crate::show_settings(win, u);
         }
         "pair_show" => pair(phone, None),
+        // Make it yours' Back to the app's own colours
+        "reset_colours" => {
+            talk_logic::pages::reset_colours(&mut u.k);
+            let _ = u.k.save();
+            crate::apply_look(win, u);
+            crate::show_settings(win, u);
+        }
         "pair_scan" => phone.scan_code(
             &w("plenty_sync_scan_prompt"),
             Box::new(|code| {
