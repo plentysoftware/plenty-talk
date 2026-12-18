@@ -1,5 +1,5 @@
 // A test household for the Household check on an emulator (household.yml): sets up the Plenty Connect test server at
-// PLENTY_TEST_URL with Talk turned on, and prints a join link for its admin, with the address the emulator
+// PLENTY_TEST_URL with Talk turned on, and prints two join links for its admin (one for each walk; a code joins once), with the address the emulator
 // reaches the computer at (10.0.2.2). The server and its test library come from a checkout of plenty-connect, at
 // PLENTY_CONNECT_DIR (the same as plenty-connect's own app/tests/screens-household.mjs, with this app's key).
 import { pathToFileURL } from 'node:url';
@@ -15,6 +15,10 @@ if (s.status !== 200) throw new Error(`setup: ${JSON.stringify(s.json)}`);
 T.cookie = s.headers.get('set-cookie').split(';')[0];
 const web = webOf(T);
 await web('PUT', '/api/v1/web/addresses', { home: `10.0.2.2:${new URL(T.base).port}` });
-const inv = await web('POST', '/api/v1/web/invite', { person: s.json.person.id });
-if (inv.status !== 200) throw new Error(`invite: ${JSON.stringify(inv.json)}`);
-console.log(inv.json.link);
+// two codes for the same person: a code joins once, so the walk after a reinstall joins again with the second
+// (the server knows the phone again by its group and install, and it's the same person)
+for (const walk of ['first', 'after a reinstall']) {
+  const inv = await web('POST', '/api/v1/web/invite', { person: s.json.person.id });
+  if (inv.status !== 200) throw new Error(`invite (${walk}): ${JSON.stringify(inv.json)}`);
+  console.log(inv.json.link);
+}
