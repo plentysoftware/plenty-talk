@@ -1,28 +1,21 @@
 # screens-rust-contacts-tablet: success
 
-- commit: 0a0a76092d83980cc41ad0b4986db2ead1a063aa
+- commit: 06ec2ebf10f1ca95054ca1e09f1650d1b26a6fd0
 - ref: rust
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50371861042
-- time: 2026-12-18T20:12:28Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50391033396
+- time: 2026-12-18T22:56:05Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
-> Task :shell:bundleDebugAar
-> Task :shell:assembleDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_4-1797622425365.json
-
-[Incubating] Problems report is available at: file:///home/runner/work/plenty-talk/plenty-talk/android/build/reports/problems/problems-report.html
-
-Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
 
 You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
 
 For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 55s
+BUILD SUCCESSFUL in 47s
 172 actionable tasks: 172 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
 screenshots allowed (shared_prefs/Prefs.xml)
@@ -122,6 +115,13 @@ walk: tablet: Settings › Privacy and security
 walk: tablet: Settings › Privacy and security › App lock, Off
 walk: tablet: Settings › Privacy and security › Hide from screenshots
 walk: tablet: Settings › Help
+walk: tablet: Settings › Help › How do I make Talk my phone and texting app?
+walk: tablet: Settings › Help › Where are my calls, texts and contacts?
+walk: tablet: Settings › Help › Is it really free? What's the catch?
+walk: tablet: Settings › Help › Do I need a server or an account?
+walk: tablet: Settings › Help › How do I keep my things safe?
+walk: tablet: Settings › Help › How do I get updates?
+walk: tablet: Settings › Help › More help on the web
 walk: tablet: Settings › About
 walk: tablet: Settings › About › App version, 0.22.0
 walk: tablet: Settings › About › Core version, 0.33.0
@@ -129,5 +129,5 @@ walk: tablet: Settings › About › Made by, Plenty Software
 walk: tablet: Settings › About › What's new
 walk: tablet: Settings › About › Privacy
 walk: tablet: Settings › Plenty Software
-87 screenshots, 0 problems: out/report.md
+88 screenshots, 0 problems: out/report.md
 ```
