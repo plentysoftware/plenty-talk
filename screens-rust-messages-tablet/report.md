@@ -192,26 +192,25 @@ None.
   - Thousands marks, $1,234.00: opened a dialog
 - `084.png` tablet: Settings › Language and region › Format › Energy, Region default: Calories (Cal) (over the page)
   - Energy, Region default: Calories (Cal): opened a dialog
-- `085.png` tablet: Settings › Language and region › Format › Date format, Region default: 12/17/2026 (a list of 10)
-  - Date format, Region default: 12/17/2026: opened a list of 10 choices
+- `085.png` tablet: Settings › Language and region › Format › Date format, Region default: 12/18/2026 (a list of 10)
+  - Date format, Region default: 12/18/2026: opened a list of 10 choices
 - `086.png` tablet: Settings › Language and region › Format › Time format, Region default: 12-hour (over the page)
   - Time format, Region default: 12-hour: opened a dialog
 - `087.png` tablet: Settings › Language and region › Format › First day of the week, Region default: Sunday (over the page)
   - First day of the week, Region default: Sunday: opened a dialog
-- `088.png` tablet: Settings › Format
-  - Format: opened Format
-- `089.png` tablet: Settings › Privacy and security
+  - Format: did nothing on screen
+- `088.png` tablet: Settings › Privacy and security
   - Privacy and security: opened Privacy and security
-- `090.png` tablet: Settings › Privacy and security › App lock, Off (a list of 16)
+- `089.png` tablet: Settings › Privacy and security › App lock, Off (a list of 16)
   - App lock, Off: opened a list of 16 choices
-- `091.png` tablet: Settings › Privacy and security › Hide from screenshots (switched)
+- `090.png` tablet: Settings › Privacy and security › Hide from screenshots (switched)
   - Hide from screenshots: switched on, then back
   - Help: opened another app or Android's own screen
-- `092.png` tablet: Settings › About
+- `091.png` tablet: Settings › About
   - About: opened About
-- `093.png` tablet: Settings › About › App version, 0.21.0 (over the page)
+- `092.png` tablet: Settings › About › App version, 0.21.0 (over the page)
   - App version, 0.21.0: changed the page
-- `094.png` tablet: Settings › About › Core version, 0.31.1 (over the page)
+- `093.png` tablet: Settings › About › Core version, 0.31.1 (over the page)
   - Core version, 0.31.1: changed the page
   - Made by, Plenty Software: opened another app or Android's own screen
   - Privacy: opened another app or Android's own screen
