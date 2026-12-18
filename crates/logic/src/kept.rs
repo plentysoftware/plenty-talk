@@ -202,6 +202,20 @@ impl Kept {
             .or_else(|| settings::default_of(file, key))
     }
 
+    /// The quick replies as kept, or 0.20.4's five while the person never changed the list (the setting's own
+    /// default, "[]", isn't a list the person made).
+    pub fn quick_replies(&self) -> Vec<String> {
+        let kept = self
+            .files
+            .get(settings::MESSAGE_EXTRAS)
+            .and_then(|f| f.get("quick_replies"))
+            .map(|v| match v {
+                Value::String(s) => s.clone(),
+                v => v.to_string(),
+            });
+        talk::extras::replies(kept.as_deref())
+    }
+
     /// A switch in `Prefs`.
     pub fn on(&self, key: &str) -> bool {
         self.on_in(MAIN, key)
