@@ -140,7 +140,7 @@ The app's language: en-AU.
 - `064.png` normal: Settings › Messages › Copy button for codes (switched)
   - Copy button for codes: switched on, then back
 - `065.png` normal: Settings › Messages › Tidy away codes after a day (switched)
-  - Tidy away codes after a day: switched (no change shown), then back
+  - Tidy away codes after a day: switched on, then back
 - `066.png` normal: Settings › Messages › Quick replies
   - Quick replies: opened Quick replies
 - `067.png` normal: Settings › Messages › Quick replies › Add (over the page)
@@ -158,7 +158,7 @@ The app's language: en-AU.
 - `073.png` normal: Settings › Messages › Keep chats archived (switched)
   - Keep chats archived: switched on, then back
 - `074.png` normal: Settings › Messages › Use the recycle bin (switched)
-  - Use the recycle bin: switched (no change shown), then back
+  - Use the recycle bin: switched on, then back
   - Contacts: did nothing on screen
 - `075.png` normal: Settings › Blocking and scams
   - Blocking and scams: opened Blocking and scams
@@ -241,40 +241,33 @@ The app's language: en-AU.
 - `112.png` normal: Settings › Accessibility › Messages stay longer. Short messages at the bottom of the screen stay longer. (switched)
   - Messages stay longer. Short messages at the bottom of the screen stay longer.: switched on, then back
 - `113.png` normal: Settings › Accessibility › Messages stay longer (switched)
-  - Messages stay longer: switched on, then back
+  - Messages stay longer: switched (no change shown), then back
   - Phone's accessibility settings: opened another app or Android's own screen
-- `114.png` normal: Settings › Language and region
-  - Language and region: opened Language and region
-- `115.png` normal: Settings › Language and region › Language, English (over the page)
-  - Language, English: opened a dialog
-- `116.png` normal: Settings › Language and region › Region, As the phone: Australia (a list of 9)
-  - Region, As the phone: Australia: opened a list of 9 choices
-- `117.png` normal: Settings › Language and region › Format
+  - Language and region: did nothing on screen
+- `114.png` normal: Settings › Format
   - Format: opened Format
-- `118.png` normal: Settings › Language and region › Format › Units, Region default: Metric (over the page)
+- `115.png` normal: Settings › Format › Units, Region default: Metric (over the page)
   - Units, Region default: Metric: opened a dialog
-- `119.png` normal: Settings › Language and region › Format › Temperature, Region default: Celsius (°C) (over the page)
+- `116.png` normal: Settings › Format › Temperature, Region default: Celsius (°C) (over the page)
   - Temperature, Region default: Celsius (°C): opened a dialog
-- `120.png` normal: Settings › Language and region › Format › Currency, Region default: AUD (a list of 9)
+- `117.png` normal: Settings › Format › Currency, Region default: AUD (a list of 9)
   - Currency, Region default: AUD: opened a list of 9 choices
-- `121.png` normal: Settings › Language and region › Format › Thousands marks, $1,234.00 (over the page)
+- `118.png` normal: Settings › Format › Thousands marks, $1,234.00 (over the page)
   - Thousands marks, $1,234.00: opened a dialog
-- `122.png` normal: Settings › Language and region › Format › Energy, Region default: Kilojoules (kJ) (over the page)
+- `119.png` normal: Settings › Format › Energy, Region default: Kilojoules (kJ) (over the page)
   - Energy, Region default: Kilojoules (kJ): opened a dialog
   - Date format, Region default: 18/12/2026: did nothing on screen
-- `123.png` normal: Settings › Language and region › Format › Time format, Region default: 12-hour (over the page)
+- `120.png` normal: Settings › Format › Time format, Region default: 12-hour (over the page)
   - Time format, Region default: 12-hour: opened a dialog
-- `124.png` normal: Settings › Language and region › Format › First day of the week, Region default: Monday (over the page)
+- `121.png` normal: Settings › Format › First day of the week, Region default: Monday (over the page)
   - First day of the week, Region default: Monday: opened a dialog
-- `125.png` normal: Settings › Format
-  - Format: opened Format
-- `126.png` normal: Settings › Privacy and security
+- `122.png` normal: Settings › Privacy and security
   - Privacy and security: opened Privacy and security
-- `127.png` normal: Settings › Privacy and security › App lock, Off (a list of 16)
+- `123.png` normal: Settings › Privacy and security › App lock, Off (a list of 16)
   - App lock, Off: opened a list of 16 choices
-- `128.png` normal: Settings › Privacy and security › Hide from screenshots (switched)
+- `124.png` normal: Settings › Privacy and security › Hide from screenshots (switched)
   - Hide from screenshots: switched on, then back
-- `129.png` normal: Settings › Help
+- `125.png` normal: Settings › Help
   - Help: opened Help
   - How do I make Talk my phone and texting app?: did nothing on screen
   - Where are my calls, texts and contacts?: did nothing on screen
@@ -285,12 +278,12 @@ The app's language: en-AU.
   - How do I keep my things safe?: did nothing on screen
   - How do I get updates?: did nothing on screen
   - More help on the web: opened another app or Android's own screen
-- `130.png` normal: Settings › About
+- `126.png` normal: Settings › About
   - About: opened About
-- `131.png` normal: Settings › About › App version, 0.22.0 (over the page)
+- `127.png` normal: Settings › About › App version, 0.22.0 (over the page)
   - App version, 0.22.0: changed the page
-- `132.png` normal: Settings › About › Core version, 0.32.0 (over the page)
-  - Core version, 0.32.0: changed the page
+- `128.png` normal: Settings › About › Core version, 0.33.0 (over the page)
+  - Core version, 0.33.0: changed the page
   - Made by, Plenty Software: opened another app or Android's own screen
   - What's new: opened another app or Android's own screen
   - Privacy: opened another app or Android's own screen
