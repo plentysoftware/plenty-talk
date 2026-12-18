@@ -1,12 +1,12 @@
 # Plenty Talk, Phone, Messages and Contacts in Rust: the screens (Slint on plenty-ui), the phone (plenty-shell) and
 # the shell's hooks. One library for all four apps (it knows which from its package name). Its own workspace: it
-# builds against Slint's screen-reader branch (the pinned download in ~/plenty/trial-deps, and in GitHub Actions), as
+# builds against Slint's screen-reader branch (Plenty Core's tools/slint.sh puts it in slint/ beside the repository), as
 # Plenty Core's sample and the other released apps do.
 [package]
 name = "plenty-talk"
-version = "0.21.0"
+version = "0.22.0"
 edition = "2021"
-license = "GPL-3.0-or-later"
+license = "GPL-3.0-only"
 publish = false
 
 [lib]
@@ -20,8 +20,10 @@ plenty-ui = { path = "../../plenty-core/crates/plenty-ui" }
 plenty-shell = { path = "../../plenty-core/crates/plenty-shell" }
 plenty-store = { path = "../../plenty-core/crates/plenty-store" }
 plenty-sync = { path = "../../plenty-core/crates/plenty-sync", default-features = false }
+# Transfer between devices: Send to a device nearby and Scan another device's code (Plenty Core's lan)
+plenty-backup = { path = "../../plenty-core/crates/plenty-backup" }
 serde_json = { version = "1", features = ["preserve_order"] }
-slint = { path = "/home/dev/plenty/trial-deps/slint-a11y-a7e339888/api/rs/slint", default-features = false, features = ["std", "compat-1-2", "backend-android-activity-06", "accessibility", "renderer-femtovg"] }
+slint = { path = "../../../slint/api/rs/slint", default-features = false, features = ["std", "compat-1-2", "backend-android-activity-06", "accessibility", "renderer-femtovg"] }
 
 # on the phone: whisper.cpp for voicemail's Turn into words (built by GitHub, never on the laptop; 32-bit ARM and the
 # emulator through plenty-core/tools/android-bindgen.sh, as Plenty Voice Recorder)
@@ -29,7 +31,7 @@ slint = { path = "/home/dev/plenty/trial-deps/slint-a11y-a7e339888/api/rs/slint"
 plenty-transcribe = { path = "../../plenty-core/crates/plenty-transcribe", features = ["whisper"] }
 
 [build-dependencies]
-slint-build = { path = "/home/dev/plenty/trial-deps/slint-a11y-a7e339888/api/rs/build" }
+slint-build = { path = "../../../slint/api/rs/build" }
 plenty-ui = { path = "../../plenty-core/crates/plenty-ui" }
 
 [lints.rust]

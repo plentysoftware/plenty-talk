@@ -1,5 +1,5 @@
 # Licences allowed in Plenty Talk, Phone, Messages and Contacts (checked by the Build workflow: `cargo deny check
-# licenses`, for the engine and logic workspace and for the app). The apps are GPL-3.0-or-later, so anything compatible
+# licenses`, for the engine and logic workspace and for the app). The apps are GPL-3.0-only, so anything compatible
 # with it may come in.
 [graph]
 targets = [

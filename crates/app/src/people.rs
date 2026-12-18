@@ -150,6 +150,119 @@ pub(crate) fn add(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, typed: &st
     });
 }
 
+/// A conversation's clock beside Send (0.20.4: hold Send): the words typed, sent at the day and time picked next.
+pub(crate) fn schedule_draft(win: &TalkWindow, phone: &dyn AppPhone, _u: &mut Ui) {
+    let body = win.get_draft().trim().to_string();
+    if body.is_empty() {
+        return;
+    }
+    let start = (phone.now() / 3_600_000 + 2) * 3_600_000;
+    pick_when(phone, start, move |win, phone, u, at| {
+        u.k.reread(scheduled::FILE);
+        let (thread, numbers) = numbers_now(u);
+        match scheduled::add(&mut u.k, &numbers, thread, &body, at, phone.now()) {
+            Ok(_) => {
+                keep(phone, u);
+                win.set_draft(SharedString::new());
+                let when = crate::lists::when_words(phone, at);
+                say(win, &fill("talk_scheduled_done", &[&when]));
+            }
+            Err(e) => say(win, &e),
+        }
+    });
+}
+
+// ---------------------------------------------------------------- pinning from the Pin row's +
+
+/// Pick someone to pin: everyone not pinned yet, with a search (the Pin row's +).
+pub(crate) fn pin_pick(u: &Ui, query: &str) -> talk_logic::lists::ListPage {
+    let surname = u.k.on("start_name_with_surname");
+    let q = query.trim().to_lowercase();
+    let items = u
+        .contacts
+        .iter()
+        .filter(|c| !c.contact.starred && !c.raw.is_empty())
+        .filter(|c| q.is_empty() || c.contact.display(surname).to_lowercase().contains(&q))
+        .map(|c| {
+            let name = c.contact.display(surname);
+            talk_logic::lists::Item {
+                tap: format!("pin:{}", c.lookup),
+                title: name.clone(),
+                line: c
+                    .contact
+                    .phones
+                    .first()
+                    .map(|p| talk::numbers::format_au(&p.value))
+                    .unwrap_or_default(),
+                person: name,
+                number: c
+                    .contact
+                    .phones
+                    .first()
+                    .map(|p| p.value.clone())
+                    .unwrap_or_default(),
+                ..talk_logic::lists::Item::default()
+            }
+        })
+        .collect();
+    talk_logic::lists::ListPage {
+        kind: kind::PIN_PICK.into(),
+        title: w("talk_pin_someone"),
+        search_hint: w("talk_search_contacts"),
+        empty: w("talk_pin_nobody"),
+        items,
+        ..talk_logic::lists::ListPage::default()
+    }
+}
+
+/// Pick someone for speed dial key `key`: each number of each contact, with a search.
+pub(crate) fn speed_pick(u: &Ui, query: &str, key: &str) -> talk_logic::lists::ListPage {
+    let surname = u.k.on("start_name_with_surname");
+    let q = query.trim().to_lowercase();
+    let mut items = Vec::new();
+    for c in &u.contacts {
+        let name = c.contact.display(surname);
+        if !q.is_empty() && !name.to_lowercase().contains(&q) {
+            continue;
+        }
+        for p in &c.contact.phones {
+            items.push(talk_logic::lists::Item {
+                tap: format!("speed_set:{key}:{}", p.value),
+                title: name.clone(),
+                line: talk::numbers::format_au(&p.value),
+                person: name.clone(),
+                number: p.value.clone(),
+                ..talk_logic::lists::Item::default()
+            });
+        }
+    }
+    talk_logic::lists::ListPage {
+        kind: kind::SPEED_PICK.into(),
+        title: fill("talk_speed_dial_for", &[key]),
+        search_hint: w("talk_search_contacts"),
+        empty: w("talk_contacts_empty"),
+        items,
+        ..talk_logic::lists::ListPage::default()
+    }
+}
+
+/// Pins someone (Android's starred, as a person's page does), then back to the tabs.
+pub(crate) fn pin(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, lookup: &str) {
+    let Some(c) = u.contacts.iter().find(|c| c.lookup == lookup).cloned() else {
+        return;
+    };
+    if !phone.batch(
+        talk_logic::rows::CONTACTS_AUTHORITY,
+        &talk_logic::rows::star_ops(&c.raw, true),
+    ) {
+        say(win, &w("talk_not_saved"));
+        return;
+    }
+    crate::load_contacts(phone, u);
+    crate::show_tab(win, phone, u);
+    win.set_screen(crate::screen::TABS);
+}
+
 /// A scheduled text's buttons (`sched_time:`, `sched_now:`, `sched_cancel:`, `sched_words:`). False when it isn't one.
 pub(crate) fn act(
     win: &TalkWindow,

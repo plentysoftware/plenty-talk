@@ -160,16 +160,33 @@ pub fn contacts_from_rows(rows: &[Row], groups: &BTreeMap<i64, String>) -> Vec<P
                     c.given = d(1);
                 }
             }
-            mime::PHONE if !d(1).trim().is_empty() => c.phones.push(Labelled {
-                value: d(1),
-                kind: n(r, "data2"),
-                label: d(3),
-            }),
-            mime::EMAIL if !d(1).trim().is_empty() => c.emails.push(Labelled {
-                value: d(1),
-                kind: n(r, "data2"),
-                label: d(3),
-            }),
+            // a number or address kept twice (a contact joined from two accounts, or saved twice in one) shows once
+            mime::PHONE
+                if !d(1).trim().is_empty()
+                    && !c
+                        .phones
+                        .iter()
+                        .any(|p| talk::numbers::same(&p.value, &d(1))) =>
+            {
+                c.phones.push(Labelled {
+                    value: d(1),
+                    kind: n(r, "data2"),
+                    label: d(3),
+                })
+            }
+            mime::EMAIL
+                if !d(1).trim().is_empty()
+                    && !c
+                        .emails
+                        .iter()
+                        .any(|e| e.value.trim().eq_ignore_ascii_case(d(1).trim())) =>
+            {
+                c.emails.push(Labelled {
+                    value: d(1),
+                    kind: n(r, "data2"),
+                    label: d(3),
+                })
+            }
             mime::ADDRESS => c.addresses.push(Address {
                 value: d(1),
                 kind: n(r, "data2"),
@@ -335,9 +352,25 @@ pub fn data_rows(c: &Contact, groups: &BTreeMap<String, i64>) -> Vec<Map<String,
 
 /// The batch that adds a new contact on this phone (no account: Android's own "this phone").
 pub fn insert_ops(c: &Contact, groups: &BTreeMap<String, i64>) -> Vec<Op> {
+    insert_ops_in(c, groups, ("", ""))
+}
+
+/// The batch that adds a new contact in an account (`(name, type)`; both "" for Android's own "this phone").
+pub fn insert_ops_in(
+    c: &Contact,
+    groups: &BTreeMap<String, i64>,
+    account: (&str, &str),
+) -> Vec<Op> {
+    let none = |x: &str| {
+        if x.is_empty() {
+            Value::Null
+        } else {
+            json!(x)
+        }
+    };
     let mut raw = Map::new();
-    raw.insert("account_name".into(), Value::Null);
-    raw.insert("account_type".into(), Value::Null);
+    raw.insert("account_name".into(), none(account.0));
+    raw.insert("account_type".into(), none(account.1));
     raw.insert("starred".into(), json!(i64::from(c.starred)));
     let mut ops = vec![Op {
         op: "insert".into(),
@@ -355,6 +388,23 @@ pub fn insert_ops(c: &Contact, groups: &BTreeMap<String, i64>) -> Vec<Op> {
         });
     }
     ops
+}
+
+/// Pins or unpins a contact (Android's `starred`, on each of its raw contacts).
+pub fn star_ops(raws: &[String], on: bool) -> Vec<Op> {
+    raws.iter()
+        .map(|raw| {
+            let mut v = Map::new();
+            v.insert("starred".into(), json!(i64::from(on)));
+            Op {
+                op: "update".into(),
+                uri: RAW.into(),
+                values: v,
+                filter: Some(("_id = ?".into(), vec![raw.clone()])),
+                ..Op::default()
+            }
+        })
+        .collect()
 }
 
 /// The query for one contact's photo (the full-size one where Android has it, else the small one in the row).
@@ -899,6 +949,40 @@ mod tests {
             birthdays(&c),
             vec![("Jess Lee".to_string(), "1990-03-02".to_string())]
         );
+    }
+
+    #[test]
+    fn a_number_kept_twice_shows_once_and_new_contacts_go_to_an_account() {
+        let rows = vec![
+            row(
+                json!({"contact_id": 4, "raw_contact_id": 40, "lookup": "k4", "mimetype": mime::NAME, "data2": "Sam"}),
+            ),
+            row(
+                json!({"contact_id": 4, "raw_contact_id": 40, "mimetype": mime::PHONE, "data1": "0400 111 222", "data2": 1}),
+            ),
+            row(
+                json!({"contact_id": 4, "raw_contact_id": 41, "mimetype": mime::PHONE, "data1": "+61400111222", "data2": 1}),
+            ),
+            row(
+                json!({"contact_id": 4, "raw_contact_id": 41, "mimetype": mime::EMAIL, "data1": "sam@example.com"}),
+            ),
+            row(
+                json!({"contact_id": 4, "raw_contact_id": 40, "mimetype": mime::EMAIL, "data1": "Sam@Example.com "}),
+            ),
+        ];
+        let c = contacts_from_rows(&rows, &BTreeMap::new());
+        assert_eq!(c[0].contact.phones.len(), 1);
+        assert_eq!(c[0].contact.emails.len(), 1);
+        assert_eq!(c[0].raw, vec!["40".to_string(), "41".to_string()]);
+        let ops = insert_ops_in(
+            &c[0].contact,
+            &BTreeMap::new(),
+            ("sam@example.com", "com.google"),
+        );
+        assert_eq!(ops[0].values["account_type"], json!("com.google"));
+        assert_eq!(ops[0].values["account_name"], json!("sam@example.com"));
+        let here = insert_ops(&c[0].contact, &BTreeMap::new());
+        assert_eq!(here[0].values["account_type"], Value::Null);
     }
 
     #[test]

@@ -43,7 +43,7 @@ pub mod words;
 pub use talk::flavour::Flavour;
 
 /// The version (all four apps).
-pub const VERSION: &str = "0.21.0";
+pub const VERSION: &str = "0.22.0";
 
 /// A word: the apps' own, else Plenty Core's.
 pub fn w(key: &str) -> String {

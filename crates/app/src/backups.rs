@@ -284,8 +284,49 @@ pub fn password(p: &'static ShellPhone, what: &str, typed: Option<&str>) -> Stri
 pub fn is_action(id: &str) -> bool {
     matches!(
         id,
-        "backup_folder" | "backup_now" | "choose_export" | "export_everything" | "choose_import"
+        "backup_folder"
+            | "backup_now"
+            | "choose_export"
+            | "export_everything"
+            | "choose_import"
+            | "move_share"
+            | "move_save"
+            | "move_from_file"
     )
+}
+
+/// Everything, as one backup file (its name and the .zip): Export everything and Transfer between devices.
+pub fn everything(p: &ShellPhone) -> Result<(String, Vec<u8>), String> {
+    let k = kept(p);
+    let zip = backups::write(&parts(p, &k))?;
+    let name = talk::backup::file_name(
+        talk::flavour::Flavour::from_package(&plenty_shell::phone::package(p).unwrap_or_default())
+            .id(),
+        &stamp(now()),
+    );
+    Ok((name, zip))
+}
+
+/// A whole file brought in (a backup picked, or what another device sent): a locked one opens with the backup
+/// password kept here, else it waits and its password is asked for. Gives the words to show.
+pub fn bring_in_bytes(p: &ShellPhone, bytes: Vec<u8>) -> String {
+    if backups::is_locked(&bytes) {
+        let opened = plenty_shell::secret::backup_password(p)
+            .and_then(|pw| backups::read_locked(&bytes, &pw).ok());
+        return match opened {
+            Some(parts) => bring_in(p, &parts),
+            None => {
+                if let Ok(mut w) = WAITING.lock() {
+                    *w = Some(bytes);
+                }
+                backups::ASK_PASSWORD.to_string()
+            }
+        };
+    }
+    match backups::read(&bytes) {
+        Ok(parts) => bring_in(p, &parts),
+        Err(e) => e,
+    }
 }
 
 /// A Backups or Your data row; `done` gets the words to show.
@@ -314,57 +355,50 @@ pub fn action(p: &'static ShellPhone, id: &str, done: Box<dyn FnOnce(String) + S
                 });
             });
         }
-        "choose_export" | "export_everything" => {
-            let k = kept(p);
-            match backups::write(&parts(p, &k)) {
-                Ok(zip) => {
-                    let name = talk::backup::file_name(
-                        talk::flavour::Flavour::from_package(
-                            &plenty_shell::phone::package(p).unwrap_or_default(),
-                        )
-                        .id(),
-                        &stamp(now()),
-                    );
-                    let ok = files::shared_file(p, &name)
-                        .filter(|path| std::fs::write(path, &zip).is_ok())
-                        .is_some_and(|path| {
-                            files::share_file(p, &path, "application/zip", &name).is_ok()
-                        });
-                    done(if ok {
-                        String::new()
-                    } else {
-                        w("talk_backup_failed")
+        // Your data's Export everything and Transfer between devices' Share: the share sheet
+        "choose_export" | "export_everything" | "move_share" => match everything(p) {
+            Ok((name, zip)) => {
+                let ok = files::shared_file(p, &name)
+                    .filter(|path| std::fs::write(path, &zip).is_ok())
+                    .is_some_and(|path| {
+                        files::share_file(p, &path, "application/zip", &name).is_ok()
                     });
-                }
-                Err(e) => done(e),
+                done(if ok {
+                    String::new()
+                } else {
+                    w("talk_backup_failed")
+                });
             }
-        }
-        "choose_import" => {
+            Err(e) => done(e),
+        },
+        // Transfer between devices' Save to a folder: everything, to a file where the person chooses
+        "move_save" => match everything(p) {
+            Ok((name, zip)) => {
+                let shown = name.clone();
+                let _ = files::pick(
+                    p,
+                    &Pick::Create("application/zip".into(), name),
+                    move |got| {
+                        let ok = got.is_some_and(|address| files::write(p, &address, &zip).is_ok());
+                        done(if ok {
+                            talk_logic::fill("plenty_move_saved", &[&shown])
+                        } else {
+                            String::new()
+                        });
+                    },
+                );
+            }
+            Err(e) => done(e),
+        },
+        // Bring in a backup, and Transfer between devices' From a file
+        "choose_import" | "move_from_file" => {
             let _ = files::pick(p, &Pick::Open("*/*".into()), move |got| {
                 let bytes = got.and_then(|a| files::read(p, &a).ok());
                 let Some(bytes) = bytes else {
                     done(String::new());
                     return;
                 };
-                if backups::is_locked(&bytes) {
-                    // the backup password kept here opens it, else it's asked for
-                    let opened = plenty_shell::secret::backup_password(p)
-                        .and_then(|pw| backups::read_locked(&bytes, &pw).ok());
-                    done(match opened {
-                        Some(parts) => bring_in(p, &parts),
-                        None => {
-                            if let Ok(mut w) = WAITING.lock() {
-                                *w = Some(bytes);
-                            }
-                            backups::ASK_PASSWORD.to_string()
-                        }
-                    });
-                    return;
-                }
-                done(match backups::read(&bytes) {
-                    Ok(parts) => bring_in(p, &parts),
-                    Err(e) => e,
-                });
+                done(bring_in_bytes(p, bytes));
             });
         }
         _ => return false,

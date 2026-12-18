@@ -44,6 +44,8 @@ export component TalkWindow inherits PlentyWindow {
     in property <string> w-text;
     in property <string> w-dialpad;
     in property <string> w-voicemail;
+    in property <string> w-dial-one;
+    in property <string> w-colour;
     in property <string> w-needs-you;
     in property <string> w-pin;
     // first open, the default-app step and its help
@@ -138,6 +140,8 @@ export component TalkWindow inherits PlentyWindow {
     in property <string> conv-warning;
     in property <bool> can-call;
     callback send-pressed();
+    callback schedule-pressed();
+    in property <string> w-schedule;
     callback attach-pressed();
     in property <bool> can-text;
     in property <string> w-picture;
@@ -198,6 +202,8 @@ export component TalkWindow inherits PlentyWindow {
     in property <string> settings-line;
     in property <[SettingsSectionData]> settings-sections;
     callback settings-back();
+    in-out property <string> settings-search;
+    callback settings-searched(string);
     callback settings-tapped(int, int);
     callback settings-toggled(int, int, bool);
     // "On a call already" (Declan: never a second call without asking)
@@ -373,6 +379,9 @@ export component TalkWindow inherits PlentyWindow {
     callback lock-cancel();
 
     depth: (root.lock-shown && root.screen != 7) ? (root.lock-can-cancel ? 1 : 0) : (root.ask-open ? 1 : 0) + (root.dialog != 0 ? 1 : 0) + (root.edit-asking ? 1 : 0) + (root.screen >= 4 && root.screen != 7 ? 1 : 0) + (root.screen == 7 && !root.call-ringing ? 1 : 0) + (root.screen == 2 ? 1 : 0);
+    // a screen changed: the text box that had the focus may be gone with the old screen, and then Back closed the
+    // app (New contact's Back, a conversation's Back, Pixel 18 Dec): the window takes the focus back, so Back arrives
+    changed screen => { self.take-back-focus(); }
     go-back => {
         if (root.lock-shown && root.screen != 7) { if (root.lock-can-cancel) { root.lock-cancel(); } }
         else if (root.ask-open) { root.ask-cancel(); }
@@ -414,7 +423,8 @@ export component TalkWindow inherits PlentyWindow {
         }
         TopBar {
             title: root.tab-title;
-            searchable: true;
+            // nothing here yet: one line and one button, no search (Standard §5.1)
+            searchable: !(root.empty-line != "" && root.empty-button != "");
             search-hint: root.search-hint;
             search <=> root.search;
             searched(t) => { root.searched(t); }
@@ -533,7 +543,7 @@ export component TalkWindow inherits PlentyWindow {
                     }
                 }
             }
-            if root.main-label != "": MainAction {
+            if root.main-label != "" && !(root.empty-line != "" && root.empty-button != ""): MainAction {
                 x: parent.width - self.width - 20px;
                 y: parent.height - self.height - 20px;
                 label: root.main-label;
@@ -593,7 +603,7 @@ export component TalkWindow inherits PlentyWindow {
                 IconButton { icon: @image-url("../../../plenty-core/crates/plenty-ui/ui/icons/backspace.svg"); label: root.w-back; tint: PlentyTheme.text; clicked => { root.dial-delete(); } }
             }
         }
-        DialKeys { voicemail-spoken: root.w-voicemail; pressed(d) => { root.dial-key(d); } held(d) => { root.dial-held(d); } }
+        DialKeys { voicemail-spoken: root.w-dial-one; pressed(d) => { root.dial-key(d); } held(d) => { root.dial-held(d); } }
         HorizontalLayout {
             alignment: center;
             padding: 16px;
@@ -649,6 +659,8 @@ export component TalkWindow inherits PlentyWindow {
             spacing: 8px;
             if root.can-text: IconButton { icon: @image-url("../../../plenty-core/crates/plenty-ui/ui/icons/plus.svg"); label: root.w-add-picture; clicked => { root.attach-pressed(); } }
             TextBox { horizontal-stretch: 1; hint: root.draft-hint; text <=> root.draft; }
+            // 0.20.4's hold Send to schedule: a clock beside Send once there's something typed
+            if root.can-text && root.draft != "": IconButton { icon: @image-url("../../../plenty-core/crates/plenty-ui/ui/icons/clock.svg"); label: root.w-schedule; clicked => { root.schedule-pressed(); } }
             RoundCallButton { icon: @image-url("../../../plenty-core/crates/plenty-ui/ui/icons/send.svg"); label: root.w-send; size: 52px; clicked => { root.send-pressed(); } }
         }
     }
@@ -737,6 +749,8 @@ export component TalkWindow inherits PlentyWindow {
         has-header-icon: root.settings-main;
         header-is-app: root.settings-main;
         message <=> root.message;
+        search <=> root.settings-search;
+        searched(t) => { root.settings-searched(t); }
         go-back => { root.settings-back(); }
         SettingsList {
             sections: root.settings-sections;
@@ -769,12 +783,7 @@ export component TalkWindow inherits PlentyWindow {
                 Button { label: root.edit-has-photo ? root.w-change-photo : root.w-add-photo; tonal: true; clicked => { root.edit-photo-pick(); } }
                 if root.edit-has-photo: Button { label: root.w-remove-photo; danger: true; clicked => { root.edit-photo-remove(); } }
             }
-            SwatchPicker { colours: root.edit-swatches; spoken: root.edit-swatch-spoken; chosen <=> root.edit-swatch; picked(i) => { root.edit-swatch-picked(i); } }
-            HorizontalLayout {
-                spacing: 8px;
-                Button { label: root.w-colour-wheel; tonal: true; clicked => { root.edit-wheel(); } }
-                Button { label: root.w-automatic; clicked => { root.edit-automatic(); } }
-            }
+            // the name first (the one thing needed), the colour after the details (Pixel, 18 Dec)
             for e[i] in root.edit-lines: VerticalLayout {
                 if e.kind == "head": SectionTitle { text: e.label; }
                 if e.kind == "note": Text { text: e.value; color: PlentyTheme.quiet; wrap: word-wrap; }
@@ -783,6 +792,13 @@ export component TalkWindow inherits PlentyWindow {
                 if e.kind == "remove": Row { label: e.label; danger: true; clicked => { root.edit-tapped(i); } }
                 if e.kind == "add": Button { label: e.label; tonal: true; clicked => { root.edit-tapped(i); } }
                 if e.kind == "switch": SwitchRow { label: e.label; on: e.on; toggled(on) => { root.edit-tapped(i); } }
+            }
+            SectionTitle { text: root.w-colour; }
+            SwatchPicker { colours: root.edit-swatches; spoken: root.edit-swatch-spoken; chosen <=> root.edit-swatch; picked(i) => { root.edit-swatch-picked(i); } }
+            HorizontalLayout {
+                spacing: 8px;
+                Button { label: root.w-colour-wheel; tonal: true; clicked => { root.edit-wheel(); } }
+                Button { label: root.w-automatic; clicked => { root.edit-automatic(); } }
             }
             if root.edit-can-delete: Button { label: root.w-delete-contact; danger: true; clicked => { root.edit-delete(); } }
         }

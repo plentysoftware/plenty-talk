@@ -100,6 +100,14 @@ pub mod kind {
     pub const SOUNDS: &str = "sounds";
     /// Muted conversations.
     pub const MUTED: &str = "muted";
+    /// Select calls (to delete some).
+    pub const SELECT_CALLS: &str = "select_calls";
+    /// Blocked words.
+    pub const BLOCKED_WORDS: &str = "blocked_words";
+    /// Pick someone to pin.
+    pub const PIN_PICK: &str = "pin_pick";
+    /// Pick someone for a speed dial key.
+    pub const SPEED_PICK: &str = "speed_pick";
 }
 
 fn act(label: &str, what: &str) -> (String, String) {
@@ -268,20 +276,67 @@ pub fn call_details(
     title: &str,
     note: &dyn Fn(&str, i64) -> Option<String>,
     when: &dyn Fn(i64) -> String,
+    can: &DetailsCan,
 ) -> ListPage {
     let number = g.first().map(|c| c.number.clone()).unwrap_or_default();
-    let items = g
-        .calls
-        .iter()
-        .map(|c| Item {
-            tap: format!("note:{}:{}", c.id, c.start),
-            title: w(call_kind_word(c.kind)),
-            line: when(c.start),
-            note: note(&c.id, c.start).unwrap_or_default(),
-            ..Item::default()
-        })
-        .collect();
     let hidden = talk::numbers::hidden(&number);
+    let mut items = Vec::new();
+    // 0.20.4's call details: Text, Add to contacts (or the contact), Copy the number; Block, This is a scam, Delete
+    if !hidden {
+        items.push(Item {
+            head: w("talk_this_number"),
+            title: talk::numbers::format_au(&number),
+            actions: vec![
+                act("talk_text", &format!("text:{number}")),
+                match &can.contact {
+                    Some(lookup) => act("talk_open_contact", &format!("contact:{lookup}")),
+                    None => act("talk_add_contact", &format!("add_contact:{number}")),
+                },
+                act("talk_copy_number", &format!("copy:{number}")),
+            ],
+            ..Item::default()
+        });
+    }
+    let mut safety = Vec::new();
+    if !hidden {
+        safety.push(if can.blocked {
+            act("talk_unblock", &format!("unblock:{number}"))
+        } else {
+            act("talk_block", &format!("block:{number}"))
+        });
+        safety.push(if can.reported {
+            act("talk_not_a_scam", &format!("not_scam:{number}"))
+        } else {
+            act("talk_is_a_scam", &format!("scam:{number}"))
+        });
+    }
+    safety.push(act(
+        "talk_delete_calls",
+        &format!("delete_calls:{}", can.line),
+    ));
+    items.push(Item {
+        title: w(if hidden {
+            "talk_hidden_number"
+        } else {
+            "talk_number_safety"
+        }),
+        line: can.verdict.clone(),
+        actions: safety,
+        danger_last: true,
+        ..Item::default()
+    });
+    items.extend(g.calls.iter().enumerate().map(|(i, c)| Item {
+        head: if i == 0 {
+            w("talk_calls")
+        } else {
+            String::new()
+        },
+        tap: format!("note:{}:{}", c.id, c.start),
+        title: w(call_kind_word(c.kind)),
+        line: when(c.start),
+        note: note(&c.id, c.start).unwrap_or_default(),
+        ..Item::default()
+    }));
     let mut header = title.to_string();
     if !hidden && title != talk::numbers::format_au(&number) {
         header = format!("{title}\n{}", talk::numbers::format_au(&number));
@@ -293,6 +348,84 @@ pub fn call_details(
         header_action: (!hidden).then(|| act("talk_call", &format!("call:{number}"))),
         note: w("talk_call_details_note"),
         items,
+        ..ListPage::default()
+    }
+}
+
+/// What call details can do with the number besides calling it.
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct DetailsCan {
+    /// The contact it belongs to (their lookup key), if any.
+    pub contact: Option<String>,
+    /// It's blocked.
+    pub blocked: bool,
+    /// You said it's a scam.
+    pub reported: bool,
+    /// The scam check's words ("Suspicious number", "Potential scam"; "" when clear).
+    pub verdict: String,
+    /// The call line's place in the list (what Delete takes away).
+    pub line: usize,
+}
+
+/// Select calls: every call line, a tap picks it or puts it back, and the header deletes those picked (0.20.4's
+/// select in the call history). `picked`: the lines' places.
+pub fn select_calls(
+    lines: &[Group],
+    picked: &[usize],
+    title_of: &dyn Fn(&str) -> String,
+    when: &dyn Fn(i64) -> String,
+) -> ListPage {
+    let items = lines
+        .iter()
+        .enumerate()
+        .filter_map(|(i, g)| {
+            let c = g.first()?;
+            let on = picked.contains(&i);
+            Some(Item {
+                tap: format!("pick_call:{i}"),
+                title: format!("{}{}", if on { "✓ " } else { "" }, title_of(&c.number)),
+                line: format!("{} · {}", w(call_kind_word(c.kind)), when(c.start)),
+                unread: on,
+                person: title_of(&c.number),
+                number: c.number.clone(),
+                ..Item::default()
+            })
+        })
+        .collect();
+    ListPage {
+        kind: kind::SELECT_CALLS.into(),
+        title: if picked.is_empty() {
+            w("talk_select_calls")
+        } else {
+            fill("talk_calls_picked", &[&picked.len().to_string()])
+        },
+        header: w("talk_select_calls_line"),
+        header_action: (!picked.is_empty()).then(|| act("talk_delete", "delete_picked")),
+        empty: w("talk_calls_empty"),
+        items,
+        ..ListPage::default()
+    }
+}
+
+/// Blocked words: a text with any of them is dropped, as 0.20.4's blocked keywords (`blocked_keywords`).
+pub fn blocked_words(words: &[String]) -> ListPage {
+    ListPage {
+        kind: kind::BLOCKED_WORDS.into(),
+        title: w("talk_blocked_words"),
+        header: w("talk_blocked_words_line"),
+        add_hint: w("talk_word_to_block"),
+        add_label: w("talk_block"),
+        empty: w("talk_blocked_words_none"),
+        items: words
+            .iter()
+            .enumerate()
+            .map(|(i, x)| Item {
+                title: x.clone(),
+                actions: vec![act("talk_remove", &format!("word_remove:{i}"))],
+                danger_last: true,
+                ..Item::default()
+            })
+            .collect(),
         ..ListPage::default()
     }
 }
@@ -834,6 +967,8 @@ pub fn speed_dial(text: &str) -> ListPage {
                     .iter()
                     .find(|d| d.id == id && !d.number.trim().is_empty());
                 Item {
+                    // a tap picks the contact for this key
+                    tap: format!("speed_pick:{id}"),
                     title: id.to_string(),
                     line: d
                         .map(|d| {
@@ -904,6 +1039,7 @@ pub fn quick_replies(replies: &[String]) -> ListPage {
             .iter()
             .enumerate()
             .map(|(i, r)| Item {
+                tap: format!("reply_edit:{i}"),
                 title: r.clone(),
                 actions: vec![act("talk_remove", &format!("reply_remove:{i}"))],
                 danger_last: true,
@@ -1180,6 +1316,84 @@ pub fn muted(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn call_details_texts_adds_copies_blocks_reports_and_deletes() {
+        use talk::calls::Row as CallRow;
+        let g = Group {
+            calls: vec![CallRow {
+                id: "7".into(),
+                number: "0400111222".into(),
+                kind: 3,
+                start: 1000,
+                ..CallRow::default()
+            }],
+        };
+        let none = |_: &str, _: i64| None;
+        let when = |_: i64| "Today".to_string();
+        let can = DetailsCan {
+            line: 4,
+            ..DetailsCan::default()
+        };
+        let p = call_details(&g, "0400 111 222", &none, &when, &can);
+        let acts: Vec<String> = p
+            .items
+            .iter()
+            .flat_map(|i| i.actions.iter().map(|a| a.1.clone()))
+            .collect();
+        for want in [
+            "text:0400111222",
+            "add_contact:0400111222",
+            "copy:0400111222",
+            "block:0400111222",
+            "scam:0400111222",
+            "delete_calls:4",
+        ] {
+            assert!(acts.iter().any(|a| a == want), "{want}");
+        }
+        // a contact's number opens them; a reported one says Not a scam
+        let can = DetailsCan {
+            contact: Some("k4".into()),
+            reported: true,
+            blocked: true,
+            ..DetailsCan::default()
+        };
+        let p = call_details(&g, "Sam", &none, &when, &can);
+        let acts: Vec<String> = p
+            .items
+            .iter()
+            .flat_map(|i| i.actions.iter().map(|a| a.1.clone()))
+            .collect();
+        assert!(acts.contains(&"contact:k4".to_string()));
+        assert!(acts.contains(&"not_scam:0400111222".to_string()));
+        assert!(acts.contains(&"unblock:0400111222".to_string()));
+        // the calls themselves are still there, each with its note
+        assert!(p.items.iter().any(|i| i.tap == "note:7:1000"));
+    }
+
+    #[test]
+    fn select_calls_and_blocked_words() {
+        use talk::calls::Row as CallRow;
+        let line = |n: &str| Group {
+            calls: vec![CallRow {
+                number: n.into(),
+                kind: 1,
+                ..CallRow::default()
+            }],
+        };
+        let lines = vec![line("0400111222"), line("0400333444")];
+        let name = |n: &str| n.to_string();
+        let when = |_: i64| String::new();
+        let p = select_calls(&lines, &[], &name, &when);
+        assert_eq!(p.items.len(), 2);
+        assert!(p.header_action.is_none());
+        let p = select_calls(&lines, &[1], &name, &when);
+        assert!(p.items[1].unread);
+        assert_eq!(p.header_action.as_ref().unwrap().1, "delete_picked");
+        let b = blocked_words(&["prize".to_string()]);
+        assert_eq!(b.items[0].actions[0].1, "word_remove:0");
+        assert!(!b.add_hint.is_empty());
+    }
     use serde_json::json;
 
     fn when(at: i64) -> String {
