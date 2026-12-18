@@ -229,6 +229,145 @@ pub fn text_in(k: &Kept, t: &SmsIn, known: bool, muted: bool, country_code: &str
     }
 }
 
+/// One button on the call screen, as 0.20.4's call screen had them.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CallButton {
+    /// What it does: `mute`, `keypad`, `speaker`, `hold`, `add`, `swap`, `merge` or `manage`.
+    pub id: &'static str,
+    /// Its words' key.
+    pub word: &'static str,
+    /// Its icon.
+    pub icon: &'static str,
+    /// Shown as on (muted, on the speaker, on hold).
+    pub on: bool,
+    /// Can be pressed now.
+    pub enabled: bool,
+}
+
+/// The call screen's buttons for the calls now (`main`: the call shown): Mute, Keypad, Speaker, Hold and Add call
+/// always; with two calls, Swap and Merge; in a group call, Manage (and Swap when the carrier lets the group swap).
+pub fn call_buttons(now: &CallsNow, main: &str) -> Vec<CallButton> {
+    let b = |id, word, icon, on, enabled| CallButton {
+        id,
+        word,
+        icon,
+        on,
+        enabled,
+    };
+    let live: Vec<&LiveCall> = now
+        .calls
+        .iter()
+        .filter(|c| c.state != "ended" && c.parent.is_empty())
+        .collect();
+    let m = live
+        .iter()
+        .find(|c| c.id == main)
+        .or_else(|| live.iter().find(|c| c.state == "active"))
+        .or_else(|| live.first())
+        .copied();
+    let held = m.is_some_and(|c| c.state == "holding");
+    let speaker = now.route == "speaker";
+    let mut out = vec![
+        b("mute", "talk_mute", "mute", now.muted, true),
+        b("keypad", "talk_keypad", "dialpad", false, true),
+        b(
+            "speaker",
+            if now
+                .routes
+                .iter()
+                .any(|r| r == "bluetooth" || r == "headset")
+            {
+                "talk_sound"
+            } else {
+                "talk_speaker"
+            },
+            "speaker",
+            speaker,
+            true,
+        ),
+        b(
+            "hold",
+            "talk_hold",
+            "hold",
+            held,
+            m.is_some_and(|c| c.can_hold || c.state == "holding"),
+        ),
+        b("add", "talk_add_call", "add-call", false, true),
+    ];
+    if live.len() >= 2 {
+        out.push(b("swap", "talk_swap", "swap", false, true));
+        out.push(b(
+            "merge",
+            "talk_merge",
+            "merge",
+            false,
+            live.iter().any(|c| c.can_merge),
+        ));
+    } else if m.is_some_and(|c| c.conference) {
+        if m.is_some_and(|c| c.can_swap) {
+            out.push(b("swap", "talk_swap", "swap", false, true));
+        }
+        out.push(b("manage", "talk_manage", "people", false, true));
+    }
+    out
+}
+
+/// The sound's places to choose from (`earpiece`, `speaker`, `bluetooth`, `headset`, as the phone has them) and their
+/// words, when there are more than two; `None` when Speaker only switches between the phone and the speaker.
+pub fn sound_places(now: &CallsNow) -> Option<Vec<(String, String)>> {
+    (now.routes.len() > 2).then(|| {
+        now.routes
+            .iter()
+            .map(|r| {
+                let word = match r.as_str() {
+                    "speaker" => w("talk_speaker"),
+                    "bluetooth" => w("talk_bluetooth"),
+                    "headset" => w("talk_headset"),
+                    _ => w("talk_earpiece"),
+                };
+                (r.clone(), word)
+            })
+            .collect()
+    })
+}
+
+/// A new text's notification buttons, as 0.20.4's: Reply typed in the notification (the quick replies offered as
+/// one tap; not for a sender whose name is letters, such as a bank's, which can't be answered), Copy the code (a
+/// one-time code, when Copy button for codes is on), and Mark as read.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct TextButtons {
+    /// Reply: its id (`reply:<number>`), its words and the ready answers.
+    pub reply: Option<(String, String, Vec<String>)>,
+    /// The other buttons (id, words): `code:<code>`, `read:<number>`.
+    pub actions: Vec<(String, String)>,
+}
+
+/// The buttons on a new text's notification from `address` (`code`: the one-time code in it, from [`text_in`]).
+pub fn text_buttons(k: &Kept, address: &str, code: Option<&str>) -> TextButtons {
+    let answerable = address.chars().any(|c| c.is_ascii_digit())
+        && !address.chars().any(char::is_alphabetic)
+        && !talk::numbers::hidden(address);
+    let reply = answerable.then(|| {
+        let kept = k
+            .get(talk::settings::MESSAGE_EXTRAS, "quick_replies")
+            .map(|v| match v {
+                serde_json::Value::String(s) => s,
+                v => v.to_string(),
+            });
+        (
+            format!("reply:{address}"),
+            w("talk_reply"),
+            talk::extras::replies(kept.as_deref()),
+        )
+    });
+    let mut actions = Vec::new();
+    if let Some(c) = code.filter(|c| !c.is_empty()) {
+        actions.push((format!("code:{c}"), fill("talk_copy_code", &[c])));
+    }
+    actions.push((format!("read:{address}"), w("talk_mark_read")));
+    TextButtons { reply, actions }
+}
+
 /// A notification's title, words and buttons (id, words).
 pub type NoteParts = (String, String, Vec<(String, String)>);
 
@@ -378,6 +517,85 @@ mod tests {
         assert_eq!(a.verdict, Verdict::Suspicious(scam::Why::TextPattern));
         assert!(a.keep);
         assert_eq!(verdict_words(&a.verdict), "Suspicious number");
+    }
+
+    #[test]
+    fn the_call_screens_buttons() {
+        let ids = |b: Vec<CallButton>| b.into_iter().map(|x| x.id).collect::<Vec<_>>();
+        let mut one = CallsNow {
+            calls: vec![LiveCall {
+                can_hold: true,
+                ..call("a", "0412345678", "active")
+            }],
+            routes: vec!["earpiece".into(), "speaker".into()],
+            ..CallsNow::default()
+        };
+        let b = call_buttons(&one, "a");
+        assert_eq!(ids(b.clone()), ["mute", "keypad", "speaker", "hold", "add"]);
+        assert!(b[3].enabled && !b[3].on);
+        assert_eq!(b[2].word, "talk_speaker");
+        assert!(sound_places(&one).is_none());
+        // two calls: Swap and Merge (Merge only when the carrier lets them join)
+        one.calls.push(LiveCall {
+            can_merge: true,
+            ..call("b", "0298765432", "holding")
+        });
+        let b = call_buttons(&one, "a");
+        assert_eq!(&ids(b.clone())[5..], ["swap", "merge"]);
+        assert!(b[6].enabled);
+        // a group call: Manage
+        let group = CallsNow {
+            calls: vec![
+                LiveCall {
+                    conference: true,
+                    ..call("g", "", "active")
+                },
+                LiveCall {
+                    parent: "g".into(),
+                    ..call("x", "0412345678", "active")
+                },
+                LiveCall {
+                    parent: "g".into(),
+                    ..call("y", "0298765432", "active")
+                },
+            ],
+            ..CallsNow::default()
+        };
+        assert_eq!(ids(call_buttons(&group, "g")).last(), Some(&"manage"));
+        // a Bluetooth headset: Sound, with a choice of where
+        one.routes.push("bluetooth".into());
+        assert_eq!(call_buttons(&one, "a")[2].word, "talk_sound");
+        let places = sound_places(&one).unwrap();
+        assert_eq!(places.len(), 3);
+        assert_eq!(places[2].1, "Bluetooth");
+    }
+
+    #[test]
+    fn a_new_texts_buttons() {
+        let (_d, mut k) = kept();
+        let b = text_buttons(&k, "+61412345678", Some("123456"));
+        let (id, words, choices) = b.reply.unwrap();
+        assert_eq!(id, "reply:+61412345678");
+        assert_eq!(words, "Reply");
+        assert_eq!(choices.len(), 5, "0.20.4's five until the list is changed");
+        assert_eq!(
+            b.actions[0],
+            ("code:123456".to_string(), "Copy 123456".to_string())
+        );
+        assert_eq!(b.actions[1].0, "read:+61412345678");
+        // a bank's name can't be answered; no code, no Copy
+        let b = text_buttons(&k, "MyBank", None);
+        assert!(b.reply.is_none());
+        assert_eq!(b.actions.len(), 1);
+        k.set(
+            talk::settings::MESSAGE_EXTRAS,
+            "quick_replies",
+            json!(r#"["Yes"]"#),
+        );
+        assert_eq!(
+            text_buttons(&k, "0412345678", None).reply.unwrap().2,
+            vec!["Yes".to_string()]
+        );
     }
 
     #[test]

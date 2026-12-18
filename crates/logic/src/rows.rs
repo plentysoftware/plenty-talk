@@ -759,6 +759,43 @@ pub fn thread_texts_query(thread: i64) -> Query {
         .max(20_000)
 }
 
+/// A `tel:`, `sms:`, `smsto:`, `mms:` or `mmsto:` link's number (or numbers, with commas) and the words in its
+/// `body`, as another app hands them (`smsto:0412%20345%20678?body=On%20my%20way`), both decoded.
+pub fn link_parts(link: &str) -> (String, String) {
+    let rest = link.split_once(':').map_or(link, |(_, r)| r);
+    let rest = rest.trim_start_matches("//");
+    let (number, query) = rest.split_once('?').unwrap_or((rest, ""));
+    let body = query
+        .split('&')
+        .find_map(|kv| kv.strip_prefix("body="))
+        .map(decode)
+        .unwrap_or_default();
+    (decode(number).replace(';', ",").trim().to_string(), body)
+}
+
+/// Percent decoding (`%20` is a space; a `+` is kept, as a number's country start).
+fn decode(s: &str) -> String {
+    let hex = |c: u8| (c as char).to_digit(16).map(|d| d as u8);
+    let b = s.as_bytes();
+    let mut out = Vec::with_capacity(b.len());
+    let mut i = 0;
+    while i < b.len() {
+        if b[i] == b'%' {
+            if let (Some(h), Some(l)) = (
+                b.get(i + 1).copied().and_then(hex),
+                b.get(i + 2).copied().and_then(hex),
+            ) {
+                out.push(h * 16 + l);
+                i += 3;
+                continue;
+            }
+        }
+        out.push(b[i]);
+        i += 1;
+    }
+    String::from_utf8_lossy(&out).into_owned()
+}
+
 /// Texts from SMS rows.
 pub fn texts_from_rows(rows: &[Row]) -> Vec<Text> {
     rows.iter()
@@ -884,6 +921,25 @@ pub fn birthdays(contacts: &[PhoneContact]) -> Vec<(String, String)> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn links_from_other_apps() {
+        assert_eq!(
+            link_parts("smsto:0412%20345%20678?body=On%20my%20way"),
+            ("0412 345 678".to_string(), "On my way".to_string())
+        );
+        assert_eq!(
+            link_parts("tel:+61412345678"),
+            ("+61412345678".to_string(), String::new())
+        );
+        assert_eq!(
+            link_parts("sms:0412345678;0298765432").0,
+            "0412345678,0298765432"
+        );
+        assert_eq!(link_parts("sms://0412345678").0, "0412345678");
+        assert_eq!(link_parts("smsto:%E2%9C%93").0, "\u{2713}");
+        assert_eq!(link_parts("tel:12%").0, "12%");
+    }
 
     fn row(v: Value) -> Row {
         v.as_object().cloned().unwrap_or_default()

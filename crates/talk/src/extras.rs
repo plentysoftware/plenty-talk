@@ -161,6 +161,24 @@ pub fn quick_replies(json_text: &str) -> Option<Vec<String>> {
     (!list.is_empty()).then_some(list)
 }
 
+/// 0.20.4's five quick replies, offered until the person changes the list (`plenty_default_quick_replies`).
+pub const DEFAULT_REPLIES: [&str; 5] = [
+    "On my way",
+    "Running late, be there soon",
+    "Can't talk now, I'll call you back",
+    "Sounds good",
+    "Thanks!",
+];
+
+/// The person's quick replies, as 0.20.4 read them: the five defaults while nothing is kept (`None`), else the list
+/// kept (an emptied list stays empty).
+pub fn replies(kept: Option<&str>) -> Vec<String> {
+    match kept {
+        None => DEFAULT_REPLIES.iter().map(|s| (*s).to_string()).collect(),
+        Some(t) => quick_replies(t).unwrap_or_default(),
+    }
+}
+
 /// A text waiting to be tidied away.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Pending {
@@ -275,6 +293,10 @@ mod tests {
             quick_replies(r#"["On my way", " ", "Call you soon"]"#),
             Some(vec!["On my way".to_string(), "Call you soon".to_string()])
         );
+        assert_eq!(replies(None).len(), 5);
+        assert_eq!(replies(None)[0], "On my way");
+        assert!(replies(Some("[]")).is_empty());
+        assert_eq!(replies(Some(r#"["Yes"]"#)), vec!["Yes".to_string()]);
         let p = pending(
             Some(r#"[{"id":1,"at":100},{"id":2,"at":900}]"#),
             Some(r#"[{"id":1,"at":5},{"id":3,"at":50}]"#),
