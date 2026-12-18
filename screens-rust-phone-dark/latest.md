@@ -1,20 +1,15 @@
 # screens-rust-phone-dark: success
 
-- commit: 0a0a76092d83980cc41ad0b4986db2ead1a063aa
+- commit: 06ec2ebf10f1ca95054ca1e09f1650d1b26a6fd0
 - ref: rust
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50371861042
-- time: 2026-12-18T20:26:35Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50391033396
+- time: 2026-12-18T23:34:28Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
-walk: dark: Settings › Your data › Transfer between devices › Save to a folder
-walk: dark: Settings › Your data › Transfer between devices › Share
-walk: dark: Settings › Your data › Transfer between devices › Send to a device nearby
-walk: dark: Settings › Your data › Transfer between devices › From a file
-walk: dark: Settings › Your data › What's stored
 walk: dark: Settings › Backups
 walk: dark: Settings › Backups › Backup folder, Not chosen
 walk: dark: Settings › Backups › How often, Off
@@ -128,6 +123,11 @@ walk: dark: Settings › Help › How do I keep my things safe?
 walk: dark: Settings › Help › How do I get updates?
 walk: dark: Settings › Help › More help on the web
 walk: dark: Settings › About
+walk: dark: Settings › About › App version, 0.22.0
+walk: dark: Settings › About › Core version, 0.33.0
+walk: dark: Settings › About › Made by, Plenty Software
+walk: dark: Settings › About › What's new
+walk: dark: Settings › About › Privacy
 walk: dark: Settings › Plenty Software
-107 screenshots, 0 problems: out/report.md
+111 screenshots, 0 problems: out/report.md
 ```
