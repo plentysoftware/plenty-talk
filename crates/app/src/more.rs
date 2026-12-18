@@ -32,6 +32,8 @@ pub(crate) struct More {
     pub from_first: bool,
     /// A text being forwarded: it goes in the box of the conversation chosen next.
     pub forward: Option<String>,
+    /// A picture shared to the app: offered to send in the conversation chosen next.
+    pub forward_picture: Option<Vec<u8>>,
 }
 
 impl More {

@@ -1178,6 +1178,17 @@ fn open_conversation(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, c: Conv
     u.thread = Some(c);
     u.before_sub = win.get_screen();
     win.set_screen(screen::CONVERSATION);
+    // a picture shared to the app: sent here as a picture message (with any words in the box) once the person says
+    if let Some(bytes) = u.more.forward_picture.take() {
+        shared_rows::ask(
+            win,
+            &w("talk_send_picture_title"),
+            &w("talk_send_picture_body"),
+            &w("talk_send"),
+            &w("cancel"),
+            move |win, phone, u| more::send_picture(win, phone, u, &bytes),
+        );
+    }
 }
 
 fn open_person(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, i: usize) {
@@ -1819,7 +1830,7 @@ fn after_join(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui) {
 /// notification), `calls` (the missed-call notification), `dial:<number>` (a `tel:` link: the dialpad with the
 /// number, as 0.20.4's), `text:<number>` and a new line and words (an `sms:`/`smsto:` link or a new text's
 /// notification: that conversation, the words in its box), `share:<words>` (words shared to the app: a new text
-/// with them), or a join link.
+/// with them), `share_picture:<address>` (a picture shared to the app: a new picture message), or a join link.
 pub(crate) fn go_to(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, place: &str) {
     if place == "call" {
         u.before_call = win.get_screen().clamp(screen::TABS, screen::CONTACT);
@@ -1848,6 +1859,20 @@ pub(crate) fn go_to(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, place: &
                 u.more.forward = Some(words.to_string());
             }
             text_number(win, phone, u, n);
+        }
+    } else if let Some(uri) = place.strip_prefix("share_picture:") {
+        // a picture shared to the app: read while Android lets it be, then a conversation chosen for it
+        if u.f.texting() {
+            match phone.read_bytes(uri, 32 * 1024 * 1024) {
+                Some(bytes) if !bytes.is_empty() => {
+                    u.more.forward_picture = Some(bytes);
+                    lists::open(win, phone, u, talk_logic::lists::kind::NEW_CONVERSATION, "");
+                }
+                _ => {
+                    win.set_undo_label(SharedString::new());
+                    win.set_message(w("talk_picture_unreadable").into());
+                }
+            }
         }
     } else if let Some(words) = place.strip_prefix("share:") {
         if u.f.texting() {
