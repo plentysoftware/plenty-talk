@@ -1,19 +1,15 @@
 # screens-rust-phone-large-text: success
 
-- commit: 0a0a76092d83980cc41ad0b4986db2ead1a063aa
+- commit: 06ec2ebf10f1ca95054ca1e09f1650d1b26a6fd0
 - ref: rust
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50371861042
-- time: 2026-12-18T20:36:39Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50391033396
+- time: 2026-12-18T23:56:36Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
-walk: large-text: Settings › Backups › Keep, The newest 7
-walk: large-text: Settings › Backups › Password for backups
-walk: large-text: Settings › Backups › Cancel
-walk: large-text: Settings › Backups › Back up now, Never
 walk: large-text: Settings › Recycle bin
 walk: large-text: Settings › Tabs
 walk: large-text: Settings › Tabs › Show the Calls tab
@@ -71,6 +67,10 @@ walk: large-text: Settings › Accounts › New contacts go to, This phone
 walk: large-text: Settings › Notifications
 walk: large-text: Settings › Notifications › Notification settings
 walk: large-text: Settings › Permissions
+walk: large-text: Settings › Permissions › Contacts, Not allowed
+walk: large-text: Settings › Permissions › Phone, Not allowed
+walk: large-text: Settings › Permissions › Notifications, Allowed
+walk: large-text: Settings › Permissions › App permissions
 walk: large-text: Settings › Make it yours
 walk: large-text: Settings › Make it yours › Theme, True black
 walk: large-text: Settings › Make it yours › App colour
