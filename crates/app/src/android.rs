@@ -358,6 +358,38 @@ impl AppPhone for Android {
         let p: &'static ShellPhone = self.0;
         std::thread::spawn(move || then(join_with(p, &link, name.as_deref())));
     }
+    fn join_host(
+        &self,
+        app: &str,
+        syncs: Vec<String>,
+        join: Box<dyn Fn(plenty_sync::link::JoinLink, bool) -> Result<(), String>>,
+    ) -> Option<Rc<dyn plenty_ui::join_start::Host>> {
+        let p: &'static ShellPhone = self.0;
+        Some(Rc::new(
+            plenty_shell::join::ShellJoin::new(
+                p,
+                app,
+                move || client(p).is_some_and(|c| c.is_joined() && !c.needs_rejoin()),
+                join,
+            )
+            .with_syncs(syncs),
+        ))
+    }
+    fn feedback_details(&self) -> String {
+        let a = plenty_shell::crash::about(self.0);
+        plenty_ui::feedback::details(
+            &a.name,
+            Some(&a.version),
+            None,
+            &a.android,
+            a.api,
+            &a.maker,
+            &a.model,
+        )
+    }
+    fn lock_screen(&self, choice: &str) {
+        lock_words(self.0, choice);
+    }
     fn scan_code(&self, prompt: &str, then: Box<dyn FnOnce(Option<String>) + Send>) {
         let _ = plenty_shell::files::pick(
             self.0,
@@ -546,6 +578,7 @@ fn telecom_hook(e: &Event, p: &ShellPhone) -> Option<String> {
                 p.log("texts: one couldn't be kept");
             }
             if a.notify {
+                lock_words(p, &talk_logic::pages::lock_screen(&k));
                 let channel = text_channel(p, &k, &t.address);
                 let mut title = name.unwrap_or_else(|| talk::numbers::format_au(&t.address));
                 let warning = answers::verdict_words(&a.verdict);
@@ -751,10 +784,12 @@ fn keep_mms_in(p: &ShellPhone, m: &talk::mms::Pdu) {
     } else {
         words.join(" ")
     };
-    let muted = talk::extras::muted(&extras_text(&kept(p), "muted"), now()).contains_key(&thread);
+    let k = kept(p);
+    let muted = talk::extras::muted(&extras_text(&k, "muted"), now()).contains_key(&thread);
     if muted {
         return;
     }
+    lock_words(p, &talk_logic::pages::lock_screen(&k));
     let id = text_note(&from);
     let _ = plenty_shell::notify::show(
         p,
@@ -1208,25 +1243,6 @@ fn sync_action(
             let _ = schedule(p, talk_logic::sync::JOB, When::Once(1), true);
             done(w("plenty_connect_syncing"));
         }
-        "scan" => {
-            let _ = plenty_shell::files::pick(
-                p,
-                &plenty_shell::files::Pick::Code(w("plenty_connect_scan")),
-                move |got| {
-                    let Some(text) = got else {
-                        return;
-                    };
-                    let Some(link) = plenty_sync::link::JoinLink::parse(&text) else {
-                        done(w("plenty_connect_bad_link"));
-                        return;
-                    };
-                    std::thread::spawn(move || match join_with(p, &link, None) {
-                        Ok(_) => done(w("plenty_connect_syncing")),
-                        Err(e) => done(e),
-                    });
-                },
-            );
-        }
         "leave" | "leave_all" => {
             let all = id == "leave_all";
             std::thread::spawn(move || {
@@ -1297,6 +1313,17 @@ fn background_hook(job: &str, p: &ShellPhone) -> bool {
 
 fn door_hook(_p: &ShellPhone) -> Option<Box<dyn plenty_shell::family::Door + '_>> {
     None
+}
+
+/// What new texts' notifications show on a locked phone (Plenty Core 0.33.0's lock-screen words): everything,
+/// the app's name and "New message", or nothing.
+fn lock_words(p: &ShellPhone, choice: &str) {
+    let name = flavour(p).name();
+    plenty_shell::lockscreen::set_lock_screen(plenty_shell::lockscreen::from_setting(
+        choice,
+        name,
+        &w("talk_new_message"),
+    ));
 }
 
 /// A new text's notification number: one for each sender, so a second text replaces the first.
