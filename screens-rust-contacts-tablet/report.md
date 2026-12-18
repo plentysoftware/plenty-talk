@@ -151,8 +151,8 @@ None.
   - Thousands marks, $1,234.00: opened a dialog
 - `064.png` tablet: Settings › Language and region › Format › Energy, Region default: Calories (Cal) (over the page)
   - Energy, Region default: Calories (Cal): opened a dialog
-- `065.png` tablet: Settings › Language and region › Format › Date format, Region default: 12/17/2026 (a list of 10)
-  - Date format, Region default: 12/17/2026: opened a list of 10 choices
+- `065.png` tablet: Settings › Language and region › Format › Date format, Region default: 12/18/2026 (a list of 10)
+  - Date format, Region default: 12/18/2026: opened a list of 10 choices
 - `066.png` tablet: Settings › Language and region › Format › Time format, Region default: 12-hour (over the page)
   - Time format, Region default: 12-hour: opened a dialog
 - `067.png` tablet: Settings › Language and region › Format › First day of the week, Region default: Sunday (over the page)
@@ -165,7 +165,7 @@ None.
   - App lock, Off: opened a list of 16 choices
 - `071.png` tablet: Settings › Privacy and security › Hide from screenshots (switched)
   - Hide from screenshots: switched on, then back
-  - Help: did nothing on screen
+  - Help: opened another app or Android's own screen
 - `072.png` tablet: Settings › About
   - About: opened About
 - `073.png` tablet: Settings › About › App version, 0.21.0 (over the page)
