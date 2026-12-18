@@ -64,4 +64,8 @@ Every screen in all four apps with Talk as the phone and texting app; the banner
 
 ## Runs
 
-Paused 18 Dec, 18:50 (laptop drive at 63°C), watching the 0.22.0 runs. Build 50248893538 green (84ec940); Screens 50248893543 (84ec940) queued; Household 50254118439 (1307d89) running. Next: watch them to the end, fix anything red, then fill this section with the final ids.
+**0.22.0 ready on `rust` 0a502777 (19 Dec):** Build 50295594508 green, Screens 50295594536 green (all four apps, every variant: normal, dark, small phone, large text, sideways, tablet), Household 50295594318 green (joined, then uninstalled, reinstalled and joined again with a new code). Plenty Core: `talk-core-033` 274d863 (`core-features` with the camera line in Join's pinned part); the submodule moves to `core-features`' tip once 274d863 is merged there, then to the v0.33.0 tag.
+
+Earlier this round: Build 50284218937 green on eb0c2c3 (its Screens failed only Join's camera line sideways and at large text; its Household's reinstall walk used a join code past its 15 minutes); Screens 50271502086 green on 59db80c.
+
+Next: the phone round (Part B checks above) with Talk as the phone and texting app; not released (the main session releases).
