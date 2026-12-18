@@ -72,8 +72,10 @@ jobs:
         run: |
           PLENTY_TEST_FIXTURES=1 NODE_ENV=test nohup node --disable-warning=ExperimentalWarning test/blackbox/start-node.mjs 18990 > "$GITHUB_WORKSPACE/server.log" 2>&1 &
           for i in $(seq 1 50); do curl -sf http://127.0.0.1:18990/api/v1/health > /dev/null && break; sleep 0.5; done
-          link=$(PLENTY_TEST_URL=http://127.0.0.1:18990 PLENTY_CONNECT_DIR="$PWD" node "$GITHUB_WORKSPACE/tools/screens-household.mjs")
-          echo "PLENTY_SCREENS_JOIN=$link" >> "$GITHUB_ENV"
+          links=$(PLENTY_TEST_URL=http://127.0.0.1:18990 PLENTY_CONNECT_DIR="$PWD" node "$GITHUB_WORKSPACE/tools/screens-household.mjs")
+          # a code joins once: the first walk's, then a second one for joining again after the reinstall
+          echo "PLENTY_SCREENS_JOIN=$(echo "$links" | sed -n 1p)" >> "$GITHUB_ENV"
+          echo "PLENTY_SCREENS_JOIN_AGAIN=$(echo "$links" | sed -n 2p)" >> "$GITHUB_ENV"
       - name: Join it and go through every screen
         uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -93,7 +95,7 @@ jobs:
             adb install household.apk
             for p in POST_NOTIFICATIONS; do adb shell pm grant org.plentysoftware.talk.debug android.permission.$p || true; done
             bash -c 'set -o pipefail; bash tools/screens_seed.sh org.plentysoftware.talk.debug 2>&1 | tee -a build.log'
-            bash -c 'set -o pipefail; PLENTY_SCREEN_VARIANTS=normal python3 plenty-core/tools/screens.py org.plentysoftware.talk.debug out-reinstall 2>&1 | tee -a build.log || { echo "what was in front, and any crash:"; adb shell dumpsys activity activities | grep -m1 topResumedActivity; adb logcat -d -b crash | tail -80; exit 1; }'
+            bash -c 'set -o pipefail; PLENTY_SCREENS_JOIN="$PLENTY_SCREENS_JOIN_AGAIN" PLENTY_SCREEN_VARIANTS=normal python3 plenty-core/tools/screens.py org.plentysoftware.talk.debug out-reinstall 2>&1 | tee -a build.log || { echo "what was in front, and any crash:"; adb shell dumpsys activity activities | grep -m1 topResumedActivity; adb logcat -d -b crash | tail -80; exit 1; }'
       - name: Save the screenshots and report
         if: always()
         env:
