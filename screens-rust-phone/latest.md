@@ -1,15 +1,22 @@
 # screens-rust-phone: success
 
-- commit: 0a0a76092d83980cc41ad0b4986db2ead1a063aa
+- commit: 06ec2ebf10f1ca95054ca1e09f1650d1b26a6fd0
 - ref: rust
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50371861042
-- time: 2026-12-18T20:32:35Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50391033396
+- time: 2026-12-18T22:54:30Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
+walk: normal: Settings › Backups
+walk: normal: Settings › Backups › Backup folder, Not chosen
+walk: normal: Settings › Backups › How often, Off
+walk: normal: Settings › Backups › Keep, The newest 7
+walk: normal: Settings › Backups › Password for backups
+walk: normal: Settings › Backups › Back up now, Never
+walk: normal: Settings › Recycle bin
 walk: normal: Settings › Recycle bin › Use the recycle bin
 walk: normal: Settings › Tabs
 walk: normal: Settings › Tabs › Show the Calls tab
@@ -53,13 +60,6 @@ walk: normal: Settings › Contacts › Emergency contacts › Your phone's emer
 walk: normal: Settings › Contacts › Birthdays in Plenty Calendar
 walk: normal: Settings › Contacts › Find duplicates
 walk: normal: Settings › Blocking and scams
-walk: normal: Settings › Blocking and scams › Blocked numbers
-walk: normal: Settings › Blocking and scams › Import blocked numbers
-walk: normal: Settings › Blocking and scams › Block numbers not in contacts
-walk: normal: Settings › Blocking and scams › Block hidden numbers
-walk: normal: Settings › Blocking and scams › Silence unknown callers
-walk: normal: Settings › Blocking and scams › Check calls and texts for scams
-walk: normal: Settings › Blocking and scams › Send scam numbers to voicemail
 walk: normal: Settings › Accounts
 walk: normal: Settings › Accounts › This phone, 0 shown
 walk: normal: Settings › Accounts › This phone, Hidden
@@ -129,5 +129,5 @@ walk: normal: Settings › About › Made by, Plenty Software
 walk: normal: Settings › About › What's new
 walk: normal: Settings › About › Privacy
 walk: normal: Settings › Plenty Software
-118 screenshots, 0 problems: out/report.md
+111 screenshots, 0 problems: out/report.md
 ```
