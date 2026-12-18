@@ -4,78 +4,202 @@
 
 None.
 
+The app's language: en-AU.
+
 ## large-text
 
 - `001.png` large-text: first open 1
 - `002.png` large-text: first open 2
-- `003.png` large-text: main screen
-- `004.png` large-text: Settings
-- `005.png` large-text: Settings › Plenty Connect
+- `003.png` large-text: first open 3
+- `004.png` large-text: main screen
+- `005.png` large-text: Settings
+- `006.png` large-text: Settings › Plenty Connect
   - Plenty Connect: opened Plenty Connect
-- `006.png` large-text: Settings › Other ways to sync
+  - Paste a join link: did nothing on screen
+- `007.png` large-text: Settings › Other ways to sync
   - Other ways to sync: opened Other ways to sync
-  - Sync with another device, Off: did nothing on screen
-  - Sync through a folder, Off: did nothing on screen
-- `007.png` large-text: Settings › Your data
+- `008.png` large-text: Settings › Other ways to sync › Sync with another device, Off
+  - Sync with another device, Off: opened Sync with another device
+- `009.png` large-text: Settings › Other ways to sync › Sync with another device, Off › Pair a device
+  - Pair a device: opened Pair a device
+- `010.png` large-text: Settings › Other ways to sync › Sync through a folder, Off
+  - Sync through a folder, Off: opened Sync through a folder
+  - Choose folder, None: opened another app or Android's own screen
+  - Lock the sync files, With the backup password: did nothing on screen
+- `011.png` large-text: Settings › Your data
   - Your data: opened Your data
   - Choose what to export: opened another app or Android's own screen
   - Choose what to import: opened another app or Android's own screen
-- `008.png` large-text: Settings › Your data › Transfer between devices
+- `012.png` large-text: Settings › Your data › Transfer between devices
   - Transfer between devices: opened Move your data
-  - Save to a folder: did nothing on screen
-  - Share: did nothing on screen
-  - Send to a device nearby: did nothing on screen
-  - From a file: did nothing on screen
-  - Scan another device's code: did nothing on screen
-  - What's stored: did nothing on screen
-  - Backups: did nothing on screen
-- `009.png` large-text: Settings › Recycle bin
+  - Save to a folder: opened another app or Android's own screen
+  - Share: opened another app or Android's own screen
+- `013.png` large-text: Settings › Your data › Transfer between devices › Send to a device nearby (over the page)
+  - Send to a device nearby: opened a dialog
+  - From a file: opened another app or Android's own screen
+- `014.png` large-text: Settings › Your data › What's stored (over the page)
+  - What's stored: opened a dialog
+- `015.png` large-text: Settings › Backups
+  - Backups: opened Backups
+  - Backup folder, Not chosen: opened another app or Android's own screen
+- `016.png` large-text: Settings › Backups › How often, Off (over the page)
+  - How often, Off: opened a dialog
+- `017.png` large-text: Settings › Backups › Keep, The newest 7 (a list of 9)
+  - Keep, The newest 7: opened a list of 9 choices
+- `018.png` large-text: Settings › Backups › Password for backups (switched)
+  - Password for backups: switched on, then back
+- `019.png` large-text: Settings › Backups › Cancel (over the page)
+  - Cancel: changed the page
+- `020.png` large-text: Settings › Backups › Back up now, Never (over the page)
+  - Back up now, Never: changed the page
+- `021.png` large-text: Settings › Recycle bin
   - Recycle bin: opened Recycle bin
-- `010.png` large-text: Settings › Recycle bin › Use the recycle bin (switched)
+- `022.png` large-text: Settings › Recycle bin › Use the recycle bin (switched)
   - Use the recycle bin: switched (no change shown), then back
-- `011.png` large-text: Settings › Tabs
+- `023.png` large-text: Settings › Tabs
   - Tabs: opened Tabs
-- `012.png` large-text: Settings › Tabs › Show the Messages tab (switched)
+- `024.png` large-text: Settings › Tabs › Show the Messages tab (switched)
   - Show the Messages tab: switched on, then back
-- `013.png` large-text: Settings › Tabs › Show the Contacts tab (switched)
+- `025.png` large-text: Settings › Tabs › Show the Contacts tab (switched)
   - Show the Contacts tab: switched on, then back
+- `026.png` large-text: Settings › Tabs › Open on, The tab used last (over the page)
+  - Open on, The tab used last: opened a dialog
   - Messages: did nothing on screen
-- `014.png` large-text: Settings › Contacts
+- `027.png` large-text: Settings › Contacts
   - Contacts: opened Contacts
+- `028.png` large-text: Settings › Contacts › Tapping a contact, Opens their page (over the page)
+  - Tapping a contact, Opens their page: opened a dialog
   - Import contacts from a file: opened another app or Android's own screen
-- `015.png` large-text: Settings › Contacts › Merge duplicate contacts (switched)
+- `029.png` large-text: Settings › Contacts › Merge duplicate contacts (switched)
   - Merge duplicate contacts: switched on, then back
-- `016.png` large-text: Settings › Contacts › Show private contacts (switched)
+- `030.png` large-text: Settings › Contacts › Show private contacts (switched)
   - Show private contacts: switched on, then back
-- `017.png` large-text: Settings › Contacts › Start names with surname (switched)
+- `031.png` large-text: Settings › Contacts › Start names with surname (switched)
   - Start names with surname: switched on, then back
-- `018.png` large-text: Settings › Contacts › Format phone numbers (switched)
+- `032.png` large-text: Settings › Contacts › Format phone numbers (switched)
   - Format phone numbers: switched on, then back
-- `019.png` large-text: Settings › Contacts › Only contacts with numbers (switched)
+- `033.png` large-text: Settings › Contacts › Only contacts with numbers (switched)
   - Only contacts with numbers: switched on, then back
-- `020.png` large-text: Settings › Contacts › Show contact photos (switched)
+- `034.png` large-text: Settings › Contacts › Show contact photos (switched)
   - Show contact photos: switched on, then back
-- `021.png` large-text: Settings › Contacts › Show numbers in the list (switched)
+- `035.png` large-text: Settings › Contacts › Show numbers in the list (switched)
   - Show numbers in the list: switched on, then back
-- `022.png` large-text: Settings › Contacts › Emergency contacts
+- `036.png` large-text: Settings › Contacts › Emergency contacts
   - Emergency contacts: opened Emergency contacts
   - Your phone's emergency information: opened another app or Android's own screen
-- `023.png` large-text: Settings › Contacts › Birthdays in Plenty Calendar (over the page)
+- `037.png` large-text: Settings › Contacts › Birthdays in Plenty Calendar (over the page)
   - Birthdays in Plenty Calendar: opened a dialog
-- `024.png` large-text: Settings › Contacts › Find duplicates
+- `038.png` large-text: Settings › Contacts › Find duplicates
   - Find duplicates: opened Find duplicates
-- `025.png` large-text: Settings › Blocking
-  - Blocking: opened Blocking
-- `026.png` large-text: Settings › Blocking › Blocked numbers
+- `039.png` large-text: Settings › Blocking and scams
+  - Blocking and scams: opened Blocking and scams
+- `040.png` large-text: Settings › Blocking and scams › Blocked numbers
   - Blocked numbers: opened Blocked numbers
   - Import blocked numbers: opened another app or Android's own screen
-- `027.png` large-text: Settings › Blocking › Block numbers not in contacts (switched)
-  - Block numbers not in contacts: switched on, then back
-- `028.png` large-text: Settings › Blocking › Block hidden numbers (switched)
+- `041.png` large-text: Settings › Blocking and scams › Blocked words
+  - Blocked words: opened Blocked words
+- `042.png` large-text: Settings › Blocking and scams › Blocked words › Block (over the page)
+  - Block: changed the page
+- `043.png` large-text: Settings › Blocking and scams › Block numbers not in contacts (switched)
+  - Block numbers not in contacts: switched (no change shown), then back
+- `044.png` large-text: Settings › Blocking and scams › Block hidden numbers (switched)
   - Block hidden numbers: switched on, then back
-- `029.png` large-text: Settings › Blocking › Check calls and texts for scams (switched)
+- `045.png` large-text: Settings › Blocking and scams › Check calls and texts for scams (switched)
   - Check calls and texts for scams: switched on, then back
-- `030.png` large-text: Settings › Blocking › Send scam numbers to voicemail (switched)
-  - Send scam numbers to voicemail: switched on, then back
-- `031.png` large-text: Settings › Accounts
+- `046.png` large-text: Settings › Blocking and scams › Send scam numbers to voicemail (switched)
+  - Send scam numbers to voicemail: switched (no change shown), then back
+- `047.png` large-text: Settings › Accounts
   - Accounts: opened Accounts
+- `048.png` large-text: Settings › Accounts › This phone, 0 shown (over the page)
+  - This phone, 0 shown: changed the page
+- `049.png` large-text: Settings › Accounts › This phone, Hidden (over the page)
+  - This phone, Hidden: changed the page
+- `050.png` large-text: Settings › Accounts › New contacts go to, This phone (over the page)
+  - New contacts go to, This phone: opened a dialog
+- `051.png` large-text: Settings › Notifications
+  - Notifications: opened Notifications
+- `052.png` large-text: Settings › Notifications › Sounds for people and groups
+  - Sounds for people and groups: opened Sounds for people and groups
+- `053.png` large-text: Settings › Notifications › Muted conversations
+  - Muted conversations: opened Muted conversations
+  - Notification settings: opened another app or Android's own screen
+- `054.png` large-text: Settings › Permissions
+  - Permissions: opened Permissions
+  - Contacts, Not allowed: opened another app or Android's own screen
+  - Texts, Not allowed: opened another app or Android's own screen
+  - Notifications, Allowed: opened another app or Android's own screen
+  - App permissions: did nothing on screen
+  - Make it yours: did nothing on screen
+- `055.png` large-text: Settings › Accessibility
+  - Accessibility: opened Accessibility
+- `056.png` large-text: Settings › Accessibility › Text size, Normal (over the page)
+  - Text size, Normal: opened a dialog
+- `057.png` large-text: Settings › Accessibility › Bold text. Heavier letters everywhere, easier to read. (switched)
+  - Bold text. Heavier letters everywhere, easier to read.: switched on, then back
+- `058.png` large-text: Settings › Accessibility › Bold text (switched)
+  - Bold text: switched on, then back
+- `059.png` large-text: Settings › Accessibility › High contrast (switched)
+  - High contrast: switched on, then back
+- `060.png` large-text: Settings › Accessibility › Easier reading spacing. More space between letters and lines. Can help with dyslexia. (switched)
+  - Easier reading spacing. More space between letters and lines. Can help with dyslexia.: switched (no change shown), then back
+- `061.png` large-text: Settings › Accessibility › Easier reading spacing (switched)
+  - Easier reading spacing: switched (no change shown), then back
+- `062.png` large-text: Settings › Accessibility › Show ticks on switches (switched)
+  - Show ticks on switches: switched on, then back
+- `063.png` large-text: Settings › Accessibility › Bigger buttons. Every button, tab and row at least finger-sized. (switched)
+  - Bigger buttons. Every button, tab and row at least finger-sized.: switched (no change shown), then back
+- `064.png` large-text: Settings › Accessibility › Bigger buttons (switched)
+  - Bigger buttons: switched on, then back
+- `065.png` large-text: Settings › Accessibility › No swiping. Nothing happens by swiping; use the buttons instead. (switched)
+  - No swiping. Nothing happens by swiping; use the buttons instead.: switched on, then back
+- `066.png` large-text: Settings › Accessibility › No swiping (switched)
+  - No swiping: switched on, then back
+- `067.png` large-text: Settings › Accessibility › Less motion (switched)
+  - Less motion: switched (no change shown), then back
+- `068.png` large-text: Settings › Accessibility › Messages stay longer. Short messages at the bottom of the screen stay longer. (switched)
+  - Messages stay longer. Short messages at the bottom of the screen stay longer.: switched on, then back
+- `069.png` large-text: Settings › Accessibility › Messages stay longer (switched)
+  - Messages stay longer: switched on, then back
+  - Phone's accessibility settings: opened another app or Android's own screen
+- `070.png` large-text: Settings › Language and region
+  - Language and region: opened Language and region
+- `071.png` large-text: Settings › Language and region › Language, English (over the page)
+  - Language, English: opened a dialog
+- `072.png` large-text: Settings › Language and region › Region, As the phone: Australia (a list of 9)
+  - Region, As the phone: Australia: opened a list of 9 choices
+- `073.png` large-text: Settings › Language and region › Format
+  - Format: opened Format
+- `074.png` large-text: Settings › Language and region › Format › Units, Region default: Metric (over the page)
+  - Units, Region default: Metric: opened a dialog
+- `075.png` large-text: Settings › Language and region › Format › Temperature, Region default: Celsius (°C) (over the page)
+  - Temperature, Region default: Celsius (°C): opened a dialog
+- `076.png` large-text: Settings › Language and region › Format › Currency, Region default: AUD (a list of 9)
+  - Currency, Region default: AUD: opened a list of 9 choices
+- `077.png` large-text: Settings › Language and region › Format › Thousands marks, $1,234.00 (over the page)
+  - Thousands marks, $1,234.00: opened a dialog
+- `078.png` large-text: Settings › Language and region › Format › Energy, Region default: Kilojoules (kJ) (over the page)
+  - Energy, Region default: Kilojoules (kJ): opened a dialog
+- `079.png` large-text: Settings › Language and region › Format › Date format, Region default: 18/12/2026 (a list of 9)
+  - Date format, Region default: 18/12/2026: opened a list of 9 choices
+- `080.png` large-text: Settings › Language and region › Format › Time format, Region default: 12-hour (over the page)
+  - Time format, Region default: 12-hour: opened a dialog
+- `081.png` large-text: Settings › Language and region › Format › First day of the week, Region default: Monday (over the page)
+  - First day of the week, Region default: Monday: opened a dialog
+  - Format: did nothing on screen
+- `082.png` large-text: Settings › Privacy and security
+  - Privacy and security: opened Privacy and security
+- `083.png` large-text: Settings › Privacy and security › App lock, Off (a list of 16)
+  - App lock, Off: opened a list of 16 choices
+- `084.png` large-text: Settings › Privacy and security › Hide from screenshots (switched)
+  - Hide from screenshots: switched on, then back
+  - Help: opened another app or Android's own screen
+- `085.png` large-text: Settings › About
+  - About: opened About
+- `086.png` large-text: Settings › About › App version, 0.22.0 (over the page)
+  - App version, 0.22.0: changed the page
+- `087.png` large-text: Settings › About › Core version, 0.32.0 (over the page)
+  - Core version, 0.32.0: changed the page
+  - Made by, Plenty Software: opened another app or Android's own screen
+  - What's new: opened another app or Android's own screen
+  - Privacy: opened another app or Android's own screen
+  - Plenty Software: opened another app or Android's own screen
