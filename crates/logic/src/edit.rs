@@ -296,6 +296,29 @@ pub fn lines(c: &Contact) -> Vec<Line> {
     out
 }
 
+/// The contact's groups as switches (0.20.4's groups on Edit contact): each group there is, on when the contact's
+/// in it. A group is made in its account (Google Contacts, DAVx⁵); here people go in and out of the ones there are.
+pub fn group_lines(c: &Contact, groups: &[String]) -> Vec<Line> {
+    let mut names: Vec<String> = groups.to_vec();
+    for g in &c.groups {
+        if !names.contains(g) {
+            names.push(g.clone());
+        }
+    }
+    names.sort_by_key(|n| n.to_lowercase());
+    names.dedup();
+    if names.is_empty() {
+        return Vec::new();
+    }
+    let mut out = vec![line("", &w("talk_groups"), "", Kind::Head)];
+    for n in names {
+        let mut l = line(&format!("group:{n}"), &n, "", Kind::Switch);
+        l.on = c.groups.contains(&n);
+        out.push(l);
+    }
+    out
+}
+
 fn index(key: &str, prefix: &str) -> Option<usize> {
     key.strip_prefix(prefix)?.strip_prefix(':')?.parse().ok()
 }
@@ -368,6 +391,14 @@ pub fn typed(c: &mut Contact, key: &str, text: &str) {
 pub fn tapped(c: &mut Contact, key: &str) -> bool {
     if key == "starred" {
         c.starred = !c.starred;
+        return true;
+    }
+    if let Some(g) = key.strip_prefix("group:") {
+        if c.groups.iter().any(|x| x == g) {
+            c.groups.retain(|x| x != g);
+        } else {
+            c.groups.push(g.to_string());
+        }
         return true;
     }
     match key {
@@ -675,5 +706,21 @@ mod tests {
         let out = picture_for_message(&png, 300 * 1024).unwrap();
         assert!(out.len() <= 300 * 1024);
         assert!(picture_for_message(&png, 10).is_err());
+    }
+
+    #[test]
+    fn groups_go_on_and_off_in_the_form() {
+        let mut c = Contact {
+            groups: vec!["Footy".into()],
+            ..Contact::default()
+        };
+        let lines = group_lines(&c, &["Family".to_string(), "Footy".to_string()]);
+        assert_eq!(lines.len(), 3);
+        assert!(lines.iter().any(|l| l.key == "group:Footy" && l.on));
+        assert!(lines.iter().any(|l| l.key == "group:Family" && !l.on));
+        assert!(tapped(&mut c, "group:Family"));
+        assert!(tapped(&mut c, "group:Footy"));
+        assert_eq!(c.groups, vec!["Family".to_string()]);
+        assert!(group_lines(&Contact::default(), &[]).is_empty());
     }
 }

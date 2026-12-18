@@ -511,6 +511,7 @@ const WORDS: &[(&str, &str)] = &[
     ("talk_not_deleted", "It couldn't be deleted. Talk needs to be your texting app."),
     ("talk_add_to_someone", "Add to someone"),
     ("talk_add_to_title", "Add %1$s to"),
+    ("talk_groups", "Groups"),
 ];
 
 /// Whether the apps have a word of their own for `key`.

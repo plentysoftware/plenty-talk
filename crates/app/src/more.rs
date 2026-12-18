@@ -198,6 +198,16 @@ fn show_edit(win: &TalkWindow, u: &mut Ui, lines_too: bool) {
     win.set_edit_swatch(chosen);
     if lines_too {
         e.lines = edit::lines(&e.now);
+        // every group the contacts are in, as switches (a private contact's groups are its own)
+        let mut groups: Vec<String> = Vec::new();
+        for pc in &u.contacts {
+            for g in &pc.contact.groups {
+                if !groups.contains(g) {
+                    groups.push(g.clone());
+                }
+            }
+        }
+        e.lines.extend(edit::group_lines(&e.now, &groups));
         win.set_edit_lines(model(
             e.lines
                 .iter()
