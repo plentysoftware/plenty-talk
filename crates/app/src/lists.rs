@@ -96,6 +96,7 @@ fn show(win: &TalkWindow, u: &mut Ui, page: ListPage) {
     win.set_list_empty(page.empty.clone().into());
     win.set_list_items(model(items));
     u.more.list.page = page;
+    crate::mark_beside(win);
     win.set_screen(screen::LIST);
 }
 

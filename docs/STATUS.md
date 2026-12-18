@@ -18,6 +18,13 @@
 - **Quick replies:** 0.20.4's five defaults until the list is changed (none were offered).
 - **Openings:** `tel:` links open the dialpad with the number; `sms:`/`smsto:`/`mms:` links open the conversation with the body; shared words and pictures go into a new text; notification taps (`calls`, `text:<number>`) and all of these while the app is already open (Resume and `took_new_intent`). Before, every one of these just opened the app.
 - **Voicemail** not on the phone yet is fetched from the carrier's voicemail app.
+- **Two columns on a tablet or sideways** (part 3 §0.8, branch `talk-twocol`): Plenty Core 0.33.0's rule (`list_detail::wide`: 840px across, or 600px across held sideways); the tabs on the left at Core's list width, and a conversation, a person or a list opened from them on the right, with "Choose a conversation to read it here" until one is chosen. Opened from Settings, a list fills the screen as before.
+
+## Plenty Core 0.33.0 (branch `talk-033`, on `core-features`)
+- **Join Plenty Connect** is Plenty Core's one flow (`join_glue!`, `open_join` with the shell's `ShellJoin`): "Use Plenty Connect?" when another Plenty app here is joined (one tap joins as the same person), else Scan the QR code and Paste a join link on one page. First open's Join Plenty Connect and Settings › Plenty Connect › Join Plenty Connect both open it; a scanned or pasted link goes to Talk's own join screen. Talk's own paste dialog and its scan-to-join are gone; a `plentyconnect://join` link opened from outside is read with `JoinLink::read`.
+- **Help** is the app's own page (`HelpScreen`): Talk's questions (default app, where things are, the scam check, voicemail), then the family's, More help on the web (plentysoftware.org, never GitHub) and Send feedback. **Send feedback** is its form (`FeedbackScreen`): Email it or Report on GitHub, with the app's version and the phone's model only when ticked.
+- **On the lock screen** (Settings › Messages): what a new text's notification shows on a locked phone: everything, only "New message", or nothing (`lockscreen::set_lock_screen`).
+- **Back to the app's own colours** goes through Plenty Core's own setting (`RESET_COLOURS`); Settings keeps its scroll place for Back (Core).
 
 ## Feature parity (0.22.0)
 Against 0.20.4 (README, `docs`, its activities and Fossify's settings keys) and everything agreed since. ✓ built and tested in the logic or engine; ◐ built, waits for the Pixel.
@@ -35,14 +42,13 @@ Against 0.20.4 (README, `docs`, its activities and Fossify's settings keys) and 
 - ✓ Accounts: which accounts show, where new contacts go (0.22.0) · ✓ Tapping a contact: open, call or edit (0.22.0, `on_contact_click`) · ✓ Open on a tab (0.22.0, `talk_start_tab`)
 - ✓ Emergency contacts · ✓ Find duplicates and merge · ✓ Birthdays in Plenty Calendar · ✓ ringtone per person · ✓ the Family group (household's shared contacts)
 - ✓ Pin someone from the Pin row's + (0.22.0) · ✓ pinned people (up to 8)
-- ✓ Plenty Connect (paste a join link and scan; join screen from a link), What this app sends (0.22.0), restore after a reinstall (0.22.0) · ◐ Sync with another device, sync through a folder · ✓ Backups, Your data, Transfer between devices (0.22.0) · ✓ recycle bin
-- ✓ App lock, Hide from screenshots · ✓ Make it yours, Accessibility, Language and region, Format, Notifications, Permissions, About, Help, Send feedback, Settings search (0.22.0)
-- Left out, with the reason: 0.20.4's `auto_backup` and `auto_backup_contact_sources` (Fossify's contacts backup) are replaced by Settings › Backups, which backs up contacts, calls and texts; `mms_file_size_limit` is replaced by "as big as the carrier allows" (0.21.0 decision). A new contact group is made in its account (Google Contacts, DAVx⁵: a group belongs to an account); Talk puts people in and out of the groups there are. Join Plenty Connect's "use the Plenty Connect on this phone" waits for Plenty Core 0.33.0 (the brief's step 5).
+- ✓ Plenty Connect (Plenty Core 0.33.0's Join: Use Plenty Connect on this phone, scan or paste; join screen from a link), What this app sends (0.22.0), restore after a reinstall (0.22.0) · ◐ Sync with another device, sync through a folder · ✓ Backups, Your data, Transfer between devices (0.22.0) · ✓ recycle bin
+- ✓ App lock, Hide from screenshots · ✓ Make it yours, Accessibility, Language and region, Format, Notifications, Permissions, About, Help, Send feedback (its own form, 0.22.0), Help (its own page, 0.22.0), On the lock screen (0.22.0), Settings search (0.22.0)
+- Left out, with the reason: 0.20.4's `auto_backup` and `auto_backup_contact_sources` (Fossify's contacts backup) are replaced by Settings › Backups, which backs up contacts, calls and texts; `mms_file_size_limit` is replaced by "as big as the carrier allows" (0.21.0 decision). A new contact group is made in its account (Google Contacts, DAVx⁵: a group belongs to an account); Talk puts people in and out of the groups there are.
 
 ## Left, and why
 - **Old GitHub releases** (v0.20.1 back to v0.1.0, 23; Standard §16.5 keeps two): deleting them was refused by this session's permission check (a destructive action). Needs the main session or Declan: `for t in v0.20.1 v0.20.0 v0.9.0 v0.8.4 v0.8.3 v0.8.2 v0.8.1 v0.8.0 v0.7.4 v0.7.3 v0.7.2 v0.7.1 v0.7.0 v0.6.3 v0.6.2 v0.6.1 v0.6.0 v0.5.0 v0.4.0 v0.3.0 v0.2.0 v0.1.1 v0.1.0; do gh release delete "$t" --repo plentysoftware/plenty-talk --yes; done` (tags stay).
 - **Update test** (findings part 3 §0.3): `.github/workflows/update-test.yml` with `tools/update_test.sh`, run by hand after the release: each app installed over 0.20.4 (the Kotlin release) and 0.21.0, and 0.20.4 straight to the newest, started and still running without a crash each time. Filling 0.20.4 with made-up data first needs a driver for its Kotlin screens; the takeover itself is tested byte for byte in `crates/logic/src/takeover.rs`.
-- **Tablets' one stretched column** (part 3 §0.8): waits for Plenty Core's two-column list piece.
 - Scam reports reach other phones once the household's server runs Plenty Connect 0.35.0 (`connect-0350`, PR #13); until then they wait on the phone.
 
 ## Held, with a suggestion
