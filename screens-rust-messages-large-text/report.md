@@ -2,7 +2,7 @@
 
 ## Problems
 
-- large-text: Join Plenty Connect › Scan the QR code with the camera refused (or none) didn't say so
+None.
 
 The app's language: en-AU.
 
@@ -42,7 +42,7 @@ The app's language: en-AU.
   - Share: opened another app or Android's own screen
 - `017.png` large-text: Settings › Your data › Transfer between devices › Send to a device nearby (over the page)
   - Send to a device nearby: opened a dialog
-  - From a file: opened another app or Android's own screen
+  - From a file: did nothing on screen
 - `018.png` large-text: Settings › Your data › What's stored (over the page)
   - What's stored: opened a dialog
 - `019.png` large-text: Settings › Backups
@@ -82,11 +82,11 @@ The app's language: en-AU.
 - `035.png` large-text: Settings › Messages › Send group texts as picture messages (switched)
   - Send group texts as picture messages: switched on, then back
 - `036.png` large-text: Settings › Messages › As big as my carrier allows (switched)
-  - As big as my carrier allows: switched (no change shown), then back
+  - As big as my carrier allows: switched on, then back
 - `037.png` large-text: Settings › Messages › On the lock screen, Everything (as the phone's own setting allows) (over the page)
   - On the lock screen, Everything (as the phone's own setting allows): opened a dialog
 - `038.png` large-text: Settings › Messages › Copy button for codes (switched)
-  - Copy button for codes: switched on, then back
+  - Copy button for codes: switched (no change shown), then back
 - `039.png` large-text: Settings › Messages › Tidy away codes after a day (switched)
   - Tidy away codes after a day: switched on, then back
 - `040.png` large-text: Settings › Messages › Quick replies
@@ -149,7 +149,7 @@ The app's language: en-AU.
 - `067.png` large-text: Settings › Blocking and scams › Check calls and texts for scams (switched)
   - Check calls and texts for scams: switched on, then back
 - `068.png` large-text: Settings › Blocking and scams › Send scam numbers to voicemail (switched)
-  - Send scam numbers to voicemail: switched (no change shown), then back
+  - Send scam numbers to voicemail: switched on, then back
 - `069.png` large-text: Settings › Accounts
   - Accounts: opened Accounts
 - `070.png` large-text: Settings › Accounts › This phone, 0 shown (over the page)
@@ -264,8 +264,8 @@ The app's language: en-AU.
   - About: opened About
 - `117.png` large-text: Settings › About › App version, 0.22.0 (over the page)
   - App version, 0.22.0: changed the page
-- `118.png` large-text: Settings › About › Core version, 0.32.0 (over the page)
-  - Core version, 0.32.0: changed the page
+- `118.png` large-text: Settings › About › Core version, 0.33.0 (over the page)
+  - Core version, 0.33.0: changed the page
   - Made by, Plenty Software: opened another app or Android's own screen
   - What's new: opened another app or Android's own screen
   - Privacy: opened another app or Android's own screen
