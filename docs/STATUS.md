@@ -32,7 +32,7 @@ Against 0.20.4 (README, `docs`, its activities and Fossify's settings keys) and 
 ## Left, and why
 - **Old GitHub releases** (v0.20.1 back to v0.1.0, 23; Standard §16.5 keeps two): deleting them was refused by this session's permission check (a destructive action). Needs the main session or Declan: `for t in v0.20.1 v0.20.0 v0.9.0 v0.8.4 v0.8.3 v0.8.2 v0.8.1 v0.8.0 v0.7.4 v0.7.3 v0.7.2 v0.7.1 v0.7.0 v0.6.3 v0.6.2 v0.6.1 v0.6.0 v0.5.0 v0.4.0 v0.3.0 v0.2.0 v0.1.1 v0.1.0; do gh release delete "$t" --repo plentysoftware/plenty-talk --yes; done` (tags stay).
 - **Contacts › Make it yours › Accent did nothing on the Screens walk:** the row is Plenty Core's colour row, the same in all four apps and handled the same way; nothing in the code differs for Contacts. Check on the Pixel.
-- **Update test from 0.20.4** (findings part 3 §0.3): not built; it needs a driver for 0.20.4's Kotlin screens to fill made-up data, which can't be written without seeing them on an emulator. The takeover stays covered by the logic's tests.
+- **Update test** (findings part 3 §0.3): `.github/workflows/update-test.yml` with `tools/update_test.sh`, run by hand after the release: each app installed over 0.20.4 (the Kotlin release) and 0.21.0, and 0.20.4 straight to the newest, started and still running without a crash each time. Filling 0.20.4 with made-up data first needs a driver for its Kotlin screens; the takeover itself is tested byte for byte in `crates/logic/src/takeover.rs`.
 - **Tablets' one stretched column** (part 3 §0.8): waits for Plenty Core's two-column list piece.
 - Scam reports sync once Plenty Connect has `scam-reports` (plenty-connect#12).
 
