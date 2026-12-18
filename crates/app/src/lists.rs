@@ -984,6 +984,11 @@ pub(crate) fn header(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui) {
 
 /// Back from a list.
 pub(crate) fn back(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui) {
+    // picking someone for a speed dial key goes back to Speed dial, not past it
+    if u.more.list.page.kind == kind::SPEED_PICK {
+        open(win, phone, u, kind::SPEED_DIAL, "");
+        return;
+    }
     let to = u.more.list.back_to;
     match to {
         screen::SETTINGS => crate::show_settings(win, u),
