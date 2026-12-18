@@ -10,186 +10,191 @@ The app's language: en-AU.
 
 - `001.png` tablet: first open 1
 - `002.png` tablet: first open 2
-- `003.png` tablet: main screen
-- `004.png` tablet: Settings
-- `005.png` tablet: Settings › Plenty Connect
+- `003.png` tablet: Join Plenty Connect
+- `004.png` tablet: Join Plenty Connect › why the camera
+  - (Android asked for the camera: Don't allow)
+- `005.png` tablet: Join Plenty Connect, the camera refused or none
+  - Join Plenty Connect: Scan and Paste together; backed out to Plenty Connect
+- `006.png` tablet: main screen
+- `007.png` tablet: Settings
+- `008.png` tablet: Settings › Plenty Connect
   - Plenty Connect: opened Plenty Connect
-- `006.png` tablet: Settings › Plenty Connect › Paste a join link (over the page)
-  - Paste a join link: opened a dialog
-- `007.png` tablet: Settings › Other ways to sync
+- `009.png` tablet: Settings › Plenty Connect › Join Plenty Connect
+  - Join Plenty Connect: opened Join Plenty Connect (walked on its own above), then back
+- `010.png` tablet: Settings › Other ways to sync
   - Other ways to sync: opened Other ways to sync
-- `008.png` tablet: Settings › Other ways to sync › Sync with another device, Off
+- `011.png` tablet: Settings › Other ways to sync › Sync with another device, Off
   - Sync with another device, Off: opened Sync with another device
-- `009.png` tablet: Settings › Other ways to sync › Sync with another device, Off › Pair a device
+- `012.png` tablet: Settings › Other ways to sync › Sync with another device, Off › Pair a device
   - Pair a device: opened Pair a device
-- `010.png` tablet: Settings › Other ways to sync › Sync through a folder, Off
+- `013.png` tablet: Settings › Other ways to sync › Sync through a folder, Off
   - Sync through a folder, Off: opened Sync through a folder
   - Choose folder, None: opened another app or Android's own screen
   - Lock the sync files, With the backup password: did nothing on screen
-- `011.png` tablet: Settings › Your data
+- `014.png` tablet: Settings › Your data
   - Your data: opened Your data
   - Choose what to export: opened another app or Android's own screen
   - Choose what to import: opened another app or Android's own screen
-- `012.png` tablet: Settings › Your data › Transfer between devices
+- `015.png` tablet: Settings › Your data › Transfer between devices
   - Transfer between devices: opened Move your data
   - Save to a folder: opened another app or Android's own screen
   - Share: opened another app or Android's own screen
-- `013.png` tablet: Settings › Your data › Transfer between devices › Send to a device nearby (over the page)
+- `016.png` tablet: Settings › Your data › Transfer between devices › Send to a device nearby (over the page)
   - Send to a device nearby: opened a dialog
   - From a file: opened another app or Android's own screen
-- `014.png` tablet: Settings › Your data › What's stored (over the page)
+- `017.png` tablet: Settings › Your data › What's stored (over the page)
   - What's stored: opened a dialog
-- `015.png` tablet: Settings › Backups
+- `018.png` tablet: Settings › Backups
   - Backups: opened Backups
   - Backup folder, Not chosen: opened another app or Android's own screen
-- `016.png` tablet: Settings › Backups › How often, Off (over the page)
+- `019.png` tablet: Settings › Backups › How often, Off (over the page)
   - How often, Off: opened a dialog
-- `017.png` tablet: Settings › Backups › Keep, The newest 7 (a list of 9)
+- `020.png` tablet: Settings › Backups › Keep, The newest 7 (a list of 9)
   - Keep, The newest 7: opened a list of 9 choices
-- `018.png` tablet: Settings › Backups › Password for backups (switched)
+- `021.png` tablet: Settings › Backups › Password for backups (switched)
   - Password for backups: switched on, then back
   - Back up now, Never: did nothing on screen
-- `019.png` tablet: Settings › Backups › Cancel (over the page)
+- `022.png` tablet: Settings › Backups › Cancel (over the page)
   - Cancel: changed the page
-- `020.png` tablet: Settings › Recycle bin
+- `023.png` tablet: Settings › Recycle bin
   - Recycle bin: opened Recycle bin
-- `021.png` tablet: Settings › Recycle bin › Use the recycle bin (switched)
+- `024.png` tablet: Settings › Recycle bin › Use the recycle bin (switched)
   - Use the recycle bin: switched (no change shown), then back
-- `022.png` tablet: Settings › Contacts
+- `025.png` tablet: Settings › Contacts
   - Contacts: opened Contacts
-- `023.png` tablet: Settings › Contacts › Tapping a contact, Opens their page (over the page)
+- `026.png` tablet: Settings › Contacts › Tapping a contact, Opens their page (over the page)
   - Tapping a contact, Opens their page: opened a dialog
   - Import contacts from a file: opened another app or Android's own screen
-- `024.png` tablet: Settings › Contacts › Merge duplicate contacts (switched)
+- `027.png` tablet: Settings › Contacts › Merge duplicate contacts (switched)
   - Merge duplicate contacts: switched on, then back
-- `025.png` tablet: Settings › Contacts › Show private contacts (switched)
+- `028.png` tablet: Settings › Contacts › Show private contacts (switched)
   - Show private contacts: switched on, then back
-- `026.png` tablet: Settings › Contacts › Start names with surname (switched)
+- `029.png` tablet: Settings › Contacts › Start names with surname (switched)
   - Start names with surname: switched on, then back
-- `027.png` tablet: Settings › Contacts › Format phone numbers (switched)
+- `030.png` tablet: Settings › Contacts › Format phone numbers (switched)
   - Format phone numbers: switched on, then back
-- `028.png` tablet: Settings › Contacts › Only contacts with numbers (switched)
+- `031.png` tablet: Settings › Contacts › Only contacts with numbers (switched)
   - Only contacts with numbers: switched on, then back
-- `029.png` tablet: Settings › Contacts › Show contact photos (switched)
+- `032.png` tablet: Settings › Contacts › Show contact photos (switched)
   - Show contact photos: switched on, then back
-- `030.png` tablet: Settings › Contacts › Show numbers in the list (switched)
+- `033.png` tablet: Settings › Contacts › Show numbers in the list (switched)
   - Show numbers in the list: switched on, then back
-- `031.png` tablet: Settings › Contacts › Emergency contacts
+- `034.png` tablet: Settings › Contacts › Emergency contacts
   - Emergency contacts: opened Emergency contacts
   - Your phone's emergency information: opened another app or Android's own screen
   - Birthdays in Plenty Calendar: did nothing on screen
-- `032.png` tablet: Settings › Contacts › Find duplicates
+- `035.png` tablet: Settings › Contacts › Find duplicates
   - Find duplicates: opened Find duplicates
-- `033.png` tablet: Settings › Blocking and scams
+- `036.png` tablet: Settings › Blocking and scams
   - Blocking and scams: opened Blocking and scams
-- `034.png` tablet: Settings › Blocking and scams › Blocked numbers
+- `037.png` tablet: Settings › Blocking and scams › Blocked numbers
   - Blocked numbers: opened Blocked numbers
   - Import blocked numbers: opened another app or Android's own screen
-- `035.png` tablet: Settings › Blocking and scams › Block numbers not in contacts (switched)
+- `038.png` tablet: Settings › Blocking and scams › Block numbers not in contacts (switched)
   - Block numbers not in contacts: switched on, then back
-- `036.png` tablet: Settings › Blocking and scams › Block hidden numbers (switched)
+- `039.png` tablet: Settings › Blocking and scams › Block hidden numbers (switched)
   - Block hidden numbers: switched on, then back
-- `037.png` tablet: Settings › Accounts
+- `040.png` tablet: Settings › Accounts
   - Accounts: opened Accounts
-- `038.png` tablet: Settings › Accounts › This phone, 0 shown (over the page)
+- `041.png` tablet: Settings › Accounts › This phone, 0 shown (over the page)
   - This phone, 0 shown: changed the page
-- `039.png` tablet: Settings › Accounts › This phone, Hidden (over the page)
+- `042.png` tablet: Settings › Accounts › This phone, Hidden (over the page)
   - This phone, Hidden: changed the page
-- `040.png` tablet: Settings › Accounts › New contacts go to, This phone (over the page)
+- `043.png` tablet: Settings › Accounts › New contacts go to, This phone (over the page)
   - New contacts go to, This phone: opened a dialog
-- `041.png` tablet: Settings › Notifications
+- `044.png` tablet: Settings › Notifications
   - Notifications: opened Notifications
   - Notification settings: opened another app or Android's own screen
-- `042.png` tablet: Settings › Permissions
+- `045.png` tablet: Settings › Permissions
   - Permissions: opened Permissions
   - Contacts, Not allowed: opened another app or Android's own screen
   - Notifications, Allowed: opened another app or Android's own screen
   - App permissions: opened another app or Android's own screen
-- `043.png` tablet: Settings › Make it yours
+- `046.png` tablet: Settings › Make it yours
   - Make it yours: opened Make it yours
-- `044.png` tablet: Settings › Make it yours › Theme, True black (over the page)
+- `047.png` tablet: Settings › Make it yours › Theme, True black (over the page)
   - Theme, True black: opened a dialog
-- `045.png` tablet: Settings › Make it yours › App colour (a list of 10)
+- `048.png` tablet: Settings › Make it yours › App colour (a list of 10)
   - App colour: opened a list of 10 choices
-- `046.png` tablet: Settings › Make it yours › Accent (a list of 10)
+- `049.png` tablet: Settings › Make it yours › Accent (a list of 10)
   - Accent: opened a list of 10 choices
-- `047.png` tablet: Settings › Make it yours › Same colours in every Plenty app (switched)
+- `050.png` tablet: Settings › Make it yours › Same colours in every Plenty app (switched)
   - Same colours in every Plenty app: switched on, then back
-- `048.png` tablet: Settings › Make it yours › Style, Plenty (over the page)
+- `051.png` tablet: Settings › Make it yours › Style, Plenty (over the page)
   - Style, Plenty: opened a dialog
-- `049.png` tablet: Settings › Make it yours › Corners, Round (over the page)
+- `052.png` tablet: Settings › Make it yours › Corners, Round (over the page)
   - Corners, Round: opened a dialog
-- `050.png` tablet: Settings › Make it yours › Spacing, Normal (over the page)
+- `053.png` tablet: Settings › Make it yours › Spacing, Normal (over the page)
   - Spacing, Normal: opened a dialog
-- `051.png` tablet: Settings › Accessibility
+- `054.png` tablet: Settings › Accessibility
   - Accessibility: opened Accessibility
-- `052.png` tablet: Settings › Accessibility › Text size, Normal (over the page)
+- `055.png` tablet: Settings › Accessibility › Text size, Normal (over the page)
   - Text size, Normal: opened a dialog
-- `053.png` tablet: Settings › Accessibility › Bold text. Heavier letters everywhere, easier to read. (switched)
+- `056.png` tablet: Settings › Accessibility › Bold text. Heavier letters everywhere, easier to read. (switched)
   - Bold text. Heavier letters everywhere, easier to read.: switched on, then back
-- `054.png` tablet: Settings › Accessibility › Bold text (switched)
+- `057.png` tablet: Settings › Accessibility › Bold text (switched)
   - Bold text: switched on, then back
-- `055.png` tablet: Settings › Accessibility › High contrast (switched)
+- `058.png` tablet: Settings › Accessibility › High contrast (switched)
   - High contrast: switched on, then back
-- `056.png` tablet: Settings › Accessibility › Easier reading spacing. More space between letters and lines. Can help with dyslexia. (switched)
+- `059.png` tablet: Settings › Accessibility › Easier reading spacing. More space between letters and lines. Can help with dyslexia. (switched)
   - Easier reading spacing. More space between letters and lines. Can help with dyslexia.: switched on, then back
-- `057.png` tablet: Settings › Accessibility › Easier reading spacing (switched)
+- `060.png` tablet: Settings › Accessibility › Easier reading spacing (switched)
   - Easier reading spacing: switched on, then back
-- `058.png` tablet: Settings › Accessibility › Show ticks on switches (switched)
+- `061.png` tablet: Settings › Accessibility › Show ticks on switches (switched)
   - Show ticks on switches: switched on, then back
-- `059.png` tablet: Settings › Accessibility › Bigger buttons. Every button, tab and row at least finger-sized. (switched)
+- `062.png` tablet: Settings › Accessibility › Bigger buttons. Every button, tab and row at least finger-sized. (switched)
   - Bigger buttons. Every button, tab and row at least finger-sized.: switched on, then back
-- `060.png` tablet: Settings › Accessibility › Bigger buttons (switched)
+- `063.png` tablet: Settings › Accessibility › Bigger buttons (switched)
   - Bigger buttons: switched on, then back
-- `061.png` tablet: Settings › Accessibility › No swiping. Nothing happens by swiping; use the buttons instead. (switched)
+- `064.png` tablet: Settings › Accessibility › No swiping. Nothing happens by swiping; use the buttons instead. (switched)
   - No swiping. Nothing happens by swiping; use the buttons instead.: switched on, then back
-- `062.png` tablet: Settings › Accessibility › No swiping (switched)
+- `065.png` tablet: Settings › Accessibility › No swiping (switched)
   - No swiping: switched on, then back
-- `063.png` tablet: Settings › Accessibility › Less motion (switched)
+- `066.png` tablet: Settings › Accessibility › Less motion (switched)
   - Less motion: switched on, then back
-- `064.png` tablet: Settings › Accessibility › Messages stay longer. Short messages at the bottom of the screen stay longer. (switched)
+- `067.png` tablet: Settings › Accessibility › Messages stay longer. Short messages at the bottom of the screen stay longer. (switched)
   - Messages stay longer. Short messages at the bottom of the screen stay longer.: switched on, then back
-- `065.png` tablet: Settings › Accessibility › Messages stay longer (switched)
+- `068.png` tablet: Settings › Accessibility › Messages stay longer (switched)
   - Messages stay longer: switched on, then back
   - Phone's accessibility settings: opened another app or Android's own screen
-- `066.png` tablet: Settings › Language and region
+- `069.png` tablet: Settings › Language and region
   - Language and region: opened Language and region
-- `067.png` tablet: Settings › Language and region › Language, English (over the page)
+- `070.png` tablet: Settings › Language and region › Language, English (over the page)
   - Language, English: opened a dialog
-- `068.png` tablet: Settings › Language and region › Region, As the phone: Australia (a list of 14)
+- `071.png` tablet: Settings › Language and region › Region, As the phone: Australia (a list of 14)
   - Region, As the phone: Australia: opened a list of 14 choices
-- `069.png` tablet: Settings › Language and region › Format
+- `072.png` tablet: Settings › Language and region › Format
   - Format: opened Format
-- `070.png` tablet: Settings › Language and region › Format › Units, Region default: Metric (over the page)
+- `073.png` tablet: Settings › Language and region › Format › Units, Region default: Metric (over the page)
   - Units, Region default: Metric: opened a dialog
-- `071.png` tablet: Settings › Language and region › Format › Temperature, Region default: Celsius (°C) (over the page)
+- `074.png` tablet: Settings › Language and region › Format › Temperature, Region default: Celsius (°C) (over the page)
   - Temperature, Region default: Celsius (°C): opened a dialog
-- `072.png` tablet: Settings › Language and region › Format › Currency, Region default: AUD (a list of 14)
+- `075.png` tablet: Settings › Language and region › Format › Currency, Region default: AUD (a list of 14)
   - Currency, Region default: AUD: opened a list of 14 choices
-- `073.png` tablet: Settings › Language and region › Format › Thousands marks, $1,234.00 (over the page)
+- `076.png` tablet: Settings › Language and region › Format › Thousands marks, $1,234.00 (over the page)
   - Thousands marks, $1,234.00: opened a dialog
-- `074.png` tablet: Settings › Language and region › Format › Energy, Region default: Kilojoules (kJ) (over the page)
+- `077.png` tablet: Settings › Language and region › Format › Energy, Region default: Kilojoules (kJ) (over the page)
   - Energy, Region default: Kilojoules (kJ): opened a dialog
-- `075.png` tablet: Settings › Language and region › Format › Date format, Region default: 18/12/2026 (a list of 10)
+- `078.png` tablet: Settings › Language and region › Format › Date format, Region default: 18/12/2026 (a list of 10)
   - Date format, Region default: 18/12/2026: opened a list of 10 choices
-- `076.png` tablet: Settings › Language and region › Format › Time format, Region default: 12-hour (over the page)
+- `079.png` tablet: Settings › Language and region › Format › Time format, Region default: 12-hour (over the page)
   - Time format, Region default: 12-hour: opened a dialog
-- `077.png` tablet: Settings › Language and region › Format › First day of the week, Region default: Monday (over the page)
+- `080.png` tablet: Settings › Language and region › Format › First day of the week, Region default: Monday (over the page)
   - First day of the week, Region default: Monday: opened a dialog
-- `078.png` tablet: Settings › Format
+- `081.png` tablet: Settings › Format
   - Format: opened Format
-- `079.png` tablet: Settings › Privacy and security
+- `082.png` tablet: Settings › Privacy and security
   - Privacy and security: opened Privacy and security
-- `080.png` tablet: Settings › Privacy and security › App lock, Off (a list of 16)
+- `083.png` tablet: Settings › Privacy and security › App lock, Off (a list of 16)
   - App lock, Off: opened a list of 16 choices
-- `081.png` tablet: Settings › Privacy and security › Hide from screenshots (switched)
+- `084.png` tablet: Settings › Privacy and security › Hide from screenshots (switched)
   - Hide from screenshots: switched on, then back
-  - Help: opened another app or Android's own screen
-- `082.png` tablet: Settings › About
+  - Help: did nothing on screen
+- `085.png` tablet: Settings › About
   - About: opened About
-- `083.png` tablet: Settings › About › App version, 0.22.0 (over the page)
+- `086.png` tablet: Settings › About › App version, 0.22.0 (over the page)
   - App version, 0.22.0: changed the page
-- `084.png` tablet: Settings › About › Core version, 0.32.0 (over the page)
+- `087.png` tablet: Settings › About › Core version, 0.32.0 (over the page)
   - Core version, 0.32.0: changed the page
   - Made by, Plenty Software: opened another app or Android's own screen
   - What's new: opened another app or Android's own screen
