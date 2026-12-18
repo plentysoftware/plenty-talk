@@ -348,16 +348,10 @@ pub fn text_buttons(k: &Kept, address: &str, code: Option<&str>) -> TextButtons 
         && !address.chars().any(char::is_alphabetic)
         && !talk::numbers::hidden(address);
     let reply = answerable.then(|| {
-        let kept = k
-            .get(talk::settings::MESSAGE_EXTRAS, "quick_replies")
-            .map(|v| match v {
-                serde_json::Value::String(s) => s,
-                v => v.to_string(),
-            });
         (
             format!("reply:{address}"),
             w("talk_reply"),
-            talk::extras::replies(kept.as_deref()),
+            k.quick_replies(),
         )
     });
     let mut actions = Vec::new();

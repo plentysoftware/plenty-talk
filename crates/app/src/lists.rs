@@ -199,13 +199,7 @@ pub(crate) fn clear_calls(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui) {
 
 /// The quick replies: 0.20.4's five until the person changes the list.
 pub(crate) fn replies(u: &Ui) -> Vec<String> {
-    let kept =
-        u.k.get(talk::settings::MESSAGE_EXTRAS, "quick_replies")
-            .map(|v| match v {
-                serde_json::Value::String(s) => s,
-                v => v.to_string(),
-            });
-    talk::extras::replies(kept.as_deref())
+    u.k.quick_replies()
 }
 
 fn conversation(u: &Ui, thread: &str) -> Option<Conversation> {
