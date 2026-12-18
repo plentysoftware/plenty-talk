@@ -201,8 +201,8 @@ The app's language: en-AU.
   - About: opened About
 - `087.png` small-phone: Settings › About › App version, 0.22.0 (over the page)
   - App version, 0.22.0: changed the page
-- `088.png` small-phone: Settings › About › Core version, 0.32.0 (over the page)
-  - Core version, 0.32.0: changed the page
+- `088.png` small-phone: Settings › About › Core version, 0.33.0 (over the page)
+  - Core version, 0.33.0: changed the page
   - Made by, Plenty Software: opened another app or Android's own screen
   - What's new: opened another app or Android's own screen
   - Privacy: opened another app or Android's own screen
