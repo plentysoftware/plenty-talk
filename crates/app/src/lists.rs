@@ -197,8 +197,15 @@ pub(crate) fn clear_calls(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui) {
     delete_lines(win, phone, u, &all);
 }
 
-fn replies(u: &Ui) -> Vec<String> {
-    talk::extras::quick_replies(&extras_text(u, "quick_replies")).unwrap_or_default()
+/// The quick replies: 0.20.4's five until the person changes the list.
+pub(crate) fn replies(u: &Ui) -> Vec<String> {
+    let kept =
+        u.k.get(talk::settings::MESSAGE_EXTRAS, "quick_replies")
+            .map(|v| match v {
+                serde_json::Value::String(s) => s,
+                v => v.to_string(),
+            });
+    talk::extras::replies(kept.as_deref())
 }
 
 fn conversation(u: &Ui, thread: &str) -> Option<Conversation> {
@@ -588,7 +595,11 @@ pub(crate) fn act(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, what: &str
                     }
                     refresh(win, phone, u, &which);
                 }
-                _ => done(win, "talk_voicemail_fetching"),
+                // not on the phone yet: the carrier's voicemail app is asked for it (as 0.20.4)
+                _ => {
+                    phone.fetch_voicemail(&uri);
+                    done(win, "talk_voicemail_fetching");
+                }
             }
         }
         "vm_words" => words(win, phone, arg),

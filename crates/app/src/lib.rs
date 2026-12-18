@@ -106,6 +106,17 @@ pub trait AppPhone {
     fn delete_calls(&self, _ids: &[String]) -> bool {
         false
     }
+    /// Asks the carrier's voicemail app to fetch a voicemail's recording that isn't on the phone yet.
+    fn fetch_voicemail(&self, _uri: &str) -> bool {
+        false
+    }
+    /// A conversation opened: its texts from `address` marked read in Android's store, and its notification gone.
+    fn conversation_read(&self, _address: &str) {}
+    /// Where the app was asked to open since it was last asked, when Android handed it a new intent while it was
+    /// open (see [`go_to`]); `None` when nothing new came.
+    fn new_opening(&self) -> Option<Option<String>> {
+        None
+    }
     /// Deletes rows from one of Android's stores (a text, a conversation); false when it couldn't.
     fn delete_rows(&self, _uri: &str, _filter: &str, _args: &[&str]) -> bool {
         false
@@ -462,6 +473,9 @@ pub struct Ui {
     more: more::More,
     /// The join link on the join screen.
     join_link: Option<plenty_sync::link::JoinLink>,
+    /// The call screen's buttons, in order (`answers::CallButton`'s ids), and the call shown.
+    call_keys: Vec<&'static str>,
+    call_main: String,
     phone: Rc<dyn AppPhone>,
 }
 
@@ -1137,12 +1151,22 @@ fn open_conversation(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, c: Conv
     win.set_conv_title(title.join(", ").into());
     win.set_conv_line(talk::numbers::format_au(&first).into());
     win.set_bubbles(model(bubbles));
-    let replies = talk::extras::quick_replies(
-        &u.k.get(talk::settings::MESSAGE_EXTRAS, "quick_replies")
-            .and_then(|v| v.as_str().map(str::to_string))
-            .unwrap_or_default(),
-    )
-    .unwrap_or_default();
+    // 0.20.4's five until the person changes the list
+    let replies = lists::replies(u);
+    // opening a conversation reads it: its texts marked read in Android's store, and its notification gone
+    let unread = texts
+        .iter()
+        .find(|t| t.kind == 1 && !t.read)
+        .map(|t| t.address.clone())
+        .or_else(|| {
+            mms.iter()
+                .any(|m| !m.mine && !m.read)
+                .then(|| c.numbers.first().cloned())
+                .flatten()
+        });
+    if let Some(a) = unread {
+        phone.conversation_read(&a);
+    }
     win.set_quick_replies(model(replies.into_iter().map(SharedString::from).collect()));
     win.set_draft_hint(w("talk_text_message").into());
     win.set_can_call(u.f.calls());
@@ -1317,6 +1341,7 @@ fn refresh_call_state(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui) {
     let calls = talk_logic::answers::bar_calls(&now, &|n: &str| u.name_for(n));
     match callbar::show(&calls, phone.now()) {
         Show::Nothing => {
+            win.set_call_pad(false);
             win.set_bar_shown(false);
             u.ringing_shown = None;
             if win.get_screen() == screen::CALL {
@@ -1334,6 +1359,7 @@ fn refresh_call_state(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui) {
             };
             let (initial, colour, ink) = person_line(u, &number, &title);
             win.set_call_ringing(true);
+            win.set_call_pad(false);
             win.set_call_top(w("talk_incoming_call").into());
             win.set_call_name(title.into());
             win.set_call_number(talk::numbers::format_au(&number).into());
@@ -1364,51 +1390,18 @@ fn refresh_call_state(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui) {
                 slint::Image::load_from_svg_data(plenty_ui::icons::svg(n).unwrap_or_default())
                     .unwrap_or_default()
             };
-            let main = now.calls.iter().find(|c| c.id == b.call);
-            let two = now.calls.iter().filter(|c| c.state != "ended").count() > 1;
-            let keys = vec![
-                CallKey {
-                    icon: icon("mute"),
-                    label: w("talk_mute").into(),
-                    on: now.muted,
-                    enabled: true,
-                },
-                CallKey {
-                    icon: icon("dialpad"),
-                    label: w("talk_keypad").into(),
-                    on: false,
-                    enabled: true,
-                },
-                CallKey {
-                    icon: icon("speaker"),
-                    label: w("talk_speaker").into(),
-                    on: now.route == "speaker",
-                    enabled: true,
-                },
-                CallKey {
-                    icon: icon("hold"),
-                    label: w("talk_hold").into(),
-                    on: main.is_some_and(|c| c.state == "holding"),
-                    enabled: main.is_some_and(|c| c.can_hold),
-                },
-                CallKey {
-                    icon: icon("add-call"),
-                    label: w("talk_add_call").into(),
-                    on: false,
-                    enabled: true,
-                },
-                CallKey {
-                    icon: icon(if two { "merge" } else { "swap" }),
-                    label: w(if main.is_some_and(|c| c.conference) {
-                        "talk_swap"
-                    } else {
-                        "talk_merge"
-                    })
-                    .into(),
-                    on: false,
-                    enabled: two || main.is_some_and(|c| c.can_merge || c.can_swap),
-                },
-            ];
+            let buttons = talk_logic::answers::call_buttons(&now, &b.call);
+            u.call_keys = buttons.iter().map(|x| x.id).collect();
+            u.call_main = b.call.clone();
+            let keys: Vec<CallKey> = buttons
+                .iter()
+                .map(|x| CallKey {
+                    icon: icon(x.icon),
+                    label: w(x.word).into(),
+                    on: x.on,
+                    enabled: x.enabled,
+                })
+                .collect();
             win.set_call_keys(model(keys));
         }
     }
@@ -1822,7 +1815,77 @@ fn after_join(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui) {
     }
 }
 
-/// Starts the app on its window. `opened`: where it was asked to open (`call` from the call notification).
+/// Where the app was asked to open, on start or while it was open (Android's new intent): `call` (the call
+/// notification), `calls` (the missed-call notification), `dial:<number>` (a `tel:` link: the dialpad with the
+/// number, as 0.20.4's), `text:<number>` and a new line and words (an `sms:`/`smsto:` link or a new text's
+/// notification: that conversation, the words in its box), `share:<words>` (words shared to the app: a new text
+/// with them), or a join link.
+pub(crate) fn go_to(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, place: &str) {
+    if place == "call" {
+        u.before_call = win.get_screen().clamp(screen::TABS, screen::CONTACT);
+        refresh_calls(win, phone, u);
+        win.set_screen(screen::CALL);
+    } else if place == "calls" {
+        if let Some(i) = u.tabs.iter().position(|t| *t == TalkTab::Calls) {
+            win.set_tab(i as i32);
+            reload(win, phone, u);
+            win.set_screen(screen::TABS);
+        }
+    } else if let Some(n) = place.strip_prefix("dial:") {
+        if u.f.calls() {
+            u.dial = talk::numbers::dialable(n);
+            show_dialpad(win, u);
+            u.before_sub = screen::TABS;
+            win.set_screen(screen::DIALPAD);
+        }
+    } else if let Some(rest) = place.strip_prefix("text:") {
+        let (n, words) = rest.split_once('\n').unwrap_or((rest, ""));
+        if u.f.texting() && !n.trim().is_empty() {
+            if u.convs.is_empty() {
+                load_conversations(phone, u);
+            }
+            if !words.is_empty() {
+                u.more.forward = Some(words.to_string());
+            }
+            text_number(win, phone, u, n);
+        }
+    } else if let Some(words) = place.strip_prefix("share:") {
+        if u.f.texting() {
+            u.more.forward = Some(words.to_string());
+            lists::open(win, phone, u, talk_logic::lists::kind::NEW_CONVERSATION, "");
+        }
+    } else if let Some(link) = place.strip_prefix(JOIN_PLACE) {
+        start_join(win, phone, u, link);
+    }
+}
+
+/// Opens the conversation with a number (a new one when there's none yet).
+pub(crate) fn text_number(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, n: &str) {
+    let found = u
+        .convs
+        .iter()
+        .find(|c| c.numbers.iter().any(|x| talk::numbers::same(x, n)))
+        .cloned();
+    let c = found.unwrap_or(Conversation {
+        thread: 0,
+        numbers: vec![n.to_string()],
+        ..Conversation::default()
+    });
+    open_conversation(win, phone, u, c);
+}
+
+/// The app came back to the front: a new intent (a link, a notification, a share while it was open) is followed.
+pub(crate) fn resumed() {
+    more::with_app(|win, phone, u| {
+        if let Some(Some(place)) = phone.new_opening() {
+            if u.k.opened {
+                go_to(win, phone, u, &place);
+            }
+        }
+    });
+}
+
+/// Starts the app on its window. `opened`: where it was asked to open (see [`go_to`]).
 pub fn run(win: &TalkWindow, phone: Rc<dyn AppPhone>, opened: Option<String>) {
     let f = Flavour::from_package(&phone.package());
     let (bar, accent) = f.colours();
@@ -1870,6 +1933,8 @@ pub fn run(win: &TalkWindow, phone: Rc<dyn AppPhone>, opened: Option<String>) {
         over_lock: false,
         more: more::More::default(),
         join_link: None,
+        call_keys: Vec::new(),
+        call_main: String::new(),
         phone: phone.clone(),
     }));
     // the person's own look (Make it yours, Accessibility), as 0.20.4 kept it
@@ -1928,6 +1993,8 @@ pub fn run(win: &TalkWindow, phone: Rc<dyn AppPhone>, opened: Option<String>) {
         (TalkWindow::set_w_decline, "talk_decline"),
         (TalkWindow::set_w_end, "talk_end_call"),
         (TalkWindow::set_w_silence, "talk_silence"),
+        (TalkWindow::set_w_hide_keypad, "talk_hide_keypad"),
+        (TalkWindow::set_w_reply_with_text, "talk_reply_with_text"),
         (TalkWindow::set_w_mute, "talk_mute"),
         (TalkWindow::set_w_speaker, "talk_speaker"),
         (TalkWindow::set_w_cancel, "cancel"),
@@ -1972,13 +2039,12 @@ pub fn run(win: &TalkWindow, phone: Rc<dyn AppPhone>, opened: Option<String>) {
                 win.set_screen(screen::DIALPAD);
             }
         }
-        if opened.as_deref() == Some("call") {
-            s.before_call = win.get_screen();
-            refresh_calls(win, phone.as_ref(), &mut s);
-            win.set_screen(screen::CALL);
-        }
-        if let Some(link) = opened.as_deref().and_then(|o| o.strip_prefix(JOIN_PLACE)) {
-            start_join(win, phone.as_ref(), &mut s, link);
+        if let Some(place) = opened.as_deref() {
+            if s.k.opened {
+                go_to(win, phone.as_ref(), &mut s, place);
+            } else if let Some(link) = place.strip_prefix(JOIN_PLACE) {
+                start_join(win, phone.as_ref(), &mut s, link);
+            }
         }
     }
     // Hide from screenshots, the scheduled texts set again, App lock
@@ -2476,41 +2542,99 @@ fn wire(win: &TalkWindow, phone: Rc<dyn AppPhone>, u: Shared) {
     }));
     win.on_call_key(with1!(|w, p, s, i: i32| {
         let now = p.calls_now();
-        match i {
-            0 => p.mute(!now.muted),
-            2 => p.route(if now.route == "speaker" {
-                "earpiece"
-            } else {
-                "speaker"
-            }),
-            3 => {
-                let held = now.calls.iter().any(|c| c.state == "holding");
-                p.act("", if held { "unhold" } else { "hold" }, "");
+        let Some(key) = s.call_keys.get(i as usize).copied() else {
+            return;
+        };
+        match key {
+            "mute" => p.mute(!now.muted),
+            // the keypad over the call screen: each key a tone down the line (0.20.4's in-call dialpad)
+            "keypad" => {
+                w.set_call_pad_typed(SharedString::new());
+                w.set_call_pad(true);
             }
-            4 => {
+            "speaker" => match talk_logic::answers::sound_places(&now) {
+                // a Bluetooth or wired headset too: where the sound goes, chosen
+                Some(places) => {
+                    let ids: Vec<String> = places.iter().map(|x| x.0.clone()).collect();
+                    shared_rows::choose(
+                        &w,
+                        &talk_logic::w("talk_sound_to"),
+                        places.into_iter().map(|x| x.1).collect(),
+                        move |_w, p, _s, i| {
+                            if let Some(r) = ids.get(i) {
+                                p.route(r);
+                            }
+                        },
+                    );
+                }
+                None => p.route(if now.route == "speaker" {
+                    "earpiece"
+                } else {
+                    "speaker"
+                }),
+            },
+            "hold" => {
+                let main = s.call_main.clone();
+                let held = now
+                    .calls
+                    .iter()
+                    .any(|c| c.id == main && c.state == "holding");
+                p.act(&main, if held { "unhold" } else { "hold" }, "");
+            }
+            "add" => {
+                s.dial.clear();
                 show_dialpad(&w, &s);
                 s.before_sub = screen::TABS;
                 w.set_screen(screen::DIALPAD);
             }
-            5 if !now.calls.iter().any(|c| c.state == "holding")
-                && now.calls.iter().any(|c| !c.parent.is_empty()) =>
+            // two calls: the one on hold comes back and the other waits (Android swaps them); a group call that
+            // lets it: its own swap
+            "swap" => match now
+                .calls
+                .iter()
+                .find(|c| c.state == "holding" && c.parent.is_empty())
             {
-                // a group call and nothing to swap with: Manage
-                lists::open(&w, p, &mut s, talk_logic::lists::kind::CONFERENCE, "");
+                Some(held) => {
+                    p.act(&held.id, "unhold", "");
+                }
+                None => {
+                    p.act("", "swap", "");
+                }
+            },
+            "merge" => {
+                p.act("", "merge", "");
             }
-            5 => {
-                p.act(
-                    "",
-                    if now.calls.iter().any(|c| c.conference) {
-                        "swap"
-                    } else {
-                        "merge"
-                    },
-                    "",
-                );
-            }
+            "manage" => lists::open(&w, p, &mut s, talk_logic::lists::kind::CONFERENCE, ""),
             _ => {}
         }
+    }));
+    // the keypad on the call screen: a tone for each key, as long as it's held (a short press: a short tone)
+    win.on_call_pad_key(with1!(|w, p, s, k: SharedString| {
+        let typed = format!("{}{}", w.get_call_pad_typed(), k);
+        w.set_call_pad_typed(typed.into());
+        p.act("", "keydown", k.as_str());
+        let phone = s.phone.clone();
+        slint::Timer::single_shot(std::time::Duration::from_millis(180), move || {
+            phone.act("", "keyup", "");
+        });
+    }));
+    // Reply with a text on an incoming call: the call is declined and the reply chosen goes as a text
+    win.on_call_reply(with!(|w, p, s| {
+        let replies = lists::replies(&s);
+        if replies.is_empty() {
+            p.act("", "reply", "");
+            return;
+        }
+        shared_rows::choose(
+            &w,
+            &talk_logic::w("talk_reply_with_text"),
+            replies.clone(),
+            move |_w, p, _s, i| {
+                if let Some(r) = replies.get(i) {
+                    p.act("", "reply", r);
+                }
+            },
+        );
     }));
     win.on_ask_add_pressed(with!(|w, p, s| {
         w.set_ask_open(false);

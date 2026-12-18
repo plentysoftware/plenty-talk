@@ -120,10 +120,7 @@ impl AppPhone for Android {
         telecom::place_call(self.0, number, "")
     }
     fn act(&self, id: &str, what: &str, key: &str) -> bool {
-        if what == "silence" {
-            // Silence: the ringing stops, the call stays (Android's own silence for the default phone app)
-            return telecom::act(self.0, id, "keyup", key);
-        }
+        // Silence: the ringing stops, the call stays (Telecom's silenceRinger, the default phone app's)
         telecom::act(self.0, id, what, key)
     }
     fn mute(&self, on: bool) {
@@ -374,6 +371,16 @@ impl AppPhone for Android {
     fn delete_rows(&self, uri: &str, filter: &str, args: &[&str]) -> bool {
         rows::delete(self.0, uri, filter, args).is_some()
     }
+    fn fetch_voicemail(&self, uri: &str) -> bool {
+        telecom::fetch_voicemail(self.0, uri)
+    }
+    fn new_opening(&self) -> Option<Option<String>> {
+        plenty_shell::widget::took_new_intent(self.0).then(|| opening(self.0))
+    }
+    fn conversation_read(&self, address: &str) {
+        mark_read(self.0, address);
+        let _ = plenty_shell::notify::cancel(self.0, text_note(address));
+    }
     fn joined(&self) -> bool {
         client(self.0).is_some_and(|c| c.is_joined())
     }
@@ -523,7 +530,11 @@ fn telecom_hook(e: &Event, p: &ShellPhone) -> Option<String> {
             let k = kept(p);
             let t: SmsIn = telecom::parse(&e.json);
             let name = name_of(p, &t.address);
-            let a = answers::text_in(&k, &t, name.is_some(), false, &cc);
+            // a muted conversation keeps the text and stays quiet (Mute 1 to 24 hours or until unmuted)
+            let muted = texting::thread(p, std::slice::from_ref(&t.address)).is_some_and(|th| {
+                talk::extras::muted(&extras_text(&k, "muted"), now()).contains_key(&th)
+            });
+            let a = answers::text_in(&k, &t, name.is_some(), muted, &cc);
             if a.keep
                 && rows::insert(
                     p,
@@ -541,17 +552,25 @@ fn telecom_hook(e: &Event, p: &ShellPhone) -> Option<String> {
                 if !warning.is_empty() {
                     title = format!("{title} · {warning}");
                 }
-                let id = (talk::colour::java_hash(&t.address) & 0x3fff_ffff) | 1;
-                let _ = plenty_shell::notify::show(
-                    p,
-                    &plenty_shell::notify::Note {
-                        id,
-                        channel,
-                        title,
-                        text: t.body.clone(),
-                        actions: Vec::new(),
-                    },
-                );
+                // Reply in the notification (the quick replies offered), Copy the code, Mark as read: 0.20.4's
+                let b = answers::text_buttons(&k, &t.address, a.code.as_deref());
+                let note = plenty_shell::notify::Notice {
+                    id: text_note(&t.address),
+                    channel,
+                    title,
+                    text: t.body.clone(),
+                    actions: b.actions,
+                    open: format!("text:{}", t.address),
+                    ..plenty_shell::notify::Notice::default()
+                };
+                let _ = match b.reply {
+                    Some((id, label, choices)) => plenty_shell::notify::show_with_reply(
+                        p,
+                        &note,
+                        &plenty_shell::notify::Reply { id, label, choices },
+                    ),
+                    None => plenty_shell::notify::show_notice(p, &note),
+                };
             }
             None
         }
@@ -732,7 +751,11 @@ fn keep_mms_in(p: &ShellPhone, m: &talk::mms::Pdu) {
     } else {
         words.join(" ")
     };
-    let id = (talk::colour::java_hash(&from) & 0x3fff_ffff) | 1;
+    let muted = talk::extras::muted(&extras_text(&kept(p), "muted"), now()).contains_key(&thread);
+    if muted {
+        return;
+    }
+    let id = text_note(&from);
     let _ = plenty_shell::notify::show(
         p,
         &plenty_shell::notify::Note {
@@ -1276,8 +1299,54 @@ fn door_hook(_p: &ShellPhone) -> Option<Box<dyn plenty_shell::family::Door + '_>
     None
 }
 
-/// A notification's button: the missed-call notification's Call back and Text.
+/// A new text's notification number: one for each sender, so a second text replaces the first.
+pub(crate) fn text_note(address: &str) -> i32 {
+    (talk::colour::java_hash(address) & 0x3fff_ffff) | 1
+}
+
+/// A texts' extras setting (`plenty_message_extras`) as text.
+fn extras_text(k: &Kept, key: &str) -> String {
+    match k.get(talk::settings::MESSAGE_EXTRAS, key) {
+        Some(serde_json::Value::String(s)) => s,
+        Some(v) => v.to_string(),
+        None => String::new(),
+    }
+}
+
+/// Marks a conversation's texts and picture messages from `address` as read in Android's store.
+fn mark_read(p: &ShellPhone, address: &str) {
+    let Some(thread) = texting::thread(p, &[address.to_string()]) else {
+        return;
+    };
+    let th = thread.to_string();
+    let mut v = Map::new();
+    v.insert("read".into(), json!(1));
+    v.insert("seen".into(), json!(1));
+    let _ = rows::update(p, "content://sms", &v, "thread_id = ? AND read = 0", &[&th]);
+    let _ = rows::update(p, "content://mms", &v, "thread_id = ? AND read = 0", &[&th]);
+}
+
+/// A notification's button: the missed-call notification's Call back and Text, and a new text's Reply (the words
+/// typed come after the id, on a new line), Copy the code and Mark as read.
 fn notification_hook(action: &str, note: i32, p: &ShellPhone) {
+    if let Some(rest) = action.strip_prefix("reply:") {
+        let (to, words) = rest.split_once('\n').unwrap_or((rest, ""));
+        if !words.trim().is_empty() && !send(p, to, words.trim()) {
+            p.log("reply: the text couldn't be sent");
+        }
+        mark_read(p, to);
+        let _ = plenty_shell::notify::cancel(p, note);
+        return;
+    }
+    if let Some(code) = action.strip_prefix("code:") {
+        let _ = plenty_shell::crash::copy_details(p, &w("talk_code"), code);
+        return;
+    }
+    if let Some(from) = action.strip_prefix("read:") {
+        mark_read(p, from);
+        let _ = plenty_shell::notify::cancel(p, note);
+        return;
+    }
     if let Some(n) = action.strip_prefix("callback:") {
         let _ = plenty_shell::notify::cancel(p, note);
         telecom::missed_seen(p);
@@ -1297,21 +1366,47 @@ fn notification_hook(action: &str, note: i32, p: &ShellPhone) {
 #[no_mangle]
 fn android_main(app: slint::android::AndroidApp) {
     let app2 = app.clone();
-    if slint::android::init(app).is_err() {
+    // Resume: a new intent (a link, a notification, words shared while the app was open) comes before it
+    let listened = slint::android::init_with_event_listener(app, |e| {
+        use slint::android::android_activity::{MainEvent, PollEvent};
+        if let PollEvent::Main(MainEvent::Resume { .. }) = e {
+            crate::resumed();
+        }
+    });
+    if listened.is_err() {
         return;
     }
     let Ok(phone) = ShellPhone::kept(&app2) else {
         return;
     };
-    let opened = plenty_shell::widget::opened_at(phone, &[]).or_else(|| {
-        // a plentyconnect://join link (the server's QR code, opened by the camera, or a link tapped)
-        plenty_shell::widget::opened_link(phone, "plentyconnect")
-            .map(|l| format!("{}{l}", crate::JOIN_PLACE))
-    });
+    let opened = opening(phone);
     if let Ok(win) = TalkWindow::new() {
         crate::run(&win, Rc::new(Android(phone)), opened);
         let _ = slint::ComponentHandle::run(&win);
     }
+}
+
+/// Where the app was asked to open (`crate::go_to`): a notification's place, a `plentyconnect://join` link (the
+/// server's QR code, opened by the camera, or a link tapped), a `tel:` link (Android's dialling, another app's call
+/// button), an `sms:`/`smsto:`/`mms:`/`mmsto:` link (another app's text button), or words shared to the app.
+fn opening(p: &ShellPhone) -> Option<String> {
+    use plenty_shell::widget::{opened_at, opened_link, opened_text};
+    if let Some(at) = opened_at(p, &[]) {
+        return Some(at);
+    }
+    if let Some(l) = opened_link(p, "plentyconnect") {
+        return Some(format!("{}{l}", crate::JOIN_PLACE));
+    }
+    if let Some(l) = opened_link(p, "tel") {
+        return Some(format!("dial:{}", talk_logic::rows::link_parts(&l).0));
+    }
+    for scheme in ["smsto", "sms", "mmsto", "mms"] {
+        if let Some(l) = opened_link(p, scheme) {
+            let (number, body) = talk_logic::rows::link_parts(&l);
+            return Some(format!("text:{number}\n{body}"));
+        }
+    }
+    opened_text(p).map(|t| format!("share:{t}"))
 }
 
 /// Sets every scheduled text as a quiet reminder (nothing shows; the hook below sends it).
