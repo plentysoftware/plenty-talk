@@ -11,234 +11,255 @@ The app's language: en-AU.
 - `001.png` dark: first open 1
 - `002.png` dark: first open 2
 - `003.png` dark: first open 3
-- `004.png` dark: main screen
-- `005.png` dark: Settings
-- `006.png` dark: Settings › Plenty Connect
+- `004.png` dark: Join Plenty Connect
+- `005.png` dark: Join Plenty Connect › why the camera
+  - (Android asked for the camera: Don't allow)
+- `006.png` dark: Join Plenty Connect, the camera refused or none
+  - Join Plenty Connect: Scan and Paste together; backed out to Plenty Connect
+- `007.png` dark: main screen
+- `008.png` dark: Settings
+- `009.png` dark: Settings › Plenty Connect
   - Plenty Connect: opened Plenty Connect
-- `007.png` dark: Settings › Plenty Connect › Paste a join link (over the page)
-  - Paste a join link: opened a dialog
-- `008.png` dark: Settings › Other ways to sync
+- `010.png` dark: Settings › Plenty Connect › Join Plenty Connect
+  - Join Plenty Connect: opened Join Plenty Connect (walked on its own above), then back
+- `011.png` dark: Settings › Other ways to sync
   - Other ways to sync: opened Other ways to sync
-- `009.png` dark: Settings › Other ways to sync › Sync with another device, Off
+- `012.png` dark: Settings › Other ways to sync › Sync with another device, Off
   - Sync with another device, Off: opened Sync with another device
-- `010.png` dark: Settings › Other ways to sync › Sync with another device, Off › Pair a device
+- `013.png` dark: Settings › Other ways to sync › Sync with another device, Off › Pair a device
   - Pair a device: opened Pair a device
-- `011.png` dark: Settings › Other ways to sync › Sync through a folder, Off
+- `014.png` dark: Settings › Other ways to sync › Sync through a folder, Off
   - Sync through a folder, Off: opened Sync through a folder
   - Choose folder, None: opened another app or Android's own screen
   - Lock the sync files, With the backup password: did nothing on screen
-- `012.png` dark: Settings › Your data
+- `015.png` dark: Settings › Your data
   - Your data: opened Your data
   - Choose what to export: opened another app or Android's own screen
   - Choose what to import: opened another app or Android's own screen
-- `013.png` dark: Settings › Your data › Transfer between devices
+- `016.png` dark: Settings › Your data › Transfer between devices
   - Transfer between devices: opened Move your data
   - Save to a folder: opened another app or Android's own screen
   - Share: opened another app or Android's own screen
-- `014.png` dark: Settings › Your data › Transfer between devices › Send to a device nearby (over the page)
+- `017.png` dark: Settings › Your data › Transfer between devices › Send to a device nearby (over the page)
   - Send to a device nearby: opened a dialog
   - From a file: opened another app or Android's own screen
   - What's stored: did nothing on screen
-- `015.png` dark: Settings › Backups
+- `018.png` dark: Settings › Backups
   - Backups: opened Backups
   - Backup folder, Not chosen: opened another app or Android's own screen
-- `016.png` dark: Settings › Backups › How often, Off (over the page)
+- `019.png` dark: Settings › Backups › How often, Off (over the page)
   - How often, Off: opened a dialog
-- `017.png` dark: Settings › Backups › Keep, The newest 7 (a list of 9)
+- `020.png` dark: Settings › Backups › Keep, The newest 7 (a list of 9)
   - Keep, The newest 7: opened a list of 9 choices
-- `018.png` dark: Settings › Backups › Password for backups (switched)
+- `021.png` dark: Settings › Backups › Password for backups (switched)
   - Password for backups: switched on, then back
-- `019.png` dark: Settings › Backups › Back up now, Never (over the page)
+- `022.png` dark: Settings › Backups › Back up now, Never (over the page)
   - Back up now, Never: changed the page
-- `020.png` dark: Settings › Recycle bin
+- `023.png` dark: Settings › Recycle bin
   - Recycle bin: opened Recycle bin
-- `021.png` dark: Settings › Recycle bin › Use the recycle bin (switched)
+- `024.png` dark: Settings › Recycle bin › Use the recycle bin (switched)
   - Use the recycle bin: switched (no change shown), then back
-- `022.png` dark: Settings › Tabs
+- `025.png` dark: Settings › Tabs
   - Tabs: opened Tabs
-- `023.png` dark: Settings › Tabs › Show the Calls tab (switched)
+- `026.png` dark: Settings › Tabs › Show the Calls tab (switched)
   - Show the Calls tab: switched on, then back
-- `024.png` dark: Settings › Tabs › Show the Contacts tab (switched)
+- `027.png` dark: Settings › Tabs › Show the Contacts tab (switched)
   - Show the Contacts tab: switched on, then back
-- `025.png` dark: Settings › Tabs › Open on, The tab used last (over the page)
+- `028.png` dark: Settings › Tabs › Open on, The tab used last (over the page)
   - Open on, The tab used last: opened a dialog
-- `026.png` dark: Settings › Calls and dialpad
+- `029.png` dark: Settings › Calls and dialpad
   - Calls and dialpad: opened Calls and dialpad
-- `027.png` dark: Settings › Calls and dialpad › Show "Needs you" (switched)
+- `030.png` dark: Settings › Calls and dialpad › Show "Needs you" (switched)
   - Show "Needs you": switched on, then back
-- `028.png` dark: Settings › Calls and dialpad › Group calls from the same person (switched)
+- `031.png` dark: Settings › Calls and dialpad › Group calls from the same person (switched)
   - Group calls from the same person: switched on, then back
-- `029.png` dark: Settings › Calls and dialpad › Ask before calling (switched)
+- `032.png` dark: Settings › Calls and dialpad › Ask before calling (switched)
   - Ask before calling: switched on, then back
-- `030.png` dark: Settings › Calls and dialpad › Turn the screen off at your ear (switched)
+- `033.png` dark: Settings › Calls and dialpad › Turn the screen off at your ear (switched)
   - Turn the screen off at your ear: switched on, then back
-- `031.png` dark: Settings › Calls and dialpad › Tap to answer (switched)
+- `034.png` dark: Settings › Calls and dialpad › Tap to answer (switched)
   - Tap to answer: switched on, then back
-- `032.png` dark: Settings › Calls and dialpad › Incoming calls full screen (switched)
+- `035.png` dark: Settings › Calls and dialpad › Incoming calls full screen (switched)
   - Incoming calls full screen: switched on, then back
-- `033.png` dark: Settings › Calls and dialpad › Speed dial
+- `036.png` dark: Settings › Calls and dialpad › Speed dial
   - Speed dial: opened Speed dial
-- `034.png` dark: Settings › Calls and dialpad › Speed dial › Set (over the page)
+- `037.png` dark: Settings › Calls and dialpad › Speed dial › Set (over the page)
   - Set: changed the page
-- `035.png` dark: Settings › Calls and dialpad › Speed dial › 2, Not set
+- `038.png` dark: Settings › Calls and dialpad › Speed dial › 2, Not set
   - 2, Not set: opened Speed dial 2
-- `036.png` dark: Settings › Calls and dialpad › Speed dial › 3, Not set
+- `039.png` dark: Settings › Calls and dialpad › Speed dial › 3, Not set
   - 3, Not set: opened Speed dial 3
-- `037.png` dark: Settings › Calls and dialpad › Speed dial › 4, Not set
+- `040.png` dark: Settings › Calls and dialpad › Speed dial › 4, Not set
   - 4, Not set: opened Speed dial 4
-- `038.png` dark: Settings › Calls and dialpad › Speed dial › 5, Not set
+- `041.png` dark: Settings › Calls and dialpad › Speed dial › 5, Not set
   - 5, Not set: opened Speed dial 5
-- `039.png` dark: Settings › Calls and dialpad › Speed dial › 6, Not set
+- `042.png` dark: Settings › Calls and dialpad › Speed dial › 6, Not set
   - 6, Not set: opened Speed dial 6
-- `040.png` dark: Settings › Calls and dialpad › Speed dial › 7, Not set
+- `043.png` dark: Settings › Calls and dialpad › Speed dial › 7, Not set
   - 7, Not set: opened Speed dial 7
-- `041.png` dark: Settings › Calls and dialpad › Speed dial › 8, Not set
+- `044.png` dark: Settings › Calls and dialpad › Speed dial › 8, Not set
   - 8, Not set: opened Speed dial 8
-- `042.png` dark: Settings › Calls and dialpad › Speed dial › 9, Not set
+- `045.png` dark: Settings › Calls and dialpad › Speed dial › 9, Not set
   - 9, Not set: opened Speed dial 9
-- `043.png` dark: Settings › Calls and dialpad › Open the dialpad when the app opens (switched)
+- `046.png` dark: Settings › Calls and dialpad › Open the dialpad when the app opens (switched)
   - Open the dialpad when the app opens: switched on, then back
-- `044.png` dark: Settings › Calls and dialpad › Hide dialpad numbers (switched)
+- `047.png` dark: Settings › Calls and dialpad › Hide dialpad numbers (switched)
   - Hide dialpad numbers: switched on, then back
-- `045.png` dark: Settings › Calls and dialpad › Vibrate on key press (switched)
+- `048.png` dark: Settings › Calls and dialpad › Vibrate on key press (switched)
   - Vibrate on key press: switched on, then back
-- `046.png` dark: Settings › Calls and dialpad › Key tones (switched)
+- `049.png` dark: Settings › Calls and dialpad › Key tones (switched)
   - Key tones: switched on, then back
-- `047.png` dark: Settings › Voicemail
+- `050.png` dark: Settings › Voicemail
   - Voicemail: opened Voicemail
-- `048.png` dark: Settings › Voicemail › Voicemail messages
+- `051.png` dark: Settings › Voicemail › Voicemail messages
   - Voicemail messages: opened Voicemail messages
-- `049.png` dark: Settings › Contacts
+- `052.png` dark: Settings › Contacts
   - Contacts: opened Contacts
-- `050.png` dark: Settings › Contacts › Tapping a contact, Opens their page (over the page)
+- `053.png` dark: Settings › Contacts › Tapping a contact, Opens their page (over the page)
   - Tapping a contact, Opens their page: opened a dialog
   - Import contacts from a file: opened another app or Android's own screen
-- `051.png` dark: Settings › Contacts › Merge duplicate contacts (switched)
+- `054.png` dark: Settings › Contacts › Merge duplicate contacts (switched)
   - Merge duplicate contacts: switched on, then back
-- `052.png` dark: Settings › Contacts › Show private contacts (switched)
+- `055.png` dark: Settings › Contacts › Show private contacts (switched)
   - Show private contacts: switched on, then back
-- `053.png` dark: Settings › Contacts › Start names with surname (switched)
+- `056.png` dark: Settings › Contacts › Start names with surname (switched)
   - Start names with surname: switched on, then back
-- `054.png` dark: Settings › Contacts › Format phone numbers (switched)
+- `057.png` dark: Settings › Contacts › Format phone numbers (switched)
   - Format phone numbers: switched on, then back
-- `055.png` dark: Settings › Contacts › Only contacts with numbers (switched)
+- `058.png` dark: Settings › Contacts › Only contacts with numbers (switched)
   - Only contacts with numbers: switched on, then back
-- `056.png` dark: Settings › Contacts › Show contact photos (switched)
+- `059.png` dark: Settings › Contacts › Show contact photos (switched)
   - Show contact photos: switched on, then back
-- `057.png` dark: Settings › Contacts › Show numbers in the list (switched)
+- `060.png` dark: Settings › Contacts › Show numbers in the list (switched)
   - Show numbers in the list: switched on, then back
-- `058.png` dark: Settings › Contacts › Emergency contacts
+- `061.png` dark: Settings › Contacts › Emergency contacts
   - Emergency contacts: opened Emergency contacts
   - Your phone's emergency information: opened another app or Android's own screen
-- `059.png` dark: Settings › Contacts › Birthdays in Plenty Calendar (over the page)
+- `062.png` dark: Settings › Contacts › Birthdays in Plenty Calendar (over the page)
   - Birthdays in Plenty Calendar: opened a dialog
-- `060.png` dark: Settings › Contacts › Find duplicates
+- `063.png` dark: Settings › Contacts › Find duplicates
   - Find duplicates: opened Find duplicates
-  - Blocking and scams: did nothing on screen
-- `061.png` dark: Settings › Accounts
+- `064.png` dark: Settings › Blocking and scams
+  - Blocking and scams: opened Blocking and scams
+- `065.png` dark: Settings › Blocking and scams › Blocked numbers
+  - Blocked numbers: opened Blocked numbers
+  - Import blocked numbers: opened another app or Android's own screen
+- `066.png` dark: Settings › Blocking and scams › Block numbers not in contacts (switched)
+  - Block numbers not in contacts: switched on, then back
+- `067.png` dark: Settings › Blocking and scams › Block hidden numbers (switched)
+  - Block hidden numbers: switched on, then back
+- `068.png` dark: Settings › Blocking and scams › Silence unknown callers (switched)
+  - Silence unknown callers: switched on, then back
+- `069.png` dark: Settings › Blocking and scams › Check calls and texts for scams (switched)
+  - Check calls and texts for scams: switched on, then back
+- `070.png` dark: Settings › Blocking and scams › Send scam numbers to voicemail (switched)
+  - Send scam numbers to voicemail: switched on, then back
+- `071.png` dark: Settings › Accounts
   - Accounts: opened Accounts
-- `062.png` dark: Settings › Accounts › This phone, 0 shown (over the page)
+- `072.png` dark: Settings › Accounts › This phone, 0 shown (over the page)
   - This phone, 0 shown: changed the page
-- `063.png` dark: Settings › Accounts › This phone, Hidden (over the page)
+- `073.png` dark: Settings › Accounts › This phone, Hidden (over the page)
   - This phone, Hidden: changed the page
-- `064.png` dark: Settings › Accounts › New contacts go to, This phone (over the page)
+- `074.png` dark: Settings › Accounts › New contacts go to, This phone (over the page)
   - New contacts go to, This phone: opened a dialog
-- `065.png` dark: Settings › Notifications
+- `075.png` dark: Settings › Notifications
   - Notifications: opened Notifications
   - Notification settings: opened another app or Android's own screen
-- `066.png` dark: Settings › Permissions
+- `076.png` dark: Settings › Permissions
   - Permissions: opened Permissions
   - Contacts, Not allowed: opened another app or Android's own screen
   - Phone, Not allowed: opened another app or Android's own screen
   - Notifications, Allowed: opened another app or Android's own screen
   - App permissions: opened another app or Android's own screen
-- `067.png` dark: Settings › Make it yours
+- `077.png` dark: Settings › Make it yours
   - Make it yours: opened Make it yours
-- `068.png` dark: Settings › Make it yours › Theme, True black (over the page)
+- `078.png` dark: Settings › Make it yours › Theme, True black (over the page)
   - Theme, True black: opened a dialog
-- `069.png` dark: Settings › Make it yours › App colour (a list of 10)
+- `079.png` dark: Settings › Make it yours › App colour (a list of 10)
   - App colour: opened a list of 10 choices
   - Accent: did nothing on screen
-- `070.png` dark: Settings › Make it yours › Same colours in every Plenty app (switched)
+- `080.png` dark: Settings › Make it yours › Same colours in every Plenty app (switched)
   - Same colours in every Plenty app: switched on, then back
-- `071.png` dark: Settings › Make it yours › Style, Plenty (over the page)
+- `081.png` dark: Settings › Make it yours › Style, Plenty (over the page)
   - Style, Plenty: opened a dialog
-- `072.png` dark: Settings › Make it yours › Corners, Round (over the page)
+- `082.png` dark: Settings › Make it yours › Corners, Round (over the page)
   - Corners, Round: opened a dialog
-- `073.png` dark: Settings › Make it yours › Spacing, Normal (over the page)
+- `083.png` dark: Settings › Make it yours › Spacing, Normal (over the page)
   - Spacing, Normal: opened a dialog
-- `074.png` dark: Settings › Make it yours › Names under the tabs, Always (over the page)
+- `084.png` dark: Settings › Make it yours › Names under the tabs, Always (over the page)
   - Names under the tabs, Always: opened a dialog
-- `075.png` dark: Settings › Accessibility
+- `085.png` dark: Settings › Accessibility
   - Accessibility: opened Accessibility
-- `076.png` dark: Settings › Accessibility › Text size, Normal (over the page)
+- `086.png` dark: Settings › Accessibility › Text size, Normal (over the page)
   - Text size, Normal: opened a dialog
-- `077.png` dark: Settings › Accessibility › Bold text. Heavier letters everywhere, easier to read. (switched)
+- `087.png` dark: Settings › Accessibility › Bold text. Heavier letters everywhere, easier to read. (switched)
   - Bold text. Heavier letters everywhere, easier to read.: switched on, then back
-- `078.png` dark: Settings › Accessibility › Bold text (switched)
+- `088.png` dark: Settings › Accessibility › Bold text (switched)
   - Bold text: switched on, then back
-- `079.png` dark: Settings › Accessibility › High contrast (switched)
+- `089.png` dark: Settings › Accessibility › High contrast (switched)
   - High contrast: switched on, then back
-- `080.png` dark: Settings › Accessibility › Easier reading spacing. More space between letters and lines. Can help with dyslexia. (switched)
+- `090.png` dark: Settings › Accessibility › Easier reading spacing. More space between letters and lines. Can help with dyslexia. (switched)
   - Easier reading spacing. More space between letters and lines. Can help with dyslexia.: switched on, then back
-- `081.png` dark: Settings › Accessibility › Easier reading spacing (switched)
+- `091.png` dark: Settings › Accessibility › Easier reading spacing (switched)
   - Easier reading spacing: switched on, then back
-- `082.png` dark: Settings › Accessibility › Show ticks on switches (switched)
+- `092.png` dark: Settings › Accessibility › Show ticks on switches (switched)
   - Show ticks on switches: switched on, then back
-- `083.png` dark: Settings › Accessibility › Bigger buttons. Every button, tab and row at least finger-sized. (switched)
+- `093.png` dark: Settings › Accessibility › Bigger buttons. Every button, tab and row at least finger-sized. (switched)
   - Bigger buttons. Every button, tab and row at least finger-sized.: switched on, then back
-- `084.png` dark: Settings › Accessibility › Bigger buttons (switched)
+- `094.png` dark: Settings › Accessibility › Bigger buttons (switched)
   - Bigger buttons: switched on, then back
-- `085.png` dark: Settings › Accessibility › No swiping. Nothing happens by swiping; use the buttons instead. (switched)
+- `095.png` dark: Settings › Accessibility › No swiping. Nothing happens by swiping; use the buttons instead. (switched)
   - No swiping. Nothing happens by swiping; use the buttons instead.: switched on, then back
-- `086.png` dark: Settings › Accessibility › No swiping (switched)
+- `096.png` dark: Settings › Accessibility › No swiping (switched)
   - No swiping: switched on, then back
-- `087.png` dark: Settings › Accessibility › Less motion (switched)
+- `097.png` dark: Settings › Accessibility › Less motion (switched)
   - Less motion: switched on, then back
-- `088.png` dark: Settings › Accessibility › Messages stay longer. Short messages at the bottom of the screen stay longer. (switched)
+- `098.png` dark: Settings › Accessibility › Messages stay longer. Short messages at the bottom of the screen stay longer. (switched)
   - Messages stay longer. Short messages at the bottom of the screen stay longer.: switched on, then back
-- `089.png` dark: Settings › Accessibility › Messages stay longer (switched)
-  - Messages stay longer: switched on, then back
+- `099.png` dark: Settings › Accessibility › Messages stay longer (switched)
+  - Messages stay longer: switched (no change shown), then back
   - Phone's accessibility settings: opened another app or Android's own screen
-- `090.png` dark: Settings › Language and region
+- `100.png` dark: Settings › Language and region
   - Language and region: opened Language and region
-- `091.png` dark: Settings › Language and region › Language, English (over the page)
+- `101.png` dark: Settings › Language and region › Language, English (over the page)
   - Language, English: opened a dialog
-- `092.png` dark: Settings › Language and region › Region, As the phone: Australia (a list of 9)
+- `102.png` dark: Settings › Language and region › Region, As the phone: Australia (a list of 9)
   - Region, As the phone: Australia: opened a list of 9 choices
-- `093.png` dark: Settings › Language and region › Format
+- `103.png` dark: Settings › Language and region › Format
   - Format: opened Format
-- `094.png` dark: Settings › Language and region › Format › Units, Region default: Metric (over the page)
+- `104.png` dark: Settings › Language and region › Format › Units, Region default: Metric (over the page)
   - Units, Region default: Metric: opened a dialog
-- `095.png` dark: Settings › Language and region › Format › Temperature, Region default: Celsius (°C) (over the page)
+- `105.png` dark: Settings › Language and region › Format › Temperature, Region default: Celsius (°C) (over the page)
   - Temperature, Region default: Celsius (°C): opened a dialog
-- `096.png` dark: Settings › Language and region › Format › Currency, Region default: AUD (a list of 9)
+- `106.png` dark: Settings › Language and region › Format › Currency, Region default: AUD (a list of 9)
   - Currency, Region default: AUD: opened a list of 9 choices
-- `097.png` dark: Settings › Language and region › Format › Thousands marks, $1,234.00 (over the page)
+- `107.png` dark: Settings › Language and region › Format › Thousands marks, $1,234.00 (over the page)
   - Thousands marks, $1,234.00: opened a dialog
-- `098.png` dark: Settings › Language and region › Format › Energy, Region default: Kilojoules (kJ) (over the page)
+- `108.png` dark: Settings › Language and region › Format › Energy, Region default: Kilojoules (kJ) (over the page)
   - Energy, Region default: Kilojoules (kJ): opened a dialog
   - Date format, Region default: 18/12/2026: did nothing on screen
-- `099.png` dark: Settings › Language and region › Format › Time format, Region default: 12-hour (over the page)
+- `109.png` dark: Settings › Language and region › Format › Time format, Region default: 12-hour (over the page)
   - Time format, Region default: 12-hour: opened a dialog
-- `100.png` dark: Settings › Language and region › Format › First day of the week, Region default: Monday (over the page)
+- `110.png` dark: Settings › Language and region › Format › First day of the week, Region default: Monday (over the page)
   - First day of the week, Region default: Monday: opened a dialog
-- `101.png` dark: Settings › Format
+- `111.png` dark: Settings › Format
   - Format: opened Format
-- `102.png` dark: Settings › Privacy and security
+- `112.png` dark: Settings › Privacy and security
   - Privacy and security: opened Privacy and security
-- `103.png` dark: Settings › Privacy and security › App lock, Off (a list of 16)
+- `113.png` dark: Settings › Privacy and security › App lock, Off (a list of 16)
   - App lock, Off: opened a list of 16 choices
-- `104.png` dark: Settings › Privacy and security › Hide from screenshots (switched)
+- `114.png` dark: Settings › Privacy and security › Hide from screenshots (switched)
   - Hide from screenshots: switched on, then back
-  - Help: opened another app or Android's own screen
-- `105.png` dark: Settings › About
-  - About: opened About
-- `106.png` dark: Settings › About › App version, 0.22.0 (over the page)
-  - App version, 0.22.0: changed the page
-- `107.png` dark: Settings › About › Core version, 0.32.0 (over the page)
-  - Core version, 0.32.0: changed the page
-  - Made by, Plenty Software: opened another app or Android's own screen
-  - What's new: opened another app or Android's own screen
-  - Privacy: opened another app or Android's own screen
+- `115.png` dark: Settings › Help
+  - Help: opened Help
+  - How do I make Talk my phone and texting app?: did nothing on screen
+  - Where are my calls, texts and contacts?: did nothing on screen
+  - How does the scam check work?: did nothing on screen
+  - Why can't I play my voicemail here?: did nothing on screen
+  - Is it really free? What's the catch?: did nothing on screen
+  - Do I need a server or an account?: did nothing on screen
+  - How do I keep my things safe?: did nothing on screen
+  - How do I get updates?: did nothing on screen
+  - More help on the web: opened another app or Android's own screen
+  - About: did nothing on screen
   - Plenty Software: opened another app or Android's own screen
