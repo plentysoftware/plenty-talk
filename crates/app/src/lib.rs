@@ -954,11 +954,7 @@ fn conv_indexes(u: &Ui, win: &TalkWindow) -> Vec<usize> {
         .map(|(i, _)| i)
         .collect();
     // pinned conversations first (0.20.4), each list still newest first
-    out.sort_by_key(|i| {
-        !u.convs
-            .get(*i)
-            .is_some_and(|c| pinned.contains(&c.thread))
-    });
+    out.sort_by_key(|i| !u.convs.get(*i).is_some_and(|c| pinned.contains(&c.thread)));
     out
 }
 

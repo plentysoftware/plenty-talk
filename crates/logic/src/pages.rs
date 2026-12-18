@@ -420,7 +420,10 @@ pub fn pinned_conversations(k: &Kept) -> Vec<i64> {
         .and_then(|v| v.as_array().cloned())
         .unwrap_or_default()
         .iter()
-        .filter_map(|x| x.as_i64().or_else(|| x.as_str().and_then(|t| t.parse().ok())))
+        .filter_map(|x| {
+            x.as_i64()
+                .or_else(|| x.as_str().and_then(|t| t.parse().ok()))
+        })
         .collect()
 }
 

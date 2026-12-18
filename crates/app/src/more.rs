@@ -785,8 +785,11 @@ fn receive_nearby(win: &TalkWindow, phone: &dyn AppPhone, code: &str) {
 /// message's is below 0).
 pub(crate) fn message_actions(win: &TalkWindow, _u: &mut Ui, key: i32, text: String) {
     let options = vec![tw("talk_copy_text"), tw("talk_forward"), tw("talk_delete")];
-    crate::shared_rows::choose(win, &tw("talk_message"), options, move |w, p, s, i| {
-        match i {
+    crate::shared_rows::choose(
+        win,
+        &tw("talk_message"),
+        options,
+        move |w, p, s, i| match i {
             0 => {
                 p.copy_text(&tw("talk_message"), &text);
                 w.set_undo_label(SharedString::new());
@@ -797,8 +800,8 @@ pub(crate) fn message_actions(win: &TalkWindow, _u: &mut Ui, key: i32, text: Str
                 crate::lists::open(w, p, s, talk_logic::lists::kind::NEW_CONVERSATION, "");
             }
             _ => delete_text(w, p, s, i64::from(key)),
-        }
-    });
+        },
+    );
 }
 
 /// Deletes one text: to the bin (when it's on) with Undo, then from Android's store.
