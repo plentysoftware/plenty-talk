@@ -141,7 +141,7 @@ The app's language: en-AU.
 - `065.png` small-phone: Settings › Messages › Copy button for codes (switched)
   - Copy button for codes: switched on, then back
 - `066.png` small-phone: Settings › Messages › Tidy away codes after a day (switched)
-  - Tidy away codes after a day: switched (no change shown), then back
+  - Tidy away codes after a day: switched on, then back
 - `067.png` small-phone: Settings › Messages › Quick replies
   - Quick replies: opened Quick replies
 - `068.png` small-phone: Settings › Messages › Quick replies › Add (over the page)
@@ -159,7 +159,7 @@ The app's language: en-AU.
 - `074.png` small-phone: Settings › Messages › Keep chats archived (switched)
   - Keep chats archived: switched on, then back
 - `075.png` small-phone: Settings › Messages › Use the recycle bin (switched)
-  - Use the recycle bin: switched on, then back
+  - Use the recycle bin: switched (no change shown), then back
   - Contacts: did nothing on screen
 - `076.png` small-phone: Settings › Blocking and scams
   - Blocking and scams: opened Blocking and scams
@@ -195,95 +195,88 @@ The app's language: en-AU.
 - `091.png` small-phone: Settings › Notifications › Muted conversations
   - Muted conversations: opened Muted conversations
   - Notification settings: opened another app or Android's own screen
-- `092.png` small-phone: Settings › Permissions
-  - Permissions: opened Permissions
-  - Contacts, Not allowed: opened another app or Android's own screen
-  - Phone, Not allowed: opened another app or Android's own screen
-  - Texts, Not allowed: opened another app or Android's own screen
-  - Notifications, Allowed: opened another app or Android's own screen
-  - App permissions: opened another app or Android's own screen
-- `093.png` small-phone: Settings › Make it yours
+  - Permissions: did nothing on screen
+- `092.png` small-phone: Settings › Make it yours
   - Make it yours: opened Make it yours
-- `094.png` small-phone: Settings › Make it yours › Theme, True black (over the page)
+- `093.png` small-phone: Settings › Make it yours › Theme, True black (over the page)
   - Theme, True black: opened a dialog
-- `095.png` small-phone: Settings › Make it yours › App colour (a list of 10)
+- `094.png` small-phone: Settings › Make it yours › App colour (a list of 10)
   - App colour: opened a list of 10 choices
-- `096.png` small-phone: Settings › Make it yours › Accent (a list of 10)
+- `095.png` small-phone: Settings › Make it yours › Accent (a list of 10)
   - Accent: opened a list of 10 choices
-- `097.png` small-phone: Settings › Make it yours › Same colours in every Plenty app (switched)
+- `096.png` small-phone: Settings › Make it yours › Same colours in every Plenty app (switched)
   - Same colours in every Plenty app: switched on, then back
-- `098.png` small-phone: Settings › Make it yours › Style, Plenty (over the page)
+- `097.png` small-phone: Settings › Make it yours › Style, Plenty (over the page)
   - Style, Plenty: opened a dialog
-- `099.png` small-phone: Settings › Make it yours › Corners, Round (over the page)
+- `098.png` small-phone: Settings › Make it yours › Corners, Round (over the page)
   - Corners, Round: opened a dialog
-- `100.png` small-phone: Settings › Make it yours › Spacing, Normal (over the page)
+- `099.png` small-phone: Settings › Make it yours › Spacing, Normal (over the page)
   - Spacing, Normal: opened a dialog
-- `101.png` small-phone: Settings › Make it yours › Names under the tabs, Always (over the page)
+- `100.png` small-phone: Settings › Make it yours › Names under the tabs, Always (over the page)
   - Names under the tabs, Always: opened a dialog
-- `102.png` small-phone: Settings › Accessibility
+- `101.png` small-phone: Settings › Accessibility
   - Accessibility: opened Accessibility
-- `103.png` small-phone: Settings › Accessibility › Text size, Normal (over the page)
+- `102.png` small-phone: Settings › Accessibility › Text size, Normal (over the page)
   - Text size, Normal: opened a dialog
-- `104.png` small-phone: Settings › Accessibility › Bold text. Heavier letters everywhere, easier to read. (switched)
+- `103.png` small-phone: Settings › Accessibility › Bold text. Heavier letters everywhere, easier to read. (switched)
   - Bold text. Heavier letters everywhere, easier to read.: switched on, then back
-- `105.png` small-phone: Settings › Accessibility › Bold text (switched)
+- `104.png` small-phone: Settings › Accessibility › Bold text (switched)
   - Bold text: switched on, then back
-- `106.png` small-phone: Settings › Accessibility › High contrast (switched)
+- `105.png` small-phone: Settings › Accessibility › High contrast (switched)
   - High contrast: switched on, then back
-- `107.png` small-phone: Settings › Accessibility › Easier reading spacing. More space between letters and lines. Can help with dyslexia. (switched)
+- `106.png` small-phone: Settings › Accessibility › Easier reading spacing. More space between letters and lines. Can help with dyslexia. (switched)
   - Easier reading spacing. More space between letters and lines. Can help with dyslexia.: switched on, then back
-- `108.png` small-phone: Settings › Accessibility › Easier reading spacing (switched)
+- `107.png` small-phone: Settings › Accessibility › Easier reading spacing (switched)
   - Easier reading spacing: switched on, then back
-- `109.png` small-phone: Settings › Accessibility › Show ticks on switches (switched)
+- `108.png` small-phone: Settings › Accessibility › Show ticks on switches (switched)
   - Show ticks on switches: switched on, then back
-- `110.png` small-phone: Settings › Accessibility › Bigger buttons. Every button, tab and row at least finger-sized. (switched)
+- `109.png` small-phone: Settings › Accessibility › Bigger buttons. Every button, tab and row at least finger-sized. (switched)
   - Bigger buttons. Every button, tab and row at least finger-sized.: switched on, then back
-- `111.png` small-phone: Settings › Accessibility › Bigger buttons (switched)
+- `110.png` small-phone: Settings › Accessibility › Bigger buttons (switched)
   - Bigger buttons: switched on, then back
-- `112.png` small-phone: Settings › Accessibility › No swiping. Nothing happens by swiping; use the buttons instead. (switched)
+- `111.png` small-phone: Settings › Accessibility › No swiping. Nothing happens by swiping; use the buttons instead. (switched)
   - No swiping. Nothing happens by swiping; use the buttons instead.: switched on, then back
-- `113.png` small-phone: Settings › Accessibility › No swiping (switched)
+- `112.png` small-phone: Settings › Accessibility › No swiping (switched)
   - No swiping: switched on, then back
-- `114.png` small-phone: Settings › Accessibility › Less motion (switched)
+- `113.png` small-phone: Settings › Accessibility › Less motion (switched)
   - Less motion: switched on, then back
-- `115.png` small-phone: Settings › Accessibility › Messages stay longer. Short messages at the bottom of the screen stay longer. (switched)
+- `114.png` small-phone: Settings › Accessibility › Messages stay longer. Short messages at the bottom of the screen stay longer. (switched)
   - Messages stay longer. Short messages at the bottom of the screen stay longer.: switched on, then back
-- `116.png` small-phone: Settings › Accessibility › Messages stay longer (switched)
-  - Messages stay longer: switched on, then back
+- `115.png` small-phone: Settings › Accessibility › Messages stay longer (switched)
+  - Messages stay longer: switched (no change shown), then back
   - Phone's accessibility settings: opened another app or Android's own screen
-- `117.png` small-phone: Settings › Language and region
+- `116.png` small-phone: Settings › Language and region
   - Language and region: opened Language and region
-- `118.png` small-phone: Settings › Language and region › Language, English (over the page)
+- `117.png` small-phone: Settings › Language and region › Language, English (over the page)
   - Language, English: opened a dialog
-- `119.png` small-phone: Settings › Language and region › Region, As the phone: Australia (a list of 9)
+- `118.png` small-phone: Settings › Language and region › Region, As the phone: Australia (a list of 9)
   - Region, As the phone: Australia: opened a list of 9 choices
-- `120.png` small-phone: Settings › Language and region › Format
+- `119.png` small-phone: Settings › Language and region › Format
   - Format: opened Format
-- `121.png` small-phone: Settings › Language and region › Format › Units, Region default: Metric (over the page)
+- `120.png` small-phone: Settings › Language and region › Format › Units, Region default: Metric (over the page)
   - Units, Region default: Metric: opened a dialog
-- `122.png` small-phone: Settings › Language and region › Format › Temperature, Region default: Celsius (°C) (over the page)
+- `121.png` small-phone: Settings › Language and region › Format › Temperature, Region default: Celsius (°C) (over the page)
   - Temperature, Region default: Celsius (°C): opened a dialog
-- `123.png` small-phone: Settings › Language and region › Format › Currency, Region default: AUD (a list of 9)
+- `122.png` small-phone: Settings › Language and region › Format › Currency, Region default: AUD (a list of 9)
   - Currency, Region default: AUD: opened a list of 9 choices
-- `124.png` small-phone: Settings › Language and region › Format › Thousands marks, $1,234.00 (over the page)
+- `123.png` small-phone: Settings › Language and region › Format › Thousands marks, $1,234.00 (over the page)
   - Thousands marks, $1,234.00: opened a dialog
-- `125.png` small-phone: Settings › Language and region › Format › Energy, Region default: Kilojoules (kJ) (over the page)
+- `124.png` small-phone: Settings › Language and region › Format › Energy, Region default: Kilojoules (kJ) (over the page)
   - Energy, Region default: Kilojoules (kJ): opened a dialog
-- `126.png` small-phone: Settings › Language and region › Format › Date format, Region default: 18/12/2026 (a list of 9)
+- `125.png` small-phone: Settings › Language and region › Format › Date format, Region default: 18/12/2026 (a list of 9)
   - Date format, Region default: 18/12/2026: opened a list of 9 choices
-- `127.png` small-phone: Settings › Language and region › Format › Time format, Region default: 12-hour (over the page)
+- `126.png` small-phone: Settings › Language and region › Format › Time format, Region default: 12-hour (over the page)
   - Time format, Region default: 12-hour: opened a dialog
-- `128.png` small-phone: Settings › Language and region › Format › First day of the week, Region default: Monday (over the page)
+- `127.png` small-phone: Settings › Language and region › Format › First day of the week, Region default: Monday (over the page)
   - First day of the week, Region default: Monday: opened a dialog
-- `129.png` small-phone: Settings › Format
-  - Format: opened Format
-- `130.png` small-phone: Settings › Privacy and security
+  - Format: did nothing on screen
+- `128.png` small-phone: Settings › Privacy and security
   - Privacy and security: opened Privacy and security
-- `131.png` small-phone: Settings › Privacy and security › App lock, Off (a list of 16)
+- `129.png` small-phone: Settings › Privacy and security › App lock, Off (a list of 16)
   - App lock, Off: opened a list of 16 choices
-- `132.png` small-phone: Settings › Privacy and security › Hide from screenshots (switched)
+- `130.png` small-phone: Settings › Privacy and security › Hide from screenshots (switched)
   - Hide from screenshots: switched on, then back
-- `133.png` small-phone: Settings › Help
+- `131.png` small-phone: Settings › Help
   - Help: opened Help
   - How do I make Talk my phone and texting app?: did nothing on screen
   - Where are my calls, texts and contacts?: did nothing on screen
@@ -294,11 +287,11 @@ The app's language: en-AU.
   - How do I keep my things safe?: did nothing on screen
   - How do I get updates?: did nothing on screen
   - More help on the web: opened another app or Android's own screen
-- `134.png` small-phone: Settings › About
+- `132.png` small-phone: Settings › About
   - About: opened About
-- `135.png` small-phone: Settings › About › App version, 0.22.0 (over the page)
+- `133.png` small-phone: Settings › About › App version, 0.22.0 (over the page)
   - App version, 0.22.0: changed the page
-- `136.png` small-phone: Settings › About › Core version, 0.33.0 (over the page)
+- `134.png` small-phone: Settings › About › Core version, 0.33.0 (over the page)
   - Core version, 0.33.0: changed the page
   - Made by, Plenty Software: opened another app or Android's own screen
   - What's new: opened another app or Android's own screen
