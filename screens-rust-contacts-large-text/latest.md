@@ -1,26 +1,22 @@
 # screens-rust-contacts-large-text: success
 
-- commit: 0a0a76092d83980cc41ad0b4986db2ead1a063aa
+- commit: 06ec2ebf10f1ca95054ca1e09f1650d1b26a6fd0
 - ref: rust
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50371861042
-- time: 2026-12-18T20:20:08Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50391033396
+- time: 2026-12-18T23:32:37Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
-> Task :shell:extractDebugAnnotations
-> Task :shell:extractDeepLinksForAarDebug
-> Task :shell:mergeDebugGeneratedProguardFiles
-> Task :shell:mergeDebugConsumerProguardFiles
 > Task :shell:prepareDebugArtProfile
 > Task :shell:prepareLintJarForPublish
 > Task :shell:mergeDebugJavaResource
 > Task :shell:syncDebugLibJars
 > Task :shell:bundleDebugAar
 > Task :shell:assembleDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_4-1797622425365.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_4-1797629996007.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/plenty-talk/plenty-talk/android/build/reports/problems/problems-report.html
 
@@ -30,7 +26,7 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 55s
+BUILD SUCCESSFUL in 47s
 172 actionable tasks: 172 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
 screenshots allowed (shared_prefs/Prefs.xml)
@@ -74,6 +70,10 @@ walk: large-text: Settings › Contacts › Emergency contacts › Your phone's 
 walk: large-text: Settings › Contacts › Birthdays in Plenty Calendar
 walk: large-text: Settings › Contacts › Find duplicates
 walk: large-text: Settings › Blocking and scams
+walk: large-text: Settings › Blocking and scams › Blocked numbers
+walk: large-text: Settings › Blocking and scams › Import blocked numbers
+walk: large-text: Settings › Blocking and scams › Block numbers not in contacts
+walk: large-text: Settings › Blocking and scams › Block hidden numbers
 walk: large-text: Settings › Accounts
 walk: large-text: Settings › Accounts › This phone, 0 shown
 walk: large-text: Settings › Accounts › This phone, Hidden
@@ -81,6 +81,9 @@ walk: large-text: Settings › Accounts › New contacts go to, This phone
 walk: large-text: Settings › Notifications
 walk: large-text: Settings › Notifications › Notification settings
 walk: large-text: Settings › Permissions
+walk: large-text: Settings › Permissions › Contacts, Not allowed
+walk: large-text: Settings › Permissions › Notifications, Allowed
+walk: large-text: Settings › Permissions › App permissions
 walk: large-text: Settings › Make it yours
 walk: large-text: Settings › Make it yours › Theme, True black
 walk: large-text: Settings › Make it yours › App colour
@@ -106,18 +109,15 @@ walk: large-text: Settings › Accessibility › Messages stay longer. Short mes
 walk: large-text: Settings › Accessibility › Messages stay longer
 walk: large-text: Settings › Accessibility › Phone's accessibility settings
 walk: large-text: Settings › Language and region
-walk: large-text: Settings › Language and region › Language, English
-walk: large-text: Settings › Language and region › Region, As the phone: Australia
-walk: large-text: Settings › Language and region › Format
-walk: large-text: Settings › Language and region › Format › Units, Region default: Metric
-walk: large-text: Settings › Language and region › Format › Temperature, Region default: Celsius (°C)
-walk: large-text: Settings › Language and region › Format › Currency, Region default: AUD
-walk: large-text: Settings › Language and region › Format › Thousands marks, $1,234.00
-walk: large-text: Settings › Language and region › Format › Energy, Region default: Kilojoules (kJ)
-walk: large-text: Settings › Language and region › Format › Date format, Region default: 18/12/2026
-walk: large-text: Settings › Language and region › Format › Time format, Region default: 12-hour
-walk: large-text: Settings › Language and region › Format › First day of the week, Region default: Monday
 walk: large-text: Settings › Format
+walk: large-text: Settings › Format › Units, Region default: Metric
+walk: large-text: Settings › Format › Temperature, Region default: Celsius (°C)
+walk: large-text: Settings › Format › Currency, Region default: AUD
+walk: large-text: Settings › Format › Thousands marks, $1,234.00
+walk: large-text: Settings › Format › Energy, Region default: Kilojoules (kJ)
+walk: large-text: Settings › Format › Date format, Region default: 18/12/2026
+walk: large-text: Settings › Format › Time format, Region default: 12-hour
+walk: large-text: Settings › Format › First day of the week, Region default: Monday
 walk: large-text: Settings › Privacy and security
 walk: large-text: Settings › Privacy and security › App lock, Off
 walk: large-text: Settings › Privacy and security › Hide from screenshots
@@ -129,5 +129,5 @@ walk: large-text: Settings › About › Made by, Plenty Software
 walk: large-text: Settings › About › What's new
 walk: large-text: Settings › About › Privacy
 walk: large-text: Settings › Plenty Software
-80 screenshots, 0 problems: out/report.md
+81 screenshots, 0 problems: out/report.md
 ```
