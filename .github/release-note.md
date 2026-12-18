@@ -18,9 +18,16 @@ All four apps update together, in place. Your contacts, calls and texts stay whe
 - **Messages:** tap a text to copy, forward or delete it; delete a whole conversation; pin conversations to the top; search your conversations; the clock beside Send schedules what you've typed for a day and time you pick.
 - **Contacts:** a Favourites chip beside your groups; Settings › Accounts chooses which accounts' contacts show and where new ones go; tapping a contact can open them, call them or edit them; Open on picks the tab the app starts on.
 - **Pin someone** from the + on the pinned row.
+- **The call screen:** Keypad sends tones down the line (for "press 1 for…"), Swap and Merge are two buttons when you have two calls, Manage opens a group call, Sound lets you pick Bluetooth or a headset when one is connected, and Silence quiets the ringing. An incoming call can be declined with one of your quick replies.
+- **Text notifications:** Reply right in the notification (your quick replies are offered as one tap), Copy a one-time code, or Mark as read. A muted conversation stays quiet. Opening a conversation marks it read and takes its notification away.
+- **Quick replies:** the five ready-made ones are back until you change the list.
+- **Opening from other apps:** a phone number tapped elsewhere opens the dialpad with it; a "send a text" link opens that conversation with its words; words or a picture shared to Talk go into a new text (a picture asks before it's sent); tapping a notification opens the right place, even when Talk is already open.
+- **Voicemail** that isn't on the phone yet is fetched from your carrier when you tap Play.
+- **Make it yours:** Back to the app's own colours works, and the colour picker for the app's colours no longer touches the contact you were editing.
 - **What this app sends:** under Settings › Plenty Connect, turn contacts, call history or texts off, and they stop syncing with Plenty Connect, a paired device and the folder alike.
 
 **Also**
+- **Your scam reports sync** with your other phones through Plenty Connect (private to you, never shown on the web page), once your server has the newest Plenty Connect.
 - After a reinstall on the same phone, your own contacts, calls and texts on Plenty Connect are known as this phone's again, rather than sent a second time.
 - Built on Plenty Core 0.32.0.
 
