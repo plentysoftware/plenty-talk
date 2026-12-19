@@ -1,9 +1,9 @@
 # screens-rust-phone: success
 
-- commit: 06ec2ebf10f1ca95054ca1e09f1650d1b26a6fd0
+- commit: ce63ce4e1766cf6aeb410bef17c25503bed0a1e4
 - ref: rust
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50391033396
-- time: 2026-12-18T22:54:30Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50420984217
+- time: 2026-12-19T01:51:14Z
 
 ## Errors
 ```
@@ -105,7 +105,7 @@ walk: normal: Settings › Language and region › Format › Temperature, Regio
 walk: normal: Settings › Language and region › Format › Currency, Region default: AUD
 walk: normal: Settings › Language and region › Format › Thousands marks, $1,234.00
 walk: normal: Settings › Language and region › Format › Energy, Region default: Kilojoules (kJ)
-walk: normal: Settings › Language and region › Format › Date format, Region default: 18/12/2026
+walk: normal: Settings › Language and region › Format › Date format, Region default: 19/12/2026
 walk: normal: Settings › Language and region › Format › Time format, Region default: 12-hour
 walk: normal: Settings › Language and region › Format › First day of the week, Region default: Monday
 walk: normal: Settings › Format
