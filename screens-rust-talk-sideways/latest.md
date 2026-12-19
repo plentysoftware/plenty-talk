@@ -1,32 +1,29 @@
 # screens-rust-talk-sideways: success
 
-- commit: 06ec2ebf10f1ca95054ca1e09f1650d1b26a6fd0
+- commit: ce63ce4e1766cf6aeb410bef17c25503bed0a1e4
 - ref: rust
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50391033396
-- time: 2026-12-18T23:30:04Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50420984217
+- time: 2026-12-19T01:54:28Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
-walk: sideways: Settings › Calls and dialpad › Turn the screen off at your ear
-walk: sideways: Settings › Calls and dialpad › Tap to answer
-walk: sideways: Settings › Calls and dialpad › Incoming calls full screen
-walk: sideways: Settings › Calls and dialpad › Speed dial
-walk: sideways: Settings › Calls and dialpad › Speed dial › Set
-walk: sideways: Settings › Calls and dialpad › Speed dial › 2, Not set
-walk: sideways: Settings › Calls and dialpad › Speed dial › 3, Not set
-walk: sideways: Settings › Calls and dialpad › Speed dial › 4, Not set
-walk: sideways: Settings › Calls and dialpad › Speed dial › 5, Not set
-walk: sideways: Settings › Calls and dialpad › Speed dial › 6, Not set
-walk: sideways: Settings › Calls and dialpad › Speed dial › 7, Not set
-walk: sideways: Settings › Calls and dialpad › Speed dial › 8, Not set
-walk: sideways: Settings › Calls and dialpad › Speed dial › 9, Not set
-walk: sideways: Settings › Calls and dialpad › Open the dialpad when the app opens
-walk: sideways: Settings › Calls and dialpad › Hide dialpad numbers
-walk: sideways: Settings › Calls and dialpad › Vibrate on key press
-walk: sideways: Settings › Calls and dialpad › Key tones
+walk: sideways: Settings › Backups
+walk: sideways: Settings › Backups › Backup folder, Not chosen
+walk: sideways: Settings › Backups › How often, Off
+walk: sideways: Settings › Backups › Keep, The newest 7
+walk: sideways: Settings › Backups › Password for backups
+walk: sideways: Settings › Backups › Cancel
+walk: sideways: Settings › Backups › Back up now, Never
+walk: sideways: Settings › Recycle bin
+walk: sideways: Settings › Tabs
+walk: sideways: Settings › Tabs › Show the Calls tab
+walk: sideways: Settings › Tabs › Show the Messages tab
+walk: sideways: Settings › Tabs › Show the Contacts tab
+walk: sideways: Settings › Tabs › Open on, The tab used last
+walk: sideways: Settings › Calls and dialpad
 walk: sideways: Settings › Voicemail
 walk: sideways: Settings › Voicemail › Voicemail messages
 walk: sideways: Settings › Messages
@@ -100,15 +97,18 @@ walk: sideways: Settings › Accessibility › Messages stay longer. Short messa
 walk: sideways: Settings › Accessibility › Messages stay longer
 walk: sideways: Settings › Accessibility › Phone's accessibility settings
 walk: sideways: Settings › Language and region
+walk: sideways: Settings › Language and region › Language, English
+walk: sideways: Settings › Language and region › Region, As the phone: Australia
+walk: sideways: Settings › Language and region › Format
+walk: sideways: Settings › Language and region › Format › Units, Region default: Metric
+walk: sideways: Settings › Language and region › Format › Temperature, Region default: Celsius (°C)
+walk: sideways: Settings › Language and region › Format › Currency, Region default: AUD
+walk: sideways: Settings › Language and region › Format › Thousands marks, $1,234.00
+walk: sideways: Settings › Language and region › Format › Energy, Region default: Kilojoules (kJ)
+walk: sideways: Settings › Language and region › Format › Date format, Region default: 19/12/2026
+walk: sideways: Settings › Language and region › Format › Time format, Region default: 12-hour
+walk: sideways: Settings › Language and region › Format › First day of the week, Region default: Monday
 walk: sideways: Settings › Format
-walk: sideways: Settings › Format › Units, Region default: Metric
-walk: sideways: Settings › Format › Temperature, Region default: Celsius (°C)
-walk: sideways: Settings › Format › Currency, Region default: AUD
-walk: sideways: Settings › Format › Thousands marks, $1,234.00
-walk: sideways: Settings › Format › Energy, Region default: Kilojoules (kJ)
-walk: sideways: Settings › Format › Date format, Region default: 18/12/2026
-walk: sideways: Settings › Format › Time format, Region default: 12-hour
-walk: sideways: Settings › Format › First day of the week, Region default: Monday
 walk: sideways: Settings › Privacy and security
 walk: sideways: Settings › Privacy and security › App lock, Off
 walk: sideways: Settings › Privacy and security › Hide from screenshots
@@ -129,5 +129,5 @@ walk: sideways: Settings › About › Made by, Plenty Software
 walk: sideways: Settings › About › What's new
 walk: sideways: Settings › About › Privacy
 walk: sideways: Settings › Plenty Software
-126 screenshots, 0 problems: out/report.md
+111 screenshots, 0 problems: out/report.md
 ```
