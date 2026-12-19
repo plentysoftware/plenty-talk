@@ -79,11 +79,12 @@ The app's language: en-AU.
   - Show contact photos: switched (no change shown), then back
 - `032.png` sideways: Settings › Contacts › Show numbers in the list (switched)
   - Show numbers in the list: switched on, then back
-  - Emergency contacts: did nothing on screen
-- `033.png` sideways: Settings › Contacts › Birthdays in Plenty Calendar (over the page)
+- `033.png` sideways: Settings › Contacts › Emergency contacts
+  - Emergency contacts: opened Emergency contacts
+  - Your phone's emergency information: opened another app or Android's own screen
+- `034.png` sideways: Settings › Contacts › Birthdays in Plenty Calendar (over the page)
   - Birthdays in Plenty Calendar: opened a dialog
-- `034.png` sideways: Settings › Contacts › Find duplicates
-  - Find duplicates: opened Find duplicates
+  - Find duplicates: did nothing on screen
   - Blocking and scams: did nothing on screen
 - `035.png` sideways: Settings › Accounts
   - Accounts: opened Accounts
@@ -114,65 +115,64 @@ The app's language: en-AU.
   - Style, Plenty: opened a dialog
 - `046.png` sideways: Settings › Make it yours › Corners, Round (over the page)
   - Corners, Round: opened a dialog
-- `047.png` sideways: Settings › Make it yours › Spacing, Normal (over the page)
-  - Spacing, Normal: opened a dialog
-- `048.png` sideways: Settings › Accessibility
+  - Spacing, Normal: did nothing on screen
+- `047.png` sideways: Settings › Accessibility
   - Accessibility: opened Accessibility
-- `049.png` sideways: Settings › Accessibility › Text size, Normal (over the page)
+- `048.png` sideways: Settings › Accessibility › Text size, Normal (over the page)
   - Text size, Normal: opened a dialog
-- `050.png` sideways: Settings › Accessibility › Bold text. Heavier letters everywhere, easier to read. (switched)
+- `049.png` sideways: Settings › Accessibility › Bold text. Heavier letters everywhere, easier to read. (switched)
   - Bold text. Heavier letters everywhere, easier to read.: switched on, then back
-- `051.png` sideways: Settings › Accessibility › Bold text (switched)
+- `050.png` sideways: Settings › Accessibility › Bold text (switched)
   - Bold text: switched on, then back
-- `052.png` sideways: Settings › Accessibility › High contrast (switched)
+- `051.png` sideways: Settings › Accessibility › High contrast (switched)
   - High contrast: switched (no change shown), then back
-- `053.png` sideways: Settings › Accessibility › Easier reading spacing. More space between letters and lines. Can help with dyslexia. (switched)
+- `052.png` sideways: Settings › Accessibility › Easier reading spacing. More space between letters and lines. Can help with dyslexia. (switched)
   - Easier reading spacing. More space between letters and lines. Can help with dyslexia.: switched on, then back
-- `054.png` sideways: Settings › Accessibility › Easier reading spacing (switched)
+- `053.png` sideways: Settings › Accessibility › Easier reading spacing (switched)
   - Easier reading spacing: switched on, then back
-- `055.png` sideways: Settings › Accessibility › Show ticks on switches (switched)
+- `054.png` sideways: Settings › Accessibility › Show ticks on switches (switched)
   - Show ticks on switches: switched on, then back
-- `056.png` sideways: Settings › Accessibility › Bigger buttons. Every button, tab and row at least finger-sized. (switched)
+- `055.png` sideways: Settings › Accessibility › Bigger buttons. Every button, tab and row at least finger-sized. (switched)
   - Bigger buttons. Every button, tab and row at least finger-sized.: switched on, then back
-- `057.png` sideways: Settings › Accessibility › Bigger buttons (switched)
+- `056.png` sideways: Settings › Accessibility › Bigger buttons (switched)
   - Bigger buttons: switched on, then back
-- `058.png` sideways: Settings › Accessibility › No swiping. Nothing happens by swiping; use the buttons instead. (switched)
+- `057.png` sideways: Settings › Accessibility › No swiping. Nothing happens by swiping; use the buttons instead. (switched)
   - No swiping. Nothing happens by swiping; use the buttons instead.: switched on, then back
-- `059.png` sideways: Settings › Accessibility › No swiping (switched)
-  - No swiping: switched on, then back
-- `060.png` sideways: Settings › Accessibility › Less motion (switched)
+- `058.png` sideways: Settings › Accessibility › No swiping (switched)
+  - No swiping: switched (no change shown), then back
+- `059.png` sideways: Settings › Accessibility › Less motion (switched)
   - Less motion: switched on, then back
-- `061.png` sideways: Settings › Accessibility › Messages stay longer. Short messages at the bottom of the screen stay longer. (switched)
+- `060.png` sideways: Settings › Accessibility › Messages stay longer. Short messages at the bottom of the screen stay longer. (switched)
   - Messages stay longer. Short messages at the bottom of the screen stay longer.: switched on, then back
-- `062.png` sideways: Settings › Accessibility › Messages stay longer (switched)
+- `061.png` sideways: Settings › Accessibility › Messages stay longer (switched)
   - Messages stay longer: switched on, then back
   - Phone's accessibility settings: opened another app or Android's own screen
-- `063.png` sideways: Settings › Language and region
+- `062.png` sideways: Settings › Language and region
   - Language and region: opened Language and region
-- `064.png` sideways: Settings › Language and region › Language, English (over the page)
+- `063.png` sideways: Settings › Language and region › Language, English (over the page)
   - Language, English: opened a dialog
-- `065.png` sideways: Settings › Language and region › Region, As the phone: Australia (over the page)
+- `064.png` sideways: Settings › Language and region › Region, As the phone: Australia (over the page)
   - Region, As the phone: Australia: opened a dialog
-  - Format: did nothing on screen
-- `066.png` sideways: Settings › Format
+- `065.png` sideways: Settings › Language and region › Format
   - Format: opened Format
-- `067.png` sideways: Settings › Format › Units, Region default: Metric (over the page)
+- `066.png` sideways: Settings › Language and region › Format › Units, Region default: Metric (over the page)
   - Units, Region default: Metric: opened a dialog
-- `068.png` sideways: Settings › Format › Temperature, Region default: Celsius (°C) (over the page)
+- `067.png` sideways: Settings › Language and region › Format › Temperature, Region default: Celsius (°C) (over the page)
   - Temperature, Region default: Celsius (°C): opened a dialog
   - Currency, Region default: AUD: did nothing on screen
-- `069.png` sideways: Settings › Format › Thousands marks, $1,234.00 (over the page)
+- `068.png` sideways: Settings › Language and region › Format › Thousands marks, $1,234.00 (over the page)
   - Thousands marks, $1,234.00: opened a dialog
-- `070.png` sideways: Settings › Format › Energy, Region default: Kilojoules (kJ) (over the page)
+- `069.png` sideways: Settings › Language and region › Format › Energy, Region default: Kilojoules (kJ) (over the page)
   - Energy, Region default: Kilojoules (kJ): opened a dialog
-- `071.png` sideways: Settings › Format › Date format, Region default: 18/12/2026 (over the page)
-  - Date format, Region default: 18/12/2026: opened a dialog
-- `072.png` sideways: Settings › Format › Time format, Region default: 12-hour (over the page)
+- `070.png` sideways: Settings › Language and region › Format › Date format, Region default: 19/12/2026 (over the page)
+  - Date format, Region default: 19/12/2026: opened a dialog
+- `071.png` sideways: Settings › Language and region › Format › Time format, Region default: 12-hour (over the page)
   - Time format, Region default: 12-hour: opened a dialog
-- `073.png` sideways: Settings › Format › First day of the week, Region default: Monday (over the page)
-  - First day of the week, Region default: Monday: opened a dialog
+  - First day of the week, Region default: Monday: did nothing on screen
+- `072.png` sideways: Settings › Format
+  - Format: opened Format
   - Privacy and security: did nothing on screen
-- `074.png` sideways: Settings › Help
+- `073.png` sideways: Settings › Help
   - Help: opened Help
   - How do I make Talk my phone and texting app?: did nothing on screen
   - Where are my calls, texts and contacts?: did nothing on screen
@@ -181,13 +181,13 @@ The app's language: en-AU.
   - How do I keep my things safe?: did nothing on screen
   - How do I get updates?: did nothing on screen
   - More help on the web: opened another app or Android's own screen
-- `075.png` sideways: Settings › About
+- `074.png` sideways: Settings › About
   - About: opened About
-- `076.png` sideways: Settings › About › App version, 0.22.0 (over the page)
+- `075.png` sideways: Settings › About › App version, 0.22.0 (over the page)
   - App version, 0.22.0: changed the page
-- `077.png` sideways: Settings › About › Core version, 0.33.0 (over the page)
+- `076.png` sideways: Settings › About › Core version, 0.33.0 (over the page)
   - Core version, 0.33.0: changed the page
-  - Made by, Plenty Software: did nothing on screen
-  - What's new: did nothing on screen
+  - Made by, Plenty Software: opened another app or Android's own screen
+  - What's new: opened another app or Android's own screen
   - Privacy: opened another app or Android's own screen
   - Plenty Software: opened another app or Android's own screen
