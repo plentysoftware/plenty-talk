@@ -1,22 +1,21 @@
 # screens-rust-contacts: success
 
-- commit: 0a0a76092d83980cc41ad0b4986db2ead1a063aa
+- commit: 06ec2ebf10f1ca95054ca1e09f1650d1b26a6fd0
 - ref: rust
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50371861042
-- time: 2026-12-18T20:19:44Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50391033396
+- time: 2026-12-19T00:13:22Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
-Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
 
 You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
 
 For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 55s
+BUILD SUCCESSFUL in 47s
 172 actionable tasks: 172 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
 screenshots allowed (shared_prefs/Prefs.xml)
@@ -111,6 +110,7 @@ walk: normal: Settings › Language and region › Format › Date format, Regio
 walk: normal: Settings › Language and region › Format › Time format, Region default: 12-hour
 walk: normal: Settings › Language and region › Format › First day of the week, Region default: Monday
 walk: normal: Settings › Format
+walk: normal: Settings › Format › Date format, Region default: 19/12/2026
 walk: normal: Settings › Privacy and security
 walk: normal: Settings › Privacy and security › App lock, Off
 walk: normal: Settings › Privacy and security › Hide from screenshots

@@ -153,7 +153,7 @@ The app's language: en-AU.
 - `066.png` normal: Settings › Accessibility › Messages stay longer. Short messages at the bottom of the screen stay longer. (switched)
   - Messages stay longer. Short messages at the bottom of the screen stay longer.: switched on, then back
 - `067.png` normal: Settings › Accessibility › Messages stay longer (switched)
-  - Messages stay longer: switched (no change shown), then back
+  - Messages stay longer: switched on, then back
   - Phone's accessibility settings: opened another app or Android's own screen
 - `068.png` normal: Settings › Language and region
   - Language and region: opened Language and region
@@ -180,6 +180,7 @@ The app's language: en-AU.
   - First day of the week, Region default: Monday: opened a dialog
 - `079.png` normal: Settings › Format
   - Format: opened Format
+  - Date format, Region default: 19/12/2026: did nothing on screen
 - `080.png` normal: Settings › Privacy and security
   - Privacy and security: opened Privacy and security
 - `081.png` normal: Settings › Privacy and security › App lock, Off (a list of 16)
