@@ -1,15 +1,23 @@
 # screens-rust-messages-sideways: failure
 
-- commit: 0a0a76092d83980cc41ad0b4986db2ead1a063aa
+- commit: 06ec2ebf10f1ca95054ca1e09f1650d1b26a6fd0
 - ref: rust
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50371861042
-- time: 2026-12-18T20:28:10Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50391033396
+- time: 2026-12-19T00:45:37Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
+walk: sideways: Settings › Your data › Transfer between devices › Send to a device nearby
+walk: sideways: Settings › Your data › Transfer between devices › From a file
+walk: sideways: Settings › Your data › What's stored
+walk: sideways: Settings › Backups
+walk: sideways: Settings › Backups › Backup folder, Not chosen
+walk: sideways: Settings › Backups › How often, Off
+walk: sideways: Settings › Backups › Keep, The newest 7
+walk: sideways: Settings › Backups › Password for backups
 walk: sideways: Settings › Backups › Back up now, Never
 walk: sideways: Settings › Recycle bin
 walk: sideways: Settings › Recycle bin › Use the recycle bin
@@ -71,14 +79,6 @@ walk: sideways: Settings › Permissions › Texts, Not allowed
 walk: sideways: Settings › Permissions › Notifications, Allowed
 walk: sideways: Settings › Permissions › App permissions
 walk: sideways: Settings › Make it yours
-walk: sideways: Settings › Make it yours › Theme, True black
-walk: sideways: Settings › Make it yours › App colour
-walk: sideways: Settings › Make it yours › Accent
-walk: sideways: Settings › Make it yours › Same colours in every Plenty app
-walk: sideways: Settings › Make it yours › Style, Plenty
-walk: sideways: Settings › Make it yours › Corners, Round
-walk: sideways: Settings › Make it yours › Spacing, Normal
-walk: sideways: Settings › Make it yours › Names under the tabs, Always
 walk: sideways: Settings › Accessibility
 walk: sideways: Settings › Accessibility › Text size, Normal
 walk: sideways: Settings › Accessibility › Bold text. Heavier letters everywhere, easier to read.
@@ -104,7 +104,7 @@ walk: sideways: Settings › Language and region › Format › Temperature, Reg
 walk: sideways: Settings › Language and region › Format › Currency, Region default: AUD
 walk: sideways: Settings › Language and region › Format › Thousands marks, $1,234.00
 walk: sideways: Settings › Language and region › Format › Energy, Region default: Kilojoules (kJ)
-walk: sideways: Settings › Language and region › Format › Date format, Region default: 18/12/2026
+walk: sideways: Settings › Language and region › Format › Date format, Region default: 19/12/2026
 walk: sideways: Settings › Language and region › Format › Time format, Region default: 12-hour
 walk: sideways: Settings › Language and region › Format › First day of the week, Region default: Monday
 walk: sideways: Settings › Format
@@ -127,7 +127,7 @@ walk: sideways: Settings › About › Made by, Plenty Software
 walk: sideways: Settings › About › What's new
 walk: sideways: Settings › About › Privacy
 walk: sideways: Settings › Plenty Software
-114 screenshots, 1 problems: out/report.md
+107 screenshots, 1 problems: out/report.md
 Every problem found (1, each printed as PROBLEM when found):
   1. sideways: pictures are upright (320 × 640), not sideways (picture 002.png)
 ```
