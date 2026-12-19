@@ -1,15 +1,18 @@
 # screens-rust-messages-small-phone: success
 
-- commit: 06ec2ebf10f1ca95054ca1e09f1650d1b26a6fd0
+- commit: ce63ce4e1766cf6aeb410bef17c25503bed0a1e4
 - ref: rust
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50391033396
-- time: 2026-12-18T23:42:13Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50420984217
+- time: 2026-12-19T01:47:24Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
+walk: small-phone: Settings › Your data › Transfer between devices › Save to a folder
+walk: small-phone: Settings › Your data › Transfer between devices › Share
+walk: small-phone: Settings › Your data › Transfer between devices › Send to a device nearby
 walk: small-phone: Settings › Your data › Transfer between devices › From a file
 walk: small-phone: Settings › Your data › What's stored
 walk: small-phone: Settings › Backups
@@ -68,9 +71,6 @@ walk: small-phone: Settings › Blocking and scams › Block hidden numbers
 walk: small-phone: Settings › Blocking and scams › Check calls and texts for scams
 walk: small-phone: Settings › Blocking and scams › Send scam numbers to voicemail
 walk: small-phone: Settings › Accounts
-walk: small-phone: Settings › Accounts › This phone, 0 shown
-walk: small-phone: Settings › Accounts › This phone, Hidden
-walk: small-phone: Settings › Accounts › New contacts go to, This phone
 walk: small-phone: Settings › Notifications
 walk: small-phone: Settings › Notifications › Sounds for people and groups
 walk: small-phone: Settings › Notifications › Muted conversations
@@ -106,7 +106,7 @@ walk: small-phone: Settings › Language and region › Format › Temperature, 
 walk: small-phone: Settings › Language and region › Format › Currency, Region default: AUD
 walk: small-phone: Settings › Language and region › Format › Thousands marks, $1,234.00
 walk: small-phone: Settings › Language and region › Format › Energy, Region default: Kilojoules (kJ)
-walk: small-phone: Settings › Language and region › Format › Date format, Region default: 18/12/2026
+walk: small-phone: Settings › Language and region › Format › Date format, Region default: 19/12/2026
 walk: small-phone: Settings › Language and region › Format › Time format, Region default: 12-hour
 walk: small-phone: Settings › Language and region › Format › First day of the week, Region default: Monday
 walk: small-phone: Settings › Format
@@ -129,5 +129,5 @@ walk: small-phone: Settings › About › Made by, Plenty Software
 walk: small-phone: Settings › About › What's new
 walk: small-phone: Settings › About › Privacy
 walk: small-phone: Settings › Plenty Software
-112 screenshots, 0 problems: out/report.md
+108 screenshots, 0 problems: out/report.md
 ```
