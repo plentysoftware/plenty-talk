@@ -1,15 +1,16 @@
 # screens-rust-phone-sideways: success
 
-- commit: 0a0a76092d83980cc41ad0b4986db2ead1a063aa
+- commit: 06ec2ebf10f1ca95054ca1e09f1650d1b26a6fd0
 - ref: rust
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50371861042
-- time: 2026-12-18T20:27:29Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50391033396
+- time: 2026-12-19T00:02:20Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
+walk: sideways: Settings › Your data › Transfer between devices › From a file
 walk: sideways: Settings › Your data › What's stored
 walk: sideways: Settings › Backups
 walk: sideways: Settings › Backups › Backup folder, Not chosen
@@ -19,7 +20,6 @@ walk: sideways: Settings › Backups › Password for backups
 walk: sideways: Settings › Backups › Cancel
 walk: sideways: Settings › Backups › Back up now, Never
 walk: sideways: Settings › Recycle bin
-walk: sideways: Settings › Recycle bin › Use the recycle bin
 walk: sideways: Settings › Tabs
 walk: sideways: Settings › Tabs › Show the Calls tab
 walk: sideways: Settings › Tabs › Show the Contacts tab
@@ -62,13 +62,6 @@ walk: sideways: Settings › Contacts › Emergency contacts › Your phone's em
 walk: sideways: Settings › Contacts › Birthdays in Plenty Calendar
 walk: sideways: Settings › Contacts › Find duplicates
 walk: sideways: Settings › Blocking and scams
-walk: sideways: Settings › Blocking and scams › Blocked numbers
-walk: sideways: Settings › Blocking and scams › Import blocked numbers
-walk: sideways: Settings › Blocking and scams › Block numbers not in contacts
-walk: sideways: Settings › Blocking and scams › Block hidden numbers
-walk: sideways: Settings › Blocking and scams › Silence unknown callers
-walk: sideways: Settings › Blocking and scams › Check calls and texts for scams
-walk: sideways: Settings › Blocking and scams › Send scam numbers to voicemail
 walk: sideways: Settings › Accounts
 walk: sideways: Settings › Accounts › This phone, 0 shown
 walk: sideways: Settings › Accounts › This phone, Hidden
@@ -119,9 +112,16 @@ walk: sideways: Settings › Language and region › Format › Time format, Reg
 walk: sideways: Settings › Language and region › Format › First day of the week, Region default: Monday
 walk: sideways: Settings › Format
 walk: sideways: Settings › Privacy and security
-walk: sideways: Settings › Privacy and security › App lock, Off
-walk: sideways: Settings › Privacy and security › Hide from screenshots
 walk: sideways: Settings › Help
+walk: sideways: Settings › Help › How do I make Talk my phone and texting app?
+walk: sideways: Settings › Help › Where are my calls, texts and contacts?
+walk: sideways: Settings › Help › How does the scam check work?
+walk: sideways: Settings › Help › Why can't I play my voicemail here?
+walk: sideways: Settings › Help › Is it really free? What's the catch?
+walk: sideways: Settings › Help › Do I need a server or an account?
+walk: sideways: Settings › Help › How do I keep my things safe?
+walk: sideways: Settings › Help › How do I get updates?
+walk: sideways: Settings › Help › More help on the web
 walk: sideways: Settings › About
 walk: sideways: Settings › About › App version, 0.22.0
 walk: sideways: Settings › About › Core version, 0.33.0
@@ -129,5 +129,5 @@ walk: sideways: Settings › About › Made by, Plenty Software
 walk: sideways: Settings › About › What's new
 walk: sideways: Settings › About › Privacy
 walk: sideways: Settings › Plenty Software
-117 screenshots, 0 problems: out/report.md
+107 screenshots, 0 problems: out/report.md
 ```
