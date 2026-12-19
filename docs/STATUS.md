@@ -1,6 +1,14 @@
 # Plenty Talk, Phone, Messages and Contacts: status
 
-**0.22.0 (beta), branch `rust`, not released** (the main session releases). Released: 0.21.0 (17 Dec, Rust, tag `v0.21.0`); before it 0.20.4 (Kotlin, tag `v0.20.4`). Version codes 0.22.0: Talk 26, Phone, Messages and Contacts 24 (×10 + 1, 2, 3 per processor).
+## 0.22.0 released (19 Dec 2026)
+
+- **Released:** https://github.com/plentysoftware/plenty-talk/releases/tag/v0.22.0 (pre-release, beta), from `main` 8606432, Release run 50441455631.
+- **Signing:** all twelve APKs (Talk, Phone, Messages and Contacts; arm64, armv7, x86_64 each) checked with `apksigner verify --print-certs`: SHA-256 `1a5e1a45d5a311f2806e65d273ced968aea737f7d70c9c5c8eb4bfe62a45d83b`, the family key.
+- **F-Droid:** plenty-fdroid repo.yml 50443733373 green (Talk's own 50443114515 was cancelled while queued, as the next one takes every app's newest releases); https://apps.plentysoftware.org/repo/index-v1.json lists 0.22.0 for Talk, Phone, Messages and Contacts.
+- **Website:** plentysoftware.org deploy.yml 50446206769 green; plentysoftware.org/apps/talk/, /phone/, /messages/ and /contacts/ show 0.22.0.
+- **Old releases:** 0.20.4 deleted; 0.21.0 kept as the fallback. Tags kept.
+
+**0.22.0 (beta), released 19 Dec 2026** (tag `v0.22.0`). Before it: 0.21.0 (17 Dec, Rust, tag `v0.21.0`); before it 0.20.4 (Kotlin, tag `v0.20.4`). Version codes 0.22.0: Talk 26, Phone, Messages and Contacts 24 (×10 + 1, 2, 3 per processor).
 
 ## 0.22.0 (18 Dec, the alignment round)
 - **Plenty Core 0.32.0** plus plenty-core#16 (`talk-roles`, d416096: the phone and texting roles read from Android's `RoleManager`; `Telephony.Sms.getDefaultSmsPackage` said nobody, so the Messages banner and the role question never went away). The submodule points at d416096 until #16 is merged. Slint from `tools/slint.sh`; GPL-3.0-only; `sync_restoring` with Talk's own restore (`sync::Restore`: only an old install on this same phone, whose local ids are still Android's rows here; another phone's come down as another device's); Other ways to sync's `open_phone`/`open_folder` and Transfer's six buttons answered (`more::transfer_action`, `backups::everything`/`bring_in_bytes`).
