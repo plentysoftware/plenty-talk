@@ -1,20 +1,15 @@
 # screens-rust-talk-tablet: success
 
-- commit: 06ec2ebf10f1ca95054ca1e09f1650d1b26a6fd0
+- commit: ce63ce4e1766cf6aeb410bef17c25503bed0a1e4
 - ref: rust
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50391033396
-- time: 2026-12-18T23:35:19Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50420984217
+- time: 2026-12-19T01:50:53Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
-walk: tablet: Settings › Calls and dialpad › Speed dial › 3, Not set
-walk: tablet: Settings › Calls and dialpad › Speed dial › 4, Not set
-walk: tablet: Settings › Calls and dialpad › Speed dial › 5, Not set
-walk: tablet: Settings › Calls and dialpad › Speed dial › 6, Not set
-walk: tablet: Settings › Calls and dialpad › Speed dial › 7, Not set
 walk: tablet: Settings › Calls and dialpad › Speed dial › 8, Not set
 walk: tablet: Settings › Calls and dialpad › Speed dial › 9, Not set
 walk: tablet: Settings › Calls and dialpad › Open the dialpad when the app opens
@@ -110,7 +105,7 @@ walk: tablet: Settings › Language and region › Format › Temperature, Regio
 walk: tablet: Settings › Language and region › Format › Currency, Region default: AUD
 walk: tablet: Settings › Language and region › Format › Thousands marks, $1,234.00
 walk: tablet: Settings › Language and region › Format › Energy, Region default: Kilojoules (kJ)
-walk: tablet: Settings › Language and region › Format › Date format, Region default: 18/12/2026
+walk: tablet: Settings › Language and region › Format › Date format, Region default: 19/12/2026
 walk: tablet: Settings › Language and region › Format › Time format, Region default: 12-hour
 walk: tablet: Settings › Language and region › Format › First day of the week, Region default: Monday
 walk: tablet: Settings › Format
@@ -128,6 +123,11 @@ walk: tablet: Settings › Help › How do I keep my things safe?
 walk: tablet: Settings › Help › How do I get updates?
 walk: tablet: Settings › Help › More help on the web
 walk: tablet: Settings › About
+walk: tablet: Settings › About › App version, 0.22.0
+walk: tablet: Settings › About › Core version, 0.33.0
+walk: tablet: Settings › About › Made by, Plenty Software
+walk: tablet: Settings › About › What's new
+walk: tablet: Settings › About › Privacy
 walk: tablet: Settings › Plenty Software
-138 screenshots, 0 problems: out/report.md
+141 screenshots, 0 problems: out/report.md
 ```
