@@ -1,16 +1,15 @@
-# screens-rust-messages-sideways: failure
+# screens-rust-messages-sideways: success
 
-- commit: 06ec2ebf10f1ca95054ca1e09f1650d1b26a6fd0
+- commit: ce63ce4e1766cf6aeb410bef17c25503bed0a1e4
 - ref: rust
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50391033396
-- time: 2026-12-19T00:45:37Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50420984217
+- time: 2026-12-19T01:47:44Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
-walk: sideways: Settings › Your data › Transfer between devices › Send to a device nearby
 walk: sideways: Settings › Your data › Transfer between devices › From a file
 walk: sideways: Settings › Your data › What's stored
 walk: sideways: Settings › Backups
@@ -18,9 +17,9 @@ walk: sideways: Settings › Backups › Backup folder, Not chosen
 walk: sideways: Settings › Backups › How often, Off
 walk: sideways: Settings › Backups › Keep, The newest 7
 walk: sideways: Settings › Backups › Password for backups
+walk: sideways: Settings › Backups › Cancel
 walk: sideways: Settings › Backups › Back up now, Never
 walk: sideways: Settings › Recycle bin
-walk: sideways: Settings › Recycle bin › Use the recycle bin
 walk: sideways: Settings › Tabs
 walk: sideways: Settings › Tabs › Show the Messages tab
 walk: sideways: Settings › Tabs › Show the Contacts tab
@@ -56,7 +55,6 @@ walk: sideways: Settings › Contacts › Only contacts with numbers
 walk: sideways: Settings › Contacts › Show contact photos
 walk: sideways: Settings › Contacts › Show numbers in the list
 walk: sideways: Settings › Contacts › Emergency contacts
-walk: sideways: Settings › Contacts › Emergency contacts › Your phone's emergency information
 walk: sideways: Settings › Contacts › Birthdays in Plenty Calendar
 walk: sideways: Settings › Contacts › Find duplicates
 walk: sideways: Settings › Blocking and scams
@@ -74,11 +72,15 @@ walk: sideways: Settings › Notifications › Sounds for people and groups
 walk: sideways: Settings › Notifications › Muted conversations
 walk: sideways: Settings › Notifications › Notification settings
 walk: sideways: Settings › Permissions
-walk: sideways: Settings › Permissions › Contacts, Not allowed
-walk: sideways: Settings › Permissions › Texts, Not allowed
-walk: sideways: Settings › Permissions › Notifications, Allowed
-walk: sideways: Settings › Permissions › App permissions
 walk: sideways: Settings › Make it yours
+walk: sideways: Settings › Make it yours › Theme, True black
+walk: sideways: Settings › Make it yours › App colour
+walk: sideways: Settings › Make it yours › Accent
+walk: sideways: Settings › Make it yours › Same colours in every Plenty app
+walk: sideways: Settings › Make it yours › Style, Plenty
+walk: sideways: Settings › Make it yours › Corners, Round
+walk: sideways: Settings › Make it yours › Spacing, Normal
+walk: sideways: Settings › Make it yours › Names under the tabs, Always
 walk: sideways: Settings › Accessibility
 walk: sideways: Settings › Accessibility › Text size, Normal
 walk: sideways: Settings › Accessibility › Bold text. Heavier letters everywhere, easier to read.
@@ -127,7 +129,5 @@ walk: sideways: Settings › About › Made by, Plenty Software
 walk: sideways: Settings › About › What's new
 walk: sideways: Settings › About › Privacy
 walk: sideways: Settings › Plenty Software
-107 screenshots, 1 problems: out/report.md
-Every problem found (1, each printed as PROBLEM when found):
-  1. sideways: pictures are upright (320 × 640), not sideways (picture 002.png)
+110 screenshots, 0 problems: out/report.md
 ```
