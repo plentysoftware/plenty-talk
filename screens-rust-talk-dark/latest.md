@@ -1,20 +1,15 @@
 # screens-rust-talk-dark: success
 
-- commit: 06ec2ebf10f1ca95054ca1e09f1650d1b26a6fd0
+- commit: ce63ce4e1766cf6aeb410bef17c25503bed0a1e4
 - ref: rust
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50391033396
-- time: 2026-12-18T23:52:59Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50420984217
+- time: 2026-12-19T01:57:05Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
-walk: dark: Settings › Tabs › Open on, The tab used last
-walk: dark: Settings › Calls and dialpad
-walk: dark: Settings › Calls and dialpad › Show "Needs you"
-walk: dark: Settings › Calls and dialpad › Group calls from the same person
-walk: dark: Settings › Calls and dialpad › Ask before calling
 walk: dark: Settings › Calls and dialpad › Turn the screen off at your ear
 walk: dark: Settings › Calls and dialpad › Tap to answer
 walk: dark: Settings › Calls and dialpad › Incoming calls full screen
@@ -74,6 +69,11 @@ walk: dark: Settings › Notifications › Sounds for people and groups
 walk: dark: Settings › Notifications › Muted conversations
 walk: dark: Settings › Notifications › Notification settings
 walk: dark: Settings › Permissions
+walk: dark: Settings › Permissions › Contacts, Not allowed
+walk: dark: Settings › Permissions › Phone, Not allowed
+walk: dark: Settings › Permissions › Texts, Not allowed
+walk: dark: Settings › Permissions › Notifications, Allowed
+walk: dark: Settings › Permissions › App permissions
 walk: dark: Settings › Make it yours
 walk: dark: Settings › Make it yours › Theme, True black
 walk: dark: Settings › Make it yours › App colour
@@ -106,7 +106,7 @@ walk: dark: Settings › Format › Temperature, Region default: Celsius (°C)
 walk: dark: Settings › Format › Currency, Region default: AUD
 walk: dark: Settings › Format › Thousands marks, $1,234.00
 walk: dark: Settings › Format › Energy, Region default: Kilojoules (kJ)
-walk: dark: Settings › Format › Date format, Region default: 18/12/2026
+walk: dark: Settings › Format › Date format, Region default: 19/12/2026
 walk: dark: Settings › Format › Time format, Region default: 12-hour
 walk: dark: Settings › Format › First day of the week, Region default: Monday
 walk: dark: Settings › Privacy and security

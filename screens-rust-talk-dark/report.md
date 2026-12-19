@@ -114,7 +114,7 @@ The app's language: en-AU.
 - `051.png` dark: Settings › Calls and dialpad › Vibrate on key press (switched)
   - Vibrate on key press: switched on, then back
 - `052.png` dark: Settings › Calls and dialpad › Key tones (switched)
-  - Key tones: switched on, then back
+  - Key tones: switched (no change shown), then back
 - `053.png` dark: Settings › Voicemail
   - Voicemail: opened Voicemail
 - `054.png` dark: Settings › Voicemail › Voicemail messages
@@ -194,20 +194,25 @@ The app's language: en-AU.
 - `090.png` dark: Settings › Notifications › Muted conversations
   - Muted conversations: opened Muted conversations
   - Notification settings: opened another app or Android's own screen
-  - Permissions: did nothing on screen
-- `091.png` dark: Settings › Make it yours
+- `091.png` dark: Settings › Permissions
+  - Permissions: opened Permissions
+  - Contacts, Not allowed: opened another app or Android's own screen
+  - Phone, Not allowed: opened another app or Android's own screen
+  - Texts, Not allowed: opened another app or Android's own screen
+  - Notifications, Allowed: opened another app or Android's own screen
+  - App permissions: opened another app or Android's own screen
+- `092.png` dark: Settings › Make it yours
   - Make it yours: opened Make it yours
-- `092.png` dark: Settings › Make it yours › Theme, True black (over the page)
+- `093.png` dark: Settings › Make it yours › Theme, True black (over the page)
   - Theme, True black: opened a dialog
-- `093.png` dark: Settings › Make it yours › App colour (a list of 10)
+- `094.png` dark: Settings › Make it yours › App colour (a list of 10)
   - App colour: opened a list of 10 choices
   - Accent: did nothing on screen
-- `094.png` dark: Settings › Make it yours › Same colours in every Plenty app (switched)
+- `095.png` dark: Settings › Make it yours › Same colours in every Plenty app (switched)
   - Same colours in every Plenty app: switched on, then back
-- `095.png` dark: Settings › Make it yours › Style, Plenty (over the page)
+- `096.png` dark: Settings › Make it yours › Style, Plenty (over the page)
   - Style, Plenty: opened a dialog
-- `096.png` dark: Settings › Make it yours › Corners, Round (over the page)
-  - Corners, Round: opened a dialog
+  - Corners, Round: did nothing on screen
 - `097.png` dark: Settings › Make it yours › Spacing, Normal (over the page)
   - Spacing, Normal: opened a dialog
 - `098.png` dark: Settings › Make it yours › Names under the tabs, Always (over the page)
@@ -256,7 +261,7 @@ The app's language: en-AU.
   - Thousands marks, $1,234.00: opened a dialog
 - `119.png` dark: Settings › Format › Energy, Region default: Kilojoules (kJ) (over the page)
   - Energy, Region default: Kilojoules (kJ): opened a dialog
-  - Date format, Region default: 18/12/2026: did nothing on screen
+  - Date format, Region default: 19/12/2026: did nothing on screen
 - `120.png` dark: Settings › Format › Time format, Region default: 12-hour (over the page)
   - Time format, Region default: 12-hour: opened a dialog
 - `121.png` dark: Settings › Format › First day of the week, Region default: Monday (over the page)
