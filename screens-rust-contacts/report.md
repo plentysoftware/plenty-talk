@@ -173,14 +173,13 @@ The app's language: en-AU.
   - Thousands marks, $1,234.00: opened a dialog
 - `076.png` normal: Settings › Language and region › Format › Energy, Region default: Kilojoules (kJ) (over the page)
   - Energy, Region default: Kilojoules (kJ): opened a dialog
-  - Date format, Region default: 18/12/2026: did nothing on screen
+  - Date format, Region default: 19/12/2026: did nothing on screen
 - `077.png` normal: Settings › Language and region › Format › Time format, Region default: 12-hour (over the page)
   - Time format, Region default: 12-hour: opened a dialog
 - `078.png` normal: Settings › Language and region › Format › First day of the week, Region default: Monday (over the page)
   - First day of the week, Region default: Monday: opened a dialog
 - `079.png` normal: Settings › Format
   - Format: opened Format
-  - Date format, Region default: 19/12/2026: did nothing on screen
 - `080.png` normal: Settings › Privacy and security
   - Privacy and security: opened Privacy and security
 - `081.png` normal: Settings › Privacy and security › App lock, Off (a list of 16)
