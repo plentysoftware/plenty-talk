@@ -34,4 +34,4 @@ All four apps update together, in place. Your contacts, calls and texts stay whe
 - After a reinstall on the same phone, your own contacts, calls and texts on Plenty Connect are known as this phone's again, rather than sent a second time.
 - Built on Plenty Core 0.33.0.
 
-Not yet checked on a real phone with calls and texts going through it: that's next. Needs Android 8.0 or newer. App 0.22.0 · Plenty Core 0.33.0.
+Checked on a Pixel 9a as the phone and texting app (19 December). Needs Android 8.0 or newer. App 0.22.0 · Plenty Core 0.33.0.
