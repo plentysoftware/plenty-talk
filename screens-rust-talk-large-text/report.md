@@ -108,13 +108,13 @@ The app's language: en-AU.
 - `048.png` large-text: Settings › Calls and dialpad › Speed dial › 9, Not set
   - 9, Not set: opened Speed dial 9
 - `049.png` large-text: Settings › Calls and dialpad › Open the dialpad when the app opens (switched)
-  - Open the dialpad when the app opens: switched (no change shown), then back
+  - Open the dialpad when the app opens: switched on, then back
 - `050.png` large-text: Settings › Calls and dialpad › Hide dialpad numbers (switched)
   - Hide dialpad numbers: switched on, then back
 - `051.png` large-text: Settings › Calls and dialpad › Vibrate on key press (switched)
   - Vibrate on key press: switched on, then back
 - `052.png` large-text: Settings › Calls and dialpad › Key tones (switched)
-  - Key tones: switched (no change shown), then back
+  - Key tones: switched on, then back
 - `053.png` large-text: Settings › Voicemail
   - Voicemail: opened Voicemail
 - `054.png` large-text: Settings › Voicemail › Voicemail messages
@@ -138,7 +138,7 @@ The app's language: en-AU.
 - `063.png` large-text: Settings › Messages › On the lock screen, Everything (as the phone's own setting allows) (over the page)
   - On the lock screen, Everything (as the phone's own setting allows): opened a dialog
 - `064.png` large-text: Settings › Messages › Copy button for codes (switched)
-  - Copy button for codes: switched (no change shown), then back
+  - Copy button for codes: switched on, then back
 - `065.png` large-text: Settings › Messages › Tidy away codes after a day (switched)
   - Tidy away codes after a day: switched on, then back
 - `066.png` large-text: Settings › Messages › Quick replies
@@ -259,7 +259,7 @@ The app's language: en-AU.
 - `118.png` large-text: Settings › Accessibility › Show ticks on switches (switched)
   - Show ticks on switches: switched on, then back
 - `119.png` large-text: Settings › Accessibility › Bigger buttons. Every button, tab and row at least finger-sized. (switched)
-  - Bigger buttons. Every button, tab and row at least finger-sized.: switched on, then back
+  - Bigger buttons. Every button, tab and row at least finger-sized.: switched (no change shown), then back
 - `120.png` large-text: Settings › Accessibility › Bigger buttons (switched)
   - Bigger buttons: switched on, then back
 - `121.png` large-text: Settings › Accessibility › No swiping. Nothing happens by swiping; use the buttons instead. (switched)
@@ -291,8 +291,8 @@ The app's language: en-AU.
   - Thousands marks, $1,234.00: opened a dialog
 - `134.png` large-text: Settings › Language and region › Format › Energy, Region default: Kilojoules (kJ) (over the page)
   - Energy, Region default: Kilojoules (kJ): opened a dialog
-- `135.png` large-text: Settings › Language and region › Format › Date format, Region default: 18/12/2026 (a list of 9)
-  - Date format, Region default: 18/12/2026: opened a list of 9 choices
+- `135.png` large-text: Settings › Language and region › Format › Date format, Region default: 19/12/2026 (a list of 9)
+  - Date format, Region default: 19/12/2026: opened a list of 9 choices
 - `136.png` large-text: Settings › Language and region › Format › Time format, Region default: 12-hour (over the page)
   - Time format, Region default: 12-hour: opened a dialog
 - `137.png` large-text: Settings › Language and region › Format › First day of the week, Region default: Monday (over the page)
@@ -325,4 +325,4 @@ The app's language: en-AU.
   - Made by, Plenty Software: opened another app or Android's own screen
   - What's new: opened another app or Android's own screen
   - Privacy: opened another app or Android's own screen
-  - Plenty Software: opened another app or Android's own screen
+  - Plenty Software: did nothing on screen
