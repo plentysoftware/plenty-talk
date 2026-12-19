@@ -1,15 +1,18 @@
 # screens-rust-messages-dark: success
 
-- commit: 0a0a76092d83980cc41ad0b4986db2ead1a063aa
+- commit: 06ec2ebf10f1ca95054ca1e09f1650d1b26a6fd0
 - ref: rust
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50371861042
-- time: 2026-12-18T20:27:58Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50391033396
+- time: 2026-12-19T00:19:23Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
+walk: dark: Settings › Backups › Keep, The newest 7
+walk: dark: Settings › Backups › Password for backups
+walk: dark: Settings › Backups › Back up now, Never
 walk: dark: Settings › Recycle bin
 walk: dark: Settings › Recycle bin › Use the recycle bin
 walk: dark: Settings › Tabs
@@ -60,9 +63,6 @@ walk: dark: Settings › Blocking and scams › Block hidden numbers
 walk: dark: Settings › Blocking and scams › Check calls and texts for scams
 walk: dark: Settings › Blocking and scams › Send scam numbers to voicemail
 walk: dark: Settings › Accounts
-walk: dark: Settings › Accounts › This phone, 0 shown
-walk: dark: Settings › Accounts › This phone, Hidden
-walk: dark: Settings › Accounts › New contacts go to, This phone
 walk: dark: Settings › Notifications
 walk: dark: Settings › Notifications › Sounds for people and groups
 walk: dark: Settings › Notifications › Muted conversations
@@ -106,7 +106,7 @@ walk: dark: Settings › Language and region › Format › Temperature, Region 
 walk: dark: Settings › Language and region › Format › Currency, Region default: AUD
 walk: dark: Settings › Language and region › Format › Thousands marks, $1,234.00
 walk: dark: Settings › Language and region › Format › Energy, Region default: Kilojoules (kJ)
-walk: dark: Settings › Language and region › Format › Date format, Region default: 18/12/2026
+walk: dark: Settings › Language and region › Format › Date format, Region default: 19/12/2026
 walk: dark: Settings › Language and region › Format › Time format, Region default: 12-hour
 walk: dark: Settings › Language and region › Format › First day of the week, Region default: Monday
 walk: dark: Settings › Format
@@ -129,5 +129,5 @@ walk: dark: Settings › About › Made by, Plenty Software
 walk: dark: Settings › About › What's new
 walk: dark: Settings › About › Privacy
 walk: dark: Settings › Plenty Software
-117 screenshots, 0 problems: out/report.md
+114 screenshots, 0 problems: out/report.md
 ```
