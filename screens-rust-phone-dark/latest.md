@@ -1,15 +1,24 @@
 # screens-rust-phone-dark: success
 
-- commit: 06ec2ebf10f1ca95054ca1e09f1650d1b26a6fd0
+- commit: ce63ce4e1766cf6aeb410bef17c25503bed0a1e4
 - ref: rust
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50391033396
-- time: 2026-12-18T23:34:28Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50420984217
+- time: 2026-12-19T01:51:59Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
+walk: dark: Settings › Your data
+walk: dark: Settings › Your data › Choose what to export
+walk: dark: Settings › Your data › Choose what to import
+walk: dark: Settings › Your data › Transfer between devices
+walk: dark: Settings › Your data › Transfer between devices › Save to a folder
+walk: dark: Settings › Your data › Transfer between devices › Share
+walk: dark: Settings › Your data › Transfer between devices › Send to a device nearby
+walk: dark: Settings › Your data › Transfer between devices › From a file
+walk: dark: Settings › Your data › What's stored
 walk: dark: Settings › Backups
 walk: dark: Settings › Backups › Backup folder, Not chosen
 walk: dark: Settings › Backups › How often, Off
@@ -30,15 +39,6 @@ walk: dark: Settings › Calls and dialpad › Turn the screen off at your ear
 walk: dark: Settings › Calls and dialpad › Tap to answer
 walk: dark: Settings › Calls and dialpad › Incoming calls full screen
 walk: dark: Settings › Calls and dialpad › Speed dial
-walk: dark: Settings › Calls and dialpad › Speed dial › Set
-walk: dark: Settings › Calls and dialpad › Speed dial › 2, Not set
-walk: dark: Settings › Calls and dialpad › Speed dial › 3, Not set
-walk: dark: Settings › Calls and dialpad › Speed dial › 4, Not set
-walk: dark: Settings › Calls and dialpad › Speed dial › 5, Not set
-walk: dark: Settings › Calls and dialpad › Speed dial › 6, Not set
-walk: dark: Settings › Calls and dialpad › Speed dial › 7, Not set
-walk: dark: Settings › Calls and dialpad › Speed dial › 8, Not set
-walk: dark: Settings › Calls and dialpad › Speed dial › 9, Not set
 walk: dark: Settings › Calls and dialpad › Open the dialpad when the app opens
 walk: dark: Settings › Calls and dialpad › Hide dialpad numbers
 walk: dark: Settings › Calls and dialpad › Vibrate on key press
@@ -105,7 +105,7 @@ walk: dark: Settings › Language and region › Format › Temperature, Region 
 walk: dark: Settings › Language and region › Format › Currency, Region default: AUD
 walk: dark: Settings › Language and region › Format › Thousands marks, $1,234.00
 walk: dark: Settings › Language and region › Format › Energy, Region default: Kilojoules (kJ)
-walk: dark: Settings › Language and region › Format › Date format, Region default: 18/12/2026
+walk: dark: Settings › Language and region › Format › Date format, Region default: 19/12/2026
 walk: dark: Settings › Language and region › Format › Time format, Region default: 12-hour
 walk: dark: Settings › Language and region › Format › First day of the week, Region default: Monday
 walk: dark: Settings › Format
@@ -129,5 +129,5 @@ walk: dark: Settings › About › Made by, Plenty Software
 walk: dark: Settings › About › What's new
 walk: dark: Settings › About › Privacy
 walk: dark: Settings › Plenty Software
-111 screenshots, 0 problems: out/report.md
+100 screenshots, 0 problems: out/report.md
 ```
