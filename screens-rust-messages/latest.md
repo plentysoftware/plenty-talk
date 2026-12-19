@@ -1,15 +1,18 @@
 # screens-rust-messages: success
 
-- commit: 06ec2ebf10f1ca95054ca1e09f1650d1b26a6fd0
+- commit: ce63ce4e1766cf6aeb410bef17c25503bed0a1e4
 - ref: rust
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50391033396
-- time: 2026-12-18T23:58:55Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50420984217
+- time: 2026-12-19T01:51:36Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
+walk: normal: Settings › Backups › Keep, The newest 7
+walk: normal: Settings › Backups › Password for backups
+walk: normal: Settings › Backups › Back up now, Never
 walk: normal: Settings › Recycle bin
 walk: normal: Settings › Recycle bin › Use the recycle bin
 walk: normal: Settings › Tabs
@@ -60,9 +63,6 @@ walk: normal: Settings › Blocking and scams › Block hidden numbers
 walk: normal: Settings › Blocking and scams › Check calls and texts for scams
 walk: normal: Settings › Blocking and scams › Send scam numbers to voicemail
 walk: normal: Settings › Accounts
-walk: normal: Settings › Accounts › This phone, 0 shown
-walk: normal: Settings › Accounts › This phone, Hidden
-walk: normal: Settings › Accounts › New contacts go to, This phone
 walk: normal: Settings › Notifications
 walk: normal: Settings › Notifications › Sounds for people and groups
 walk: normal: Settings › Notifications › Muted conversations
@@ -106,7 +106,7 @@ walk: normal: Settings › Language and region › Format › Temperature, Regio
 walk: normal: Settings › Language and region › Format › Currency, Region default: AUD
 walk: normal: Settings › Language and region › Format › Thousands marks, $1,234.00
 walk: normal: Settings › Language and region › Format › Energy, Region default: Kilojoules (kJ)
-walk: normal: Settings › Language and region › Format › Date format, Region default: 18/12/2026
+walk: normal: Settings › Language and region › Format › Date format, Region default: 19/12/2026
 walk: normal: Settings › Language and region › Format › Time format, Region default: 12-hour
 walk: normal: Settings › Language and region › Format › First day of the week, Region default: Monday
 walk: normal: Settings › Format
@@ -129,5 +129,5 @@ walk: normal: Settings › About › Made by, Plenty Software
 walk: normal: Settings › About › What's new
 walk: normal: Settings › About › Privacy
 walk: normal: Settings › Plenty Software
-118 screenshots, 0 problems: out/report.md
+114 screenshots, 0 problems: out/report.md
 ```
