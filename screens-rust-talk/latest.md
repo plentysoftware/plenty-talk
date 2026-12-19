@@ -1,33 +1,28 @@
 # screens-rust-talk: success
 
-- commit: 06ec2ebf10f1ca95054ca1e09f1650d1b26a6fd0
+- commit: ce63ce4e1766cf6aeb410bef17c25503bed0a1e4
 - ref: rust
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50391033396
-- time: 2026-12-19T00:08:01Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50420984217
+- time: 2026-12-19T01:56:45Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
-walk: normal: Settings › Backups › Keep, The newest 7
-walk: normal: Settings › Backups › Password for backups
-walk: normal: Settings › Backups › Back up now, Never
-walk: normal: Settings › Recycle bin
-walk: normal: Settings › Recycle bin › Use the recycle bin
-walk: normal: Settings › Tabs
-walk: normal: Settings › Tabs › Show the Calls tab
-walk: normal: Settings › Tabs › Show the Messages tab
-walk: normal: Settings › Tabs › Show the Contacts tab
-walk: normal: Settings › Tabs › Open on, The tab used last
-walk: normal: Settings › Calls and dialpad
-walk: normal: Settings › Calls and dialpad › Show "Needs you"
-walk: normal: Settings › Calls and dialpad › Group calls from the same person
-walk: normal: Settings › Calls and dialpad › Ask before calling
 walk: normal: Settings › Calls and dialpad › Turn the screen off at your ear
 walk: normal: Settings › Calls and dialpad › Tap to answer
 walk: normal: Settings › Calls and dialpad › Incoming calls full screen
 walk: normal: Settings › Calls and dialpad › Speed dial
+walk: normal: Settings › Calls and dialpad › Speed dial › Set
+walk: normal: Settings › Calls and dialpad › Speed dial › 2, Not set
+walk: normal: Settings › Calls and dialpad › Speed dial › 3, Not set
+walk: normal: Settings › Calls and dialpad › Speed dial › 4, Not set
+walk: normal: Settings › Calls and dialpad › Speed dial › 5, Not set
+walk: normal: Settings › Calls and dialpad › Speed dial › 6, Not set
+walk: normal: Settings › Calls and dialpad › Speed dial › 7, Not set
+walk: normal: Settings › Calls and dialpad › Speed dial › 8, Not set
+walk: normal: Settings › Calls and dialpad › Speed dial › 9, Not set
 walk: normal: Settings › Calls and dialpad › Open the dialpad when the app opens
 walk: normal: Settings › Calls and dialpad › Hide dialpad numbers
 walk: normal: Settings › Calls and dialpad › Vibrate on key press
@@ -74,6 +69,11 @@ walk: normal: Settings › Notifications › Sounds for people and groups
 walk: normal: Settings › Notifications › Muted conversations
 walk: normal: Settings › Notifications › Notification settings
 walk: normal: Settings › Permissions
+walk: normal: Settings › Permissions › Contacts, Not allowed
+walk: normal: Settings › Permissions › Phone, Not allowed
+walk: normal: Settings › Permissions › Texts, Not allowed
+walk: normal: Settings › Permissions › Notifications, Allowed
+walk: normal: Settings › Permissions › App permissions
 walk: normal: Settings › Make it yours
 walk: normal: Settings › Make it yours › Theme, True black
 walk: normal: Settings › Make it yours › App colour
@@ -106,7 +106,7 @@ walk: normal: Settings › Format › Temperature, Region default: Celsius (°C)
 walk: normal: Settings › Format › Currency, Region default: AUD
 walk: normal: Settings › Format › Thousands marks, $1,234.00
 walk: normal: Settings › Format › Energy, Region default: Kilojoules (kJ)
-walk: normal: Settings › Format › Date format, Region default: 18/12/2026
+walk: normal: Settings › Format › Date format, Region default: 19/12/2026
 walk: normal: Settings › Format › Time format, Region default: 12-hour
 walk: normal: Settings › Format › First day of the week, Region default: Monday
 walk: normal: Settings › Privacy and security
@@ -129,5 +129,5 @@ walk: normal: Settings › About › Made by, Plenty Software
 walk: normal: Settings › About › What's new
 walk: normal: Settings › About › Privacy
 walk: normal: Settings › Plenty Software
-118 screenshots, 0 problems: out/report.md
+129 screenshots, 0 problems: out/report.md
 ```
