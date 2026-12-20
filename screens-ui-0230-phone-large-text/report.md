@@ -153,7 +153,7 @@ The app's language: en-AU.
 - `069.png` large-text: Settings › Blocking and scams › Check calls and texts for scams (switched)
   - Check calls and texts for scams: switched on, then back
 - `070.png` large-text: Settings › Blocking and scams › Send scam numbers to voicemail (switched)
-  - Send scam numbers to voicemail: switched (no change shown), then back
+  - Send scam numbers to voicemail: switched on, then back
 - `071.png` large-text: Settings › Accounts
   - Accounts: opened Accounts
 - `072.png` large-text: Settings › Accounts › This phone, 0 shown (over the page)
@@ -207,7 +207,7 @@ The app's language: en-AU.
 - `094.png` large-text: Settings › Accessibility › No swiping (switched)
   - No swiping: switched on, then back
 - `095.png` large-text: Settings › Accessibility › Less motion (switched)
-  - Less motion: switched (no change shown), then back
+  - Less motion: switched on, then back
 - `096.png` large-text: Settings › Accessibility › Messages stay longer. Short messages at the bottom of the screen stay longer. (switched)
   - Messages stay longer. Short messages at the bottom of the screen stay longer.: switched on, then back
 - `097.png` large-text: Settings › Accessibility › Messages stay longer (switched)
