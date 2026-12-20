@@ -1,23 +1,15 @@
 # screens-ui-0230-messages-small-phone: success
 
-- commit: e9be10c2ae5159b40620d2f5ead7fec635783667
+- commit: eebc18e3e1f845d8f1ed3e949d02add7536600c4
 - ref: ui-0230
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50647902394
-- time: 2026-12-20T17:00:04Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50656425842
+- time: 2026-12-20T18:20:47Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
-walk: small-phone: Settings › Your data › Transfer between devices › Save to a folder
-walk: small-phone: Settings › Your data › Transfer between devices › Share
-walk: small-phone: Settings › Your data › Transfer between devices › Send to a device nearby
-walk: small-phone: Settings › Your data › Transfer between devices › From a file
-walk: small-phone: Settings › Your data › What's stored
-walk: small-phone: Settings › Backups
-walk: small-phone: Settings › Backups › Backup folder, Not chosen
-walk: small-phone: Settings › Backups › How often, Off
 walk: small-phone: Settings › Backups › Keep, The newest 7
 walk: small-phone: Settings › Backups › Password for backups
 walk: small-phone: Settings › Backups › Back up now, Never
@@ -81,6 +73,14 @@ walk: small-phone: Settings › Permissions › Texts, Not allowed
 walk: small-phone: Settings › Permissions › Notifications, Allowed
 walk: small-phone: Settings › Permissions › App permissions
 walk: small-phone: Settings › Make it yours
+walk: small-phone: Settings › Make it yours › Theme, True black
+walk: small-phone: Settings › Make it yours › App colour
+walk: small-phone: Settings › Make it yours › Accent
+walk: small-phone: Settings › Make it yours › Same colours in every Plenty app
+walk: small-phone: Settings › Make it yours › Style, Plenty
+walk: small-phone: Settings › Make it yours › Corners, Round
+walk: small-phone: Settings › Make it yours › Spacing, Normal
+walk: small-phone: Settings › Make it yours › Names under the tabs, Always
 walk: small-phone: Settings › Accessibility
 walk: small-phone: Settings › Accessibility › Text size, Normal
 walk: small-phone: Settings › Accessibility › Bold text. Heavier letters everywhere, easier to read.
@@ -129,5 +129,5 @@ walk: small-phone: Settings › About › Made by, Plenty Software
 walk: small-phone: Settings › About › What's new
 walk: small-phone: Settings › About › Privacy
 walk: small-phone: Settings › Plenty Software
-108 screenshots, 0 problems: out/report.md
+117 screenshots, 0 problems: out/report.md
 ```
