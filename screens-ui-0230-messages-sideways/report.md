@@ -85,95 +85,96 @@ The app's language: en-AU.
   - Send group texts as picture messages: switched on, then back
 - `036.png` sideways: Settings › Messages › As big as my carrier allows (switched)
   - As big as my carrier allows: switched on, then back
-  - On the lock screen, Everything (as the phone's own setting allows): did nothing on screen
-- `037.png` sideways: Settings › Messages › Copy button for codes (switched)
+- `037.png` sideways: Settings › Messages › On the lock screen, Everything (as the phone's own setting allows) (over the page)
+  - On the lock screen, Everything (as the phone's own setting allows): opened a dialog
+- `038.png` sideways: Settings › Messages › Copy button for codes (switched)
   - Copy button for codes: switched on, then back
-- `038.png` sideways: Settings › Messages › Tidy away codes after a day (switched)
-  - Tidy away codes after a day: switched (no change shown), then back
-- `039.png` sideways: Settings › Messages › Quick replies
+- `039.png` sideways: Settings › Messages › Tidy away codes after a day (switched)
+  - Tidy away codes after a day: switched on, then back
+- `040.png` sideways: Settings › Messages › Quick replies
   - Quick replies: opened Quick replies
-- `040.png` sideways: Settings › Messages › Quick replies › Add (over the page)
+- `041.png` sideways: Settings › Messages › Quick replies › Add (over the page)
   - Add: changed the page
-- `041.png` sideways: Settings › Messages › Quick replies › On my way, (over the page)
+- `042.png` sideways: Settings › Messages › Quick replies › On my way, (over the page)
   - On my way,: opened a dialog
-- `042.png` sideways: Settings › Messages › Quick replies › Running late, be there soon, (over the page)
+- `043.png` sideways: Settings › Messages › Quick replies › Running late, be there soon, (over the page)
   - Running late, be there soon,: opened a dialog
-- `043.png` sideways: Settings › Messages › Quick replies › Sounds good, (over the page)
+- `044.png` sideways: Settings › Messages › Quick replies › Sounds good, (over the page)
   - Sounds good,: opened a dialog
-- `044.png` sideways: Settings › Messages › Quick replies › Thanks!, (over the page)
+- `045.png` sideways: Settings › Messages › Quick replies › Thanks!, (over the page)
   - Thanks!,: opened a dialog
-- `045.png` sideways: Settings › Messages › Archived conversations
+- `046.png` sideways: Settings › Messages › Archived conversations
   - Archived conversations: opened Archived conversations
-- `046.png` sideways: Settings › Messages › Keep chats archived (switched)
+- `047.png` sideways: Settings › Messages › Keep chats archived (switched)
   - Keep chats archived: switched on, then back
-- `047.png` sideways: Settings › Messages › Use the recycle bin (switched)
+- `048.png` sideways: Settings › Messages › Use the recycle bin (switched)
   - Use the recycle bin: switched on, then back
-- `048.png` sideways: Settings › Contacts
+- `049.png` sideways: Settings › Contacts
   - Contacts: opened Contacts
-- `049.png` sideways: Settings › Contacts › Tapping a contact, Opens their page (over the page)
+- `050.png` sideways: Settings › Contacts › Tapping a contact, Opens their page (over the page)
   - Tapping a contact, Opens their page: opened a dialog
   - Import contacts from a file: opened another app or Android's own screen
-- `050.png` sideways: Settings › Contacts › Merge duplicate contacts (switched)
+- `051.png` sideways: Settings › Contacts › Merge duplicate contacts (switched)
   - Merge duplicate contacts: switched on, then back
-- `051.png` sideways: Settings › Contacts › Show private contacts (switched)
+- `052.png` sideways: Settings › Contacts › Show private contacts (switched)
   - Show private contacts: switched on, then back
-- `052.png` sideways: Settings › Contacts › Start names with surname (switched)
+- `053.png` sideways: Settings › Contacts › Start names with surname (switched)
   - Start names with surname: switched on, then back
-- `053.png` sideways: Settings › Contacts › Format phone numbers (switched)
+- `054.png` sideways: Settings › Contacts › Format phone numbers (switched)
   - Format phone numbers: switched on, then back
-- `054.png` sideways: Settings › Contacts › Only contacts with numbers (switched)
+- `055.png` sideways: Settings › Contacts › Only contacts with numbers (switched)
   - Only contacts with numbers: switched on, then back
-- `055.png` sideways: Settings › Contacts › Show contact photos (switched)
-  - Show contact photos: switched (no change shown), then back
-- `056.png` sideways: Settings › Contacts › Show numbers in the list (switched)
+- `056.png` sideways: Settings › Contacts › Show contact photos (switched)
+  - Show contact photos: switched on, then back
+- `057.png` sideways: Settings › Contacts › Show numbers in the list (switched)
   - Show numbers in the list: switched on, then back
-  - Emergency contacts: did nothing on screen
-- `057.png` sideways: Settings › Contacts › Birthdays in Plenty Calendar (over the page)
+- `058.png` sideways: Settings › Contacts › Emergency contacts
+  - Emergency contacts: opened Emergency contacts
+  - Your phone's emergency information: opened another app or Android's own screen
+- `059.png` sideways: Settings › Contacts › Birthdays in Plenty Calendar (over the page)
   - Birthdays in Plenty Calendar: opened a dialog
-- `058.png` sideways: Settings › Contacts › Find duplicates
-  - Find duplicates: opened Find duplicates
-- `059.png` sideways: Settings › Blocking and scams
+  - Find duplicates: did nothing on screen
+- `060.png` sideways: Settings › Blocking and scams
   - Blocking and scams: opened Blocking and scams
-- `060.png` sideways: Settings › Blocking and scams › Blocked numbers
+- `061.png` sideways: Settings › Blocking and scams › Blocked numbers
   - Blocked numbers: opened Blocked numbers
   - Import blocked numbers: opened another app or Android's own screen
-- `061.png` sideways: Settings › Blocking and scams › Blocked words
+- `062.png` sideways: Settings › Blocking and scams › Blocked words
   - Blocked words: opened Blocked words
-- `062.png` sideways: Settings › Blocking and scams › Blocked words › Block (over the page)
+- `063.png` sideways: Settings › Blocking and scams › Blocked words › Block (over the page)
   - Block: changed the page
-- `063.png` sideways: Settings › Blocking and scams › Block numbers not in contacts (switched)
+- `064.png` sideways: Settings › Blocking and scams › Block numbers not in contacts (switched)
   - Block numbers not in contacts: switched on, then back
-- `064.png` sideways: Settings › Blocking and scams › Block hidden numbers (switched)
+- `065.png` sideways: Settings › Blocking and scams › Block hidden numbers (switched)
   - Block hidden numbers: switched on, then back
-- `065.png` sideways: Settings › Blocking and scams › Check calls and texts for scams (switched)
+- `066.png` sideways: Settings › Blocking and scams › Check calls and texts for scams (switched)
   - Check calls and texts for scams: switched (no change shown), then back
-- `066.png` sideways: Settings › Blocking and scams › Send scam numbers to voicemail (switched)
+- `067.png` sideways: Settings › Blocking and scams › Send scam numbers to voicemail (switched)
   - Send scam numbers to voicemail: switched on, then back
-- `067.png` sideways: Settings › Accounts
+- `068.png` sideways: Settings › Accounts
   - Accounts: opened Accounts
-- `068.png` sideways: Settings › Accounts › This phone, 0 shown (over the page)
+- `069.png` sideways: Settings › Accounts › This phone, 0 shown (over the page)
   - This phone, 0 shown: changed the page
-- `069.png` sideways: Settings › Accounts › This phone, Hidden (over the page)
+- `070.png` sideways: Settings › Accounts › This phone, Hidden (over the page)
   - This phone, Hidden: changed the page
-- `070.png` sideways: Settings › Accounts › New contacts go to, This phone (over the page)
+- `071.png` sideways: Settings › Accounts › New contacts go to, This phone (over the page)
   - New contacts go to, This phone: opened a dialog
-- `071.png` sideways: Settings › Notifications
+- `072.png` sideways: Settings › Notifications
   - Notifications: opened Notifications
-- `072.png` sideways: Settings › Notifications › Sounds for people and groups
+- `073.png` sideways: Settings › Notifications › Sounds for people and groups
   - Sounds for people and groups: opened Sounds for people and groups
-- `073.png` sideways: Settings › Notifications › Muted conversations
+- `074.png` sideways: Settings › Notifications › Muted conversations
   - Muted conversations: opened Muted conversations
   - Notification settings: opened another app or Android's own screen
-- `074.png` sideways: Settings › Permissions
+- `075.png` sideways: Settings › Permissions
   - Permissions: opened Permissions
   - Contacts, Not allowed: opened another app or Android's own screen
   - Texts, Not allowed: opened another app or Android's own screen
   - Notifications, Allowed: opened another app or Android's own screen
   - App permissions: opened another app or Android's own screen
-- `075.png` sideways: Settings › Make it yours
+- `076.png` sideways: Settings › Make it yours
   - Make it yours: opened Make it yours
-- `076.png` sideways: Settings › Make it yours › Theme, True black (over the page)
-  - Theme, True black: opened a dialog
+  - Theme, True black: did nothing on screen
 - `077.png` sideways: Settings › Make it yours › App colour (a list of 10)
   - App colour: opened a list of 10 choices
 - `078.png` sideways: Settings › Make it yours › Accent (a list of 10)
@@ -182,9 +183,9 @@ The app's language: en-AU.
   - Same colours in every Plenty app: switched on, then back
 - `080.png` sideways: Settings › Make it yours › Style, Plenty (over the page)
   - Style, Plenty: opened a dialog
-- `081.png` sideways: Settings › Make it yours › Corners, Round (over the page)
-  - Corners, Round: opened a dialog
-  - Spacing, Normal: did nothing on screen
+  - Corners, Round: did nothing on screen
+- `081.png` sideways: Settings › Make it yours › Spacing, Normal (over the page)
+  - Spacing, Normal: opened a dialog
 - `082.png` sideways: Settings › Make it yours › Names under the tabs, Always (over the page)
   - Names under the tabs, Always: opened a dialog
 - `083.png` sideways: Settings › Accessibility
@@ -265,6 +266,6 @@ The app's language: en-AU.
 - `115.png` sideways: Settings › About › Core version, 0.33.0 (over the page)
   - Core version, 0.33.0: changed the page
   - Made by, Plenty Software: opened another app or Android's own screen
-  - What's new: did nothing on screen
+  - What's new: opened another app or Android's own screen
   - Privacy: opened another app or Android's own screen
-  - Plenty Software: opened another app or Android's own screen
+  - Plenty Software: did nothing on screen
