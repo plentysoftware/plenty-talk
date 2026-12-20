@@ -868,6 +868,16 @@ pub fn link_same(
     let (mut new, mut out): (Vec<Incoming>, Vec<Incoming>) = changes
         .into_iter()
         .partition(|c| matches!(c, Incoming::Write { local: None, .. }));
+    // a thing that moved to a new id on another phone (Android joins two contacts into one, and the contact's id
+    // changes) comes as a delete of the old id and the same thing under a new one: that's a move, never a delete here
+    let deleting: std::collections::BTreeSet<String> = out
+        .iter()
+        .filter_map(|c| match c {
+            Incoming::Delete(l) => Some(l.clone()),
+            Incoming::Write { .. } => None,
+        })
+        .collect();
+    let mut moved: std::collections::BTreeSet<String> = std::collections::BTreeSet::new();
     // the smallest id first, so a thing sent by several installs settles on the smallest of them
     new.sort_by(|a, b| match (a, b) {
         (Incoming::Write { shared: x, .. }, Incoming::Write { shared: y, .. }) => x.cmp(y),
@@ -885,6 +895,10 @@ pub fn link_same(
             })
         });
         match found {
+            Some(local) if deleting.contains(&local) && !moved.contains(&local) => {
+                ids.link(collection, &local, shared);
+                moved.insert(local);
+            }
             Some(local) => {
                 if *shared < ids.shared(collection, &local) {
                     ids.link(collection, &local, shared);
@@ -893,6 +907,7 @@ pub fn link_same(
             None => out.push(ch),
         }
     }
+    out.retain(|c| !matches!(c, Incoming::Delete(l) if moved.contains(l)));
     out
 }
 
@@ -1714,6 +1729,27 @@ mod tests {
         );
         assert!(left.is_empty());
         assert_eq!(theirs_ids.shared(records::CONTACTS, "3"), "dev_aaaaaaaa.3");
+    }
+
+    #[test]
+    fn a_contact_that_moved_to_a_new_id_elsewhere_is_moved_not_deleted() {
+        // the other phone's Android joined two contacts and Sam's id changed: the old id is deleted there and Sam comes
+        // again under a new one; here Sam (local 7) is linked to the old one
+        let mut ids = Ids(BTreeMap::new(), Default::default(), "dev_bbbbbbbb.".into());
+        ids.link(records::CONTACTS, "7", "dev_aaaaaaaa.1");
+        let mut here = BTreeMap::new();
+        here.insert("7".to_string(), someone("Sam Smith", &["0412345678"]));
+        let changes = vec![
+            Incoming::Delete("7".into()),
+            Incoming::Write {
+                shared: "dev_aaaaaaaa.5".into(),
+                local: None,
+                data: someone("Sam Smith", &["0412345678"]),
+            },
+        ];
+        let left = link_same(&mut ids, records::CONTACTS, &here, changes, &|_| false);
+        assert!(left.is_empty(), "nothing deleted, nothing made");
+        assert_eq!(ids.shared(records::CONTACTS, "7"), "dev_aaaaaaaa.5");
     }
 
     #[test]
