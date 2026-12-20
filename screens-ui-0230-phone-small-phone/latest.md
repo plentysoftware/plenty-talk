@@ -1,15 +1,30 @@
 # screens-ui-0230-phone-small-phone: success
 
-- commit: e7644c16335d6a579b370afc508f2181bcbd0cb9
+- commit: e9be10c2ae5159b40620d2f5ead7fec635783667
 - ref: ui-0230
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50627263611
-- time: 2026-12-20T13:50:19Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50647902394
+- time: 2026-12-20T17:01:53Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
+walk: small-phone: Settings › Your data › Choose what to export
+walk: small-phone: Settings › Your data › Choose what to import
+walk: small-phone: Settings › Your data › Transfer between devices
+walk: small-phone: Settings › Your data › Transfer between devices › Save to a folder
+walk: small-phone: Settings › Your data › Transfer between devices › Share
+walk: small-phone: Settings › Your data › Transfer between devices › Send to a device nearby
+walk: small-phone: Settings › Your data › Transfer between devices › From a file
+walk: small-phone: Settings › Your data › What's stored
+walk: small-phone: Settings › Backups
+walk: small-phone: Settings › Backups › Backup folder, Not chosen
+walk: small-phone: Settings › Backups › How often, Off
+walk: small-phone: Settings › Backups › Keep, The newest 7
+walk: small-phone: Settings › Backups › Password for backups
+walk: small-phone: Settings › Backups › Back up now, Never
+walk: small-phone: Settings › Recycle bin
 walk: small-phone: Settings › Recycle bin › Use the recycle bin
 walk: small-phone: Settings › Tabs
 walk: small-phone: Settings › Tabs › Show the Calls tab
@@ -53,13 +68,6 @@ walk: small-phone: Settings › Contacts › Emergency contacts › Your phone's
 walk: small-phone: Settings › Contacts › Birthdays in Plenty Calendar
 walk: small-phone: Settings › Contacts › Find duplicates
 walk: small-phone: Settings › Blocking and scams
-walk: small-phone: Settings › Blocking and scams › Blocked numbers
-walk: small-phone: Settings › Blocking and scams › Import blocked numbers
-walk: small-phone: Settings › Blocking and scams › Block numbers not in contacts
-walk: small-phone: Settings › Blocking and scams › Block hidden numbers
-walk: small-phone: Settings › Blocking and scams › Silence unknown callers
-walk: small-phone: Settings › Blocking and scams › Check calls and texts for scams
-walk: small-phone: Settings › Blocking and scams › Send scam numbers to voicemail
 walk: small-phone: Settings › Accounts
 walk: small-phone: Settings › Accounts › This phone, 0 shown
 walk: small-phone: Settings › Accounts › This phone, Hidden
@@ -81,21 +89,6 @@ walk: small-phone: Settings › Make it yours › Corners, Round
 walk: small-phone: Settings › Make it yours › Spacing, Normal
 walk: small-phone: Settings › Make it yours › Names under the tabs, Always
 walk: small-phone: Settings › Accessibility
-walk: small-phone: Settings › Accessibility › Text size, Normal
-walk: small-phone: Settings › Accessibility › Bold text. Heavier letters everywhere, easier to read.
-walk: small-phone: Settings › Accessibility › Bold text
-walk: small-phone: Settings › Accessibility › High contrast
-walk: small-phone: Settings › Accessibility › Easier reading spacing. More space between letters and lines. Can help with dyslexia.
-walk: small-phone: Settings › Accessibility › Easier reading spacing
-walk: small-phone: Settings › Accessibility › Show ticks on switches
-walk: small-phone: Settings › Accessibility › Bigger buttons. Every button, tab and row at least finger-sized.
-walk: small-phone: Settings › Accessibility › Bigger buttons
-walk: small-phone: Settings › Accessibility › No swiping. Nothing happens by swiping; use the buttons instead.
-walk: small-phone: Settings › Accessibility › No swiping
-walk: small-phone: Settings › Accessibility › Less motion
-walk: small-phone: Settings › Accessibility › Messages stay longer. Short messages at the bottom of the screen stay longer.
-walk: small-phone: Settings › Accessibility › Messages stay longer
-walk: small-phone: Settings › Accessibility › Phone's accessibility settings
 walk: small-phone: Settings › Language and region
 walk: small-phone: Settings › Language and region › Language, English
 walk: small-phone: Settings › Language and region › Region, As the phone: Australia
@@ -129,5 +122,12 @@ walk: small-phone: Settings › About › Made by, Plenty Software
 walk: small-phone: Settings › About › What's new
 walk: small-phone: Settings › About › Privacy
 walk: small-phone: Settings › Plenty Software
-121 screenshots, 0 problems: out/report.md
+98 screenshots, 0 problems: out/report.md
+OK
+call step: call-ringing.png
+OK
+call step: call-on.png
+call step: call-bar.png
+OK
+call step: done, the call bar went when the call ended
 ```
