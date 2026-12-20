@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- One FileProvider for all of Plenty Talk: Messages' and Contacts' paths together. Only the app's own
-     cache folders it shares from: never the whole phone (another app could be handed a file it shouldn't read). -->
-<paths>
-    <cache-path name="compressed_files" path="compressed/" />
-    <cache-path name="attachment_files" path="attachments/" />
-    <cache-path name="cache_files" path="my_cache/" />
-    <cache-path name="shared_contacts" path="contacts/" />
-</paths>

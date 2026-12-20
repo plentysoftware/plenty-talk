@@ -266,7 +266,7 @@ const WORDS: &[(&str, &str)] = &[
     ("talk_bin_call", "Call"),
     ("talk_bin_text", "Text"),
     ("talk_bin_title", "Recycle bin"),
-    ("talk_bin_explain", "Deleted contacts, calls and texts wait here for 30 days. Shared with Phone, Messages and Contacts."),
+    ("talk_bin_explain", "Deleted contacts, calls and texts wait here for 30 days."),
     ("talk_bin_nothing", "Nothing in the bin."),
     ("talk_brought_back", "Brought back"),
     ("talk_swatch_spoken", "Colour %1$s of %2$s"),

@@ -18,10 +18,10 @@ jobs:
     outputs:
       published: ${{ steps.version.outputs.publish }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           submodules: recursive
-      - uses: Swatinem/rust-cache@v2
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           workspaces: |
             . -> target
@@ -58,7 +58,7 @@ jobs:
             if [ -n "$was" ] && [ "$now" -le "$was" ]; then echo "::error::$k is $now, but $prev had $was: raise it, or app stores won't offer this update"; bad=1; fi
           done
           exit $bad
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
         with:
           distribution: temurin
           java-version: "17"
@@ -88,7 +88,7 @@ jobs:
         run: |
           export ANDROID_JAR="$ANDROID_HOME/platforms/android-36/android.jar" ANDROID_NDK_HOME="$ANDROID_NDK_LATEST_HOME"
           ../../plenty-core/tools/android-bindgen.sh cargo ndk --platform 26 -t armeabi-v7a -t x86_64 --link-libcxx-shared -o jniLibs build --release
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4
       - name: Signing key
         env:
           KEYSTORE_B64: ${{ secrets.PLENTY_KEYSTORE_B64 }}
@@ -116,7 +116,7 @@ jobs:
           done
           APKSIGNER=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)apksigner
           for apk in out/*.apk; do echo "$apk"; "$APKSIGNER" verify --print-certs "$apk" | grep -i "SHA-256"; done
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: plenty-talk-release
           path: out/*.apk
@@ -152,6 +152,6 @@ jobs:
     needs: release
     if: needs.release.outputs.published == 'true'
     permissions: {}
-    uses: plentysoftware/.github/.github/workflows/plenty-release-notify.yml@main
+    uses: plentysoftware/.github/.github/workflows/plenty-release-notify.yml@b901445698a66ff53301b0c7899943c4b9b8bb0a
     secrets:
       PLENTY_RELEASE_TOKEN: ${{ secrets.PLENTY_RELEASE_TOKEN }}
