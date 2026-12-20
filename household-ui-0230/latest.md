@@ -1,15 +1,25 @@
 # household-ui-0230: success
 
-- commit: 50c77ba204ffb22b851e7e8cd743a6d6f3efbc61
+- commit: e7644c16335d6a579b370afc508f2181bcbd0cb9
 - ref: ui-0230
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50600029959
-- time: 2026-12-20T10:06:58Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50627266490
+- time: 2026-12-20T14:45:52Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
+walk: normal: Settings › Calls and dialpad › Speed dial
+walk: normal: Settings › Calls and dialpad › Speed dial › Set
+walk: normal: Settings › Calls and dialpad › Speed dial › 2, Not set
+walk: normal: Settings › Calls and dialpad › Speed dial › 3, Not set
+walk: normal: Settings › Calls and dialpad › Speed dial › 4, Not set
+walk: normal: Settings › Calls and dialpad › Speed dial › 5, Not set
+walk: normal: Settings › Calls and dialpad › Speed dial › 6, Not set
+walk: normal: Settings › Calls and dialpad › Speed dial › 7, Not set
+walk: normal: Settings › Calls and dialpad › Speed dial › 8, Not set
+walk: normal: Settings › Calls and dialpad › Speed dial › 9, Not set
 walk: normal: Settings › Calls and dialpad › Open the dialpad when the app opens
 walk: normal: Settings › Calls and dialpad › Hide dialpad numbers
 walk: normal: Settings › Calls and dialpad › Vibrate on key press
@@ -37,19 +47,6 @@ walk: normal: Settings › Messages › Archived conversations
 walk: normal: Settings › Messages › Keep chats archived
 walk: normal: Settings › Messages › Use the recycle bin
 walk: normal: Settings › Contacts
-walk: normal: Settings › Contacts › Tapping a contact, Opens their page
-walk: normal: Settings › Contacts › Import contacts from a file
-walk: normal: Settings › Contacts › Merge duplicate contacts
-walk: normal: Settings › Contacts › Show private contacts
-walk: normal: Settings › Contacts › Start names with surname
-walk: normal: Settings › Contacts › Format phone numbers
-walk: normal: Settings › Contacts › Only contacts with numbers
-walk: normal: Settings › Contacts › Show contact photos
-walk: normal: Settings › Contacts › Show numbers in the list
-walk: normal: Settings › Contacts › Emergency contacts
-walk: normal: Settings › Contacts › Emergency contacts › Your phone's emergency information
-walk: normal: Settings › Contacts › Birthdays in Plenty Calendar
-walk: normal: Settings › Contacts › Find duplicates
 walk: normal: Settings › Blocking and scams
 walk: normal: Settings › Blocking and scams › Blocked numbers
 walk: normal: Settings › Blocking and scams › Import blocked numbers
@@ -100,15 +97,18 @@ walk: normal: Settings › Accessibility › Messages stay longer. Short message
 walk: normal: Settings › Accessibility › Messages stay longer
 walk: normal: Settings › Accessibility › Phone's accessibility settings
 walk: normal: Settings › Language and region
+walk: normal: Settings › Language and region › Language, English
+walk: normal: Settings › Language and region › Region, As the phone: Australia
+walk: normal: Settings › Language and region › Format
+walk: normal: Settings › Language and region › Format › Units, Region default: Metric
+walk: normal: Settings › Language and region › Format › Temperature, Region default: Celsius (°C)
+walk: normal: Settings › Language and region › Format › Currency, Region default: AUD
+walk: normal: Settings › Language and region › Format › Thousands marks, $1,234.00
+walk: normal: Settings › Language and region › Format › Energy, Region default: Kilojoules (kJ)
+walk: normal: Settings › Language and region › Format › Date format, Region default: 20/12/2026
+walk: normal: Settings › Language and region › Format › Time format, Region default: 12-hour
+walk: normal: Settings › Language and region › Format › First day of the week, Region default: Monday
 walk: normal: Settings › Format
-walk: normal: Settings › Format › Units, Region default: Metric
-walk: normal: Settings › Format › Temperature, Region default: Celsius (°C)
-walk: normal: Settings › Format › Currency, Region default: AUD
-walk: normal: Settings › Format › Thousands marks, $1,234.00
-walk: normal: Settings › Format › Energy, Region default: Kilojoules (kJ)
-walk: normal: Settings › Format › Date format, Region default: 20/12/2026
-walk: normal: Settings › Format › Time format, Region default: 12-hour
-walk: normal: Settings › Format › First day of the week, Region default: Monday
 walk: normal: Settings › Privacy and security
 walk: normal: Settings › Privacy and security › App lock, Off
 walk: normal: Settings › Privacy and security › Hide from screenshots
@@ -129,5 +129,5 @@ walk: normal: Settings › About › Made by, Plenty Software
 walk: normal: Settings › About › What's new
 walk: normal: Settings › About › Privacy
 walk: normal: Settings › Plenty Software
-131 screenshots, 0 problems: out-reinstall/report.md
+133 screenshots, 0 problems: out-reinstall/report.md
 ```
