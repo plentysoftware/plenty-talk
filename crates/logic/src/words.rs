@@ -236,6 +236,7 @@ const WORDS: &[(&str, &str)] = &[
     ("talk_birthday", "Birthday"),
     ("talk_anniversary", "Anniversary"),
     ("talk_more", "More"),
+    ("talk_deletes_held", "Plenty Connect asked to delete %1$s things on this phone at once, so none were deleted. If they should go, delete them here."),
     ("talk_contacts_off", "To show your contacts here, %1$s needs to see them."),
     ("talk_allow_contacts", "Allow contacts"),
     ("talk_more_about", "More about %1$s"),

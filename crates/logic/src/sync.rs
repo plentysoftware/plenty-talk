@@ -494,7 +494,22 @@ pub fn incoming(
         let here = local.as_ref().and_then(|l| locals.get(l));
         if r.deleted {
             if let (Some(l), Some(_)) = (local, here) {
-                out.push(Incoming::Delete(l));
+                // never delete what another live record still holds here (this phone's own, or the one it was moved
+                // to): only the record the thing goes by now can take it away
+                let live = |id: &str| {
+                    id != r.id
+                        && st
+                            .get(collection, id)
+                            .ok()
+                            .flatten()
+                            .is_some_and(|h| !h.deleted)
+                };
+                let own = format!("{}{l}", ids.2);
+                let held = live(&ids.shared(collection, &l)) || (!ids.2.is_empty() && live(&own));
+                let delete = Incoming::Delete(l);
+                if !held && !out.contains(&delete) {
+                    out.push(delete);
+                }
             }
         } else if here != Some(&r.data) {
             out.push(Incoming::Write {
@@ -1002,6 +1017,7 @@ pub fn write_back_all(k: &mut Kept, s: &dyn Stores) -> usize {
 pub fn write_back_all_for(k: &mut Kept, s: &dyn Stores, android: bool) -> usize {
     let mut ids = Ids::load(k);
     let mut done = 0;
+    let mut held = 0;
     for c in kinds_for(android) {
         let here = locals(k, s, c);
         let changes = match &k.store {
@@ -1022,14 +1038,39 @@ pub fn write_back_all_for(k: &mut Kept, s: &dyn Stores, android: bool) -> usize 
                 })
                 .collect()
         };
-        let changes = link_same(&mut ids, c, &here, changes, &|l| is_private(k, l));
+        let mut changes = link_same(&mut ids, c, &here, changes, &|l| is_private(k, l));
+        // a round that would delete many things at once (another phone, or an old version, lost its permission or
+        // its list) deletes none of them: they're held, and the status says so, until the person deletes them here
+        let deletes = changes
+            .iter()
+            .filter(|ch| matches!(ch, Incoming::Delete(_)))
+            .count();
+        if too_many_deletes(deletes, here.len()) {
+            changes.retain(|ch| !matches!(ch, Incoming::Delete(_)));
+            held += deletes;
+        }
         done += write_back(k, s, &mut ids, c, &changes);
     }
     ids.save(k);
+    k.set(IDS_FILE, "held_deletes", json!(held));
     let _ = k.save();
     // what was written reads back as Android has it, so the mirror matches again
     scan_all_for(k, s, android);
     done
+}
+
+/// Whether a round asks to delete too much at once to be trusted: more than 5 things and more than a quarter of what
+/// this phone has in that list.
+pub fn too_many_deletes(deletes: usize, here: usize) -> bool {
+    deletes > 5 && deletes * 4 > here
+}
+
+/// How many deletes the last round held back ([`too_many_deletes`]); 0 when none.
+pub fn held_deletes(k: &Kept) -> usize {
+    k.get(IDS_FILE, "held_deletes")
+        .and_then(|v| v.as_u64())
+        .and_then(|n| usize::try_from(n).ok())
+        .unwrap_or(0)
 }
 
 /// Your own things taken back after a reinstall or on a new phone (Core's restore, at the start of each round).
@@ -1750,6 +1791,56 @@ mod tests {
         let left = link_same(&mut ids, records::CONTACTS, &here, changes, &|_| false);
         assert!(left.is_empty(), "nothing deleted, nothing made");
         assert_eq!(ids.shared(records::CONTACTS, "7"), "dev_aaaaaaaa.5");
+    }
+
+    #[test]
+    fn a_delete_never_takes_what_this_phones_own_record_still_holds() {
+        // a 0.22.0 phone sent Sam as dev_aaaaaaaa.1; this phone (0.23.0) has Sam as local 7 under its own record
+        // dev_bbbbbbbb.7, and an older round linked 7 to the 0.22.0 id before this phone's own id was sent again.
+        // The 0.22.0 phone then loses its contacts permission and deletes everything it sent: Sam stays here.
+        let d = tempfile::tempdir().unwrap();
+        let st = Store::open(d.path()).unwrap();
+        let mut ids = Ids(BTreeMap::new(), Default::default(), "dev_bbbbbbbb.".into());
+        let mut here = BTreeMap::new();
+        here.insert("7".to_string(), someone("Sam Smith", &["0412345678"]));
+        st.put(
+            records::CONTACTS,
+            "dev_bbbbbbbb.7",
+            someone("Sam Smith", &["0412345678"]),
+            1,
+        )
+        .unwrap();
+        let gone = |id: &str| plenty_store::TakenIn {
+            collection: records::CONTACTS.into(),
+            id: id.into(),
+            rev: 3,
+            deleted: true,
+            deleted_at: Some(2),
+            waiting: false,
+            data: Value::Null,
+        };
+        st.take_in(&gone("dev_aaaaaaaa.1")).unwrap();
+        // linked to the 0.22.0 id, but this phone's own record still holds Sam: no delete
+        ids.link(records::CONTACTS, "7", "dev_aaaaaaaa.1");
+        assert!(incoming(&st, &ids, records::CONTACTS, &here)
+            .iter()
+            .all(|c| !matches!(c, Incoming::Delete(_))));
+        // linked to the 0.22.0 id and nothing else holds Sam: the person deleted Sam there, so it goes here too
+        let mut moved = Ids(BTreeMap::new(), Default::default(), "dev_bbbbbbbb.".into());
+        moved.link(records::CONTACTS, "7", "dev_aaaaaaaa.1");
+        st.take_in(&gone("dev_bbbbbbbb.7")).unwrap();
+        assert_eq!(
+            incoming(&st, &moved, records::CONTACTS, &here),
+            vec![Incoming::Delete("7".into())]
+        );
+    }
+
+    #[test]
+    fn many_deletes_at_once_are_held() {
+        assert!(!too_many_deletes(5, 6));
+        assert!(!too_many_deletes(6, 100));
+        assert!(too_many_deletes(6, 20));
+        assert!(too_many_deletes(40, 40));
     }
 
     #[test]

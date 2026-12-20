@@ -1190,6 +1190,15 @@ impl plenty_sync::round::SyncApp for TalkSync {
             let mut k = kept(p);
             let n = talk_logic::sync::write_back_all_for(&mut k, &Hook(p), self.home());
             p.log(&format!("sync: wrote {n} into the phone's stores"));
+            // too many deletes at once were held back: the status says so, in words
+            let held = talk_logic::sync::held_deletes(&k);
+            if held > 0 {
+                p.log(&format!("sync: held {held} deletes"));
+                return Err(plenty_sync::SyncError::new(
+                    "held-deletes",
+                    fill("talk_deletes_held", &[&held.to_string()]),
+                ));
+            }
         }
         if sync_keep(p).is_some_and(|keep| keep.is_set_up(now())) {
             let _ = other_sync_here(p, plenty_sync::phone::runner::QUICK_MS, false);
