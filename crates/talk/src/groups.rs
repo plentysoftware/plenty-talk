@@ -358,7 +358,7 @@ mod tests {
             p.share_for(&["A".into(), "B".into()], &people),
             "people:emily=edit,dad=edit"
         );
-        assert_eq!(g.shared(), vec!["Family".to_string(), "Emily".to_string()]);
+        assert_eq!(g.shared(), vec!["Emily".to_string(), "Family".to_string()]);
     }
 
     #[test]
