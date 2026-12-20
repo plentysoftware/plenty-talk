@@ -977,7 +977,10 @@ impl TalkSync {
             return true;
         }
         let mut k = kept(&self.phone);
-        let at = k.get(SYNC_FILE, "home_at").and_then(|v| v.as_i64()).unwrap_or(0);
+        let at = k
+            .get(SYNC_FILE, "home_at")
+            .and_then(|v| v.as_i64())
+            .unwrap_or(0);
         if let Some(home) = k.get(SYNC_FILE, "home").and_then(|v| v.as_bool()) {
             if (now() - at).abs() < HOME_FOR_MS {
                 return home;
@@ -1001,7 +1004,11 @@ impl TalkSync {
         let _ = k.save();
         self.phone.log(&format!(
             "sync: {} writes the phone's contacts, calls and texts",
-            if home { "this app" } else { "another of the four" }
+            if home {
+                "this app"
+            } else {
+                "another of the four"
+            }
         ));
         home
     }
@@ -1070,7 +1077,10 @@ impl plenty_model::source::SyncSource for TalkSync {
 }
 
 /// Talk's restore, noting when anything came back (so it's written into Android's stores after the round).
-struct Noting<'a>(talk_logic::sync::Restore<'a>, &'a std::sync::atomic::AtomicBool);
+struct Noting<'a>(
+    talk_logic::sync::Restore<'a>,
+    &'a std::sync::atomic::AtomicBool,
+);
 
 impl plenty_model::source::RestoreApp for Noting<'_> {
     fn restore_collections(&self) -> Vec<String> {
@@ -1197,8 +1207,7 @@ impl plenty_sync::round::SyncApp for TalkSync {
 
 /// Talk's data for the round, made once (the screen, the background job and the door share it).
 fn talk_sync(p: &ShellPhone) -> Option<std::sync::Arc<TalkSync>> {
-    static SYNC: std::sync::OnceLock<Option<std::sync::Arc<TalkSync>>> =
-        std::sync::OnceLock::new();
+    static SYNC: std::sync::OnceLock<Option<std::sync::Arc<TalkSync>>> = std::sync::OnceLock::new();
     SYNC.get_or_init(|| TalkSync::new(p).map(std::sync::Arc::new))
         .clone()
 }
@@ -1364,7 +1373,7 @@ fn sync_page(p: &ShellPhone, id: &str) -> Option<plenty_ui::settings::Page> {
                 n,
             );
         }
-        let mut page = s::connect(&connect);
+        let page = s::connect(&connect);
         // joining is by the server's code (scan) or a join link pasted (the page says both)
         return Some(page);
     }
@@ -1487,7 +1496,7 @@ fn background_hook(job: &str, p: &ShellPhone) -> bool {
         // 0.22.0's own sync job: Core's repeat (plenty.sync) takes over, so it's stopped, and this once runs the round
         let _ = plenty_shell::background::cancel(p, &format!("{}_every", talk_logic::sync::JOB));
         let _ = plenty_shell::sync_job::ensure(p);
-        plenty_shell::sync_job::run_job(p);
+        let _ = plenty_shell::sync_job::run_job(p);
     }
     crate::backups::when_due(p);
     true
@@ -1587,10 +1596,8 @@ fn android_main(app: slint::android::AndroidApp) {
     // Core's round gets Talk's data once; its repeat follows the kept choice (15 minutes). 0.22.0's own job stops.
     if let Some(app) = sync_app(phone) {
         plenty_shell::sync_job::register(app.clone());
-        let _ = plenty_shell::background::cancel(
-            phone,
-            &format!("{}_every", talk_logic::sync::JOB),
-        );
+        let _ =
+            plenty_shell::background::cancel(phone, &format!("{}_every", talk_logic::sync::JOB));
         let _ = plenty_shell::sync_job::ensure(phone);
         // joined, but the first round never finished (swiped away while joining, no signal): it runs now
         if plenty_sync::round::first_pull_due(app.as_ref()) {

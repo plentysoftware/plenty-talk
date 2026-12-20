@@ -1631,7 +1631,10 @@ mod tests {
             &mut theirs_ids,
             records::CONTACTS,
             &there,
-            vec![theirs("dev_bbbbbbbb.7", person("Sam Smith", &["0412 345 678"]))],
+            vec![theirs(
+                "dev_bbbbbbbb.7",
+                person("Sam Smith", &["0412 345 678"]),
+            )],
             &|_| false,
         );
         assert!(left.is_empty());
@@ -1648,7 +1651,9 @@ mod tests {
             local: None,
             data: person("Sam", &["0412345678"]),
         };
-        let left = link_same(&mut ids, records::CONTACTS, &here, vec![change], &|l| l == "p1");
+        let left = link_same(&mut ids, records::CONTACTS, &here, vec![change], &|l| {
+            l == "p1"
+        });
         assert_eq!(left.len(), 1);
     }
 

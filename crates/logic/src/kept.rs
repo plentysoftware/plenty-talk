@@ -121,11 +121,7 @@ impl Kept {
         self.asked_default = flag("asked_default");
         self.took_over = flag("took_over");
         self.files = files;
-        self.base = if v.is_object() {
-            v
-        } else {
-            self.to_value()
-        };
+        self.base = if v.is_object() { v } else { self.to_value() };
     }
 
     /// Everything kept, as the state file holds it.
@@ -428,7 +424,11 @@ fn merge3(base: Option<&Value>, mine: Option<&Value>, disk: Option<&Value>) -> O
         (Some(Value::Array(m)), Some(Value::Array(d))) => {
             let empty = Vec::new();
             let b = base.and_then(Value::as_array).unwrap_or(&empty);
-            let mut out: Vec<Value> = d.iter().filter(|x| m.contains(x) || !b.contains(x)).cloned().collect();
+            let mut out: Vec<Value> = d
+                .iter()
+                .filter(|x| m.contains(x) || !b.contains(x))
+                .cloned()
+                .collect();
             for x in m {
                 if !b.contains(x) && !out.contains(x) {
                     out.push(x.clone());

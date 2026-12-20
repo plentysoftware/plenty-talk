@@ -1266,9 +1266,13 @@ fn open_person(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, i: usize) {
     win.set_person_can_text(has_number && u.f.texting());
     win.set_person_can_email(!c.contact.emails.is_empty());
     let emergency = talk_logic::people::is_emergency(&c.contact);
-    let mut more: Vec<(MenuItem, &str)> = vec![(menu_item(w("talk_edit_contact"), String::new()), "edit")];
+    let mut more: Vec<(MenuItem, &str)> =
+        vec![(menu_item(w("talk_edit_contact"), String::new()), "edit")];
     if u.f.calls() || u.f.texting() {
-        more.push((menu_item(w("talk_see_everything"), String::new()), "timeline"));
+        more.push((
+            menu_item(w("talk_see_everything"), String::new()),
+            "timeline",
+        ));
     }
     more.push((
         menu_item(
