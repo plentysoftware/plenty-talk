@@ -89,78 +89,81 @@ The app's language: en-AU.
   - Tap to answer: switched on, then back
 - `038.png` sideways: Settings › Calls and dialpad › Incoming calls full screen (switched)
   - Incoming calls full screen: switched on, then back
-- `039.png` sideways: Settings › Calls and dialpad › Speed dial
-  - Speed dial: opened Speed dial
-- `040.png` sideways: Settings › Calls and dialpad › Speed dial › Set (over the page)
-  - Set: changed the page
-- `041.png` sideways: Settings › Calls and dialpad › Speed dial › 2, Not set
-  - 2, Not set: opened Speed dial 2
-- `042.png` sideways: Settings › Calls and dialpad › Speed dial › 3, Not set
-  - 3, Not set: opened Speed dial 3
-- `043.png` sideways: Settings › Calls and dialpad › Speed dial › 4, Not set
-  - 4, Not set: opened Speed dial 4
-- `044.png` sideways: Settings › Calls and dialpad › Speed dial › 5, Not set
-  - 5, Not set: opened Speed dial 5
-- `045.png` sideways: Settings › Calls and dialpad › Speed dial › 6, Not set
-  - 6, Not set: opened Speed dial 6
-- `046.png` sideways: Settings › Calls and dialpad › Speed dial › 7, Not set
-  - 7, Not set: opened Speed dial 7
-- `047.png` sideways: Settings › Calls and dialpad › Speed dial › 8, Not set
-  - 8, Not set: opened Speed dial 8
-- `048.png` sideways: Settings › Calls and dialpad › Speed dial › 9, Not set
-  - 9, Not set: opened Speed dial 9
-- `049.png` sideways: Settings › Calls and dialpad › Open the dialpad when the app opens (switched)
+  - Speed dial: did nothing on screen
+- `039.png` sideways: Settings › Calls and dialpad › Open the dialpad when the app opens (switched)
   - Open the dialpad when the app opens: switched on, then back
-- `050.png` sideways: Settings › Calls and dialpad › Hide dialpad numbers (switched)
+- `040.png` sideways: Settings › Calls and dialpad › Hide dialpad numbers (switched)
   - Hide dialpad numbers: switched on, then back
-- `051.png` sideways: Settings › Calls and dialpad › Vibrate on key press (switched)
-  - Vibrate on key press: switched (no change shown), then back
-- `052.png` sideways: Settings › Calls and dialpad › Key tones (switched)
+- `041.png` sideways: Settings › Calls and dialpad › Vibrate on key press (switched)
+  - Vibrate on key press: switched on, then back
+- `042.png` sideways: Settings › Calls and dialpad › Key tones (switched)
   - Key tones: switched on, then back
-- `053.png` sideways: Settings › Voicemail
+- `043.png` sideways: Settings › Voicemail
   - Voicemail: opened Voicemail
-- `054.png` sideways: Settings › Voicemail › Voicemail messages
+- `044.png` sideways: Settings › Voicemail › Voicemail messages
   - Voicemail messages: opened Voicemail messages
-- `055.png` sideways: Settings › Messages
+- `045.png` sideways: Settings › Messages
   - Messages: opened Messages
-- `056.png` sideways: Settings › Messages › Show character count (switched)
+- `046.png` sideways: Settings › Messages › Show character count (switched)
   - Show character count: switched on, then back
-- `057.png` sideways: Settings › Messages › Use simple characters (switched)
+- `047.png` sideways: Settings › Messages › Use simple characters (switched)
   - Use simple characters: switched on, then back
-- `058.png` sideways: Settings › Messages › Enter key sends (switched)
+- `048.png` sideways: Settings › Messages › Enter key sends (switched)
   - Enter key sends: switched on, then back
-- `059.png` sideways: Settings › Messages › Delivery reports (switched)
+- `049.png` sideways: Settings › Messages › Delivery reports (switched)
   - Delivery reports: switched on, then back
-- `060.png` sideways: Settings › Messages › Send long texts as picture messages (switched)
+- `050.png` sideways: Settings › Messages › Send long texts as picture messages (switched)
   - Send long texts as picture messages: switched on, then back
-- `061.png` sideways: Settings › Messages › Send group texts as picture messages (switched)
+- `051.png` sideways: Settings › Messages › Send group texts as picture messages (switched)
   - Send group texts as picture messages: switched on, then back
-- `062.png` sideways: Settings › Messages › As big as my carrier allows (switched)
+- `052.png` sideways: Settings › Messages › As big as my carrier allows (switched)
   - As big as my carrier allows: switched on, then back
-- `063.png` sideways: Settings › Messages › On the lock screen, Everything (as the phone's own setting allows) (over the page)
-  - On the lock screen, Everything (as the phone's own setting allows): opened a dialog
-- `064.png` sideways: Settings › Messages › Copy button for codes (switched)
+  - On the lock screen, Everything (as the phone's own setting allows): did nothing on screen
+- `053.png` sideways: Settings › Messages › Copy button for codes (switched)
   - Copy button for codes: switched on, then back
-- `065.png` sideways: Settings › Messages › Tidy away codes after a day (switched)
+- `054.png` sideways: Settings › Messages › Tidy away codes after a day (switched)
   - Tidy away codes after a day: switched (no change shown), then back
-- `066.png` sideways: Settings › Messages › Quick replies
+- `055.png` sideways: Settings › Messages › Quick replies
   - Quick replies: opened Quick replies
-- `067.png` sideways: Settings › Messages › Quick replies › Add (over the page)
+- `056.png` sideways: Settings › Messages › Quick replies › Add (over the page)
   - Add: changed the page
-- `068.png` sideways: Settings › Messages › Quick replies › On my way, (over the page)
+- `057.png` sideways: Settings › Messages › Quick replies › On my way, (over the page)
   - On my way,: opened a dialog
-- `069.png` sideways: Settings › Messages › Quick replies › Running late, be there soon, (over the page)
+- `058.png` sideways: Settings › Messages › Quick replies › Running late, be there soon, (over the page)
   - Running late, be there soon,: opened a dialog
-- `070.png` sideways: Settings › Messages › Quick replies › Sounds good, (over the page)
+- `059.png` sideways: Settings › Messages › Quick replies › Sounds good, (over the page)
   - Sounds good,: opened a dialog
-- `071.png` sideways: Settings › Messages › Quick replies › Thanks!, (over the page)
+- `060.png` sideways: Settings › Messages › Quick replies › Thanks!, (over the page)
   - Thanks!,: opened a dialog
   - Archived conversations: did nothing on screen
-- `072.png` sideways: Settings › Messages › Keep chats archived (switched)
+- `061.png` sideways: Settings › Messages › Keep chats archived (switched)
   - Keep chats archived: switched on, then back
-- `073.png` sideways: Settings › Messages › Use the recycle bin (switched)
+- `062.png` sideways: Settings › Messages › Use the recycle bin (switched)
   - Use the recycle bin: switched on, then back
-  - Contacts: did nothing on screen
+- `063.png` sideways: Settings › Contacts
+  - Contacts: opened Contacts
+- `064.png` sideways: Settings › Contacts › Tapping a contact, Opens their page (over the page)
+  - Tapping a contact, Opens their page: opened a dialog
+  - Import contacts from a file: opened another app or Android's own screen
+- `065.png` sideways: Settings › Contacts › Merge duplicate contacts (switched)
+  - Merge duplicate contacts: switched on, then back
+- `066.png` sideways: Settings › Contacts › Show private contacts (switched)
+  - Show private contacts: switched on, then back
+- `067.png` sideways: Settings › Contacts › Start names with surname (switched)
+  - Start names with surname: switched on, then back
+- `068.png` sideways: Settings › Contacts › Format phone numbers (switched)
+  - Format phone numbers: switched on, then back
+- `069.png` sideways: Settings › Contacts › Only contacts with numbers (switched)
+  - Only contacts with numbers: switched on, then back
+- `070.png` sideways: Settings › Contacts › Show contact photos (switched)
+  - Show contact photos: switched (no change shown), then back
+- `071.png` sideways: Settings › Contacts › Show numbers in the list (switched)
+  - Show numbers in the list: switched on, then back
+  - Emergency contacts: did nothing on screen
+- `072.png` sideways: Settings › Contacts › Birthdays in Plenty Calendar (over the page)
+  - Birthdays in Plenty Calendar: opened a dialog
+- `073.png` sideways: Settings › Contacts › Find duplicates
+  - Find duplicates: opened Find duplicates
 - `074.png` sideways: Settings › Blocking and scams
   - Blocking and scams: opened Blocking and scams
 - `075.png` sideways: Settings › Blocking and scams › Blocked numbers
@@ -284,5 +287,13 @@ The app's language: en-AU.
   - How do I keep my things safe?: did nothing on screen
   - How do I get updates?: did nothing on screen
   - More help on the web: opened another app or Android's own screen
-  - About: did nothing on screen
+- `125.png` sideways: Settings › About
+  - About: opened About
+- `126.png` sideways: Settings › About › App version, 0.23.0 (over the page)
+  - App version, 0.23.0: changed the page
+- `127.png` sideways: Settings › About › Core version, 0.33.0 (over the page)
+  - Core version, 0.33.0: changed the page
+  - Made by, Plenty Software: opened another app or Android's own screen
+  - What's new: did nothing on screen
+  - Privacy: opened another app or Android's own screen
   - Plenty Software: opened another app or Android's own screen
