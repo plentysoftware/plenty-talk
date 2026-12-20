@@ -1,15 +1,17 @@
 # screens-ui-0230-talk-small-phone: success
 
-- commit: e9be10c2ae5159b40620d2f5ead7fec635783667
+- commit: eebc18e3e1f845d8f1ed3e949d02add7536600c4
 - ref: ui-0230
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50647902394
-- time: 2026-12-20T17:12:07Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50656425842
+- time: 2026-12-20T18:29:00Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
+walk: small-phone: Settings › Messages › Show character count
+walk: small-phone: Settings › Messages › Use simple characters
 walk: small-phone: Settings › Messages › Enter key sends
 walk: small-phone: Settings › Messages › Delivery reports
 walk: small-phone: Settings › Messages › Send long texts as picture messages
@@ -38,6 +40,7 @@ walk: small-phone: Settings › Contacts › Only contacts with numbers
 walk: small-phone: Settings › Contacts › Show contact photos
 walk: small-phone: Settings › Contacts › Show numbers in the list
 walk: small-phone: Settings › Contacts › Emergency contacts
+walk: small-phone: Settings › Contacts › Emergency contacts › Your phone's emergency information
 walk: small-phone: Settings › Contacts › Birthdays in Plenty Calendar
 walk: small-phone: Settings › Contacts › Find duplicates
 walk: small-phone: Settings › Blocking and scams
@@ -90,18 +93,15 @@ walk: small-phone: Settings › Accessibility › Messages stay longer. Short me
 walk: small-phone: Settings › Accessibility › Messages stay longer
 walk: small-phone: Settings › Accessibility › Phone's accessibility settings
 walk: small-phone: Settings › Language and region
-walk: small-phone: Settings › Language and region › Language, English
-walk: small-phone: Settings › Language and region › Region, As the phone: Australia
-walk: small-phone: Settings › Language and region › Format
-walk: small-phone: Settings › Language and region › Format › Units, Region default: Metric
-walk: small-phone: Settings › Language and region › Format › Temperature, Region default: Celsius (°C)
-walk: small-phone: Settings › Language and region › Format › Currency, Region default: AUD
-walk: small-phone: Settings › Language and region › Format › Thousands marks, $1,234.00
-walk: small-phone: Settings › Language and region › Format › Energy, Region default: Kilojoules (kJ)
-walk: small-phone: Settings › Language and region › Format › Date format, Region default: 20/12/2026
-walk: small-phone: Settings › Language and region › Format › Time format, Region default: 12-hour
-walk: small-phone: Settings › Language and region › Format › First day of the week, Region default: Monday
 walk: small-phone: Settings › Format
+walk: small-phone: Settings › Format › Units, Region default: Metric
+walk: small-phone: Settings › Format › Temperature, Region default: Celsius (°C)
+walk: small-phone: Settings › Format › Currency, Region default: AUD
+walk: small-phone: Settings › Format › Thousands marks, $1,234.00
+walk: small-phone: Settings › Format › Energy, Region default: Kilojoules (kJ)
+walk: small-phone: Settings › Format › Date format, Region default: 20/12/2026
+walk: small-phone: Settings › Format › Time format, Region default: 12-hour
+walk: small-phone: Settings › Format › First day of the week, Region default: Monday
 walk: small-phone: Settings › Privacy and security
 walk: small-phone: Settings › Privacy and security › App lock, Off
 walk: small-phone: Settings › Privacy and security › Hide from screenshots
@@ -122,7 +122,7 @@ walk: small-phone: Settings › About › Made by, Plenty Software
 walk: small-phone: Settings › About › What's new
 walk: small-phone: Settings › About › Privacy
 walk: small-phone: Settings › Plenty Software
-146 screenshots, 0 problems: out/report.md
+144 screenshots, 0 problems: out/report.md
 OK
 call step: call-ringing.png
 OK
