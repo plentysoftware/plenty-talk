@@ -41,7 +41,7 @@ The app's language: en-AU.
   - Share: opened another app or Android's own screen
 - `016.png` large-text: Settings › Your data › Transfer between devices › Send to a device nearby (over the page)
   - Send to a device nearby: opened a dialog
-  - From a file: did nothing on screen
+  - From a file: opened another app or Android's own screen
 - `017.png` large-text: Settings › Your data › What's stored (over the page)
   - What's stored: opened a dialog
 - `018.png` large-text: Settings › Backups
