@@ -1592,7 +1592,7 @@ mod tests {
         assert_eq!(back.restore_collections().len(), 3);
     }
 
-    fn person(name: &str, numbers: &[&str]) -> Value {
+    fn someone(name: &str, numbers: &[&str]) -> Value {
         json!({
             "name": {"display": name},
             "phones": numbers.iter().map(|n| json!({"type": "mobile", "number": n})).collect::<Vec<_>>(),
@@ -1604,8 +1604,8 @@ mod tests {
         // TALK-04: this phone has Sam (local 7, sent as dev_bbbbbbbb.7); another phone sends its own Sam
         let mut ids = Ids(BTreeMap::new(), Default::default(), "dev_bbbbbbbb.".into());
         let mut here = BTreeMap::new();
-        here.insert("7".to_string(), person("Sam  Smith", &["0412 345 678"]));
-        here.insert("8".to_string(), person("Alex", &["0400 000 001"]));
+        here.insert("7".to_string(), someone("Sam  Smith", &["0412 345 678"]));
+        here.insert("8".to_string(), someone("Alex", &["0400 000 001"]));
         let theirs = |id: &str, data: Value| Incoming::Write {
             shared: id.into(),
             local: None,
@@ -1613,9 +1613,9 @@ mod tests {
         };
         let changes = vec![
             // the same person, the number written another way: linked, not written
-            theirs("dev_aaaaaaaa.3", person("sam smith", &["+61 412 345 678"])),
+            theirs("dev_aaaaaaaa.3", someone("sam smith", &["+61 412 345 678"])),
             // the same name, another number: someone else
-            theirs("dev_aaaaaaaa.4", person("Alex", &["0499 999 999"])),
+            theirs("dev_aaaaaaaa.4", someone("Alex", &["0499 999 999"])),
         ];
         let left = link_same(&mut ids, records::CONTACTS, &here, changes, &|_| false);
         assert_eq!(left.len(), 1);
@@ -1626,14 +1626,14 @@ mod tests {
         // on the other phone, whose own id is the smaller one, ours is left alone and nothing is made
         let mut theirs_ids = Ids(BTreeMap::new(), Default::default(), "dev_aaaaaaaa.".into());
         let mut there = BTreeMap::new();
-        there.insert("3".to_string(), person("Sam Smith", &["0412345678"]));
+        there.insert("3".to_string(), someone("Sam Smith", &["0412345678"]));
         let left = link_same(
             &mut theirs_ids,
             records::CONTACTS,
             &there,
             vec![theirs(
                 "dev_bbbbbbbb.7",
-                person("Sam Smith", &["0412 345 678"]),
+                someone("Sam Smith", &["0412 345 678"]),
             )],
             &|_| false,
         );
@@ -1645,11 +1645,11 @@ mod tests {
     fn a_private_contact_and_a_group_are_never_matched() {
         let mut ids = Ids(BTreeMap::new(), Default::default(), "dev_bbbbbbbb.".into());
         let mut here = BTreeMap::new();
-        here.insert("p1".to_string(), person("Sam", &["0412345678"]));
+        here.insert("p1".to_string(), someone("Sam", &["0412345678"]));
         let change = Incoming::Write {
             shared: "dev_aaaaaaaa.3".into(),
             local: None,
-            data: person("Sam", &["0412345678"]),
+            data: someone("Sam", &["0412345678"]),
         };
         let left = link_same(&mut ids, records::CONTACTS, &here, vec![change], &|l| {
             l == "p1"
