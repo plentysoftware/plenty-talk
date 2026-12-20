@@ -1,27 +1,15 @@
 # screens-ui-0230-talk-large-text: success
 
-- commit: e7644c16335d6a579b370afc508f2181bcbd0cb9
+- commit: e9be10c2ae5159b40620d2f5ead7fec635783667
 - ref: ui-0230
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50627263611
-- time: 2026-12-20T15:59:32Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50647902394
+- time: 2026-12-20T17:23:45Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
-walk: large-text: Settings › Calls and dialpad › Speed dial › 8, Not set
-walk: large-text: Settings › Calls and dialpad › Speed dial › 9, Not set
-walk: large-text: Settings › Calls and dialpad › Open the dialpad when the app opens
-walk: large-text: Settings › Calls and dialpad › Hide dialpad numbers
-walk: large-text: Settings › Calls and dialpad › Vibrate on key press
-walk: large-text: Settings › Calls and dialpad › Key tones
-walk: large-text: Settings › Voicemail
-walk: large-text: Settings › Voicemail › Voicemail messages
-walk: large-text: Settings › Messages
-walk: large-text: Settings › Messages › Show character count
-walk: large-text: Settings › Messages › Use simple characters
-walk: large-text: Settings › Messages › Enter key sends
 walk: large-text: Settings › Messages › Delivery reports
 walk: large-text: Settings › Messages › Send long texts as picture messages
 walk: large-text: Settings › Messages › Send group texts as picture messages
@@ -128,6 +116,18 @@ walk: large-text: Settings › Help › How do I keep my things safe?
 walk: large-text: Settings › Help › How do I get updates?
 walk: large-text: Settings › Help › More help on the web
 walk: large-text: Settings › About
+walk: large-text: Settings › About › App version, 0.23.0
+walk: large-text: Settings › About › Core version, 0.33.0
+walk: large-text: Settings › About › Made by, Plenty Software
+walk: large-text: Settings › About › What's new
+walk: large-text: Settings › About › Privacy
 walk: large-text: Settings › Plenty Software
-142 screenshots, 0 problems: out/report.md
+145 screenshots, 0 problems: out/report.md
+OK
+call step: call-ringing.png
+OK
+call step: call-on.png
+call step: call-bar.png
+OK
+call step: done, the call bar went when the call ended
 ```

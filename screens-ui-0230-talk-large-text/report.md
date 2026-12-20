@@ -108,7 +108,7 @@ The app's language: en-AU.
 - `048.png` large-text: Settings › Calls and dialpad › Speed dial › 9, Not set
   - 9, Not set: opened Speed dial 9
 - `049.png` large-text: Settings › Calls and dialpad › Open the dialpad when the app opens (switched)
-  - Open the dialpad when the app opens: switched (no change shown), then back
+  - Open the dialpad when the app opens: switched on, then back
 - `050.png` large-text: Settings › Calls and dialpad › Hide dialpad numbers (switched)
   - Hide dialpad numbers: switched on, then back
 - `051.png` large-text: Settings › Calls and dialpad › Vibrate on key press (switched)
@@ -316,5 +316,13 @@ The app's language: en-AU.
   - How do I keep my things safe?: did nothing on screen
   - How do I get updates?: did nothing on screen
   - More help on the web: opened another app or Android's own screen
-  - About: did nothing on screen
-  - Plenty Software: opened another app or Android's own screen
+- `143.png` large-text: Settings › About
+  - About: opened About
+- `144.png` large-text: Settings › About › App version, 0.23.0 (over the page)
+  - App version, 0.23.0: changed the page
+- `145.png` large-text: Settings › About › Core version, 0.33.0 (over the page)
+  - Core version, 0.33.0: changed the page
+  - Made by, Plenty Software: opened another app or Android's own screen
+  - What's new: opened another app or Android's own screen
+  - Privacy: did nothing on screen
+  - Plenty Software: did nothing on screen
