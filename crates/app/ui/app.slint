@@ -7,7 +7,7 @@ import { PlentyTheme, PlentyWindow, FirstOpen, Point, TopBar, BottomBar, Tab, Ca
 import { FormScreen, RecycleBin, BinItem, SwatchPicker, SwitchRow, ColourPicker, Choice, QrCode, LockScreen, JoinScreen } from "@plenty/plenty.slint";
 import { PlentyJoin, JoinStart, HelpScreen, HelpItem, FeedbackScreen } from "@plenty/plenty.slint";
 import { BarKind, TopAction, MenuItem, MenuPlace, PlentyMenuHost } from "@plenty/plenty.slint";
-import { Person, PinnedPeople, PinnedPerson, RoundCallButton, CallGrid, CallKey, CallCard, CallBar, DialKeys } from "@plenty/people.slint";
+import { Person, PinnedPeople, PinnedPerson, PeopleRow, RoundCallButton, CallGrid, CallKey, CallCard, CallScreen, CallBar, DialKeys } from "@plenty/people.slint";
 import { ListView, ScrollView } from "std-widgets.slint";
 export { MenuItem, BinItem, PlentyTheme, PlentyJoin, HelpItem, SettingsSectionData, SettingsRowData, Point, Tab, NeedRow, PinnedPerson, CallKey }
 
@@ -487,11 +487,6 @@ export component TalkWindow inherits PlentyWindow {
         // on the left (with only a width, Slint centred it over the right column: the Pixel sideways, 19 Dec)
         x: 0px;
         width: root.left ? root.list-width : root.width;
-        if root.bar-shown && !root.beside: CallBar {
-            title: root.bar-title; time: root.bar-time; muted: root.bar-muted; speaker: root.bar-speaker;
-            mute-label: root.w-mute; speaker-label: root.w-speaker; end-label: root.w-end; open-spoken: root.bar-spoken;
-            open => { root.bar-open(); } mute => { root.bar-mute(); } speaker-pressed => { root.bar-speaker-pressed(); } end => { root.bar-end(); }
-        }
         TopBar {
             title: root.tab-title;
             // nothing here yet: one line and one button, no search (Standard §5.1)
@@ -514,6 +509,11 @@ export component TalkWindow inherits PlentyWindow {
             action(id) => {
                 if (id == "voicemail") { root.open-voicemail(); } else { root.open-settings(); }
             }
+        }
+        if root.bar-shown && !root.beside: CallBar {
+            title: root.bar-title; time: root.bar-time; muted: root.bar-muted; speaker: root.bar-speaker;
+            mute-label: root.w-mute; speaker-label: root.w-speaker; end-label: root.w-end; open-spoken: root.bar-spoken;
+            open => { root.bar-open(); } mute => { root.bar-mute(); } speaker-pressed => { root.bar-speaker-pressed(); } end => { root.bar-end(); }
         }
         Rectangle {
             vertical-stretch: 1;
@@ -541,83 +541,38 @@ export component TalkWindow inherits PlentyWindow {
                     vertical-stretch: 1;
                     for c[i] in root.calls: VerticalLayout {
                         if c.head != "": SectionTitle { text: c.head; }
-                        Rectangle {
-                            min-height: 64px;
-                            accessible-role: button;
-                            accessible-label: c.spoken;
-                            accessible-action-default => { root.call-tapped(i); }
-                            TouchArea { clicked => { root.call-tapped(i); } }
-                            HorizontalLayout {
-                                padding-left: 16px;
-                                padding-right: 8px;
-                                spacing: 12px;
-                                Person { initial: c.initial; colour: c.colour; ink: c.ink; size: 44px; y: (parent.height - self.height) / 2; }
-                                VerticalLayout {
-                                    alignment: center;
-                                    horizontal-stretch: 1;
-                                    Text { text: c.title; color: c.missed ? PlentyTheme.danger : PlentyTheme.text; font-size: 1.071rem; overflow: elide; accessible-role: none; }
-                                    Text { text: c.line; color: PlentyTheme.quiet; font-size: 0.857rem; overflow: elide; accessible-role: none; }
-                                    if c.warning != "": Text { text: c.warning; color: PlentyTheme.danger; font-size: 0.857rem; font-weight: 600; accessible-role: none; }
-                                    if c.note != "": Text { text: c.note; color: PlentyTheme.text-accent; font-size: 0.857rem; overflow: elide; accessible-role: none; }
-                                }
-                                IconButton { icon: @image-url("../../../plenty-core/crates/plenty-ui/ui/icons/call.svg"); label: root.w-call; tint: PlentyTheme.text-accent; y: (parent.height - self.height) / 2; clicked => { root.call-back(i); } }
-                            }
+                        // Core's one people row (TALK-11)
+                        PeopleRow {
+                            initial: c.initial; colour: c.colour; ink: c.ink;
+                            title: c.title; title-danger: c.missed;
+                            line: c.line; warning: c.warning; note: c.note;
+                            has-action: true; action-icon: @image-url("../../../plenty-core/crates/plenty-ui/ui/icons/call.svg"); action-label: root.w-call;
+                            spoken: c.spoken; spaced: true;
+                            tapped => { root.call-tapped(i); }
+                            action => { root.call-back(i); }
                         }
                     }
                 }
                 if root.empty-line == "" && root.tab-kind == 1: ListView {
                     vertical-stretch: 1;
-                    for m[i] in root.conversations: Rectangle {
-                        min-height: 72px;
-                        accessible-role: button;
-                        accessible-label: m.spoken;
-                        accessible-action-default => { root.conversation-tapped(i); }
-                        TouchArea { clicked => { root.conversation-tapped(i); } }
-                        HorizontalLayout {
-                            padding-left: 16px;
-                            padding-right: 16px;
-                            spacing: 12px;
-                            Person { initial: m.initial; colour: m.colour; ink: m.ink; size: 48px; y: (parent.height - self.height) / 2; }
-                            VerticalLayout {
-                                alignment: center;
-                                horizontal-stretch: 1;
-                                HorizontalLayout {
-                                    Text { text: m.title; color: PlentyTheme.text; font-size: 1.071rem; font-weight: m.unread ? 700 : 400; overflow: elide; horizontal-stretch: 1; accessible-role: none; }
-                                    Text { text: m.time; color: m.unread ? PlentyTheme.text-accent : PlentyTheme.quiet; font-size: 0.857rem; accessible-role: none; }
-                                }
-                                Text { text: m.snippet; color: m.unread ? PlentyTheme.text : PlentyTheme.quiet; font-size: 0.929rem; font-weight: m.unread ? 600 : 400; overflow: elide; accessible-role: none; }
-                                if m.warning != "": Text { text: m.warning; color: PlentyTheme.danger; font-size: 0.857rem; font-weight: 600; accessible-role: none; }
-                                if m.code != "": Text { text: m.code; color: PlentyTheme.text-accent; font-size: 0.929rem; font-weight: 600; accessible-role: none; }
-                            }
-                        }
+                    for m[i] in root.conversations: PeopleRow {
+                        initial: m.initial; colour: m.colour; ink: m.ink;
+                        title: m.title; strong: m.unread;
+                        value: m.time; value-accent: m.unread;
+                        line: m.snippet; warning: m.warning; note: m.code;
+                        spoken: m.spoken; spaced: true;
+                        tapped => { root.conversation-tapped(i); }
                     }
                 }
                 if root.empty-line == "" && root.tab-kind == 2: ListView {
                     vertical-stretch: 1;
                     for p[i] in root.contacts: VerticalLayout {
                         if p.head != "": SectionTitle { text: p.head; }
-                        Rectangle {
-                            min-height: 60px;
-                            accessible-role: button;
-                            accessible-label: p.title + (p.emergency ? ", " + root.w-emergency-mark : "");
-                            accessible-action-default => { root.contact-tapped(i); }
-                            TouchArea { clicked => { root.contact-tapped(i); } }
-                            HorizontalLayout {
-                                padding-left: 16px;
-                                padding-right: 16px;
-                                spacing: 12px;
-                                Person { initial: p.initial; colour: p.colour; ink: p.ink; size: 44px; y: (parent.height - self.height) / 2; }
-                                VerticalLayout {
-                                    alignment: center;
-                                    horizontal-stretch: 1;
-                                    HorizontalLayout {
-                                        spacing: 6px;
-                                        Text { text: p.title; color: PlentyTheme.text; font-size: 1.071rem; overflow: elide; accessible-role: none; }
-                                        if p.emergency: Text { text: "✱"; color: PlentyTheme.danger; font-size: 1.071rem; accessible-role: none; }
-                                    }
-                                    if p.line != "": Text { text: p.line; color: PlentyTheme.quiet; font-size: 0.857rem; overflow: elide; accessible-role: none; }
-                                }
-                            }
+                        PeopleRow {
+                            initial: p.initial; colour: p.colour; ink: p.ink;
+                            title: p.title; marked: p.emergency; mark-label: root.w-emergency-mark;
+                            line: p.line; spaced: true;
+                            tapped => { root.contact-tapped(i); }
                         }
                     }
                 }
@@ -634,12 +589,12 @@ export component TalkWindow inherits PlentyWindow {
     }
 
     if root.screen == 4: VerticalLayout {
+        TopBar { title: root.w-dialpad; back: true; go-back => { root.sub-back(); } }
         if root.bar-shown: CallBar {
             title: root.bar-title; time: root.bar-time; muted: root.bar-muted; speaker: root.bar-speaker;
             mute-label: root.w-mute; speaker-label: root.w-speaker; end-label: root.w-end; open-spoken: root.bar-spoken;
             open => { root.bar-open(); } mute => { root.bar-mute(); } speaker-pressed => { root.bar-speaker-pressed(); } end => { root.bar-end(); }
         }
-        TopBar { title: root.w-dialpad; back: true; go-back => { root.sub-back(); } }
         ScrollView {
             vertical-stretch: 1;
             VerticalLayout {
@@ -695,11 +650,6 @@ export component TalkWindow inherits PlentyWindow {
     if root.screen == 5: VerticalLayout {
         x: root.beside ? root.list-width + 1px : 0px;
         width: root.beside ? root.width - root.list-width - 1px : root.width;
-        if root.bar-shown: CallBar {
-            title: root.bar-title; time: root.bar-time; muted: root.bar-muted; speaker: root.bar-speaker;
-            mute-label: root.w-mute; speaker-label: root.w-speaker; end-label: root.w-end; open-spoken: root.bar-spoken;
-            open => { root.bar-open(); } mute => { root.bar-mute(); } speaker-pressed => { root.bar-speaker-pressed(); } end => { root.bar-end(); }
-        }
         TopBar {
             title: root.conv-title;
             subtitle: root.conv-line;
@@ -714,6 +664,11 @@ export component TalkWindow inherits PlentyWindow {
             action(id) => {
                 if (id == "call") { root.conv-call(); } else { root.conv-info(); }
             }
+        }
+        if root.bar-shown: CallBar {
+            title: root.bar-title; time: root.bar-time; muted: root.bar-muted; speaker: root.bar-speaker;
+            mute-label: root.w-mute; speaker-label: root.w-speaker; end-label: root.w-end; open-spoken: root.bar-spoken;
+            open => { root.bar-open(); } mute => { root.bar-mute(); } speaker-pressed => { root.bar-speaker-pressed(); } end => { root.bar-end(); }
         }
         if root.conv-warning != "": Text { text: root.conv-warning; color: PlentyTheme.danger; font-weight: 600; horizontal-alignment: center; }
         ListView {
@@ -760,11 +715,6 @@ export component TalkWindow inherits PlentyWindow {
     if root.screen == 6: VerticalLayout {
         x: root.beside ? root.list-width + 1px : 0px;
         width: root.beside ? root.width - root.list-width - 1px : root.width;
-        if root.bar-shown: CallBar {
-            title: root.bar-title; time: root.bar-time; muted: root.bar-muted; speaker: root.bar-speaker;
-            mute-label: root.w-mute; speaker-label: root.w-speaker; end-label: root.w-end; open-spoken: root.bar-spoken;
-            open => { root.bar-open(); } mute => { root.bar-mute(); } speaker-pressed => { root.bar-speaker-pressed(); } end => { root.bar-end(); }
-        }
         TopBar {
             title: root.person-title;
             back: true;
@@ -776,6 +726,11 @@ export component TalkWindow inherits PlentyWindow {
             action(id) => {
                 if (id == "edit") { root.person-edit(); } else { root.person-quick(id); }
             }
+        }
+        if root.bar-shown: CallBar {
+            title: root.bar-title; time: root.bar-time; muted: root.bar-muted; speaker: root.bar-speaker;
+            mute-label: root.w-mute; speaker-label: root.w-speaker; end-label: root.w-end; open-spoken: root.bar-spoken;
+            open => { root.bar-open(); } mute => { root.bar-mute(); } speaker-pressed => { root.bar-speaker-pressed(); } end => { root.bar-end(); }
         }
         ScrollView {
             vertical-stretch: 1;
@@ -830,46 +785,25 @@ export component TalkWindow inherits PlentyWindow {
         background: PlentyTheme.quiet.with-alpha(0.3);
     }
 
-    if root.screen == 7: VerticalLayout {
-        CallCard {
-            colour: root.call-colour; ink: root.call-ink; top-line: root.call-top; name: root.call-name;
-            number-line: root.call-number; last-line: root.call-last; warning: root.call-warning; initial: root.call-initial;
-        }
-        Rectangle { vertical-stretch: 1; }
-        if root.call-ringing: HorizontalLayout {
-            alignment: center;
-            spacing: 12px;
-            Button { label: root.w-silence; tonal: true; clicked => { root.call-silence(); } }
-            Button { label: root.w-reply-with-text; tonal: true; clicked => { root.call-reply(); } }
-        }
-        if root.call-ringing: HorizontalLayout {
-            padding: 32px;
-            alignment: space-around;
-            RoundCallButton { icon: @image-url("../../../plenty-core/crates/plenty-ui/ui/icons/end-call.svg"); label: root.w-decline; kind: "end"; clicked => { root.call-decline(); } }
-            RoundCallButton { icon: @image-url("../../../plenty-core/crates/plenty-ui/ui/icons/call.svg"); label: root.w-answer; kind: "answer"; clicked => { root.call-answer(); } }
-        }
-        if !root.call-ringing: VerticalLayout {
-            padding: 20px;
-            spacing: 24px;
-            if !root.call-pad: CallGrid { keys: root.call-keys; pressed(i) => { root.call-key(i); } }
-            if root.call-pad: VerticalLayout {
-                spacing: 8px;
-                Text { text: root.call-pad-typed; color: PlentyTheme.text; font-size: 1.6rem; horizontal-alignment: center; }
-                DialKeys { pressed(d) => { root.call-pad-key(d); } }
-                HorizontalLayout {
-                    alignment: center;
-                    Button { label: root.w-hide-keypad; tonal: true; clicked => { root.call-pad = false; } }
-                }
-            }
-            HorizontalLayout {
-                alignment: center;
-                RoundCallButton { icon: @image-url("../../../plenty-core/crates/plenty-ui/ui/icons/end-call.svg"); label: root.w-end; kind: "end"; clicked => { root.call-end(); } }
-            }
-            HorizontalLayout {
-                alignment: center;
-                Button { label: root.w-back-to-app; tonal: true; clicked => { root.call-back-to-app(); } }
-            }
-        }
+    // Core's one call screen (TALK-09): ringing and on a call, round keys, End call and Decline in the hang-up colour
+    if root.screen == 7: CallScreen {
+        colour: root.call-colour; ink: root.call-ink; top-line: root.call-top; name: root.call-name;
+        number-line: root.call-number; last-line: root.call-last; warning: root.call-warning; initial: root.call-initial;
+        ringing: root.call-ringing;
+        keys: root.call-keys;
+        pad <=> root.call-pad;
+        pad-typed: root.call-pad-typed;
+        answer-label: root.w-answer; decline-label: root.w-decline; end-label: root.w-end;
+        silence-label: root.w-silence; reply-label: root.w-reply-with-text;
+        hide-pad-label: root.w-hide-keypad; back-label: root.w-back-to-app;
+        answer => { root.call-answer(); }
+        decline => { root.call-decline(); }
+        end => { root.call-end(); }
+        silence => { root.call-silence(); }
+        reply => { root.call-reply(); }
+        key(i) => { root.call-key(i); }
+        pad-key(d) => { root.call-pad-key(d); }
+        back => { root.call-back-to-app(); }
     }
 
     if root.screen == 8: SettingsPage {
@@ -1004,11 +938,6 @@ export component TalkWindow inherits PlentyWindow {
     if root.screen == 11: VerticalLayout {
         x: root.beside ? root.list-width + 1px : 0px;
         width: root.beside ? root.width - root.list-width - 1px : root.width;
-        if root.bar-shown: CallBar {
-            title: root.bar-title; time: root.bar-time; muted: root.bar-muted; speaker: root.bar-speaker;
-            mute-label: root.w-mute; speaker-label: root.w-speaker; end-label: root.w-end; open-spoken: root.bar-spoken;
-            open => { root.bar-open(); } mute => { root.bar-mute(); } speaker-pressed => { root.bar-speaker-pressed(); } end => { root.bar-end(); }
-        }
         TopBar {
             title: root.list-title;
             back: true;
@@ -1017,6 +946,11 @@ export component TalkWindow inherits PlentyWindow {
             search <=> root.list-search;
             searched(t) => { root.list-searched(t); }
             go-back => { root.list-back(); }
+        }
+        if root.bar-shown: CallBar {
+            title: root.bar-title; time: root.bar-time; muted: root.bar-muted; speaker: root.bar-speaker;
+            mute-label: root.w-mute; speaker-label: root.w-speaker; end-label: root.w-end; open-spoken: root.bar-spoken;
+            open => { root.bar-open(); } mute => { root.bar-mute(); } speaker-pressed => { root.bar-speaker-pressed(); } end => { root.bar-end(); }
         }
         ScrollView {
             vertical-stretch: 1;

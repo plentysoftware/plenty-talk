@@ -442,7 +442,6 @@ const WORDS: &[(&str, &str)] = &[
     ("talk_emergency_add_note", "To add someone, open their contact and tap Emergency contact. Your lock screen only shows Android's own emergency information, so add them there too."),
     ("talk_emergency_take_off", "Take off"),
     ("talk_emergency_taken_off", "No longer an emergency contact"),
-    ("talk_emergency_mark", "emergency contact"),
     ("talk_emergency_lock_title", "On your lock screen too?"),
     ("talk_emergency_lock_text", "Your phone's lock screen only shows Android's own emergency information, and no app can add people to it. Open it now to add this person there as well, so someone can call them without unlocking your phone."),
     ("talk_emergency_lock_open", "Open emergency information"),

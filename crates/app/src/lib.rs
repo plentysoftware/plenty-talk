@@ -2297,7 +2297,7 @@ pub fn run(win: &TalkWindow, phone: Rc<dyn AppPhone>, opened: Option<String>) {
         SharedString::new()
     });
     win.set_w_back_to_app(fill("talk_back_to_app", &[f.short_name()]).into());
-    win.set_w_emergency_mark(w("talk_emergency_mark").into());
+    win.set_w_emergency_mark(plenty_ui::people::mark_label().into());
 
     // where it starts
     {
