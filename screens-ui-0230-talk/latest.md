@@ -1,40 +1,15 @@
 # screens-ui-0230-talk: success
 
-- commit: e7644c16335d6a579b370afc508f2181bcbd0cb9
+- commit: e9be10c2ae5159b40620d2f5ead7fec635783667
 - ref: ui-0230
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50627263611
-- time: 2026-12-20T13:51:30Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50647902394
+- time: 2026-12-20T17:14:36Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
-walk: normal: Settings › Calls and dialpad › Group calls from the same person
-walk: normal: Settings › Calls and dialpad › Ask before calling
-walk: normal: Settings › Calls and dialpad › Turn the screen off at your ear
-walk: normal: Settings › Calls and dialpad › Tap to answer
-walk: normal: Settings › Calls and dialpad › Incoming calls full screen
-walk: normal: Settings › Calls and dialpad › Speed dial
-walk: normal: Settings › Calls and dialpad › Speed dial › Set
-walk: normal: Settings › Calls and dialpad › Speed dial › 2, Not set
-walk: normal: Settings › Calls and dialpad › Speed dial › 3, Not set
-walk: normal: Settings › Calls and dialpad › Speed dial › 4, Not set
-walk: normal: Settings › Calls and dialpad › Speed dial › 5, Not set
-walk: normal: Settings › Calls and dialpad › Speed dial › 6, Not set
-walk: normal: Settings › Calls and dialpad › Speed dial › 7, Not set
-walk: normal: Settings › Calls and dialpad › Speed dial › 8, Not set
-walk: normal: Settings › Calls and dialpad › Speed dial › 9, Not set
-walk: normal: Settings › Calls and dialpad › Open the dialpad when the app opens
-walk: normal: Settings › Calls and dialpad › Hide dialpad numbers
-walk: normal: Settings › Calls and dialpad › Vibrate on key press
-walk: normal: Settings › Calls and dialpad › Key tones
-walk: normal: Settings › Voicemail
-walk: normal: Settings › Voicemail › Voicemail messages
-walk: normal: Settings › Messages
-walk: normal: Settings › Messages › Show character count
-walk: normal: Settings › Messages › Use simple characters
-walk: normal: Settings › Messages › Enter key sends
 walk: normal: Settings › Messages › Delivery reports
 walk: normal: Settings › Messages › Send long texts as picture messages
 walk: normal: Settings › Messages › Send group texts as picture messages
@@ -52,6 +27,19 @@ walk: normal: Settings › Messages › Archived conversations
 walk: normal: Settings › Messages › Keep chats archived
 walk: normal: Settings › Messages › Use the recycle bin
 walk: normal: Settings › Contacts
+walk: normal: Settings › Contacts › Tapping a contact, Opens their page
+walk: normal: Settings › Contacts › Import contacts from a file
+walk: normal: Settings › Contacts › Merge duplicate contacts
+walk: normal: Settings › Contacts › Show private contacts
+walk: normal: Settings › Contacts › Start names with surname
+walk: normal: Settings › Contacts › Format phone numbers
+walk: normal: Settings › Contacts › Only contacts with numbers
+walk: normal: Settings › Contacts › Show contact photos
+walk: normal: Settings › Contacts › Show numbers in the list
+walk: normal: Settings › Contacts › Emergency contacts
+walk: normal: Settings › Contacts › Emergency contacts › Your phone's emergency information
+walk: normal: Settings › Contacts › Birthdays in Plenty Calendar
+walk: normal: Settings › Contacts › Find duplicates
 walk: normal: Settings › Blocking and scams
 walk: normal: Settings › Blocking and scams › Blocked numbers
 walk: normal: Settings › Blocking and scams › Import blocked numbers
@@ -71,6 +59,11 @@ walk: normal: Settings › Notifications › Sounds for people and groups
 walk: normal: Settings › Notifications › Muted conversations
 walk: normal: Settings › Notifications › Notification settings
 walk: normal: Settings › Permissions
+walk: normal: Settings › Permissions › Contacts, Not allowed
+walk: normal: Settings › Permissions › Phone, Not allowed
+walk: normal: Settings › Permissions › Texts, Not allowed
+walk: normal: Settings › Permissions › Notifications, Allowed
+walk: normal: Settings › Permissions › App permissions
 walk: normal: Settings › Make it yours
 walk: normal: Settings › Make it yours › Theme, True black
 walk: normal: Settings › Make it yours › App colour
@@ -129,5 +122,12 @@ walk: normal: Settings › About › Made by, Plenty Software
 walk: normal: Settings › About › What's new
 walk: normal: Settings › About › Privacy
 walk: normal: Settings › Plenty Software
-132 screenshots, 0 problems: out/report.md
+144 screenshots, 0 problems: out/report.md
+OK
+call step: call-ringing.png
+OK
+call step: call-on.png
+call step: call-bar.png
+OK
+call step: done, the call bar went when the call ended
 ```
