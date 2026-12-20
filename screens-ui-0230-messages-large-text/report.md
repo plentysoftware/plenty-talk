@@ -149,7 +149,7 @@ The app's language: en-AU.
 - `067.png` large-text: Settings › Blocking and scams › Check calls and texts for scams (switched)
   - Check calls and texts for scams: switched on, then back
 - `068.png` large-text: Settings › Blocking and scams › Send scam numbers to voicemail (switched)
-  - Send scam numbers to voicemail: switched (no change shown), then back
+  - Send scam numbers to voicemail: switched on, then back
 - `069.png` large-text: Settings › Accounts
   - Accounts: opened Accounts
 - `070.png` large-text: Settings › Accounts › This phone, 0 shown (over the page)
