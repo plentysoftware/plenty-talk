@@ -898,6 +898,11 @@ fn show_tab(win: &TalkWindow, phone: &dyn AppPhone, u: &Ui) {
             win.set_tab_title(w("talk_contacts").into());
             win.set_search_hint(w("talk_search_contacts").into());
             win.set_main_label(w("talk_add_contact").into());
+            // without Android's contacts permission the list can only be empty: say so, with the one button that asks
+            if !phone.has_permission(PERM_CONTACTS[0]) {
+                win.set_off_card(fill("talk_contacts_off", &[app]).into());
+                win.set_off_button(w("talk_allow_contacts").into());
+            }
             let chips: Vec<SharedString> = contact_chips(u)
                 .into_iter()
                 .map(|(name, _)| name.into())
@@ -2129,7 +2134,12 @@ pub(crate) fn resumed() {
         if let Some(Some(place)) = phone.new_opening() {
             if u.k.opened {
                 go_to(win, phone, u, &place);
+                return;
             }
+        }
+        // back from Android's question or its settings: a permission may have changed what the lists can show
+        if u.k.opened && win.get_screen() == screen::TABS {
+            reload(win, phone, u);
         }
     });
 }
@@ -2513,6 +2523,10 @@ fn wire(win: &TalkWindow, phone: Rc<dyn AppPhone>, u: Shared) {
     }));
     win.on_off_pressed(with!(|w, p, s| {
         let _ = &w;
+        if w.get_tab_kind() == 2 && !p.has_permission(PERM_CONTACTS[0]) {
+            p.ask(PERM_CONTACTS);
+            return;
+        }
         if !ask_next_role(p, s.f) {
             help_words(&w, s.f);
             w.set_screen(screen::HELP);
