@@ -899,7 +899,7 @@ fn show_tab(win: &TalkWindow, phone: &dyn AppPhone, u: &Ui) {
             win.set_search_hint(w("talk_search_contacts").into());
             win.set_main_label(w("talk_add_contact").into());
             // without Android's contacts permission the list can only be empty: say so, with the one button that asks
-            if !phone.has_permission(PERM_CONTACTS[0]) {
+            if !phone.has_permission(READ_CONTACTS) {
                 win.set_off_card(fill("talk_contacts_off", &[app]).into());
                 win.set_off_button(w("talk_allow_contacts").into());
             }
@@ -1617,6 +1617,8 @@ fn settings_ctx(u: &Ui) -> plenty_ui::shared::Ctx {
     )
 }
 
+/// Android's permission to read the contacts (what the Contacts list needs).
+const READ_CONTACTS: &str = "android.permission.READ_CONTACTS";
 const PERM_CONTACTS: &[&str] = &[
     "android.permission.READ_CONTACTS",
     "android.permission.WRITE_CONTACTS",
@@ -2523,7 +2525,7 @@ fn wire(win: &TalkWindow, phone: Rc<dyn AppPhone>, u: Shared) {
     }));
     win.on_off_pressed(with!(|w, p, s| {
         let _ = &w;
-        if w.get_tab_kind() == 2 && !p.has_permission(PERM_CONTACTS[0]) {
+        if w.get_tab_kind() == 2 && !p.has_permission(READ_CONTACTS) {
             p.ask(PERM_CONTACTS);
             return;
         }
