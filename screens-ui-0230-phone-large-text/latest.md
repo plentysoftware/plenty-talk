@@ -1,18 +1,15 @@
 # screens-ui-0230-phone-large-text: success
 
-- commit: e7644c16335d6a579b370afc508f2181bcbd0cb9
+- commit: e9be10c2ae5159b40620d2f5ead7fec635783667
 - ref: ui-0230
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50627263611
-- time: 2026-12-20T13:58:24Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50647902394
+- time: 2026-12-20T17:09:50Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
-walk: large-text: Settings › Recycle bin
-walk: large-text: Settings › Tabs
-walk: large-text: Settings › Tabs › Show the Calls tab
 walk: large-text: Settings › Tabs › Show the Contacts tab
 walk: large-text: Settings › Tabs › Open on, The tab used last
 walk: large-text: Settings › Calls and dialpad
@@ -67,10 +64,6 @@ walk: large-text: Settings › Accounts › New contacts go to, This phone
 walk: large-text: Settings › Notifications
 walk: large-text: Settings › Notifications › Notification settings
 walk: large-text: Settings › Permissions
-walk: large-text: Settings › Permissions › Contacts, Not allowed
-walk: large-text: Settings › Permissions › Phone, Not allowed
-walk: large-text: Settings › Permissions › Notifications, Allowed
-walk: large-text: Settings › Permissions › App permissions
 walk: large-text: Settings › Make it yours
 walk: large-text: Settings › Make it yours › Theme, True black
 walk: large-text: Settings › Make it yours › App colour
@@ -129,5 +122,12 @@ walk: large-text: Settings › About › Made by, Plenty Software
 walk: large-text: Settings › About › What's new
 walk: large-text: Settings › About › Privacy
 walk: large-text: Settings › Plenty Software
-119 screenshots, 0 problems: out/report.md
+117 screenshots, 0 problems: out/report.md
+OK
+call step: call-ringing.png
+OK
+call step: call-on.png
+call step: call-bar.png
+OK
+call step: done, the call bar went when the call ended
 ```
