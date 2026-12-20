@@ -108,13 +108,13 @@ The app's language: en-AU.
 - `048.png` large-text: Settings › Calls and dialpad › Speed dial › 9, Not set
   - 9, Not set: opened Speed dial 9
 - `049.png` large-text: Settings › Calls and dialpad › Open the dialpad when the app opens (switched)
-  - Open the dialpad when the app opens: switched on, then back
+  - Open the dialpad when the app opens: switched (no change shown), then back
 - `050.png` large-text: Settings › Calls and dialpad › Hide dialpad numbers (switched)
   - Hide dialpad numbers: switched on, then back
 - `051.png` large-text: Settings › Calls and dialpad › Vibrate on key press (switched)
   - Vibrate on key press: switched on, then back
 - `052.png` large-text: Settings › Calls and dialpad › Key tones (switched)
-  - Key tones: switched (no change shown), then back
+  - Key tones: switched on, then back
 - `053.png` large-text: Settings › Voicemail
   - Voicemail: opened Voicemail
 - `054.png` large-text: Settings › Voicemail › Voicemail messages
@@ -325,4 +325,4 @@ The app's language: en-AU.
   - Made by, Plenty Software: opened another app or Android's own screen
   - What's new: opened another app or Android's own screen
   - Privacy: did nothing on screen
-  - Plenty Software: did nothing on screen
+  - Plenty Software: opened another app or Android's own screen
