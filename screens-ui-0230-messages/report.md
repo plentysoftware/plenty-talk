@@ -88,7 +88,7 @@ The app's language: en-AU.
 - `038.png` normal: Settings › Messages › Copy button for codes (switched)
   - Copy button for codes: switched on, then back
 - `039.png` normal: Settings › Messages › Tidy away codes after a day (switched)
-  - Tidy away codes after a day: switched on, then back
+  - Tidy away codes after a day: switched (no change shown), then back
 - `040.png` normal: Settings › Messages › Quick replies
   - Quick replies: opened Quick replies
 - `041.png` normal: Settings › Messages › Quick replies › Add (over the page)
