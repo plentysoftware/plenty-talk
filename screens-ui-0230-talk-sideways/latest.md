@@ -1,15 +1,37 @@
-# screens-ui-0230-talk-sideways: success
+# screens-ui-0230-talk-sideways: failure
 
-- commit: e9be10c2ae5159b40620d2f5ead7fec635783667
+- commit: eebc18e3e1f845d8f1ed3e949d02add7536600c4
 - ref: ui-0230
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50647902394
-- time: 2026-12-20T17:07:35Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50656425842
+- time: 2026-12-20T18:21:31Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
+walk: sideways: Settings › Your data › Transfer between devices
+walk: sideways: Settings › Your data › Transfer between devices › Save to a folder
+walk: sideways: Settings › Your data › Transfer between devices › Share
+walk: sideways: Settings › Your data › Transfer between devices › Send to a device nearby
+walk: sideways: Settings › Your data › Transfer between devices › From a file
+walk: sideways: Settings › Your data › What's stored
+walk: sideways: Settings › Backups
+walk: sideways: Settings › Backups › Backup folder, Not chosen
+walk: sideways: Settings › Backups › How often, Off
+walk: sideways: Settings › Backups › Keep, The newest 7
+walk: sideways: Settings › Backups › Password for backups
+walk: sideways: Settings › Backups › Cancel
+walk: sideways: Settings › Backups › Back up now, Never
+walk: sideways: Settings › Recycle bin
+walk: sideways: Settings › Tabs
+walk: sideways: Settings › Tabs › Show the Calls tab
+walk: sideways: Settings › Tabs › Show the Messages tab
+walk: sideways: Settings › Tabs › Show the Contacts tab
+walk: sideways: Settings › Tabs › Open on, The tab used last
+walk: sideways: Settings › Calls and dialpad
+walk: sideways: Settings › Voicemail
+walk: sideways: Settings › Voicemail › Voicemail messages
 walk: sideways: Settings › Messages
 walk: sideways: Settings › Messages › Show character count
 walk: sideways: Settings › Messages › Use simple characters
@@ -62,11 +84,6 @@ walk: sideways: Settings › Notifications › Sounds for people and groups
 walk: sideways: Settings › Notifications › Muted conversations
 walk: sideways: Settings › Notifications › Notification settings
 walk: sideways: Settings › Permissions
-walk: sideways: Settings › Permissions › Contacts, Not allowed
-walk: sideways: Settings › Permissions › Phone, Not allowed
-walk: sideways: Settings › Permissions › Texts, Not allowed
-walk: sideways: Settings › Permissions › Notifications, Allowed
-walk: sideways: Settings › Permissions › App permissions
 walk: sideways: Settings › Make it yours
 walk: sideways: Settings › Make it yours › Theme, True black
 walk: sideways: Settings › Make it yours › App colour
@@ -77,31 +94,19 @@ walk: sideways: Settings › Make it yours › Corners, Round
 walk: sideways: Settings › Make it yours › Spacing, Normal
 walk: sideways: Settings › Make it yours › Names under the tabs, Always
 walk: sideways: Settings › Accessibility
-walk: sideways: Settings › Accessibility › Text size, Normal
-walk: sideways: Settings › Accessibility › Bold text. Heavier letters everywhere, easier to read.
-walk: sideways: Settings › Accessibility › Bold text
-walk: sideways: Settings › Accessibility › High contrast
-walk: sideways: Settings › Accessibility › Easier reading spacing. More space between letters and lines. Can help with dyslexia.
-walk: sideways: Settings › Accessibility › Easier reading spacing
-walk: sideways: Settings › Accessibility › Show ticks on switches
-walk: sideways: Settings › Accessibility › Bigger buttons. Every button, tab and row at least finger-sized.
-walk: sideways: Settings › Accessibility › Bigger buttons
-walk: sideways: Settings › Accessibility › No swiping. Nothing happens by swiping; use the buttons instead.
-walk: sideways: Settings › Accessibility › No swiping
-walk: sideways: Settings › Accessibility › Less motion
-walk: sideways: Settings › Accessibility › Messages stay longer. Short messages at the bottom of the screen stay longer.
-walk: sideways: Settings › Accessibility › Messages stay longer
-walk: sideways: Settings › Accessibility › Phone's accessibility settings
 walk: sideways: Settings › Language and region
+walk: sideways: Settings › Language and region › Language, English
+walk: sideways: Settings › Language and region › Region, As the phone: Australia
+walk: sideways: Settings › Language and region › Format
+walk: sideways: Settings › Language and region › Format › Units, Region default: Metric
+walk: sideways: Settings › Language and region › Format › Temperature, Region default: Celsius (°C)
+walk: sideways: Settings › Language and region › Format › Currency, Region default: AUD
+walk: sideways: Settings › Language and region › Format › Thousands marks, $1,234.00
+walk: sideways: Settings › Language and region › Format › Energy, Region default: Kilojoules (kJ)
+walk: sideways: Settings › Language and region › Format › Date format, Region default: 20/12/2026
+walk: sideways: Settings › Language and region › Format › Time format, Region default: 12-hour
+walk: sideways: Settings › Language and region › Format › First day of the week, Region default: Monday
 walk: sideways: Settings › Format
-walk: sideways: Settings › Format › Units, Region default: Metric
-walk: sideways: Settings › Format › Temperature, Region default: Celsius (°C)
-walk: sideways: Settings › Format › Currency, Region default: AUD
-walk: sideways: Settings › Format › Thousands marks, $1,234.00
-walk: sideways: Settings › Format › Energy, Region default: Kilojoules (kJ)
-walk: sideways: Settings › Format › Date format, Region default: 20/12/2026
-walk: sideways: Settings › Format › Time format, Region default: 12-hour
-walk: sideways: Settings › Format › First day of the week, Region default: Monday
 walk: sideways: Settings › Privacy and security
 walk: sideways: Settings › Privacy and security › App lock, Off
 walk: sideways: Settings › Privacy and security › Hide from screenshots
@@ -122,12 +127,7 @@ walk: sideways: Settings › About › Made by, Plenty Software
 walk: sideways: Settings › About › What's new
 walk: sideways: Settings › About › Privacy
 walk: sideways: Settings › Plenty Software
-127 screenshots, 0 problems: out/report.md
-OK
-call step: call-ringing.png
-OK
-call step: call-on.png
-call step: call-bar.png
-OK
-call step: done, the call bar went when the call ended
+105 screenshots, 1 problems: out/report.md
+Every problem found (1, each printed as PROBLEM when found):
+  1. sideways: the screen couldn't be turned (320 × 640) (picture 001.png)
 ```
