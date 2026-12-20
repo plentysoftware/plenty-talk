@@ -1,18 +1,15 @@
 # screens-ui-0230-messages-dark: success
 
-- commit: e7644c16335d6a579b370afc508f2181bcbd0cb9
+- commit: e9be10c2ae5159b40620d2f5ead7fec635783667
 - ref: ui-0230
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50627263611
-- time: 2026-12-20T13:46:31Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50647902394
+- time: 2026-12-20T17:00:49Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
-walk: dark: Settings › Your data › Transfer between devices › Save to a folder
-walk: dark: Settings › Your data › Transfer between devices › Share
-walk: dark: Settings › Your data › Transfer between devices › Send to a device nearby
 walk: dark: Settings › Your data › Transfer between devices › From a file
 walk: dark: Settings › Your data › What's stored
 walk: dark: Settings › Backups
@@ -71,6 +68,9 @@ walk: dark: Settings › Blocking and scams › Block hidden numbers
 walk: dark: Settings › Blocking and scams › Check calls and texts for scams
 walk: dark: Settings › Blocking and scams › Send scam numbers to voicemail
 walk: dark: Settings › Accounts
+walk: dark: Settings › Accounts › This phone, 0 shown
+walk: dark: Settings › Accounts › This phone, Hidden
+walk: dark: Settings › Accounts › New contacts go to, This phone
 walk: dark: Settings › Notifications
 walk: dark: Settings › Notifications › Sounds for people and groups
 walk: dark: Settings › Notifications › Muted conversations
@@ -129,5 +129,5 @@ walk: dark: Settings › About › Made by, Plenty Software
 walk: dark: Settings › About › What's new
 walk: dark: Settings › About › Privacy
 walk: dark: Settings › Plenty Software
-106 screenshots, 0 problems: out/report.md
+110 screenshots, 0 problems: out/report.md
 ```
