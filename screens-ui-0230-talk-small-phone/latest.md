@@ -1,26 +1,15 @@
 # screens-ui-0230-talk-small-phone: success
 
-- commit: e7644c16335d6a579b370afc508f2181bcbd0cb9
+- commit: e9be10c2ae5159b40620d2f5ead7fec635783667
 - ref: ui-0230
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50627263611
-- time: 2026-12-20T14:00:34Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50647902394
+- time: 2026-12-20T17:12:07Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
-walk: small-phone: Settings › Calls and dialpad › Speed dial › 8, Not set
-walk: small-phone: Settings › Calls and dialpad › Speed dial › 9, Not set
-walk: small-phone: Settings › Calls and dialpad › Open the dialpad when the app opens
-walk: small-phone: Settings › Calls and dialpad › Hide dialpad numbers
-walk: small-phone: Settings › Calls and dialpad › Vibrate on key press
-walk: small-phone: Settings › Calls and dialpad › Key tones
-walk: small-phone: Settings › Voicemail
-walk: small-phone: Settings › Voicemail › Voicemail messages
-walk: small-phone: Settings › Messages
-walk: small-phone: Settings › Messages › Show character count
-walk: small-phone: Settings › Messages › Use simple characters
 walk: small-phone: Settings › Messages › Enter key sends
 walk: small-phone: Settings › Messages › Delivery reports
 walk: small-phone: Settings › Messages › Send long texts as picture messages
@@ -49,7 +38,6 @@ walk: small-phone: Settings › Contacts › Only contacts with numbers
 walk: small-phone: Settings › Contacts › Show contact photos
 walk: small-phone: Settings › Contacts › Show numbers in the list
 walk: small-phone: Settings › Contacts › Emergency contacts
-walk: small-phone: Settings › Contacts › Emergency contacts › Your phone's emergency information
 walk: small-phone: Settings › Contacts › Birthdays in Plenty Calendar
 walk: small-phone: Settings › Contacts › Find duplicates
 walk: small-phone: Settings › Blocking and scams
@@ -71,6 +59,11 @@ walk: small-phone: Settings › Notifications › Sounds for people and groups
 walk: small-phone: Settings › Notifications › Muted conversations
 walk: small-phone: Settings › Notifications › Notification settings
 walk: small-phone: Settings › Permissions
+walk: small-phone: Settings › Permissions › Contacts, Not allowed
+walk: small-phone: Settings › Permissions › Phone, Not allowed
+walk: small-phone: Settings › Permissions › Texts, Not allowed
+walk: small-phone: Settings › Permissions › Notifications, Allowed
+walk: small-phone: Settings › Permissions › App permissions
 walk: small-phone: Settings › Make it yours
 walk: small-phone: Settings › Make it yours › Theme, True black
 walk: small-phone: Settings › Make it yours › App colour
@@ -130,4 +123,11 @@ walk: small-phone: Settings › About › What's new
 walk: small-phone: Settings › About › Privacy
 walk: small-phone: Settings › Plenty Software
 146 screenshots, 0 problems: out/report.md
+OK
+call step: call-ringing.png
+OK
+call step: call-on.png
+call step: call-bar.png
+OK
+call step: done, the call bar went when the call ended
 ```

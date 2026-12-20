@@ -141,7 +141,7 @@ The app's language: en-AU.
 - `065.png` small-phone: Settings › Messages › Copy button for codes (switched)
   - Copy button for codes: switched on, then back
 - `066.png` small-phone: Settings › Messages › Tidy away codes after a day (switched)
-  - Tidy away codes after a day: switched on, then back
+  - Tidy away codes after a day: switched (no change shown), then back
 - `067.png` small-phone: Settings › Messages › Quick replies
   - Quick replies: opened Quick replies
 - `068.png` small-phone: Settings › Messages › Quick replies › Add (over the page)
@@ -159,7 +159,7 @@ The app's language: en-AU.
 - `074.png` small-phone: Settings › Messages › Keep chats archived (switched)
   - Keep chats archived: switched on, then back
 - `075.png` small-phone: Settings › Messages › Use the recycle bin (switched)
-  - Use the recycle bin: switched (no change shown), then back
+  - Use the recycle bin: switched on, then back
 - `076.png` small-phone: Settings › Contacts
   - Contacts: opened Contacts
 - `077.png` small-phone: Settings › Contacts › Tapping a contact, Opens their page (over the page)
@@ -179,48 +179,52 @@ The app's language: en-AU.
   - Show contact photos: switched on, then back
 - `084.png` small-phone: Settings › Contacts › Show numbers in the list (switched)
   - Show numbers in the list: switched on, then back
-- `085.png` small-phone: Settings › Contacts › Emergency contacts
-  - Emergency contacts: opened Emergency contacts
-  - Your phone's emergency information: opened another app or Android's own screen
-- `086.png` small-phone: Settings › Contacts › Birthdays in Plenty Calendar (over the page)
+  - Emergency contacts: did nothing on screen
+- `085.png` small-phone: Settings › Contacts › Birthdays in Plenty Calendar (over the page)
   - Birthdays in Plenty Calendar: opened a dialog
-- `087.png` small-phone: Settings › Contacts › Find duplicates
+- `086.png` small-phone: Settings › Contacts › Find duplicates
   - Find duplicates: opened Find duplicates
-- `088.png` small-phone: Settings › Blocking and scams
+- `087.png` small-phone: Settings › Blocking and scams
   - Blocking and scams: opened Blocking and scams
-- `089.png` small-phone: Settings › Blocking and scams › Blocked numbers
+- `088.png` small-phone: Settings › Blocking and scams › Blocked numbers
   - Blocked numbers: opened Blocked numbers
   - Import blocked numbers: opened another app or Android's own screen
-- `090.png` small-phone: Settings › Blocking and scams › Blocked words
+- `089.png` small-phone: Settings › Blocking and scams › Blocked words
   - Blocked words: opened Blocked words
-- `091.png` small-phone: Settings › Blocking and scams › Blocked words › Block (over the page)
+- `090.png` small-phone: Settings › Blocking and scams › Blocked words › Block (over the page)
   - Block: changed the page
-- `092.png` small-phone: Settings › Blocking and scams › Block numbers not in contacts (switched)
+- `091.png` small-phone: Settings › Blocking and scams › Block numbers not in contacts (switched)
   - Block numbers not in contacts: switched on, then back
-- `093.png` small-phone: Settings › Blocking and scams › Block hidden numbers (switched)
+- `092.png` small-phone: Settings › Blocking and scams › Block hidden numbers (switched)
   - Block hidden numbers: switched on, then back
-- `094.png` small-phone: Settings › Blocking and scams › Silence unknown callers (switched)
+- `093.png` small-phone: Settings › Blocking and scams › Silence unknown callers (switched)
   - Silence unknown callers: switched on, then back
-- `095.png` small-phone: Settings › Blocking and scams › Check calls and texts for scams (switched)
+- `094.png` small-phone: Settings › Blocking and scams › Check calls and texts for scams (switched)
   - Check calls and texts for scams: switched (no change shown), then back
-- `096.png` small-phone: Settings › Blocking and scams › Send scam numbers to voicemail (switched)
+- `095.png` small-phone: Settings › Blocking and scams › Send scam numbers to voicemail (switched)
   - Send scam numbers to voicemail: switched on, then back
-- `097.png` small-phone: Settings › Accounts
+- `096.png` small-phone: Settings › Accounts
   - Accounts: opened Accounts
-- `098.png` small-phone: Settings › Accounts › This phone, 0 shown (over the page)
+- `097.png` small-phone: Settings › Accounts › This phone, 0 shown (over the page)
   - This phone, 0 shown: changed the page
-- `099.png` small-phone: Settings › Accounts › This phone, Hidden (over the page)
+- `098.png` small-phone: Settings › Accounts › This phone, Hidden (over the page)
   - This phone, Hidden: changed the page
-- `100.png` small-phone: Settings › Accounts › New contacts go to, This phone (over the page)
+- `099.png` small-phone: Settings › Accounts › New contacts go to, This phone (over the page)
   - New contacts go to, This phone: opened a dialog
-- `101.png` small-phone: Settings › Notifications
+- `100.png` small-phone: Settings › Notifications
   - Notifications: opened Notifications
-- `102.png` small-phone: Settings › Notifications › Sounds for people and groups
+- `101.png` small-phone: Settings › Notifications › Sounds for people and groups
   - Sounds for people and groups: opened Sounds for people and groups
-- `103.png` small-phone: Settings › Notifications › Muted conversations
+- `102.png` small-phone: Settings › Notifications › Muted conversations
   - Muted conversations: opened Muted conversations
   - Notification settings: opened another app or Android's own screen
-  - Permissions: did nothing on screen
+- `103.png` small-phone: Settings › Permissions
+  - Permissions: opened Permissions
+  - Contacts, Not allowed: opened another app or Android's own screen
+  - Phone, Not allowed: opened another app or Android's own screen
+  - Texts, Not allowed: opened another app or Android's own screen
+  - Notifications, Allowed: opened another app or Android's own screen
+  - App permissions: opened another app or Android's own screen
 - `104.png` small-phone: Settings › Make it yours
   - Make it yours: opened Make it yours
 - `105.png` small-phone: Settings › Make it yours › Theme, True black (over the page)
@@ -267,7 +271,7 @@ The app's language: en-AU.
 - `125.png` small-phone: Settings › Accessibility › Messages stay longer. Short messages at the bottom of the screen stay longer. (switched)
   - Messages stay longer. Short messages at the bottom of the screen stay longer.: switched on, then back
 - `126.png` small-phone: Settings › Accessibility › Messages stay longer (switched)
-  - Messages stay longer: switched (no change shown), then back
+  - Messages stay longer: switched on, then back
   - Phone's accessibility settings: opened another app or Android's own screen
 - `127.png` small-phone: Settings › Language and region
   - Language and region: opened Language and region
