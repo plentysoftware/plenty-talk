@@ -1,24 +1,15 @@
 # screens-ui-0230-phone: success
 
-- commit: e9be10c2ae5159b40620d2f5ead7fec635783667
+- commit: eebc18e3e1f845d8f1ed3e949d02add7536600c4
 - ref: ui-0230
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50647902394
-- time: 2026-12-20T16:57:48Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50656425842
+- time: 2026-12-20T18:19:14Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
-walk: normal: Settings › Backups
-walk: normal: Settings › Backups › Backup folder, Not chosen
-walk: normal: Settings › Backups › How often, Off
-walk: normal: Settings › Backups › Keep, The newest 7
-walk: normal: Settings › Backups › Password for backups
-walk: normal: Settings › Backups › Back up now, Never
-walk: normal: Settings › Recycle bin
-walk: normal: Settings › Recycle bin › Use the recycle bin
-walk: normal: Settings › Tabs
 walk: normal: Settings › Tabs › Show the Calls tab
 walk: normal: Settings › Tabs › Show the Contacts tab
 walk: normal: Settings › Tabs › Open on, The tab used last
@@ -30,6 +21,15 @@ walk: normal: Settings › Calls and dialpad › Turn the screen off at your ear
 walk: normal: Settings › Calls and dialpad › Tap to answer
 walk: normal: Settings › Calls and dialpad › Incoming calls full screen
 walk: normal: Settings › Calls and dialpad › Speed dial
+walk: normal: Settings › Calls and dialpad › Speed dial › Set
+walk: normal: Settings › Calls and dialpad › Speed dial › 2, Not set
+walk: normal: Settings › Calls and dialpad › Speed dial › 3, Not set
+walk: normal: Settings › Calls and dialpad › Speed dial › 4, Not set
+walk: normal: Settings › Calls and dialpad › Speed dial › 5, Not set
+walk: normal: Settings › Calls and dialpad › Speed dial › 6, Not set
+walk: normal: Settings › Calls and dialpad › Speed dial › 7, Not set
+walk: normal: Settings › Calls and dialpad › Speed dial › 8, Not set
+walk: normal: Settings › Calls and dialpad › Speed dial › 9, Not set
 walk: normal: Settings › Calls and dialpad › Open the dialpad when the app opens
 walk: normal: Settings › Calls and dialpad › Hide dialpad numbers
 walk: normal: Settings › Calls and dialpad › Vibrate on key press
@@ -122,7 +122,7 @@ walk: normal: Settings › Help › How do I get updates?
 walk: normal: Settings › Help › More help on the web
 walk: normal: Settings › About
 walk: normal: Settings › Plenty Software
-105 screenshots, 0 problems: out/report.md
+114 screenshots, 0 problems: out/report.md
 OK
 call step: call-ringing.png
 OK
