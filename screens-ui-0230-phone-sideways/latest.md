@@ -1,15 +1,21 @@
 # screens-ui-0230-phone-sideways: success
 
-- commit: e9be10c2ae5159b40620d2f5ead7fec635783667
+- commit: eebc18e3e1f845d8f1ed3e949d02add7536600c4
 - ref: ui-0230
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50647902394
-- time: 2026-12-20T17:04:58Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50656425842
+- time: 2026-12-20T18:21:42Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
+walk: sideways: Settings › Backups › Back up now, Never
+walk: sideways: Settings › Recycle bin
+walk: sideways: Settings › Tabs
+walk: sideways: Settings › Tabs › Show the Calls tab
+walk: sideways: Settings › Tabs › Show the Contacts tab
+walk: sideways: Settings › Tabs › Open on, The tab used last
 walk: sideways: Settings › Calls and dialpad
 walk: sideways: Settings › Calls and dialpad › Show "Needs you"
 walk: sideways: Settings › Calls and dialpad › Group calls from the same person
@@ -47,18 +53,12 @@ walk: sideways: Settings › Contacts › Emergency contacts
 walk: sideways: Settings › Contacts › Birthdays in Plenty Calendar
 walk: sideways: Settings › Contacts › Find duplicates
 walk: sideways: Settings › Blocking and scams
-walk: sideways: Settings › Blocking and scams › Blocked numbers
-walk: sideways: Settings › Blocking and scams › Import blocked numbers
-walk: sideways: Settings › Blocking and scams › Block numbers not in contacts
-walk: sideways: Settings › Blocking and scams › Block hidden numbers
-walk: sideways: Settings › Blocking and scams › Silence unknown callers
-walk: sideways: Settings › Blocking and scams › Check calls and texts for scams
-walk: sideways: Settings › Blocking and scams › Send scam numbers to voicemail
 walk: sideways: Settings › Accounts
 walk: sideways: Settings › Accounts › This phone, 0 shown
 walk: sideways: Settings › Accounts › This phone, Hidden
 walk: sideways: Settings › Accounts › New contacts go to, This phone
 walk: sideways: Settings › Notifications
+walk: sideways: Settings › Notifications › Notification settings
 walk: sideways: Settings › Permissions
 walk: sideways: Settings › Permissions › Contacts, Not allowed
 walk: sideways: Settings › Permissions › Phone, Not allowed
@@ -122,7 +122,7 @@ walk: sideways: Settings › About › Made by, Plenty Software
 walk: sideways: Settings › About › What's new
 walk: sideways: Settings › About › Privacy
 walk: sideways: Settings › Plenty Software
-115 screenshots, 0 problems: out/report.md
+110 screenshots, 0 problems: out/report.md
 OK
 call step: call-ringing.png
 OK
