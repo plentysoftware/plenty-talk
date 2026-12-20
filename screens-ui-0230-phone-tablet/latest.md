@@ -1,9 +1,9 @@
 # screens-ui-0230-phone-tablet: success
 
-- commit: e9be10c2ae5159b40620d2f5ead7fec635783667
+- commit: eebc18e3e1f845d8f1ed3e949d02add7536600c4
 - ref: ui-0230
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50647902394
-- time: 2026-12-20T16:57:30Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50656425842
+- time: 2026-12-20T18:18:03Z
 
 ## Errors
 ```
@@ -122,7 +122,7 @@ walk: tablet: Settings › About › Made by, Plenty Software
 walk: tablet: Settings › About › What's new
 walk: tablet: Settings › About › Privacy
 walk: tablet: Settings › Plenty Software
-120 screenshots, 0 problems: out/report.md
+119 screenshots, 0 problems: out/report.md
 OK
 call step: call-ringing.png
 OK
