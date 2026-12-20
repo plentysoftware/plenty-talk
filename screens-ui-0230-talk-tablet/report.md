@@ -317,4 +317,4 @@ The app's language: en-AU.
   - Made by, Plenty Software: opened another app or Android's own screen
   - What's new: opened another app or Android's own screen
   - Privacy: did nothing on screen
-  - Plenty Software: did nothing on screen
+  - Plenty Software: opened another app or Android's own screen
