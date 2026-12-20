@@ -5,7 +5,6 @@
 use std::path::PathBuf;
 use std::rc::Rc;
 
-use plenty_model::source::{RestoreApp as _, SyncSource as _};
 use plenty_shell::phone::Phone as ShellPhone;
 use plenty_shell::rows::{self, Query};
 use plenty_shell::telecom::{self, CallsNow, Event, Role, Screen, Sent, SmsIn};
