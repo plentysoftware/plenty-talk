@@ -1018,6 +1018,7 @@ pub fn write_back_all_for(k: &mut Kept, s: &dyn Stores, android: bool) -> usize 
     let mut ids = Ids::load(k);
     let mut done = 0;
     let mut held = 0;
+    let mut held_lists = Map::new();
     for c in kinds_for(android) {
         let here = locals(k, s, c);
         let changes = match &k.store {
@@ -1045,14 +1046,27 @@ pub fn write_back_all_for(k: &mut Kept, s: &dyn Stores, android: bool) -> usize 
             .iter()
             .filter(|ch| matches!(ch, Incoming::Delete(_)))
             .count();
-        if too_many_deletes(deletes, here.len()) {
-            changes.retain(|ch| !matches!(ch, Incoming::Delete(_)));
-            held += deletes;
-        }
+        let held_here: Vec<String> = if too_many_deletes(deletes, here.len()) {
+            let (gone, rest): (Vec<Incoming>, Vec<Incoming>) = changes
+                .into_iter()
+                .partition(|ch| matches!(ch, Incoming::Delete(_)));
+            changes = rest;
+            gone.into_iter()
+                .filter_map(|ch| match ch {
+                    Incoming::Delete(l) => Some(l),
+                    Incoming::Write { .. } => None,
+                })
+                .collect()
+        } else {
+            Vec::new()
+        };
+        held += held_here.len();
+        held_lists.insert((*c).to_string(), json!(held_here));
         done += write_back(k, s, &mut ids, c, &changes);
     }
     ids.save(k);
     k.set(IDS_FILE, "held_deletes", json!(held));
+    k.set(IDS_FILE, "held", Value::Object(held_lists));
     let _ = k.save();
     // what was written reads back as Android has it, so the mirror matches again
     scan_all_for(k, s, android);
@@ -1063,6 +1077,67 @@ pub fn write_back_all_for(k: &mut Kept, s: &dyn Stores, android: bool) -> usize 
 /// this phone has in that list.
 pub fn too_many_deletes(deletes: usize, here: usize) -> bool {
     deletes > 5 && deletes * 4 > here
+}
+
+/// The deletes held back, by collection: the local ids another phone removed.
+fn held_lists(k: &Kept) -> BTreeMap<String, Vec<String>> {
+    k.get(IDS_FILE, "held")
+        .and_then(|v| serde_json::from_value(v).ok())
+        .unwrap_or_default()
+}
+
+/// The question for held deletes, in words ("Another phone removed 40 contacts. Remove them here too?"), one
+/// sentence per kind; None when nothing is held.
+pub fn held_words(k: &Kept) -> Option<String> {
+    let lines: Vec<String> = held_lists(k)
+        .into_iter()
+        .filter(|(_, l)| !l.is_empty())
+        .filter_map(|(c, l)| {
+            let key = match c.as_str() {
+                records::CONTACTS => "talk_held_contacts",
+                records::CALLS => "talk_held_calls",
+                records::MESSAGES => "talk_held_texts",
+                _ => return None,
+            };
+            Some(crate::fill(key, &[&l.len().to_string()]))
+        })
+        .collect();
+    (!lines.is_empty()).then(|| lines.join(" "))
+}
+
+/// Remove: the held deletes are done here too (the person chose it). How many went.
+pub fn remove_held(k: &mut Kept, s: &dyn Stores, android: bool) -> usize {
+    let mut ids = Ids::load(k);
+    let mut done = 0;
+    for (c, locals) in held_lists(k) {
+        let changes: Vec<Incoming> = locals.into_iter().map(Incoming::Delete).collect();
+        done += write_back(k, s, &mut ids, &c, &changes);
+    }
+    ids.save(k);
+    k.set(IDS_FILE, "held", json!({}));
+    k.set(IDS_FILE, "held_deletes", json!(0));
+    let _ = k.save();
+    scan_all_for(k, s, android);
+    done
+}
+
+/// Keep: the held things stay, and are sent again from this phone under new ids (the old ones stay deleted), so
+/// they come back on the other phones too. How many.
+pub fn keep_held(k: &mut Kept, now: i64) -> usize {
+    let mut ids = Ids::load(k);
+    let prefix = prefix(k);
+    let mut kept = 0;
+    for (c, locals) in held_lists(k) {
+        for l in locals {
+            ids.link(&c, &l, &format!("{prefix}{}.kept{now}", take(&l, 80)));
+            kept += 1;
+        }
+    }
+    ids.save(k);
+    k.set(IDS_FILE, "held", json!({}));
+    k.set(IDS_FILE, "held_deletes", json!(0));
+    let _ = k.save();
+    kept
 }
 
 /// How many deletes the last round held back ([`too_many_deletes`]); 0 when none.
@@ -1833,6 +1908,76 @@ mod tests {
             incoming(&st, &moved, records::CONTACTS, &here),
             vec![Incoming::Delete("7".into())]
         );
+    }
+
+    /// Eight calls here, sent; then another phone deletes all eight.
+    fn eight_calls_deleted_elsewhere() -> (tempfile::TempDir, Kept, Fake) {
+        let dir = tempfile::tempdir().unwrap();
+        let mut k = Kept::load(dir.path());
+        let fake = Fake {
+            both: true,
+            ..Fake::default()
+        };
+        for i in 1..=8 {
+            fake.calls.borrow_mut().push(call(&i.to_string(), 1000 * i));
+        }
+        assert_eq!(scan_all(&mut k, &fake), 8);
+        for i in 1..=8 {
+            k.store
+                .as_ref()
+                .unwrap()
+                .take_in(&plenty_store::TakenIn {
+                    collection: records::CALLS.into(),
+                    id: i.to_string(),
+                    rev: 2,
+                    deleted: true,
+                    deleted_at: Some(5),
+                    waiting: false,
+                    data: Value::Null,
+                })
+                .unwrap();
+        }
+        (dir, k, fake)
+    }
+
+    #[test]
+    fn a_mass_delete_is_held_then_removed_when_the_person_says_so() {
+        let (_d, mut k, fake) = eight_calls_deleted_elsewhere();
+        write_back_all(&mut k, &fake);
+        assert_eq!(fake.calls.borrow().len(), 8, "nothing deleted yet");
+        assert_eq!(held_deletes(&k), 8);
+        assert_eq!(
+            held_words(&k).as_deref(),
+            Some("Another phone removed 8 calls. Remove them here too?")
+        );
+        assert_eq!(remove_held(&mut k, &fake, true), 8);
+        assert!(fake.calls.borrow().is_empty());
+        assert_eq!(held_deletes(&k), 0);
+        assert!(held_words(&k).is_none());
+    }
+
+    #[test]
+    fn a_mass_delete_is_held_then_kept_and_sent_again() {
+        let (_d, mut k, fake) = eight_calls_deleted_elsewhere();
+        write_back_all(&mut k, &fake);
+        assert_eq!(keep_held(&mut k, 77), 8);
+        assert!(held_words(&k).is_none());
+        // the next round sends them again under new ids, and nothing is deleted
+        scan_all(&mut k, &fake);
+        write_back_all(&mut k, &fake);
+        assert_eq!(fake.calls.borrow().len(), 8);
+        assert_eq!(held_deletes(&k), 0);
+        let ids = Ids::load(&k);
+        let again = ids.shared(records::CALLS, "3");
+        assert_eq!(again, "3.kept77");
+        let r = k
+            .store
+            .as_ref()
+            .unwrap()
+            .get(records::CALLS, &again)
+            .unwrap()
+            .unwrap();
+        assert!(!r.deleted);
     }
 
     #[test]

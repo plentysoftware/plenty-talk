@@ -1192,12 +1192,9 @@ impl plenty_sync::round::SyncApp for TalkSync {
             p.log(&format!("sync: wrote {n} into the phone's stores"));
             // too many deletes at once were held back: the status says so, in words
             let held = talk_logic::sync::held_deletes(&k);
-            if held > 0 {
+            if let (true, Some(words)) = (held > 0, talk_logic::sync::held_words(&k)) {
                 p.log(&format!("sync: held {held} deletes"));
-                return Err(plenty_sync::SyncError::new(
-                    "held-deletes",
-                    fill("talk_deletes_held", &[&held.to_string()]),
-                ));
+                return Err(plenty_sync::SyncError::new("held-deletes", words));
             }
         }
         if sync_keep(p).is_some_and(|keep| keep.is_set_up(now())) {
@@ -1381,7 +1378,35 @@ fn sync_page(p: &ShellPhone, id: &str) -> Option<plenty_ui::settings::Page> {
                 n,
             );
         }
-        let page = s::connect(&connect);
+        let mut page = s::connect(&connect);
+        // deletes held back (many at once from another phone): the one plain choice, Remove or Keep
+        if let Some(words) = talk_logic::sync::held_words(&k) {
+            page.sections.insert(
+                1.min(page.sections.len()),
+                s::Section {
+                    label: None,
+                    rows: vec![
+                        s::Row::Note { text: words },
+                        s::Row::Action {
+                            title: w("talk_held_remove"),
+                            info: None,
+                            id: "held_remove",
+                            value: None,
+                            danger: true,
+                            icon: None,
+                        },
+                        s::Row::Action {
+                            title: w("talk_held_keep"),
+                            info: None,
+                            id: "held_keep",
+                            value: None,
+                            danger: false,
+                            icon: None,
+                        },
+                    ],
+                },
+            );
+        }
         // joining is by the server's code (scan) or a join link pasted (the page says both)
         return Some(page);
     }
@@ -1456,6 +1481,25 @@ fn sync_action(
                     plenty_sync::round::SyncApp::left(app.as_ref());
                 }
                 let _ = plenty_shell::sync_job::ensure(p);
+                done(String::new());
+            });
+        }
+        "held_remove" | "held_keep" => {
+            let remove = id == "held_remove";
+            std::thread::spawn(move || {
+                let mut k = kept(p);
+                let home = talk_sync(p).is_none_or(|a| a.home());
+                let n = if remove {
+                    talk_logic::sync::remove_held(&mut k, &Hook(p), home)
+                } else {
+                    talk_logic::sync::keep_held(&mut k, now())
+                };
+                p.log(&format!(
+                    "sync: held deletes {} ({n})",
+                    if remove { "removed" } else { "kept" }
+                ));
+                // kept ones go up again now; either way the status is put right by a round
+                let _ = plenty_shell::sync_job::run_now(p, plenty_sync::round::Why::SyncNow);
                 done(String::new());
             });
         }
