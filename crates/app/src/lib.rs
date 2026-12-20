@@ -1234,6 +1234,16 @@ fn open_conversation(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, c: Conv
     }
 }
 
+/// A row of a centred menu.
+fn menu_item(title: String, line: String) -> MenuItem {
+    MenuItem {
+        title: title.into(),
+        line: line.into(),
+        ticked: false,
+        danger: false,
+    }
+}
+
 fn open_person(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, i: usize) {
     let Some(c) = u.contacts.get(i) else {
         return;
@@ -1247,6 +1257,32 @@ fn open_person(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, i: usize) {
     let photo = more::photo_of(phone, &c.contact.id).and_then(|b| more::image_of(&b, 288));
     win.set_person_has_photo(photo.is_some());
     win.set_person_photo(photo.unwrap_or_default());
+    // the quick actions under the name, and More's menu (TALK-12)
+    let has_number = !c.contact.phones.is_empty();
+    win.set_person_can_call(has_number && u.f.calls());
+    win.set_person_can_text(has_number && u.f.texting());
+    win.set_person_can_email(!c.contact.emails.is_empty());
+    let emergency = talk_logic::people::is_emergency(&c.contact);
+    let mut more: Vec<(MenuItem, &str)> = vec![(menu_item(w("talk_edit_contact"), String::new()), "edit")];
+    if u.f.calls() || u.f.texting() {
+        more.push((menu_item(w("talk_see_everything"), String::new()), "timeline"));
+    }
+    more.push((
+        menu_item(
+            w("talk_emergency"),
+            w(if emergency {
+                "talk_yes_emergency"
+            } else {
+                "talk_no_emergency"
+            }),
+        ),
+        "emergency",
+    ));
+    more.push((menu_item(w("talk_share_qr"), String::new()), "qr"));
+    win.set_person_more(model(more.iter().map(|(m, _)| m.clone()).collect()));
+    win.set_person_more_ids(model(
+        more.iter().map(|(_, id)| SharedString::from(*id)).collect(),
+    ));
     let mut d: Vec<DetailLine> = Vec::new();
     let group = |label: &str| DetailLine {
         label: w(label).into(),
@@ -1274,7 +1310,7 @@ fn open_person(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, i: usize) {
                 label: SharedString::new(),
                 value: e.value.clone().into(),
                 kind: talk_logic::edit::place_word(e.kind, &e.label).into(),
-                action: SharedString::new(),
+                action: format!("email:{}", e.value).into(),
                 group: false,
             });
         }
@@ -2117,6 +2153,12 @@ pub fn run(win: &TalkWindow, phone: Rc<dyn AppPhone>, opened: Option<String>) {
             rep.settings, rep.notes, rep.private
         ));
     }
+    // a joined app is past first open, whatever an older copy of the state file says (TALK-01)
+    if !k.opened && phone.joined() {
+        k.opened = true;
+        let _ = k.save();
+        phone.log("start: joined, so first open is done");
+    }
     let hidden: Vec<TalkTab> = k
         .get(talk::settings::MAIN, "talk_hidden_tabs")
         .and_then(|v| v.as_array().cloned())
@@ -2232,6 +2274,9 @@ pub fn run(win: &TalkWindow, phone: Rc<dyn AppPhone>, opened: Option<String>) {
         (TalkWindow::set_w_picture, "talk_picture"),
         (TalkWindow::set_w_add_picture, "talk_add_picture"),
         (TalkWindow::set_w_see_everything, "talk_see_everything"),
+        (TalkWindow::set_w_email, "talk_email"),
+        (TalkWindow::set_w_more, "talk_more"),
+        (TalkWindow::set_w_share_qr, "talk_share_qr"),
     ] {
         set(win, w(key).into());
     }
@@ -2241,6 +2286,7 @@ pub fn run(win: &TalkWindow, phone: Rc<dyn AppPhone>, opened: Option<String>) {
         SharedString::new()
     });
     win.set_w_back_to_app(fill("talk_back_to_app", &[f.short_name()]).into());
+    win.set_w_emergency_mark(w("talk_emergency_mark").into());
 
     // where it starts
     {
@@ -2708,10 +2754,46 @@ fn wire(win: &TalkWindow, phone: Rc<dyn AppPhone>, u: Shared) {
             .unwrap_or_default();
         if let Some(n) = a.strip_prefix("call:") {
             call(&w, p, &mut s, n);
+        } else if let Some(e) = a.strip_prefix("email:") {
+            p.open_link(&format!("mailto:{e}"));
         } else {
             people::detail(&w, p, &mut s, &a);
         }
     }));
+    // a contact's quick actions and its More menu (TALK-12): Edit and See everything are their own buttons' work
+    // (run with nothing borrowed, as those handlers borrow the state themselves)
+    {
+        let ww = ww.clone();
+        let phone = phone.clone();
+        let u = u.clone();
+        win.on_person_quick(move |id: SharedString| {
+            let Some(w) = ww.upgrade() else {
+                return;
+            };
+            match id.as_str() {
+                "edit" => w.invoke_person_edit(),
+                "timeline" => w.invoke_person_timeline(),
+                id => {
+                    let Ok(mut s) = u.try_borrow_mut() else {
+                        return;
+                    };
+                    let p: &dyn AppPhone = phone.as_ref();
+                    if id == "email" {
+                        let e = s
+                            .person
+                            .and_then(|i| s.contacts.get(i))
+                            .and_then(|c| c.contact.emails.first())
+                            .map(|x| x.value.clone());
+                        if let Some(e) = e {
+                            p.open_link(&format!("mailto:{e}"));
+                        }
+                    } else {
+                        people::detail(&w, p, &mut s, id);
+                    }
+                }
+            }
+        });
+    }
 
     // the call screen and the bar
     win.on_call_answer(with!(|w, p, s| {

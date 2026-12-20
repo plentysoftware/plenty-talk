@@ -48,9 +48,9 @@ pub struct Kept {
     pub took_over: bool,
     /// Plenty Core's store (colours, scam reports, private contacts, the bin); `None` when it couldn't be opened.
     pub store: Option<Store>,
-    /// The settings files as they were loaded (or last saved): a file this copy didn't change is taken from the disk
-    /// when saving, so the phone's side (backups, sync) and the screens never undo each other's changes.
-    loaded: BTreeMap<String, Map<String, Value>>,
+    /// The whole state as this copy loaded (or last saved) it: on saving, anything this copy didn't change is taken
+    /// from the disk, so the phone's side (backups, sync) and the screens never undo each other's changes.
+    base: Value,
 }
 
 /// A kept-state problem in plain words.
@@ -60,8 +60,25 @@ pub struct Problem(pub String);
 impl Kept {
     /// Loads what's kept in `dir` (a fresh start when nothing is, or the file is damaged).
     pub fn load(dir: &Path) -> Kept {
-        let text = fs::read_to_string(dir.join(STATE_FILE)).unwrap_or_default();
-        let v: Value = serde_json::from_str(&text).unwrap_or(Value::Null);
+        let v = read_state(dir);
+        let mut k = Kept {
+            dir: dir.to_path_buf(),
+            files: BTreeMap::new(),
+            notes: Notes::default(),
+            groups: Groups::read(None, &[]),
+            not_scam: Vec::new(),
+            opened: false,
+            asked_default: false,
+            took_over: false,
+            store: Store::open(&dir.join("store")).ok(),
+            base: Value::Null,
+        };
+        k.take(v);
+        k
+    }
+
+    /// Sets every field from the state as kept (`v`), and remembers it as what this copy last saw.
+    fn take(&mut self, v: Value) {
         let files: BTreeMap<String, Map<String, Value>> = v
             .get("files")
             .and_then(Value::as_object)
@@ -80,30 +97,8 @@ impl Kept {
                     .collect()
             })
             .unwrap_or_default();
-        let local: Vec<String> = v
-            .get("groups_local")
-            .and_then(Value::as_array)
-            .map(|a| {
-                a.iter()
-                    .filter_map(Value::as_str)
-                    .map(str::to_string)
-                    .collect()
-            })
-            .unwrap_or_default();
-        let shares = files
-            .get(settings::CONTACT_GROUPS)
-            .and_then(|f| f.get("shares"))
-            .and_then(Value::as_str)
-            .map(str::to_string);
-        let flag = |k: &str| v.get(k).and_then(Value::as_bool).unwrap_or(false);
-        Kept {
-            dir: dir.to_path_buf(),
-            loaded: files.clone(),
-            files,
-            notes: talk::notes::read(&note_entries),
-            groups: Groups::read(shares.as_deref(), &local),
-            not_scam: v
-                .get("not_scam")
+        let strings = |key: &str| -> Vec<String> {
+            v.get(key)
                 .and_then(Value::as_array)
                 .map(|a| {
                     a.iter()
@@ -111,39 +106,44 @@ impl Kept {
                         .map(str::to_string)
                         .collect()
                 })
-                .unwrap_or_default(),
-            opened: flag("opened"),
-            asked_default: flag("asked_default"),
-            took_over: flag("took_over"),
-            store: Store::open(&dir.join("store")).ok(),
-        }
+                .unwrap_or_default()
+        };
+        let shares = files
+            .get(settings::CONTACT_GROUPS)
+            .and_then(|f| f.get("shares"))
+            .and_then(Value::as_str)
+            .map(str::to_string);
+        let flag = |k: &str| v.get(k).and_then(Value::as_bool).unwrap_or(false);
+        self.notes = talk::notes::read(&note_entries);
+        self.groups = Groups::read(shares.as_deref(), &strings("groups_local"));
+        self.not_scam = strings("not_scam");
+        self.opened = flag("opened");
+        self.asked_default = flag("asked_default");
+        self.took_over = flag("took_over");
+        self.files = files;
+        self.base = if v.is_object() {
+            v
+        } else {
+            self.to_value()
+        };
     }
 
-    /// Writes the state file (whole, then swapped in, so a cut-off write never leaves half a file).
-    pub fn save(&mut self) -> Result<(), Problem> {
-        let on_disk = Kept::load_files(&self.dir);
-        for (name, there) in on_disk {
-            if self.files.get(&name) == self.loaded.get(&name) {
-                self.files.insert(name, there);
-            }
-        }
-        if let Some(f) = self.files.get_mut(settings::CONTACT_GROUPS) {
-            f.insert("shares".into(), json!(self.groups.shares_json()));
-        } else {
-            let mut m = Map::new();
-            m.insert("shares".into(), json!(self.groups.shares_json()));
-            self.files.insert(settings::CONTACT_GROUPS.into(), m);
-        }
-        let files: Map<String, Value> = self
-            .files
-            .iter()
-            .map(|(k, m)| (k.clone(), Value::Object(m.clone())))
+    /// Everything kept, as the state file holds it.
+    fn to_value(&self) -> Value {
+        let mut files = self.files.clone();
+        files
+            .entry(settings::CONTACT_GROUPS.into())
+            .or_default()
+            .insert("shares".into(), json!(self.groups.shares_json()));
+        let files: Map<String, Value> = files
+            .into_iter()
+            .map(|(k, m)| (k, Value::Object(m)))
             .collect();
         let notes: Map<String, Value> = talk::notes::write(&self.notes)
             .into_iter()
             .map(|(k, v)| (k, Value::String(v)))
             .collect();
-        let v = json!({
+        json!({
             "version": 1,
             "files": files,
             "notes": notes,
@@ -152,45 +152,58 @@ impl Kept {
             "opened": self.opened,
             "asked_default": self.asked_default,
             "took_over": self.took_over,
-        });
+        })
+    }
+
+    /// Writes the state file (whole, then swapped in, so a cut-off write never leaves half a file), merged field by
+    /// field with what's on the disk now (TALK-01): the screen, the background sync and the phone's side each load
+    /// their own copy, and a copy only writes what it changed itself. So a long sync that loaded "not opened yet"
+    /// never writes it back over the "Got it" pressed meanwhile, nor over a call note or a "Not a scam".
+    pub fn save(&mut self) -> Result<(), Problem> {
+        let mine = self.to_value();
+        let disk = read_state(&self.dir);
+        let merged = if disk.is_object() {
+            merge3(Some(&self.base), Some(&mine), Some(&disk)).unwrap_or(mine)
+        } else {
+            mine
+        };
         let text =
-            serde_json::to_string_pretty(&v).map_err(|_| Problem("couldn't write".into()))?;
+            serde_json::to_string_pretty(&merged).map_err(|_| Problem("couldn't write".into()))?;
         fs::create_dir_all(&self.dir).map_err(|_| storage())?;
         let tmp = self.dir.join(format!("{STATE_FILE}.new"));
         fs::write(&tmp, text).map_err(|_| storage())?;
         fs::rename(&tmp, self.dir.join(STATE_FILE)).map_err(|_| storage())?;
-        self.loaded = self.files.clone();
+        self.take(merged);
         Ok(())
     }
 
     /// Reads one file again from the disk: the phone's side (a scheduled text sent in the background) may have
     /// changed it since this copy was loaded.
     pub fn reread(&mut self, name: &str) {
-        let on_disk = Kept::load_files(&self.dir);
-        match on_disk.get(name) {
+        let disk = read_state(&self.dir);
+        let there = disk
+            .get("files")
+            .and_then(|f| f.get(name))
+            .and_then(Value::as_object)
+            .cloned();
+        let base_files = self
+            .base
+            .as_object_mut()
+            .map(|b| b.entry("files").or_insert_with(|| json!({})));
+        match there {
             Some(m) => {
-                self.files.insert(name.to_string(), m.clone());
-                self.loaded.insert(name.to_string(), m.clone());
+                if let Some(Value::Object(b)) = base_files {
+                    b.insert(name.to_string(), Value::Object(m.clone()));
+                }
+                self.files.insert(name.to_string(), m);
             }
             None => {
+                if let Some(Value::Object(b)) = base_files {
+                    b.remove(name);
+                }
                 self.files.remove(name);
-                self.loaded.remove(name);
             }
         }
-    }
-
-    /// The settings files in the state file on the disk now.
-    fn load_files(dir: &Path) -> BTreeMap<String, Map<String, Value>> {
-        let text = fs::read_to_string(dir.join(STATE_FILE)).unwrap_or_default();
-        let v: Value = serde_json::from_str(&text).unwrap_or(Value::Null);
-        v.get("files")
-            .and_then(Value::as_object)
-            .map(|o| {
-                o.iter()
-                    .filter_map(|(k, x)| x.as_object().map(|m| (k.clone(), m.clone())))
-                    .collect()
-            })
-            .unwrap_or_default()
     }
 
     /// A setting's value: what's kept, else 0.20.4's default.
@@ -380,6 +393,53 @@ pub fn scam_digits(id: &str, data: &Value) -> String {
     }
 }
 
+/// The state file on the disk now (Null when there's none, or it's damaged).
+fn read_state(dir: &Path) -> Value {
+    let text = fs::read_to_string(dir.join(STATE_FILE)).unwrap_or_default();
+    serde_json::from_str(&text).unwrap_or(Value::Null)
+}
+
+/// A three-way merge of one value: `base` as this copy last saw it, `mine` this copy's now, `disk` what another copy
+/// saved meanwhile (`None`: not there). What this copy didn't change comes from the disk; what only this copy changed
+/// is kept; when both changed, objects merge key by key, lists as sets (what this copy added or took away, applied to
+/// the disk's list), and anything else is this copy's.
+fn merge3(base: Option<&Value>, mine: Option<&Value>, disk: Option<&Value>) -> Option<Value> {
+    if mine == base {
+        return disk.cloned();
+    }
+    if disk == base || disk == mine {
+        return mine.cloned();
+    }
+    match (mine, disk) {
+        (Some(Value::Object(m)), Some(Value::Object(d))) => {
+            let empty = Map::new();
+            let b = base.and_then(Value::as_object).unwrap_or(&empty);
+            let mut keys: Vec<&String> = d.keys().chain(m.keys()).chain(b.keys()).collect();
+            keys.sort();
+            keys.dedup();
+            let mut out = Map::new();
+            for k in keys {
+                if let Some(v) = merge3(b.get(k), m.get(k), d.get(k)) {
+                    out.insert(k.clone(), v);
+                }
+            }
+            Some(Value::Object(out))
+        }
+        (Some(Value::Array(m)), Some(Value::Array(d))) => {
+            let empty = Vec::new();
+            let b = base.and_then(Value::as_array).unwrap_or(&empty);
+            let mut out: Vec<Value> = d.iter().filter(|x| m.contains(x) || !b.contains(x)).cloned().collect();
+            for x in m {
+                if !b.contains(x) && !out.contains(x) {
+                    out.push(x.clone());
+                }
+            }
+            Some(Value::Array(out))
+        }
+        _ => mine.cloned(),
+    }
+}
+
 fn storage() -> Problem {
     Problem("The phone's storage couldn't be written. Is it full?".into())
 }
@@ -430,6 +490,64 @@ mod tests {
             Some(json!("WEEKLY"))
         );
         assert_eq!(again.text("talk_start_tab"), "CONTACTS");
+    }
+
+    #[test]
+    fn a_long_sync_never_undoes_got_it() {
+        // TALK-01: the first sync loads its copy before "Got it", runs long and saves after it
+        let dir = tempfile::tempdir().unwrap();
+        Kept::load(dir.path()).save().unwrap();
+        let mut sync = Kept::load(dir.path());
+        let mut screen = Kept::load(dir.path());
+        screen.opened = true;
+        talk::notes::set(&mut screen.notes, "12", 1000, Some("Ring back"), 5);
+        screen.mark_not_scam("0400 999 888", 6);
+        screen.save().unwrap();
+        sync.set("talk_sync", "last", json!(77));
+        sync.save().unwrap();
+        // the sync's copy sees the screen's changes after saving, and a later save keeps them too
+        assert!(sync.opened);
+        sync.set("talk_sync", "last", json!(78));
+        sync.save().unwrap();
+        let again = Kept::load(dir.path());
+        assert!(again.opened);
+        assert_eq!(
+            talk::notes::note(&again.notes, "12", 1000).as_deref(),
+            Some("Ring back")
+        );
+        assert_eq!(again.not_scam, vec!["400999888".to_string()]);
+        assert_eq!(again.get("talk_sync", "last"), Some(json!(78)));
+    }
+
+    #[test]
+    fn two_copies_change_one_file_and_both_changes_stay() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut a = Kept::load(dir.path());
+        let mut b = Kept::load(dir.path());
+        a.set(MAIN, "hide_dialpad_numbers", json!(true));
+        a.mark_not_scam("0411 111 111", 1);
+        a.save().unwrap();
+        b.set(MAIN, "talk_start_tab", json!("CONTACTS"));
+        b.mark_not_scam("0422 222 222", 2);
+        b.save().unwrap();
+        let again = Kept::load(dir.path());
+        assert!(again.on("hide_dialpad_numbers"));
+        assert_eq!(again.text("talk_start_tab"), "CONTACTS");
+        assert_eq!(
+            again.not_scam,
+            vec!["411111111".to_string(), "422222222".to_string()]
+        );
+    }
+
+    #[test]
+    fn merge_keeps_what_each_side_changed() {
+        let base = json!({"a": 1, "b": [1, 2], "c": {"x": 1, "y": 1}, "gone": true});
+        let mine = json!({"a": 2, "b": [1, 2, 3], "c": {"x": 2, "y": 1}});
+        let disk = json!({"a": 1, "b": [2, 4], "c": {"x": 1, "y": 5}, "gone": true, "new": 9});
+        assert_eq!(
+            merge3(Some(&base), Some(&mine), Some(&disk)),
+            Some(json!({"a": 2, "b": [2, 4, 3], "c": {"x": 2, "y": 5}, "new": 9}))
+        );
     }
 
     #[test]

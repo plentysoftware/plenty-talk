@@ -6,9 +6,10 @@
 import { PlentyTheme, PlentyWindow, FirstOpen, Point, TopBar, BottomBar, Tab, Card, Row, Button, MainAction, IconButton, EmptyScreen, SectionTitle, SettingsPage, SettingsList, SettingsSectionData, SettingsRowData, Dialog, Message, NeedsYou, NeedRow, TextBox } from "@plenty/plenty.slint";
 import { FormScreen, RecycleBin, BinItem, SwatchPicker, SwitchRow, ColourPicker, Choice, QrCode, LockScreen, JoinScreen } from "@plenty/plenty.slint";
 import { PlentyJoin, JoinStart, HelpScreen, HelpItem, FeedbackScreen } from "@plenty/plenty.slint";
+import { BarKind, TopAction, MenuItem, MenuPlace, PlentyMenuHost } from "@plenty/plenty.slint";
 import { Person, PinnedPeople, PinnedPerson, RoundCallButton, CallGrid, CallKey, CallCard, CallBar, DialKeys } from "@plenty/people.slint";
 import { ListView, ScrollView } from "std-widgets.slint";
-export { BinItem, PlentyTheme, PlentyJoin, HelpItem, SettingsSectionData, SettingsRowData, Point, Tab, NeedRow, PinnedPerson, CallKey }
+export { MenuItem, BinItem, PlentyTheme, PlentyJoin, HelpItem, SettingsSectionData, SettingsRowData, Point, Tab, NeedRow, PinnedPerson, CallKey }
 
 // A line in Calls: who, how many, the direction and time, the call note, the scam label.
 export struct CallLine { title: string, line: string, note: string, warning: string, initial: string, colour: color, ink: color, spoken: string, missed: bool, head: string }
@@ -174,6 +175,25 @@ export component TalkWindow inherits PlentyWindow {
     in property <color> person-ink;
     in property <[DetailLine]> details;
     in property <image> person-photo;
+    // a contact's quick actions (TALK-12): Call and Text when they have a number and the app calls or texts, Email when
+    // they have an address; More opens a centred menu of the rest (each row's action in person-more-ids)
+    in property <bool> person-can-call;
+    in property <bool> person-can-text;
+    in property <bool> person-can-email;
+    in property <[MenuItem]> person-more;
+    in property <[string]> person-more-ids;
+    in property <string> w-email;
+    in property <string> w-more;
+    in property <string> w-share-qr;
+    callback person-quick(string);
+    property <bool> person-more-open;
+    property <int> person-more-answered: PlentyMenuHost.answered;
+    changed person-more-answered => {
+        if (root.person-more-open) {
+            root.person-more-open = false;
+            if (PlentyMenuHost.answer >= 0) { root.person-quick(root.person-more-ids[PlentyMenuHost.answer]); }
+        }
+    }
     in property <bool> person-has-photo;
     callback person-call();
     callback person-text();
@@ -194,6 +214,8 @@ export component TalkWindow inherits PlentyWindow {
     in property <string> w-end;
     in property <string> w-silence;
     in property <string> w-back-to-app;
+    // a screen reader's words after an emergency contact's name
+    in property <string> w-emergency-mark;
     callback call-answer();
     callback call-decline();
     callback call-end();
@@ -482,8 +504,16 @@ export component TalkWindow inherits PlentyWindow {
             chip-chosen(i) => { root.chip-chosen(i); }
             chips-hold: root.tab-kind == 2;
             chip-held(i) => { root.chip-held(i); }
-            if root.tab-kind == 0 && root.w-voicemail != "": IconButton { icon: @image-url("../../../plenty-core/crates/plenty-ui/ui/icons/voicemail.svg"); label: root.w-voicemail; clicked => { root.open-voicemail(); } }
-            IconButton { icon: @image-url("../../../plenty-core/crates/plenty-ui/ui/icons/gear.svg"); label: root.w-settings; clicked => { root.open-settings(); } }
+            // the family order (Plenty Core 0.34.0's TopBar): the app's own (Voicemail on Calls), then the Settings cog
+            actions: root.tab-kind == 0 && root.w-voicemail != "" ? [
+                { kind: BarKind.own, id: "voicemail", icon: @image-url("../../../plenty-core/crates/plenty-ui/ui/icons/voicemail.svg"), label: root.w-voicemail },
+                { kind: BarKind.settings, id: "settings", label: root.w-settings },
+            ] : [
+                { kind: BarKind.settings, id: "settings", label: root.w-settings },
+            ];
+            action(id) => {
+                if (id == "voicemail") { root.open-voicemail(); } else { root.open-settings(); }
+            }
         }
         Rectangle {
             vertical-stretch: 1;
@@ -569,7 +599,7 @@ export component TalkWindow inherits PlentyWindow {
                         Rectangle {
                             min-height: 60px;
                             accessible-role: button;
-                            accessible-label: p.title + (p.emergency ? ", emergency contact" : "");
+                            accessible-label: p.title + (p.emergency ? ", " + root.w-emergency-mark : "");
                             accessible-action-default => { root.contact-tapped(i); }
                             TouchArea { clicked => { root.contact-tapped(i); } }
                             HorizontalLayout {
@@ -675,8 +705,15 @@ export component TalkWindow inherits PlentyWindow {
             subtitle: root.conv-line;
             back: true;
             go-back => { root.sub-back(); }
-            if root.can-call: IconButton { icon: @image-url("../../../plenty-core/crates/plenty-ui/ui/icons/call.svg"); label: root.w-call; clicked => { root.conv-call(); } }
-            IconButton { icon: @image-url("../../../plenty-core/crates/plenty-ui/ui/icons/info.svg"); label: root.w-details; clicked => { root.conv-info(); } }
+            actions: root.can-call ? [
+                { kind: BarKind.own, id: "call", icon: @image-url("../../../plenty-core/crates/plenty-ui/ui/icons/call.svg"), label: root.w-call },
+                { kind: BarKind.own, id: "info", icon: @image-url("../../../plenty-core/crates/plenty-ui/ui/icons/info.svg"), label: root.w-details },
+            ] : [
+                { kind: BarKind.own, id: "info", icon: @image-url("../../../plenty-core/crates/plenty-ui/ui/icons/info.svg"), label: root.w-details },
+            ];
+            action(id) => {
+                if (id == "call") { root.conv-call(); } else { root.conv-info(); }
+            }
         }
         if root.conv-warning != "": Text { text: root.conv-warning; color: PlentyTheme.danger; font-weight: 600; horizontal-alignment: center; }
         ListView {
@@ -732,7 +769,13 @@ export component TalkWindow inherits PlentyWindow {
             title: root.person-title;
             back: true;
             go-back => { root.sub-back(); }
-            IconButton { icon: @image-url("../../../plenty-core/crates/plenty-ui/ui/icons/edit.svg"); label: root.w-edit; clicked => { root.person-edit(); } }
+            actions: [
+                { kind: BarKind.own, id: "qr", icon: @image-url("../../../plenty-core/crates/plenty-ui/ui/icons/share.svg"), label: root.w-share-qr },
+                { kind: BarKind.own, id: "edit", icon: @image-url("../../../plenty-core/crates/plenty-ui/ui/icons/edit.svg"), label: root.w-edit },
+            ];
+            action(id) => {
+                if (id == "edit") { root.person-edit(); } else { root.person-quick(id); }
+            }
         }
         ScrollView {
             vertical-stretch: 1;
@@ -751,9 +794,23 @@ export component TalkWindow inherits PlentyWindow {
                         Text { text: root.person-title; color: PlentyTheme.text; font-size: 1.571rem; horizontal-alignment: center; wrap: word-wrap; }
                         HorizontalLayout {
                             alignment: center;
-                            spacing: 12px;
-                            Button { label: root.w-call; main: true; clicked => { root.person-call(); } }
-                            Button { label: root.w-text; tonal: true; clicked => { root.person-text(); } }
+                            spacing: 20px;
+                            if root.person-can-call: RoundCallButton { icon: @image-url("../../../plenty-core/crates/plenty-ui/ui/icons/call.svg"); label: root.w-call; size: 56px; clicked => { root.person-call(); } }
+                            if root.person-can-text: RoundCallButton { icon: @image-url("../../../plenty-core/crates/plenty-ui/ui/icons/message.svg"); label: root.w-text; size: 56px; clicked => { root.person-text(); } }
+                            if root.person-can-email: RoundCallButton { icon: @image-url("../../../plenty-core/crates/plenty-ui/ui/icons/send.svg"); label: root.w-email; size: 56px; clicked => { root.person-quick("email"); } }
+                            RoundCallButton {
+                                icon: @image-url("../../../plenty-core/crates/plenty-ui/ui/icons/more.svg");
+                                label: root.w-more;
+                                size: 56px;
+                                clicked => {
+                                    PlentyMenuHost.place = MenuPlace.centred;
+                                    PlentyMenuHost.title = root.person-title;
+                                    PlentyMenuHost.items = root.person-more;
+                                    PlentyMenuHost.groups = [];
+                                    root.person-more-open = true;
+                                    PlentyMenuHost.open = true;
+                                }
+                            }
                         }
                     }
                 }

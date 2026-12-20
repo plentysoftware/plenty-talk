@@ -1301,7 +1301,7 @@ fn background_hook(job: &str, p: &ShellPhone) -> bool {
     }
     if job.starts_with(talk_logic::sync::JOB) {
         if let Err(e) = connect_round(p) {
-            p.log(&format!("sync: {}", e.len()));
+            p.log(&format!("sync: {e}"));
         }
         if sync_keep(p).is_some_and(|keep| keep.is_set_up(now())) {
             let _ = other_sync_here(p, plenty_sync::phone::runner::QUICK_MS, false);

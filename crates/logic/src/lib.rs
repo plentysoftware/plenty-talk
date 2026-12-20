@@ -42,8 +42,8 @@ pub mod words;
 
 pub use talk::flavour::Flavour;
 
-/// The version (all four apps).
-pub const VERSION: &str = "0.22.0";
+/// The version (all four apps), read from the build (`Cargo.toml`'s workspace version), never typed (TALK-16).
+pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 
 /// A word: the apps' own, else Plenty Core's.
 pub fn w(key: &str) -> String {

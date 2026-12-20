@@ -713,7 +713,7 @@ pub fn ctx(
         phone_country: phone_country.to_string(),
         phone_first_day,
         today,
-        licence: "GPL-3.0-only".into(),
+        licence: "GPL-3.0-or-later".into(),
         credits: credits(),
         internet: true,
         your_data: Vec::new(),

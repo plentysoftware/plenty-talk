@@ -764,6 +764,137 @@ pub fn write_back(
     done
 }
 
+/// What makes a record the same thing whatever phone or install sent it (TALK-04): a contact's name (without case or
+/// extra spaces) and its numbers (each number's last nine digits); a call's number, kind and start to the second; a
+/// text's number, kind, words and time to the second. None for what can't be matched (a group, a contact with no
+/// name and no number).
+fn same_key(collection: &str, data: &Value) -> Option<(String, Vec<String>)> {
+    let text = |v: Option<&Value>| v.and_then(Value::as_str).unwrap_or("").to_string();
+    let num = |v: Option<&Value>| v.and_then(Value::as_i64).unwrap_or(0);
+    match collection {
+        records::CONTACTS => {
+            if data.get("kind").and_then(Value::as_str) == Some("group") {
+                return None;
+            }
+            let name = text(data.get("name").and_then(|n| n.get("display")))
+                .to_lowercase()
+                .split_whitespace()
+                .collect::<Vec<_>>()
+                .join(" ");
+            let mut numbers: Vec<String> = data
+                .get("phones")
+                .and_then(Value::as_array)
+                .map(|a| {
+                    a.iter()
+                        .map(|p| talk::numbers::digits(&text(p.get("number"))))
+                        .filter(|d| !d.is_empty())
+                        .collect()
+                })
+                .unwrap_or_default();
+            numbers.sort();
+            numbers.dedup();
+            (!name.is_empty() || !numbers.is_empty()).then_some((name, numbers))
+        }
+        records::CALLS => {
+            let number = talk::numbers::digits(&text(data.get("number")));
+            let key = format!(
+                "{number}|{}|{}",
+                text(data.get("type")),
+                num(data.get("start")) / 1000
+            );
+            Some((key, Vec::new()))
+        }
+        records::MESSAGES => {
+            let address = data
+                .get("addresses")
+                .and_then(Value::as_array)
+                .and_then(|a| a.first())
+                .map(|a| talk::numbers::digits(a.as_str().unwrap_or("")))
+                .unwrap_or_default();
+            let key = format!(
+                "{address}|{}|{}|{}",
+                text(data.get("type")),
+                num(data.get("date")) / 1000,
+                text(data.get("body"))
+            );
+            Some((key, Vec::new()))
+        }
+        _ => None,
+    }
+}
+
+/// Whether two contacts' numbers say they're the same person: both have none, or they share one.
+fn numbers_meet(a: &[String], b: &[String]) -> bool {
+    (a.is_empty() && b.is_empty()) || a.iter().any(|x| b.contains(x))
+}
+
+/// Before anything new is written into Android's stores (TALK-04): a record from another phone or install that is the
+/// same thing as one here ([`same_key`]) is linked to it, not made again, so two phones (or two of the four apps, or a
+/// new phone that already holds the contacts) never make doubles. Every phone settles on the same id, the smallest:
+/// when the one that came in is smaller, this phone's record takes that id (its own old one is taken away at the next
+/// scan, which no phone that linked to the smaller one minds); when this phone's is smaller, the one that came in is
+/// left alone, as the phone that sent it links to this one. `skip`: local ids never matched (private contacts, which
+/// have their own path). Gives the changes still to write.
+pub fn link_same(
+    ids: &mut Ids,
+    collection: &str,
+    locals: &BTreeMap<String, Value>,
+    changes: Vec<Incoming>,
+    skip: &dyn Fn(&str) -> bool,
+) -> Vec<Incoming> {
+    let mut here: BTreeMap<String, Vec<(String, Vec<String>)>> = BTreeMap::new();
+    for (local, data) in locals {
+        if skip(local) {
+            continue;
+        }
+        if let Some((key, numbers)) = same_key(collection, data) {
+            here.entry(key).or_default().push((local.clone(), numbers));
+        }
+    }
+    let (mut new, mut out): (Vec<Incoming>, Vec<Incoming>) = changes
+        .into_iter()
+        .partition(|c| matches!(c, Incoming::Write { local: None, .. }));
+    // the smallest id first, so a thing sent by several installs settles on the smallest of them
+    new.sort_by(|a, b| match (a, b) {
+        (Incoming::Write { shared: x, .. }, Incoming::Write { shared: y, .. }) => x.cmp(y),
+        _ => std::cmp::Ordering::Equal,
+    });
+    for ch in new {
+        let Incoming::Write { shared, data, .. } = &ch else {
+            continue;
+        };
+        let found = same_key(collection, data).and_then(|(key, numbers)| {
+            here.get(&key).and_then(|c| {
+                c.iter()
+                    .find(|(_, n)| numbers_meet(n, &numbers))
+                    .map(|(l, _)| l.clone())
+            })
+        });
+        match found {
+            Some(local) => {
+                if *shared < ids.shared(collection, &local) {
+                    ids.link(collection, &local, shared);
+                }
+            }
+            None => out.push(ch),
+        }
+    }
+    out
+}
+
+/// Which of the four apps here sends and writes Android's own stores (contacts, calls, texts): the first of
+/// [`talk::flavour::Flavour::HOME_ORDER`] among this app and the others here that are joined (TALK-04, TALK-05). The
+/// others still sync their own things (scam reports) but leave Android's stores to it, so nothing goes up twice.
+pub fn syncs_android_stores(
+    me: talk::flavour::Flavour,
+    joined_here: &[talk::flavour::Flavour],
+) -> bool {
+    talk::flavour::Flavour::HOME_ORDER
+        .iter()
+        .find(|f| **f == me || joined_here.contains(f))
+        .is_none_or(|f| *f == me)
+}
+
 /// Step 1 for every collection that lives in Android's stores.
 pub fn scan_all(k: &mut Kept, s: &dyn Stores) -> usize {
     let mut ids = Ids::load(k);
@@ -801,6 +932,7 @@ pub fn write_back_all(k: &mut Kept, s: &dyn Stores) -> usize {
             Some(st) => incoming(st, &ids, c, &here),
             None => Vec::new(),
         };
+        let changes = link_same(&mut ids, c, &here, changes, &|l| is_private(k, l));
         done += write_back(k, s, &mut ids, c, &changes);
     }
     ids.save(k);
@@ -1424,5 +1556,114 @@ mod tests {
             .unwrap()
             .is_none());
         assert_eq!(back.restore_collections().len(), 3);
+    }
+
+    fn person(name: &str, numbers: &[&str]) -> Value {
+        json!({
+            "name": {"display": name},
+            "phones": numbers.iter().map(|n| json!({"type": "mobile", "number": n})).collect::<Vec<_>>(),
+        })
+    }
+
+    #[test]
+    fn the_same_contact_from_another_phone_is_linked_not_made_again() {
+        // TALK-04: this phone has Sam (local 7, sent as dev_bbbbbbbb.7); another phone sends its own Sam
+        let mut ids = Ids(BTreeMap::new(), Default::default(), "dev_bbbbbbbb.".into());
+        let mut here = BTreeMap::new();
+        here.insert("7".to_string(), person("Sam  Smith", &["0412 345 678"]));
+        here.insert("8".to_string(), person("Alex", &["0400 000 001"]));
+        let theirs = |id: &str, data: Value| Incoming::Write {
+            shared: id.into(),
+            local: None,
+            data,
+        };
+        let changes = vec![
+            // the same person, the number written another way: linked, not written
+            theirs("dev_aaaaaaaa.3", person("sam smith", &["+61 412 345 678"])),
+            // the same name, another number: someone else
+            theirs("dev_aaaaaaaa.4", person("Alex", &["0499 999 999"])),
+        ];
+        let left = link_same(&mut ids, records::CONTACTS, &here, changes, &|_| false);
+        assert_eq!(left.len(), 1);
+        assert!(matches!(&left[0], Incoming::Write { shared, .. } if shared == "dev_aaaaaaaa.4"));
+        // the smaller id wins: this phone's Sam goes by the other phone's id from now on
+        assert_eq!(ids.shared(records::CONTACTS, "7"), "dev_aaaaaaaa.3");
+
+        // on the other phone, whose own id is the smaller one, ours is left alone and nothing is made
+        let mut theirs_ids = Ids(BTreeMap::new(), Default::default(), "dev_aaaaaaaa.".into());
+        let mut there = BTreeMap::new();
+        there.insert("3".to_string(), person("Sam Smith", &["0412345678"]));
+        let left = link_same(
+            &mut theirs_ids,
+            records::CONTACTS,
+            &there,
+            vec![theirs("dev_bbbbbbbb.7", person("Sam Smith", &["0412 345 678"]))],
+            &|_| false,
+        );
+        assert!(left.is_empty());
+        assert_eq!(theirs_ids.shared(records::CONTACTS, "3"), "dev_aaaaaaaa.3");
+    }
+
+    #[test]
+    fn a_private_contact_and_a_group_are_never_matched() {
+        let mut ids = Ids(BTreeMap::new(), Default::default(), "dev_bbbbbbbb.".into());
+        let mut here = BTreeMap::new();
+        here.insert("p1".to_string(), person("Sam", &["0412345678"]));
+        let change = Incoming::Write {
+            shared: "dev_aaaaaaaa.3".into(),
+            local: None,
+            data: person("Sam", &["0412345678"]),
+        };
+        let left = link_same(&mut ids, records::CONTACTS, &here, vec![change], &|l| l == "p1");
+        assert_eq!(left.len(), 1);
+    }
+
+    #[test]
+    fn the_same_call_and_text_are_linked() {
+        let mut ids = Ids(BTreeMap::new(), Default::default(), "dev_bbbbbbbb.".into());
+        let mut calls = BTreeMap::new();
+        calls.insert(
+            "55".to_string(),
+            json!({"number": "0412345678", "type": "incoming", "start": 1_700_000_000_123_i64, "duration": 30}),
+        );
+        let left = link_same(
+            &mut ids,
+            records::CALLS,
+            &calls,
+            vec![Incoming::Write {
+                shared: "dev_aaaaaaaa.55".into(),
+                local: None,
+                data: json!({"number": "+61412345678", "type": "incoming", "start": 1_700_000_000_456_i64, "duration": 30}),
+            }],
+            &|_| false,
+        );
+        assert!(left.is_empty());
+        let mut texts = BTreeMap::new();
+        texts.insert(
+            "sms9".to_string(),
+            json!({"addresses": ["0412345678"], "type": "in", "body": "Hi", "date": 1_700_000_000_000_i64}),
+        );
+        let left = link_same(
+            &mut ids,
+            records::MESSAGES,
+            &texts,
+            vec![Incoming::Write {
+                shared: "dev_aaaaaaaa.sms2".into(),
+                local: None,
+                data: json!({"addresses": ["+61412345678"], "type": "in", "body": "Hi there", "date": 1_700_000_000_000_i64}),
+            }],
+            &|_| false,
+        );
+        assert_eq!(left.len(), 1);
+    }
+
+    #[test]
+    fn one_of_the_four_apps_syncs_androids_stores() {
+        use talk::flavour::Flavour::*;
+        assert!(syncs_android_stores(Talk, &[]));
+        assert!(syncs_android_stores(Contacts, &[Phone, Messages]));
+        assert!(!syncs_android_stores(Contacts, &[Talk]));
+        assert!(!syncs_android_stores(Messages, &[Phone]));
+        assert!(syncs_android_stores(Talk, &[Contacts, Phone, Messages]));
     }
 }
