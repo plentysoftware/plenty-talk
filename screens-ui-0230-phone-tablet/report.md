@@ -245,14 +245,15 @@ The app's language: en-AU.
   - Time format, Region default: 12-hour: opened a dialog
 - `112.png` tablet: Settings › Language and region › Format › First day of the week, Region default: Monday (over the page)
   - First day of the week, Region default: Monday: opened a dialog
-  - Format: did nothing on screen
-- `113.png` tablet: Settings › Privacy and security
+- `113.png` tablet: Settings › Format
+  - Format: opened Format
+- `114.png` tablet: Settings › Privacy and security
   - Privacy and security: opened Privacy and security
-- `114.png` tablet: Settings › Privacy and security › App lock, Off (a list of 16)
+- `115.png` tablet: Settings › Privacy and security › App lock, Off (a list of 16)
   - App lock, Off: opened a list of 16 choices
-- `115.png` tablet: Settings › Privacy and security › Hide from screenshots (switched)
+- `116.png` tablet: Settings › Privacy and security › Hide from screenshots (switched)
   - Hide from screenshots: switched on, then back
-- `116.png` tablet: Settings › Help
+- `117.png` tablet: Settings › Help
   - Help: opened Help
   - How do I make Talk my phone and texting app?: did nothing on screen
   - Where are my calls, texts and contacts?: did nothing on screen
@@ -263,11 +264,11 @@ The app's language: en-AU.
   - How do I keep my things safe?: did nothing on screen
   - How do I get updates?: did nothing on screen
   - More help on the web: opened another app or Android's own screen
-- `117.png` tablet: Settings › About
+- `118.png` tablet: Settings › About
   - About: opened About
-- `118.png` tablet: Settings › About › App version, 0.23.0 (over the page)
+- `119.png` tablet: Settings › About › App version, 0.23.0 (over the page)
   - App version, 0.23.0: changed the page
-- `119.png` tablet: Settings › About › Core version, 0.33.0 (over the page)
+- `120.png` tablet: Settings › About › Core version, 0.33.0 (over the page)
   - Core version, 0.33.0: changed the page
   - Made by, Plenty Software: opened another app or Android's own screen
   - What's new: opened another app or Android's own screen

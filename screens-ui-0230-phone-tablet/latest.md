@@ -1,22 +1,15 @@
 # screens-ui-0230-phone-tablet: success
 
-- commit: e7644c16335d6a579b370afc508f2181bcbd0cb9
+- commit: e9be10c2ae5159b40620d2f5ead7fec635783667
 - ref: ui-0230
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50627263611
-- time: 2026-12-20T13:44:04Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50647902394
+- time: 2026-12-20T16:57:30Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
-walk: tablet: Settings › Recycle bin › Use the recycle bin
-walk: tablet: Settings › Tabs
-walk: tablet: Settings › Tabs › Show the Calls tab
-walk: tablet: Settings › Tabs › Show the Contacts tab
-walk: tablet: Settings › Tabs › Open on, The tab used last
-walk: tablet: Settings › Calls and dialpad
-walk: tablet: Settings › Calls and dialpad › Show "Needs you"
 walk: tablet: Settings › Calls and dialpad › Group calls from the same person
 walk: tablet: Settings › Calls and dialpad › Ask before calling
 walk: tablet: Settings › Calls and dialpad › Turn the screen off at your ear
@@ -129,5 +122,12 @@ walk: tablet: Settings › About › Made by, Plenty Software
 walk: tablet: Settings › About › What's new
 walk: tablet: Settings › About › Privacy
 walk: tablet: Settings › Plenty Software
-119 screenshots, 0 problems: out/report.md
+120 screenshots, 0 problems: out/report.md
+OK
+call step: call-ringing.png
+OK
+call step: call-on.png
+call step: call-bar.png
+OK
+call step: done, the call bar went when the call ended
 ```
