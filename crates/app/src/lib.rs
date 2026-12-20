@@ -1464,8 +1464,14 @@ fn refresh_call_state(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui) {
             win.set_call_ringing(true);
             win.set_call_pad(false);
             win.set_call_top(w("talk_incoming_call").into());
+            // the number under the name only when the name isn't the number itself (an unknown caller showed it twice)
+            let known = u.name_for(&number).is_some();
             win.set_call_name(title.into());
-            win.set_call_number(talk::numbers::format_au(&number).into());
+            win.set_call_number(if known {
+                talk::numbers::format_au(&number).into()
+            } else {
+                SharedString::new()
+            });
             win.set_call_initial(initial.into());
             win.set_call_colour(colour);
             win.set_call_ink(ink);
@@ -1488,7 +1494,27 @@ fn refresh_call_state(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui) {
             win.set_bar_speaker(now.route == "speaker");
             win.set_bar_spoken(talk_logic::answers::bar_spoken(&b.title, &time).into());
             win.set_call_top(time.into());
-            win.set_call_name(b.title.into());
+            // the person's name, or an unknown number written as numbers are everywhere else ("0400 000 111"), with
+            // the number under a name only
+            let number = now
+                .calls
+                .iter()
+                .find(|c| c.id == b.call)
+                .map(|c| c.number.clone())
+                .unwrap_or_default();
+            let known = !number.is_empty() && u.name_for(&number).is_some();
+            let shown = if known || talk::numbers::hidden(&number) || number.is_empty() {
+                b.title.clone()
+            } else {
+                talk::numbers::format_au(&number)
+            };
+            win.set_call_name(shown.clone().into());
+            win.set_bar_title(shown.into());
+            win.set_call_number(if known {
+                talk::numbers::format_au(&number).into()
+            } else {
+                SharedString::new()
+            });
             let icon = |n: &str| {
                 slint::Image::load_from_svg_data(plenty_ui::icons::svg(n).unwrap_or_default())
                     .unwrap_or_default()
