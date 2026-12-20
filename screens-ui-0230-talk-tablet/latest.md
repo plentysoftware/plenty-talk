@@ -1,22 +1,15 @@
 # screens-ui-0230-talk-tablet: success
 
-- commit: e7644c16335d6a579b370afc508f2181bcbd0cb9
+- commit: e9be10c2ae5159b40620d2f5ead7fec635783667
 - ref: ui-0230
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50627263611
-- time: 2026-12-20T13:51:16Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50647902394
+- time: 2026-12-20T17:03:26Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
-walk: tablet: Settings › Calls and dialpad › Speed dial › 8, Not set
-walk: tablet: Settings › Calls and dialpad › Speed dial › 9, Not set
-walk: tablet: Settings › Calls and dialpad › Open the dialpad when the app opens
-walk: tablet: Settings › Calls and dialpad › Hide dialpad numbers
-walk: tablet: Settings › Calls and dialpad › Vibrate on key press
-walk: tablet: Settings › Calls and dialpad › Key tones
-walk: tablet: Settings › Voicemail
 walk: tablet: Settings › Voicemail › Voicemail messages
 walk: tablet: Settings › Messages
 walk: tablet: Settings › Messages › Show character count
@@ -130,4 +123,11 @@ walk: tablet: Settings › About › What's new
 walk: tablet: Settings › About › Privacy
 walk: tablet: Settings › Plenty Software
 141 screenshots, 0 problems: out/report.md
+OK
+call step: call-ringing.png
+OK
+call step: call-on.png
+call step: call-bar.png
+OK
+call step: done, the call bar went when the call ended
 ```
