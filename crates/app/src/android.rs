@@ -1015,10 +1015,12 @@ impl TalkSync {
     /// The collections this round carries, by name.
     fn names(&self) -> Vec<&'static str> {
         let k = kept(&self.phone);
+        // the app that writes Android's stores sends contacts, calls and texts; the others their own private
+        // contacts (in the contacts collection, as 0.22.0 sent them)
         let mut out = if self.home() {
             talk_logic::sync::sending(&k, &talk_logic::sync::CONNECT)
         } else {
-            Vec::new()
+            talk_logic::sync::sending(&k, &[talk::records::CONTACTS])
         };
         // scam reports once the server keeps them (its last hello said so); until then they wait here
         if k.get(SYNC_FILE, "server_scam").and_then(|v| v.as_bool()) == Some(true) {
@@ -1176,11 +1178,7 @@ impl plenty_sync::round::SyncApp for TalkSync {
         if let Some(st) = &k.store {
             talk_logic::sync::rekey_scam(st, &person);
         }
-        if self.home() {
-            talk_logic::sync::scan_all(&mut k, &Hook(p));
-        } else {
-            let _ = k.save();
-        }
+        talk_logic::sync::scan_all_for(&mut k, &Hook(p), self.home());
         Ok(())
     }
     fn after_pull(&self, report: &plenty_sync::Report) -> Result<(), plenty_sync::SyncError> {
@@ -1188,9 +1186,9 @@ impl plenty_sync::round::SyncApp for TalkSync {
         let restored = self
             .restored
             .swap(false, std::sync::atomic::Ordering::Relaxed);
-        if self.home() && (report.received > 0 || restored) {
+        if report.received > 0 || restored {
             let mut k = kept(p);
-            let n = talk_logic::sync::write_back_all(&mut k, &Hook(p));
+            let n = talk_logic::sync::write_back_all_for(&mut k, &Hook(p), self.home());
             p.log(&format!("sync: wrote {n} into the phone's stores"));
         }
         if sync_keep(p).is_some_and(|keep| keep.is_set_up(now())) {
@@ -1267,7 +1265,9 @@ fn other_sync_here(
     };
     let hook = Hook(p);
     let mut k = kept(p);
-    talk_logic::sync::scan_all(&mut k, &hook);
+    // the same rule as Plenty Connect: only the first joined of the four sends Android's stores
+    let home = talk_sync(p).is_none_or(|a| a.home());
+    talk_logic::sync::scan_all_for(&mut k, &hook, home);
     let Some(st) = k.store.as_ref() else {
         return runner::Ran::default();
     };
@@ -1294,7 +1294,7 @@ fn other_sync_here(
         &keep, &app, &wifi, &open, &password, listen_ms, manual, &now,
     );
     if ran.changed > 0 {
-        talk_logic::sync::write_back_all(&mut k, &hook);
+        talk_logic::sync::write_back_all_for(&mut k, &hook, home);
     }
     ran
 }

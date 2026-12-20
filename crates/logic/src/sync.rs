@@ -415,6 +415,19 @@ pub fn scan(
     locals: &BTreeMap<String, Value>,
     now: i64,
 ) -> usize {
+    scan_some(st, ids, collection, locals, now, &|_| true)
+}
+
+/// [`scan`], deleting only the records `may_delete` allows (an app that leaves Android's stores to another of the
+/// four never deletes those: it only stops looking at them).
+fn scan_some(
+    st: &Store,
+    ids: &mut Ids,
+    collection: &str,
+    locals: &BTreeMap<String, Value>,
+    now: i64,
+    may_delete: &dyn Fn(&Value) -> bool,
+) -> usize {
     let mut changed = 0;
     let mut seen: Vec<String> = Vec::new();
     for (local, data) in locals {
@@ -435,6 +448,7 @@ pub fn scan(
         if !r.deleted
             && was_here
             && !seen.contains(&r.id)
+            && may_delete(&r.data)
             && st.delete(collection, &r.id, now).is_ok()
         {
             changed += 1;
@@ -895,19 +909,60 @@ pub fn syncs_android_stores(
         .is_none_or(|f| *f == me)
 }
 
+/// The collections an app syncs from Android's stores: all three for the one of the four that writes them, only
+/// contacts (its own private contacts) for the others.
+fn kinds_for(android: bool) -> &'static [&'static str] {
+    if android {
+        &[records::CONTACTS, records::CALLS, records::MESSAGES]
+    } else {
+        &[records::CONTACTS]
+    }
+}
+
+/// Whether a contact record is a private contact (kept in the app's own store, never in Android's).
+fn is_private_record(data: &Value) -> bool {
+    data.get("source").and_then(Value::as_str) == Some(talk::takeover::PRIVATE_SOURCE)
+}
+
+/// What one collection holds here for this app: everything for the app that writes Android's stores; for the others,
+/// only what's their own (the private contacts), as Android's contacts, calls and texts go up once, from that app.
+fn locals_for(
+    k: &Kept,
+    s: &dyn Stores,
+    collection: &str,
+    android: bool,
+) -> BTreeMap<String, Value> {
+    let mut here = locals(k, s, collection);
+    if !android {
+        here.retain(|local, _| is_private(k, local));
+    }
+    here
+}
+
 /// Step 1 for every collection that lives in Android's stores.
 pub fn scan_all(k: &mut Kept, s: &dyn Stores) -> usize {
+    scan_all_for(k, s, true)
+}
+
+/// Step 1 for this app: `android` when it's the one of the four that sends Android's stores
+/// ([`syncs_android_stores`]); the others send only their own private contacts (with their colours and groups'
+/// sharing), and never delete a record of Android's.
+pub fn scan_all_for(k: &mut Kept, s: &dyn Stores, android: bool) -> usize {
     let mut ids = Ids::load(k);
     let mut changed = 0;
-    for c in [records::CONTACTS, records::CALLS, records::MESSAGES] {
-        let here = locals(k, s, c);
+    let may_delete = |data: &Value| android || is_private_record(data);
+    for c in kinds_for(android) {
+        let here = locals_for(k, s, c, android);
         if let Some(st) = &k.store {
-            changed += scan(st, &mut ids, c, &here, s.now());
+            changed += scan_some(st, &mut ids, c, &here, s.now(), &may_delete);
         }
     }
     // each contact shared as its groups are, each group as itself (0.20.4's `shareFor`)
     if let Some(st) = &k.store {
         for (local, share) in shares(k, s) {
+            if !android && !is_private(k, &local) {
+                continue;
+            }
             let id = ids.shared(records::CONTACTS, &local);
             let now = st.get(records::CONTACTS, &id).ok().flatten();
             if now.is_some_and(|r| !r.deleted && r.share != share)
@@ -924,13 +979,33 @@ pub fn scan_all(k: &mut Kept, s: &dyn Stores) -> usize {
 
 /// Step 3 for every collection that lives in Android's stores.
 pub fn write_back_all(k: &mut Kept, s: &dyn Stores) -> usize {
+    write_back_all_for(k, s, true)
+}
+
+/// Step 3 for this app: the one that writes Android's stores writes everything that came in; the others only their
+/// private contacts (one made private on another phone included), leaving Android's to it.
+pub fn write_back_all_for(k: &mut Kept, s: &dyn Stores, android: bool) -> usize {
     let mut ids = Ids::load(k);
     let mut done = 0;
-    for c in [records::CONTACTS, records::CALLS, records::MESSAGES] {
+    for c in kinds_for(android) {
         let here = locals(k, s, c);
         let changes = match &k.store {
             Some(st) => incoming(st, &ids, c, &here),
             None => Vec::new(),
+        };
+        let changes: Vec<Incoming> = if android {
+            changes
+        } else {
+            changes
+                .into_iter()
+                .filter(|ch| match ch {
+                    Incoming::Write { local, data, .. } => match local {
+                        Some(l) => is_private(k, l),
+                        None => is_private_record(data),
+                    },
+                    Incoming::Delete(l) => is_private(k, l),
+                })
+                .collect()
         };
         let changes = link_same(&mut ids, c, &here, changes, &|l| is_private(k, l));
         done += write_back(k, s, &mut ids, c, &changes);
@@ -938,7 +1013,7 @@ pub fn write_back_all(k: &mut Kept, s: &dyn Stores) -> usize {
     ids.save(k);
     let _ = k.save();
     // what was written reads back as Android has it, so the mirror matches again
-    scan_all(k, s);
+    scan_all_for(k, s, android);
     done
 }
 
