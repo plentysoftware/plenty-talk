@@ -540,7 +540,13 @@ export component TalkWindow inherits PlentyWindow {
                 if root.empty-line == "" && root.tab-kind == 0: ListView {
                     vertical-stretch: 1;
                     for c[i] in root.calls: VerticalLayout {
-                        if c.head != "": SectionTitle { text: c.head; }
+                        // the letter or day above its rows, at the page padding like the rows' cards
+                        if c.head != "": HorizontalLayout {
+                            padding-left: PlentyTheme.page-pad;
+                            padding-right: PlentyTheme.page-pad;
+                            padding-top: 8px;
+                            SectionTitle { text: c.head; }
+                        }
                         // Core's one people row (TALK-11)
                         PeopleRow {
                             initial: c.initial; colour: c.colour; ink: c.ink;
@@ -567,7 +573,13 @@ export component TalkWindow inherits PlentyWindow {
                 if root.empty-line == "" && root.tab-kind == 2: ListView {
                     vertical-stretch: 1;
                     for p[i] in root.contacts: VerticalLayout {
-                        if p.head != "": SectionTitle { text: p.head; }
+                        // the letter or day above its rows, at the page padding like the rows' cards
+                        if p.head != "": HorizontalLayout {
+                            padding-left: PlentyTheme.page-pad;
+                            padding-right: PlentyTheme.page-pad;
+                            padding-top: 8px;
+                            SectionTitle { text: p.head; }
+                        }
                         PeopleRow {
                             initial: p.initial; colour: p.colour; ink: p.ink;
                             title: p.title; marked: p.emergency; mark-label: root.w-emergency-mark;
