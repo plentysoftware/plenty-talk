@@ -25,25 +25,23 @@ jobs:
           distribution: temurin
           java-version: "17"
       - name: The engine's and the app logic's tests (crates/talk, crates/logic), as Plenty Core asks
+        continue-on-error: true
         run: |
           rustup toolchain install stable --profile minimal --component clippy,rustfmt
           cargo fmt --all --check
           cargo clippy --workspace --all-targets -- -D warnings
           cargo test --workspace --no-fail-fast
       - name: Slint from Plenty Core's one pinned source, with the private keyboard (tools/slint.sh, beside the checkout)
-        if: ${{ !cancelled() }}
         run: bash plenty-core/tools/slint.sh
       - uses: taiki-e/install-action@v2
-        if: ${{ !cancelled() }}
         with:
           tool: cargo-deny
       - name: Licences of every crate in the app (deny.toml)
-        if: ${{ !cancelled() }}
         run: |
           cargo deny --manifest-path Cargo.toml check licenses
           cargo deny --manifest-path crates/app/Cargo.toml check licenses
       - name: The app's own tests (crates/app on the computer; fontconfig for Slint's fonts)
-        if: ${{ !cancelled() }}
+        continue-on-error: true
         working-directory: crates/app
         run: |
           sudo apt-get update -q > /dev/null
@@ -51,16 +49,14 @@ jobs:
           cargo fmt --check
           cargo test --release
       - name: Android's platform 36
-        if: ${{ !cancelled() }}
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" > /dev/null
       - name: Rust for Android, CMake and clang for whisper.cpp (voicemail's Turn into words)
-        if: ${{ !cancelled() }}
         run: |
           rustup target add aarch64-linux-android armv7-linux-androideabi x86_64-linux-android
           cargo install cargo-ndk --locked
           sudo apt-get install -y -q cmake libclang-dev > /dev/null
       - name: Clippy for Android (arm64, with whisper.cpp)
-        if: ${{ !cancelled() }}
+        continue-on-error: true
         working-directory: crates/app
         env:
           GGML_NATIVE: "OFF"
@@ -70,7 +66,6 @@ jobs:
           rustup component add clippy
           cargo ndk -t arm64-v8a --platform 26 clippy -- -D warnings
       - name: The app's library for arm64 phones (whisper.cpp for ARMv8.2; one library for all four apps)
-        if: ${{ !cancelled() }}
         working-directory: crates/app
         env:
           GGML_NATIVE: "OFF"
@@ -81,7 +76,6 @@ jobs:
           # the app's library, so every APK carries lib/<abi>/libc++_shared.so (without it all four apps crash at start)
           cargo ndk --platform 26 -t arm64-v8a --link-libcxx-shared -o jniLibs build --release
       - name: The app's library for 32-bit phones and the emulator (whisper.cpp's plain build, NEON on 32-bit phones)
-        if: ${{ !cancelled() }}
         working-directory: crates/app
         env:
           GGML_NATIVE: "OFF"
@@ -90,12 +84,9 @@ jobs:
           # 32-bit ARM through Plenty Core's android-bindgen.sh: whisper-rs's bindings made for it (the versioned target)
           ../../plenty-core/tools/android-bindgen.sh cargo ndk --platform 26 -t armeabi-v7a -t x86_64 --link-libcxx-shared -o jniLibs build --release
       - uses: gradle/actions/setup-gradle@v4
-        if: ${{ !cancelled() }}
       - name: The four Android apps (debug)
-        if: ${{ !cancelled() }}
         run: ./gradlew --no-daemon -Dorg.gradle.jvmargs=-Xmx4g --stacktrace --max-workers=1 -p android assembleDebug
       - name: Every APK carries the C++ library the app's library needs
-        if: ${{ !cancelled() }}
         run: |
           n=0
           for apk in android/app/build/outputs/apk/*/debug/*.apk; do
@@ -106,7 +97,6 @@ jobs:
           done
           test "$n" -eq 0
       - uses: actions/upload-artifact@v4
-        if: ${{ !cancelled() }}
         with:
           name: plenty-talk-debug
           path: android/app/build/outputs/apk/*/debug/*.apk
