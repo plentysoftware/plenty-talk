@@ -1,9 +1,9 @@
 # screens-ui-0230-phone: success
 
-- commit: e7644c16335d6a579b370afc508f2181bcbd0cb9
+- commit: e9be10c2ae5159b40620d2f5ead7fec635783667
 - ref: ui-0230
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50627263611
-- time: 2026-12-20T13:47:25Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50647902394
+- time: 2026-12-20T16:57:48Z
 
 ## Errors
 ```
@@ -30,15 +30,6 @@ walk: normal: Settings › Calls and dialpad › Turn the screen off at your ear
 walk: normal: Settings › Calls and dialpad › Tap to answer
 walk: normal: Settings › Calls and dialpad › Incoming calls full screen
 walk: normal: Settings › Calls and dialpad › Speed dial
-walk: normal: Settings › Calls and dialpad › Speed dial › Set
-walk: normal: Settings › Calls and dialpad › Speed dial › 2, Not set
-walk: normal: Settings › Calls and dialpad › Speed dial › 3, Not set
-walk: normal: Settings › Calls and dialpad › Speed dial › 4, Not set
-walk: normal: Settings › Calls and dialpad › Speed dial › 5, Not set
-walk: normal: Settings › Calls and dialpad › Speed dial › 6, Not set
-walk: normal: Settings › Calls and dialpad › Speed dial › 7, Not set
-walk: normal: Settings › Calls and dialpad › Speed dial › 8, Not set
-walk: normal: Settings › Calls and dialpad › Speed dial › 9, Not set
 walk: normal: Settings › Calls and dialpad › Open the dialpad when the app opens
 walk: normal: Settings › Calls and dialpad › Hide dialpad numbers
 walk: normal: Settings › Calls and dialpad › Vibrate on key press
@@ -60,6 +51,13 @@ walk: normal: Settings › Contacts › Emergency contacts › Your phone's emer
 walk: normal: Settings › Contacts › Birthdays in Plenty Calendar
 walk: normal: Settings › Contacts › Find duplicates
 walk: normal: Settings › Blocking and scams
+walk: normal: Settings › Blocking and scams › Blocked numbers
+walk: normal: Settings › Blocking and scams › Import blocked numbers
+walk: normal: Settings › Blocking and scams › Block numbers not in contacts
+walk: normal: Settings › Blocking and scams › Block hidden numbers
+walk: normal: Settings › Blocking and scams › Silence unknown callers
+walk: normal: Settings › Blocking and scams › Check calls and texts for scams
+walk: normal: Settings › Blocking and scams › Send scam numbers to voicemail
 walk: normal: Settings › Accounts
 walk: normal: Settings › Accounts › This phone, 0 shown
 walk: normal: Settings › Accounts › This phone, Hidden
@@ -123,11 +121,13 @@ walk: normal: Settings › Help › How do I keep my things safe?
 walk: normal: Settings › Help › How do I get updates?
 walk: normal: Settings › Help › More help on the web
 walk: normal: Settings › About
-walk: normal: Settings › About › App version, 0.23.0
-walk: normal: Settings › About › Core version, 0.33.0
-walk: normal: Settings › About › Made by, Plenty Software
-walk: normal: Settings › About › What's new
-walk: normal: Settings › About › Privacy
 walk: normal: Settings › Plenty Software
-110 screenshots, 0 problems: out/report.md
+105 screenshots, 0 problems: out/report.md
+OK
+call step: call-ringing.png
+OK
+call step: call-on.png
+call step: call-bar.png
+OK
+call step: done, the call bar went when the call ended
 ```
