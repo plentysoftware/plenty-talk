@@ -14,6 +14,7 @@ Calls, texts and contacts in one app (Talk), or apart (Phone, Messages, Contacts
 
 ## Decisions made for Declan
 - **TALK-05 held (coordinator, 20 Dec; Declan may override).** One home app holding every store for all four needs a Core "Talk family store" provider (store, bin, extras, join, owned by the home app) and a takeover pass: about 2 days of Core work and a Talk round. sharedUserId would break updates. For 0.23.0, only the first joined of Talk, Contacts, Phone, Messages sends and writes Android's shared stores; each app keeps its own bin, extras and settings.
+- **Colours and call notes from the other three wait for TALK-05 (coordinator, 20 Dec).** Only the first joined of the four sends Android's contacts, calls and texts; the others send their own private contacts. Colours and call notes set in Contacts, Phone or Messages on Android's contacts and calls stay on that phone. An overlay collection needs a new server collection and TALK-05's rule for whose colour wins (1 to 1.5 days plus a server release).
 - Another phone's records come back under `from_<device>_<id>` ids, so they can never be written over this phone's rows; matched by name and numbers first.
 - Doubles made before 0.23.0 are not merged by themselves (Find duplicates does it, the person choosing).
 
