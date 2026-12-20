@@ -111,19 +111,19 @@ The app's language: en-AU.
   - App permissions: did nothing on screen
 - `045.png` sideways: Settings › Make it yours
   - Make it yours: opened Make it yours
-  - Theme, True black: did nothing on screen
-- `046.png` sideways: Settings › Make it yours › App colour (a list of 10)
+- `046.png` sideways: Settings › Make it yours › Theme, True black (over the page)
+  - Theme, True black: opened a dialog
+- `047.png` sideways: Settings › Make it yours › App colour (a list of 10)
   - App colour: opened a list of 10 choices
-- `047.png` sideways: Settings › Make it yours › Accent (a list of 10)
+- `048.png` sideways: Settings › Make it yours › Accent (a list of 10)
   - Accent: opened a list of 10 choices
-- `048.png` sideways: Settings › Make it yours › Same colours in every Plenty app (switched)
+- `049.png` sideways: Settings › Make it yours › Same colours in every Plenty app (switched)
   - Same colours in every Plenty app: switched on, then back
-- `049.png` sideways: Settings › Make it yours › Style, Plenty (over the page)
+- `050.png` sideways: Settings › Make it yours › Style, Plenty (over the page)
   - Style, Plenty: opened a dialog
-- `050.png` sideways: Settings › Make it yours › Corners, Round (over the page)
+- `051.png` sideways: Settings › Make it yours › Corners, Round (over the page)
   - Corners, Round: opened a dialog
-- `051.png` sideways: Settings › Make it yours › Spacing, Normal (over the page)
-  - Spacing, Normal: opened a dialog
+  - Spacing, Normal: did nothing on screen
 - `052.png` sideways: Settings › Accessibility
   - Accessibility: opened Accessibility
 - `053.png` sideways: Settings › Accessibility › Text size, Normal (over the page)
@@ -176,12 +176,11 @@ The app's language: en-AU.
   - Date format, Region default: 20/12/2026: opened a dialog
 - `076.png` sideways: Settings › Language and region › Format › Time format, Region default: 12-hour (over the page)
   - Time format, Region default: 12-hour: opened a dialog
-- `077.png` sideways: Settings › Language and region › Format › First day of the week, Region default: Monday (over the page)
-  - First day of the week, Region default: Monday: opened a dialog
-- `078.png` sideways: Settings › Format
+  - First day of the week, Region default: Monday: did nothing on screen
+- `077.png` sideways: Settings › Format
   - Format: opened Format
   - Privacy and security: did nothing on screen
-- `079.png` sideways: Settings › Help
+- `078.png` sideways: Settings › Help
   - Help: opened Help
   - How do I make Talk my phone and texting app?: did nothing on screen
   - Where are my calls, texts and contacts?: did nothing on screen
@@ -190,13 +189,13 @@ The app's language: en-AU.
   - How do I keep my things safe?: did nothing on screen
   - How do I get updates?: did nothing on screen
   - More help on the web: opened another app or Android's own screen
-- `080.png` sideways: Settings › About
+- `079.png` sideways: Settings › About
   - About: opened About
-- `081.png` sideways: Settings › About › App version, 0.23.0 (over the page)
+- `080.png` sideways: Settings › About › App version, 0.23.0 (over the page)
   - App version, 0.23.0: changed the page
-- `082.png` sideways: Settings › About › Core version, 0.33.0 (over the page)
+- `081.png` sideways: Settings › About › Core version, 0.33.0 (over the page)
   - Core version, 0.33.0: changed the page
   - Made by, Plenty Software: opened another app or Android's own screen
-  - What's new: opened another app or Android's own screen
+  - What's new: did nothing on screen
   - Privacy: opened another app or Android's own screen
   - Plenty Software: opened another app or Android's own screen
