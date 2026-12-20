@@ -1,9 +1,9 @@
 # screens-ui-0230-phone-dark: success
 
-- commit: e7644c16335d6a579b370afc508f2181bcbd0cb9
+- commit: e9be10c2ae5159b40620d2f5ead7fec635783667
 - ref: ui-0230
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50627263611
-- time: 2026-12-20T13:48:43Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50647902394
+- time: 2026-12-20T16:58:11Z
 
 ## Errors
 ```
@@ -58,13 +58,6 @@ walk: dark: Settings › Contacts › Emergency contacts › Your phone's emerge
 walk: dark: Settings › Contacts › Birthdays in Plenty Calendar
 walk: dark: Settings › Contacts › Find duplicates
 walk: dark: Settings › Blocking and scams
-walk: dark: Settings › Blocking and scams › Blocked numbers
-walk: dark: Settings › Blocking and scams › Import blocked numbers
-walk: dark: Settings › Blocking and scams › Block numbers not in contacts
-walk: dark: Settings › Blocking and scams › Block hidden numbers
-walk: dark: Settings › Blocking and scams › Silence unknown callers
-walk: dark: Settings › Blocking and scams › Check calls and texts for scams
-walk: dark: Settings › Blocking and scams › Send scam numbers to voicemail
 walk: dark: Settings › Accounts
 walk: dark: Settings › Accounts › This phone, 0 shown
 walk: dark: Settings › Accounts › This phone, Hidden
@@ -129,5 +122,12 @@ walk: dark: Settings › Help › How do I get updates?
 walk: dark: Settings › Help › More help on the web
 walk: dark: Settings › About
 walk: dark: Settings › Plenty Software
-115 screenshots, 0 problems: out/report.md
+108 screenshots, 0 problems: out/report.md
+OK
+call step: call-ringing.png
+OK
+call step: call-on.png
+call step: call-bar.png
+OK
+call step: done, the call bar went when the call ended
 ```
