@@ -1,28 +1,21 @@
 # screens-ui-0230-talk-dark: success
 
-- commit: e7644c16335d6a579b370afc508f2181bcbd0cb9
+- commit: e9be10c2ae5159b40620d2f5ead7fec635783667
 - ref: ui-0230
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50627263611
-- time: 2026-12-20T13:52:26Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50647902394
+- time: 2026-12-20T17:03:42Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
+walk: dark: Settings › Calls and dialpad › Group calls from the same person
+walk: dark: Settings › Calls and dialpad › Ask before calling
 walk: dark: Settings › Calls and dialpad › Turn the screen off at your ear
 walk: dark: Settings › Calls and dialpad › Tap to answer
 walk: dark: Settings › Calls and dialpad › Incoming calls full screen
 walk: dark: Settings › Calls and dialpad › Speed dial
-walk: dark: Settings › Calls and dialpad › Speed dial › Set
-walk: dark: Settings › Calls and dialpad › Speed dial › 2, Not set
-walk: dark: Settings › Calls and dialpad › Speed dial › 3, Not set
-walk: dark: Settings › Calls and dialpad › Speed dial › 4, Not set
-walk: dark: Settings › Calls and dialpad › Speed dial › 5, Not set
-walk: dark: Settings › Calls and dialpad › Speed dial › 6, Not set
-walk: dark: Settings › Calls and dialpad › Speed dial › 7, Not set
-walk: dark: Settings › Calls and dialpad › Speed dial › 8, Not set
-walk: dark: Settings › Calls and dialpad › Speed dial › 9, Not set
 walk: dark: Settings › Calls and dialpad › Open the dialpad when the app opens
 walk: dark: Settings › Calls and dialpad › Hide dialpad numbers
 walk: dark: Settings › Calls and dialpad › Vibrate on key press
@@ -129,5 +122,12 @@ walk: dark: Settings › About › Made by, Plenty Software
 walk: dark: Settings › About › What's new
 walk: dark: Settings › About › Privacy
 walk: dark: Settings › Plenty Software
-129 screenshots, 0 problems: out/report.md
+118 screenshots, 0 problems: out/report.md
+OK
+call step: call-ringing.png
+OK
+call step: call-on.png
+call step: call-bar.png
+OK
+call step: done, the call bar went when the call ended
 ```
