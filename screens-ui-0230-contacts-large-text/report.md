@@ -41,7 +41,7 @@ The app's language: en-AU.
   - Share: opened another app or Android's own screen
 - `016.png` large-text: Settings › Your data › Transfer between devices › Send to a device nearby (over the page)
   - Send to a device nearby: opened a dialog
-  - From a file: opened another app or Android's own screen
+  - From a file: did nothing on screen
 - `017.png` large-text: Settings › Your data › What's stored (over the page)
   - What's stored: opened a dialog
 - `018.png` large-text: Settings › Backups
@@ -129,7 +129,7 @@ The app's language: en-AU.
 - `055.png` large-text: Settings › Accessibility › Show ticks on switches (switched)
   - Show ticks on switches: switched on, then back
 - `056.png` large-text: Settings › Accessibility › Bigger buttons. Every button, tab and row at least finger-sized. (switched)
-  - Bigger buttons. Every button, tab and row at least finger-sized.: switched on, then back
+  - Bigger buttons. Every button, tab and row at least finger-sized.: switched (no change shown), then back
 - `057.png` large-text: Settings › Accessibility › Bigger buttons (switched)
   - Bigger buttons: switched on, then back
 - `058.png` large-text: Settings › Accessibility › No swiping. Nothing happens by swiping; use the buttons instead. (switched)
@@ -174,22 +174,14 @@ The app's language: en-AU.
   - App lock, Off: opened a list of 16 choices
 - `077.png` large-text: Settings › Privacy and security › Hide from screenshots (switched)
   - Hide from screenshots: switched on, then back
-- `078.png` large-text: Settings › Help
-  - Help: opened Help
-  - How do I make Talk my phone and texting app?: did nothing on screen
-  - Where are my calls, texts and contacts?: did nothing on screen
-  - Is it really free? What's the catch?: did nothing on screen
-  - Do I need a server or an account?: did nothing on screen
-  - How do I keep my things safe?: did nothing on screen
-  - How do I get updates?: did nothing on screen
-  - More help on the web: opened another app or Android's own screen
-- `079.png` large-text: Settings › About
+  - Help: did nothing on screen
+- `078.png` large-text: Settings › About
   - About: opened About
-- `080.png` large-text: Settings › About › App version, 0.23.0 (over the page)
+- `079.png` large-text: Settings › About › App version, 0.23.0 (over the page)
   - App version, 0.23.0: changed the page
-- `081.png` large-text: Settings › About › Core version, 0.33.0 (over the page)
+- `080.png` large-text: Settings › About › Core version, 0.33.0 (over the page)
   - Core version, 0.33.0: changed the page
   - Made by, Plenty Software: opened another app or Android's own screen
   - What's new: opened another app or Android's own screen
-  - Privacy: opened another app or Android's own screen
-  - Plenty Software: did nothing on screen
+  - Privacy: did nothing on screen
+  - Plenty Software: opened another app or Android's own screen
