@@ -19,6 +19,8 @@ talk-logic = { path = "../logic" }
 plenty-ui = { path = "../../plenty-core/crates/plenty-ui" }
 plenty-shell = { path = "../../plenty-core/crates/plenty-shell" }
 plenty-store = { path = "../../plenty-core/crates/plenty-store" }
+# the record and source traits Talk's data for Core's round implements
+plenty-model = { path = "../../plenty-core/crates/plenty-model" }
 plenty-sync = { path = "../../plenty-core/crates/plenty-sync", default-features = false }
 # Transfer between devices: Send to a device nearby and Scan another device's code (Plenty Core's lan)
 plenty-backup = { path = "../../plenty-core/crates/plenty-backup" }

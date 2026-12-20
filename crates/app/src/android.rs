@@ -5,6 +5,7 @@
 use std::path::PathBuf;
 use std::rc::Rc;
 
+use plenty_model::source::{RestoreApp as _, SyncSource as _};
 use plenty_shell::phone::Phone as ShellPhone;
 use plenty_shell::rows::{self, Query};
 use plenty_shell::telecom::{self, CallsNow, Event, Role, Screen, Sent, SmsIn};
@@ -362,17 +363,16 @@ impl AppPhone for Android {
         &self,
         app: &str,
         syncs: Vec<String>,
-        join: Box<dyn Fn(plenty_sync::link::JoinLink, bool) -> Result<(), String>>,
+        home: Box<dyn Fn()>,
+        connect_page: Box<dyn Fn()>,
     ) -> Option<Rc<dyn plenty_ui::join_start::Host>> {
         let p: &'static ShellPhone = self.0;
+        let sync = sync_app(p)?;
         Some(Rc::new(
-            plenty_shell::join::ShellJoin::new(
-                p,
-                app,
-                move || client(p).is_some_and(|c| c.is_joined() && !c.needs_rejoin()),
-                join,
-            )
-            .with_syncs(syncs),
+            plenty_shell::join::ShellJoin::new(p, app, sync)
+                .with_syncs(syncs)
+                .then_home(home)
+                .connect_page(connect_page),
         ))
     }
     fn feedback_details(&self) -> String {
@@ -936,99 +936,276 @@ fn sync_keep(p: &ShellPhone) -> Option<std::sync::Arc<plenty_sync::phone::keep::
 
 const SYNC_FILE: &str = "talk_sync";
 
-/// One Plenty Connect round: Android's records into the mirror, the round, what came back into Android's stores.
-fn connect_round(p: &ShellPhone) -> Result<(usize, usize), String> {
-    let Some(c) = client(p).filter(|c| c.is_joined()) else {
-        return Ok((0, 0));
-    };
-    let Ok(_one) = SYNCING.lock() else {
-        return Ok((0, 0));
-    };
-    let hook = Hook(p);
-    let mut k = kept(p);
-    let hello = c.hello().ok();
-    // contacts shared with you (the household's in "Family", groups shared with you), kept as private contacts, first
-    if let Some(st) = &k.store {
-        let book = talk_logic::shared::Book {
-            store: st,
-            now: now(),
-        };
-        match plenty_sync::shared_contacts::sync(&c, &book, hello.as_ref()) {
-            Ok(n) => p.log(&format!("shared contacts: got {n}")),
-            Err(e) if e.code == "unreachable" => return Err(e.message),
-            Err(e) => p.log(&format!("shared contacts: {}", e.code)),
-        }
+/// Talk's data for Plenty Core's one round (Plenty Core 0.34.0): the mirror of Android's contacts, calls and texts in
+/// Plenty Core's store, beside the scam reports. Core runs every round (after joining, every 15 minutes, Sync now,
+/// another app's door) and keeps the honest status; Talk's part is around it:
+/// - before sending: the contacts shared with you, then Android's records into the mirror ([`talk_logic::sync::scan_all`]);
+/// - after fetching: what came down written into Android's stores ([`talk_logic::sync::write_back_all`]), then a quick
+///   sync with paired devices.
+///
+/// Only one of the four apps on a phone sends and writes Android's stores (TALK-04, TALK-05): the first joined of
+/// Talk, Contacts, Phone and Messages.
+pub(crate) struct TalkSync {
+    phone: ShellPhone,
+    client: std::sync::Arc<plenty_sync::Client>,
+    store: plenty_store::Store,
+    dir: PathBuf,
+    restored: std::sync::atomic::AtomicBool,
+}
+
+/// How long the answer to "which of the four writes Android's stores" is kept before the others are asked again.
+const HOME_FOR_MS: i64 = 10 * 60 * 1000;
+
+impl TalkSync {
+    fn new(p: &ShellPhone) -> Option<TalkSync> {
+        let client = client(p)?;
+        let dir = p.files()?.join("talk");
+        Some(TalkSync {
+            phone: p.without_screen().ok()?,
+            client,
+            store: plenty_store::Store::open(&dir.join("store")).ok()?,
+            dir,
+            restored: std::sync::atomic::AtomicBool::new(false),
+        })
     }
-    // then this phone's own records into the mirror, under 0.20.4's ids (this install's prefix), private contacts
-    // included and the ones shared with you left out
-    let people: Vec<String> = c.people().into_iter().map(|(id, _)| id).collect();
-    talk_logic::sync::set_connect(
-        &mut k,
-        &c.prefix().unwrap_or_default(),
-        &people,
-        &plenty_sync::shared_contacts::local_ids(&c),
-    );
-    // scam reports go under the person's id (Plenty Connect's `<person>.scam.<digits>`); those made before joining
-    // move there before they're first sent
-    let person = c.person_id().unwrap_or_default();
-    talk_logic::sync::set_person(&mut k, &person);
-    if let Some(st) = &k.store {
-        talk_logic::sync::rekey_scam(st, &person);
-    }
-    talk_logic::sync::scan_all(&mut k, &hook);
-    let theirs = |r: &talk_logic::sync::SyncRecord| plenty_sync::shared_contacts::handles(&c, r);
-    // contacts, calls and texts every round; scam reports in a round of their own once the server keeps them (until
-    // then they wait here, with no problem shown)
-    let scam = talk_logic::sync::server_has(hello.as_ref(), talk_logic::kept::coll::SCAM);
-    let result = match &k.store {
-        Some(st) => {
-            // your own things back after a reinstall first (Plenty Core 0.32.0: only an old install on this phone)
-            let same_phone: Vec<String> = c
-                .restore_sources()
-                .into_iter()
-                .filter(|s| s.same_phone)
-                .map(|s| s.prefix)
-                .collect();
-            let prefix = c.prefix().unwrap_or_default();
-            let round = |colls: &[&str]| {
-                let back =
-                    talk_logic::sync::Restore::new(st, &prefix, colls, same_phone.iter().cloned());
-                plenty_sync::Engine::new(&c, &talk_logic::sync::Source(st, &theirs, colls))
-                    .sync_restoring(&back)
-                    .map(|(r, _)| (r.sent, r.received))
-                    .map_err(|e| e.message)
-            };
-            // only the kinds left on under What this app sends
-            let colls = talk_logic::sync::sending(&k, &talk_logic::sync::CONNECT);
-            let first = if colls.is_empty() {
-                Ok((0, 0))
-            } else {
-                round(colls.as_slice())
-            };
-            first.and_then(|(sent, got)| {
-                if !scam {
-                    return Ok((sent, got));
-                }
-                round(&talk_logic::sync::SCAM_ONLY[..]).map(|(s, g)| (sent + s, got + g))
-            })
+
+    /// Whether this app sends and writes Android's stores: Talk always; another of the four only when none before
+    /// it in the family's order is joined here (asked through their doors, the answer kept ten minutes).
+    fn home(&self) -> bool {
+        let me = flavour(&self.phone);
+        if me == Flavour::Talk {
+            return true;
         }
-        None => Err(w("talk_not_saved")),
-    };
-    match &result {
-        Ok((sent, got)) => {
-            if *got > 0 {
-                talk_logic::sync::write_back_all(&mut k, &hook);
+        let mut k = kept(&self.phone);
+        let at = k.get(SYNC_FILE, "home_at").and_then(|v| v.as_i64()).unwrap_or(0);
+        if let Some(home) = k.get(SYNC_FILE, "home").and_then(|v| v.as_bool()) {
+            if (now() - at).abs() < HOME_FOR_MS {
+                return home;
             }
-            k.set(SYNC_FILE, "last", json!(now()));
-            k.set(SYNC_FILE, "problem", json!(""));
-            p.log(&format!("sync: sent {sent} got {got}"));
         }
-        Err(e) => {
-            k.set(SYNC_FILE, "problem", json!(e));
-        }
+        let debug = plenty_shell::phone::package(&self.phone)
+            .unwrap_or_default()
+            .ends_with(".debug");
+        let joined: Vec<Flavour> = Flavour::HOME_ORDER
+            .iter()
+            .copied()
+            .take_while(|f| *f != me)
+            .filter(|f| {
+                plenty_shell::family::ask(&self.phone, &f.package(debug), "status", None, None)
+                    .is_some_and(|b| plenty_sync::family::Status::from_bundle(&b).joined)
+            })
+            .collect();
+        let home = talk_logic::sync::syncs_android_stores(me, &joined);
+        k.set(SYNC_FILE, "home", json!(home));
+        k.set(SYNC_FILE, "home_at", json!(now()));
+        let _ = k.save();
+        self.phone.log(&format!(
+            "sync: {} writes the phone's contacts, calls and texts",
+            if home { "this app" } else { "another of the four" }
+        ));
+        home
     }
-    let _ = k.save();
-    result
+
+    /// The collections this round carries, by name.
+    fn names(&self) -> Vec<&'static str> {
+        let k = kept(&self.phone);
+        let mut out = if self.home() {
+            talk_logic::sync::sending(&k, &talk_logic::sync::CONNECT)
+        } else {
+            Vec::new()
+        };
+        // scam reports once the server keeps them (its last hello said so); until then they wait here
+        if k.get(SYNC_FILE, "server_scam").and_then(|v| v.as_bool()) == Some(true) {
+            out.push(talk_logic::kept::coll::SCAM);
+        }
+        out
+    }
+}
+
+impl plenty_model::source::SyncSource for TalkSync {
+    fn collections(&self) -> Vec<String> {
+        self.names().into_iter().map(str::to_string).collect()
+    }
+    fn pending(
+        &self,
+        collection: &str,
+    ) -> Result<Vec<plenty_model::source::Pending>, plenty_model::source::SourceError> {
+        self.store.pending(collection)
+    }
+    fn sent(
+        &self,
+        collection: &str,
+        id: &str,
+        rev: i64,
+        mark: u64,
+    ) -> Result<(), plenty_model::source::SourceError> {
+        self.store.sent(collection, id, rev, mark)
+    }
+    fn apply(
+        &self,
+        record: &talk_logic::sync::SyncRecord,
+    ) -> Result<(), plenty_model::source::SourceError> {
+        // someone else's shared contacts are kept as private contacts by Core's shared_contacts, never as yours
+        if plenty_sync::shared_contacts::handles(&self.client, record) {
+            return Ok(());
+        }
+        self.store.apply(record)
+    }
+    fn open_file(
+        &self,
+        hash: &plenty_model::source::FileHash,
+    ) -> Result<Box<dyn std::io::Read + Send>, plenty_model::source::SourceError> {
+        self.store.open_file(hash)
+    }
+    fn save_file(
+        &self,
+        hash: &plenty_model::source::FileHash,
+        data: &mut dyn std::io::Read,
+    ) -> Result<(), plenty_model::source::SourceError> {
+        self.store.save_file(hash, data)
+    }
+    fn stays_here(&self, change: &plenty_model::record::Change) -> bool {
+        self.store.stays_here(change)
+    }
+}
+
+/// Talk's restore, noting when anything came back (so it's written into Android's stores after the round).
+struct Noting<'a>(talk_logic::sync::Restore<'a>, &'a std::sync::atomic::AtomicBool);
+
+impl plenty_model::source::RestoreApp for Noting<'_> {
+    fn restore_collections(&self) -> Vec<String> {
+        self.0.restore_collections()
+    }
+    fn is_here(&self, record: &talk_logic::sync::SyncRecord, local_id: &str) -> bool {
+        self.0.is_here(record, local_id)
+    }
+    fn restore(&self, record: &talk_logic::sync::SyncRecord) -> Option<String> {
+        self.0.restore(record)
+    }
+    fn moved(&self, collection: &str, id: &str, rev: i64) {
+        self.1.store(true, std::sync::atomic::Ordering::Relaxed);
+        self.0.moved(collection, id, rev);
+    }
+    fn discard(&self, record: &talk_logic::sync::SyncRecord, local_id: &str) {
+        self.0.discard(record, local_id);
+    }
+}
+
+impl plenty_sync::round::SyncApp for TalkSync {
+    fn collections(&self) -> Vec<plenty_sync::kinds::Collection> {
+        self.names()
+            .into_iter()
+            .map(plenty_sync::kinds::Collection::things)
+            .collect()
+    }
+    fn source(&self) -> &dyn plenty_model::source::SyncSource {
+        self
+    }
+    fn restore(&self) -> Box<dyn plenty_model::source::RestoreApp + '_> {
+        // your own things back from removed installs: this phone's keep their rows, another phone's come back as new
+        // ones, matched by name and numbers first (decision 8)
+        let same_phone: Vec<String> = self
+            .client
+            .restore_sources()
+            .into_iter()
+            .filter(|s| s.same_phone)
+            .map(|s| s.prefix)
+            .collect();
+        Box::new(Noting(
+            talk_logic::sync::Restore::new(
+                &self.store,
+                &self.client.prefix().unwrap_or_default(),
+                &self.names(),
+                same_phone,
+            ),
+            &self.restored,
+        ))
+    }
+    fn client(&self) -> &plenty_sync::Client {
+        &self.client
+    }
+    fn dir(&self) -> PathBuf {
+        self.dir.clone()
+    }
+    fn before_push(&self) -> Result<(), plenty_sync::SyncError> {
+        let p = &self.phone;
+        let c = &self.client;
+        let mut k = kept(p);
+        let hello = c.hello().ok();
+        k.set(
+            SYNC_FILE,
+            "server_scam",
+            json!(talk_logic::sync::server_has(
+                hello.as_ref(),
+                talk_logic::kept::coll::SCAM
+            )),
+        );
+        // contacts shared with you (the household's in "Family", groups shared with you), kept as private contacts
+        if let Some(st) = &k.store {
+            let book = talk_logic::shared::Book {
+                store: st,
+                now: now(),
+            };
+            match plenty_sync::shared_contacts::sync(c, &book, hello.as_ref()) {
+                Ok(n) => p.log(&format!("shared contacts: got {n}")),
+                Err(e) if e.code == "unreachable" => return Err(e),
+                Err(e) => p.log(&format!("shared contacts: {}", e.code)),
+            }
+        }
+        // what the scans need of Plenty Connect: this install's prefix, the people to share with, the private
+        // contacts that are someone else's shared ones (never sent as yours)
+        let people: Vec<String> = c.people().into_iter().map(|(id, _)| id).collect();
+        talk_logic::sync::set_connect(
+            &mut k,
+            &c.prefix().unwrap_or_default(),
+            &people,
+            &plenty_sync::shared_contacts::local_ids(c),
+        );
+        // scam reports go under the person's id; those made before joining move there before they're first sent
+        let person = c.person_id().unwrap_or_default();
+        talk_logic::sync::set_person(&mut k, &person);
+        if let Some(st) = &k.store {
+            talk_logic::sync::rekey_scam(st, &person);
+        }
+        if self.home() {
+            talk_logic::sync::scan_all(&mut k, &Hook(p));
+        } else {
+            let _ = k.save();
+        }
+        Ok(())
+    }
+    fn after_pull(&self, report: &plenty_sync::Report) -> Result<(), plenty_sync::SyncError> {
+        let p = &self.phone;
+        let restored = self
+            .restored
+            .swap(false, std::sync::atomic::Ordering::Relaxed);
+        if self.home() && (report.received > 0 || restored) {
+            let mut k = kept(p);
+            let n = talk_logic::sync::write_back_all(&mut k, &Hook(p));
+            p.log(&format!("sync: wrote {n} into the phone's stores"));
+        }
+        if sync_keep(p).is_some_and(|keep| keep.is_set_up(now())) {
+            let _ = other_sync_here(p, plenty_sync::phone::runner::QUICK_MS, false);
+        }
+        Ok(())
+    }
+    fn left(&self) {
+        // shared contacts stay as ordinary private contacts; nothing is in step any more
+        let _ = plenty_sync::shared_contacts::forget(&self.client);
+    }
+}
+
+/// Talk's data for the round, made once (the screen, the background job and the door share it).
+fn talk_sync(p: &ShellPhone) -> Option<std::sync::Arc<TalkSync>> {
+    static SYNC: std::sync::OnceLock<Option<std::sync::Arc<TalkSync>>> =
+        std::sync::OnceLock::new();
+    SYNC.get_or_init(|| TalkSync::new(p).map(std::sync::Arc::new))
+        .clone()
+}
+
+/// The `sync:` hook: Talk's data for Core's round.
+fn sync_app(p: &ShellPhone) -> Option<std::sync::Arc<dyn plenty_sync::round::SyncApp>> {
+    talk_sync(p).map(|s| s as std::sync::Arc<dyn plenty_sync::round::SyncApp>)
 }
 
 /// One voicemail message turned into words, here on the phone: decoded by the phone's own decoder (voicemail is
@@ -1114,25 +1291,34 @@ fn other_sync_here(
     ran
 }
 
-/// Joins the household with a join link (scanned, or opened as a `plentyconnect://join` link), with the name typed
-/// unless the code was made for a person, then sync runs now and every 15 minutes. The household's name, or the
-/// problem in words. Called away from the screen (it waits on the server).
+/// Joins the household with a join link opened from outside (the server's QR code read by the camera, or a link
+/// tapped), with the name typed unless the code was made for a person, then the first round runs at once and the
+/// repeat is set (Core's schedule). The household's name, or the problem in words. Called away from the screen.
 fn join_with(
     p: &'static ShellPhone,
     link: &plenty_sync::link::JoinLink,
     name: Option<&str>,
 ) -> Result<String, String> {
-    use plenty_shell::background::{schedule, When};
-    let c = client(p).ok_or_else(|| w("plenty_move_failed"))?;
+    let app = talk_sync(p).ok_or_else(|| w("plenty_move_failed"))?;
+    let c = &app.client;
     c.join(link, &plenty_shell::phone::device_name(p), name)
         .map_err(|e| e.message)?;
-    let _ = schedule(
-        p,
-        &format!("{}_every", talk_logic::sync::JOB),
-        When::Every(15),
-        true,
-    );
-    let _ = schedule(p, talk_logic::sync::JOB, When::Once(1), true);
+    if let Err(e) = c.hello() {
+        p.log(&format!("join: joined, hello said {}", e.code));
+    }
+    plenty_sync::state::SyncState::update(&app.dir, |s| {
+        s.removed = false;
+        s.first_pull_for = None;
+    });
+    let _ = plenty_shell::sync_job::ensure(p);
+    // the first round fetches everything of yours, whatever an earlier join had fetched
+    match plenty_sync::round::run(app.as_ref(), plenty_sync::round::Why::Resync) {
+        Ok(o) => p.log(&format!(
+            "join: done, brought back {}",
+            o.counts().brought_down()
+        )),
+        Err(e) => p.log(&format!("join: joined, the first sync stopped: {}", e.code)),
+    }
     Ok(c.server_name().unwrap_or_default())
 }
 
@@ -1143,21 +1329,13 @@ fn sync_page(p: &ShellPhone, id: &str) -> Option<plenty_ui::settings::Page> {
     if id == ids::CONNECT {
         let c = client(p);
         let k = kept(p);
-        let last = k
-            .get(SYNC_FILE, "last")
-            .and_then(|v| v.as_i64())
-            .unwrap_or(0);
-        let problem = k
-            .get(SYNC_FILE, "problem")
-            .and_then(|v| v.as_str().map(str::to_string))
-            .filter(|x| !x.is_empty());
         let encrypted = match c.as_ref() {
             Some(c) if c.needs_rejoin() => s::Encrypted::Rejoin,
             Some(c) if c.is_key_checked() => s::Encrypted::Yes,
             Some(c) if c.is_encrypted() => s::Encrypted::Unchecked,
             _ => s::Encrypted::No,
         };
-        let mut page = s::connect(&s::Connect {
+        let mut connect = s::Connect {
             description: None,
             note: None,
             joined: c.as_ref().is_some_and(|c| c.is_joined()),
@@ -1168,16 +1346,25 @@ fn sync_page(p: &ShellPhone, id: &str) -> Option<plenty_ui::settings::Page> {
             home: c.as_ref().and_then(|c| c.home()),
             away: c.as_ref().and_then(|c| c.away()),
             encrypted,
-            last_sync: last,
+            last_sync: 0,
             now: n,
-            last_problem: problem,
+            last_problem: None,
             sync_now: s::SyncNow::Idle,
             waiting_for: None,
-            every: 15,
+            every: plenty_shell::sync_job::minutes(p),
             kinds: sends_kinds(p, &k),
             stays_here: Vec::new(),
             welcome_back: None,
-        });
+        };
+        // the honest status, from Core's kept state (TALK-07): Syncing… while a round runs, what came down, the problem
+        if let Some(app) = talk_sync(p) {
+            plenty_ui::sync_status::fill_connect(
+                &mut connect,
+                &plenty_sync::state::SyncState::read(&app.dir),
+                n,
+            );
+        }
+        let mut page = s::connect(&connect);
         // joining is by the server's code (scan) or a join link pasted (the page says both)
         return Some(page);
     }
@@ -1240,21 +1427,18 @@ fn sync_action(
     use plenty_shell::background::{schedule, When};
     match id {
         "sync_now" => {
-            let _ = schedule(p, talk_logic::sync::JOB, When::Once(1), true);
+            // the round starts now, on a thread; the page shows Syncing… from Core's state until it ends
+            let _ = plenty_shell::sync_job::run_now(p, plenty_sync::round::Why::SyncNow);
             done(w("plenty_connect_syncing"));
         }
         "leave" | "leave_all" => {
             let all = id == "leave_all";
             std::thread::spawn(move || {
-                if let Some(c) = client(p) {
-                    let _ = c.leave(all);
-                    // shared contacts stay as ordinary private contacts; nothing is in step any more
-                    let _ = plenty_sync::shared_contacts::forget(&c);
+                if let Some(app) = talk_sync(p) {
+                    let _ = app.client.leave(all);
+                    plenty_sync::round::SyncApp::left(app.as_ref());
                 }
-                let _ = plenty_shell::background::cancel(
-                    p,
-                    &format!("{}_every", talk_logic::sync::JOB),
-                );
+                let _ = plenty_shell::sync_job::ensure(p);
                 done(String::new());
             });
         }
@@ -1300,19 +1484,13 @@ fn background_hook(job: &str, p: &ShellPhone) -> bool {
         return true;
     }
     if job.starts_with(talk_logic::sync::JOB) {
-        if let Err(e) = connect_round(p) {
-            p.log(&format!("sync: {e}"));
-        }
-        if sync_keep(p).is_some_and(|keep| keep.is_set_up(now())) {
-            let _ = other_sync_here(p, plenty_sync::phone::runner::QUICK_MS, false);
-        }
+        // 0.22.0's own sync job: Core's repeat (plenty.sync) takes over, so it's stopped, and this once runs the round
+        let _ = plenty_shell::background::cancel(p, &format!("{}_every", talk_logic::sync::JOB));
+        let _ = plenty_shell::sync_job::ensure(p);
+        plenty_shell::sync_job::run_job(p);
     }
     crate::backups::when_due(p);
     true
-}
-
-fn door_hook(_p: &ShellPhone) -> Option<Box<dyn plenty_shell::family::Door + '_>> {
-    None
 }
 
 /// What new texts' notifications show on a locked phone (Plenty Core 0.33.0's lock-screen words): everything,
@@ -1406,6 +1584,19 @@ fn android_main(app: slint::android::AndroidApp) {
     let Ok(phone) = ShellPhone::kept(&app2) else {
         return;
     };
+    // Core's round gets Talk's data once; its repeat follows the kept choice (15 minutes). 0.22.0's own job stops.
+    if let Some(app) = sync_app(phone) {
+        plenty_shell::sync_job::register(app.clone());
+        let _ = plenty_shell::background::cancel(
+            phone,
+            &format!("{}_every", talk_logic::sync::JOB),
+        );
+        let _ = plenty_shell::sync_job::ensure(phone);
+        // joined, but the first round never finished (swiped away while joining, no signal): it runs now
+        if plenty_sync::round::first_pull_due(app.as_ref()) {
+            let _ = plenty_shell::sync_job::run_now(phone, plenty_sync::round::Why::Opened);
+        }
+    }
     let opened = opening(phone);
     if let Ok(win) = TalkWindow::new() {
         crate::run(&win, Rc::new(Android(phone)), opened);
@@ -1568,8 +1759,9 @@ fn text_channel(p: &ShellPhone, k: &Kept, number: &str) -> String {
 
 plenty_shell::app_hooks! {
     background: background_hook,
-    door: door_hook,
+    door: plenty_shell::family::core_door,
     notification: notification_hook,
     reminder: reminder_hook,
     telecom: telecom_hook,
+    sync: sync_app,
 }

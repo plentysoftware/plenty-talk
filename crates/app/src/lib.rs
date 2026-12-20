@@ -231,13 +231,16 @@ pub trait AppPhone {
     ) {
         then(Err(String::new()));
     }
-    /// Join Plenty Connect's phone side (Plenty Core 0.33.0's `ShellJoin`): `join` is the app's own join, given a
-    /// link and whether to join straight away; `syncs` what the app syncs, for "Use Plenty Connect?". None off a phone.
+    /// Join Plenty Connect's phone side (Plenty Core 0.34.0's `ShellJoin` and join runner: join, hello, the first
+    /// round with the loading bar, then Got it): `syncs` what the app syncs, for "Use Plenty Connect?"; `home` the
+    /// app's home after Got it; `connect_page` the app's Plenty Connect page, for Join on an app that's joined
+    /// (TALK-02). None off a phone.
     fn join_host(
         &self,
         _app: &str,
         _syncs: Vec<String>,
-        _join: Box<dyn Fn(plenty_sync::link::JoinLink, bool) -> Result<(), String>>,
+        _home: Box<dyn Fn()>,
+        _connect_page: Box<dyn Fn()>,
     ) -> Option<Rc<dyn plenty_ui::join_start::Host>> {
         None
     }
@@ -1867,9 +1870,10 @@ fn start_join(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, text: &str) {
     show_join_screen(win, phone, u, link);
 }
 
-/// Join Plenty Connect (Plenty Core 0.33.0's one join flow), from first open and Settings › Plenty Connect: "Use
-/// Plenty Connect?" when another Plenty app here is joined, else Scan the QR code and Paste a join link. What it
-/// reads comes to the app's own join screen; "Yes, use Plenty Connect" joins straight away.
+/// Join Plenty Connect (Plenty Core 0.34.0's one join flow and join runner), from first open and Settings › Plenty
+/// Connect: "Use Plenty Connect?" when another Plenty app here is joined, else Scan the QR code and Paste a join link.
+/// The page stays up with the loading bar until the first round has brought your things down, then Got it, then the
+/// app's home (never first open again). On an app that's joined already, its Plenty Connect page (TALK-02).
 pub(crate) fn open_join(win: &TalkWindow, phone: &dyn AppPhone, u: &Ui) {
     let mut syncs = vec![w("talk_syncs_contacts")];
     if u.f.calls() {
@@ -1878,22 +1882,13 @@ pub(crate) fn open_join(win: &TalkWindow, phone: &dyn AppPhone, u: &Ui) {
     if u.f.texting() {
         syncs.push(w("talk_syncs_texts"));
     }
-    let join: Box<dyn Fn(plenty_sync::link::JoinLink, bool) -> Result<(), String>> =
-        Box::new(|link, now| {
-            let _ = slint::invoke_from_event_loop(move || {
-                more::with_app(|win, phone, u| {
-                    if now {
-                        u.join_link = Some(link.clone());
-                        win.set_screen(screen::JOIN);
-                        press_join(win, phone, u);
-                    } else {
-                        show_join_screen(win, phone, u, link);
-                    }
-                });
-            });
-            Ok(())
-        });
-    if let Some(host) = phone.join_host(u.f.name(), syncs, join) {
+    let home: Box<dyn Fn()> = Box::new(|| {
+        more::with_app(|win, phone, u| after_join(win, phone, u));
+    });
+    let page: Box<dyn Fn()> = Box::new(|| {
+        more::with_app(|win, phone, u| after_join(win, phone, u));
+    });
+    if let Some(host) = phone.join_host(u.f.name(), syncs, home, page) {
         join_open(win, host);
     }
 }
@@ -2353,6 +2348,20 @@ pub fn run(win: &TalkWindow, phone: Rc<dyn AppPhone>, opened: Option<String>) {
 
     more::wire(win, phone.clone(), u.clone());
     wire(win, phone, u);
+    // a round that ended (in the background, Sync now, another app's door): what's kept is read again and the lists
+    // and the Plenty Connect page drawn again (TALK-07)
+    plenty_sync::state::watch(Box::new(|_dir, _state| {
+        let _ = slint::invoke_from_event_loop(|| {
+            more::with_app(|win, phone, u| {
+                save(phone, u);
+                match win.get_screen() {
+                    screen::TABS => reload(win, phone, u),
+                    screen::SETTINGS => show_settings(win, u),
+                    _ => {}
+                }
+            });
+        });
+    }));
 }
 
 fn wire(win: &TalkWindow, phone: Rc<dyn AppPhone>, u: Shared) {

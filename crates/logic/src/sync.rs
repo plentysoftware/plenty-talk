@@ -942,12 +942,16 @@ pub fn write_back_all(k: &mut Kept, s: &dyn Stores) -> usize {
     done
 }
 
-/// Your own things taken back after a reinstall (Plenty Core 0.32.0's restore, run before each Plenty Connect round):
-/// only from an old install on this same phone, whose local ids are still Android's own rows here, so the mirror's
-/// records are the same ones and nothing is made twice. An old install on another phone is left out: its records
-/// come down as another device's and are written into Android's stores as they always were.
+/// Your own things taken back after a reinstall or on a new phone (Core's restore, at the start of each round).
+/// An old install on this same phone had local ids that are still Android's own rows here, so its records keep their
+/// local ids and nothing is made twice. An old install on another phone (decision 8: a replaced phone gets its
+/// contacts back) had local ids that mean nothing here, and could be another person's row on this phone. So its records come back
+/// under ids no row here has (`from_<old device>_<old local id>`), and are written into Android's stores as new ones,
+/// matched first with what's here by name and numbers ([`link_same`]).
 pub struct Restore<'a> {
     inner: plenty_store::StoreRestore<'a>,
+    store: &'a Store,
+    prefix: String,
     same_phone: std::collections::BTreeSet<String>,
 }
 
@@ -962,6 +966,8 @@ impl<'a> Restore<'a> {
     ) -> Restore<'a> {
         Restore {
             inner: plenty_store::StoreRestore::new(store, prefix, collections),
+            store,
+            prefix: prefix.to_string(),
             same_phone: same_phone.into_iter().collect(),
         }
     }
@@ -969,6 +975,13 @@ impl<'a> Restore<'a> {
     fn is_from_this_phone(&self, id: &str) -> bool {
         id.get(..13).is_some_and(|p| self.same_phone.contains(p))
     }
+}
+
+/// The local id a record from an old install on another phone comes back under: never one of this phone's rows.
+pub fn from_elsewhere(old_id: &str) -> Option<String> {
+    let device = old_id.get(..12)?.trim_start_matches("dev_");
+    let local = old_id.get(13..)?;
+    Some(format!("from_{device}_{local}"))
 }
 
 impl RestoreApp for Restore<'_> {
@@ -979,10 +992,16 @@ impl RestoreApp for Restore<'_> {
         self.inner.is_here(record, local_id)
     }
     fn restore(&self, record: &SyncRecord) -> Option<String> {
-        if !self.is_from_this_phone(&record.id) {
-            return None;
+        if self.is_from_this_phone(&record.id) || record.id.starts_with(&self.prefix) {
+            return self.inner.restore(record);
         }
-        self.inner.restore(record)
+        let local = from_elsewhere(&record.id)?;
+        let id = format!("{}{local}", self.prefix);
+        self.store
+            .put(&record.c, &id, record.data.clone(), 0)
+            .ok()?;
+        self.store.set_share(&record.c, &id, &record.share).ok()?;
+        Some(local)
     }
     fn moved(&self, collection: &str, id: &str, rev: i64) {
         self.inner.moved(collection, id, rev);
@@ -1519,7 +1538,7 @@ mod tests {
     }
 
     #[test]
-    fn a_reinstall_takes_back_only_this_phones_own() {
+    fn a_reinstall_and_a_replaced_phone_take_back_without_writing_over_a_row() {
         let d = tempfile::tempdir().unwrap();
         let st = Store::open(d.path()).unwrap();
         let back = Restore::new(
@@ -1549,12 +1568,27 @@ mod tests {
             .get(records::CONTACTS, "dev_newnewne.123")
             .unwrap()
             .is_some());
-        // another phone's old install: left to come down as another device's
-        assert_eq!(back.restore(&rec("dev_otherphn.5")), None);
+        // another phone's old install (decision 8: a replaced phone gets its contacts back): under an id that can't
+        // be a row here, so it's written into Android's stores as a new one, never over this phone's row 5
+        assert_eq!(
+            back.restore(&rec("dev_otherphn.5")),
+            Some("from_otherphn_5".to_string())
+        );
         assert!(st
             .get(records::CONTACTS, "dev_newnewne.5")
             .unwrap()
             .is_none());
+        assert!(st
+            .get(records::CONTACTS, "dev_newnewne.from_otherphn_5")
+            .unwrap()
+            .is_some());
+        let mut here = BTreeMap::new();
+        here.insert("5".to_string(), json!({"given": "Someone else"}));
+        let ids = Ids(BTreeMap::new(), Default::default(), "dev_newnewne.".into());
+        assert_eq!(
+            ids.local(records::CONTACTS, "dev_newnewne.from_otherphn_5", &here),
+            None
+        );
         assert_eq!(back.restore_collections().len(), 3);
     }
 
