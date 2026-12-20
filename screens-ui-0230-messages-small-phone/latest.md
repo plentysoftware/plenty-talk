@@ -1,15 +1,17 @@
 # screens-ui-0230-messages-small-phone: success
 
-- commit: e7644c16335d6a579b370afc508f2181bcbd0cb9
+- commit: e9be10c2ae5159b40620d2f5ead7fec635783667
 - ref: ui-0230
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50627263611
-- time: 2026-12-20T13:48:12Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50647902394
+- time: 2026-12-20T17:00:04Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
+walk: small-phone: Settings › Your data › Transfer between devices › Save to a folder
+walk: small-phone: Settings › Your data › Transfer between devices › Share
 walk: small-phone: Settings › Your data › Transfer between devices › Send to a device nearby
 walk: small-phone: Settings › Your data › Transfer between devices › From a file
 walk: small-phone: Settings › Your data › What's stored
@@ -56,6 +58,7 @@ walk: small-phone: Settings › Contacts › Only contacts with numbers
 walk: small-phone: Settings › Contacts › Show contact photos
 walk: small-phone: Settings › Contacts › Show numbers in the list
 walk: small-phone: Settings › Contacts › Emergency contacts
+walk: small-phone: Settings › Contacts › Emergency contacts › Your phone's emergency information
 walk: small-phone: Settings › Contacts › Birthdays in Plenty Calendar
 walk: small-phone: Settings › Contacts › Find duplicates
 walk: small-phone: Settings › Blocking and scams
@@ -68,9 +71,6 @@ walk: small-phone: Settings › Blocking and scams › Block hidden numbers
 walk: small-phone: Settings › Blocking and scams › Check calls and texts for scams
 walk: small-phone: Settings › Blocking and scams › Send scam numbers to voicemail
 walk: small-phone: Settings › Accounts
-walk: small-phone: Settings › Accounts › This phone, 0 shown
-walk: small-phone: Settings › Accounts › This phone, Hidden
-walk: small-phone: Settings › Accounts › New contacts go to, This phone
 walk: small-phone: Settings › Notifications
 walk: small-phone: Settings › Notifications › Sounds for people and groups
 walk: small-phone: Settings › Notifications › Muted conversations
@@ -129,5 +129,5 @@ walk: small-phone: Settings › About › Made by, Plenty Software
 walk: small-phone: Settings › About › What's new
 walk: small-phone: Settings › About › Privacy
 walk: small-phone: Settings › Plenty Software
-111 screenshots, 0 problems: out/report.md
+108 screenshots, 0 problems: out/report.md
 ```
