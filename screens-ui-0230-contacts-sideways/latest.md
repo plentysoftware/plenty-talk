@@ -1,15 +1,18 @@
 # screens-ui-0230-contacts-sideways: success
 
-- commit: e9be10c2ae5159b40620d2f5ead7fec635783667
+- commit: eebc18e3e1f845d8f1ed3e949d02add7536600c4
 - ref: ui-0230
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50647902394
-- time: 2026-12-20T16:49:23Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50656425842
+- time: 2026-12-20T18:09:48Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
+> Task :shell:bundleDebugAar
+> Task :shell:assembleDebug
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_4-1797787671852.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/plenty-talk/plenty-talk/android/build/reports/problems/problems-report.html
 
@@ -59,13 +62,10 @@ walk: sideways: Settings › Contacts › Only contacts with numbers
 walk: sideways: Settings › Contacts › Show contact photos
 walk: sideways: Settings › Contacts › Show numbers in the list
 walk: sideways: Settings › Contacts › Emergency contacts
+walk: sideways: Settings › Contacts › Emergency contacts › Your phone's emergency information
 walk: sideways: Settings › Contacts › Birthdays in Plenty Calendar
 walk: sideways: Settings › Contacts › Find duplicates
 walk: sideways: Settings › Blocking and scams
-walk: sideways: Settings › Blocking and scams › Blocked numbers
-walk: sideways: Settings › Blocking and scams › Import blocked numbers
-walk: sideways: Settings › Blocking and scams › Block numbers not in contacts
-walk: sideways: Settings › Blocking and scams › Block hidden numbers
 walk: sideways: Settings › Accounts
 walk: sideways: Settings › Accounts › This phone, 0 shown
 walk: sideways: Settings › Accounts › This phone, Hidden
@@ -129,5 +129,5 @@ walk: sideways: Settings › About › Made by, Plenty Software
 walk: sideways: Settings › About › What's new
 walk: sideways: Settings › About › Privacy
 walk: sideways: Settings › Plenty Software
-81 screenshots, 0 problems: out/report.md
+78 screenshots, 0 problems: out/report.md
 ```
