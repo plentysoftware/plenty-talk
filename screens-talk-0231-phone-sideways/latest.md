@@ -1,15 +1,25 @@
 # screens-talk-0231-phone-sideways: success
 
-- commit: 59706d83d12c45dae509ab904051c1da2db50787
+- commit: ba922b4684e35c14becb579ff7ed1999be7b7c0b
 - ref: talk-0231
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50744216794
-- time: 2026-12-21T07:35:52Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50760974649
+- time: 2026-12-21T09:24:56Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
+walk: sideways: Settings › Backups › Password for backups
+walk: sideways: Settings › Backups › Cancel
+walk: sideways: Settings › Backups › Back up now, Never
+walk: sideways: Settings › Recycle bin
+walk: sideways: Settings › Tabs
+walk: sideways: Settings › Tabs › Show the Calls tab
+walk: sideways: Settings › Tabs › Show the Contacts tab
+walk: sideways: Settings › Tabs › Open on, The tab used last
+walk: sideways: Settings › Calls and dialpad
+walk: sideways: Settings › Calls and dialpad › Show "Needs you"
 walk: sideways: Settings › Calls and dialpad › Group calls from the same person
 walk: sideways: Settings › Calls and dialpad › Ask before calling
 walk: sideways: Settings › Calls and dialpad › Turn the screen off at your ear
@@ -42,17 +52,9 @@ walk: sideways: Settings › Contacts › Only contacts with numbers
 walk: sideways: Settings › Contacts › Show contact photos
 walk: sideways: Settings › Contacts › Show numbers in the list
 walk: sideways: Settings › Contacts › Emergency contacts
-walk: sideways: Settings › Contacts › Emergency contacts › Your phone's emergency information
 walk: sideways: Settings › Contacts › Birthdays in Plenty Calendar
 walk: sideways: Settings › Contacts › Find duplicates
 walk: sideways: Settings › Blocking and scams
-walk: sideways: Settings › Blocking and scams › Blocked numbers
-walk: sideways: Settings › Blocking and scams › Import blocked numbers
-walk: sideways: Settings › Blocking and scams › Block numbers not in contacts
-walk: sideways: Settings › Blocking and scams › Block hidden numbers
-walk: sideways: Settings › Blocking and scams › Silence unknown callers
-walk: sideways: Settings › Blocking and scams › Check calls and texts for scams
-walk: sideways: Settings › Blocking and scams › Send scam numbers to voicemail
 walk: sideways: Settings › Accounts
 walk: sideways: Settings › Accounts › This phone, 0 shown
 walk: sideways: Settings › Accounts › This phone, Hidden
@@ -103,8 +105,6 @@ walk: sideways: Settings › Language and region › Format › Time format, Reg
 walk: sideways: Settings › Language and region › Format › First day of the week, Region default: Monday
 walk: sideways: Settings › Format
 walk: sideways: Settings › Privacy and security
-walk: sideways: Settings › Privacy and security › App lock, Off
-walk: sideways: Settings › Privacy and security › Hide from screenshots
 walk: sideways: Settings › Help
 walk: sideways: Settings › Help › How do I make Talk my phone and texting app?
 walk: sideways: Settings › Help › Where are my calls, texts and contacts?
@@ -122,7 +122,7 @@ walk: sideways: Settings › About › Made by, Plenty Software
 walk: sideways: Settings › About › What's new
 walk: sideways: Settings › About › Privacy
 walk: sideways: Settings › Plenty Software
-122 screenshots, 0 problems: out/report.md
+112 screenshots, 0 problems: out/report.md
 OK
 call step: call-ringing.png
 OK
