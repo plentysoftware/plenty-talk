@@ -1,9 +1,9 @@
 # screens-talk-0231-phone-tablet: success
 
-- commit: 59706d83d12c45dae509ab904051c1da2db50787
+- commit: ba922b4684e35c14becb579ff7ed1999be7b7c0b
 - ref: talk-0231
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50744216794
-- time: 2026-12-21T07:27:41Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50760974649
+- time: 2026-12-21T09:24:22Z
 
 ## Errors
 ```
@@ -122,7 +122,7 @@ walk: tablet: Settings › About › Made by, Plenty Software
 walk: tablet: Settings › About › What's new
 walk: tablet: Settings › About › Privacy
 walk: tablet: Settings › Plenty Software
-127 screenshots, 0 problems: out/report.md
+128 screenshots, 0 problems: out/report.md
 OK
 call step: call-ringing.png
 OK
