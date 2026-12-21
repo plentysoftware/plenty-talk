@@ -1,15 +1,19 @@
 # screens-phone-large-text: success
 
-- commit: 61df794f897c8fd367f23f17a116445bda530155
+- commit: dd054b2a96b37031da1dec4727f376813dc4c60e
 - ref: main
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50727848051
-- time: 2026-12-21T05:37:10Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50786325961
+- time: 2026-12-21T12:07:52Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
+walk: large-text: Settings › Tabs › Show the Contacts tab
+walk: large-text: Settings › Tabs › Open on, The tab used last
+walk: large-text: Settings › Calls and dialpad
+walk: large-text: Settings › Calls and dialpad › Show "Needs you"
 walk: large-text: Settings › Calls and dialpad › Group calls from the same person
 walk: large-text: Settings › Calls and dialpad › Ask before calling
 walk: large-text: Settings › Calls and dialpad › Turn the screen off at your ear
@@ -60,10 +64,6 @@ walk: large-text: Settings › Accounts › New contacts go to, This phone
 walk: large-text: Settings › Notifications
 walk: large-text: Settings › Notifications › Notification settings
 walk: large-text: Settings › Permissions
-walk: large-text: Settings › Permissions › Contacts, Not allowed
-walk: large-text: Settings › Permissions › Phone, Not allowed
-walk: large-text: Settings › Permissions › Notifications, Allowed
-walk: large-text: Settings › Permissions › App permissions
 walk: large-text: Settings › Make it yours
 walk: large-text: Settings › Make it yours › Theme, True black
 walk: large-text: Settings › Make it yours › App colour
@@ -116,7 +116,7 @@ walk: large-text: Settings › Help › How do I keep my things safe?
 walk: large-text: Settings › Help › How do I get updates?
 walk: large-text: Settings › Help › More help on the web
 walk: large-text: Settings › About
-walk: large-text: Settings › About › App version, 0.23.0
+walk: large-text: Settings › About › App version, 0.23.1
 walk: large-text: Settings › About › Core version, 0.34.0
 walk: large-text: Settings › About › Made by, Plenty Software
 walk: large-text: Settings › About › What's new

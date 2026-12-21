@@ -153,7 +153,7 @@ The app's language: en-AU.
 - `069.png` large-text: Settings › Blocking and scams › Check calls and texts for scams (switched)
   - Check calls and texts for scams: switched on, then back
 - `070.png` large-text: Settings › Blocking and scams › Send scam numbers to voicemail (switched)
-  - Send scam numbers to voicemail: switched (no change shown), then back
+  - Send scam numbers to voicemail: switched on, then back
 - `071.png` large-text: Settings › Accounts
   - Accounts: opened Accounts
 - `072.png` large-text: Settings › Accounts › This phone, 0 shown (over the page)
@@ -165,26 +165,22 @@ The app's language: en-AU.
 - `075.png` large-text: Settings › Notifications
   - Notifications: opened Notifications
   - Notification settings: opened another app or Android's own screen
-- `076.png` large-text: Settings › Permissions
-  - Permissions: opened Permissions
-  - Contacts, Not allowed: opened another app or Android's own screen
-  - Phone, Not allowed: opened another app or Android's own screen
-  - Notifications, Allowed: did nothing on screen
-  - App permissions: opened another app or Android's own screen
-- `077.png` large-text: Settings › Make it yours
+  - Permissions: did nothing on screen
+- `076.png` large-text: Settings › Make it yours
   - Make it yours: opened Make it yours
   - Theme, True black: did nothing on screen
-- `078.png` large-text: Settings › Make it yours › App colour (a list of 10)
+- `077.png` large-text: Settings › Make it yours › App colour (a list of 10)
   - App colour: opened a list of 10 choices
-- `079.png` large-text: Settings › Make it yours › Accent (a list of 10)
+- `078.png` large-text: Settings › Make it yours › Accent (a list of 10)
   - Accent: opened a list of 10 choices
-- `080.png` large-text: Settings › Make it yours › Same colours in every Plenty app (switched)
+- `079.png` large-text: Settings › Make it yours › Same colours in every Plenty app (switched)
   - Same colours in every Plenty app: switched on, then back
-- `081.png` large-text: Settings › Make it yours › Style, Plenty (over the page)
+- `080.png` large-text: Settings › Make it yours › Style, Plenty (over the page)
   - Style, Plenty: opened a dialog
-- `082.png` large-text: Settings › Make it yours › Corners, Round (over the page)
+- `081.png` large-text: Settings › Make it yours › Corners, Round (over the page)
   - Corners, Round: opened a dialog
-  - Spacing, Normal: did nothing on screen
+- `082.png` large-text: Settings › Make it yours › Spacing, Normal (over the page)
+  - Spacing, Normal: opened a dialog
 - `083.png` large-text: Settings › Make it yours › Names under the tabs, Always (over the page)
   - Names under the tabs, Always: opened a dialog
 - `084.png` large-text: Settings › Accessibility
@@ -271,8 +267,8 @@ The app's language: en-AU.
   - More help on the web: opened another app or Android's own screen
 - `124.png` large-text: Settings › About
   - About: opened About
-- `125.png` large-text: Settings › About › App version, 0.23.0 (over the page)
-  - App version, 0.23.0: changed the page
+- `125.png` large-text: Settings › About › App version, 0.23.1 (over the page)
+  - App version, 0.23.1: changed the page
 - `126.png` large-text: Settings › About › Core version, 0.34.0 (over the page)
   - Core version, 0.34.0: changed the page
   - Made by, Plenty Software: opened another app or Android's own screen
