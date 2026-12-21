@@ -1,15 +1,20 @@
 # screens-ui-0230-messages-small-phone: success
 
-- commit: eebc18e3e1f845d8f1ed3e949d02add7536600c4
+- commit: 7b9d245758af555fd0928375c7264d00c8dcdc34
 - ref: ui-0230
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50656425842
-- time: 2026-12-20T18:20:47Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50706518022
+- time: 2026-12-21T02:11:46Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
+walk: small-phone: Settings › Your data › Transfer between devices › From a file
+walk: small-phone: Settings › Your data › What's stored
+walk: small-phone: Settings › Backups
+walk: small-phone: Settings › Backups › Backup folder, Not chosen
+walk: small-phone: Settings › Backups › How often, Off
 walk: small-phone: Settings › Backups › Keep, The newest 7
 walk: small-phone: Settings › Backups › Password for backups
 walk: small-phone: Settings › Backups › Back up now, Never
@@ -63,6 +68,9 @@ walk: small-phone: Settings › Blocking and scams › Block hidden numbers
 walk: small-phone: Settings › Blocking and scams › Check calls and texts for scams
 walk: small-phone: Settings › Blocking and scams › Send scam numbers to voicemail
 walk: small-phone: Settings › Accounts
+walk: small-phone: Settings › Accounts › This phone, 0 shown
+walk: small-phone: Settings › Accounts › This phone, Hidden
+walk: small-phone: Settings › Accounts › New contacts go to, This phone
 walk: small-phone: Settings › Notifications
 walk: small-phone: Settings › Notifications › Sounds for people and groups
 walk: small-phone: Settings › Notifications › Muted conversations
@@ -73,14 +81,6 @@ walk: small-phone: Settings › Permissions › Texts, Not allowed
 walk: small-phone: Settings › Permissions › Notifications, Allowed
 walk: small-phone: Settings › Permissions › App permissions
 walk: small-phone: Settings › Make it yours
-walk: small-phone: Settings › Make it yours › Theme, True black
-walk: small-phone: Settings › Make it yours › App colour
-walk: small-phone: Settings › Make it yours › Accent
-walk: small-phone: Settings › Make it yours › Same colours in every Plenty app
-walk: small-phone: Settings › Make it yours › Style, Plenty
-walk: small-phone: Settings › Make it yours › Corners, Round
-walk: small-phone: Settings › Make it yours › Spacing, Normal
-walk: small-phone: Settings › Make it yours › Names under the tabs, Always
 walk: small-phone: Settings › Accessibility
 walk: small-phone: Settings › Accessibility › Text size, Normal
 walk: small-phone: Settings › Accessibility › Bold text. Heavier letters everywhere, easier to read.
@@ -106,7 +106,7 @@ walk: small-phone: Settings › Language and region › Format › Temperature, 
 walk: small-phone: Settings › Language and region › Format › Currency, Region default: AUD
 walk: small-phone: Settings › Language and region › Format › Thousands marks, $1,234.00
 walk: small-phone: Settings › Language and region › Format › Energy, Region default: Kilojoules (kJ)
-walk: small-phone: Settings › Language and region › Format › Date format, Region default: 20/12/2026
+walk: small-phone: Settings › Language and region › Format › Date format, Region default: 21/12/2026
 walk: small-phone: Settings › Language and region › Format › Time format, Region default: 12-hour
 walk: small-phone: Settings › Language and region › Format › First day of the week, Region default: Monday
 walk: small-phone: Settings › Format
@@ -124,10 +124,10 @@ walk: small-phone: Settings › Help › How do I get updates?
 walk: small-phone: Settings › Help › More help on the web
 walk: small-phone: Settings › About
 walk: small-phone: Settings › About › App version, 0.23.0
-walk: small-phone: Settings › About › Core version, 0.33.0
+walk: small-phone: Settings › About › Core version, 0.34.0
 walk: small-phone: Settings › About › Made by, Plenty Software
 walk: small-phone: Settings › About › What's new
 walk: small-phone: Settings › About › Privacy
 walk: small-phone: Settings › Plenty Software
-117 screenshots, 0 problems: out/report.md
+119 screenshots, 0 problems: out/report.md
 ```
