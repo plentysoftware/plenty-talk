@@ -1,41 +1,15 @@
-# screens-talk-0240-messages-sideways: success
+# screens-talk-0240-messages-sideways: failure
 
-- commit: c44351842e4e67839a0b9a3c5c7f4dedb3643dcb
+- commit: 16dbf213e55dcb74053884edb0ec1f14c34364ef
 - ref: talk-0240
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50814801798
-- time: 2026-12-21T14:43:22Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50857587094
+- time: 2026-12-21T18:43:41Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
-walk: sideways: Settings › Backups › Cancel
-walk: sideways: Settings › Backups › Back up now, Never
-walk: sideways: Settings › Recycle bin
-walk: sideways: Settings › Tabs
-walk: sideways: Settings › Tabs › Show the Messages tab
-walk: sideways: Settings › Tabs › Show the Contacts tab
-walk: sideways: Settings › Tabs › Open on, The tab used last
-walk: sideways: Settings › Messages
-walk: sideways: Settings › Messages › Show character count
-walk: sideways: Settings › Messages › Use simple characters
-walk: sideways: Settings › Messages › Enter key sends
-walk: sideways: Settings › Messages › Delivery reports
-walk: sideways: Settings › Messages › Send long texts as picture messages
-walk: sideways: Settings › Messages › Send group texts as picture messages
-walk: sideways: Settings › Messages › As big as my carrier allows
-walk: sideways: Settings › Messages › Message preview, None
-walk: sideways: Settings › Messages › On the lock screen, Everything (as the phone's own setting allows)
-walk: sideways: Settings › Messages › Copy button for codes
-walk: sideways: Settings › Messages › Tidy away codes after a day
-walk: sideways: Settings › Messages › Offer quick replies
-walk: sideways: Settings › Messages › Quick replies
-walk: sideways: Settings › Messages › Quick replies › Add
-walk: sideways: Settings › Messages › Quick replies › On my way,
-walk: sideways: Settings › Messages › Quick replies › Move down
-walk: sideways: Settings › Messages › Quick replies › Running late, be there soon,
-walk: sideways: Settings › Messages › Quick replies › Move up
 walk: sideways: Settings › Messages › Quick replies › Sounds good,
 walk: sideways: Settings › Messages › Quick replies › Thanks!,
 walk: sideways: Settings › Messages › Archived conversations
@@ -67,11 +41,18 @@ walk: sideways: Settings › Blocking and scams › Block hidden numbers
 walk: sideways: Settings › Blocking and scams › Check calls and texts for scams
 walk: sideways: Settings › Blocking and scams › Send scam numbers to voicemail
 walk: sideways: Settings › Accounts
+walk: sideways: Settings › Accounts › This phone, 0 shown
+walk: sideways: Settings › Accounts › This phone, Hidden
+walk: sideways: Settings › Accounts › New contacts go to, This phone
 walk: sideways: Settings › Notifications
 walk: sideways: Settings › Notifications › Sounds for people and groups
 walk: sideways: Settings › Notifications › Muted conversations
 walk: sideways: Settings › Notifications › Notification settings
 walk: sideways: Settings › Permissions
+walk: sideways: Settings › Permissions › Contacts, Not allowed
+walk: sideways: Settings › Permissions › Texts, Not allowed
+walk: sideways: Settings › Permissions › Notifications, Allowed
+walk: sideways: Settings › Permissions › App permissions
 walk: sideways: Settings › Make it yours
 walk: sideways: Settings › Make it yours › Theme, True black
 walk: sideways: Settings › Make it yours › App colour
@@ -126,8 +107,27 @@ walk: sideways: Settings › About
 walk: sideways: Settings › About › App version, 0.24.0
 walk: sideways: Settings › About › Core version, 0.34.0
 walk: sideways: Settings › About › Made by, Plenty Software
+walk: sideways: Settings › About › Made by, Plenty Software
 walk: sideways: Settings › About › What's new
 walk: sideways: Settings › About › Privacy
 walk: sideways: Settings › Plenty Software
-123 screenshots, 0 problems: out/report.md
+PROBLEM: sideways: Settings › Format › Units, Region default: Metric: seen, never walked (picture 136.png)
+PROBLEM: sideways: Settings › Format › Temperature, Region default: Celsius (°C): seen, never walked (picture 137.png)
+PROBLEM: sideways: Settings › Format › Currency, Region default: AUD: seen, never walked (picture 138.png)
+PROBLEM: sideways: Settings › Format › Thousands marks, $1,234.00: seen, never walked (picture 139.png)
+PROBLEM: sideways: Settings › Format › Energy, Region default: Kilojoules (kJ): seen, never walked (picture 140.png)
+PROBLEM: sideways: Settings › Format › Date format, Region default: 21/12/2026: seen, never walked (picture 141.png)
+PROBLEM: sideways: Settings › Format › Time format, Region default: 12-hour: seen, never walked (picture 142.png)
+PROBLEM: sideways: Settings › Format › First day of the week, Region default: Monday: seen, never walked (picture 143.png)
+looks at the screen: 1639; shard 1 of 1 walked 20 of the 20 top-level Settings rows it saw
+143 screenshots, 8 problems: out/report.md
+Every problem found (8, each printed as PROBLEM when found):
+  1. sideways: Settings › Format › Units, Region default: Metric: seen, never walked (picture 136.png)
+  2. sideways: Settings › Format › Temperature, Region default: Celsius (°C): seen, never walked (picture 137.png)
+  3. sideways: Settings › Format › Currency, Region default: AUD: seen, never walked (picture 138.png)
+  4. sideways: Settings › Format › Thousands marks, $1,234.00: seen, never walked (picture 139.png)
+  5. sideways: Settings › Format › Energy, Region default: Kilojoules (kJ): seen, never walked (picture 140.png)
+  6. sideways: Settings › Format › Date format, Region default: 21/12/2026: seen, never walked (picture 141.png)
+  7. sideways: Settings › Format › Time format, Region default: 12-hour: seen, never walked (picture 142.png)
+  8. sideways: Settings › Format › First day of the week, Region default: Monday: seen, never walked (picture 143.png)
 ```
