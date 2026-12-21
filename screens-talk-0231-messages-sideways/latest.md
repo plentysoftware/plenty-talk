@@ -1,23 +1,15 @@
 # screens-talk-0231-messages-sideways: success
 
-- commit: 59706d83d12c45dae509ab904051c1da2db50787
+- commit: ba922b4684e35c14becb579ff7ed1999be7b7c0b
 - ref: talk-0231
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50744216794
-- time: 2026-12-21T07:32:49Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50760974649
+- time: 2026-12-21T09:31:33Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
-walk: sideways: Settings › Your data › What's stored
-walk: sideways: Settings › Backups
-walk: sideways: Settings › Backups › Backup folder, Not chosen
-walk: sideways: Settings › Backups › How often, Off
-walk: sideways: Settings › Backups › Keep, The newest 7
-walk: sideways: Settings › Backups › Password for backups
-walk: sideways: Settings › Backups › Cancel
-walk: sideways: Settings › Backups › Back up now, Never
 walk: sideways: Settings › Recycle bin
 walk: sideways: Settings › Recycle bin › Use the recycle bin
 walk: sideways: Settings › Tabs
@@ -81,6 +73,14 @@ walk: sideways: Settings › Permissions › Texts, Not allowed
 walk: sideways: Settings › Permissions › Notifications, Allowed
 walk: sideways: Settings › Permissions › App permissions
 walk: sideways: Settings › Make it yours
+walk: sideways: Settings › Make it yours › Theme, True black
+walk: sideways: Settings › Make it yours › App colour
+walk: sideways: Settings › Make it yours › Accent
+walk: sideways: Settings › Make it yours › Same colours in every Plenty app
+walk: sideways: Settings › Make it yours › Style, Plenty
+walk: sideways: Settings › Make it yours › Corners, Round
+walk: sideways: Settings › Make it yours › Spacing, Normal
+walk: sideways: Settings › Make it yours › Names under the tabs, Always
 walk: sideways: Settings › Accessibility
 walk: sideways: Settings › Accessibility › Text size, Normal
 walk: sideways: Settings › Accessibility › Bold text. Heavier letters everywhere, easier to read.
@@ -101,15 +101,15 @@ walk: sideways: Settings › Language and region
 walk: sideways: Settings › Language and region › Language, English
 walk: sideways: Settings › Language and region › Region, As the phone: Australia
 walk: sideways: Settings › Language and region › Format
-walk: sideways: Settings › Language and region › Format › Units, Region default: Metric
-walk: sideways: Settings › Language and region › Format › Temperature, Region default: Celsius (°C)
-walk: sideways: Settings › Language and region › Format › Currency, Region default: AUD
-walk: sideways: Settings › Language and region › Format › Thousands marks, $1,234.00
-walk: sideways: Settings › Language and region › Format › Energy, Region default: Kilojoules (kJ)
-walk: sideways: Settings › Language and region › Format › Date format, Region default: 21/12/2026
-walk: sideways: Settings › Language and region › Format › Time format, Region default: 12-hour
-walk: sideways: Settings › Language and region › Format › First day of the week, Region default: Monday
 walk: sideways: Settings › Format
+walk: sideways: Settings › Format › Units, Region default: Metric
+walk: sideways: Settings › Format › Temperature, Region default: Celsius (°C)
+walk: sideways: Settings › Format › Currency, Region default: AUD
+walk: sideways: Settings › Format › Thousands marks, $1,234.00
+walk: sideways: Settings › Format › Energy, Region default: Kilojoules (kJ)
+walk: sideways: Settings › Format › Date format, Region default: 21/12/2026
+walk: sideways: Settings › Format › Time format, Region default: 12-hour
+walk: sideways: Settings › Format › First day of the week, Region default: Monday
 walk: sideways: Settings › Privacy and security
 walk: sideways: Settings › Privacy and security › App lock, Off
 walk: sideways: Settings › Privacy and security › Hide from screenshots
@@ -129,5 +129,5 @@ walk: sideways: Settings › About › Made by, Plenty Software
 walk: sideways: Settings › About › What's new
 walk: sideways: Settings › About › Privacy
 walk: sideways: Settings › Plenty Software
-117 screenshots, 0 problems: out/report.md
+122 screenshots, 0 problems: out/report.md
 ```
