@@ -43,7 +43,7 @@ The app's language: en-AU.
 - `018.png` large-text: Settings › Your data › Transfer between devices
   - Transfer between devices: opened Move your data
   - Save to a folder: opened another app or Android's own screen
-  - Share: did nothing on screen
+  - Share: opened another app or Android's own screen
 - `019.png` large-text: Settings › Your data › Transfer between devices › Send to a device nearby (over the page)
   - Send to a device nearby: opened a dialog
   - From a file: opened another app or Android's own screen
@@ -108,7 +108,7 @@ The app's language: en-AU.
 - `048.png` large-text: Settings › Calls and dialpad › Speed dial › 9, Not set
   - 9, Not set: opened Speed dial 9
 - `049.png` large-text: Settings › Calls and dialpad › Open the dialpad when the app opens (switched)
-  - Open the dialpad when the app opens: switched (no change shown), then back
+  - Open the dialpad when the app opens: switched on, then back
 - `050.png` large-text: Settings › Calls and dialpad › Hide dialpad numbers (switched)
   - Hide dialpad numbers: switched on, then back
 - `051.png` large-text: Settings › Calls and dialpad › Vibrate on key press (switched)
@@ -201,7 +201,7 @@ The app's language: en-AU.
 - `093.png` large-text: Settings › Blocking and scams › Silence unknown callers (switched)
   - Silence unknown callers: switched on, then back
 - `094.png` large-text: Settings › Blocking and scams › Check calls and texts for scams (switched)
-  - Check calls and texts for scams: switched on, then back
+  - Check calls and texts for scams: switched (no change shown), then back
 - `095.png` large-text: Settings › Blocking and scams › Send scam numbers to voicemail (switched)
   - Send scam numbers to voicemail: switched on, then back
 - `096.png` large-text: Settings › Accounts
@@ -326,8 +326,8 @@ The app's language: en-AU.
   - More help on the web: opened another app or Android's own screen
 - `151.png` large-text: Settings › About
   - About: opened About
-- `152.png` large-text: Settings › About › App version, 0.23.0 (over the page)
-  - App version, 0.23.0: changed the page
+- `152.png` large-text: Settings › About › App version, 0.23.1 (over the page)
+  - App version, 0.23.1: changed the page
 - `153.png` large-text: Settings › About › Core version, 0.34.0 (over the page)
   - Core version, 0.34.0: changed the page
   - Made by, Plenty Software: opened another app or Android's own screen
