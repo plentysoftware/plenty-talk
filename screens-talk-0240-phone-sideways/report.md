@@ -1,0 +1,263 @@
+# Screens check: org.plentysoftware.phone.debug
+
+## Problems
+
+None.
+
+The app's language: en-AU.
+
+(sideways: Android didn't turn the screen; it's made 2400 × 1080 instead)
+
+## sideways
+
+- `001.png` sideways: first open 1
+- `002.png` sideways: first open 2
+- `003.png` sideways: first open 3
+- `004.png` sideways: Join Plenty Connect
+- `005.png` sideways: Join Plenty Connect › why the camera
+  - (Android asked for the camera: Don't allow)
+- `006.png` sideways: Join Plenty Connect, the camera refused or none
+  - Join Plenty Connect: Scan and Paste together; backed out to Plenty Connect
+- `007.png` sideways: main screen
+- `008.png` sideways: Settings
+- `009.png` sideways: Settings › Plenty Connect
+  - Plenty Connect: opened Plenty Connect
+- `010.png` sideways: Settings › Plenty Connect › Join Plenty Connect
+  - Join Plenty Connect: opened Join Plenty Connect (walked on its own above), then back
+- `011.png` sideways: Settings › Other ways to sync
+  - Other ways to sync: opened Other ways to sync
+- `012.png` sideways: Settings › Other ways to sync › Sync with another device, Off
+  - Sync with another device, Off: opened Sync with another device
+- `013.png` sideways: Settings › Other ways to sync › Sync with another device, Off › Pair a device
+  - Pair a device: opened Pair a device
+- `014.png` sideways: Settings › Other ways to sync › Sync through a folder, Off
+  - Sync through a folder, Off: opened Sync through a folder
+  - Choose folder, None: opened another app or Android's own screen
+  - Lock the sync files, With the backup password: did nothing on screen
+- `015.png` sideways: Settings › Your data
+  - Your data: opened Your data
+  - Choose what to export: opened another app or Android's own screen
+  - Choose what to import: did nothing on screen
+- `016.png` sideways: Settings › Your data › Transfer between devices
+  - Transfer between devices: opened Move your data
+  - Save to a folder: opened another app or Android's own screen
+  - Share: opened another app or Android's own screen
+- `017.png` sideways: Settings › Your data › Transfer between devices › Send to a device nearby (over the page)
+  - Send to a device nearby: opened a dialog
+  - From a file: opened another app or Android's own screen
+- `018.png` sideways: Settings › Your data › What's stored (over the page)
+  - What's stored: opened a dialog
+- `019.png` sideways: Settings › Backups
+  - Backups: opened Backups
+  - Backup folder, Not chosen: opened another app or Android's own screen
+- `020.png` sideways: Settings › Backups › How often, Off (over the page)
+  - How often, Off: opened a dialog
+- `021.png` sideways: Settings › Backups › Keep, The newest 7 (over the page)
+  - Keep, The newest 7: opened a dialog
+- `022.png` sideways: Settings › Backups › Password for backups (switched)
+  - Password for backups: switched on, then back
+- `023.png` sideways: Settings › Backups › Cancel (over the page)
+  - Cancel: changed the page
+- `024.png` sideways: Settings › Backups › Back up now, Never (over the page)
+  - Back up now, Never: changed the page
+  - Recycle bin: did nothing on screen
+- `025.png` sideways: Settings › Tabs
+  - Tabs: opened Tabs
+- `026.png` sideways: Settings › Tabs › Show the Calls tab (switched)
+  - Show the Calls tab: switched on, then back
+- `027.png` sideways: Settings › Tabs › Show the Contacts tab (switched)
+  - Show the Contacts tab: switched on, then back
+- `028.png` sideways: Settings › Tabs › Open on, The tab used last (over the page)
+  - Open on, The tab used last: opened a dialog
+- `029.png` sideways: Settings › Calls and dialpad
+  - Calls and dialpad: opened Calls and dialpad
+- `030.png` sideways: Settings › Calls and dialpad › Show "Needs you" (switched)
+  - Show "Needs you": switched on, then back
+- `031.png` sideways: Settings › Calls and dialpad › Group calls from the same person (switched)
+  - Group calls from the same person: switched on, then back
+- `032.png` sideways: Settings › Calls and dialpad › Ask before calling (switched)
+  - Ask before calling: switched (no change shown), then back
+- `033.png` sideways: Settings › Calls and dialpad › Turn the screen off at your ear (switched)
+  - Turn the screen off at your ear: switched on, then back
+- `034.png` sideways: Settings › Calls and dialpad › Tap to answer (switched)
+  - Tap to answer: switched on, then back
+- `035.png` sideways: Settings › Calls and dialpad › Incoming calls full screen (switched)
+  - Incoming calls full screen: switched on, then back
+- `036.png` sideways: Settings › Calls and dialpad › Speed dial
+  - Speed dial: opened Speed dial
+- `037.png` sideways: Settings › Calls and dialpad › Speed dial › Set (over the page)
+  - Set: changed the page
+- `038.png` sideways: Settings › Calls and dialpad › Speed dial › 2, Not set
+  - 2, Not set: opened Speed dial 2
+- `039.png` sideways: Settings › Calls and dialpad › Speed dial › 3, Not set
+  - 3, Not set: opened Speed dial 3
+- `040.png` sideways: Settings › Calls and dialpad › Speed dial › 4, Not set
+  - 4, Not set: opened Speed dial 4
+- `041.png` sideways: Settings › Calls and dialpad › Speed dial › 5, Not set
+  - 5, Not set: opened Speed dial 5
+- `042.png` sideways: Settings › Calls and dialpad › Speed dial › 6, Not set
+  - 6, Not set: opened Speed dial 6
+- `043.png` sideways: Settings › Calls and dialpad › Speed dial › 7, Not set
+  - 7, Not set: opened Speed dial 7
+- `044.png` sideways: Settings › Calls and dialpad › Speed dial › 8, Not set
+  - 8, Not set: opened Speed dial 8
+- `045.png` sideways: Settings › Calls and dialpad › Speed dial › 9, Not set
+  - 9, Not set: opened Speed dial 9
+- `046.png` sideways: Settings › Calls and dialpad › Open the dialpad when the app opens (switched)
+  - Open the dialpad when the app opens: switched on, then back
+- `047.png` sideways: Settings › Calls and dialpad › Hide dialpad numbers (switched)
+  - Hide dialpad numbers: switched on, then back
+- `048.png` sideways: Settings › Calls and dialpad › Vibrate on key press (switched)
+  - Vibrate on key press: switched (no change shown), then back
+- `049.png` sideways: Settings › Calls and dialpad › Key tones (switched)
+  - Key tones: switched on, then back
+- `050.png` sideways: Settings › Voicemail
+  - Voicemail: opened Voicemail
+- `051.png` sideways: Settings › Voicemail › Voicemail messages
+  - Voicemail messages: opened Voicemail messages
+- `052.png` sideways: Settings › Contacts
+  - Contacts: opened Contacts
+- `053.png` sideways: Settings › Contacts › Tapping a contact, Opens their page (over the page)
+  - Tapping a contact, Opens their page: opened a dialog
+- `054.png` sideways: Settings › Contacts › Use nickname first (switched)
+  - Use nickname first: switched on, then back
+  - Name to show, First name: did nothing on screen
+  - Import contacts from a file: opened another app or Android's own screen
+- `055.png` sideways: Settings › Contacts › Merge duplicate contacts (switched)
+  - Merge duplicate contacts: switched on, then back
+- `056.png` sideways: Settings › Contacts › Show private contacts (switched)
+  - Show private contacts: switched on, then back
+- `057.png` sideways: Settings › Contacts › Start names with surname (switched)
+  - Start names with surname: switched on, then back
+- `058.png` sideways: Settings › Contacts › Format phone numbers (switched)
+  - Format phone numbers: switched on, then back
+- `059.png` sideways: Settings › Contacts › Only contacts with numbers (switched)
+  - Only contacts with numbers: switched on, then back
+- `060.png` sideways: Settings › Contacts › Show contact photos (switched)
+  - Show contact photos: switched (no change shown), then back
+- `061.png` sideways: Settings › Contacts › Show numbers in the list (switched)
+  - Show numbers in the list: switched on, then back
+  - Emergency contacts: did nothing on screen
+- `062.png` sideways: Settings › Contacts › Birthdays in Plenty Calendar (over the page)
+  - Birthdays in Plenty Calendar: opened a dialog
+- `063.png` sideways: Settings › Contacts › Find duplicates
+  - Find duplicates: opened Find duplicates
+  - Blocking and scams: did nothing on screen
+- `064.png` sideways: Settings › Accounts
+  - Accounts: opened Accounts
+- `065.png` sideways: Settings › Accounts › This phone, 0 shown (over the page)
+  - This phone, 0 shown: changed the page
+- `066.png` sideways: Settings › Accounts › This phone, Hidden (over the page)
+  - This phone, Hidden: changed the page
+- `067.png` sideways: Settings › Accounts › New contacts go to, This phone (over the page)
+  - New contacts go to, This phone: opened a dialog
+- `068.png` sideways: Settings › Notifications
+  - Notifications: opened Notifications
+  - Notification settings: opened another app or Android's own screen
+- `069.png` sideways: Settings › Permissions
+  - Permissions: opened Permissions
+  - Contacts, Not allowed: opened another app or Android's own screen
+  - Phone, Not allowed: opened another app or Android's own screen
+  - Notifications, Allowed: opened another app or Android's own screen
+  - App permissions: opened another app or Android's own screen
+- `070.png` sideways: Settings › Make it yours
+  - Make it yours: opened Make it yours
+  - Theme, True black: did nothing on screen
+- `071.png` sideways: Settings › Make it yours › App colour (a list of 10)
+  - App colour: opened a list of 10 choices
+- `072.png` sideways: Settings › Make it yours › Accent (a list of 10)
+  - Accent: opened a list of 10 choices
+- `073.png` sideways: Settings › Make it yours › Same colours in every Plenty app (switched)
+  - Same colours in every Plenty app: switched on, then back
+- `074.png` sideways: Settings › Make it yours › Style, Plenty (over the page)
+  - Style, Plenty: opened a dialog
+- `075.png` sideways: Settings › Make it yours › Corners, Round (over the page)
+  - Corners, Round: opened a dialog
+- `076.png` sideways: Settings › Make it yours › Spacing, Normal (over the page)
+  - Spacing, Normal: opened a dialog
+- `077.png` sideways: Settings › Make it yours › Names under the tabs, Always (over the page)
+  - Names under the tabs, Always: opened a dialog
+- `078.png` sideways: Settings › Accessibility
+  - Accessibility: opened Accessibility
+- `079.png` sideways: Settings › Accessibility › Text size, Normal (over the page)
+  - Text size, Normal: opened a dialog
+- `080.png` sideways: Settings › Accessibility › Bold text. Heavier letters everywhere, easier to read. (switched)
+  - Bold text. Heavier letters everywhere, easier to read.: switched on, then back
+- `081.png` sideways: Settings › Accessibility › Bold text (switched)
+  - Bold text: switched on, then back
+- `082.png` sideways: Settings › Accessibility › High contrast (switched)
+  - High contrast: switched (no change shown), then back
+- `083.png` sideways: Settings › Accessibility › Easier reading spacing. More space between letters and lines. Can help with dyslexia. (switched)
+  - Easier reading spacing. More space between letters and lines. Can help with dyslexia.: switched on, then back
+- `084.png` sideways: Settings › Accessibility › Easier reading spacing (switched)
+  - Easier reading spacing: switched on, then back
+- `085.png` sideways: Settings › Accessibility › Show ticks on switches (switched)
+  - Show ticks on switches: switched on, then back
+- `086.png` sideways: Settings › Accessibility › Bigger buttons. Every button, tab and row at least finger-sized. (switched)
+  - Bigger buttons. Every button, tab and row at least finger-sized.: switched on, then back
+- `087.png` sideways: Settings › Accessibility › Bigger buttons (switched)
+  - Bigger buttons: switched on, then back
+- `088.png` sideways: Settings › Accessibility › No swiping. Nothing happens by swiping; use the buttons instead. (switched)
+  - No swiping. Nothing happens by swiping; use the buttons instead.: switched on, then back
+- `089.png` sideways: Settings › Accessibility › No swiping (switched)
+  - No swiping: switched (no change shown), then back
+- `090.png` sideways: Settings › Accessibility › Less motion (switched)
+  - Less motion: switched on, then back
+- `091.png` sideways: Settings › Accessibility › Messages stay longer. Short messages at the bottom of the screen stay longer. (switched)
+  - Messages stay longer. Short messages at the bottom of the screen stay longer.: switched on, then back
+- `092.png` sideways: Settings › Accessibility › Messages stay longer (switched)
+  - Messages stay longer: switched on, then back
+  - Phone's accessibility settings: opened another app or Android's own screen
+- `093.png` sideways: Settings › Language and region
+  - Language and region: opened Language and region
+- `094.png` sideways: Settings › Language and region › Language, English (over the page)
+  - Language, English: opened a dialog
+- `095.png` sideways: Settings › Language and region › Region, As the phone: Australia (over the page)
+  - Region, As the phone: Australia: opened a dialog
+- `096.png` sideways: Settings › Language and region › Format
+  - Format: opened Format
+- `097.png` sideways: Settings › Language and region › Format › Units, Region default: Metric (over the page)
+  - Units, Region default: Metric: opened a dialog
+- `098.png` sideways: Settings › Language and region › Format › Temperature, Region default: Celsius (°C) (over the page)
+  - Temperature, Region default: Celsius (°C): opened a dialog
+  - Currency, Region default: AUD: did nothing on screen
+- `099.png` sideways: Settings › Language and region › Format › Thousands marks, $1,234.00 (over the page)
+  - Thousands marks, $1,234.00: opened a dialog
+- `100.png` sideways: Settings › Language and region › Format › Energy, Region default: Kilojoules (kJ) (over the page)
+  - Energy, Region default: Kilojoules (kJ): opened a dialog
+- `101.png` sideways: Settings › Language and region › Format › Date format, Region default: 21/12/2026 (over the page)
+  - Date format, Region default: 21/12/2026: opened a dialog
+- `102.png` sideways: Settings › Language and region › Format › Time format, Region default: 12-hour (over the page)
+  - Time format, Region default: 12-hour: opened a dialog
+  - First day of the week, Region default: Monday: did nothing on screen
+- `103.png` sideways: Settings › Format
+  - Format: opened Format
+  - Privacy and security: did nothing on screen
+- `104.png` sideways: Settings › Help
+  - Help: opened Help
+- `105.png` sideways: Settings › Help › How do I make Talk my phone and texting app? (over the page)
+  - How do I make Talk my phone and texting app?: changed the page
+- `106.png` sideways: Settings › Help › Where are my calls, texts and contacts? (over the page)
+  - Where are my calls, texts and contacts?: changed the page
+- `107.png` sideways: Settings › Help › How does the scam check work? (over the page)
+  - How does the scam check work?: changed the page
+- `108.png` sideways: Settings › Help › Why can't I play my voicemail here? (over the page)
+  - Why can't I play my voicemail here?: changed the page
+- `109.png` sideways: Settings › Help › Is it really free? What's the catch? (over the page)
+  - Is it really free? What's the catch?: changed the page
+  - Do I need a server or an account?: did nothing on screen
+- `110.png` sideways: Settings › Help › How do I keep my things safe? (over the page)
+  - How do I keep my things safe?: changed the page
+- `111.png` sideways: Settings › Help › How do I get updates? (over the page)
+  - How do I get updates?: changed the page
+  - More help on the web: opened another app or Android's own screen
+- `112.png` sideways: Settings › About
+  - About: opened About
+- `113.png` sideways: Settings › About › App version, 0.24.0 (over the page)
+  - App version, 0.24.0: changed the page
+- `114.png` sideways: Settings › About › Core version, 0.34.0 (over the page)
+  - Core version, 0.34.0: changed the page
+  - Made by, Plenty Software: opened another app or Android's own screen
+  - What's new: opened another app or Android's own screen
+  - Privacy: opened another app or Android's own screen
+  - Plenty Software: opened another app or Android's own screen
