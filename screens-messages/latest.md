@@ -1,15 +1,23 @@
 # screens-messages: success
 
-- commit: 61df794f897c8fd367f23f17a116445bda530155
+- commit: dd054b2a96b37031da1dec4727f376813dc4c60e
 - ref: main
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50727848051
-- time: 2026-12-21T05:28:30Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50786325961
+- time: 2026-12-21T11:57:59Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
+walk: normal: Settings › Your data › Transfer between devices › From a file
+walk: normal: Settings › Your data › What's stored
+walk: normal: Settings › Backups
+walk: normal: Settings › Backups › Backup folder, Not chosen
+walk: normal: Settings › Backups › How often, Off
+walk: normal: Settings › Backups › Keep, The newest 7
+walk: normal: Settings › Backups › Password for backups
+walk: normal: Settings › Backups › Back up now, Never
 walk: normal: Settings › Recycle bin
 walk: normal: Settings › Recycle bin › Use the recycle bin
 walk: normal: Settings › Tabs
@@ -73,14 +81,6 @@ walk: normal: Settings › Permissions › Texts, Not allowed
 walk: normal: Settings › Permissions › Notifications, Allowed
 walk: normal: Settings › Permissions › App permissions
 walk: normal: Settings › Make it yours
-walk: normal: Settings › Make it yours › Theme, True black
-walk: normal: Settings › Make it yours › App colour
-walk: normal: Settings › Make it yours › Accent
-walk: normal: Settings › Make it yours › Same colours in every Plenty app
-walk: normal: Settings › Make it yours › Style, Plenty
-walk: normal: Settings › Make it yours › Corners, Round
-walk: normal: Settings › Make it yours › Spacing, Normal
-walk: normal: Settings › Make it yours › Names under the tabs, Always
 walk: normal: Settings › Accessibility
 walk: normal: Settings › Accessibility › Text size, Normal
 walk: normal: Settings › Accessibility › Bold text. Heavier letters everywhere, easier to read.
@@ -123,11 +123,11 @@ walk: normal: Settings › Help › How do I keep my things safe?
 walk: normal: Settings › Help › How do I get updates?
 walk: normal: Settings › Help › More help on the web
 walk: normal: Settings › About
-walk: normal: Settings › About › App version, 0.23.0
+walk: normal: Settings › About › App version, 0.23.1
 walk: normal: Settings › About › Core version, 0.34.0
 walk: normal: Settings › About › Made by, Plenty Software
 walk: normal: Settings › About › What's new
 walk: normal: Settings › About › Privacy
 walk: normal: Settings › Plenty Software
-124 screenshots, 0 problems: out/report.md
+117 screenshots, 0 problems: out/report.md
 ```
