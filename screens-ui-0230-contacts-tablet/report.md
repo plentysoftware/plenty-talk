@@ -175,8 +175,8 @@ The app's language: en-AU.
   - Thousands marks, $1,234.00: opened a dialog
 - `077.png` tablet: Settings › Language and region › Format › Energy, Region default: Kilojoules (kJ) (over the page)
   - Energy, Region default: Kilojoules (kJ): opened a dialog
-- `078.png` tablet: Settings › Language and region › Format › Date format, Region default: 20/12/2026 (a list of 10)
-  - Date format, Region default: 20/12/2026: opened a list of 10 choices
+- `078.png` tablet: Settings › Language and region › Format › Date format, Region default: 21/12/2026 (a list of 10)
+  - Date format, Region default: 21/12/2026: opened a list of 10 choices
 - `079.png` tablet: Settings › Language and region › Format › Time format, Region default: 12-hour (over the page)
   - Time format, Region default: 12-hour: opened a dialog
 - `080.png` tablet: Settings › Language and region › Format › First day of the week, Region default: Monday (over the page)
@@ -194,8 +194,8 @@ The app's language: en-AU.
   - About: opened About
 - `086.png` tablet: Settings › About › App version, 0.23.0 (over the page)
   - App version, 0.23.0: changed the page
-- `087.png` tablet: Settings › About › Core version, 0.33.0 (over the page)
-  - Core version, 0.33.0: changed the page
+- `087.png` tablet: Settings › About › Core version, 0.34.0 (over the page)
+  - Core version, 0.34.0: changed the page
   - Made by, Plenty Software: opened another app or Android's own screen
   - What's new: opened another app or Android's own screen
   - Privacy: did nothing on screen
