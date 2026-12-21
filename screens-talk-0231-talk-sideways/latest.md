@@ -1,15 +1,23 @@
 # screens-talk-0231-talk-sideways: success
 
-- commit: 59706d83d12c45dae509ab904051c1da2db50787
+- commit: ba922b4684e35c14becb579ff7ed1999be7b7c0b
 - ref: talk-0231
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50744216794
-- time: 2026-12-21T07:37:43Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50760974649
+- time: 2026-12-21T09:27:38Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
+walk: sideways: Settings › Tabs › Open on, The tab used last
+walk: sideways: Settings › Calls and dialpad
+walk: sideways: Settings › Voicemail
+walk: sideways: Settings › Voicemail › Voicemail messages
+walk: sideways: Settings › Messages
+walk: sideways: Settings › Messages › Show character count
+walk: sideways: Settings › Messages › Use simple characters
+walk: sideways: Settings › Messages › Enter key sends
 walk: sideways: Settings › Messages › Delivery reports
 walk: sideways: Settings › Messages › Send long texts as picture messages
 walk: sideways: Settings › Messages › Send group texts as picture messages
@@ -90,18 +98,15 @@ walk: sideways: Settings › Accessibility › Messages stay longer. Short messa
 walk: sideways: Settings › Accessibility › Messages stay longer
 walk: sideways: Settings › Accessibility › Phone's accessibility settings
 walk: sideways: Settings › Language and region
-walk: sideways: Settings › Language and region › Language, English
-walk: sideways: Settings › Language and region › Region, As the phone: Australia
-walk: sideways: Settings › Language and region › Format
-walk: sideways: Settings › Language and region › Format › Units, Region default: Metric
-walk: sideways: Settings › Language and region › Format › Temperature, Region default: Celsius (°C)
-walk: sideways: Settings › Language and region › Format › Currency, Region default: AUD
-walk: sideways: Settings › Language and region › Format › Thousands marks, $1,234.00
-walk: sideways: Settings › Language and region › Format › Energy, Region default: Kilojoules (kJ)
-walk: sideways: Settings › Language and region › Format › Date format, Region default: 21/12/2026
-walk: sideways: Settings › Language and region › Format › Time format, Region default: 12-hour
-walk: sideways: Settings › Language and region › Format › First day of the week, Region default: Monday
 walk: sideways: Settings › Format
+walk: sideways: Settings › Format › Units, Region default: Metric
+walk: sideways: Settings › Format › Temperature, Region default: Celsius (°C)
+walk: sideways: Settings › Format › Currency, Region default: AUD
+walk: sideways: Settings › Format › Thousands marks, $1,234.00
+walk: sideways: Settings › Format › Energy, Region default: Kilojoules (kJ)
+walk: sideways: Settings › Format › Date format, Region default: 21/12/2026
+walk: sideways: Settings › Format › Time format, Region default: 12-hour
+walk: sideways: Settings › Format › First day of the week, Region default: Monday
 walk: sideways: Settings › Privacy and security
 walk: sideways: Settings › Privacy and security › App lock, Off
 walk: sideways: Settings › Privacy and security › Hide from screenshots
@@ -116,13 +121,8 @@ walk: sideways: Settings › Help › How do I keep my things safe?
 walk: sideways: Settings › Help › How do I get updates?
 walk: sideways: Settings › Help › More help on the web
 walk: sideways: Settings › About
-walk: sideways: Settings › About › App version, 0.23.1
-walk: sideways: Settings › About › Core version, 0.34.0
-walk: sideways: Settings › About › Made by, Plenty Software
-walk: sideways: Settings › About › What's new
-walk: sideways: Settings › About › Privacy
 walk: sideways: Settings › Plenty Software
-127 screenshots, 0 problems: out/report.md
+121 screenshots, 0 problems: out/report.md
 OK
 call step: call-ringing.png
 OK

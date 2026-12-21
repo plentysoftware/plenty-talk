@@ -198,95 +198,81 @@ The app's language: en-AU.
   - Style, Plenty: opened a dialog
 - `086.png` sideways: Settings › Make it yours › Corners, Round (over the page)
   - Corners, Round: opened a dialog
-  - Spacing, Normal: did nothing on screen
-- `087.png` sideways: Settings › Make it yours › Names under the tabs, Always (over the page)
+- `087.png` sideways: Settings › Make it yours › Spacing, Normal (over the page)
+  - Spacing, Normal: opened a dialog
+- `088.png` sideways: Settings › Make it yours › Names under the tabs, Always (over the page)
   - Names under the tabs, Always: opened a dialog
-- `088.png` sideways: Settings › Accessibility
+- `089.png` sideways: Settings › Accessibility
   - Accessibility: opened Accessibility
-- `089.png` sideways: Settings › Accessibility › Text size, Normal (over the page)
+- `090.png` sideways: Settings › Accessibility › Text size, Normal (over the page)
   - Text size, Normal: opened a dialog
-- `090.png` sideways: Settings › Accessibility › Bold text. Heavier letters everywhere, easier to read. (switched)
+- `091.png` sideways: Settings › Accessibility › Bold text. Heavier letters everywhere, easier to read. (switched)
   - Bold text. Heavier letters everywhere, easier to read.: switched on, then back
-- `091.png` sideways: Settings › Accessibility › Bold text (switched)
+- `092.png` sideways: Settings › Accessibility › Bold text (switched)
   - Bold text: switched on, then back
-- `092.png` sideways: Settings › Accessibility › High contrast (switched)
+- `093.png` sideways: Settings › Accessibility › High contrast (switched)
   - High contrast: switched (no change shown), then back
-- `093.png` sideways: Settings › Accessibility › Easier reading spacing. More space between letters and lines. Can help with dyslexia. (switched)
+- `094.png` sideways: Settings › Accessibility › Easier reading spacing. More space between letters and lines. Can help with dyslexia. (switched)
   - Easier reading spacing. More space between letters and lines. Can help with dyslexia.: switched on, then back
-- `094.png` sideways: Settings › Accessibility › Easier reading spacing (switched)
+- `095.png` sideways: Settings › Accessibility › Easier reading spacing (switched)
   - Easier reading spacing: switched on, then back
-- `095.png` sideways: Settings › Accessibility › Show ticks on switches (switched)
+- `096.png` sideways: Settings › Accessibility › Show ticks on switches (switched)
   - Show ticks on switches: switched on, then back
-- `096.png` sideways: Settings › Accessibility › Bigger buttons. Every button, tab and row at least finger-sized. (switched)
+- `097.png` sideways: Settings › Accessibility › Bigger buttons. Every button, tab and row at least finger-sized. (switched)
   - Bigger buttons. Every button, tab and row at least finger-sized.: switched on, then back
-- `097.png` sideways: Settings › Accessibility › Bigger buttons (switched)
+- `098.png` sideways: Settings › Accessibility › Bigger buttons (switched)
   - Bigger buttons: switched on, then back
-- `098.png` sideways: Settings › Accessibility › No swiping. Nothing happens by swiping; use the buttons instead. (switched)
+- `099.png` sideways: Settings › Accessibility › No swiping. Nothing happens by swiping; use the buttons instead. (switched)
   - No swiping. Nothing happens by swiping; use the buttons instead.: switched on, then back
-- `099.png` sideways: Settings › Accessibility › No swiping (switched)
-  - No swiping: switched on, then back
-- `100.png` sideways: Settings › Accessibility › Less motion (switched)
+- `100.png` sideways: Settings › Accessibility › No swiping (switched)
+  - No swiping: switched (no change shown), then back
+- `101.png` sideways: Settings › Accessibility › Less motion (switched)
   - Less motion: switched on, then back
-- `101.png` sideways: Settings › Accessibility › Messages stay longer. Short messages at the bottom of the screen stay longer. (switched)
+- `102.png` sideways: Settings › Accessibility › Messages stay longer. Short messages at the bottom of the screen stay longer. (switched)
   - Messages stay longer. Short messages at the bottom of the screen stay longer.: switched on, then back
-- `102.png` sideways: Settings › Accessibility › Messages stay longer (switched)
+- `103.png` sideways: Settings › Accessibility › Messages stay longer (switched)
   - Messages stay longer: switched on, then back
   - Phone's accessibility settings: opened another app or Android's own screen
-- `103.png` sideways: Settings › Language and region
-  - Language and region: opened Language and region
-- `104.png` sideways: Settings › Language and region › Language, English (over the page)
-  - Language, English: opened a dialog
-- `105.png` sideways: Settings › Language and region › Region, As the phone: Australia (over the page)
-  - Region, As the phone: Australia: opened a dialog
-- `106.png` sideways: Settings › Language and region › Format
+  - Language and region: did nothing on screen
+- `104.png` sideways: Settings › Format
   - Format: opened Format
-- `107.png` sideways: Settings › Language and region › Format › Units, Region default: Metric (over the page)
+- `105.png` sideways: Settings › Format › Units, Region default: Metric (over the page)
   - Units, Region default: Metric: opened a dialog
-- `108.png` sideways: Settings › Language and region › Format › Temperature, Region default: Celsius (°C) (over the page)
+- `106.png` sideways: Settings › Format › Temperature, Region default: Celsius (°C) (over the page)
   - Temperature, Region default: Celsius (°C): opened a dialog
   - Currency, Region default: AUD: did nothing on screen
-- `109.png` sideways: Settings › Language and region › Format › Thousands marks, $1,234.00 (over the page)
+- `107.png` sideways: Settings › Format › Thousands marks, $1,234.00 (over the page)
   - Thousands marks, $1,234.00: opened a dialog
-- `110.png` sideways: Settings › Language and region › Format › Energy, Region default: Kilojoules (kJ) (over the page)
+- `108.png` sideways: Settings › Format › Energy, Region default: Kilojoules (kJ) (over the page)
   - Energy, Region default: Kilojoules (kJ): opened a dialog
-- `111.png` sideways: Settings › Language and region › Format › Date format, Region default: 21/12/2026 (over the page)
+- `109.png` sideways: Settings › Format › Date format, Region default: 21/12/2026 (over the page)
   - Date format, Region default: 21/12/2026: opened a dialog
-- `112.png` sideways: Settings › Language and region › Format › Time format, Region default: 12-hour (over the page)
+- `110.png` sideways: Settings › Format › Time format, Region default: 12-hour (over the page)
   - Time format, Region default: 12-hour: opened a dialog
   - First day of the week, Region default: Monday: did nothing on screen
-- `113.png` sideways: Settings › Format
-  - Format: opened Format
-- `114.png` sideways: Settings › Privacy and security
+- `111.png` sideways: Settings › Privacy and security
   - Privacy and security: opened Privacy and security
-- `115.png` sideways: Settings › Privacy and security › App lock, Off (a list of 12)
+- `112.png` sideways: Settings › Privacy and security › App lock, Off (a list of 12)
   - App lock, Off: opened a list of 12 choices
-- `116.png` sideways: Settings › Privacy and security › Hide from screenshots (switched)
+- `113.png` sideways: Settings › Privacy and security › Hide from screenshots (switched)
   - Hide from screenshots: switched on, then back
-- `117.png` sideways: Settings › Help
+- `114.png` sideways: Settings › Help
   - Help: opened Help
-- `118.png` sideways: Settings › Help › How do I make Talk my phone and texting app? (over the page)
+- `115.png` sideways: Settings › Help › How do I make Talk my phone and texting app? (over the page)
   - How do I make Talk my phone and texting app?: changed the page
-- `119.png` sideways: Settings › Help › Where are my calls, texts and contacts? (over the page)
+- `116.png` sideways: Settings › Help › Where are my calls, texts and contacts? (over the page)
   - Where are my calls, texts and contacts?: changed the page
-- `120.png` sideways: Settings › Help › How does the scam check work? (over the page)
+- `117.png` sideways: Settings › Help › How does the scam check work? (over the page)
   - How does the scam check work?: changed the page
-- `121.png` sideways: Settings › Help › Why can't I play my voicemail here? (over the page)
+- `118.png` sideways: Settings › Help › Why can't I play my voicemail here? (over the page)
   - Why can't I play my voicemail here?: changed the page
-- `122.png` sideways: Settings › Help › Is it really free? What's the catch? (over the page)
+- `119.png` sideways: Settings › Help › Is it really free? What's the catch? (over the page)
   - Is it really free? What's the catch?: changed the page
   - Do I need a server or an account?: did nothing on screen
-- `123.png` sideways: Settings › Help › How do I keep my things safe? (over the page)
+- `120.png` sideways: Settings › Help › How do I keep my things safe? (over the page)
   - How do I keep my things safe?: changed the page
-- `124.png` sideways: Settings › Help › How do I get updates? (over the page)
+- `121.png` sideways: Settings › Help › How do I get updates? (over the page)
   - How do I get updates?: changed the page
   - More help on the web: opened another app or Android's own screen
-- `125.png` sideways: Settings › About
-  - About: opened About
-- `126.png` sideways: Settings › About › App version, 0.23.1 (over the page)
-  - App version, 0.23.1: changed the page
-- `127.png` sideways: Settings › About › Core version, 0.34.0 (over the page)
-  - Core version, 0.34.0: changed the page
-  - Made by, Plenty Software: opened another app or Android's own screen
-  - What's new: opened another app or Android's own screen
-  - Privacy: opened another app or Android's own screen
+  - About: did nothing on screen
   - Plenty Software: opened another app or Android's own screen
