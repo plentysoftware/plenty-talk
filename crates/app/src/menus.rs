@@ -4,7 +4,7 @@
 
 use std::cell::RefCell;
 
-use slint::SharedString;
+use slint::{ComponentHandle, SharedString};
 use talk_logic::rows::PhoneContact;
 use talk_logic::w;
 
