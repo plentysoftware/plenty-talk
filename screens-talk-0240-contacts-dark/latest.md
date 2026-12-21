@@ -1,20 +1,33 @@
-# screens-talk-0240-contacts-dark: success
+# screens-talk-0240-contacts-dark: cancelled
 
-- commit: c44351842e4e67839a0b9a3c5c7f4dedb3643dcb
+- commit: 7ceee67def5c5ea750396872fb9b880606ecde56
 - ref: talk-0240
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50814801798
-- time: 2026-12-21T14:34:21Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50849182091
+- time: 2026-12-21T17:25:58Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
+> Task :shell:mergeDebugConsumerProguardFiles
+> Task :shell:prepareDebugArtProfile
+> Task :shell:prepareLintJarForPublish
+> Task :shell:mergeDebugJavaResource
+> Task :shell:syncDebugLibJars
+> Task :shell:bundleDebugAar
+> Task :shell:assembleDebug
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_4-1797871544446.json
+
+[Incubating] Problems report is available at: file:///home/runner/work/plenty-talk/plenty-talk/android/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
 You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
 
 For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 38s
+BUILD SUCCESSFUL in 31s
 172 actionable tasks: 172 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
 screenshots allowed (shared_prefs/Prefs.xml)
@@ -25,6 +38,7 @@ walk: dark: Settings › Other ways to sync › Sync with another device, Off
 walk: dark: Settings › Other ways to sync › Sync with another device, Off › Pair a device
 walk: dark: Settings › Other ways to sync › Sync through a folder, Off
 walk: dark: Settings › Other ways to sync › Sync through a folder, Off › Choose folder, None
+walk: dark: Settings › Other ways to sync › Sync through a folder, Off › Lock the sync files, With the backup password
 walk: dark: Settings › Other ways to sync › Sync through a folder, Off › Lock the sync files, With the backup password
 walk: dark: Settings › Your data
 walk: dark: Settings › Your data › Choose what to export
@@ -116,18 +130,4 @@ walk: dark: Settings › Privacy and security › App lock, Off
 walk: dark: Settings › Privacy and security › Hide from screenshots
 walk: dark: Settings › Help
 walk: dark: Settings › Help › How do I make Talk my phone and texting app?
-walk: dark: Settings › Help › Where are my calls, texts and contacts?
-walk: dark: Settings › Help › Is it really free? What's the catch?
-walk: dark: Settings › Help › Do I need a server or an account?
-walk: dark: Settings › Help › How do I keep my things safe?
-walk: dark: Settings › Help › How do I get updates?
-walk: dark: Settings › Help › More help on the web
-walk: dark: Settings › About
-walk: dark: Settings › About › App version, 0.24.0
-walk: dark: Settings › About › Core version, 0.34.0
-walk: dark: Settings › About › Made by, Plenty Software
-walk: dark: Settings › About › What's new
-walk: dark: Settings › About › Privacy
-walk: dark: Settings › Plenty Software
-92 screenshots, 0 problems: out/report.md
 ```
