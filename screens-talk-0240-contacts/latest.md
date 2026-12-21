@@ -1,33 +1,15 @@
-# screens-talk-0240-contacts: success
+# screens-talk-0240-contacts: failure
 
-- commit: c44351842e4e67839a0b9a3c5c7f4dedb3643dcb
+- commit: 16dbf213e55dcb74053884edb0ec1f14c34364ef
 - ref: talk-0240
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50814801798
-- time: 2026-12-21T14:34:30Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50857587094
+- time: 2026-12-21T18:20:25Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
-You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
-
-For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
-
-BUILD SUCCESSFUL in 38s
-172 actionable tasks: 172 executed
-Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
-screenshots allowed (shared_prefs/Prefs.xml)
-walk: normal: Settings › Plenty Connect
-walk: normal: Settings › Plenty Connect › Join Plenty Connect
-walk: normal: Settings › Other ways to sync
-walk: normal: Settings › Other ways to sync › Sync with another device, Off
-walk: normal: Settings › Other ways to sync › Sync with another device, Off › Pair a device
-walk: normal: Settings › Other ways to sync › Sync through a folder, Off
-walk: normal: Settings › Other ways to sync › Sync through a folder, Off › Choose folder, None
-walk: normal: Settings › Other ways to sync › Sync through a folder, Off › Lock the sync files, With the backup password
-walk: normal: Settings › Your data
-walk: normal: Settings › Your data › Choose what to export
 walk: normal: Settings › Your data › Choose what to import
 walk: normal: Settings › Your data › Transfer between devices
 walk: normal: Settings › Your data › Transfer between devices › Save to a folder
@@ -129,5 +111,23 @@ walk: normal: Settings › About › Made by, Plenty Software
 walk: normal: Settings › About › What's new
 walk: normal: Settings › About › Privacy
 walk: normal: Settings › Plenty Software
-93 screenshots, 0 problems: out/report.md
+PROBLEM: normal: Settings › Format › Units, Region default: Metric: seen, never walked (picture 098.png)
+PROBLEM: normal: Settings › Format › Temperature, Region default: Celsius (°C): seen, never walked (picture 099.png)
+PROBLEM: normal: Settings › Format › Currency, Region default: AUD: seen, never walked (picture 100.png)
+PROBLEM: normal: Settings › Format › Thousands marks, $1,234.00: seen, never walked (picture 101.png)
+PROBLEM: normal: Settings › Format › Energy, Region default: Kilojoules (kJ): seen, never walked (picture 102.png)
+PROBLEM: normal: Settings › Format › Date format, Region default: 21/12/2026: seen, never walked (picture 103.png)
+PROBLEM: normal: Settings › Format › Time format, Region default: 12-hour: seen, never walked (picture 104.png)
+PROBLEM: normal: Settings › Format › First day of the week, Region default: Monday: seen, never walked (picture 105.png)
+looks at the screen: 1057; shard 1 of 1 walked 18 of the 18 top-level Settings rows it saw
+105 screenshots, 8 problems: out/report.md
+Every problem found (8, each printed as PROBLEM when found):
+  1. normal: Settings › Format › Units, Region default: Metric: seen, never walked (picture 098.png)
+  2. normal: Settings › Format › Temperature, Region default: Celsius (°C): seen, never walked (picture 099.png)
+  3. normal: Settings › Format › Currency, Region default: AUD: seen, never walked (picture 100.png)
+  4. normal: Settings › Format › Thousands marks, $1,234.00: seen, never walked (picture 101.png)
+  5. normal: Settings › Format › Energy, Region default: Kilojoules (kJ): seen, never walked (picture 102.png)
+  6. normal: Settings › Format › Date format, Region default: 21/12/2026: seen, never walked (picture 103.png)
+  7. normal: Settings › Format › Time format, Region default: 12-hour: seen, never walked (picture 104.png)
+  8. normal: Settings › Format › First day of the week, Region default: Monday: seen, never walked (picture 105.png)
 ```
