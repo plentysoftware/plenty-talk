@@ -1,31 +1,15 @@
-# screens-talk-0240-phone: success
+# screens-talk-0240-phone: failure
 
-- commit: c44351842e4e67839a0b9a3c5c7f4dedb3643dcb
+- commit: 16dbf213e55dcb74053884edb0ec1f14c34364ef
 - ref: talk-0240
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50814801798
-- time: 2026-12-21T14:45:44Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50857587094
+- time: 2026-12-21T18:31:01Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
-walk: normal: Settings › Tabs › Open on, The tab used last
-walk: normal: Settings › Calls and dialpad
-walk: normal: Settings › Calls and dialpad › Show "Needs you"
-walk: normal: Settings › Calls and dialpad › Group calls from the same person
-walk: normal: Settings › Calls and dialpad › Ask before calling
-walk: normal: Settings › Calls and dialpad › Turn the screen off at your ear
-walk: normal: Settings › Calls and dialpad › Tap to answer
-walk: normal: Settings › Calls and dialpad › Incoming calls full screen
-walk: normal: Settings › Calls and dialpad › Speed dial
-walk: normal: Settings › Calls and dialpad › Speed dial › Set
-walk: normal: Settings › Calls and dialpad › Speed dial › 2, Not set
-walk: normal: Settings › Calls and dialpad › Speed dial › 3, Not set
-walk: normal: Settings › Calls and dialpad › Speed dial › 4, Not set
-walk: normal: Settings › Calls and dialpad › Speed dial › 5, Not set
-walk: normal: Settings › Calls and dialpad › Speed dial › 6, Not set
-walk: normal: Settings › Calls and dialpad › Speed dial › 7, Not set
 walk: normal: Settings › Calls and dialpad › Speed dial › 8, Not set
 walk: normal: Settings › Calls and dialpad › Speed dial › 9, Not set
 walk: normal: Settings › Calls and dialpad › Open the dialpad when the app opens
@@ -121,13 +105,29 @@ walk: normal: Settings › Help › How do I keep my things safe?
 walk: normal: Settings › Help › How do I get updates?
 walk: normal: Settings › Help › More help on the web
 walk: normal: Settings › About
+walk: normal: Settings › About › App version, 0.24.0
+walk: normal: Settings › About › Core version, 0.34.0
+walk: normal: Settings › About › Made by, Plenty Software
+walk: normal: Settings › About › What's new
+walk: normal: Settings › About › Privacy
 walk: normal: Settings › Plenty Software
-124 screenshots, 0 problems: out/report.md
-OK
-call step: call-ringing.png
-OK
-call step: call-on.png
-call step: call-bar.png
-OK
-call step: done, the call bar went when the call ended
+PROBLEM: normal: Settings › Format › Units, Region default: Metric: seen, never walked (picture 132.png)
+PROBLEM: normal: Settings › Format › Temperature, Region default: Celsius (°C): seen, never walked (picture 133.png)
+PROBLEM: normal: Settings › Format › Currency, Region default: AUD: seen, never walked (picture 134.png)
+PROBLEM: normal: Settings › Format › Thousands marks, $1,234.00: seen, never walked (picture 135.png)
+PROBLEM: normal: Settings › Format › Energy, Region default: Kilojoules (kJ): seen, never walked (picture 136.png)
+PROBLEM: normal: Settings › Format › Date format, Region default: 21/12/2026: seen, never walked (picture 137.png)
+PROBLEM: normal: Settings › Format › Time format, Region default: 12-hour: seen, never walked (picture 138.png)
+PROBLEM: normal: Settings › Format › First day of the week, Region default: Monday: seen, never walked (picture 139.png)
+looks at the screen: 1345; shard 1 of 1 walked 21 of the 21 top-level Settings rows it saw
+139 screenshots, 8 problems: out/report.md
+Every problem found (8, each printed as PROBLEM when found):
+  1. normal: Settings › Format › Units, Region default: Metric: seen, never walked (picture 132.png)
+  2. normal: Settings › Format › Temperature, Region default: Celsius (°C): seen, never walked (picture 133.png)
+  3. normal: Settings › Format › Currency, Region default: AUD: seen, never walked (picture 134.png)
+  4. normal: Settings › Format › Thousands marks, $1,234.00: seen, never walked (picture 135.png)
+  5. normal: Settings › Format › Energy, Region default: Kilojoules (kJ): seen, never walked (picture 136.png)
+  6. normal: Settings › Format › Date format, Region default: 21/12/2026: seen, never walked (picture 137.png)
+  7. normal: Settings › Format › Time format, Region default: 12-hour: seen, never walked (picture 138.png)
+  8. normal: Settings › Format › First day of the week, Region default: Monday: seen, never walked (picture 139.png)
 ```
