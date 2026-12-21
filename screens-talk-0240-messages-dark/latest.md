@@ -1,33 +1,15 @@
-# screens-talk-0240-messages-dark: success
+# screens-talk-0240-messages-dark: failure
 
-- commit: c44351842e4e67839a0b9a3c5c7f4dedb3643dcb
+- commit: 16dbf213e55dcb74053884edb0ec1f14c34364ef
 - ref: talk-0240
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50814801798
-- time: 2026-12-21T14:46:32Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50857587094
+- time: 2026-12-21T18:31:48Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
-walk: dark: Settings › Messages
-walk: dark: Settings › Messages › Show character count
-walk: dark: Settings › Messages › Use simple characters
-walk: dark: Settings › Messages › Enter key sends
-walk: dark: Settings › Messages › Delivery reports
-walk: dark: Settings › Messages › Send long texts as picture messages
-walk: dark: Settings › Messages › Send group texts as picture messages
-walk: dark: Settings › Messages › As big as my carrier allows
-walk: dark: Settings › Messages › Message preview, None
-walk: dark: Settings › Messages › On the lock screen, Everything (as the phone's own setting allows)
-walk: dark: Settings › Messages › Copy button for codes
-walk: dark: Settings › Messages › Tidy away codes after a day
-walk: dark: Settings › Messages › Offer quick replies
-walk: dark: Settings › Messages › Quick replies
-walk: dark: Settings › Messages › Quick replies › Add
-walk: dark: Settings › Messages › Quick replies › On my way,
-walk: dark: Settings › Messages › Quick replies › Running late, be there soon,
-walk: dark: Settings › Messages › Quick replies › Move down
 walk: dark: Settings › Messages › Quick replies › Move up
 walk: dark: Settings › Messages › Quick replies › Sounds good,
 walk: dark: Settings › Messages › Quick replies › Thanks!,
@@ -129,5 +111,23 @@ walk: dark: Settings › About › Made by, Plenty Software
 walk: dark: Settings › About › What's new
 walk: dark: Settings › About › Privacy
 walk: dark: Settings › Plenty Software
-131 screenshots, 0 problems: out/report.md
+PROBLEM: dark: Settings › Format › Units, Region default: Metric: seen, never walked (picture 135.png)
+PROBLEM: dark: Settings › Format › Temperature, Region default: Celsius (°C): seen, never walked (picture 136.png)
+PROBLEM: dark: Settings › Format › Currency, Region default: AUD: seen, never walked (picture 137.png)
+PROBLEM: dark: Settings › Format › Thousands marks, $1,234.00: seen, never walked (picture 138.png)
+PROBLEM: dark: Settings › Format › Energy, Region default: Kilojoules (kJ): seen, never walked (picture 139.png)
+PROBLEM: dark: Settings › Format › Date format, Region default: 21/12/2026: seen, never walked (picture 140.png)
+PROBLEM: dark: Settings › Format › Time format, Region default: 12-hour: seen, never walked (picture 141.png)
+PROBLEM: dark: Settings › Format › First day of the week, Region default: Monday: seen, never walked (picture 142.png)
+looks at the screen: 1358; shard 1 of 1 walked 20 of the 20 top-level Settings rows it saw
+142 screenshots, 8 problems: out/report.md
+Every problem found (8, each printed as PROBLEM when found):
+  1. dark: Settings › Format › Units, Region default: Metric: seen, never walked (picture 135.png)
+  2. dark: Settings › Format › Temperature, Region default: Celsius (°C): seen, never walked (picture 136.png)
+  3. dark: Settings › Format › Currency, Region default: AUD: seen, never walked (picture 137.png)
+  4. dark: Settings › Format › Thousands marks, $1,234.00: seen, never walked (picture 138.png)
+  5. dark: Settings › Format › Energy, Region default: Kilojoules (kJ): seen, never walked (picture 139.png)
+  6. dark: Settings › Format › Date format, Region default: 21/12/2026: seen, never walked (picture 140.png)
+  7. dark: Settings › Format › Time format, Region default: 12-hour: seen, never walked (picture 141.png)
+  8. dark: Settings › Format › First day of the week, Region default: Monday: seen, never walked (picture 142.png)
 ```
