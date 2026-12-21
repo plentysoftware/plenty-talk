@@ -1,108 +1,15 @@
-# screens-talk-0240-messages-large-text: cancelled
+# screens-talk-0240-messages-large-text: failure
 
-- commit: 7ceee67def5c5ea750396872fb9b880606ecde56
+- commit: 16dbf213e55dcb74053884edb0ec1f14c34364ef
 - ref: talk-0240
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50849182091
-- time: 2026-12-21T17:26:07Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50857587094
+- time: 2026-12-21T18:39:54Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
-> Task :app:mergeTalkDebugJniLibFolders
-> Task :app:mergeTalkDebugNativeLibs
-
-> Task :app:stripTalkDebugDebugSymbols
-Unable to strip the following libraries, packaging them as they are: libc++_shared.so, libplenty_talk.so. Run with --info option to learn more.
-
-> Task :app:validateSigningTalkDebug
-> Task :app:writeTalkDebugAppMetadata
-> Task :app:writeTalkDebugSigningConfigVersions
-
-> Task :app:packageTalkDebug
-There are no .so files available to package in the APK for armeabi-v7a.
-There are no .so files available to package in the APK for arm64-v8a.
-
-> Task :app:createTalkDebugApkListingFileRedirect
-> Task :app:assembleTalkDebug
-> Task :app:assembleDebug
-> Task :shell:checkDebugAarMetadata
-> Task :shell:stripDebugDebugSymbols NO-SOURCE
-> Task :shell:copyDebugJniLibsProjectAndLocalJars
-> Task :shell:extractDebugAnnotations
-> Task :shell:extractDeepLinksForAarDebug
-> Task :shell:mergeDebugGeneratedProguardFiles
-> Task :shell:mergeDebugConsumerProguardFiles
-> Task :shell:prepareDebugArtProfile
-> Task :shell:prepareLintJarForPublish
-> Task :shell:mergeDebugJavaResource
-> Task :shell:syncDebugLibJars
-> Task :shell:bundleDebugAar
-> Task :shell:assembleDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_4-1797871544446.json
-
-[Incubating] Problems report is available at: file:///home/runner/work/plenty-talk/plenty-talk/android/build/reports/problems/problems-report.html
-
-Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
-
-You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
-
-For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
-
-BUILD SUCCESSFUL in 31s
-172 actionable tasks: 172 executed
-Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
-screenshots allowed (shared_prefs/Prefs.xml)
-walk: large-text: Settings › Plenty Connect
-walk: large-text: Settings › Plenty Connect › Join Plenty Connect
-walk: large-text: Settings › Other ways to sync
-walk: large-text: Settings › Other ways to sync › Sync with another device, Off
-walk: large-text: Settings › Other ways to sync › Sync with another device, Off › Pair a device
-walk: large-text: Settings › Other ways to sync › Sync through a folder, Off
-walk: large-text: Settings › Other ways to sync › Sync through a folder, Off › Choose folder, None
-walk: large-text: Settings › Other ways to sync › Sync through a folder, Off › Lock the sync files, With the backup password
-walk: large-text: Settings › Other ways to sync › Sync through a folder, Off › Lock the sync files, With the backup password
-walk: large-text: Settings › Your data
-walk: large-text: Settings › Your data › Choose what to export
-walk: large-text: Settings › Your data › Choose what to import
-walk: large-text: Settings › Your data › Transfer between devices
-walk: large-text: Settings › Your data › Transfer between devices › Save to a folder
-walk: large-text: Settings › Your data › Transfer between devices › Share
-walk: large-text: Settings › Your data › Transfer between devices › Send to a device nearby
-walk: large-text: Settings › Your data › Transfer between devices › From a file
-walk: large-text: Settings › Your data › What's stored
-walk: large-text: Settings › Backups
-walk: large-text: Settings › Backups › Backup folder, Not chosen
-walk: large-text: Settings › Backups › How often, Off
-walk: large-text: Settings › Backups › Keep, The newest 7
-walk: large-text: Settings › Backups › Password for backups
-walk: large-text: Settings › Backups › Cancel
-walk: large-text: Settings › Backups › Back up now, Never
-walk: large-text: Settings › Recycle bin
-walk: large-text: Settings › Recycle bin › Use the recycle bin
-walk: large-text: Settings › Tabs
-walk: large-text: Settings › Tabs › Show the Messages tab
-walk: large-text: Settings › Tabs › Show the Contacts tab
-walk: large-text: Settings › Tabs › Open on, The tab used last
-walk: large-text: Settings › Messages
-walk: large-text: Settings › Messages › Show character count
-walk: large-text: Settings › Messages › Use simple characters
-walk: large-text: Settings › Messages › Enter key sends
-walk: large-text: Settings › Messages › Delivery reports
-walk: large-text: Settings › Messages › Send long texts as picture messages
-walk: large-text: Settings › Messages › Send group texts as picture messages
-walk: large-text: Settings › Messages › As big as my carrier allows
-walk: large-text: Settings › Messages › Message preview, None
-walk: large-text: Settings › Messages › On the lock screen, Everything (as the phone's own setting allows)
-walk: large-text: Settings › Messages › Copy button for codes
-walk: large-text: Settings › Messages › Tidy away codes after a day
-walk: large-text: Settings › Messages › Offer quick replies
-walk: large-text: Settings › Messages › Quick replies
-walk: large-text: Settings › Messages › Quick replies › Add
-walk: large-text: Settings › Messages › Quick replies › On my way,
-walk: large-text: Settings › Messages › Quick replies › Move down
-walk: large-text: Settings › Messages › Quick replies › Running late, be there soon,
 walk: large-text: Settings › Messages › Quick replies › Move up
 walk: large-text: Settings › Messages › Quick replies › Sounds good,
 walk: large-text: Settings › Messages › Quick replies › Thanks!,
@@ -130,4 +37,97 @@ walk: large-text: Settings › Blocking and scams › Blocked numbers
 walk: large-text: Settings › Blocking and scams › Import blocked numbers
 walk: large-text: Settings › Blocking and scams › Blocked words
 walk: large-text: Settings › Blocking and scams › Blocked words › Block
+walk: large-text: Settings › Blocking and scams › Block numbers not in contacts
+walk: large-text: Settings › Blocking and scams › Block hidden numbers
+walk: large-text: Settings › Blocking and scams › Check calls and texts for scams
+walk: large-text: Settings › Blocking and scams › Send scam numbers to voicemail
+walk: large-text: Settings › Accounts
+walk: large-text: Settings › Accounts › This phone, 0 shown
+walk: large-text: Settings › Accounts › This phone, Hidden
+walk: large-text: Settings › Accounts › New contacts go to, This phone
+walk: large-text: Settings › Notifications
+walk: large-text: Settings › Notifications › Sounds for people and groups
+walk: large-text: Settings › Notifications › Muted conversations
+walk: large-text: Settings › Notifications › Notification settings
+walk: large-text: Settings › Permissions
+walk: large-text: Settings › Permissions › Contacts, Not allowed
+walk: large-text: Settings › Permissions › Texts, Not allowed
+walk: large-text: Settings › Permissions › Notifications, Allowed
+walk: large-text: Settings › Permissions › App permissions
+walk: large-text: Settings › Make it yours
+walk: large-text: Settings › Make it yours › Theme, True black
+walk: large-text: Settings › Make it yours › App colour
+walk: large-text: Settings › Make it yours › Accent
+walk: large-text: Settings › Make it yours › Same colours in every Plenty app
+walk: large-text: Settings › Make it yours › Style, Plenty
+walk: large-text: Settings › Make it yours › Corners, Round
+walk: large-text: Settings › Make it yours › Spacing, Normal
+walk: large-text: Settings › Make it yours › Names under the tabs, Always
+walk: large-text: Settings › Accessibility
+walk: large-text: Settings › Accessibility › Text size, Normal
+walk: large-text: Settings › Accessibility › Bold text. Heavier letters everywhere, easier to read.
+walk: large-text: Settings › Accessibility › Bold text
+walk: large-text: Settings › Accessibility › High contrast
+walk: large-text: Settings › Accessibility › Easier reading spacing. More space between letters and lines. Can help with dyslexia.
+walk: large-text: Settings › Accessibility › Easier reading spacing
+walk: large-text: Settings › Accessibility › Show ticks on switches
+walk: large-text: Settings › Accessibility › Bigger buttons. Every button, tab and row at least finger-sized.
+walk: large-text: Settings › Accessibility › Bigger buttons
+walk: large-text: Settings › Accessibility › No swiping. Nothing happens by swiping; use the buttons instead.
+walk: large-text: Settings › Accessibility › No swiping
+walk: large-text: Settings › Accessibility › Less motion
+walk: large-text: Settings › Accessibility › Messages stay longer. Short messages at the bottom of the screen stay longer.
+walk: large-text: Settings › Accessibility › Messages stay longer
+walk: large-text: Settings › Accessibility › Phone's accessibility settings
+walk: large-text: Settings › Language and region
+walk: large-text: Settings › Language and region › Language, English
+walk: large-text: Settings › Language and region › Region, As the phone: Australia
+walk: large-text: Settings › Language and region › Format
+walk: large-text: Settings › Language and region › Format › Units, Region default: Metric
+walk: large-text: Settings › Language and region › Format › Temperature, Region default: Celsius (°C)
+walk: large-text: Settings › Language and region › Format › Currency, Region default: AUD
+walk: large-text: Settings › Language and region › Format › Thousands marks, $1,234.00
+walk: large-text: Settings › Language and region › Format › Energy, Region default: Kilojoules (kJ)
+walk: large-text: Settings › Language and region › Format › Date format, Region default: 21/12/2026
+walk: large-text: Settings › Language and region › Format › Time format, Region default: 12-hour
+walk: large-text: Settings › Language and region › Format › First day of the week, Region default: Monday
+walk: large-text: Settings › Format
+walk: large-text: Settings › Privacy and security
+walk: large-text: Settings › Privacy and security › App lock, Off
+walk: large-text: Settings › Privacy and security › Hide from screenshots
+walk: large-text: Settings › Help
+walk: large-text: Settings › Help › How do I make Talk my phone and texting app?
+walk: large-text: Settings › Help › Where are my calls, texts and contacts?
+walk: large-text: Settings › Help › How does the scam check work?
+walk: large-text: Settings › Help › Is it really free? What's the catch?
+walk: large-text: Settings › Help › Do I need a server or an account?
+walk: large-text: Settings › Help › How do I keep my things safe?
+walk: large-text: Settings › Help › How do I get updates?
+walk: large-text: Settings › Help › More help on the web
+walk: large-text: Settings › About
+walk: large-text: Settings › About › App version, 0.24.0
+walk: large-text: Settings › About › Core version, 0.34.0
+walk: large-text: Settings › About › Made by, Plenty Software
+walk: large-text: Settings › About › What's new
+walk: large-text: Settings › About › Privacy
+walk: large-text: Settings › Plenty Software
+PROBLEM: large-text: Settings › Format › Units, Region default: Metric: seen, never walked (picture 136.png)
+PROBLEM: large-text: Settings › Format › Temperature, Region default: Celsius (°C): seen, never walked (picture 137.png)
+PROBLEM: large-text: Settings › Format › Currency, Region default: AUD: seen, never walked (picture 138.png)
+PROBLEM: large-text: Settings › Format › Thousands marks, $1,234.00: seen, never walked (picture 139.png)
+PROBLEM: large-text: Settings › Format › Energy, Region default: Kilojoules (kJ): seen, never walked (picture 140.png)
+PROBLEM: large-text: Settings › Format › Date format, Region default: 21/12/2026: seen, never walked (picture 141.png)
+PROBLEM: large-text: Settings › Format › Time format, Region default: 12-hour: seen, never walked (picture 142.png)
+PROBLEM: large-text: Settings › Format › First day of the week, Region default: Monday: seen, never walked (picture 143.png)
+looks at the screen: 1560; shard 1 of 1 walked 20 of the 20 top-level Settings rows it saw
+143 screenshots, 8 problems: out/report.md
+Every problem found (8, each printed as PROBLEM when found):
+  1. large-text: Settings › Format › Units, Region default: Metric: seen, never walked (picture 136.png)
+  2. large-text: Settings › Format › Temperature, Region default: Celsius (°C): seen, never walked (picture 137.png)
+  3. large-text: Settings › Format › Currency, Region default: AUD: seen, never walked (picture 138.png)
+  4. large-text: Settings › Format › Thousands marks, $1,234.00: seen, never walked (picture 139.png)
+  5. large-text: Settings › Format › Energy, Region default: Kilojoules (kJ): seen, never walked (picture 140.png)
+  6. large-text: Settings › Format › Date format, Region default: 21/12/2026: seen, never walked (picture 141.png)
+  7. large-text: Settings › Format › Time format, Region default: 12-hour: seen, never walked (picture 142.png)
+  8. large-text: Settings › Format › First day of the week, Region default: Monday: seen, never walked (picture 143.png)
 ```
