@@ -1,15 +1,19 @@
 # screens-ui-0230-messages-sideways: success
 
-- commit: eebc18e3e1f845d8f1ed3e949d02add7536600c4
+- commit: 7b9d245758af555fd0928375c7264d00c8dcdc34
 - ref: ui-0230
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50656425842
-- time: 2026-12-20T18:23:56Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50706518022
+- time: 2026-12-21T02:11:34Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
+walk: sideways: Settings › Backups › How often, Off
+walk: sideways: Settings › Backups › Keep, The newest 7
+walk: sideways: Settings › Backups › Password for backups
+walk: sideways: Settings › Backups › Cancel
 walk: sideways: Settings › Backups › Back up now, Never
 walk: sideways: Settings › Recycle bin
 walk: sideways: Settings › Tabs
@@ -47,7 +51,6 @@ walk: sideways: Settings › Contacts › Only contacts with numbers
 walk: sideways: Settings › Contacts › Show contact photos
 walk: sideways: Settings › Contacts › Show numbers in the list
 walk: sideways: Settings › Contacts › Emergency contacts
-walk: sideways: Settings › Contacts › Emergency contacts › Your phone's emergency information
 walk: sideways: Settings › Contacts › Birthdays in Plenty Calendar
 walk: sideways: Settings › Contacts › Find duplicates
 walk: sideways: Settings › Blocking and scams
@@ -60,9 +63,6 @@ walk: sideways: Settings › Blocking and scams › Block hidden numbers
 walk: sideways: Settings › Blocking and scams › Check calls and texts for scams
 walk: sideways: Settings › Blocking and scams › Send scam numbers to voicemail
 walk: sideways: Settings › Accounts
-walk: sideways: Settings › Accounts › This phone, 0 shown
-walk: sideways: Settings › Accounts › This phone, Hidden
-walk: sideways: Settings › Accounts › New contacts go to, This phone
 walk: sideways: Settings › Notifications
 walk: sideways: Settings › Notifications › Sounds for people and groups
 walk: sideways: Settings › Notifications › Muted conversations
@@ -106,7 +106,7 @@ walk: sideways: Settings › Language and region › Format › Temperature, Reg
 walk: sideways: Settings › Language and region › Format › Currency, Region default: AUD
 walk: sideways: Settings › Language and region › Format › Thousands marks, $1,234.00
 walk: sideways: Settings › Language and region › Format › Energy, Region default: Kilojoules (kJ)
-walk: sideways: Settings › Language and region › Format › Date format, Region default: 20/12/2026
+walk: sideways: Settings › Language and region › Format › Date format, Region default: 21/12/2026
 walk: sideways: Settings › Language and region › Format › Time format, Region default: 12-hour
 walk: sideways: Settings › Language and region › Format › First day of the week, Region default: Monday
 walk: sideways: Settings › Format
@@ -124,10 +124,10 @@ walk: sideways: Settings › Help › How do I get updates?
 walk: sideways: Settings › Help › More help on the web
 walk: sideways: Settings › About
 walk: sideways: Settings › About › App version, 0.23.0
-walk: sideways: Settings › About › Core version, 0.33.0
+walk: sideways: Settings › About › Core version, 0.34.0
 walk: sideways: Settings › About › Made by, Plenty Software
 walk: sideways: Settings › About › What's new
 walk: sideways: Settings › About › Privacy
 walk: sideways: Settings › Plenty Software
-115 screenshots, 0 problems: out/report.md
+118 screenshots, 0 problems: out/report.md
 ```
