@@ -718,6 +718,8 @@ pub struct Conversation {
     pub date: i64,
     /// Read.
     pub read: bool,
+    /// How many of its texts haven't been read (0 when unknown): the unread badge (Plenty Core 0.34.1).
+    pub unread: usize,
 }
 
 /// The conversations, with their numbers from the canonical addresses.
@@ -742,8 +744,28 @@ pub fn conversations_from_rows(rows: &[Row], canonical: &[Row]) -> Vec<Conversat
             snippet: s(r, "snippet"),
             date: n(r, "date"),
             read: n(r, "read") == 1,
+            unread: 0,
         })
         .collect()
+}
+
+/// The query for the texts not read yet (only their conversation): each conversation's unread count.
+pub fn unread_query() -> Query {
+    Query::new(plenty_shell::texting::address::SMS)
+        .columns(&["thread_id"])
+        .filter("read = ?", &["0"])
+        .max(20_000)
+}
+
+/// Counts each conversation's unread texts from [`unread_query`]'s rows.
+pub fn count_unread(convs: &mut [Conversation], rows: &[Row]) {
+    let mut by: BTreeMap<i64, usize> = BTreeMap::new();
+    for r in rows {
+        *by.entry(n(r, "thread_id")).or_default() += 1;
+    }
+    for c in convs.iter_mut() {
+        c.unread = by.get(&c.thread).copied().unwrap_or(0);
+    }
 }
 
 /// The query for one conversation's texts, oldest first.
@@ -1098,6 +1120,17 @@ mod tests {
             vec!["0400".to_string(), "0411".to_string()]
         );
         assert!(!conv[0].read);
+        // two unread texts in it, one in another conversation
+        let mut counted = conv.clone();
+        count_unread(
+            &mut counted,
+            &[
+                row(json!({"thread_id": 3})),
+                row(json!({"thread_id": 3})),
+                row(json!({"thread_id": 8})),
+            ],
+        );
+        assert_eq!(counted[0].unread, 2);
         // an empty thread Android kept isn't a conversation
         assert!(conversations_from_rows(
             &[row(

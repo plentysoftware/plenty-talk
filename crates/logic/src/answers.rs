@@ -296,7 +296,8 @@ pub fn call_buttons(now: &CallsNow, main: &str) -> Vec<CallButton> {
         .or_else(|| live.first())
         .copied();
     let held = m.is_some_and(|c| c.state == "holding");
-    let speaker = now.route == "speaker";
+    // on (in the accent) whenever the sound isn't on the earpiece: the speaker, Bluetooth or a headset (part 2, 2)
+    let speaker = !now.route.is_empty() && now.route != "earpiece";
     let mut out = vec![
         b("mute", "talk_mute", "mute", now.muted, true),
         b("keypad", "talk_keypad", "dialpad", false, true),

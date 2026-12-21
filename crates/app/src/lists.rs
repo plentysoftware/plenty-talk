@@ -8,7 +8,7 @@ use talk_logic::lists::{self, kind, ListPage};
 use talk_logic::rows::Conversation;
 use talk_logic::{fill, w as tw};
 
-use crate::{model, screen, AppPhone, CardShortcut, ItemLine, TalkWindow, Ui};
+use crate::{model, screen, AppPhone, HeaderShortcut, ItemLine, TalkWindow, Ui};
 
 /// The list on screen and what it was opened for.
 #[derive(Default)]
@@ -107,7 +107,7 @@ fn show(win: &TalkWindow, u: &mut Ui, page: ListPage) {
             win.set_list_shortcuts(model(
                 card.shortcuts
                     .iter()
-                    .map(|s| CardShortcut {
+                    .map(|s| HeaderShortcut {
                         icon: crate::icon(&s.icon),
                         label: s.label.clone().into(),
                     })

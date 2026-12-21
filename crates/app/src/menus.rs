@@ -31,6 +31,8 @@ impl MenuChoice {
 thread_local! {
     /// What the contact page's header card shortcuts do, in order (Call, Text, Email).
     static PERSON_ACTS: RefCell<Vec<String>> = const { RefCell::new(Vec::new()) };
+    /// What the conversation's ⋮ rows do, in order.
+    static CONV_ACTS: RefCell<Vec<String>> = const { RefCell::new(Vec::new()) };
 }
 
 /// Opens the one centred menu with these rows; the row picked is carried out (nothing on Cancel).
@@ -208,11 +210,42 @@ pub(crate) fn pinned(win: &TalkWindow, u: &Ui, at: usize) {
     menu(win, &crate::short_name(u, c), rows);
 }
 
-/// A conversation's ⋮ (TD-06): Mute, Pin, Archive, Search in conversation, Scheduled texts, Block, This is a scam,
-/// Delete conversation.
-pub(crate) fn conversation(win: &TalkWindow, phone: &dyn AppPhone, u: &Ui) {
+/// A conversation's ⋮ (TD-06), the top bar's own (Plenty Core 0.34.1 opens it as the one centred menu): set again
+/// whenever the conversation is shown, so Mute, Pin and Archive say what they'll do now.
+pub(crate) fn set_conversation_more(win: &TalkWindow, phone: &dyn AppPhone, u: &Ui) {
+    let rows = conversation(phone, u);
+    win.set_conv_more(crate::model(
+        rows.iter()
+            .map(|r| MenuItem {
+                title: r.title.clone().into(),
+                line: SharedString::new(),
+                ticked: false,
+                danger: r.danger,
+            })
+            .collect(),
+    ));
+    CONV_ACTS.with(|a| *a.borrow_mut() = rows.into_iter().map(|r| r.act).collect());
+}
+
+/// The conversation's ⋮ row picked (the top bar's `more:<i>`).
+pub(crate) fn conversation_picked(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, id: &str) {
+    let act = id
+        .strip_prefix("more:")
+        .and_then(|i| i.parse::<usize>().ok())
+        .and_then(|i| CONV_ACTS.with(|a| a.borrow().get(i).cloned()));
+    if let Some(act) = act {
+        run(win, phone, u, &act);
+        if win.get_screen() == screen::CONVERSATION {
+            set_conversation_more(win, phone, u);
+        }
+    }
+}
+
+/// A conversation's ⋮ rows (TD-06): Mute, Pin, Archive, Search in conversation, Scheduled texts, Block, This is a
+/// scam, Delete conversation.
+fn conversation(phone: &dyn AppPhone, u: &Ui) -> Vec<MenuChoice> {
     let Some(c) = u.thread.clone() else {
-        return;
+        return Vec::new();
     };
     let t = c.thread;
     let mut rows = Vec::new();
@@ -275,7 +308,7 @@ pub(crate) fn conversation(win: &TalkWindow, phone: &dyn AppPhone, u: &Ui) {
             true,
         ));
     }
-    menu(win, &win.get_conv_title(), rows);
+    rows
 }
 
 /// A contact's ⋮ (TD 7): Share by QR code, Pin or Unpin, Block, Delete.

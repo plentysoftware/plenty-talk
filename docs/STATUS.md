@@ -16,15 +16,18 @@ Built from the inbox's `4-Apps/Talk/` design 1.0.0 with its approval (DA-01 to D
 - Every menu from Rust is Plenty Core's one centred menu (`menu_glue!`).
 - Versions: 0.24.0; Talk 29; Phone, Messages and Contacts 27.
 
-**Waiting on Plenty Core 0.34.1** (track L1/L2; Talk switches to each piece once `core-0341-l1` is green, and releases only on `v0.34.1`):
-- the call bar as a band at the very top, green, orange while muted (DB-02, DB-07), with Speaker opening the sound chooser (DB-01, L1.9 and L1.10);
-- Silence on a second incoming call, with "Ringing silenced" (DB-05, L1.11); keys that keep their size at large text (L1.12);
-- the unread layout with the count badge (L1.5; Talk today shows bold and the time in the accent);
-- the person's picture as the conversation's top-bar button (L1.6; today Core's person icon stands in);
-- Core's HeaderCard (L1.7; Talk draws the same card itself until then, in one place, `TalkHeaderCard`);
-- the choice circle, look B, for Message preview and Name to show (DA-03, L1.2), and menu rows with icons and ticks (L1.3, L1.4);
-- **asked of Core:** a `held` callback on PeopleRow, for the hold menus on call rows (Call, Text, Copy number, Add to contacts, Block, Delete), conversation rows (Pin, Mark as read or unread, Mute, Archive, Delete) and contact rows (Call, Text, Pin, Share, Delete). PeopleRow 0.34.0 has no hold.
+**Round 2 (on Plenty Core `core-0341-l1` 126804f, pinned by commit until `v0.34.1` is tagged):**
+- The call bar is Core's band at the very top of every tab and page, above the top bar: the person's picture and short name, the time, Mute, Speaker and the red hang-up; green (or the accent the person chose), orange while muted (DB-02, DB-07). Beside the tabs on a wide screen, its colour runs across the top of the right-hand side too.
+- Speaker, on the band and on the call screen, opens the sound chooser: Phone, Speaker, each Bluetooth device by its own name, a wired headset when one is in, the one in use ticked; a tap moves the sound at once (DB-01). The Speaker key is on whenever the sound isn't on the earpiece.
+- Silence on a ringing call, a second call too: the screen stays up and says "Ringing silenced" (DB-05).
+- Unread conversations show the count under the time as an accent badge (TD-03); the counts come from one extra query of the unread texts.
+- The conversation's top bar: call, the person's picture (their page), then Core's own ⋮ (TD-06).
+- Header cards are Core's HeaderCard; menus with a ticked row show the choice circle (Core).
+
+**Still waiting on Plenty Core:**
+- **asked of Core:** a `held` callback on PeopleRow, for the hold menus on call rows (Call, Text, Copy number, Add to contacts, Block, Delete), conversation rows (Pin, Mark as read or unread, Mute, Archive, Delete) and contact rows (Call, Text, Pin, Share, Delete). PeopleRow has no hold in 0.34.1's L1 either; pinned people already have theirs.
 - the app's Text size on top of the phone's (L2.1) and row lines in Settings (L2.3).
+- Release: only on the tag `v0.34.1`.
 
 ## 0.23.1 (Declan's feedback on 0.23.0, TF-01 to TF-04)
 - **TF-01 pin "crash":** Android's "isn't responding" (5 s without an answer). Pinning read every contact and call again on the screen's thread; with 1,503 contacts and 2,043 calls on the Pixel 3a it froze past 5 s (am_anr logged). Pinning now stars at once and reads again in the background.

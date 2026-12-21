@@ -7,14 +7,14 @@ import { PlentyTheme, PlentyWindow, FirstOpen, Point, TopBar, BottomBar, Tab, Ca
 import { FormScreen, RecycleBin, BinItem, SwatchPicker, SwitchRow, ColourPicker, Choice, QrCode, LockScreen, JoinScreen } from "@plenty/plenty.slint";
 import { PlentyJoin, JoinStart, HelpScreen, HelpItem, FeedbackScreen } from "@plenty/plenty.slint";
 import { BarKind, TopAction, MenuItem, GroupedItem, MenuPlace, PlentyMenuHost, PlentyBackdrop } from "@plenty/plenty.slint";
-import { Person, PinnedPeople, PinnedPerson, PeopleRow, RoundCallButton, CallGrid, CallKey, CallCard, CallScreen, CallBar, DialKeys } from "@plenty/people.slint";
+import { Person, PinnedPeople, PinnedPerson, PeopleRow, RoundCallButton, CallGrid, CallKey, CallCard, CallScreen, CallBar, DialKeys, HeaderCard, HeaderShortcut } from "@plenty/people.slint";
 import { ListView, ScrollView } from "std-widgets.slint";
-export { MenuItem, GroupedItem, MenuPlace, PlentyMenuHost, PlentyBackdrop, BinItem, PlentyTheme, PlentyJoin, HelpItem, SettingsSectionData, SettingsRowData, Point, Tab, NeedRow, PinnedPerson, CallKey }
+export { MenuItem, GroupedItem, MenuPlace, PlentyMenuHost, PlentyBackdrop, BinItem, PlentyTheme, PlentyJoin, HelpItem, SettingsSectionData, SettingsRowData, Point, Tab, NeedRow, PinnedPerson, CallKey, HeaderShortcut }
 
 // A line in Calls: who, how many, the direction and time, the call note, the scam label.
 export struct CallLine { title: string, line: string, note: string, warning: string, initial: string, colour: color, ink: color, spoken: string, missed: bool, head: string }
 // A conversation in Messages.
-export struct ConvLine { title: string, snippet: string, time: string, unread: bool, initial: string, colour: color, ink: color, code: string, warning: string, spoken: string }
+export struct ConvLine { title: string, snippet: string, time: string, unread: bool, count: string, count-spoken: string, initial: string, colour: color, ink: color, code: string, warning: string, spoken: string }
 // A contact in Contacts (head: the letter label above it when it starts a letter).
 export struct ContactLine { title: string, line: string, initial: string, colour: color, ink: color, head: string, emergency: bool }
 // A text in a conversation.
@@ -24,68 +24,6 @@ export struct Bubble { text: string, mine: bool, time: string, head: string, rea
 // number), `switch` draws it as a switch, `on` or off (Emergency contact), `opens` gives it › (it opens a page).
 export struct DetailLine { label: string, value: string, kind: string, action: string, group: bool, first: bool, last: bool, text: bool, switch: bool, on: bool, opens: bool }
 
-// A round shortcut on a header card (TD-01, the contact's page): its icon and its word.
-export struct CardShortcut { icon: image, label: string }
-
-// One round shortcut under a header card's picture (Standard §0b.3; the look book's "48 px shortcuts under a 72 px
-// picture"): the first filled in the accent, the rest in the card colour with the round keys' thin edge.
-component HeaderShortcut inherits Rectangle {
-    in property <image> icon;
-    in property <string> label;
-    in property <bool> first;
-    callback clicked;
-    width: 76px;
-    accessible-role: button;
-    accessible-label: root.label;
-    accessible-action-default => { root.clicked(); }
-    VerticalLayout {
-        spacing: 6px;
-        HorizontalLayout {
-            alignment: center;
-            Rectangle {
-                width: 48px;
-                height: 48px;
-                border-radius: 24px;
-                background: ta.pressed ? (root.first ? PlentyTheme.accent.darker(0.2) : PlentyTheme.card.mix(PlentyTheme.text, 0.88)) : (root.first ? PlentyTheme.accent : PlentyTheme.card);
-                border-width: root.first ? 0px : 1px;
-                border-color: PlentyTheme.quiet.with-alpha(0.45);
-                Image { source: root.icon; colorize: root.first ? PlentyTheme.on-accent : PlentyTheme.text-accent; width: 24px; height: 24px; accessible-role: none; }
-            }
-        }
-        Text { text: root.label; color: PlentyTheme.text; font-size: 0.929rem; horizontal-alignment: center; overflow: elide; accessible-role: none; }
-    }
-    ta := TouchArea { clicked => { root.clicked(); } }
-}
-
-// A header card (Standard §0b.3): everything centred; the picture 72 px, the name big and bold, one quiet line under
-// it, then up to three round shortcuts. A call's page and a contact's page both open with it.
-component TalkHeaderCard inherits Card {
-    in property <image> photo;
-    in property <bool> has-photo;
-    in property <string> initial;
-    in property <color> colour;
-    in property <color> ink;
-    in property <string> name;
-    in property <string> line;
-    in property <[CardShortcut]> shortcuts;
-    callback shortcut(int);
-    VerticalLayout {
-        padding: 16px;
-        spacing: 6px;
-        HorizontalLayout {
-            alignment: center;
-            Person { photo: root.photo; has-photo: root.has-photo; initial: root.initial; colour: root.colour; ink: root.ink; size: 72px; }
-        }
-        Text { text: root.name; color: PlentyTheme.text; font-size: 1.429rem; font-weight: 700; horizontal-alignment: center; wrap: word-wrap; }
-        if root.line != "": Text { text: root.line; color: PlentyTheme.quiet; font-size: 1.071rem; horizontal-alignment: center; wrap: word-wrap; }
-        if root.shortcuts.length > 0: HorizontalLayout {
-            alignment: center;
-            spacing: 8px;
-            padding-top: 10px;
-            for sc[i] in root.shortcuts: HeaderShortcut { icon: sc.icon; label: sc.label; first: i == 0; clicked => { root.shortcut(i); } }
-        }
-    }
-}
 // A dialpad match.
 export struct EditLine { key: string, label: string, value: string, kind: string, on: bool }
 
@@ -235,7 +173,6 @@ export component TalkWindow inherits PlentyWindow {
     callback conv-call();
     // the conversation's ⋮ (TD-06: Mute, Pin, Archive, Search in conversation, Scheduled texts, Block, This is a scam,
     // Delete conversation), and its search (Search in conversation: only the texts with the words show)
-    callback conv-menu();
     in-out property <bool> conv-searching;
     in-out property <string> conv-search;
     callback conv-searched(string);
@@ -255,7 +192,7 @@ export component TalkWindow inherits PlentyWindow {
     // the contact's page (TD 7): the number under the name, the header card's shortcuts (Call, Text, Email), and
     // its top bar's ⋮ (Share by QR code, Pin or Unpin, Block, Delete)
     in property <string> person-line;
-    in property <[CardShortcut]> person-shortcuts;
+    in property <[HeaderShortcut]> person-shortcuts;
     callback person-shortcut(int);
     callback person-menu();
     callback detail-text(int);
@@ -300,6 +237,13 @@ export component TalkWindow inherits PlentyWindow {
     in property <string> bar-time;
     in property <bool> bar-muted;
     in property <bool> bar-speaker;
+    // the person on the call bar (Plenty Core 0.34.1): their initial on their colour
+    in property <string> bar-initial;
+    in property <color> bar-colour: #8D99AE;
+    in property <color> bar-ink: #000000;
+    // the band shows on this screen: the top bar under it leaves the status bar's room to the band
+    property <bool> band-here: root.bar-shown && (root.screen == 3 || root.screen == 4 || root.screen == 5 || root.screen == 6 || root.screen == 11);
+    changed band-here => { PlentyTheme.call-band = self.band-here; }
     in property <string> bar-spoken;
     in property <string> w-mute;
     in property <string> w-speaker;
@@ -443,11 +387,19 @@ export component TalkWindow inherits PlentyWindow {
     in property <string> list-card-initial;
     in property <color> list-card-colour;
     in property <color> list-card-ink;
-    in property <[CardShortcut]> list-shortcuts;
+    in property <[HeaderShortcut]> list-shortcuts;
     in property <bool> list-has-menu;
     callback list-shortcut(int);
     callback list-menu();
     callback conv-info();
+    // the conversation's ⋮ rows (TD-06), and the person's picture in its top bar
+    in property <[MenuItem]> conv-more;
+    callback conv-more-picked(string);
+    in property <image> conv-photo;
+    in property <bool> conv-has-photo;
+    in property <string> conv-initial;
+    in property <color> conv-colour: #8D99AE;
+    in property <color> conv-ink: #000000;
     callback person-timeline();
     callback chip-held(int);
     // a call's note
@@ -564,6 +516,13 @@ export component TalkWindow inherits PlentyWindow {
         // on the left (with only a width, Slint centred it over the right column: the Pixel sideways, 19 Dec)
         x: 0px;
         width: root.left ? root.list-width : root.width;
+        // the call band at the very top (DB-02), above the top bar
+        if root.bar-shown: CallBar {
+            title: root.bar-title; time: root.bar-time; muted: root.bar-muted; speaker: root.bar-speaker;
+            initial: root.bar-initial; colour: root.bar-colour; ink: root.bar-ink;
+            mute-label: root.w-mute; speaker-label: root.w-speaker; end-label: root.w-end; open-spoken: root.bar-spoken;
+            open => { root.bar-open(); } mute => { root.bar-mute(); } speaker-pressed => { root.bar-speaker-pressed(); } end => { root.bar-end(); }
+        }
         TopBar {
             title: root.tab-title;
             // nothing here yet: one line and one button, no search (Standard §5.1)
@@ -586,11 +545,6 @@ export component TalkWindow inherits PlentyWindow {
             action(id) => {
                 if (id == "voicemail") { root.open-voicemail(); } else { root.open-settings(); }
             }
-        }
-        if root.bar-shown && !root.beside: CallBar {
-            title: root.bar-title; time: root.bar-time; muted: root.bar-muted; speaker: root.bar-speaker;
-            mute-label: root.w-mute; speaker-label: root.w-speaker; end-label: root.w-end; open-spoken: root.bar-spoken;
-            open => { root.bar-open(); } mute => { root.bar-mute(); } speaker-pressed => { root.bar-speaker-pressed(); } end => { root.bar-end(); }
         }
         Rectangle {
             vertical-stretch: 1;
@@ -642,6 +596,8 @@ export component TalkWindow inherits PlentyWindow {
                         initial: m.initial; colour: m.colour; ink: m.ink;
                         title: m.title; strong: m.unread;
                         value: m.time; value-accent: m.unread;
+                        // the unread count under the time (Plenty Core 0.34.1, TD-03)
+                        count: m.count; count-spoken: m.count-spoken;
                         line: m.snippet; warning: m.warning; note: m.code;
                         spoken: m.spoken; spaced: true;
                         tapped => { root.conversation-tapped(i); }
@@ -678,12 +634,18 @@ export component TalkWindow inherits PlentyWindow {
     }
 
     if root.screen == 4: VerticalLayout {
-        TopBar { title: root.w-dialpad; back: true; go-back => { root.sub-back(); } }
-        if root.bar-shown: CallBar {
+        // the call band at the very top (DB-02); beside the tabs, its colour carried across the top
+        if root.bar-shown && !root.beside: CallBar {
             title: root.bar-title; time: root.bar-time; muted: root.bar-muted; speaker: root.bar-speaker;
+            initial: root.bar-initial; colour: root.bar-colour; ink: root.bar-ink;
             mute-label: root.w-mute; speaker-label: root.w-speaker; end-label: root.w-end; open-spoken: root.bar-spoken;
             open => { root.bar-open(); } mute => { root.bar-mute(); } speaker-pressed => { root.bar-speaker-pressed(); } end => { root.bar-end(); }
         }
+        if root.bar-shown && root.beside: Rectangle {
+            height: PlentyTheme.inset-top + PlentyTheme.touch + 8px;
+            background: root.bar-muted ? PlentyTheme.call-muted : PlentyTheme.call;
+        }
+        TopBar { title: root.w-dialpad; back: true; go-back => { root.sub-back(); } }
         ScrollView {
             vertical-stretch: 1;
             VerticalLayout {
@@ -739,6 +701,17 @@ export component TalkWindow inherits PlentyWindow {
     if root.screen == 5: VerticalLayout {
         x: root.beside ? root.list-width + 1px : 0px;
         width: root.beside ? root.width - root.list-width - 1px : root.width;
+        // the call band at the very top (DB-02); beside the tabs, its colour carried across the top
+        if root.bar-shown && !root.beside: CallBar {
+            title: root.bar-title; time: root.bar-time; muted: root.bar-muted; speaker: root.bar-speaker;
+            initial: root.bar-initial; colour: root.bar-colour; ink: root.bar-ink;
+            mute-label: root.w-mute; speaker-label: root.w-speaker; end-label: root.w-end; open-spoken: root.bar-spoken;
+            open => { root.bar-open(); } mute => { root.bar-mute(); } speaker-pressed => { root.bar-speaker-pressed(); } end => { root.bar-end(); }
+        }
+        if root.bar-shown && root.beside: Rectangle {
+            height: PlentyTheme.inset-top + PlentyTheme.touch + 8px;
+            background: root.bar-muted ? PlentyTheme.call-muted : PlentyTheme.call;
+        }
         TopBar {
             title: root.conv-title;
             subtitle: root.conv-line;
@@ -749,23 +722,23 @@ export component TalkWindow inherits PlentyWindow {
             search-hint: root.w-search;
             search <=> root.conv-search;
             searched(t) => { root.conv-searched(t); }
-            // the phone button, the person (their page), then the ⋮ with the rest (TD-06)
+            // the phone button, the person's picture (their page; Plenty Core 0.34.1's picture button), then the ⋮
+            // with the rest (TD-06)
             actions: root.can-call ? [
                 { kind: BarKind.own, id: "call", icon: @image-url("../../../plenty-core/crates/plenty-ui/ui/icons/call.svg"), label: root.w-call },
-                { kind: BarKind.own, id: "info", icon: @image-url("../../../plenty-core/crates/plenty-ui/ui/icons/person.svg"), label: root.w-details },
-                { kind: BarKind.own, id: "menu", icon: @image-url("../../../plenty-core/crates/plenty-ui/ui/icons/more.svg"), label: root.w-menu },
-            ] : [
-                { kind: BarKind.own, id: "info", icon: @image-url("../../../plenty-core/crates/plenty-ui/ui/icons/person.svg"), label: root.w-details },
-                { kind: BarKind.own, id: "menu", icon: @image-url("../../../plenty-core/crates/plenty-ui/ui/icons/more.svg"), label: root.w-menu },
-            ];
+            ] : [];
+            picture-label: root.w-details;
+            picture-id: "info";
+            picture: root.conv-photo;
+            has-picture: root.conv-has-photo;
+            picture-initial: root.conv-initial;
+            picture-colour: root.conv-colour;
+            picture-ink: root.conv-ink;
+            more: root.conv-more;
+            more-label: root.w-menu;
             action(id) => {
-                if (id == "call") { root.conv-call(); } else if (id == "menu") { root.conv-menu(); } else { root.conv-info(); }
+                if (id == "call") { root.conv-call(); } else if (id == "info") { root.conv-info(); } else { root.conv-more-picked(id); }
             }
-        }
-        if root.bar-shown: CallBar {
-            title: root.bar-title; time: root.bar-time; muted: root.bar-muted; speaker: root.bar-speaker;
-            mute-label: root.w-mute; speaker-label: root.w-speaker; end-label: root.w-end; open-spoken: root.bar-spoken;
-            open => { root.bar-open(); } mute => { root.bar-mute(); } speaker-pressed => { root.bar-speaker-pressed(); } end => { root.bar-end(); }
         }
         if root.conv-warning != "": Text { text: root.conv-warning; color: PlentyTheme.danger; font-weight: 600; horizontal-alignment: center; }
         ListView {
@@ -826,6 +799,17 @@ export component TalkWindow inherits PlentyWindow {
     if root.screen == 6: VerticalLayout {
         x: root.beside ? root.list-width + 1px : 0px;
         width: root.beside ? root.width - root.list-width - 1px : root.width;
+        // the call band at the very top (DB-02); beside the tabs, its colour carried across the top
+        if root.bar-shown && !root.beside: CallBar {
+            title: root.bar-title; time: root.bar-time; muted: root.bar-muted; speaker: root.bar-speaker;
+            initial: root.bar-initial; colour: root.bar-colour; ink: root.bar-ink;
+            mute-label: root.w-mute; speaker-label: root.w-speaker; end-label: root.w-end; open-spoken: root.bar-spoken;
+            open => { root.bar-open(); } mute => { root.bar-mute(); } speaker-pressed => { root.bar-speaker-pressed(); } end => { root.bar-end(); }
+        }
+        if root.bar-shown && root.beside: Rectangle {
+            height: PlentyTheme.inset-top + PlentyTheme.touch + 8px;
+            background: root.bar-muted ? PlentyTheme.call-muted : PlentyTheme.call;
+        }
         // TD 7: Edit and the ⋮ (Share by QR code, Pin or Unpin, Block, Delete); the header card's Call, Text and
         // Email; then a card for each part that has something in it
         TopBar {
@@ -840,21 +824,16 @@ export component TalkWindow inherits PlentyWindow {
                 if (id == "edit") { root.person-edit(); } else { root.person-menu(); }
             }
         }
-        if root.bar-shown: CallBar {
-            title: root.bar-title; time: root.bar-time; muted: root.bar-muted; speaker: root.bar-speaker;
-            mute-label: root.w-mute; speaker-label: root.w-speaker; end-label: root.w-end; open-spoken: root.bar-spoken;
-            open => { root.bar-open(); } mute => { root.bar-mute(); } speaker-pressed => { root.bar-speaker-pressed(); } end => { root.bar-end(); }
-        }
         ScrollView {
             vertical-stretch: 1;
             VerticalLayout {
                 padding: PlentyTheme.page-pad;
                 spacing: 0px;
                 alignment: start;
-                TalkHeaderCard {
+                HeaderCard {
                     photo: root.person-photo; has-photo: root.person-has-photo;
                     initial: root.person-initial; colour: root.person-colour; ink: root.person-ink;
-                    name: root.person-title; line: root.person-line;
+                    name: root.person-title; detail: root.person-line;
                     shortcuts: root.person-shortcuts;
                     shortcut(i) => { root.person-shortcut(i); }
                 }
@@ -1048,6 +1027,17 @@ export component TalkWindow inherits PlentyWindow {
     if root.screen == 11: VerticalLayout {
         x: root.beside ? root.list-width + 1px : 0px;
         width: root.beside ? root.width - root.list-width - 1px : root.width;
+        // the call band at the very top (DB-02); beside the tabs, its colour carried across the top
+        if root.bar-shown && !root.beside: CallBar {
+            title: root.bar-title; time: root.bar-time; muted: root.bar-muted; speaker: root.bar-speaker;
+            initial: root.bar-initial; colour: root.bar-colour; ink: root.bar-ink;
+            mute-label: root.w-mute; speaker-label: root.w-speaker; end-label: root.w-end; open-spoken: root.bar-spoken;
+            open => { root.bar-open(); } mute => { root.bar-mute(); } speaker-pressed => { root.bar-speaker-pressed(); } end => { root.bar-end(); }
+        }
+        if root.bar-shown && root.beside: Rectangle {
+            height: PlentyTheme.inset-top + PlentyTheme.touch + 8px;
+            background: root.bar-muted ? PlentyTheme.call-muted : PlentyTheme.call;
+        }
         TopBar {
             title: root.list-title;
             back: true;
@@ -1062,11 +1052,6 @@ export component TalkWindow inherits PlentyWindow {
             ] : [];
             action(id) => { root.list-menu(); }
         }
-        if root.bar-shown: CallBar {
-            title: root.bar-title; time: root.bar-time; muted: root.bar-muted; speaker: root.bar-speaker;
-            mute-label: root.w-mute; speaker-label: root.w-speaker; end-label: root.w-end; open-spoken: root.bar-spoken;
-            open => { root.bar-open(); } mute => { root.bar-mute(); } speaker-pressed => { root.bar-speaker-pressed(); } end => { root.bar-end(); }
-        }
         ScrollView {
             vertical-stretch: 1;
             VerticalLayout {
@@ -1075,10 +1060,10 @@ export component TalkWindow inherits PlentyWindow {
                 padding-left: PlentyTheme.page-pad;
                 padding-right: PlentyTheme.page-pad;
                 padding-top: PlentyTheme.page-pad;
-                TalkHeaderCard {
+                HeaderCard {
                     horizontal-stretch: 1;
                     initial: root.list-card-initial; colour: root.list-card-colour; ink: root.list-card-ink;
-                    name: root.list-card-name; line: root.list-card-line;
+                    name: root.list-card-name; detail: root.list-card-line;
                     shortcuts: root.list-shortcuts;
                     shortcut(i) => { root.list-shortcut(i); }
                 }

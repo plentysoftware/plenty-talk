@@ -638,6 +638,8 @@ pub struct ListRows {
     pub canonical: Vec<Row>,
     /// The conversations.
     pub convs: Vec<Row>,
+    /// The texts not read yet (their conversation only): the unread counts.
+    pub unread: Vec<Row>,
 }
 
 /// How long the screen took (0.23.1, TF-02 and TF-03): something marked (the start, a tab chosen) is logged once the
@@ -718,6 +720,7 @@ pub fn read_rows(
     if want.texts {
         r.canonical = query(&talk_logic::rows::canonical_query()).unwrap_or_default();
         r.convs = query(&talk_logic::rows::conversations_query()).unwrap_or_default();
+        r.unread = query(&talk_logic::rows::unread_query()).unwrap_or_default();
     }
     r
 }
@@ -741,10 +744,11 @@ pub fn fresh_from(rows: &ListRows, offset: i64, group: bool) -> Fresh {
             let calls = talk_logic::rows::calls_from_log(&rows.calls, |ms| civil(ms + offset).0);
             talk::calls::group(&calls, group)
         }),
-        convs: rows
-            .want
-            .texts
-            .then(|| talk_logic::rows::conversations_from_rows(&rows.convs, &rows.canonical)),
+        convs: rows.want.texts.then(|| {
+            let mut c = talk_logic::rows::conversations_from_rows(&rows.convs, &rows.canonical);
+            talk_logic::rows::count_unread(&mut c, &rows.unread);
+            c
+        }),
     }
 }
 
@@ -781,6 +785,7 @@ pub fn keep_rows(dir: &std::path::Path, rows: &ListRows) {
         "call_log": rows.calls,
         "canonical_rows": rows_value(&rows.canonical),
         "conversation_rows": rows_value(&rows.convs),
+        "unread_rows": rows_value(&rows.unread),
     });
     let path = dir.join(LISTS_CACHE);
     let part = dir.join(format!("{LISTS_CACHE}.part"));
@@ -829,6 +834,11 @@ pub fn kept_rows(dir: &std::path::Path, allowed: Want) -> Option<ListRows> {
         },
         convs: if want.texts {
             value_rows(v.get("conversation_rows"))
+        } else {
+            Vec::new()
+        },
+        unread: if want.texts {
+            value_rows(v.get("unread_rows"))
         } else {
             Vec::new()
         },
@@ -1457,6 +1467,16 @@ fn draw_tab(win: &TalkWindow, phone: &dyn AppPhone, u: &Ui) {
                                 day_label(c.date, now, offset)
                             }
                             .into(),
+                            count: if !c.read && c.unread > 0 {
+                                c.unread.to_string().into()
+                            } else {
+                                SharedString::new()
+                            },
+                            count_spoken: if !c.read && c.unread > 0 {
+                                fill("talk_new_count", &[&c.unread.to_string()]).into()
+                            } else {
+                                SharedString::new()
+                            },
                             unread: !c.read,
                             initial: initial.into(),
                             colour,
@@ -1933,6 +1953,21 @@ fn open_conversation(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, c: Conv
     let (_, colour, _) = person_line(u, &first, &title.join(", "));
     win.set_person_colour(colour);
     win.set_conv_title(title.join(", ").into());
+    // the person's picture in the top bar (Plenty Core 0.34.1): their photo, else their initial on their colour
+    let alone = c.numbers.len() == 1;
+    let (initial, colour, ink) = person_line(u, &first, &title.join(", "));
+    win.set_conv_initial(initial.into());
+    win.set_conv_colour(colour);
+    win.set_conv_ink(ink);
+    let photo = if alone {
+        u.contact_for(&first)
+            .and_then(|pc| more::photo_of(phone, &pc.contact.id))
+            .and_then(|b| more::image_of(&b, 96))
+    } else {
+        None
+    };
+    win.set_conv_has_photo(photo.is_some());
+    win.set_conv_photo(photo.unwrap_or_default());
     win.set_conv_line(talk::numbers::format_au(&first).into());
     win.set_bubbles(model(bubbles));
     // 0.20.4's five until the person changes the list; none when quick replies are off (DA-04)
@@ -1958,8 +1993,9 @@ fn open_conversation(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, c: Conv
     // and the list shows it read straight away (TD-03), before Android's store is read again
     let mut now_read = false;
     for x in u.convs.iter_mut() {
-        if x.thread == c.thread && c.thread > 0 && !x.read {
+        if x.thread == c.thread && c.thread > 0 && (!x.read || x.unread > 0) {
             x.read = true;
+            x.unread = 0;
             now_read = true;
         }
     }
@@ -1975,6 +2011,7 @@ fn open_conversation(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, c: Conv
         win.set_draft(text.into());
     }
     u.thread = Some(c);
+    menus::set_conversation_more(win, phone, u);
     mark_beside(win);
     u.before_sub = win.get_screen();
     win.set_screen(screen::CONVERSATION);
@@ -2054,11 +2091,11 @@ fn open_person(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, i: usize) {
             .unwrap_or_default()
             .into(),
     );
-    let mut shortcuts: Vec<(CardShortcut, String)> = Vec::new();
+    let mut shortcuts: Vec<(HeaderShortcut, String)> = Vec::new();
     if let Some(n) = &first {
         if u.f.calls() {
             shortcuts.push((
-                CardShortcut {
+                HeaderShortcut {
                     icon: icon("call"),
                     label: w("talk_call").into(),
                 },
@@ -2067,7 +2104,7 @@ fn open_person(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, i: usize) {
         }
         if u.f.texting() {
             shortcuts.push((
-                CardShortcut {
+                HeaderShortcut {
                     icon: icon("message"),
                     label: w("talk_text").into(),
                 },
@@ -2078,7 +2115,7 @@ fn open_person(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, i: usize) {
     if let Some(e) = c.contact.emails.first() {
         // Core has no envelope: the send arrow, as the contact card has used for Email
         shortcuts.push((
-            CardShortcut {
+            HeaderShortcut {
                 icon: icon("send"),
                 label: w("talk_email").into(),
             },
@@ -2275,6 +2312,40 @@ fn refresh_calls(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui) {
     }
 }
 
+/// The sound chooser (DB-01, Plenty Core 0.34.1's quick chooser): Phone and Speaker, each Bluetooth device by its
+/// own name, a wired headset when one's in; the one in use ticked. A tap moves the sound at once.
+fn sound_chooser(win: &TalkWindow, phone: &dyn AppPhone) {
+    let now = phone.calls_now();
+    let choices =
+        plenty_ui::people::sound_choices(&now.routes, &now.device_names(), &now.route, &now.device);
+    if choices.is_empty() {
+        return;
+    }
+    let items: Vec<MenuItem> = choices
+        .iter()
+        .map(|c| MenuItem {
+            title: c.title.clone().into(),
+            line: c.line.clone().into(),
+            ticked: c.chosen,
+            danger: false,
+        })
+        .collect();
+    let icons: Vec<slint::Image> = choices.iter().map(|c| icon(c.icon)).collect();
+    let routes: Vec<String> = choices.into_iter().map(|c| c.route).collect();
+    open_quick(
+        win,
+        plenty_ui::people::sound_title(),
+        items,
+        icons,
+        move |picked| {
+            let Some(r) = picked.and_then(|i| routes.get(i).cloned()) else {
+                return;
+            };
+            more::with_app(|_w, p, _s| p.route(&r));
+        },
+    );
+}
+
 fn refresh_call_state(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui) {
     let now = phone.calls_now();
     let calls = talk_logic::answers::bar_calls(&now, &|n: &str| u.name_for(n));
@@ -2299,7 +2370,12 @@ fn refresh_call_state(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui) {
             let (initial, colour, ink) = person_line(u, &number, &title);
             win.set_call_ringing(true);
             win.set_call_pad(false);
-            win.set_call_top(w("talk_incoming_call").into());
+            // Silence (a second call too, DB-05): the screen stays up and says so
+            win.set_call_top(if c.is_some_and(|c| c.silenced) {
+                plenty_ui::people::ringing_silenced().into()
+            } else {
+                w("talk_incoming_call").into()
+            });
             // the number under the name only when the name isn't the number itself (an unknown caller showed it twice)
             let known = u.name_for(&number).is_some();
             win.set_call_name(title.into());
@@ -2327,7 +2403,7 @@ fn refresh_call_state(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui) {
             let time = b.time.clone().unwrap_or_else(|| w("talk_calling"));
             win.set_bar_time(time.clone().into());
             win.set_bar_muted(now.muted);
-            win.set_bar_speaker(now.route == "speaker");
+            win.set_bar_speaker(plenty_ui::people::sound_away(&now.route));
             win.set_bar_spoken(talk_logic::answers::bar_spoken(&b.title, &time).into());
             win.set_call_top(time.into());
             // the person's name, or an unknown number written as numbers are everywhere else ("0400 000 111"), with
@@ -2345,7 +2421,12 @@ fn refresh_call_state(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui) {
                 talk::numbers::format_au(&number)
             };
             win.set_call_name(shown.clone().into());
-            win.set_bar_title(shown.into());
+            // the band: the person's picture and their short name (DB-02)
+            let (initial, colour, ink) = person_line(u, &number, &shown);
+            win.set_bar_initial(initial.into());
+            win.set_bar_colour(colour);
+            win.set_bar_ink(ink);
+            win.set_bar_title(u.short_for(&number).unwrap_or(shown).into());
             win.set_call_number(if known {
                 talk::numbers::format_au(&number).into()
             } else {
@@ -3610,8 +3691,8 @@ fn wire(win: &TalkWindow, phone: Rc<dyn AppPhone>, u: Shared) {
             w.set_draft(q);
         }
     }));
-    win.on_conv_menu(with!(|w, p, s| {
-        menus::conversation(&w, p, &s);
+    win.on_conv_more_picked(with1!(|w, p, s, id: SharedString| {
+        menus::conversation_picked(&w, p, &mut s, &id);
     }));
     win.on_conv_searched(with1!(|w, p, s, _t: SharedString| {
         if let Some(t) = s.thread.clone() {
@@ -3761,13 +3842,10 @@ fn wire(win: &TalkWindow, phone: Rc<dyn AppPhone>, u: Shared) {
         let _ = &s;
         p.mute(!w.get_bar_muted());
     }));
+    // Speaker on the call bar: where the sound goes (DB-01)
     win.on_bar_speaker_pressed(with!(|w, p, s| {
         let _ = &s;
-        p.route(if w.get_bar_speaker() {
-            "earpiece"
-        } else {
-            "speaker"
-        });
+        sound_chooser(&w, p);
     }));
     win.on_bar_open(with!(|w, p, s| {
         let _ = p;
@@ -3790,27 +3868,8 @@ fn wire(win: &TalkWindow, phone: Rc<dyn AppPhone>, u: Shared) {
                 w.set_call_pad_typed(SharedString::new());
                 w.set_call_pad(true);
             }
-            "speaker" => match talk_logic::answers::sound_places(&now) {
-                // a Bluetooth or wired headset too: where the sound goes, chosen
-                Some(places) => {
-                    let ids: Vec<String> = places.iter().map(|x| x.0.clone()).collect();
-                    shared_rows::choose(
-                        &w,
-                        &talk_logic::w("talk_sound_to"),
-                        places.into_iter().map(|x| x.1).collect(),
-                        move |_w, p, _s, i| {
-                            if let Some(r) = ids.get(i) {
-                                p.route(r);
-                            }
-                        },
-                    );
-                }
-                None => p.route(if now.route == "speaker" {
-                    "earpiece"
-                } else {
-                    "speaker"
-                }),
-            },
+            // where the sound goes (DB-01): Phone and Speaker, and Bluetooth or a headset when there's one
+            "speaker" => sound_chooser(&w, p),
             "hold" => {
                 let main = s.call_main.clone();
                 let held = now
