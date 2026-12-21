@@ -1,36 +1,15 @@
-# household-talk-0240: success
+# household-talk-0240: failure
 
-- commit: c44351842e4e67839a0b9a3c5c7f4dedb3643dcb
+- commit: 16dbf213e55dcb74053884edb0ec1f14c34364ef
 - ref: talk-0240
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50814808953
-- time: 2026-12-21T15:53:47Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50857593511
+- time: 2026-12-21T18:40:25Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
-walk: normal: Settings › Messages
-walk: normal: Settings › Messages › Show character count
-walk: normal: Settings › Messages › Use simple characters
-walk: normal: Settings › Messages › Enter key sends
-walk: normal: Settings › Messages › Delivery reports
-walk: normal: Settings › Messages › Send long texts as picture messages
-walk: normal: Settings › Messages › Send group texts as picture messages
-walk: normal: Settings › Messages › As big as my carrier allows
-walk: normal: Settings › Messages › Message preview, None
-walk: normal: Settings › Messages › On the lock screen, Everything (as the phone's own setting allows)
-walk: normal: Settings › Messages › Copy button for codes
-walk: normal: Settings › Messages › Tidy away codes after a day
-walk: normal: Settings › Messages › Offer quick replies
-walk: normal: Settings › Messages › Quick replies
-walk: normal: Settings › Messages › Quick replies › Add
-walk: normal: Settings › Messages › Quick replies › On my way,
-walk: normal: Settings › Messages › Quick replies › Running late, be there soon,
-walk: normal: Settings › Messages › Quick replies › Move down
-walk: normal: Settings › Messages › Quick replies › Move up
-walk: normal: Settings › Messages › Quick replies › Sounds good,
-walk: normal: Settings › Messages › Quick replies › Thanks!,
 walk: normal: Settings › Messages › Archived conversations
 walk: normal: Settings › Messages › Keep chats archived
 walk: normal: Settings › Messages › Use the recycle bin
@@ -100,15 +79,18 @@ walk: normal: Settings › Accessibility › Messages stay longer. Short message
 walk: normal: Settings › Accessibility › Messages stay longer
 walk: normal: Settings › Accessibility › Phone's accessibility settings
 walk: normal: Settings › Language and region
+walk: normal: Settings › Language and region › Language, English
+walk: normal: Settings › Language and region › Region, As the phone: Australia
+walk: normal: Settings › Language and region › Format
+walk: normal: Settings › Language and region › Format › Units, Region default: Metric
+walk: normal: Settings › Language and region › Format › Temperature, Region default: Celsius (°C)
+walk: normal: Settings › Language and region › Format › Currency, Region default: AUD
+walk: normal: Settings › Language and region › Format › Thousands marks, $1,234.00
+walk: normal: Settings › Language and region › Format › Energy, Region default: Kilojoules (kJ)
+walk: normal: Settings › Language and region › Format › Date format, Region default: 21/12/2026
+walk: normal: Settings › Language and region › Format › Time format, Region default: 12-hour
+walk: normal: Settings › Language and region › Format › First day of the week, Region default: Monday
 walk: normal: Settings › Format
-walk: normal: Settings › Format › Units, Region default: Metric
-walk: normal: Settings › Format › Temperature, Region default: Celsius (°C)
-walk: normal: Settings › Format › Currency, Region default: AUD
-walk: normal: Settings › Format › Thousands marks, $1,234.00
-walk: normal: Settings › Format › Energy, Region default: Kilojoules (kJ)
-walk: normal: Settings › Format › Date format, Region default: 21/12/2026
-walk: normal: Settings › Format › Time format, Region default: 12-hour
-walk: normal: Settings › Format › First day of the week, Region default: Monday
 walk: normal: Settings › Privacy and security
 walk: normal: Settings › Privacy and security › App lock, Off
 walk: normal: Settings › Privacy and security › Hide from screenshots
@@ -129,5 +111,23 @@ walk: normal: Settings › About › Made by, Plenty Software
 walk: normal: Settings › About › What's new
 walk: normal: Settings › About › Privacy
 walk: normal: Settings › Plenty Software
-144 screenshots, 0 problems: out-reinstall/report.md
+PROBLEM: normal: Settings › Format › Units, Region default: Metric: seen, never walked (picture 164.png)
+PROBLEM: normal: Settings › Format › Temperature, Region default: Celsius (°C): seen, never walked (picture 165.png)
+PROBLEM: normal: Settings › Format › Currency, Region default: AUD: seen, never walked (picture 166.png)
+PROBLEM: normal: Settings › Format › Thousands marks, $1,234.00: seen, never walked (picture 167.png)
+PROBLEM: normal: Settings › Format › Energy, Region default: Kilojoules (kJ): seen, never walked (picture 168.png)
+PROBLEM: normal: Settings › Format › Date format, Region default: 21/12/2026: seen, never walked (picture 169.png)
+PROBLEM: normal: Settings › Format › Time format, Region default: 12-hour: seen, never walked (picture 170.png)
+PROBLEM: normal: Settings › Format › First day of the week, Region default: Monday: seen, never walked (picture 171.png)
+looks at the screen: 1598; shard 1 of 1 walked 22 of the 22 top-level Settings rows it saw
+171 screenshots, 8 problems: out/report.md
+Every problem found (8, each printed as PROBLEM when found):
+  1. normal: Settings › Format › Units, Region default: Metric: seen, never walked (picture 164.png)
+  2. normal: Settings › Format › Temperature, Region default: Celsius (°C): seen, never walked (picture 165.png)
+  3. normal: Settings › Format › Currency, Region default: AUD: seen, never walked (picture 166.png)
+  4. normal: Settings › Format › Thousands marks, $1,234.00: seen, never walked (picture 167.png)
+  5. normal: Settings › Format › Energy, Region default: Kilojoules (kJ): seen, never walked (picture 168.png)
+  6. normal: Settings › Format › Date format, Region default: 21/12/2026: seen, never walked (picture 169.png)
+  7. normal: Settings › Format › Time format, Region default: 12-hour: seen, never walked (picture 170.png)
+  8. normal: Settings › Format › First day of the week, Region default: Monday: seen, never walked (picture 171.png)
 ```
