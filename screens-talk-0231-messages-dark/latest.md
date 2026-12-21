@@ -1,15 +1,23 @@
 # screens-talk-0231-messages-dark: success
 
-- commit: 59706d83d12c45dae509ab904051c1da2db50787
+- commit: ba922b4684e35c14becb579ff7ed1999be7b7c0b
 - ref: talk-0231
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50744216794
-- time: 2026-12-21T07:34:02Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50760974649
+- time: 2026-12-21T09:27:38Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
+walk: dark: Settings › Your data › Transfer between devices › From a file
+walk: dark: Settings › Your data › What's stored
+walk: dark: Settings › Backups
+walk: dark: Settings › Backups › Backup folder, Not chosen
+walk: dark: Settings › Backups › How often, Off
+walk: dark: Settings › Backups › Keep, The newest 7
+walk: dark: Settings › Backups › Password for backups
+walk: dark: Settings › Backups › Back up now, Never
 walk: dark: Settings › Recycle bin
 walk: dark: Settings › Recycle bin › Use the recycle bin
 walk: dark: Settings › Tabs
@@ -73,14 +81,6 @@ walk: dark: Settings › Permissions › Texts, Not allowed
 walk: dark: Settings › Permissions › Notifications, Allowed
 walk: dark: Settings › Permissions › App permissions
 walk: dark: Settings › Make it yours
-walk: dark: Settings › Make it yours › Theme, True black
-walk: dark: Settings › Make it yours › App colour
-walk: dark: Settings › Make it yours › Accent
-walk: dark: Settings › Make it yours › Same colours in every Plenty app
-walk: dark: Settings › Make it yours › Style, Plenty
-walk: dark: Settings › Make it yours › Corners, Round
-walk: dark: Settings › Make it yours › Spacing, Normal
-walk: dark: Settings › Make it yours › Names under the tabs, Always
 walk: dark: Settings › Accessibility
 walk: dark: Settings › Accessibility › Text size, Normal
 walk: dark: Settings › Accessibility › Bold text. Heavier letters everywhere, easier to read.
@@ -129,5 +129,5 @@ walk: dark: Settings › About › Made by, Plenty Software
 walk: dark: Settings › About › What's new
 walk: dark: Settings › About › Privacy
 walk: dark: Settings › Plenty Software
-124 screenshots, 0 problems: out/report.md
+117 screenshots, 0 problems: out/report.md
 ```
