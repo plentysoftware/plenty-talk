@@ -42,7 +42,7 @@ The app's language: en-AU.
   - Share: opened another app or Android's own screen
 - `017.png` large-text: Settings › Your data › Transfer between devices › Send to a device nearby (over the page)
   - Send to a device nearby: opened a dialog
-  - From a file: opened another app or Android's own screen
+  - From a file: did nothing on screen
 - `018.png` large-text: Settings › Your data › What's stored (over the page)
   - What's stored: opened a dialog
 - `019.png` large-text: Settings › Backups
@@ -82,7 +82,7 @@ The app's language: en-AU.
 - `035.png` large-text: Settings › Messages › Send group texts as picture messages (switched)
   - Send group texts as picture messages: switched on, then back
 - `036.png` large-text: Settings › Messages › As big as my carrier allows (switched)
-  - As big as my carrier allows: switched (no change shown), then back
+  - As big as my carrier allows: switched on, then back
 - `037.png` large-text: Settings › Messages › On the lock screen, Everything (as the phone's own setting allows) (over the page)
   - On the lock screen, Everything (as the phone's own setting allows): opened a dialog
 - `038.png` large-text: Settings › Messages › Copy button for codes (switched)
@@ -149,7 +149,7 @@ The app's language: en-AU.
 - `067.png` large-text: Settings › Blocking and scams › Check calls and texts for scams (switched)
   - Check calls and texts for scams: switched on, then back
 - `068.png` large-text: Settings › Blocking and scams › Send scam numbers to voicemail (switched)
-  - Send scam numbers to voicemail: switched (no change shown), then back
+  - Send scam numbers to voicemail: switched on, then back
 - `069.png` large-text: Settings › Accounts
   - Accounts: opened Accounts
 - `070.png` large-text: Settings › Accounts › This phone, 0 shown (over the page)
@@ -204,7 +204,7 @@ The app's language: en-AU.
 - `091.png` large-text: Settings › Accessibility › Show ticks on switches (switched)
   - Show ticks on switches: switched on, then back
 - `092.png` large-text: Settings › Accessibility › Bigger buttons. Every button, tab and row at least finger-sized. (switched)
-  - Bigger buttons. Every button, tab and row at least finger-sized.: switched (no change shown), then back
+  - Bigger buttons. Every button, tab and row at least finger-sized.: switched on, then back
 - `093.png` large-text: Settings › Accessibility › Bigger buttons (switched)
   - Bigger buttons: switched on, then back
 - `094.png` large-text: Settings › Accessibility › No swiping. Nothing happens by swiping; use the buttons instead. (switched)
@@ -212,7 +212,7 @@ The app's language: en-AU.
 - `095.png` large-text: Settings › Accessibility › No swiping (switched)
   - No swiping: switched on, then back
 - `096.png` large-text: Settings › Accessibility › Less motion (switched)
-  - Less motion: switched (no change shown), then back
+  - Less motion: switched on, then back
 - `097.png` large-text: Settings › Accessibility › Messages stay longer. Short messages at the bottom of the screen stay longer. (switched)
   - Messages stay longer. Short messages at the bottom of the screen stay longer.: switched on, then back
 - `098.png` large-text: Settings › Accessibility › Messages stay longer (switched)
