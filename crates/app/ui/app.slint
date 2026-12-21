@@ -396,6 +396,10 @@ export component TalkWindow inherits PlentyWindow {
     in property <[MenuItem]> conv-more;
     in-out property <int> conv-search-focus;
     callback conv-more-picked(string);
+    // a hold on a row of the tabs (Plenty Core 0.34.1's PeopleRow hold): its menu
+    callback call-held(int);
+    callback conversation-held(int);
+    callback contact-held(int);
     in property <image> conv-photo;
     in property <bool> conv-has-photo;
     in property <string> conv-initial;
@@ -587,6 +591,8 @@ export component TalkWindow inherits PlentyWindow {
                             has-action: true; action-icon: @image-url("../../../plenty-core/crates/plenty-ui/ui/icons/call.svg"); action-label: root.w-call;
                             spoken: c.spoken; spaced: true;
                             tapped => { root.call-tapped(i); }
+                            has-hold: true;
+                            held => { root.call-held(i); }
                             action => { root.call-back(i); }
                         }
                     }
@@ -602,6 +608,8 @@ export component TalkWindow inherits PlentyWindow {
                         line: m.snippet; warning: m.warning; note: m.code;
                         spoken: m.spoken; spaced: true;
                         tapped => { root.conversation-tapped(i); }
+                        has-hold: true;
+                        held => { root.conversation-held(i); }
                     }
                 }
                 if root.empty-line == "" && root.tab-kind == 2: ListView {
@@ -619,6 +627,8 @@ export component TalkWindow inherits PlentyWindow {
                             title: p.title; marked: p.emergency; mark-label: root.w-emergency-mark;
                             line: p.line; spaced: true;
                             tapped => { root.contact-tapped(i); }
+                            has-hold: true;
+                            held => { root.contact-held(i); }
                         }
                     }
                 }

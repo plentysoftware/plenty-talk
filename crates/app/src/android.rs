@@ -433,6 +433,18 @@ impl AppPhone for Android {
     fn new_opening(&self) -> Option<Option<String>> {
         plenty_shell::widget::took_new_intent(self.0).then(|| opening(self.0))
     }
+    fn conversation_unread(&self, thread: i64) {
+        let th = thread.to_string();
+        let mut v = Map::new();
+        v.insert("read".into(), json!(0));
+        let _ = rows::update(
+            self.0,
+            "content://sms",
+            &v,
+            "_id = (SELECT MAX(_id) FROM sms WHERE thread_id = ? AND type = 1)",
+            &[&th],
+        );
+    }
     fn conversation_read(&self, address: &str) {
         mark_read(self.0, address);
         let _ = plenty_shell::notify::cancel(self.0, text_note(address));

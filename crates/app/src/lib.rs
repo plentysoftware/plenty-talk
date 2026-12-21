@@ -127,6 +127,8 @@ pub trait AppPhone {
     }
     /// A conversation opened: its texts from `address` marked read in Android's store, and its notification gone.
     fn conversation_read(&self, _address: &str) {}
+    /// Mark as unread (a conversation row's hold menu): its newest text in becomes unread again in Android's store.
+    fn conversation_unread(&self, _thread: i64) {}
     /// Where the app was asked to open since it was last asked, when Android handed it a new intent while it was
     /// open (see [`go_to`]); `None` when nothing new came.
     fn new_opening(&self) -> Option<Option<String>> {
@@ -3570,6 +3572,38 @@ fn wire(win: &TalkWindow, phone: Rc<dyn AppPhone>, u: Shared) {
             .cloned();
         if let Some(c) = c {
             open_conversation(&w, p, &mut s, c);
+        }
+    }));
+    // a hold on a row: the same choices as its page, in Plenty Core's hold menu
+    win.on_call_held(with1!(|w, p, s, i: i32| {
+        let at = call_indexes(&s, &w).get(i as usize).copied();
+        let title = w
+            .get_calls()
+            .iter()
+            .nth(i as usize)
+            .map(|c| c.title.to_string())
+            .unwrap_or_default();
+        if let Some(at) = at {
+            menus::call_row(&w, p, &s, at, &title);
+        }
+    }));
+    win.on_conversation_held(with1!(|w, p, s, i: i32| {
+        let at = conv_indexes(&s, &w).get(i as usize).copied();
+        let title = w
+            .get_conversations()
+            .iter()
+            .nth(i as usize)
+            .map(|c| c.title.to_string())
+            .unwrap_or_default();
+        if let Some(at) = at {
+            menus::conversation_row(&w, p, &s, at, &title);
+        }
+    }));
+    win.on_contact_held(with1!(|w, p, s, i: i32| {
+        let _ = p;
+        let idx = contact_indexes(&s, &w);
+        if let Some(c) = idx.get(i as usize).copied() {
+            menus::contact_row(&w, &s, c);
         }
     }));
     win.on_open_archive(with!(|w, p, s| {

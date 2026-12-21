@@ -596,6 +596,8 @@ const WORDS: &[(&str, &str)] = &[
     ("talk_quick_replies_full", "You can keep up to 10 quick replies. Remove one to add another."),
     ("talk_move_up", "Move up"),
     ("talk_move_down", "Move down"),
+    ("talk_add_to_contacts", "Add to contacts"),
+    ("talk_mark_unread", "Mark as unread"),
     ("talk_new_count", "%1$s new"),
     ("talk_no_one_matches", "No one matches \u{201c}%1$s\u{201d}."),
 ];

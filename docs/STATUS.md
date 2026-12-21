@@ -34,8 +34,10 @@ Built from the inbox's `4-Apps/Talk/` design 1.0.0 with its approval (DA-01 to D
 - Back from a conversation opened from a contact's page went to the tabs: it goes back to the page; Back from a contact or a conversation opened from a call's page goes back to that page; a page drawn again in place (a search, a pin) keeps where Back goes.
 - The message box sat under Android's gesture bar: it keeps above it (and above the keyboard while it's up).
 
+**Round 4 (Core pinned at `core-0341` 6c0906d):** holding a row opens Plenty Core's hold menu, titled with the row's name: a call (Call, Text, Copy number, Add to contacts for someone unknown, Block or Unblock, Delete), a conversation (Pin or Unpin, Mark as read or Mark as unread, Mute or Unmute, Archive, Delete) and a contact (Call, Text, Pin or Unpin, Share, Delete). Mark as unread makes the newest text in unread again in Android's store (only the default texting app may).
+
 **Still waiting on Plenty Core:**
-- **asked of Core:** a `held` callback on PeopleRow, for the hold menus on call rows (Call, Text, Copy number, Add to contacts, Block, Delete), conversation rows (Pin, Mark as read or unread, Mute, Archive, Delete) and contact rows (Call, Text, Pin, Share, Delete). PeopleRow has no hold in 0.34.1's L1 either; pinned people already have theirs.
+- (done in round 4) the row hold menus, on Core's PeopleRow `has-hold`/`held()` (core-0341 6c0906d).
 - the app's Text size on top of the phone's (L2.1) and row lines in Settings (L2.3).
 - Release: only on the tag `v0.34.1`.
 

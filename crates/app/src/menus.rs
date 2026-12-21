@@ -123,11 +123,214 @@ pub(crate) fn run(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, what: &str
             crate::lists::act(win, phone, u, what);
             say(win, &w("talk_unmuted_done"));
         }
+        // a conversation row's hold: read or unread, here and in Android's store
+        "conv_read" | "conv_unread" => {
+            if let Ok(t) = arg.parse::<i64>() {
+                let read = verb == "conv_read";
+                let numbers = u
+                    .convs
+                    .iter()
+                    .find(|c| c.thread == t)
+                    .map(|c| c.numbers.clone())
+                    .unwrap_or_default();
+                if read {
+                    for n in &numbers {
+                        phone.conversation_read(n);
+                    }
+                } else {
+                    phone.conversation_unread(t);
+                }
+                for c in u.convs.iter_mut().filter(|c| c.thread == t) {
+                    c.read = read;
+                    c.unread = if read { 0 } else { c.unread.max(1) };
+                }
+                u.forget_built();
+            }
+        }
+        // a contact row's hold: Share and Delete are the contact page's, for that person
+        "share_qr_of" | "delete_contact_of" => {
+            if let Ok(i) = arg.parse::<usize>() {
+                u.person = Some(i);
+                if verb == "share_qr_of" {
+                    crate::people::detail(win, phone, u, "qr");
+                } else {
+                    crate::more::delete_contact(win, phone, u, i);
+                }
+            }
+        }
         "photos" => crate::more::attach_photo(phone),
         "camera" => crate::more::attach_camera(win, phone),
         "files" => crate::more::attach_file(phone),
         _ => crate::lists::act(win, phone, u, what),
     }
+    // a hold on a tab's row: the tab drawn again with what changed
+    if win.get_screen() == screen::TABS {
+        u.forget_built();
+        crate::show_tab(win, phone, u);
+    }
+}
+
+/// Opens a held row's menu (Plenty Core's `open_hold`, titled with the row's name).
+fn hold(win: &TalkWindow, title: &str, rows: Vec<MenuChoice>) {
+    let items: Vec<MenuItem> = rows
+        .iter()
+        .map(|r| MenuItem {
+            title: r.title.clone().into(),
+            line: SharedString::new(),
+            ticked: false,
+            danger: r.danger,
+        })
+        .collect();
+    let acts: Vec<String> = rows.into_iter().map(|r| r.act).collect();
+    crate::open_hold(win, title, items, move |picked| {
+        let Some(act) = picked.and_then(|i| acts.get(i).cloned()) else {
+            return;
+        };
+        crate::more::with_app(|w, p, s| run(w, p, s, &act));
+    });
+}
+
+/// Holding a call row: Call, Text, Copy number, Add to contacts (someone unknown), Block or Unblock, Delete.
+pub(crate) fn call_row(win: &TalkWindow, phone: &dyn AppPhone, u: &Ui, at: usize, title: &str) {
+    let Some(n) = u
+        .lines
+        .get(at)
+        .and_then(|g| g.first())
+        .map(|c| c.number.clone())
+    else {
+        return;
+    };
+    let mut rows = Vec::new();
+    if !talk::numbers::hidden(&n) {
+        if u.f.calls() {
+            rows.push(MenuChoice::new(
+                &w("talk_call"),
+                &format!("call:{n}"),
+                false,
+            ));
+        }
+        if u.f.texting() {
+            rows.push(MenuChoice::new(
+                &w("talk_text"),
+                &format!("text:{n}"),
+                false,
+            ));
+        }
+        rows.push(MenuChoice::new(
+            &w("talk_copy_number_long"),
+            &format!("copy:{n}"),
+            false,
+        ));
+        if u.contact_for(&n).is_none() {
+            rows.push(MenuChoice::new(
+                &w("talk_add_to_contacts"),
+                &format!("add_contact:{n}"),
+                false,
+            ));
+        }
+        let blocked = phone
+            .blocked()
+            .unwrap_or_default()
+            .iter()
+            .any(|b| talk::numbers::same(b, &n));
+        rows.push(if blocked {
+            MenuChoice::new(&w("talk_unblock"), &format!("unblock:{n}"), false)
+        } else {
+            MenuChoice::new(&w("talk_block"), &format!("block:{n}"), false)
+        });
+    }
+    rows.push(MenuChoice::new(
+        &w("talk_delete"),
+        &format!("delete_calls:{at}"),
+        true,
+    ));
+    hold(win, title, rows);
+}
+
+/// Holding a conversation row: Pin, Mark as read or unread, Mute, Archive, Delete.
+pub(crate) fn conversation_row(
+    win: &TalkWindow,
+    phone: &dyn AppPhone,
+    u: &Ui,
+    at: usize,
+    title: &str,
+) {
+    let Some(c) = u.convs.get(at) else {
+        return;
+    };
+    let t = c.thread;
+    if t <= 0 {
+        return;
+    }
+    let pinned = talk_logic::pages::pinned_conversations(&u.k).contains(&t);
+    let muted =
+        talk::extras::muted(&crate::lists::extras(u, "muted"), phone.now()).contains_key(&t);
+    let rows = vec![
+        if pinned {
+            MenuChoice::new(&w("talk_unpin"), &format!("unpin_conv:{t}"), false)
+        } else {
+            MenuChoice::new(&w("talk_pin"), &format!("pin_conv:{t}"), false)
+        },
+        if c.read {
+            MenuChoice::new(&w("talk_mark_unread"), &format!("conv_unread:{t}"), false)
+        } else {
+            MenuChoice::new(&w("talk_mark_read"), &format!("conv_read:{t}"), false)
+        },
+        if muted {
+            MenuChoice::new(&w("talk_unmute"), &format!("mute:{t}:0"), false)
+        } else {
+            MenuChoice::new(&w("talk_mute"), &format!("mute_ask:{t}"), false)
+        },
+        MenuChoice::new(&w("talk_archive"), &format!("archive:{t}"), false),
+        MenuChoice::new(&w("talk_delete"), &format!("delete_conv:{t}"), true),
+    ];
+    hold(win, title, rows);
+}
+
+/// Holding a contact row: Call, Text, Pin or Unpin, Share, Delete.
+pub(crate) fn contact_row(win: &TalkWindow, u: &Ui, i: usize) {
+    let Some(c) = u.contacts.get(i) else {
+        return;
+    };
+    let mut rows = Vec::new();
+    if let Some(n) = first_number(c) {
+        if u.f.calls() {
+            rows.push(MenuChoice::new(
+                &w("talk_call"),
+                &format!("call:{n}"),
+                false,
+            ));
+        }
+        if u.f.texting() {
+            rows.push(MenuChoice::new(
+                &w("talk_text"),
+                &format!("text:{n}"),
+                false,
+            ));
+        }
+    }
+    if !c.raw.is_empty() {
+        rows.push(if c.contact.starred {
+            MenuChoice::new(
+                &w("talk_unpin"),
+                &format!("unpin_person:{}", c.lookup),
+                false,
+            )
+        } else {
+            MenuChoice::new(&w("talk_pin"), &format!("pin_person:{}", c.lookup), false)
+        });
+    }
+    rows.push(MenuChoice::new(
+        &w("talk_share"),
+        &format!("share_qr_of:{i}"),
+        false,
+    ));
+    rows.push(MenuChoice::new(
+        &w("talk_delete"),
+        &format!("delete_contact_of:{i}"),
+        true,
+    ));
+    hold(win, &crate::short_name(u, c), rows);
 }
 
 fn say(win: &TalkWindow, words: &str) {
