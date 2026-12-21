@@ -24,6 +24,8 @@ Built from the inbox's `4-Apps/Talk/` design 1.0.0 with its approval (DA-01 to D
 - The conversation's top bar: call, the person's picture (their page), then Core's own ⋮ (TD-06).
 - Header cards are Core's HeaderCard; menus with a ticked row show the choice circle (Core).
 
+**Checks (round 2, c443518):** Build 50813110581 green; Screens 50814801798 green (all 24 walks; the phone timing job's first try was over, warm 1,113 ms, and its rerun was well under, warm 613 ms: the emulator varies, as on main's 0.23.1 run 50786325961, warm 1,121 ms); Household 50814808953 started by hand on the branch.
+
 **Still waiting on Plenty Core:**
 - **asked of Core:** a `held` callback on PeopleRow, for the hold menus on call rows (Call, Text, Copy number, Add to contacts, Block, Delete), conversation rows (Pin, Mark as read or unread, Mute, Archive, Delete) and contact rows (Call, Text, Pin, Share, Delete). PeopleRow has no hold in 0.34.1's L1 either; pinned people already have theirs.
 - the app's Text size on top of the phone's (L2.1) and row lines in Settings (L2.3).
@@ -56,6 +58,9 @@ Calls, texts and contacts in one app (Talk), or apart (Phone, Messages, Contacts
   - Deleting a contact from its ⋮ goes to the bin with Undo, as before (no extra question).
   - A call's page shows no call lengths: Talk's call list doesn't read them yet.
   - Turning quick replies off hides them in conversations and on an incoming call (Reply with a text opens the phone's own reply).
+  - The one-colour launcher icons: Talk, Phone, Messages and Contacts already have theirs (`ic_launcher_monochrome.xml`, from plenty-fdroid's `make_icons.py`), so the Logos folder's drafts, made for apps that lacked one, aren't swapped in.
+  - The call band on a wide screen with a page beside the tabs: the band sits over the tabs, and its colour carries across the top of the page beside them, so the status bar is one colour.
+  - The unread badge counts the unread texts in Android's store (one extra small query with the lists); the kept copy for the first frame keeps them too.
 - **0.24.0 design approved by Declan (21 Dec)** with changes, in the inbox's `4-Apps/Talk/20261221 Talk 0.24.0 design approval 1.0.0.md`: pinned people on every tab, synced through Android's starred flag; the original tab icons; names by nickname or first name (a setting); the family's choice circles; quick replies editable (up to 10, can be turned off); proportions as drawn. Built in 0.24.0 from that doc.
 - **TALK-05 held (coordinator, 20 Dec; Declan may override).** One home app holding every store for all four needs a Core "Talk family store" provider and a takeover pass (about 2 days of Core work and a Talk round). For now each app keeps its own bin, extras and settings.
 - **Colours and call notes** set in Contacts, Phone or Messages on Android's contacts and calls stay on that phone until TALK-05 (an overlay needs a new server collection).
