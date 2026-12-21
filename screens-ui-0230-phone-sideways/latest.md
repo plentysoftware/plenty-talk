@@ -1,15 +1,29 @@
 # screens-ui-0230-phone-sideways: success
 
-- commit: eebc18e3e1f845d8f1ed3e949d02add7536600c4
+- commit: 7b9d245758af555fd0928375c7264d00c8dcdc34
 - ref: ui-0230
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50656425842
-- time: 2026-12-20T18:21:42Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50706518022
+- time: 2026-12-21T02:09:06Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
+walk: sideways: Settings › Your data › Choose what to export
+walk: sideways: Settings › Your data › Choose what to import
+walk: sideways: Settings › Your data › Transfer between devices
+walk: sideways: Settings › Your data › Transfer between devices › Save to a folder
+walk: sideways: Settings › Your data › Transfer between devices › Share
+walk: sideways: Settings › Your data › Transfer between devices › Send to a device nearby
+walk: sideways: Settings › Your data › Transfer between devices › From a file
+walk: sideways: Settings › Your data › What's stored
+walk: sideways: Settings › Backups
+walk: sideways: Settings › Backups › Backup folder, Not chosen
+walk: sideways: Settings › Backups › How often, Off
+walk: sideways: Settings › Backups › Keep, The newest 7
+walk: sideways: Settings › Backups › Password for backups
+walk: sideways: Settings › Backups › Cancel
 walk: sideways: Settings › Backups › Back up now, Never
 walk: sideways: Settings › Recycle bin
 walk: sideways: Settings › Tabs
@@ -24,15 +38,6 @@ walk: sideways: Settings › Calls and dialpad › Turn the screen off at your e
 walk: sideways: Settings › Calls and dialpad › Tap to answer
 walk: sideways: Settings › Calls and dialpad › Incoming calls full screen
 walk: sideways: Settings › Calls and dialpad › Speed dial
-walk: sideways: Settings › Calls and dialpad › Speed dial › Set
-walk: sideways: Settings › Calls and dialpad › Speed dial › 2, Not set
-walk: sideways: Settings › Calls and dialpad › Speed dial › 3, Not set
-walk: sideways: Settings › Calls and dialpad › Speed dial › 4, Not set
-walk: sideways: Settings › Calls and dialpad › Speed dial › 5, Not set
-walk: sideways: Settings › Calls and dialpad › Speed dial › 6, Not set
-walk: sideways: Settings › Calls and dialpad › Speed dial › 7, Not set
-walk: sideways: Settings › Calls and dialpad › Speed dial › 8, Not set
-walk: sideways: Settings › Calls and dialpad › Speed dial › 9, Not set
 walk: sideways: Settings › Calls and dialpad › Open the dialpad when the app opens
 walk: sideways: Settings › Calls and dialpad › Hide dialpad numbers
 walk: sideways: Settings › Calls and dialpad › Vibrate on key press
@@ -40,19 +45,14 @@ walk: sideways: Settings › Calls and dialpad › Key tones
 walk: sideways: Settings › Voicemail
 walk: sideways: Settings › Voicemail › Voicemail messages
 walk: sideways: Settings › Contacts
-walk: sideways: Settings › Contacts › Tapping a contact, Opens their page
-walk: sideways: Settings › Contacts › Import contacts from a file
-walk: sideways: Settings › Contacts › Merge duplicate contacts
-walk: sideways: Settings › Contacts › Show private contacts
-walk: sideways: Settings › Contacts › Start names with surname
-walk: sideways: Settings › Contacts › Format phone numbers
-walk: sideways: Settings › Contacts › Only contacts with numbers
-walk: sideways: Settings › Contacts › Show contact photos
-walk: sideways: Settings › Contacts › Show numbers in the list
-walk: sideways: Settings › Contacts › Emergency contacts
-walk: sideways: Settings › Contacts › Birthdays in Plenty Calendar
-walk: sideways: Settings › Contacts › Find duplicates
 walk: sideways: Settings › Blocking and scams
+walk: sideways: Settings › Blocking and scams › Blocked numbers
+walk: sideways: Settings › Blocking and scams › Import blocked numbers
+walk: sideways: Settings › Blocking and scams › Block numbers not in contacts
+walk: sideways: Settings › Blocking and scams › Block hidden numbers
+walk: sideways: Settings › Blocking and scams › Silence unknown callers
+walk: sideways: Settings › Blocking and scams › Check calls and texts for scams
+walk: sideways: Settings › Blocking and scams › Send scam numbers to voicemail
 walk: sideways: Settings › Accounts
 walk: sideways: Settings › Accounts › This phone, 0 shown
 walk: sideways: Settings › Accounts › This phone, Hidden
@@ -98,7 +98,7 @@ walk: sideways: Settings › Language and region › Format › Temperature, Reg
 walk: sideways: Settings › Language and region › Format › Currency, Region default: AUD
 walk: sideways: Settings › Language and region › Format › Thousands marks, $1,234.00
 walk: sideways: Settings › Language and region › Format › Energy, Region default: Kilojoules (kJ)
-walk: sideways: Settings › Language and region › Format › Date format, Region default: 20/12/2026
+walk: sideways: Settings › Language and region › Format › Date format, Region default: 21/12/2026
 walk: sideways: Settings › Language and region › Format › Time format, Region default: 12-hour
 walk: sideways: Settings › Language and region › Format › First day of the week, Region default: Monday
 walk: sideways: Settings › Format
@@ -117,12 +117,12 @@ walk: sideways: Settings › Help › How do I get updates?
 walk: sideways: Settings › Help › More help on the web
 walk: sideways: Settings › About
 walk: sideways: Settings › About › App version, 0.23.0
-walk: sideways: Settings › About › Core version, 0.33.0
+walk: sideways: Settings › About › Core version, 0.34.0
 walk: sideways: Settings › About › Made by, Plenty Software
 walk: sideways: Settings › About › What's new
 walk: sideways: Settings › About › Privacy
 walk: sideways: Settings › Plenty Software
-110 screenshots, 0 problems: out/report.md
+100 screenshots, 0 problems: out/report.md
 OK
 call step: call-ringing.png
 OK
