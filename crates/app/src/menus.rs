@@ -330,7 +330,12 @@ pub(crate) fn contact_row(win: &TalkWindow, u: &Ui, i: usize) {
         &format!("delete_contact_of:{i}"),
         true,
     ));
-    hold(win, &crate::short_name(u, c), rows);
+    // titled with the whole name: the list shows two Alexes apart by it
+    hold(
+        win,
+        &c.contact.display(u.k.on("start_name_with_surname")),
+        rows,
+    );
 }
 
 fn say(win: &TalkWindow, words: &str) {

@@ -476,7 +476,7 @@ export component TalkWindow inherits PlentyWindow {
         else if (root.edit-asking) { root.edit-asking = false; }
         else if (root.screen == 9) { root.edit-back(); }
         else if (root.screen == 11) { root.list-back(); }
-        else if (root.screen == 5 && root.conv-searching) { root.conv-searching = false; root.conv-search = ""; root.conv-searched(""); }
+        else if (root.screen == 5 && root.conv-searching) { root.conv-searching = false; root.conv-search = ""; root.conv-searched(""); root.take-back-focus(); }
         else if (root.screen == 7 && root.call-pad) { root.call-pad = false; }
         else if (root.screen == 7) { root.call-back-to-app(); }
         else if (root.screen == 8) { root.settings-back(); }

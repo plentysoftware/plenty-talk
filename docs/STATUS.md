@@ -36,6 +36,8 @@ Built from the inbox's `4-Apps/Talk/` design 1.0.0 with its approval (DA-01 to D
 
 **Round 4 (Core pinned at `core-0341` 6c0906d):** holding a row opens Plenty Core's hold menu, titled with the row's name: a call (Call, Text, Copy number, Add to contacts for someone unknown, Block or Unblock, Delete), a conversation (Pin or Unpin, Mark as read or Mark as unread, Mute or Unmute, Archive, Delete) and a contact (Call, Text, Pin or Unpin, Share, Delete). Mark as unread makes the newest text in unread again in Android's store (only the default texting app may).
 
+**Round 5 (from the Pixel 3a check of round 4b, 7ceee67):** the holds work on all three tabs (call rows, Add to contacts for an unknown number, contact rows with Share); the round 3 fixes hold (search in conversation opens with its words and the keyboard; Back from a conversation goes to the contact it came from; pinned Alexes show whole names). Two fixes: Back after closing the conversation's search closed the app (the search box had the focus, and it was gone), and a contact's hold menu was titled with the short name ("Alex"); it's the whole name now.
+
 **Still waiting on Plenty Core:**
 - (done in round 4) the row hold menus, on Core's PeopleRow `has-hold`/`held()` (core-0341 6c0906d).
 - the app's Text size on top of the phone's (L2.1) and row lines in Settings (L2.3).
