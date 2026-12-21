@@ -318,8 +318,8 @@ The app's language: en-AU.
   - More help on the web: opened another app or Android's own screen
 - `147.png` tablet: Settings › About
   - About: opened About
-- `148.png` tablet: Settings › About › App version, 0.23.0 (over the page)
-  - App version, 0.23.0: changed the page
+- `148.png` tablet: Settings › About › App version, 0.23.1 (over the page)
+  - App version, 0.23.1: changed the page
 - `149.png` tablet: Settings › About › Core version, 0.34.0 (over the page)
   - Core version, 0.34.0: changed the page
   - Made by, Plenty Software: opened another app or Android's own screen
