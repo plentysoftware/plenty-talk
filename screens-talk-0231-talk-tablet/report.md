@@ -265,57 +265,56 @@ The app's language: en-AU.
 - `121.png` tablet: Settings › Accessibility › Messages stay longer (switched)
   - Messages stay longer: switched on, then back
   - Phone's accessibility settings: opened another app or Android's own screen
-  - Language and region: did nothing on screen
-- `122.png` tablet: Settings › Format
+- `122.png` tablet: Settings › Language and region
+  - Language and region: opened Language and region
+- `123.png` tablet: Settings › Language and region › Language, English (over the page)
+  - Language, English: opened a dialog
+- `124.png` tablet: Settings › Language and region › Region, As the phone: Australia (a list of 14)
+  - Region, As the phone: Australia: opened a list of 14 choices
+- `125.png` tablet: Settings › Language and region › Format
   - Format: opened Format
-- `123.png` tablet: Settings › Format › Units, Region default: Metric (over the page)
+- `126.png` tablet: Settings › Language and region › Format › Units, Region default: Metric (over the page)
   - Units, Region default: Metric: opened a dialog
-- `124.png` tablet: Settings › Format › Temperature, Region default: Celsius (°C) (over the page)
+- `127.png` tablet: Settings › Language and region › Format › Temperature, Region default: Celsius (°C) (over the page)
   - Temperature, Region default: Celsius (°C): opened a dialog
-- `125.png` tablet: Settings › Format › Currency, Region default: AUD (a list of 14)
+- `128.png` tablet: Settings › Language and region › Format › Currency, Region default: AUD (a list of 14)
   - Currency, Region default: AUD: opened a list of 14 choices
-- `126.png` tablet: Settings › Format › Thousands marks, $1,234.00 (over the page)
+- `129.png` tablet: Settings › Language and region › Format › Thousands marks, $1,234.00 (over the page)
   - Thousands marks, $1,234.00: opened a dialog
-- `127.png` tablet: Settings › Format › Energy, Region default: Kilojoules (kJ) (over the page)
+- `130.png` tablet: Settings › Language and region › Format › Energy, Region default: Kilojoules (kJ) (over the page)
   - Energy, Region default: Kilojoules (kJ): opened a dialog
-- `128.png` tablet: Settings › Format › Date format, Region default: 21/12/2026 (a list of 10)
+- `131.png` tablet: Settings › Language and region › Format › Date format, Region default: 21/12/2026 (a list of 10)
   - Date format, Region default: 21/12/2026: opened a list of 10 choices
-- `129.png` tablet: Settings › Format › Time format, Region default: 12-hour (over the page)
+- `132.png` tablet: Settings › Language and region › Format › Time format, Region default: 12-hour (over the page)
   - Time format, Region default: 12-hour: opened a dialog
-- `130.png` tablet: Settings › Format › First day of the week, Region default: Monday (over the page)
+- `133.png` tablet: Settings › Language and region › Format › First day of the week, Region default: Monday (over the page)
   - First day of the week, Region default: Monday: opened a dialog
-- `131.png` tablet: Settings › Privacy and security
+- `134.png` tablet: Settings › Format
+  - Format: opened Format
+- `135.png` tablet: Settings › Privacy and security
   - Privacy and security: opened Privacy and security
-- `132.png` tablet: Settings › Privacy and security › App lock, Off (a list of 16)
+- `136.png` tablet: Settings › Privacy and security › App lock, Off (a list of 16)
   - App lock, Off: opened a list of 16 choices
-- `133.png` tablet: Settings › Privacy and security › Hide from screenshots (switched)
+- `137.png` tablet: Settings › Privacy and security › Hide from screenshots (switched)
   - Hide from screenshots: switched on, then back
-- `134.png` tablet: Settings › Help
+- `138.png` tablet: Settings › Help
   - Help: opened Help
-- `135.png` tablet: Settings › Help › How do I make Talk my phone and texting app? (over the page)
+- `139.png` tablet: Settings › Help › How do I make Talk my phone and texting app? (over the page)
   - How do I make Talk my phone and texting app?: changed the page
-- `136.png` tablet: Settings › Help › Where are my calls, texts and contacts? (over the page)
+- `140.png` tablet: Settings › Help › Where are my calls, texts and contacts? (over the page)
   - Where are my calls, texts and contacts?: changed the page
-- `137.png` tablet: Settings › Help › How does the scam check work? (over the page)
+- `141.png` tablet: Settings › Help › How does the scam check work? (over the page)
   - How does the scam check work?: changed the page
-- `138.png` tablet: Settings › Help › Why can't I play my voicemail here? (over the page)
+- `142.png` tablet: Settings › Help › Why can't I play my voicemail here? (over the page)
   - Why can't I play my voicemail here?: changed the page
-- `139.png` tablet: Settings › Help › Is it really free? What's the catch? (over the page)
+- `143.png` tablet: Settings › Help › Is it really free? What's the catch? (over the page)
   - Is it really free? What's the catch?: changed the page
-- `140.png` tablet: Settings › Help › Do I need a server or an account? (over the page)
+- `144.png` tablet: Settings › Help › Do I need a server or an account? (over the page)
   - Do I need a server or an account?: changed the page
-- `141.png` tablet: Settings › Help › How do I keep my things safe? (over the page)
+- `145.png` tablet: Settings › Help › How do I keep my things safe? (over the page)
   - How do I keep my things safe?: changed the page
-- `142.png` tablet: Settings › Help › How do I get updates? (over the page)
+- `146.png` tablet: Settings › Help › How do I get updates? (over the page)
   - How do I get updates?: changed the page
   - More help on the web: opened another app or Android's own screen
-- `143.png` tablet: Settings › About
-  - About: opened About
-- `144.png` tablet: Settings › About › App version, 0.23.1 (over the page)
-  - App version, 0.23.1: changed the page
-- `145.png` tablet: Settings › About › Core version, 0.34.0 (over the page)
-  - Core version, 0.34.0: changed the page
-  - Made by, Plenty Software: opened another app or Android's own screen
-  - What's new: opened another app or Android's own screen
-  - Privacy: did nothing on screen
+  - About: did nothing on screen
   - Plenty Software: opened another app or Android's own screen

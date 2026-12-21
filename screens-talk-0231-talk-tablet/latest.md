@@ -1,15 +1,17 @@
 # screens-talk-0231-talk-tablet: success
 
-- commit: 59706d83d12c45dae509ab904051c1da2db50787
+- commit: ba922b4684e35c14becb579ff7ed1999be7b7c0b
 - ref: talk-0231
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50744216794
-- time: 2026-12-21T07:32:34Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50760974649
+- time: 2026-12-21T09:27:36Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
+walk: tablet: Settings › Calls and dialpad › Open the dialpad when the app opens
+walk: tablet: Settings › Calls and dialpad › Hide dialpad numbers
 walk: tablet: Settings › Calls and dialpad › Vibrate on key press
 walk: tablet: Settings › Calls and dialpad › Key tones
 walk: tablet: Settings › Voicemail
@@ -93,15 +95,18 @@ walk: tablet: Settings › Accessibility › Messages stay longer. Short message
 walk: tablet: Settings › Accessibility › Messages stay longer
 walk: tablet: Settings › Accessibility › Phone's accessibility settings
 walk: tablet: Settings › Language and region
+walk: tablet: Settings › Language and region › Language, English
+walk: tablet: Settings › Language and region › Region, As the phone: Australia
+walk: tablet: Settings › Language and region › Format
+walk: tablet: Settings › Language and region › Format › Units, Region default: Metric
+walk: tablet: Settings › Language and region › Format › Temperature, Region default: Celsius (°C)
+walk: tablet: Settings › Language and region › Format › Currency, Region default: AUD
+walk: tablet: Settings › Language and region › Format › Thousands marks, $1,234.00
+walk: tablet: Settings › Language and region › Format › Energy, Region default: Kilojoules (kJ)
+walk: tablet: Settings › Language and region › Format › Date format, Region default: 21/12/2026
+walk: tablet: Settings › Language and region › Format › Time format, Region default: 12-hour
+walk: tablet: Settings › Language and region › Format › First day of the week, Region default: Monday
 walk: tablet: Settings › Format
-walk: tablet: Settings › Format › Units, Region default: Metric
-walk: tablet: Settings › Format › Temperature, Region default: Celsius (°C)
-walk: tablet: Settings › Format › Currency, Region default: AUD
-walk: tablet: Settings › Format › Thousands marks, $1,234.00
-walk: tablet: Settings › Format › Energy, Region default: Kilojoules (kJ)
-walk: tablet: Settings › Format › Date format, Region default: 21/12/2026
-walk: tablet: Settings › Format › Time format, Region default: 12-hour
-walk: tablet: Settings › Format › First day of the week, Region default: Monday
 walk: tablet: Settings › Privacy and security
 walk: tablet: Settings › Privacy and security › App lock, Off
 walk: tablet: Settings › Privacy and security › Hide from screenshots
@@ -116,13 +121,8 @@ walk: tablet: Settings › Help › How do I keep my things safe?
 walk: tablet: Settings › Help › How do I get updates?
 walk: tablet: Settings › Help › More help on the web
 walk: tablet: Settings › About
-walk: tablet: Settings › About › App version, 0.23.1
-walk: tablet: Settings › About › Core version, 0.34.0
-walk: tablet: Settings › About › Made by, Plenty Software
-walk: tablet: Settings › About › What's new
-walk: tablet: Settings › About › Privacy
 walk: tablet: Settings › Plenty Software
-145 screenshots, 0 problems: out/report.md
+146 screenshots, 0 problems: out/report.md
 OK
 call step: call-ringing.png
 OK
