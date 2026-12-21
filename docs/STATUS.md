@@ -1,6 +1,6 @@
 # Plenty Talk, Phone, Messages and Contacts: status
 
-**Version 0.23.1 (beta), a fix update, waiting for release** (Talk 28; Phone, Messages and Contacts 26), on Plenty Core 0.34.0. Before it: 0.23.0 (21 Dec 2026, tag `v0.23.0`, `main` 61df794; every APK on the family key `1a5e1a45…d83b`).
+**Version 0.23.1 (beta), a fix update, released 21 Dec 2026** (tag `v0.23.1`, `main` dd054b2; Talk 28; Phone, Messages and Contacts 26), on Plenty Core 0.34.0. Release run 50786326728 green; every APK on the family key `1a5e1a45…d83b` (checked again on the arm64 downloads); F-Droid lists 0.23.1 for all four (plenty-fdroid repo.yml 50790301012). Before it: 0.23.0 (21 Dec 2026, tag `v0.23.0`, `main` 61df794; every APK on the family key `1a5e1a45…d83b`).
 
 ## 0.23.1 (Declan's feedback on 0.23.0, TF-01 to TF-04)
 - **TF-01 pin "crash":** Android's "isn't responding" (5 s without an answer). Pinning read every contact and call again on the screen's thread; with 1,503 contacts and 2,043 calls on the Pixel 3a it froze past 5 s (am_anr logged). Pinning now stars at once and reads again in the background.
