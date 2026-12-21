@@ -1,27 +1,22 @@
 # screens-talk-0231-contacts-sideways: success
 
-- commit: 59706d83d12c45dae509ab904051c1da2db50787
+- commit: ba922b4684e35c14becb579ff7ed1999be7b7c0b
 - ref: talk-0231
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50744216794
-- time: 2026-12-21T07:20:05Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50760974649
+- time: 2026-12-21T09:16:51Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
-> Task :shell:assembleDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_4-1797835145807.json
-
-[Incubating] Problems report is available at: file:///home/runner/work/plenty-talk/plenty-talk/android/build/reports/problems/problems-report.html
-
 Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
 
 You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
 
 For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 41s
+BUILD SUCCESSFUL in 30s
 172 actionable tasks: 172 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
 screenshots allowed (shared_prefs/Prefs.xml)
@@ -50,7 +45,6 @@ walk: sideways: Settings › Backups › Password for backups
 walk: sideways: Settings › Backups › Cancel
 walk: sideways: Settings › Backups › Back up now, Never
 walk: sideways: Settings › Recycle bin
-walk: sideways: Settings › Recycle bin › Use the recycle bin
 walk: sideways: Settings › Contacts
 walk: sideways: Settings › Contacts › Tapping a contact, Opens their page
 walk: sideways: Settings › Contacts › Import contacts from a file
@@ -66,6 +60,10 @@ walk: sideways: Settings › Contacts › Emergency contacts › Your phone's em
 walk: sideways: Settings › Contacts › Birthdays in Plenty Calendar
 walk: sideways: Settings › Contacts › Find duplicates
 walk: sideways: Settings › Blocking and scams
+walk: sideways: Settings › Blocking and scams › Blocked numbers
+walk: sideways: Settings › Blocking and scams › Import blocked numbers
+walk: sideways: Settings › Blocking and scams › Block numbers not in contacts
+walk: sideways: Settings › Blocking and scams › Block hidden numbers
 walk: sideways: Settings › Accounts
 walk: sideways: Settings › Accounts › This phone, 0 shown
 walk: sideways: Settings › Accounts › This phone, Hidden
@@ -114,6 +112,8 @@ walk: sideways: Settings › Language and region › Format › Time format, Reg
 walk: sideways: Settings › Language and region › Format › First day of the week, Region default: Monday
 walk: sideways: Settings › Format
 walk: sideways: Settings › Privacy and security
+walk: sideways: Settings › Privacy and security › App lock, Off
+walk: sideways: Settings › Privacy and security › Hide from screenshots
 walk: sideways: Settings › Help
 walk: sideways: Settings › Help › How do I make Talk my phone and texting app?
 walk: sideways: Settings › Help › Where are my calls, texts and contacts?
@@ -129,5 +129,5 @@ walk: sideways: Settings › About › Made by, Plenty Software
 walk: sideways: Settings › About › What's new
 walk: sideways: Settings › About › Privacy
 walk: sideways: Settings › Plenty Software
-84 screenshots, 0 problems: out/report.md
+90 screenshots, 0 problems: out/report.md
 ```
