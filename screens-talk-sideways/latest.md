@@ -1,15 +1,25 @@
 # screens-talk-sideways: success
 
-- commit: 61df794f897c8fd367f23f17a116445bda530155
+- commit: dd054b2a96b37031da1dec4727f376813dc4c60e
 - ref: main
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50727848051
-- time: 2026-12-21T05:29:44Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50786325961
+- time: 2026-12-21T12:03:29Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
+walk: sideways: Settings › Calls and dialpad › Speed dial › 2, Not set
+walk: sideways: Settings › Calls and dialpad › Speed dial › 3, Not set
+walk: sideways: Settings › Calls and dialpad › Speed dial › 4, Not set
+walk: sideways: Settings › Calls and dialpad › Speed dial › 5, Not set
+walk: sideways: Settings › Calls and dialpad › Speed dial › 6, Not set
+walk: sideways: Settings › Calls and dialpad › Speed dial › 7, Not set
+walk: sideways: Settings › Calls and dialpad › Speed dial › 8, Not set
+walk: sideways: Settings › Calls and dialpad › Speed dial › 9, Not set
+walk: sideways: Settings › Calls and dialpad › Open the dialpad when the app opens
+walk: sideways: Settings › Calls and dialpad › Hide dialpad numbers
 walk: sideways: Settings › Calls and dialpad › Vibrate on key press
 walk: sideways: Settings › Calls and dialpad › Key tones
 walk: sideways: Settings › Voicemail
@@ -35,19 +45,6 @@ walk: sideways: Settings › Messages › Archived conversations
 walk: sideways: Settings › Messages › Keep chats archived
 walk: sideways: Settings › Messages › Use the recycle bin
 walk: sideways: Settings › Contacts
-walk: sideways: Settings › Contacts › Tapping a contact, Opens their page
-walk: sideways: Settings › Contacts › Import contacts from a file
-walk: sideways: Settings › Contacts › Merge duplicate contacts
-walk: sideways: Settings › Contacts › Show private contacts
-walk: sideways: Settings › Contacts › Start names with surname
-walk: sideways: Settings › Contacts › Format phone numbers
-walk: sideways: Settings › Contacts › Only contacts with numbers
-walk: sideways: Settings › Contacts › Show contact photos
-walk: sideways: Settings › Contacts › Show numbers in the list
-walk: sideways: Settings › Contacts › Emergency contacts
-walk: sideways: Settings › Contacts › Emergency contacts › Your phone's emergency information
-walk: sideways: Settings › Contacts › Birthdays in Plenty Calendar
-walk: sideways: Settings › Contacts › Find duplicates
 walk: sideways: Settings › Blocking and scams
 walk: sideways: Settings › Blocking and scams › Blocked numbers
 walk: sideways: Settings › Blocking and scams › Import blocked numbers
@@ -67,6 +64,11 @@ walk: sideways: Settings › Notifications › Sounds for people and groups
 walk: sideways: Settings › Notifications › Muted conversations
 walk: sideways: Settings › Notifications › Notification settings
 walk: sideways: Settings › Permissions
+walk: sideways: Settings › Permissions › Contacts, Not allowed
+walk: sideways: Settings › Permissions › Phone, Not allowed
+walk: sideways: Settings › Permissions › Texts, Not allowed
+walk: sideways: Settings › Permissions › Notifications, Allowed
+walk: sideways: Settings › Permissions › App permissions
 walk: sideways: Settings › Make it yours
 walk: sideways: Settings › Make it yours › Theme, True black
 walk: sideways: Settings › Make it yours › App colour
@@ -93,15 +95,18 @@ walk: sideways: Settings › Accessibility › Messages stay longer. Short messa
 walk: sideways: Settings › Accessibility › Messages stay longer
 walk: sideways: Settings › Accessibility › Phone's accessibility settings
 walk: sideways: Settings › Language and region
+walk: sideways: Settings › Language and region › Language, English
+walk: sideways: Settings › Language and region › Region, As the phone: Australia
+walk: sideways: Settings › Language and region › Format
+walk: sideways: Settings › Language and region › Format › Units, Region default: Metric
+walk: sideways: Settings › Language and region › Format › Temperature, Region default: Celsius (°C)
+walk: sideways: Settings › Language and region › Format › Currency, Region default: AUD
+walk: sideways: Settings › Language and region › Format › Thousands marks, $1,234.00
+walk: sideways: Settings › Language and region › Format › Energy, Region default: Kilojoules (kJ)
+walk: sideways: Settings › Language and region › Format › Date format, Region default: 21/12/2026
+walk: sideways: Settings › Language and region › Format › Time format, Region default: 12-hour
+walk: sideways: Settings › Language and region › Format › First day of the week, Region default: Monday
 walk: sideways: Settings › Format
-walk: sideways: Settings › Format › Units, Region default: Metric
-walk: sideways: Settings › Format › Temperature, Region default: Celsius (°C)
-walk: sideways: Settings › Format › Currency, Region default: AUD
-walk: sideways: Settings › Format › Thousands marks, $1,234.00
-walk: sideways: Settings › Format › Energy, Region default: Kilojoules (kJ)
-walk: sideways: Settings › Format › Date format, Region default: 21/12/2026
-walk: sideways: Settings › Format › Time format, Region default: 12-hour
-walk: sideways: Settings › Format › First day of the week, Region default: Monday
 walk: sideways: Settings › Privacy and security
 walk: sideways: Settings › Privacy and security › App lock, Off
 walk: sideways: Settings › Privacy and security › Hide from screenshots
@@ -116,11 +121,6 @@ walk: sideways: Settings › Help › How do I keep my things safe?
 walk: sideways: Settings › Help › How do I get updates?
 walk: sideways: Settings › Help › More help on the web
 walk: sideways: Settings › About
-walk: sideways: Settings › About › App version, 0.23.0
-walk: sideways: Settings › About › Core version, 0.34.0
-walk: sideways: Settings › About › Made by, Plenty Software
-walk: sideways: Settings › About › What's new
-walk: sideways: Settings › About › Privacy
 walk: sideways: Settings › Plenty Software
 135 screenshots, 0 problems: out/report.md
 OK
