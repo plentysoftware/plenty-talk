@@ -1,27 +1,15 @@
 # screens-ui-0230-phone-dark: success
 
-- commit: eebc18e3e1f845d8f1ed3e949d02add7536600c4
+- commit: 7b9d245758af555fd0928375c7264d00c8dcdc34
 - ref: ui-0230
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50656425842
-- time: 2026-12-20T18:18:03Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50706518022
+- time: 2026-12-21T02:13:27Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
-walk: dark: Settings › Backups › How often, Off
-walk: dark: Settings › Backups › Keep, The newest 7
-walk: dark: Settings › Backups › Password for backups
-walk: dark: Settings › Backups › Back up now, Never
-walk: dark: Settings › Recycle bin
-walk: dark: Settings › Recycle bin › Use the recycle bin
-walk: dark: Settings › Tabs
-walk: dark: Settings › Tabs › Show the Calls tab
-walk: dark: Settings › Tabs › Show the Contacts tab
-walk: dark: Settings › Tabs › Open on, The tab used last
-walk: dark: Settings › Calls and dialpad
-walk: dark: Settings › Calls and dialpad › Show "Needs you"
 walk: dark: Settings › Calls and dialpad › Group calls from the same person
 walk: dark: Settings › Calls and dialpad › Ask before calling
 walk: dark: Settings › Calls and dialpad › Turn the screen off at your ear
@@ -58,6 +46,13 @@ walk: dark: Settings › Contacts › Emergency contacts › Your phone's emerge
 walk: dark: Settings › Contacts › Birthdays in Plenty Calendar
 walk: dark: Settings › Contacts › Find duplicates
 walk: dark: Settings › Blocking and scams
+walk: dark: Settings › Blocking and scams › Blocked numbers
+walk: dark: Settings › Blocking and scams › Import blocked numbers
+walk: dark: Settings › Blocking and scams › Block numbers not in contacts
+walk: dark: Settings › Blocking and scams › Block hidden numbers
+walk: dark: Settings › Blocking and scams › Silence unknown callers
+walk: dark: Settings › Blocking and scams › Check calls and texts for scams
+walk: dark: Settings › Blocking and scams › Send scam numbers to voicemail
 walk: dark: Settings › Accounts
 walk: dark: Settings › Accounts › This phone, 0 shown
 walk: dark: Settings › Accounts › This phone, Hidden
@@ -103,7 +98,7 @@ walk: dark: Settings › Language and region › Format › Temperature, Region 
 walk: dark: Settings › Language and region › Format › Currency, Region default: AUD
 walk: dark: Settings › Language and region › Format › Thousands marks, $1,234.00
 walk: dark: Settings › Language and region › Format › Energy, Region default: Kilojoules (kJ)
-walk: dark: Settings › Language and region › Format › Date format, Region default: 20/12/2026
+walk: dark: Settings › Language and region › Format › Date format, Region default: 21/12/2026
 walk: dark: Settings › Language and region › Format › Time format, Region default: 12-hour
 walk: dark: Settings › Language and region › Format › First day of the week, Region default: Monday
 walk: dark: Settings › Format
@@ -121,8 +116,13 @@ walk: dark: Settings › Help › How do I keep my things safe?
 walk: dark: Settings › Help › How do I get updates?
 walk: dark: Settings › Help › More help on the web
 walk: dark: Settings › About
+walk: dark: Settings › About › App version, 0.23.0
+walk: dark: Settings › About › Core version, 0.34.0
+walk: dark: Settings › About › Made by, Plenty Software
+walk: dark: Settings › About › What's new
+walk: dark: Settings › About › Privacy
 walk: dark: Settings › Plenty Software
-108 screenshots, 0 problems: out/report.md
+125 screenshots, 0 problems: out/report.md
 OK
 call step: call-ringing.png
 OK
