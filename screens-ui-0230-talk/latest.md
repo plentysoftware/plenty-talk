@@ -1,28 +1,15 @@
 # screens-ui-0230-talk: success
 
-- commit: eebc18e3e1f845d8f1ed3e949d02add7536600c4
+- commit: 7b9d245758af555fd0928375c7264d00c8dcdc34
 - ref: ui-0230
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50656425842
-- time: 2026-12-20T18:24:01Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50706518022
+- time: 2026-12-21T02:19:52Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
-walk: normal: Settings › Calls and dialpad › Incoming calls full screen
-walk: normal: Settings › Calls and dialpad › Speed dial
-walk: normal: Settings › Calls and dialpad › Speed dial › Set
-walk: normal: Settings › Calls and dialpad › Speed dial › 2, Not set
-walk: normal: Settings › Calls and dialpad › Speed dial › 3, Not set
-walk: normal: Settings › Calls and dialpad › Speed dial › 4, Not set
-walk: normal: Settings › Calls and dialpad › Speed dial › 5, Not set
-walk: normal: Settings › Calls and dialpad › Speed dial › 6, Not set
-walk: normal: Settings › Calls and dialpad › Speed dial › 7, Not set
-walk: normal: Settings › Calls and dialpad › Speed dial › 8, Not set
-walk: normal: Settings › Calls and dialpad › Speed dial › 9, Not set
-walk: normal: Settings › Calls and dialpad › Open the dialpad when the app opens
-walk: normal: Settings › Calls and dialpad › Hide dialpad numbers
 walk: normal: Settings › Calls and dialpad › Vibrate on key press
 walk: normal: Settings › Calls and dialpad › Key tones
 walk: normal: Settings › Voicemail
@@ -48,6 +35,19 @@ walk: normal: Settings › Messages › Archived conversations
 walk: normal: Settings › Messages › Keep chats archived
 walk: normal: Settings › Messages › Use the recycle bin
 walk: normal: Settings › Contacts
+walk: normal: Settings › Contacts › Tapping a contact, Opens their page
+walk: normal: Settings › Contacts › Import contacts from a file
+walk: normal: Settings › Contacts › Merge duplicate contacts
+walk: normal: Settings › Contacts › Show private contacts
+walk: normal: Settings › Contacts › Start names with surname
+walk: normal: Settings › Contacts › Format phone numbers
+walk: normal: Settings › Contacts › Only contacts with numbers
+walk: normal: Settings › Contacts › Show contact photos
+walk: normal: Settings › Contacts › Show numbers in the list
+walk: normal: Settings › Contacts › Emergency contacts
+walk: normal: Settings › Contacts › Emergency contacts › Your phone's emergency information
+walk: normal: Settings › Contacts › Birthdays in Plenty Calendar
+walk: normal: Settings › Contacts › Find duplicates
 walk: normal: Settings › Blocking and scams
 walk: normal: Settings › Blocking and scams › Blocked numbers
 walk: normal: Settings › Blocking and scams › Import blocked numbers
@@ -99,7 +99,7 @@ walk: normal: Settings › Format › Temperature, Region default: Celsius (°C)
 walk: normal: Settings › Format › Currency, Region default: AUD
 walk: normal: Settings › Format › Thousands marks, $1,234.00
 walk: normal: Settings › Format › Energy, Region default: Kilojoules (kJ)
-walk: normal: Settings › Format › Date format, Region default: 20/12/2026
+walk: normal: Settings › Format › Date format, Region default: 21/12/2026
 walk: normal: Settings › Format › Time format, Region default: 12-hour
 walk: normal: Settings › Format › First day of the week, Region default: Monday
 walk: normal: Settings › Privacy and security
@@ -117,12 +117,12 @@ walk: normal: Settings › Help › How do I get updates?
 walk: normal: Settings › Help › More help on the web
 walk: normal: Settings › About
 walk: normal: Settings › About › App version, 0.23.0
-walk: normal: Settings › About › Core version, 0.33.0
+walk: normal: Settings › About › Core version, 0.34.0
 walk: normal: Settings › About › Made by, Plenty Software
 walk: normal: Settings › About › What's new
 walk: normal: Settings › About › Privacy
 walk: normal: Settings › Plenty Software
-128 screenshots, 0 problems: out/report.md
+147 screenshots, 0 problems: out/report.md
 OK
 call step: call-ringing.png
 OK
