@@ -153,7 +153,7 @@ The app's language: en-AU.
 - `066.png` dark: Settings › Accessibility › Messages stay longer. Short messages at the bottom of the screen stay longer. (switched)
   - Messages stay longer. Short messages at the bottom of the screen stay longer.: switched on, then back
 - `067.png` dark: Settings › Accessibility › Messages stay longer (switched)
-  - Messages stay longer: switched (no change shown), then back
+  - Messages stay longer: switched on, then back
   - Phone's accessibility settings: opened another app or Android's own screen
 - `068.png` dark: Settings › Language and region
   - Language and region: opened Language and region
@@ -203,8 +203,8 @@ The app's language: en-AU.
   - More help on the web: opened another app or Android's own screen
 - `090.png` dark: Settings › About
   - About: opened About
-- `091.png` dark: Settings › About › App version, 0.23.0 (over the page)
-  - App version, 0.23.0: changed the page
+- `091.png` dark: Settings › About › App version, 0.23.1 (over the page)
+  - App version, 0.23.1: changed the page
 - `092.png` dark: Settings › About › Core version, 0.34.0 (over the page)
   - Core version, 0.34.0: changed the page
   - Made by, Plenty Software: opened another app or Android's own screen
