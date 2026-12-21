@@ -114,7 +114,7 @@ The app's language: en-AU.
 - `051.png` normal: Settings › Calls and dialpad › Vibrate on key press (switched)
   - Vibrate on key press: switched on, then back
 - `052.png` normal: Settings › Calls and dialpad › Key tones (switched)
-  - Key tones: switched (no change shown), then back
+  - Key tones: switched on, then back
 - `053.png` normal: Settings › Voicemail
   - Voicemail: opened Voicemail
 - `054.png` normal: Settings › Voicemail › Voicemail messages
@@ -140,7 +140,7 @@ The app's language: en-AU.
 - `064.png` normal: Settings › Messages › Copy button for codes (switched)
   - Copy button for codes: switched on, then back
 - `065.png` normal: Settings › Messages › Tidy away codes after a day (switched)
-  - Tidy away codes after a day: switched (no change shown), then back
+  - Tidy away codes after a day: switched on, then back
 - `066.png` normal: Settings › Messages › Quick replies
   - Quick replies: opened Quick replies
 - `067.png` normal: Settings › Messages › Quick replies › Add (over the page)
@@ -247,7 +247,7 @@ The app's language: en-AU.
 - `113.png` normal: Settings › Accessibility › Messages stay longer. Short messages at the bottom of the screen stay longer. (switched)
   - Messages stay longer. Short messages at the bottom of the screen stay longer.: switched on, then back
 - `114.png` normal: Settings › Accessibility › Messages stay longer (switched)
-  - Messages stay longer: switched (no change shown), then back
+  - Messages stay longer: switched on, then back
   - Phone's accessibility settings: opened another app or Android's own screen
   - Language and region: did nothing on screen
 - `115.png` normal: Settings › Format
