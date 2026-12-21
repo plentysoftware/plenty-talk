@@ -1,20 +1,15 @@
 # screens-talk-0231-phone-small-phone: success
 
-- commit: 59706d83d12c45dae509ab904051c1da2db50787
+- commit: ba922b4684e35c14becb579ff7ed1999be7b7c0b
 - ref: talk-0231
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50744216794
-- time: 2026-12-21T07:29:27Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50760974649
+- time: 2026-12-21T09:25:41Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
-walk: small-phone: Settings › Your data › Transfer between devices
-walk: small-phone: Settings › Your data › Transfer between devices › Save to a folder
-walk: small-phone: Settings › Your data › Transfer between devices › Share
-walk: small-phone: Settings › Your data › Transfer between devices › Send to a device nearby
-walk: small-phone: Settings › Your data › Transfer between devices › From a file
 walk: small-phone: Settings › Your data › What's stored
 walk: small-phone: Settings › Backups
 walk: small-phone: Settings › Backups › Backup folder, Not chosen
@@ -121,8 +116,13 @@ walk: small-phone: Settings › Help › How do I keep my things safe?
 walk: small-phone: Settings › Help › How do I get updates?
 walk: small-phone: Settings › Help › More help on the web
 walk: small-phone: Settings › About
+walk: small-phone: Settings › About › App version, 0.23.1
+walk: small-phone: Settings › About › Core version, 0.34.0
+walk: small-phone: Settings › About › Made by, Plenty Software
+walk: small-phone: Settings › About › What's new
+walk: small-phone: Settings › About › Privacy
 walk: small-phone: Settings › Plenty Software
-110 screenshots, 0 problems: out/report.md
+114 screenshots, 0 problems: out/report.md
 OK
 call step: call-ringing.png
 OK

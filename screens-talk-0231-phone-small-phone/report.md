@@ -184,62 +184,71 @@ The app's language: en-AU.
   - Same colours in every Plenty app: switched on, then back
 - `083.png` small-phone: Settings › Make it yours › Style, Plenty (over the page)
   - Style, Plenty: opened a dialog
-  - Corners, Round: did nothing on screen
-- `084.png` small-phone: Settings › Make it yours › Spacing, Normal (over the page)
+- `084.png` small-phone: Settings › Make it yours › Corners, Round (over the page)
+  - Corners, Round: opened a dialog
+- `085.png` small-phone: Settings › Make it yours › Spacing, Normal (over the page)
   - Spacing, Normal: opened a dialog
-- `085.png` small-phone: Settings › Make it yours › Names under the tabs, Always (over the page)
+- `086.png` small-phone: Settings › Make it yours › Names under the tabs, Always (over the page)
   - Names under the tabs, Always: opened a dialog
   - Accessibility: did nothing on screen
-- `086.png` small-phone: Settings › Language and region
+- `087.png` small-phone: Settings › Language and region
   - Language and region: opened Language and region
-- `087.png` small-phone: Settings › Language and region › Language, English (over the page)
+- `088.png` small-phone: Settings › Language and region › Language, English (over the page)
   - Language, English: opened a dialog
-- `088.png` small-phone: Settings › Language and region › Region, As the phone: Australia (a list of 9)
+- `089.png` small-phone: Settings › Language and region › Region, As the phone: Australia (a list of 9)
   - Region, As the phone: Australia: opened a list of 9 choices
-- `089.png` small-phone: Settings › Language and region › Format
+- `090.png` small-phone: Settings › Language and region › Format
   - Format: opened Format
-- `090.png` small-phone: Settings › Language and region › Format › Units, Region default: Metric (over the page)
+- `091.png` small-phone: Settings › Language and region › Format › Units, Region default: Metric (over the page)
   - Units, Region default: Metric: opened a dialog
-- `091.png` small-phone: Settings › Language and region › Format › Temperature, Region default: Celsius (°C) (over the page)
+- `092.png` small-phone: Settings › Language and region › Format › Temperature, Region default: Celsius (°C) (over the page)
   - Temperature, Region default: Celsius (°C): opened a dialog
-- `092.png` small-phone: Settings › Language and region › Format › Currency, Region default: AUD (a list of 9)
+- `093.png` small-phone: Settings › Language and region › Format › Currency, Region default: AUD (a list of 9)
   - Currency, Region default: AUD: opened a list of 9 choices
-- `093.png` small-phone: Settings › Language and region › Format › Thousands marks, $1,234.00 (over the page)
+- `094.png` small-phone: Settings › Language and region › Format › Thousands marks, $1,234.00 (over the page)
   - Thousands marks, $1,234.00: opened a dialog
-- `094.png` small-phone: Settings › Language and region › Format › Energy, Region default: Kilojoules (kJ) (over the page)
+- `095.png` small-phone: Settings › Language and region › Format › Energy, Region default: Kilojoules (kJ) (over the page)
   - Energy, Region default: Kilojoules (kJ): opened a dialog
-- `095.png` small-phone: Settings › Language and region › Format › Date format, Region default: 21/12/2026 (a list of 9)
+- `096.png` small-phone: Settings › Language and region › Format › Date format, Region default: 21/12/2026 (a list of 9)
   - Date format, Region default: 21/12/2026: opened a list of 9 choices
-- `096.png` small-phone: Settings › Language and region › Format › Time format, Region default: 12-hour (over the page)
+- `097.png` small-phone: Settings › Language and region › Format › Time format, Region default: 12-hour (over the page)
   - Time format, Region default: 12-hour: opened a dialog
-- `097.png` small-phone: Settings › Language and region › Format › First day of the week, Region default: Monday (over the page)
+- `098.png` small-phone: Settings › Language and region › Format › First day of the week, Region default: Monday (over the page)
   - First day of the week, Region default: Monday: opened a dialog
-- `098.png` small-phone: Settings › Format
+- `099.png` small-phone: Settings › Format
   - Format: opened Format
-- `099.png` small-phone: Settings › Privacy and security
+- `100.png` small-phone: Settings › Privacy and security
   - Privacy and security: opened Privacy and security
-- `100.png` small-phone: Settings › Privacy and security › App lock, Off (a list of 16)
+- `101.png` small-phone: Settings › Privacy and security › App lock, Off (a list of 16)
   - App lock, Off: opened a list of 16 choices
-- `101.png` small-phone: Settings › Privacy and security › Hide from screenshots (switched)
+- `102.png` small-phone: Settings › Privacy and security › Hide from screenshots (switched)
   - Hide from screenshots: switched on, then back
-- `102.png` small-phone: Settings › Help
+- `103.png` small-phone: Settings › Help
   - Help: opened Help
-- `103.png` small-phone: Settings › Help › How do I make Talk my phone and texting app? (over the page)
+- `104.png` small-phone: Settings › Help › How do I make Talk my phone and texting app? (over the page)
   - How do I make Talk my phone and texting app?: changed the page
-- `104.png` small-phone: Settings › Help › Where are my calls, texts and contacts? (over the page)
+- `105.png` small-phone: Settings › Help › Where are my calls, texts and contacts? (over the page)
   - Where are my calls, texts and contacts?: changed the page
-- `105.png` small-phone: Settings › Help › How does the scam check work? (over the page)
+- `106.png` small-phone: Settings › Help › How does the scam check work? (over the page)
   - How does the scam check work?: changed the page
-- `106.png` small-phone: Settings › Help › Why can't I play my voicemail here? (over the page)
+- `107.png` small-phone: Settings › Help › Why can't I play my voicemail here? (over the page)
   - Why can't I play my voicemail here?: changed the page
-- `107.png` small-phone: Settings › Help › Is it really free? What's the catch? (over the page)
+- `108.png` small-phone: Settings › Help › Is it really free? What's the catch? (over the page)
   - Is it really free? What's the catch?: changed the page
-- `108.png` small-phone: Settings › Help › Do I need a server or an account? (over the page)
+- `109.png` small-phone: Settings › Help › Do I need a server or an account? (over the page)
   - Do I need a server or an account?: changed the page
-- `109.png` small-phone: Settings › Help › How do I keep my things safe? (over the page)
+- `110.png` small-phone: Settings › Help › How do I keep my things safe? (over the page)
   - How do I keep my things safe?: changed the page
-- `110.png` small-phone: Settings › Help › How do I get updates? (over the page)
+- `111.png` small-phone: Settings › Help › How do I get updates? (over the page)
   - How do I get updates?: changed the page
   - More help on the web: did nothing on screen
-  - About: did nothing on screen
+- `112.png` small-phone: Settings › About
+  - About: opened About
+- `113.png` small-phone: Settings › About › App version, 0.23.1 (over the page)
+  - App version, 0.23.1: changed the page
+- `114.png` small-phone: Settings › About › Core version, 0.34.0 (over the page)
+  - Core version, 0.34.0: changed the page
+  - Made by, Plenty Software: opened another app or Android's own screen
+  - What's new: opened another app or Android's own screen
+  - Privacy: opened another app or Android's own screen
   - Plenty Software: opened another app or Android's own screen
