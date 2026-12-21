@@ -1,18 +1,15 @@
 # screens-talk: success
 
-- commit: 61df794f897c8fd367f23f17a116445bda530155
+- commit: dd054b2a96b37031da1dec4727f376813dc4c60e
 - ref: main
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50727848051
-- time: 2026-12-21T05:29:22Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50786325961
+- time: 2026-12-21T12:08:50Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
-walk: normal: Settings › Calls and dialpad › Vibrate on key press
-walk: normal: Settings › Calls and dialpad › Key tones
-walk: normal: Settings › Voicemail
 walk: normal: Settings › Voicemail › Voicemail messages
 walk: normal: Settings › Messages
 walk: normal: Settings › Messages › Show character count
@@ -93,15 +90,18 @@ walk: normal: Settings › Accessibility › Messages stay longer. Short message
 walk: normal: Settings › Accessibility › Messages stay longer
 walk: normal: Settings › Accessibility › Phone's accessibility settings
 walk: normal: Settings › Language and region
+walk: normal: Settings › Language and region › Language, English
+walk: normal: Settings › Language and region › Region, As the phone: Australia
+walk: normal: Settings › Language and region › Format
+walk: normal: Settings › Language and region › Format › Units, Region default: Metric
+walk: normal: Settings › Language and region › Format › Temperature, Region default: Celsius (°C)
+walk: normal: Settings › Language and region › Format › Currency, Region default: AUD
+walk: normal: Settings › Language and region › Format › Thousands marks, $1,234.00
+walk: normal: Settings › Language and region › Format › Energy, Region default: Kilojoules (kJ)
+walk: normal: Settings › Language and region › Format › Date format, Region default: 21/12/2026
+walk: normal: Settings › Language and region › Format › Time format, Region default: 12-hour
+walk: normal: Settings › Language and region › Format › First day of the week, Region default: Monday
 walk: normal: Settings › Format
-walk: normal: Settings › Format › Units, Region default: Metric
-walk: normal: Settings › Format › Temperature, Region default: Celsius (°C)
-walk: normal: Settings › Format › Currency, Region default: AUD
-walk: normal: Settings › Format › Thousands marks, $1,234.00
-walk: normal: Settings › Format › Energy, Region default: Kilojoules (kJ)
-walk: normal: Settings › Format › Date format, Region default: 21/12/2026
-walk: normal: Settings › Format › Time format, Region default: 12-hour
-walk: normal: Settings › Format › First day of the week, Region default: Monday
 walk: normal: Settings › Privacy and security
 walk: normal: Settings › Privacy and security › App lock, Off
 walk: normal: Settings › Privacy and security › Hide from screenshots
@@ -116,13 +116,13 @@ walk: normal: Settings › Help › How do I keep my things safe?
 walk: normal: Settings › Help › How do I get updates?
 walk: normal: Settings › Help › More help on the web
 walk: normal: Settings › About
-walk: normal: Settings › About › App version, 0.23.0
+walk: normal: Settings › About › App version, 0.23.1
 walk: normal: Settings › About › Core version, 0.34.0
 walk: normal: Settings › About › Made by, Plenty Software
 walk: normal: Settings › About › What's new
 walk: normal: Settings › About › Privacy
 walk: normal: Settings › Plenty Software
-137 screenshots, 0 problems: out/report.md
+141 screenshots, 0 problems: out/report.md
 OK
 call step: call-ringing.png
 OK
