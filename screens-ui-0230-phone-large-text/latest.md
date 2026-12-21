@@ -1,19 +1,15 @@
 # screens-ui-0230-phone-large-text: success
 
-- commit: eebc18e3e1f845d8f1ed3e949d02add7536600c4
+- commit: 7b9d245758af555fd0928375c7264d00c8dcdc34
 - ref: ui-0230
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50656425842
-- time: 2026-12-20T18:28:17Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50706518022
+- time: 2026-12-21T02:22:38Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
-walk: large-text: Settings › Tabs › Show the Contacts tab
-walk: large-text: Settings › Tabs › Open on, The tab used last
-walk: large-text: Settings › Calls and dialpad
-walk: large-text: Settings › Calls and dialpad › Show "Needs you"
 walk: large-text: Settings › Calls and dialpad › Group calls from the same person
 walk: large-text: Settings › Calls and dialpad › Ask before calling
 walk: large-text: Settings › Calls and dialpad › Turn the screen off at your ear
@@ -64,6 +60,10 @@ walk: large-text: Settings › Accounts › New contacts go to, This phone
 walk: large-text: Settings › Notifications
 walk: large-text: Settings › Notifications › Notification settings
 walk: large-text: Settings › Permissions
+walk: large-text: Settings › Permissions › Contacts, Not allowed
+walk: large-text: Settings › Permissions › Phone, Not allowed
+walk: large-text: Settings › Permissions › Notifications, Allowed
+walk: large-text: Settings › Permissions › App permissions
 walk: large-text: Settings › Make it yours
 walk: large-text: Settings › Make it yours › Theme, True black
 walk: large-text: Settings › Make it yours › App colour
@@ -98,7 +98,7 @@ walk: large-text: Settings › Language and region › Format › Temperature, R
 walk: large-text: Settings › Language and region › Format › Currency, Region default: AUD
 walk: large-text: Settings › Language and region › Format › Thousands marks, $1,234.00
 walk: large-text: Settings › Language and region › Format › Energy, Region default: Kilojoules (kJ)
-walk: large-text: Settings › Language and region › Format › Date format, Region default: 20/12/2026
+walk: large-text: Settings › Language and region › Format › Date format, Region default: 21/12/2026
 walk: large-text: Settings › Language and region › Format › Time format, Region default: 12-hour
 walk: large-text: Settings › Language and region › Format › First day of the week, Region default: Monday
 walk: large-text: Settings › Format
@@ -117,12 +117,12 @@ walk: large-text: Settings › Help › How do I get updates?
 walk: large-text: Settings › Help › More help on the web
 walk: large-text: Settings › About
 walk: large-text: Settings › About › App version, 0.23.0
-walk: large-text: Settings › About › Core version, 0.33.0
+walk: large-text: Settings › About › Core version, 0.34.0
 walk: large-text: Settings › About › Made by, Plenty Software
 walk: large-text: Settings › About › What's new
 walk: large-text: Settings › About › Privacy
 walk: large-text: Settings › Plenty Software
-117 screenshots, 0 problems: out/report.md
+127 screenshots, 0 problems: out/report.md
 OK
 call step: call-ringing.png
 OK
