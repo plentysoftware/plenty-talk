@@ -1,15 +1,20 @@
 # screens-messages-dark: success
 
-- commit: 61df794f897c8fd367f23f17a116445bda530155
+- commit: dd054b2a96b37031da1dec4727f376813dc4c60e
 - ref: main
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50727848051
-- time: 2026-12-21T05:26:09Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50786325961
+- time: 2026-12-21T12:00:06Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
+walk: dark: Settings › Your data › Transfer between devices › From a file
+walk: dark: Settings › Your data › What's stored
+walk: dark: Settings › Backups
+walk: dark: Settings › Backups › Backup folder, Not chosen
+walk: dark: Settings › Backups › How often, Off
 walk: dark: Settings › Backups › Keep, The newest 7
 walk: dark: Settings › Backups › Password for backups
 walk: dark: Settings › Backups › Back up now, Never
@@ -63,6 +68,9 @@ walk: dark: Settings › Blocking and scams › Block hidden numbers
 walk: dark: Settings › Blocking and scams › Check calls and texts for scams
 walk: dark: Settings › Blocking and scams › Send scam numbers to voicemail
 walk: dark: Settings › Accounts
+walk: dark: Settings › Accounts › This phone, 0 shown
+walk: dark: Settings › Accounts › This phone, Hidden
+walk: dark: Settings › Accounts › New contacts go to, This phone
 walk: dark: Settings › Notifications
 walk: dark: Settings › Notifications › Sounds for people and groups
 walk: dark: Settings › Notifications › Muted conversations
@@ -73,14 +81,6 @@ walk: dark: Settings › Permissions › Texts, Not allowed
 walk: dark: Settings › Permissions › Notifications, Allowed
 walk: dark: Settings › Permissions › App permissions
 walk: dark: Settings › Make it yours
-walk: dark: Settings › Make it yours › Theme, True black
-walk: dark: Settings › Make it yours › App colour
-walk: dark: Settings › Make it yours › Accent
-walk: dark: Settings › Make it yours › Same colours in every Plenty app
-walk: dark: Settings › Make it yours › Style, Plenty
-walk: dark: Settings › Make it yours › Corners, Round
-walk: dark: Settings › Make it yours › Spacing, Normal
-walk: dark: Settings › Make it yours › Names under the tabs, Always
 walk: dark: Settings › Accessibility
 walk: dark: Settings › Accessibility › Text size, Normal
 walk: dark: Settings › Accessibility › Bold text. Heavier letters everywhere, easier to read.
@@ -123,11 +123,11 @@ walk: dark: Settings › Help › How do I keep my things safe?
 walk: dark: Settings › Help › How do I get updates?
 walk: dark: Settings › Help › More help on the web
 walk: dark: Settings › About
-walk: dark: Settings › About › App version, 0.23.0
+walk: dark: Settings › About › App version, 0.23.1
 walk: dark: Settings › About › Core version, 0.34.0
 walk: dark: Settings › About › Made by, Plenty Software
 walk: dark: Settings › About › What's new
 walk: dark: Settings › About › Privacy
 walk: dark: Settings › Plenty Software
-121 screenshots, 0 problems: out/report.md
+117 screenshots, 0 problems: out/report.md
 ```
