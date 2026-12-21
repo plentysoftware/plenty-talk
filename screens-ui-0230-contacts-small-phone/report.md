@@ -155,7 +155,7 @@ The app's language: en-AU.
 - `068.png` small-phone: Settings › Accessibility › Messages stay longer. Short messages at the bottom of the screen stay longer. (switched)
   - Messages stay longer. Short messages at the bottom of the screen stay longer.: switched on, then back
 - `069.png` small-phone: Settings › Accessibility › Messages stay longer (switched)
-  - Messages stay longer: switched on, then back
+  - Messages stay longer: switched (no change shown), then back
   - Phone's accessibility settings: opened another app or Android's own screen
 - `070.png` small-phone: Settings › Language and region
   - Language and region: opened Language and region
@@ -175,8 +175,8 @@ The app's language: en-AU.
   - Thousands marks, $1,234.00: opened a dialog
 - `078.png` small-phone: Settings › Language and region › Format › Energy, Region default: Kilojoules (kJ) (over the page)
   - Energy, Region default: Kilojoules (kJ): opened a dialog
-- `079.png` small-phone: Settings › Language and region › Format › Date format, Region default: 20/12/2026 (a list of 9)
-  - Date format, Region default: 20/12/2026: opened a list of 9 choices
+- `079.png` small-phone: Settings › Language and region › Format › Date format, Region default: 21/12/2026 (a list of 9)
+  - Date format, Region default: 21/12/2026: opened a list of 9 choices
 - `080.png` small-phone: Settings › Language and region › Format › Time format, Region default: 12-hour (over the page)
   - Time format, Region default: 12-hour: opened a dialog
 - `081.png` small-phone: Settings › Language and region › Format › First day of the week, Region default: Monday (over the page)
@@ -191,19 +191,25 @@ The app's language: en-AU.
   - Hide from screenshots: switched on, then back
 - `086.png` small-phone: Settings › Help
   - Help: opened Help
-  - How do I make Talk my phone and texting app?: did nothing on screen
-  - Where are my calls, texts and contacts?: did nothing on screen
-  - Is it really free? What's the catch?: did nothing on screen
-  - Do I need a server or an account?: did nothing on screen
-  - How do I keep my things safe?: did nothing on screen
-  - How do I get updates?: did nothing on screen
+- `087.png` small-phone: Settings › Help › How do I make Talk my phone and texting app? (over the page)
+  - How do I make Talk my phone and texting app?: changed the page
+- `088.png` small-phone: Settings › Help › Where are my calls, texts and contacts? (over the page)
+  - Where are my calls, texts and contacts?: changed the page
+- `089.png` small-phone: Settings › Help › Is it really free? What's the catch? (over the page)
+  - Is it really free? What's the catch?: changed the page
+- `090.png` small-phone: Settings › Help › Do I need a server or an account? (over the page)
+  - Do I need a server or an account?: changed the page
+- `091.png` small-phone: Settings › Help › How do I keep my things safe? (over the page)
+  - How do I keep my things safe?: changed the page
+- `092.png` small-phone: Settings › Help › How do I get updates? (over the page)
+  - How do I get updates?: changed the page
   - More help on the web: opened another app or Android's own screen
-- `087.png` small-phone: Settings › About
+- `093.png` small-phone: Settings › About
   - About: opened About
-- `088.png` small-phone: Settings › About › App version, 0.23.0 (over the page)
+- `094.png` small-phone: Settings › About › App version, 0.23.0 (over the page)
   - App version, 0.23.0: changed the page
-- `089.png` small-phone: Settings › About › Core version, 0.33.0 (over the page)
-  - Core version, 0.33.0: changed the page
+- `095.png` small-phone: Settings › About › Core version, 0.34.0 (over the page)
+  - Core version, 0.34.0: changed the page
   - Made by, Plenty Software: opened another app or Android's own screen
   - What's new: opened another app or Android's own screen
   - Privacy: opened another app or Android's own screen
