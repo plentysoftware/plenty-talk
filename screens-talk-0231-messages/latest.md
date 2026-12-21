@@ -1,15 +1,23 @@
 # screens-talk-0231-messages: success
 
-- commit: 59706d83d12c45dae509ab904051c1da2db50787
+- commit: ba922b4684e35c14becb579ff7ed1999be7b7c0b
 - ref: talk-0231
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50744216794
-- time: 2026-12-21T07:34:15Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50760974649
+- time: 2026-12-21T09:28:07Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
+walk: normal: Settings › Your data › Transfer between devices › From a file
+walk: normal: Settings › Your data › What's stored
+walk: normal: Settings › Backups
+walk: normal: Settings › Backups › Backup folder, Not chosen
+walk: normal: Settings › Backups › How often, Off
+walk: normal: Settings › Backups › Keep, The newest 7
+walk: normal: Settings › Backups › Password for backups
+walk: normal: Settings › Backups › Back up now, Never
 walk: normal: Settings › Recycle bin
 walk: normal: Settings › Recycle bin › Use the recycle bin
 walk: normal: Settings › Tabs
@@ -73,14 +81,6 @@ walk: normal: Settings › Permissions › Texts, Not allowed
 walk: normal: Settings › Permissions › Notifications, Allowed
 walk: normal: Settings › Permissions › App permissions
 walk: normal: Settings › Make it yours
-walk: normal: Settings › Make it yours › Theme, True black
-walk: normal: Settings › Make it yours › App colour
-walk: normal: Settings › Make it yours › Accent
-walk: normal: Settings › Make it yours › Same colours in every Plenty app
-walk: normal: Settings › Make it yours › Style, Plenty
-walk: normal: Settings › Make it yours › Corners, Round
-walk: normal: Settings › Make it yours › Spacing, Normal
-walk: normal: Settings › Make it yours › Names under the tabs, Always
 walk: normal: Settings › Accessibility
 walk: normal: Settings › Accessibility › Text size, Normal
 walk: normal: Settings › Accessibility › Bold text. Heavier letters everywhere, easier to read.
@@ -129,5 +129,5 @@ walk: normal: Settings › About › Made by, Plenty Software
 walk: normal: Settings › About › What's new
 walk: normal: Settings › About › Privacy
 walk: normal: Settings › Plenty Software
-125 screenshots, 0 problems: out/report.md
+117 screenshots, 0 problems: out/report.md
 ```

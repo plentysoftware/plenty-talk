@@ -42,7 +42,7 @@ The app's language: en-AU.
   - Share: opened another app or Android's own screen
 - `017.png` normal: Settings › Your data › Transfer between devices › Send to a device nearby (over the page)
   - Send to a device nearby: opened a dialog
-  - From a file: did nothing on screen
+  - From a file: opened another app or Android's own screen
   - What's stored: did nothing on screen
 - `018.png` normal: Settings › Backups
   - Backups: opened Backups
@@ -88,7 +88,7 @@ The app's language: en-AU.
 - `038.png` normal: Settings › Messages › Copy button for codes (switched)
   - Copy button for codes: switched on, then back
 - `039.png` normal: Settings › Messages › Tidy away codes after a day (switched)
-  - Tidy away codes after a day: switched on, then back
+  - Tidy away codes after a day: switched (no change shown), then back
 - `040.png` normal: Settings › Messages › Quick replies
   - Quick replies: opened Quick replies
 - `041.png` normal: Settings › Messages › Quick replies › Add (over the page)
@@ -106,7 +106,7 @@ The app's language: en-AU.
 - `047.png` normal: Settings › Messages › Keep chats archived (switched)
   - Keep chats archived: switched on, then back
 - `048.png` normal: Settings › Messages › Use the recycle bin (switched)
-  - Use the recycle bin: switched on, then back
+  - Use the recycle bin: switched (no change shown), then back
 - `049.png` normal: Settings › Contacts
   - Contacts: opened Contacts
 - `050.png` normal: Settings › Contacts › Tapping a contact, Opens their page (over the page)
@@ -171,109 +171,93 @@ The app's language: en-AU.
   - Texts, Not allowed: opened another app or Android's own screen
   - Notifications, Allowed: opened another app or Android's own screen
   - App permissions: opened another app or Android's own screen
-- `077.png` normal: Settings › Make it yours
-  - Make it yours: opened Make it yours
-- `078.png` normal: Settings › Make it yours › Theme, True black (over the page)
-  - Theme, True black: opened a dialog
-- `079.png` normal: Settings › Make it yours › App colour (a list of 10)
-  - App colour: opened a list of 10 choices
-  - Accent: did nothing on screen
-- `080.png` normal: Settings › Make it yours › Same colours in every Plenty app (switched)
-  - Same colours in every Plenty app: switched on, then back
-- `081.png` normal: Settings › Make it yours › Style, Plenty (over the page)
-  - Style, Plenty: opened a dialog
-- `082.png` normal: Settings › Make it yours › Corners, Round (over the page)
-  - Corners, Round: opened a dialog
-- `083.png` normal: Settings › Make it yours › Spacing, Normal (over the page)
-  - Spacing, Normal: opened a dialog
-- `084.png` normal: Settings › Make it yours › Names under the tabs, Always (over the page)
-  - Names under the tabs, Always: opened a dialog
-- `085.png` normal: Settings › Accessibility
+  - Make it yours: did nothing on screen
+- `077.png` normal: Settings › Accessibility
   - Accessibility: opened Accessibility
-- `086.png` normal: Settings › Accessibility › Text size, Normal (over the page)
+- `078.png` normal: Settings › Accessibility › Text size, Normal (over the page)
   - Text size, Normal: opened a dialog
-- `087.png` normal: Settings › Accessibility › Bold text. Heavier letters everywhere, easier to read. (switched)
+- `079.png` normal: Settings › Accessibility › Bold text. Heavier letters everywhere, easier to read. (switched)
   - Bold text. Heavier letters everywhere, easier to read.: switched on, then back
-- `088.png` normal: Settings › Accessibility › Bold text (switched)
+- `080.png` normal: Settings › Accessibility › Bold text (switched)
   - Bold text: switched on, then back
-- `089.png` normal: Settings › Accessibility › High contrast (switched)
+- `081.png` normal: Settings › Accessibility › High contrast (switched)
   - High contrast: switched on, then back
-- `090.png` normal: Settings › Accessibility › Easier reading spacing. More space between letters and lines. Can help with dyslexia. (switched)
+- `082.png` normal: Settings › Accessibility › Easier reading spacing. More space between letters and lines. Can help with dyslexia. (switched)
   - Easier reading spacing. More space between letters and lines. Can help with dyslexia.: switched on, then back
-- `091.png` normal: Settings › Accessibility › Easier reading spacing (switched)
+- `083.png` normal: Settings › Accessibility › Easier reading spacing (switched)
   - Easier reading spacing: switched on, then back
-- `092.png` normal: Settings › Accessibility › Show ticks on switches (switched)
+- `084.png` normal: Settings › Accessibility › Show ticks on switches (switched)
   - Show ticks on switches: switched on, then back
-- `093.png` normal: Settings › Accessibility › Bigger buttons. Every button, tab and row at least finger-sized. (switched)
+- `085.png` normal: Settings › Accessibility › Bigger buttons. Every button, tab and row at least finger-sized. (switched)
   - Bigger buttons. Every button, tab and row at least finger-sized.: switched on, then back
-- `094.png` normal: Settings › Accessibility › Bigger buttons (switched)
+- `086.png` normal: Settings › Accessibility › Bigger buttons (switched)
   - Bigger buttons: switched on, then back
-- `095.png` normal: Settings › Accessibility › No swiping. Nothing happens by swiping; use the buttons instead. (switched)
+- `087.png` normal: Settings › Accessibility › No swiping. Nothing happens by swiping; use the buttons instead. (switched)
   - No swiping. Nothing happens by swiping; use the buttons instead.: switched on, then back
-- `096.png` normal: Settings › Accessibility › No swiping (switched)
+- `088.png` normal: Settings › Accessibility › No swiping (switched)
   - No swiping: switched on, then back
-- `097.png` normal: Settings › Accessibility › Less motion (switched)
+- `089.png` normal: Settings › Accessibility › Less motion (switched)
   - Less motion: switched on, then back
-- `098.png` normal: Settings › Accessibility › Messages stay longer. Short messages at the bottom of the screen stay longer. (switched)
+- `090.png` normal: Settings › Accessibility › Messages stay longer. Short messages at the bottom of the screen stay longer. (switched)
   - Messages stay longer. Short messages at the bottom of the screen stay longer.: switched on, then back
-- `099.png` normal: Settings › Accessibility › Messages stay longer (switched)
-  - Messages stay longer: switched (no change shown), then back
+- `091.png` normal: Settings › Accessibility › Messages stay longer (switched)
+  - Messages stay longer: switched on, then back
   - Phone's accessibility settings: opened another app or Android's own screen
-- `100.png` normal: Settings › Language and region
+- `092.png` normal: Settings › Language and region
   - Language and region: opened Language and region
-- `101.png` normal: Settings › Language and region › Language, English (over the page)
+- `093.png` normal: Settings › Language and region › Language, English (over the page)
   - Language, English: opened a dialog
-- `102.png` normal: Settings › Language and region › Region, As the phone: Australia (a list of 9)
+- `094.png` normal: Settings › Language and region › Region, As the phone: Australia (a list of 9)
   - Region, As the phone: Australia: opened a list of 9 choices
-- `103.png` normal: Settings › Language and region › Format
+- `095.png` normal: Settings › Language and region › Format
   - Format: opened Format
-- `104.png` normal: Settings › Language and region › Format › Units, Region default: Metric (over the page)
+- `096.png` normal: Settings › Language and region › Format › Units, Region default: Metric (over the page)
   - Units, Region default: Metric: opened a dialog
-- `105.png` normal: Settings › Language and region › Format › Temperature, Region default: Celsius (°C) (over the page)
+- `097.png` normal: Settings › Language and region › Format › Temperature, Region default: Celsius (°C) (over the page)
   - Temperature, Region default: Celsius (°C): opened a dialog
-- `106.png` normal: Settings › Language and region › Format › Currency, Region default: AUD (a list of 9)
+- `098.png` normal: Settings › Language and region › Format › Currency, Region default: AUD (a list of 9)
   - Currency, Region default: AUD: opened a list of 9 choices
-- `107.png` normal: Settings › Language and region › Format › Thousands marks, $1,234.00 (over the page)
+- `099.png` normal: Settings › Language and region › Format › Thousands marks, $1,234.00 (over the page)
   - Thousands marks, $1,234.00: opened a dialog
-- `108.png` normal: Settings › Language and region › Format › Energy, Region default: Kilojoules (kJ) (over the page)
+- `100.png` normal: Settings › Language and region › Format › Energy, Region default: Kilojoules (kJ) (over the page)
   - Energy, Region default: Kilojoules (kJ): opened a dialog
   - Date format, Region default: 21/12/2026: did nothing on screen
-- `109.png` normal: Settings › Language and region › Format › Time format, Region default: 12-hour (over the page)
+- `101.png` normal: Settings › Language and region › Format › Time format, Region default: 12-hour (over the page)
   - Time format, Region default: 12-hour: opened a dialog
-- `110.png` normal: Settings › Language and region › Format › First day of the week, Region default: Monday (over the page)
+- `102.png` normal: Settings › Language and region › Format › First day of the week, Region default: Monday (over the page)
   - First day of the week, Region default: Monday: opened a dialog
-- `111.png` normal: Settings › Format
+- `103.png` normal: Settings › Format
   - Format: opened Format
-- `112.png` normal: Settings › Privacy and security
+- `104.png` normal: Settings › Privacy and security
   - Privacy and security: opened Privacy and security
-- `113.png` normal: Settings › Privacy and security › App lock, Off (a list of 16)
+- `105.png` normal: Settings › Privacy and security › App lock, Off (a list of 16)
   - App lock, Off: opened a list of 16 choices
-- `114.png` normal: Settings › Privacy and security › Hide from screenshots (switched)
+- `106.png` normal: Settings › Privacy and security › Hide from screenshots (switched)
   - Hide from screenshots: switched on, then back
-- `115.png` normal: Settings › Help
+- `107.png` normal: Settings › Help
   - Help: opened Help
-- `116.png` normal: Settings › Help › How do I make Talk my phone and texting app? (over the page)
+- `108.png` normal: Settings › Help › How do I make Talk my phone and texting app? (over the page)
   - How do I make Talk my phone and texting app?: changed the page
-- `117.png` normal: Settings › Help › Where are my calls, texts and contacts? (over the page)
+- `109.png` normal: Settings › Help › Where are my calls, texts and contacts? (over the page)
   - Where are my calls, texts and contacts?: changed the page
-- `118.png` normal: Settings › Help › How does the scam check work? (over the page)
+- `110.png` normal: Settings › Help › How does the scam check work? (over the page)
   - How does the scam check work?: changed the page
-- `119.png` normal: Settings › Help › Is it really free? What's the catch? (over the page)
+- `111.png` normal: Settings › Help › Is it really free? What's the catch? (over the page)
   - Is it really free? What's the catch?: changed the page
-- `120.png` normal: Settings › Help › Do I need a server or an account? (over the page)
+- `112.png` normal: Settings › Help › Do I need a server or an account? (over the page)
   - Do I need a server or an account?: changed the page
-- `121.png` normal: Settings › Help › How do I keep my things safe? (over the page)
+- `113.png` normal: Settings › Help › How do I keep my things safe? (over the page)
   - How do I keep my things safe?: changed the page
-- `122.png` normal: Settings › Help › How do I get updates? (over the page)
+- `114.png` normal: Settings › Help › How do I get updates? (over the page)
   - How do I get updates?: changed the page
   - More help on the web: opened another app or Android's own screen
-- `123.png` normal: Settings › About
+- `115.png` normal: Settings › About
   - About: opened About
-- `124.png` normal: Settings › About › App version, 0.23.1 (over the page)
+- `116.png` normal: Settings › About › App version, 0.23.1 (over the page)
   - App version, 0.23.1: changed the page
-- `125.png` normal: Settings › About › Core version, 0.34.0 (over the page)
+- `117.png` normal: Settings › About › Core version, 0.34.0 (over the page)
   - Core version, 0.34.0: changed the page
   - Made by, Plenty Software: opened another app or Android's own screen
   - What's new: opened another app or Android's own screen
   - Privacy: opened another app or Android's own screen
-  - Plenty Software: did nothing on screen
+  - Plenty Software: opened another app or Android's own screen
