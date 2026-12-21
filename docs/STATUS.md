@@ -1,6 +1,6 @@
 # Plenty Talk, Phone, Messages and Contacts: status
 
-**Version 0.23.0 (beta), ready for release** from `ui-0230`, on Plenty Core 0.34.0. Version codes: Talk 27; Phone, Messages and Contacts 25 (×10 + 1, 2, 3 per processor). Last release: 0.22.0 (19 Dec 2026).
+**Version 0.23.0 (beta), released 21 Dec 2026** (tag `v0.23.0`, `main` 61df794, Release run 50727848611; every APK on the family key `1a5e1a45…d83b`), on Plenty Core 0.34.0. Version codes: Talk 27; Phone, Messages and Contacts 25 (×10 + 1, 2, 3 per processor). Before it: 0.22.0 (19 Dec 2026).
 
 ## What it does now
 Calls, texts and contacts in one app (Talk), or apart (Phone, Messages, Contacts), from one Rust codebase. Contacts, calls and texts stay in Android's own lists; Plenty Connect, a paired device or a folder keep them in step. Everything 0.20.4 had is here (feature list: this file's history, 0.22.0).
