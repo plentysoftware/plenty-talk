@@ -1,15 +1,37 @@
 # screens-phone-small-phone: success
 
-- commit: 61df794f897c8fd367f23f17a116445bda530155
+- commit: dd054b2a96b37031da1dec4727f376813dc4c60e
 - ref: main
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50727848051
-- time: 2026-12-21T05:27:13Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50786325961
+- time: 2026-12-21T11:58:51Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
+walk: small-phone: Settings › Your data › Choose what to export
+walk: small-phone: Settings › Your data › Choose what to import
+walk: small-phone: Settings › Your data › Transfer between devices
+walk: small-phone: Settings › Your data › Transfer between devices › Save to a folder
+walk: small-phone: Settings › Your data › Transfer between devices › Share
+walk: small-phone: Settings › Your data › Transfer between devices › Send to a device nearby
+walk: small-phone: Settings › Your data › Transfer between devices › From a file
+walk: small-phone: Settings › Your data › What's stored
+walk: small-phone: Settings › Backups
+walk: small-phone: Settings › Backups › Backup folder, Not chosen
+walk: small-phone: Settings › Backups › How often, Off
+walk: small-phone: Settings › Backups › Keep, The newest 7
+walk: small-phone: Settings › Backups › Password for backups
+walk: small-phone: Settings › Backups › Back up now, Never
+walk: small-phone: Settings › Recycle bin
+walk: small-phone: Settings › Recycle bin › Use the recycle bin
+walk: small-phone: Settings › Tabs
+walk: small-phone: Settings › Tabs › Show the Calls tab
+walk: small-phone: Settings › Tabs › Show the Contacts tab
+walk: small-phone: Settings › Tabs › Open on, The tab used last
+walk: small-phone: Settings › Calls and dialpad
+walk: small-phone: Settings › Calls and dialpad › Show "Needs you"
 walk: small-phone: Settings › Calls and dialpad › Group calls from the same person
 walk: small-phone: Settings › Calls and dialpad › Ask before calling
 walk: small-phone: Settings › Calls and dialpad › Turn the screen off at your ear
@@ -46,13 +68,6 @@ walk: small-phone: Settings › Contacts › Emergency contacts › Your phone's
 walk: small-phone: Settings › Contacts › Birthdays in Plenty Calendar
 walk: small-phone: Settings › Contacts › Find duplicates
 walk: small-phone: Settings › Blocking and scams
-walk: small-phone: Settings › Blocking and scams › Blocked numbers
-walk: small-phone: Settings › Blocking and scams › Import blocked numbers
-walk: small-phone: Settings › Blocking and scams › Block numbers not in contacts
-walk: small-phone: Settings › Blocking and scams › Block hidden numbers
-walk: small-phone: Settings › Blocking and scams › Silence unknown callers
-walk: small-phone: Settings › Blocking and scams › Check calls and texts for scams
-walk: small-phone: Settings › Blocking and scams › Send scam numbers to voicemail
 walk: small-phone: Settings › Accounts
 walk: small-phone: Settings › Accounts › This phone, 0 shown
 walk: small-phone: Settings › Accounts › This phone, Hidden
@@ -74,21 +89,6 @@ walk: small-phone: Settings › Make it yours › Corners, Round
 walk: small-phone: Settings › Make it yours › Spacing, Normal
 walk: small-phone: Settings › Make it yours › Names under the tabs, Always
 walk: small-phone: Settings › Accessibility
-walk: small-phone: Settings › Accessibility › Text size, Normal
-walk: small-phone: Settings › Accessibility › Bold text. Heavier letters everywhere, easier to read.
-walk: small-phone: Settings › Accessibility › Bold text
-walk: small-phone: Settings › Accessibility › High contrast
-walk: small-phone: Settings › Accessibility › Easier reading spacing. More space between letters and lines. Can help with dyslexia.
-walk: small-phone: Settings › Accessibility › Easier reading spacing
-walk: small-phone: Settings › Accessibility › Show ticks on switches
-walk: small-phone: Settings › Accessibility › Bigger buttons. Every button, tab and row at least finger-sized.
-walk: small-phone: Settings › Accessibility › Bigger buttons
-walk: small-phone: Settings › Accessibility › No swiping. Nothing happens by swiping; use the buttons instead.
-walk: small-phone: Settings › Accessibility › No swiping
-walk: small-phone: Settings › Accessibility › Less motion
-walk: small-phone: Settings › Accessibility › Messages stay longer. Short messages at the bottom of the screen stay longer.
-walk: small-phone: Settings › Accessibility › Messages stay longer
-walk: small-phone: Settings › Accessibility › Phone's accessibility settings
 walk: small-phone: Settings › Language and region
 walk: small-phone: Settings › Language and region › Language, English
 walk: small-phone: Settings › Language and region › Region, As the phone: Australia
@@ -116,13 +116,13 @@ walk: small-phone: Settings › Help › How do I keep my things safe?
 walk: small-phone: Settings › Help › How do I get updates?
 walk: small-phone: Settings › Help › More help on the web
 walk: small-phone: Settings › About
-walk: small-phone: Settings › About › App version, 0.23.0
+walk: small-phone: Settings › About › App version, 0.23.1
 walk: small-phone: Settings › About › Core version, 0.34.0
 walk: small-phone: Settings › About › Made by, Plenty Software
 walk: small-phone: Settings › About › What's new
 walk: small-phone: Settings › About › Privacy
 walk: small-phone: Settings › Plenty Software
-128 screenshots, 0 problems: out/report.md
+107 screenshots, 0 problems: out/report.md
 OK
 call step: call-ringing.png
 OK
