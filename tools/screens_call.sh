@@ -37,12 +37,23 @@ screen_words() {
 wait_for() {
   local want="$1"
   for _ in $(seq 1 30); do
-    if adb shell dumpsys window | grep -m1 mCurrentFocus | grep -q "$pkg" && screen_words | grep -q "$want"; then
+    if [ "$(adb shell dumpsys window | grep -c "mCurrentFocus.*$pkg" || true)" -gt 0 ] \
+      && [ "$(screen_words | grep -c "$want" || true)" -gt 0 ]; then
       return 0
     fi
     sleep 1
   done
   return 1
+}
+
+# whether the call's notification is dropped down over the app's call screen (its Answer or Decline, the phone's own)
+heads_up() {
+  adb shell uiautomator dump /sdcard/call.xml > /dev/null 2>&1 || true
+  local n
+  # counted, not grep -q: with pipefail an early stop would read as "not there"
+  n="$(adb exec-out cat /sdcard/call.xml 2>/dev/null | tr '>' '\n' \
+    | grep -E 'text="(Answer|Decline)"' | grep -c 'package="com.android.systemui"' || true)"
+  [ "${n:-0}" -gt 0 ]
 }
 
 shot() {
@@ -64,6 +75,13 @@ sleep 5
 adb emu gsm call "$number"
 wait_for "Answer" || problem "the call screen didn't show when a call rang (no Answer)"
 wait_for "Decline" || problem "the ringing call screen has no Decline"
+# the call's notification doesn't drop down over the call screen (Answer and Decline once, the app's own)
+over=1
+for _ in $(seq 1 5); do
+  if ! heads_up; then over=0; break; fi
+  sleep 1
+done
+[ "$over" = 0 ] || problem "the call's notification drops down over the ringing call screen (Answer and Decline twice)"
 shot call-ringing
 
 # on a call: End call and the in-call keys
@@ -81,7 +99,7 @@ shot call-bar
 # hung up: the call bar goes
 adb emu gsm cancel "$number"
 for _ in $(seq 1 20); do
-  if ! screen_words | grep -q "End call"; then
+  if [ "$(screen_words | grep -c "End call" || true)" = 0 ]; then
     echo "call step: done, the call bar went when the call ended"
     exit 0
   fi

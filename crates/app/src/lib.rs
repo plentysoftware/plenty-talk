@@ -131,6 +131,9 @@ pub trait AppPhone {
     fn voicemail(&self) -> String;
     /// Shows the app over the lock screen (only while the call screen is up: the rest of the app never is).
     fn over_lock(&self, on: bool);
+    /// Tells the phone the app's own call screen shows (or doesn't any more), so the call's notification doesn't drop
+    /// down over the screen's own Answer and Decline.
+    fn call_screen_shown(&self, _shown: bool) {}
     /// Several changes to one of Android's stores, all or none.
     fn batch(&self, authority: &str, ops: &[plenty_shell::rows::Op]) -> bool;
     /// Adds a row to one of Android's stores.
@@ -1436,6 +1439,7 @@ fn refresh_calls(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui) {
     if u.over_lock != on_call_screen {
         u.over_lock = on_call_screen;
         phone.over_lock(on_call_screen);
+        phone.call_screen_shown(on_call_screen);
     }
 }
 

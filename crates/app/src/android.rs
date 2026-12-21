@@ -153,6 +153,9 @@ impl AppPhone for Android {
     fn over_lock(&self, on: bool) {
         let _ = plenty_shell::screen::over_lock(self.0, on);
     }
+    fn call_screen_shown(&self, shown: bool) {
+        plenty_shell::telecom::call_screen_shown(self.0, shown);
+    }
     fn batch(&self, authority: &str, ops: &[rows::Op]) -> bool {
         rows::batch(self.0, authority, ops).is_some()
     }
