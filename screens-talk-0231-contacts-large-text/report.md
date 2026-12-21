@@ -37,7 +37,7 @@ The app's language: en-AU.
   - Choose what to import: opened another app or Android's own screen
 - `015.png` large-text: Settings › Your data › Transfer between devices
   - Transfer between devices: opened Move your data
-  - Save to a folder: did nothing on screen
+  - Save to a folder: opened another app or Android's own screen
   - Share: opened another app or Android's own screen
 - `016.png` large-text: Settings › Your data › Transfer between devices › Send to a device nearby (over the page)
   - Send to a device nearby: opened a dialog
@@ -129,7 +129,7 @@ The app's language: en-AU.
 - `055.png` large-text: Settings › Accessibility › Show ticks on switches (switched)
   - Show ticks on switches: switched on, then back
 - `056.png` large-text: Settings › Accessibility › Bigger buttons. Every button, tab and row at least finger-sized. (switched)
-  - Bigger buttons. Every button, tab and row at least finger-sized.: switched (no change shown), then back
+  - Bigger buttons. Every button, tab and row at least finger-sized.: switched on, then back
 - `057.png` large-text: Settings › Accessibility › Bigger buttons (switched)
   - Bigger buttons: switched on, then back
 - `058.png` large-text: Settings › Accessibility › No swiping. Nothing happens by swiping; use the buttons instead. (switched)
@@ -137,7 +137,7 @@ The app's language: en-AU.
 - `059.png` large-text: Settings › Accessibility › No swiping (switched)
   - No swiping: switched on, then back
 - `060.png` large-text: Settings › Accessibility › Less motion (switched)
-  - Less motion: switched on, then back
+  - Less motion: switched (no change shown), then back
 - `061.png` large-text: Settings › Accessibility › Messages stay longer. Short messages at the bottom of the screen stay longer. (switched)
   - Messages stay longer. Short messages at the bottom of the screen stay longer.: switched on, then back
 - `062.png` large-text: Settings › Accessibility › Messages stay longer (switched)
@@ -183,5 +183,5 @@ The app's language: en-AU.
   - Core version, 0.34.0: changed the page
   - Made by, Plenty Software: opened another app or Android's own screen
   - What's new: opened another app or Android's own screen
-  - Privacy: did nothing on screen
+  - Privacy: opened another app or Android's own screen
   - Plenty Software: opened another app or Android's own screen
