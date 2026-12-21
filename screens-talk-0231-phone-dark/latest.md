@@ -1,22 +1,15 @@
 # screens-talk-0231-phone-dark: success
 
-- commit: 59706d83d12c45dae509ab904051c1da2db50787
+- commit: ba922b4684e35c14becb579ff7ed1999be7b7c0b
 - ref: talk-0231
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50744216794
-- time: 2026-12-21T07:33:58Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50760974649
+- time: 2026-12-21T09:28:39Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
-walk: dark: Settings › Recycle bin › Use the recycle bin
-walk: dark: Settings › Tabs
-walk: dark: Settings › Tabs › Show the Calls tab
-walk: dark: Settings › Tabs › Show the Contacts tab
-walk: dark: Settings › Tabs › Open on, The tab used last
-walk: dark: Settings › Calls and dialpad
-walk: dark: Settings › Calls and dialpad › Show "Needs you"
 walk: dark: Settings › Calls and dialpad › Group calls from the same person
 walk: dark: Settings › Calls and dialpad › Ask before calling
 walk: dark: Settings › Calls and dialpad › Turn the screen off at your ear
@@ -53,6 +46,13 @@ walk: dark: Settings › Contacts › Emergency contacts › Your phone's emerge
 walk: dark: Settings › Contacts › Birthdays in Plenty Calendar
 walk: dark: Settings › Contacts › Find duplicates
 walk: dark: Settings › Blocking and scams
+walk: dark: Settings › Blocking and scams › Blocked numbers
+walk: dark: Settings › Blocking and scams › Import blocked numbers
+walk: dark: Settings › Blocking and scams › Block numbers not in contacts
+walk: dark: Settings › Blocking and scams › Block hidden numbers
+walk: dark: Settings › Blocking and scams › Silence unknown callers
+walk: dark: Settings › Blocking and scams › Check calls and texts for scams
+walk: dark: Settings › Blocking and scams › Send scam numbers to voicemail
 walk: dark: Settings › Accounts
 walk: dark: Settings › Accounts › This phone, 0 shown
 walk: dark: Settings › Accounts › This phone, Hidden
@@ -122,7 +122,7 @@ walk: dark: Settings › About › Made by, Plenty Software
 walk: dark: Settings › About › What's new
 walk: dark: Settings › About › Privacy
 walk: dark: Settings › Plenty Software
-118 screenshots, 0 problems: out/report.md
+126 screenshots, 0 problems: out/report.md
 OK
 call step: call-ringing.png
 OK
