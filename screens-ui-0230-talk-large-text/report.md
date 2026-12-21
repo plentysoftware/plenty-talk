@@ -108,13 +108,13 @@ The app's language: en-AU.
 - `048.png` large-text: Settings › Calls and dialpad › Speed dial › 9, Not set
   - 9, Not set: opened Speed dial 9
 - `049.png` large-text: Settings › Calls and dialpad › Open the dialpad when the app opens (switched)
-  - Open the dialpad when the app opens: switched (no change shown), then back
+  - Open the dialpad when the app opens: switched on, then back
 - `050.png` large-text: Settings › Calls and dialpad › Hide dialpad numbers (switched)
   - Hide dialpad numbers: switched on, then back
 - `051.png` large-text: Settings › Calls and dialpad › Vibrate on key press (switched)
   - Vibrate on key press: switched on, then back
 - `052.png` large-text: Settings › Calls and dialpad › Key tones (switched)
-  - Key tones: switched on, then back
+  - Key tones: switched (no change shown), then back
 - `053.png` large-text: Settings › Voicemail
   - Voicemail: opened Voicemail
 - `054.png` large-text: Settings › Voicemail › Voicemail messages
@@ -201,7 +201,7 @@ The app's language: en-AU.
 - `093.png` large-text: Settings › Blocking and scams › Silence unknown callers (switched)
   - Silence unknown callers: switched on, then back
 - `094.png` large-text: Settings › Blocking and scams › Check calls and texts for scams (switched)
-  - Check calls and texts for scams: switched (no change shown), then back
+  - Check calls and texts for scams: switched on, then back
 - `095.png` large-text: Settings › Blocking and scams › Send scam numbers to voicemail (switched)
   - Send scam numbers to voicemail: switched on, then back
 - `096.png` large-text: Settings › Accounts
@@ -259,7 +259,7 @@ The app's language: en-AU.
 - `118.png` large-text: Settings › Accessibility › Show ticks on switches (switched)
   - Show ticks on switches: switched on, then back
 - `119.png` large-text: Settings › Accessibility › Bigger buttons. Every button, tab and row at least finger-sized. (switched)
-  - Bigger buttons. Every button, tab and row at least finger-sized.: switched (no change shown), then back
+  - Bigger buttons. Every button, tab and row at least finger-sized.: switched on, then back
 - `120.png` large-text: Settings › Accessibility › Bigger buttons (switched)
   - Bigger buttons: switched on, then back
 - `121.png` large-text: Settings › Accessibility › No swiping. Nothing happens by swiping; use the buttons instead. (switched)
@@ -267,7 +267,7 @@ The app's language: en-AU.
 - `122.png` large-text: Settings › Accessibility › No swiping (switched)
   - No swiping: switched on, then back
 - `123.png` large-text: Settings › Accessibility › Less motion (switched)
-  - Less motion: switched (no change shown), then back
+  - Less motion: switched on, then back
 - `124.png` large-text: Settings › Accessibility › Messages stay longer. Short messages at the bottom of the screen stay longer. (switched)
   - Messages stay longer. Short messages at the bottom of the screen stay longer.: switched on, then back
 - `125.png` large-text: Settings › Accessibility › Messages stay longer (switched)
@@ -291,8 +291,8 @@ The app's language: en-AU.
   - Thousands marks, $1,234.00: opened a dialog
 - `134.png` large-text: Settings › Language and region › Format › Energy, Region default: Kilojoules (kJ) (over the page)
   - Energy, Region default: Kilojoules (kJ): opened a dialog
-- `135.png` large-text: Settings › Language and region › Format › Date format, Region default: 20/12/2026 (a list of 9)
-  - Date format, Region default: 20/12/2026: opened a list of 9 choices
+- `135.png` large-text: Settings › Language and region › Format › Date format, Region default: 21/12/2026 (a list of 9)
+  - Date format, Region default: 21/12/2026: opened a list of 9 choices
 - `136.png` large-text: Settings › Language and region › Format › Time format, Region default: 12-hour (over the page)
   - Time format, Region default: 12-hour: opened a dialog
 - `137.png` large-text: Settings › Language and region › Format › First day of the week, Region default: Monday (over the page)
@@ -307,21 +307,29 @@ The app's language: en-AU.
   - Hide from screenshots: switched on, then back
 - `142.png` large-text: Settings › Help
   - Help: opened Help
-  - How do I make Talk my phone and texting app?: did nothing on screen
-  - Where are my calls, texts and contacts?: did nothing on screen
-  - How does the scam check work?: did nothing on screen
-  - Why can't I play my voicemail here?: did nothing on screen
-  - Is it really free? What's the catch?: did nothing on screen
-  - Do I need a server or an account?: did nothing on screen
-  - How do I keep my things safe?: did nothing on screen
-  - How do I get updates?: did nothing on screen
+- `143.png` large-text: Settings › Help › How do I make Talk my phone and texting app? (over the page)
+  - How do I make Talk my phone and texting app?: changed the page
+- `144.png` large-text: Settings › Help › Where are my calls, texts and contacts? (over the page)
+  - Where are my calls, texts and contacts?: changed the page
+- `145.png` large-text: Settings › Help › How does the scam check work? (over the page)
+  - How does the scam check work?: changed the page
+- `146.png` large-text: Settings › Help › Why can't I play my voicemail here? (over the page)
+  - Why can't I play my voicemail here?: changed the page
+- `147.png` large-text: Settings › Help › Is it really free? What's the catch? (over the page)
+  - Is it really free? What's the catch?: changed the page
+- `148.png` large-text: Settings › Help › Do I need a server or an account? (over the page)
+  - Do I need a server or an account?: changed the page
+- `149.png` large-text: Settings › Help › How do I keep my things safe? (over the page)
+  - How do I keep my things safe?: changed the page
+- `150.png` large-text: Settings › Help › How do I get updates? (over the page)
+  - How do I get updates?: changed the page
   - More help on the web: opened another app or Android's own screen
-- `143.png` large-text: Settings › About
+- `151.png` large-text: Settings › About
   - About: opened About
-- `144.png` large-text: Settings › About › App version, 0.23.0 (over the page)
+- `152.png` large-text: Settings › About › App version, 0.23.0 (over the page)
   - App version, 0.23.0: changed the page
-- `145.png` large-text: Settings › About › Core version, 0.33.0 (over the page)
-  - Core version, 0.33.0: changed the page
+- `153.png` large-text: Settings › About › Core version, 0.34.0 (over the page)
+  - Core version, 0.34.0: changed the page
   - Made by, Plenty Software: opened another app or Android's own screen
   - What's new: opened another app or Android's own screen
   - Privacy: did nothing on screen
