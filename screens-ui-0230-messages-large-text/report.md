@@ -42,7 +42,7 @@ The app's language: en-AU.
   - Share: opened another app or Android's own screen
 - `017.png` large-text: Settings › Your data › Transfer between devices › Send to a device nearby (over the page)
   - Send to a device nearby: opened a dialog
-  - From a file: opened another app or Android's own screen
+  - From a file: did nothing on screen
 - `018.png` large-text: Settings › Your data › What's stored (over the page)
   - What's stored: opened a dialog
 - `019.png` large-text: Settings › Backups
@@ -149,7 +149,7 @@ The app's language: en-AU.
 - `067.png` large-text: Settings › Blocking and scams › Check calls and texts for scams (switched)
   - Check calls and texts for scams: switched on, then back
 - `068.png` large-text: Settings › Blocking and scams › Send scam numbers to voicemail (switched)
-  - Send scam numbers to voicemail: switched on, then back
+  - Send scam numbers to voicemail: switched (no change shown), then back
 - `069.png` large-text: Settings › Accounts
   - Accounts: opened Accounts
 - `070.png` large-text: Settings › Accounts › This phone, 0 shown (over the page)
@@ -187,85 +187,62 @@ The app's language: en-AU.
 - `083.png` large-text: Settings › Make it yours › Spacing, Normal (over the page)
   - Spacing, Normal: opened a dialog
   - Names under the tabs, Always: did nothing on screen
-- `084.png` large-text: Settings › Accessibility
-  - Accessibility: opened Accessibility
-- `085.png` large-text: Settings › Accessibility › Text size, Normal (over the page)
-  - Text size, Normal: opened a dialog
-- `086.png` large-text: Settings › Accessibility › Bold text. Heavier letters everywhere, easier to read. (switched)
-  - Bold text. Heavier letters everywhere, easier to read.: switched on, then back
-- `087.png` large-text: Settings › Accessibility › Bold text (switched)
-  - Bold text: switched on, then back
-- `088.png` large-text: Settings › Accessibility › High contrast (switched)
-  - High contrast: switched on, then back
-- `089.png` large-text: Settings › Accessibility › Easier reading spacing. More space between letters and lines. Can help with dyslexia. (switched)
-  - Easier reading spacing. More space between letters and lines. Can help with dyslexia.: switched (no change shown), then back
-- `090.png` large-text: Settings › Accessibility › Easier reading spacing (switched)
-  - Easier reading spacing: switched (no change shown), then back
-- `091.png` large-text: Settings › Accessibility › Show ticks on switches (switched)
-  - Show ticks on switches: switched on, then back
-- `092.png` large-text: Settings › Accessibility › Bigger buttons. Every button, tab and row at least finger-sized. (switched)
-  - Bigger buttons. Every button, tab and row at least finger-sized.: switched on, then back
-- `093.png` large-text: Settings › Accessibility › Bigger buttons (switched)
-  - Bigger buttons: switched on, then back
-- `094.png` large-text: Settings › Accessibility › No swiping. Nothing happens by swiping; use the buttons instead. (switched)
-  - No swiping. Nothing happens by swiping; use the buttons instead.: switched on, then back
-- `095.png` large-text: Settings › Accessibility › No swiping (switched)
-  - No swiping: switched on, then back
-- `096.png` large-text: Settings › Accessibility › Less motion (switched)
-  - Less motion: switched (no change shown), then back
-- `097.png` large-text: Settings › Accessibility › Messages stay longer. Short messages at the bottom of the screen stay longer. (switched)
-  - Messages stay longer. Short messages at the bottom of the screen stay longer.: switched on, then back
-- `098.png` large-text: Settings › Accessibility › Messages stay longer (switched)
-  - Messages stay longer: switched on, then back
-  - Phone's accessibility settings: opened another app or Android's own screen
-- `099.png` large-text: Settings › Language and region
+  - Accessibility: did nothing on screen
+- `084.png` large-text: Settings › Language and region
   - Language and region: opened Language and region
-- `100.png` large-text: Settings › Language and region › Language, English (over the page)
+- `085.png` large-text: Settings › Language and region › Language, English (over the page)
   - Language, English: opened a dialog
-- `101.png` large-text: Settings › Language and region › Region, As the phone: Australia (a list of 9)
+- `086.png` large-text: Settings › Language and region › Region, As the phone: Australia (a list of 9)
   - Region, As the phone: Australia: opened a list of 9 choices
-- `102.png` large-text: Settings › Language and region › Format
+- `087.png` large-text: Settings › Language and region › Format
   - Format: opened Format
-- `103.png` large-text: Settings › Language and region › Format › Units, Region default: Metric (over the page)
+- `088.png` large-text: Settings › Language and region › Format › Units, Region default: Metric (over the page)
   - Units, Region default: Metric: opened a dialog
-- `104.png` large-text: Settings › Language and region › Format › Temperature, Region default: Celsius (°C) (over the page)
+- `089.png` large-text: Settings › Language and region › Format › Temperature, Region default: Celsius (°C) (over the page)
   - Temperature, Region default: Celsius (°C): opened a dialog
-- `105.png` large-text: Settings › Language and region › Format › Currency, Region default: AUD (a list of 9)
+- `090.png` large-text: Settings › Language and region › Format › Currency, Region default: AUD (a list of 9)
   - Currency, Region default: AUD: opened a list of 9 choices
-- `106.png` large-text: Settings › Language and region › Format › Thousands marks, $1,234.00 (over the page)
+- `091.png` large-text: Settings › Language and region › Format › Thousands marks, $1,234.00 (over the page)
   - Thousands marks, $1,234.00: opened a dialog
-- `107.png` large-text: Settings › Language and region › Format › Energy, Region default: Kilojoules (kJ) (over the page)
+- `092.png` large-text: Settings › Language and region › Format › Energy, Region default: Kilojoules (kJ) (over the page)
   - Energy, Region default: Kilojoules (kJ): opened a dialog
-- `108.png` large-text: Settings › Language and region › Format › Date format, Region default: 20/12/2026 (a list of 9)
-  - Date format, Region default: 20/12/2026: opened a list of 9 choices
-- `109.png` large-text: Settings › Language and region › Format › Time format, Region default: 12-hour (over the page)
+- `093.png` large-text: Settings › Language and region › Format › Date format, Region default: 21/12/2026 (a list of 9)
+  - Date format, Region default: 21/12/2026: opened a list of 9 choices
+- `094.png` large-text: Settings › Language and region › Format › Time format, Region default: 12-hour (over the page)
   - Time format, Region default: 12-hour: opened a dialog
-- `110.png` large-text: Settings › Language and region › Format › First day of the week, Region default: Monday (over the page)
+- `095.png` large-text: Settings › Language and region › Format › First day of the week, Region default: Monday (over the page)
   - First day of the week, Region default: Monday: opened a dialog
-- `111.png` large-text: Settings › Format
+- `096.png` large-text: Settings › Format
   - Format: opened Format
-- `112.png` large-text: Settings › Privacy and security
+- `097.png` large-text: Settings › Privacy and security
   - Privacy and security: opened Privacy and security
-- `113.png` large-text: Settings › Privacy and security › App lock, Off (a list of 16)
+- `098.png` large-text: Settings › Privacy and security › App lock, Off (a list of 16)
   - App lock, Off: opened a list of 16 choices
-- `114.png` large-text: Settings › Privacy and security › Hide from screenshots (switched)
+- `099.png` large-text: Settings › Privacy and security › Hide from screenshots (switched)
   - Hide from screenshots: switched on, then back
-- `115.png` large-text: Settings › Help
+- `100.png` large-text: Settings › Help
   - Help: opened Help
-  - How do I make Talk my phone and texting app?: did nothing on screen
-  - Where are my calls, texts and contacts?: did nothing on screen
-  - How does the scam check work?: did nothing on screen
-  - Is it really free? What's the catch?: did nothing on screen
-  - Do I need a server or an account?: did nothing on screen
-  - How do I keep my things safe?: did nothing on screen
-  - How do I get updates?: did nothing on screen
+- `101.png` large-text: Settings › Help › How do I make Talk my phone and texting app? (over the page)
+  - How do I make Talk my phone and texting app?: changed the page
+- `102.png` large-text: Settings › Help › Where are my calls, texts and contacts? (over the page)
+  - Where are my calls, texts and contacts?: changed the page
+- `103.png` large-text: Settings › Help › How does the scam check work? (over the page)
+  - How does the scam check work?: changed the page
+- `104.png` large-text: Settings › Help › Is it really free? What's the catch? (over the page)
+  - Is it really free? What's the catch?: changed the page
+- `105.png` large-text: Settings › Help › Do I need a server or an account? (over the page)
+  - Do I need a server or an account?: changed the page
+- `106.png` large-text: Settings › Help › How do I keep my things safe? (over the page)
+  - How do I keep my things safe?: changed the page
+- `107.png` large-text: Settings › Help › How do I get updates? (over the page)
+  - How do I get updates?: changed the page
   - More help on the web: opened another app or Android's own screen
-- `116.png` large-text: Settings › About
+- `108.png` large-text: Settings › About
   - About: opened About
-- `117.png` large-text: Settings › About › App version, 0.23.0 (over the page)
+- `109.png` large-text: Settings › About › App version, 0.23.0 (over the page)
   - App version, 0.23.0: changed the page
-- `118.png` large-text: Settings › About › Core version, 0.33.0 (over the page)
-  - Core version, 0.33.0: changed the page
+- `110.png` large-text: Settings › About › Core version, 0.34.0 (over the page)
+  - Core version, 0.34.0: changed the page
   - Made by, Plenty Software: opened another app or Android's own screen
   - What's new: opened another app or Android's own screen
   - Privacy: opened another app or Android's own screen
