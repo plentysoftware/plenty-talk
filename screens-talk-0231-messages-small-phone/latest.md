@@ -1,15 +1,18 @@
 # screens-talk-0231-messages-small-phone: success
 
-- commit: 59706d83d12c45dae509ab904051c1da2db50787
+- commit: ba922b4684e35c14becb579ff7ed1999be7b7c0b
 - ref: talk-0231
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50744216794
-- time: 2026-12-21T07:30:56Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50760974649
+- time: 2026-12-21T09:25:16Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
+walk: small-phone: Settings › Your data › Transfer between devices › Save to a folder
+walk: small-phone: Settings › Your data › Transfer between devices › Share
+walk: small-phone: Settings › Your data › Transfer between devices › Send to a device nearby
 walk: small-phone: Settings › Your data › Transfer between devices › From a file
 walk: small-phone: Settings › Your data › What's stored
 walk: small-phone: Settings › Backups
@@ -68,9 +71,6 @@ walk: small-phone: Settings › Blocking and scams › Block hidden numbers
 walk: small-phone: Settings › Blocking and scams › Check calls and texts for scams
 walk: small-phone: Settings › Blocking and scams › Send scam numbers to voicemail
 walk: small-phone: Settings › Accounts
-walk: small-phone: Settings › Accounts › This phone, 0 shown
-walk: small-phone: Settings › Accounts › This phone, Hidden
-walk: small-phone: Settings › Accounts › New contacts go to, This phone
 walk: small-phone: Settings › Notifications
 walk: small-phone: Settings › Notifications › Sounds for people and groups
 walk: small-phone: Settings › Notifications › Muted conversations
@@ -129,5 +129,5 @@ walk: small-phone: Settings › About › Made by, Plenty Software
 walk: small-phone: Settings › About › What's new
 walk: small-phone: Settings › About › Privacy
 walk: small-phone: Settings › Plenty Software
-119 screenshots, 0 problems: out/report.md
+115 screenshots, 0 problems: out/report.md
 ```
