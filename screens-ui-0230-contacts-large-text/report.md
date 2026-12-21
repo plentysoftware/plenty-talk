@@ -41,7 +41,7 @@ The app's language: en-AU.
   - Share: opened another app or Android's own screen
 - `016.png` large-text: Settings › Your data › Transfer between devices › Send to a device nearby (over the page)
   - Send to a device nearby: opened a dialog
-  - From a file: opened another app or Android's own screen
+  - From a file: did nothing on screen
 - `017.png` large-text: Settings › Your data › What's stored (over the page)
   - What's stored: opened a dialog
 - `018.png` large-text: Settings › Backups
@@ -129,7 +129,7 @@ The app's language: en-AU.
 - `055.png` large-text: Settings › Accessibility › Show ticks on switches (switched)
   - Show ticks on switches: switched on, then back
 - `056.png` large-text: Settings › Accessibility › Bigger buttons. Every button, tab and row at least finger-sized. (switched)
-  - Bigger buttons. Every button, tab and row at least finger-sized.: switched (no change shown), then back
+  - Bigger buttons. Every button, tab and row at least finger-sized.: switched on, then back
 - `057.png` large-text: Settings › Accessibility › Bigger buttons (switched)
   - Bigger buttons: switched on, then back
 - `058.png` large-text: Settings › Accessibility › No swiping. Nothing happens by swiping; use the buttons instead. (switched)
@@ -137,7 +137,7 @@ The app's language: en-AU.
 - `059.png` large-text: Settings › Accessibility › No swiping (switched)
   - No swiping: switched on, then back
 - `060.png` large-text: Settings › Accessibility › Less motion (switched)
-  - Less motion: switched (no change shown), then back
+  - Less motion: switched on, then back
 - `061.png` large-text: Settings › Accessibility › Messages stay longer. Short messages at the bottom of the screen stay longer. (switched)
   - Messages stay longer. Short messages at the bottom of the screen stay longer.: switched on, then back
 - `062.png` large-text: Settings › Accessibility › Messages stay longer (switched)
@@ -161,26 +161,41 @@ The app's language: en-AU.
   - Thousands marks, $1,234.00: opened a dialog
 - `071.png` large-text: Settings › Language and region › Format › Energy, Region default: Kilojoules (kJ) (over the page)
   - Energy, Region default: Kilojoules (kJ): opened a dialog
-- `072.png` large-text: Settings › Language and region › Format › Date format, Region default: 20/12/2026 (a list of 9)
-  - Date format, Region default: 20/12/2026: opened a list of 9 choices
+- `072.png` large-text: Settings › Language and region › Format › Date format, Region default: 21/12/2026 (a list of 9)
+  - Date format, Region default: 21/12/2026: opened a list of 9 choices
 - `073.png` large-text: Settings › Language and region › Format › Time format, Region default: 12-hour (over the page)
   - Time format, Region default: 12-hour: opened a dialog
 - `074.png` large-text: Settings › Language and region › Format › First day of the week, Region default: Monday (over the page)
   - First day of the week, Region default: Monday: opened a dialog
-  - Format: did nothing on screen
-- `075.png` large-text: Settings › Privacy and security
+- `075.png` large-text: Settings › Format
+  - Format: opened Format
+- `076.png` large-text: Settings › Privacy and security
   - Privacy and security: opened Privacy and security
-- `076.png` large-text: Settings › Privacy and security › App lock, Off (a list of 16)
+- `077.png` large-text: Settings › Privacy and security › App lock, Off (a list of 16)
   - App lock, Off: opened a list of 16 choices
-- `077.png` large-text: Settings › Privacy and security › Hide from screenshots (switched)
+- `078.png` large-text: Settings › Privacy and security › Hide from screenshots (switched)
   - Hide from screenshots: switched on, then back
-  - Help: did nothing on screen
-- `078.png` large-text: Settings › About
+- `079.png` large-text: Settings › Help
+  - Help: opened Help
+- `080.png` large-text: Settings › Help › How do I make Talk my phone and texting app? (over the page)
+  - How do I make Talk my phone and texting app?: changed the page
+- `081.png` large-text: Settings › Help › Where are my calls, texts and contacts? (over the page)
+  - Where are my calls, texts and contacts?: changed the page
+- `082.png` large-text: Settings › Help › Is it really free? What's the catch? (over the page)
+  - Is it really free? What's the catch?: changed the page
+- `083.png` large-text: Settings › Help › Do I need a server or an account? (over the page)
+  - Do I need a server or an account?: changed the page
+- `084.png` large-text: Settings › Help › How do I keep my things safe? (over the page)
+  - How do I keep my things safe?: changed the page
+- `085.png` large-text: Settings › Help › How do I get updates? (over the page)
+  - How do I get updates?: changed the page
+  - More help on the web: opened another app or Android's own screen
+- `086.png` large-text: Settings › About
   - About: opened About
-- `079.png` large-text: Settings › About › App version, 0.23.0 (over the page)
+- `087.png` large-text: Settings › About › App version, 0.23.0 (over the page)
   - App version, 0.23.0: changed the page
-- `080.png` large-text: Settings › About › Core version, 0.33.0 (over the page)
-  - Core version, 0.33.0: changed the page
+- `088.png` large-text: Settings › About › Core version, 0.34.0 (over the page)
+  - Core version, 0.34.0: changed the page
   - Made by, Plenty Software: opened another app or Android's own screen
   - What's new: opened another app or Android's own screen
   - Privacy: did nothing on screen
