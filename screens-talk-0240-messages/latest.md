@@ -1,36 +1,15 @@
-# screens-talk-0240-messages: success
+# screens-talk-0240-messages: failure
 
-- commit: c44351842e4e67839a0b9a3c5c7f4dedb3643dcb
+- commit: 16dbf213e55dcb74053884edb0ec1f14c34364ef
 - ref: talk-0240
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50814801798
-- time: 2026-12-21T14:46:40Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50857587094
+- time: 2026-12-21T18:31:05Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
-walk: normal: Settings › Tabs › Show the Messages tab
-walk: normal: Settings › Tabs › Show the Contacts tab
-walk: normal: Settings › Tabs › Open on, The tab used last
-walk: normal: Settings › Messages
-walk: normal: Settings › Messages › Show character count
-walk: normal: Settings › Messages › Use simple characters
-walk: normal: Settings › Messages › Enter key sends
-walk: normal: Settings › Messages › Delivery reports
-walk: normal: Settings › Messages › Send long texts as picture messages
-walk: normal: Settings › Messages › Send group texts as picture messages
-walk: normal: Settings › Messages › As big as my carrier allows
-walk: normal: Settings › Messages › Message preview, None
-walk: normal: Settings › Messages › On the lock screen, Everything (as the phone's own setting allows)
-walk: normal: Settings › Messages › Copy button for codes
-walk: normal: Settings › Messages › Tidy away codes after a day
-walk: normal: Settings › Messages › Offer quick replies
-walk: normal: Settings › Messages › Quick replies
-walk: normal: Settings › Messages › Quick replies › Add
-walk: normal: Settings › Messages › Quick replies › On my way,
-walk: normal: Settings › Messages › Quick replies › Running late, be there soon,
-walk: normal: Settings › Messages › Quick replies › Move down
 walk: normal: Settings › Messages › Quick replies › Move up
 walk: normal: Settings › Messages › Quick replies › Sounds good,
 walk: normal: Settings › Messages › Quick replies › Thanks!,
@@ -63,6 +42,9 @@ walk: normal: Settings › Blocking and scams › Block hidden numbers
 walk: normal: Settings › Blocking and scams › Check calls and texts for scams
 walk: normal: Settings › Blocking and scams › Send scam numbers to voicemail
 walk: normal: Settings › Accounts
+walk: normal: Settings › Accounts › This phone, 0 shown
+walk: normal: Settings › Accounts › This phone, Hidden
+walk: normal: Settings › Accounts › New contacts go to, This phone
 walk: normal: Settings › Notifications
 walk: normal: Settings › Notifications › Sounds for people and groups
 walk: normal: Settings › Notifications › Muted conversations
@@ -129,5 +111,23 @@ walk: normal: Settings › About › Made by, Plenty Software
 walk: normal: Settings › About › What's new
 walk: normal: Settings › About › Privacy
 walk: normal: Settings › Plenty Software
-125 screenshots, 0 problems: out/report.md
+PROBLEM: normal: Settings › Format › Units, Region default: Metric: seen, never walked (picture 135.png)
+PROBLEM: normal: Settings › Format › Temperature, Region default: Celsius (°C): seen, never walked (picture 136.png)
+PROBLEM: normal: Settings › Format › Currency, Region default: AUD: seen, never walked (picture 137.png)
+PROBLEM: normal: Settings › Format › Thousands marks, $1,234.00: seen, never walked (picture 138.png)
+PROBLEM: normal: Settings › Format › Energy, Region default: Kilojoules (kJ): seen, never walked (picture 139.png)
+PROBLEM: normal: Settings › Format › Date format, Region default: 21/12/2026: seen, never walked (picture 140.png)
+PROBLEM: normal: Settings › Format › Time format, Region default: 12-hour: seen, never walked (picture 141.png)
+PROBLEM: normal: Settings › Format › First day of the week, Region default: Monday: seen, never walked (picture 142.png)
+looks at the screen: 1357; shard 1 of 1 walked 20 of the 20 top-level Settings rows it saw
+142 screenshots, 8 problems: out/report.md
+Every problem found (8, each printed as PROBLEM when found):
+  1. normal: Settings › Format › Units, Region default: Metric: seen, never walked (picture 135.png)
+  2. normal: Settings › Format › Temperature, Region default: Celsius (°C): seen, never walked (picture 136.png)
+  3. normal: Settings › Format › Currency, Region default: AUD: seen, never walked (picture 137.png)
+  4. normal: Settings › Format › Thousands marks, $1,234.00: seen, never walked (picture 138.png)
+  5. normal: Settings › Format › Energy, Region default: Kilojoules (kJ): seen, never walked (picture 139.png)
+  6. normal: Settings › Format › Date format, Region default: 21/12/2026: seen, never walked (picture 140.png)
+  7. normal: Settings › Format › Time format, Region default: 12-hour: seen, never walked (picture 141.png)
+  8. normal: Settings › Format › First day of the week, Region default: Monday: seen, never walked (picture 142.png)
 ```
