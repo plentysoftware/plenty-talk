@@ -1,9 +1,9 @@
 # screens-ui-0230-messages-tablet: success
 
-- commit: eebc18e3e1f845d8f1ed3e949d02add7536600c4
+- commit: 7b9d245758af555fd0928375c7264d00c8dcdc34
 - ref: ui-0230
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50656425842
-- time: 2026-12-20T18:12:18Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50706518022
+- time: 2026-12-21T02:05:34Z
 
 ## Errors
 ```
@@ -106,7 +106,7 @@ walk: tablet: Settings › Language and region › Format › Temperature, Regio
 walk: tablet: Settings › Language and region › Format › Currency, Region default: AUD
 walk: tablet: Settings › Language and region › Format › Thousands marks, $1,234.00
 walk: tablet: Settings › Language and region › Format › Energy, Region default: Kilojoules (kJ)
-walk: tablet: Settings › Language and region › Format › Date format, Region default: 20/12/2026
+walk: tablet: Settings › Language and region › Format › Date format, Region default: 21/12/2026
 walk: tablet: Settings › Language and region › Format › Time format, Region default: 12-hour
 walk: tablet: Settings › Language and region › Format › First day of the week, Region default: Monday
 walk: tablet: Settings › Format
@@ -124,10 +124,10 @@ walk: tablet: Settings › Help › How do I get updates?
 walk: tablet: Settings › Help › More help on the web
 walk: tablet: Settings › About
 walk: tablet: Settings › About › App version, 0.23.0
-walk: tablet: Settings › About › Core version, 0.33.0
+walk: tablet: Settings › About › Core version, 0.34.0
 walk: tablet: Settings › About › Made by, Plenty Software
 walk: tablet: Settings › About › What's new
 walk: tablet: Settings › About › Privacy
 walk: tablet: Settings › Plenty Software
-111 screenshots, 0 problems: out/report.md
+118 screenshots, 0 problems: out/report.md
 ```

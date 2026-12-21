@@ -222,8 +222,8 @@ The app's language: en-AU.
   - Thousands marks, $1,234.00: opened a dialog
 - `100.png` tablet: Settings › Language and region › Format › Energy, Region default: Kilojoules (kJ) (over the page)
   - Energy, Region default: Kilojoules (kJ): opened a dialog
-- `101.png` tablet: Settings › Language and region › Format › Date format, Region default: 20/12/2026 (a list of 10)
-  - Date format, Region default: 20/12/2026: opened a list of 10 choices
+- `101.png` tablet: Settings › Language and region › Format › Date format, Region default: 21/12/2026 (a list of 10)
+  - Date format, Region default: 21/12/2026: opened a list of 10 choices
 - `102.png` tablet: Settings › Language and region › Format › Time format, Region default: 12-hour (over the page)
   - Time format, Region default: 12-hour: opened a dialog
 - `103.png` tablet: Settings › Language and region › Format › First day of the week, Region default: Monday (over the page)
@@ -238,20 +238,27 @@ The app's language: en-AU.
   - Hide from screenshots: switched on, then back
 - `108.png` tablet: Settings › Help
   - Help: opened Help
-  - How do I make Talk my phone and texting app?: did nothing on screen
-  - Where are my calls, texts and contacts?: did nothing on screen
-  - How does the scam check work?: did nothing on screen
-  - Is it really free? What's the catch?: did nothing on screen
-  - Do I need a server or an account?: did nothing on screen
-  - How do I keep my things safe?: did nothing on screen
-  - How do I get updates?: did nothing on screen
+- `109.png` tablet: Settings › Help › How do I make Talk my phone and texting app? (over the page)
+  - How do I make Talk my phone and texting app?: changed the page
+- `110.png` tablet: Settings › Help › Where are my calls, texts and contacts? (over the page)
+  - Where are my calls, texts and contacts?: changed the page
+- `111.png` tablet: Settings › Help › How does the scam check work? (over the page)
+  - How does the scam check work?: changed the page
+- `112.png` tablet: Settings › Help › Is it really free? What's the catch? (over the page)
+  - Is it really free? What's the catch?: changed the page
+- `113.png` tablet: Settings › Help › Do I need a server or an account? (over the page)
+  - Do I need a server or an account?: changed the page
+- `114.png` tablet: Settings › Help › How do I keep my things safe? (over the page)
+  - How do I keep my things safe?: changed the page
+- `115.png` tablet: Settings › Help › How do I get updates? (over the page)
+  - How do I get updates?: changed the page
   - More help on the web: opened another app or Android's own screen
-- `109.png` tablet: Settings › About
+- `116.png` tablet: Settings › About
   - About: opened About
-- `110.png` tablet: Settings › About › App version, 0.23.0 (over the page)
+- `117.png` tablet: Settings › About › App version, 0.23.0 (over the page)
   - App version, 0.23.0: changed the page
-- `111.png` tablet: Settings › About › Core version, 0.33.0 (over the page)
-  - Core version, 0.33.0: changed the page
+- `118.png` tablet: Settings › About › Core version, 0.34.0 (over the page)
+  - Core version, 0.34.0: changed the page
   - Made by, Plenty Software: opened another app or Android's own screen
   - What's new: opened another app or Android's own screen
   - Privacy: did nothing on screen
