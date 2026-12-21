@@ -286,9 +286,14 @@ pub(crate) fn pin(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, lookup: &s
         say(win, &w("talk_not_saved"));
         return;
     }
-    crate::load_contacts(phone, u);
+    // pinned here at once, and the contacts read again off the screen's thread: reading them and every call again
+    // on the screen's thread froze it past Android's 5 s, so pinning showed "isn't responding" (TF-01)
+    for pc in u.contacts.iter_mut().filter(|pc| pc.lookup == lookup) {
+        pc.contact.starred = true;
+    }
     crate::show_tab(win, phone, u);
     win.set_screen(crate::screen::TABS);
+    crate::load_later(phone, u);
 }
 
 /// A scheduled text's buttons (`sched_time:`, `sched_now:`, `sched_cancel:`, `sched_words:`). False when it isn't one.

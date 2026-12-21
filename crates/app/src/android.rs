@@ -113,6 +113,17 @@ impl AppPhone for Android {
     fn call_log(&self, max: i32) -> String {
         telecom::call_log(self.0, max)
     }
+    fn read_lists_later(&self, want: crate::Want, done: Box<dyn FnOnce(crate::ListRows) + Send>) {
+        let p: &'static ShellPhone = self.0;
+        // Android's stores are read on a thread of their own, never the screen's (TF-01 to TF-03)
+        std::thread::spawn(move || {
+            done(crate::read_rows(
+                &|q: &Query| rows::query(p, q),
+                &|max: i32| telecom::call_log(p, max),
+                want,
+            ));
+        });
+    }
     fn calls_now(&self) -> CallsNow {
         telecom::calls(self.0)
     }

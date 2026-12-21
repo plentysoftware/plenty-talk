@@ -30,6 +30,36 @@ pub fn scam_verdict(k: &Kept, country_code: &str, number: &str, known: bool) -> 
     scam::check_number(number, country_code, &k.scam_own(), known, &[])
 }
 
+/// The scam check made once for a whole list (0.23.1, TF-02): what's kept is read once, not again for every row.
+#[derive(Debug, Clone)]
+pub struct ScamCheck {
+    on: bool,
+    own: scam::Own,
+}
+
+impl ScamCheck {
+    /// The check as the settings and the reports kept say now.
+    pub fn new(k: &Kept) -> ScamCheck {
+        let on = k.on(talk::settings::SCAM_CHECK);
+        ScamCheck {
+            on,
+            own: if on {
+                k.scam_own()
+            } else {
+                scam::Own::default()
+            },
+        }
+    }
+
+    /// The same answer [`scam_verdict`] gives.
+    pub fn verdict(&self, country_code: &str, number: &str, known: bool) -> Verdict {
+        if !self.on {
+            return Verdict::Clear;
+        }
+        scam::check_number(number, country_code, &self.own, known, &[])
+    }
+}
+
 /// The answer to a call before it rings (the call-screening service).
 pub fn screen(
     k: &Kept,
@@ -404,6 +434,33 @@ mod tests {
         let d = tempfile::tempdir().unwrap();
         let k = Kept::load(d.path());
         (d, k)
+    }
+
+    #[test]
+    fn the_scam_check_made_once_answers_as_the_one_made_each_time() {
+        let (_d, mut k) = kept();
+        let numbers = [
+            "0400 111 222",
+            "+61 400 111 222",
+            "+234 803 123 4567",
+            "1900 123 456",
+            "+44 20 7946 0000",
+            "Private",
+            "",
+        ];
+        for on in [true, false] {
+            let _ = k.set(MAIN, talk::settings::SCAM_CHECK, json!(on));
+            let once = ScamCheck::new(&k);
+            for n in numbers {
+                for known in [true, false] {
+                    assert_eq!(
+                        once.verdict("61", n, known),
+                        scam_verdict(&k, "61", n, known),
+                        "{n}, known {known}, check {on}"
+                    );
+                }
+            }
+        }
     }
 
     fn call(id: &str, number: &str, state: &str) -> LiveCall {

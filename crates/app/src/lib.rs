@@ -69,6 +69,16 @@ pub trait AppPhone {
     fn query(&self, q: &Query) -> Option<Vec<Row>>;
     /// The call log's newest calls (JSON).
     fn call_log(&self, max: i32) -> String;
+    /// Reads the rows behind the three lists and hands them to `done`. On a phone this runs on a thread of its own,
+    /// never the screen's (0.23.1, TF-01 to TF-03: 2,000 calls and 1,500 contacts read on the screen's thread froze it
+    /// for seconds, long enough for Android's "isn't responding"). Here, at once.
+    fn read_lists_later(&self, want: Want, done: Box<dyn FnOnce(ListRows) + Send>) {
+        done(read_rows(
+            &|q: &Query| self.query(q),
+            &|max: i32| self.call_log(max),
+            want,
+        ));
+    }
     /// The calls now.
     fn calls_now(&self) -> CallsNow;
     /// Places a call.
@@ -478,6 +488,70 @@ pub mod screen {
 /// Where a `plentyconnect://join` link opens the app (`run`'s `opened`): this, then the link.
 pub const JOIN_PLACE: &str = "join_link:";
 
+/// Screens' timing check (0.23.1): a debug build opened here ("seed:<contacts>:<calls>") is given made-up people and
+/// calls, past first open, so the check times a phone with a full call log. A release build never takes it.
+pub const SEED_PLACE: &str = "seed:";
+
+/// The timing check's made-up people (Sam Testperson0…, 0400 7xx xxx) and calls (from them and from numbers nobody
+/// has), on a debug build only.
+fn seed(phone: &dyn AppPhone, u: &mut Ui, sizes: &str) {
+    if !phone.package().ends_with(".debug") {
+        return;
+    }
+    let (c, l) = sizes.split_once(':').unwrap_or((sizes, "0"));
+    let contacts = c.trim().parse::<usize>().unwrap_or(0).min(5000);
+    let calls = l.trim().parse::<usize>().unwrap_or(0).min(5000);
+    let groups = std::collections::BTreeMap::new();
+    let mut added = 0;
+    for i in 0..contacts {
+        let person = talk::records::Contact {
+            given: "Sam".into(),
+            family: format!("Testperson{i}"),
+            phones: vec![talk::records::Labelled {
+                value: format!("04007{i:05}"),
+                kind: 2,
+                label: String::new(),
+            }],
+            ..talk::records::Contact::default()
+        };
+        let ops = talk_logic::rows::insert_ops(&person, &groups);
+        if phone.batch(talk_logic::rows::CONTACTS_AUTHORITY, &ops) {
+            added += 1;
+        }
+    }
+    let now = phone.now();
+    let ops: Vec<plenty_shell::rows::Op> = (0..calls)
+        .map(|i| {
+            let mut v = serde_json::Map::new();
+            v.insert(
+                "number".into(),
+                serde_json::json!(format!("04007{:05}", (i * 7) % (contacts + 200))),
+            );
+            v.insert("type".into(), serde_json::json!((i % 3) + 1));
+            v.insert(
+                "date".into(),
+                serde_json::json!(now - (i as i64) * 1_800_000),
+            );
+            v.insert("duration".into(), serde_json::json!(i % 300));
+            v.insert("new".into(), serde_json::json!(0));
+            plenty_shell::rows::Op {
+                op: "insert".into(),
+                uri: "content://call_log/calls".into(),
+                values: v,
+                ..plenty_shell::rows::Op::default()
+            }
+        })
+        .collect();
+    let logged = ops.chunks(500).all(|part| phone.batch("call_log", part));
+    u.k.opened = true;
+    u.k.asked_default = true;
+    save(phone, u);
+    phone.log(&format!(
+        "seed: {added} contacts, {} calls",
+        if logged { calls } else { 0 }
+    ));
+}
+
 /// What's on screen and what it was built from.
 pub struct Ui {
     f: Flavour,
@@ -505,6 +579,237 @@ pub struct Ui {
     call_keys: Vec<&'static str>,
     call_main: String,
     phone: Rc<dyn AppPhone>,
+    /// Each number's contact (the last nine digits to a place in `contacts`), made once when the contacts are read:
+    /// a call list no longer looks through every contact for every row (TF-02).
+    by_number: std::collections::HashMap<String, usize>,
+    /// What each tab last drew (its search and chip) and how many rows, so going back to a tab keeps it (TF-03).
+    /// Cleared whenever the lists change.
+    built: RefCell<[Option<(String, usize)>; 3]>,
+    /// The lists' loading off the screen's thread.
+    loads: Loads,
+}
+
+/// The lists' loading off the screen's thread (0.23.1).
+#[derive(Default)]
+struct Loads {
+    /// A load is on its way.
+    busy: bool,
+    /// Another was asked for meanwhile: one more follows.
+    again: bool,
+    /// When the last one was asked for (ms), and the permissions it had (contacts, calls, texts).
+    at: i64,
+    perms: (bool, bool, bool),
+    /// The lists have been filled at least once (from the kept copy or a load).
+    seen: bool,
+}
+
+/// Which lists a load reads.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct Want {
+    /// Contacts (and their groups).
+    pub contacts: bool,
+    /// The call log.
+    pub calls: bool,
+    /// The conversations.
+    pub texts: bool,
+}
+
+/// Android's rows behind the three lists, as read (and as kept for the next start's first frame).
+#[derive(Debug, Clone, Default)]
+pub struct ListRows {
+    /// What was asked for.
+    pub want: Want,
+    /// Contacts' groups.
+    pub groups: Vec<Row>,
+    /// Contacts' data rows.
+    pub contacts: Vec<Row>,
+    /// The call log (JSON).
+    pub calls: String,
+    /// The texts' addresses.
+    pub canonical: Vec<Row>,
+    /// The conversations.
+    pub convs: Vec<Row>,
+}
+
+/// How long the screen took (0.23.1, TF-02 and TF-03): something marked (the start, a tab chosen) is logged once the
+/// next frame is drawn, as "time: <what> <ms> ms". Screens' timing check reads these lines.
+mod timing {
+    use std::cell::RefCell;
+    use std::time::Instant;
+
+    thread_local! {
+        static WAITING: RefCell<Option<(&'static str, Instant)>> = const { RefCell::new(None) };
+    }
+
+    /// Something to time from now to the next frame (a start not drawn yet keeps its own mark).
+    pub(crate) fn mark(what: &'static str) {
+        WAITING.with(|w| {
+            if let Ok(mut w) = w.try_borrow_mut() {
+                if !matches!(*w, Some(("first frame", _))) {
+                    *w = Some((what, Instant::now()));
+                }
+            }
+        });
+    }
+
+    /// The app starting on a window: timed to its first frame.
+    pub(crate) fn start() {
+        WAITING.with(|w| {
+            if let Ok(mut w) = w.try_borrow_mut() {
+                *w = Some(("first frame", Instant::now()));
+            }
+        });
+    }
+
+    /// What was marked and how long ago (ms), taken (a frame was just drawn).
+    pub(crate) fn drawn() -> Option<(&'static str, u128)> {
+        WAITING.with(|w| {
+            w.try_borrow_mut()
+                .ok()
+                .and_then(|mut w| w.take())
+                .map(|(what, at)| (what, at.elapsed().as_millis()))
+        })
+    }
+}
+
+/// How many of the newest calls the Calls tab shows.
+const CALLS_SHOWN: i32 = 2000;
+
+/// Reads the rows behind the lists (on whichever thread calls it).
+pub fn read_rows(
+    query: &dyn Fn(&Query) -> Option<Vec<Row>>,
+    call_log: &dyn Fn(i32) -> String,
+    want: Want,
+) -> ListRows {
+    let mut r = ListRows {
+        want,
+        ..ListRows::default()
+    };
+    if want.contacts {
+        r.groups = query(&talk_logic::rows::groups_query()).unwrap_or_default();
+        r.contacts = query(&talk_logic::rows::contacts_query()).unwrap_or_default();
+    }
+    if want.calls {
+        r.calls = call_log(CALLS_SHOWN);
+    }
+    if want.texts {
+        r.canonical = query(&talk_logic::rows::canonical_query()).unwrap_or_default();
+        r.convs = query(&talk_logic::rows::conversations_query()).unwrap_or_default();
+    }
+    r
+}
+
+/// The lists made from the rows (on the loading thread too): `None` for one that wasn't read.
+pub struct Fresh {
+    contacts: Option<Vec<PhoneContact>>,
+    lines: Option<Vec<talk::calls::Group>>,
+    convs: Option<Vec<Conversation>>,
+}
+
+/// Makes the lists from their rows. `offset`: the time zone's (ms); `group`: "Group calls in a row".
+pub fn fresh_from(rows: &ListRows, offset: i64, group: bool) -> Fresh {
+    Fresh {
+        contacts: rows.want.contacts.then(|| {
+            let groups = talk_logic::rows::groups_from_rows(&rows.groups);
+            talk_logic::rows::contacts_from_rows(&rows.contacts, &groups)
+        }),
+        lines: rows.want.calls.then(|| {
+            let calls = talk_logic::rows::calls_from_log(&rows.calls, |ms| civil(ms + offset).0);
+            talk::calls::group(&calls, group)
+        }),
+        convs: rows
+            .want
+            .texts
+            .then(|| talk_logic::rows::conversations_from_rows(&rows.convs, &rows.canonical)),
+    }
+}
+
+/// The copy of the lists' rows kept for the next start's first frame (the app's own private folder).
+const LISTS_CACHE: &str = "lists-cache.json";
+
+fn rows_value(rows: &[Row]) -> serde_json::Value {
+    serde_json::Value::Array(
+        rows.iter()
+            .map(|r| serde_json::Value::Object(r.clone()))
+            .collect(),
+    )
+}
+
+fn value_rows(v: Option<&serde_json::Value>) -> Vec<Row> {
+    v.and_then(|v| v.as_array())
+        .map(|a| a.iter().filter_map(|x| x.as_object().cloned()).collect())
+        .unwrap_or_default()
+}
+
+/// Keeps the rows for the next start (written whole, then moved into place, so a half-written copy is never read).
+pub fn keep_rows(dir: &std::path::Path, rows: &ListRows) {
+    let v = serde_json::json!({
+        "v": 1,
+        "contacts": rows.want.contacts,
+        "calls": rows.want.calls,
+        "texts": rows.want.texts,
+        "group_rows": rows_value(&rows.groups),
+        "contact_rows": rows_value(&rows.contacts),
+        "call_log": rows.calls,
+        "canonical_rows": rows_value(&rows.canonical),
+        "conversation_rows": rows_value(&rows.convs),
+    });
+    let path = dir.join(LISTS_CACHE);
+    let part = dir.join(format!("{LISTS_CACHE}.part"));
+    if std::fs::write(&part, v.to_string()).is_ok() {
+        let _ = std::fs::rename(&part, &path);
+    }
+}
+
+/// The rows kept by the last load, for what the app may still read (a permission taken away since leaves its part out).
+pub fn kept_rows(dir: &std::path::Path, allowed: Want) -> Option<ListRows> {
+    let text = std::fs::read_to_string(dir.join(LISTS_CACHE)).ok()?;
+    let v: serde_json::Value = serde_json::from_str(&text).ok()?;
+    if v.get("v").and_then(|x| x.as_i64()) != Some(1) {
+        return None;
+    }
+    let had = |k: &str| v.get(k).and_then(|x| x.as_bool()).unwrap_or(false);
+    let want = Want {
+        contacts: had("contacts") && allowed.contacts,
+        calls: had("calls") && allowed.calls,
+        texts: had("texts") && allowed.texts,
+    };
+    Some(ListRows {
+        want,
+        groups: if want.contacts {
+            value_rows(v.get("group_rows"))
+        } else {
+            Vec::new()
+        },
+        contacts: if want.contacts {
+            value_rows(v.get("contact_rows"))
+        } else {
+            Vec::new()
+        },
+        calls: if want.calls {
+            v.get("call_log")
+                .and_then(|x| x.as_str())
+                .unwrap_or("[]")
+                .to_string()
+        } else {
+            String::new()
+        },
+        canonical: if want.texts {
+            value_rows(v.get("canonical_rows"))
+        } else {
+            Vec::new()
+        },
+        convs: if want.texts {
+            value_rows(v.get("conversation_rows"))
+        } else {
+            Vec::new()
+        },
+    })
+}
+
+/// Takes the kept copy away (a permission was taken away, or the app was reset).
+pub fn forget_rows(dir: &std::path::Path) {
+    let _ = std::fs::remove_file(dir.join(LISTS_CACHE));
 }
 
 fn model<T: Clone + 'static>(v: Vec<T>) -> ModelRc<T> {
@@ -561,16 +866,31 @@ fn time_label(at: i64, offset: i64) -> String {
 }
 
 impl Ui {
+    /// The first contact (in the list's order) with this number, as `numbers::same` matches them.
+    fn contact_for(&self, number: &str) -> Option<&PhoneContact> {
+        let d = talk::numbers::digits(number);
+        if d.is_empty() {
+            return None;
+        }
+        self.by_number.get(&d).and_then(|i| self.contacts.get(*i))
+    }
+
     fn name_for(&self, number: &str) -> Option<String> {
-        self.contacts
-            .iter()
-            .find(|c| {
-                c.contact
-                    .phones
-                    .iter()
-                    .any(|p| talk::numbers::same(&p.value, number))
-            })
+        self.contact_for(number)
             .map(|c| c.contact.display(self.k.on("start_name_with_surname")))
+    }
+
+    /// The contacts changed: what each number leads to is made again, and every tab draws afresh.
+    fn index_numbers(&mut self) {
+        self.by_number = number_index(&self.contacts);
+        self.forget_built();
+    }
+
+    /// Every tab draws afresh next time (its lists changed).
+    fn forget_built(&self) {
+        if let Ok(mut b) = self.built.try_borrow_mut() {
+            *b = Default::default();
+        }
     }
 
     fn colour_of(&self, c: &PhoneContact) -> u32 {
@@ -581,34 +901,93 @@ impl Ui {
     }
 }
 
+impl Ui {
+    /// The app's state at start: nothing read yet.
+    fn new(f: Flavour, k: Kept, tabs: Vec<TalkTab>, phone: Rc<dyn AppPhone>) -> Ui {
+        Ui {
+            f,
+            k,
+            contacts: Vec::new(),
+            colours: Default::default(),
+            shown_contacts: Vec::new(),
+            lines: Vec::new(),
+            convs: Vec::new(),
+            thread: None,
+            person: None,
+            dial: String::new(),
+            pending: None,
+            before_call: screen::TABS,
+            before_sub: screen::TABS,
+            settings_stack: Vec::new(),
+            settings_rows: Vec::new(),
+            tabs,
+            ringing_shown: None,
+            over_lock: false,
+            more: more::More::default(),
+            join_link: None,
+            call_keys: Vec::new(),
+            call_main: String::new(),
+            phone,
+            by_number: std::collections::HashMap::new(),
+            built: RefCell::new(Default::default()),
+            loads: Loads::default(),
+        }
+    }
+}
+
 type Shared = Rc<RefCell<Ui>>;
 
+/// Each number's first contact (the last nine digits to a place in the list), as `Ui::name_for` used to find it by
+/// looking through the list.
+fn number_index(contacts: &[PhoneContact]) -> std::collections::HashMap<String, usize> {
+    let mut by: std::collections::HashMap<String, usize> = std::collections::HashMap::new();
+    for (i, c) in contacts.iter().enumerate() {
+        for p in &c.contact.phones {
+            let d = talk::numbers::digits(&p.value);
+            if !d.is_empty() {
+                by.entry(d).or_insert(i);
+            }
+        }
+    }
+    by
+}
+
+/// The contacts read now (an edit, a merge: what follows needs them at once). The lists' own loads run off the
+/// screen's thread ([`load_later`]).
 fn load_contacts(phone: &dyn AppPhone, u: &mut Ui) {
     let groups = phone
         .query(&talk_logic::rows::groups_query())
         .map(|r| talk_logic::rows::groups_from_rows(&r))
         .unwrap_or_default();
-    u.contacts = phone
+    let list = phone
         .query(&talk_logic::rows::contacts_query())
         .map(|r| talk_logic::rows::contacts_from_rows(&r, &groups))
         .unwrap_or_default();
-    // private contacts (only in Plenty apps), the household's "Family" among them, as 0.20.4
+    keep_contacts(u, list);
+}
+
+/// The contacts as read, with the private ones (only in Plenty apps, the household's "Family" among them, as
+/// 0.20.4), in the list's order, each number's contact found once.
+fn keep_contacts(u: &mut Ui, mut list: Vec<PhoneContact>) {
     if u.k.on("show_private_contacts") {
         if let Some(st) = &u.k.store {
-            u.contacts.extend(talk_logic::shared::phone_contacts(st));
+            list.extend(talk_logic::shared::phone_contacts(st));
         }
     }
     let surname = u.k.on("start_name_with_surname");
-    u.contacts
-        .sort_by_key(|c| c.contact.display(surname).to_lowercase());
+    list.sort_by_cached_key(|c| c.contact.display(surname).to_lowercase());
+    u.contacts = list;
     u.colours = u.k.colours();
+    u.index_numbers();
 }
 
 fn load_calls(phone: &dyn AppPhone, u: &mut Ui) {
     let now = phone.now();
     let offset = phone.offset(now);
-    let rows = talk_logic::rows::calls_from_log(&phone.call_log(2000), |ms| civil(ms + offset).0);
+    let rows =
+        talk_logic::rows::calls_from_log(&phone.call_log(CALLS_SHOWN), |ms| civil(ms + offset).0);
     u.lines = talk::calls::group(&rows, u.k.on("group_subsequent_calls"));
+    u.forget_built();
 }
 
 fn load_conversations(phone: &dyn AppPhone, u: &mut Ui) {
@@ -619,15 +998,136 @@ fn load_conversations(phone: &dyn AppPhone, u: &mut Ui) {
         .query(&talk_logic::rows::conversations_query())
         .map(|r| talk_logic::rows::conversations_from_rows(&r, &canonical))
         .unwrap_or_default();
+    u.forget_built();
+}
+
+/// The permissions the lists need: contacts, the call log, texts.
+fn list_perms(phone: &dyn AppPhone) -> (bool, bool, bool) {
+    (
+        phone.has_permission(READ_CONTACTS),
+        phone.has_permission("android.permission.READ_CALL_LOG"),
+        phone.has_permission("android.permission.READ_SMS"),
+    )
+}
+
+/// The lists this app shows, and which of them it may read now.
+fn want(phone: &dyn AppPhone, u: &Ui) -> (Want, Want) {
+    let shown = Want {
+        contacts: true,
+        calls: u.f.calls(),
+        texts: u.f.texting(),
+    };
+    let (c, l, t) = list_perms(phone);
+    (
+        shown,
+        Want {
+            contacts: shown.contacts && c,
+            calls: shown.calls && l,
+            texts: shown.texts && t,
+        },
+    )
+}
+
+/// The lists as the last load left them (the start's first frame: drawn at once, before Android is asked).
+fn lists_from_cache(phone: &dyn AppPhone, u: &mut Ui) {
+    let Some(dir) = phone.files() else {
+        return;
+    };
+    let (_, allowed) = want(phone, u);
+    if !allowed.contacts && !allowed.calls && !allowed.texts {
+        forget_rows(&dir);
+        return;
+    }
+    if let Some(rows) = kept_rows(&dir, allowed) {
+        let offset = phone.offset(phone.now());
+        let fresh = fresh_from(&rows, offset, u.k.on("group_subsequent_calls"));
+        take_lists(u, fresh);
+    }
+}
+
+/// The lists read again off the screen's thread; the tabs redraw when they arrive. One load at a time: asked for
+/// while one is on its way, one more follows it.
+fn load_later(phone: &dyn AppPhone, u: &mut Ui) {
+    if u.loads.busy {
+        u.loads.again = true;
+        return;
+    }
+    let (wanted, _) = want(phone, u);
+    let started = phone.now();
+    u.loads.busy = true;
+    u.loads.at = started;
+    u.loads.perms = list_perms(phone);
+    let offset = phone.offset(started);
+    let group = u.k.on("group_subsequent_calls");
+    let dir = phone.files();
+    let clock = std::time::Instant::now();
+    phone.read_lists_later(
+        wanted,
+        Box::new(move |rows: ListRows| {
+            if let Some(dir) = &dir {
+                keep_rows(dir, &rows);
+            }
+            let fresh = fresh_from(&rows, offset, group);
+            let _ = slint::invoke_from_event_loop(move || arrived(fresh, clock));
+        }),
+    );
+}
+
+/// A load arrived: taken in and drawn when the tabs are in front (a person's page or a list holds places in the
+/// lists, so it waits until they're closed).
+fn arrived(fresh: Fresh, clock: std::time::Instant) {
+    let mut slot = Some(fresh);
+    more::with_app(|win, phone, u| {
+        let s = win.get_screen();
+        if u.k.opened && s != screen::TABS && s != screen::DEFAULT && s != screen::HELP {
+            return;
+        }
+        let Some(fresh) = slot.take() else {
+            return;
+        };
+        u.loads.busy = false;
+        let counts = (
+            fresh.contacts.as_ref().map_or(0, Vec::len),
+            fresh.lines.as_ref().map_or(0, Vec::len),
+            fresh.convs.as_ref().map_or(0, Vec::len),
+        );
+        take_lists(u, fresh);
+        show_tab(win, phone, u);
+        phone.log(&format!(
+            "time: lists filled in {} ms ({} contacts, {} call lines, {} conversations)",
+            clock.elapsed().as_millis(),
+            counts.0,
+            counts.1,
+            counts.2
+        ));
+        if std::mem::take(&mut u.loads.again) {
+            load_later(phone, u);
+        }
+    });
+    if let Some(fresh) = slot {
+        slint::Timer::single_shot(std::time::Duration::from_millis(400), move || {
+            arrived(fresh, clock);
+        });
+    }
+}
+
+/// Takes in what a load read.
+fn take_lists(u: &mut Ui, fresh: Fresh) {
+    if let Some(list) = fresh.contacts {
+        keep_contacts(u, list);
+    }
+    if let Some(lines) = fresh.lines {
+        u.lines = lines;
+    }
+    if let Some(convs) = fresh.convs {
+        u.convs = convs;
+    }
+    u.loads.seen = true;
+    u.forget_built();
 }
 
 fn person_line(u: &Ui, number: &str, title: &str) -> (String, slint::Color, slint::Color) {
-    let c = u.contacts.iter().find(|c| {
-        c.contact
-            .phones
-            .iter()
-            .any(|p| talk::numbers::same(&p.value, number))
-    });
+    let c = u.contact_for(number);
     let colour = c
         .map(|c| u.colour_of(c))
         .unwrap_or_else(|| talk::colour::automatic(title));
@@ -638,7 +1138,57 @@ fn person_line(u: &Ui, number: &str, title: &str) -> (String, slint::Color, slin
     )
 }
 
+/// Draws the tab in front afresh (its lists, a search or a chip changed).
 fn show_tab(win: &TalkWindow, phone: &dyn AppPhone, u: &Ui) {
+    u.forget_built();
+    draw_tab(win, phone, u);
+}
+
+/// Rows put into the window's list in place: only the rows that changed are changed, so the list keeps its place and
+/// draws only what's new (a load arriving, a pin, a search).
+fn put_rows<T: Clone + PartialEq + 'static>(
+    now: ModelRc<T>,
+    rows: Vec<T>,
+    set: impl FnOnce(ModelRc<T>),
+) {
+    if let Some(vm) = now.as_any().downcast_ref::<VecModel<T>>() {
+        if vm.row_count() == rows.len() {
+            for (i, r) in rows.into_iter().enumerate() {
+                if vm.row_data(i).as_ref() != Some(&r) {
+                    vm.set_row_data(i, r);
+                }
+            }
+        } else {
+            vm.set_vec(rows);
+        }
+        return;
+    }
+    set(model(rows));
+}
+
+/// Whether a tab's rows are still the ones drawn for this search and chip (going back to a tab keeps it); else
+/// `None`, and what's drawn next is remembered with [`drew`].
+fn still_drawn(u: &Ui, win: &TalkWindow, i: usize) -> Option<usize> {
+    let key = format!("{}|{}", win.get_search(), win.get_chip());
+    u.built
+        .try_borrow()
+        .ok()
+        .and_then(|b| b.get(i).cloned().flatten())
+        .filter(|(k, _)| *k == key)
+        .map(|(_, n)| n)
+}
+
+fn drew(u: &Ui, win: &TalkWindow, i: usize, rows: usize) {
+    let key = format!("{}|{}", win.get_search(), win.get_chip());
+    if let Ok(mut b) = u.built.try_borrow_mut() {
+        if let Some(slot) = b.get_mut(i) {
+            *slot = Some((key, rows));
+        }
+    }
+}
+
+/// Draws the tab in front: a tab whose rows are still right for its search and chip keeps them (TF-03).
+fn draw_tab(win: &TalkWindow, phone: &dyn AppPhone, u: &Ui) {
     let Some(tab) = u
         .tabs
         .get(win.get_tab() as usize)
@@ -683,7 +1233,7 @@ fn show_tab(win: &TalkWindow, phone: &dyn AppPhone, u: &Ui) {
             .iter()
             .any(|c| !c.contact.starred && !c.raw.is_empty()),
     );
-    win.set_pinned(model(pinned));
+    put_rows(win.get_pinned(), pinned, |m| win.set_pinned(m));
     match tab {
         TalkTab::Calls => {
             win.set_tab_kind(0);
@@ -694,7 +1244,6 @@ fn show_tab(win: &TalkWindow, phone: &dyn AppPhone, u: &Ui) {
                 win.set_off_card(fill("talk_phone_off", &[app]).into());
                 win.set_off_button(fill("talk_use_for_calls", &[app]).into());
             }
-            let mut last_head = String::new();
             let cc = phone.country_code();
             // All, Missed, Incoming, Outgoing (0.20.4's call history filter), only once there are calls
             if !u.lines.is_empty() {
@@ -705,69 +1254,14 @@ fn show_tab(win: &TalkWindow, phone: &dyn AppPhone, u: &Ui) {
                         .collect(),
                 ));
             }
-            let calls: Vec<CallLine> = call_indexes(u, win)
-                .into_iter()
-                .filter_map(|i| u.lines.get(i))
-                .filter_map(|g| {
-                    let c = g.first()?;
-                    let known = u.name_for(&c.number);
-                    let warning = talk_logic::answers::verdict_words(
-                        &talk_logic::answers::scam_verdict(&u.k, &cc, &c.number, known.is_some()),
-                    );
-                    // a hidden number has no name and no number: say so (it showed as " (2)")
-                    let title = known.unwrap_or_else(|| {
-                        if talk::numbers::hidden(&c.number) || c.number.trim().is_empty() {
-                            w("talk_hidden_number")
-                        } else if c.name.trim().is_empty() {
-                            talk::numbers::format_au(&c.number)
-                        } else {
-                            c.name.clone()
-                        }
-                    });
-                    let (initial, colour, ink) = person_line(u, &c.number, &title);
-                    let head = day_label(c.start, now, offset);
-                    let show_head = if head != last_head {
-                        last_head = head.clone();
-                        head
-                    } else {
-                        String::new()
-                    };
-                    let count = if g.count() > 1 {
-                        format!(" ({})", g.count())
-                    } else {
-                        String::new()
-                    };
-                    let note = talk::notes::note(&u.k.notes, &c.id, c.start).unwrap_or_default();
-                    Some(CallLine {
-                        title: format!("{title}{count}").into(),
-                        line: format!(
-                            "{} · {}",
-                            talk::numbers::format_au(&c.number),
-                            time_label(c.start, offset)
-                        )
-                        .into(),
-                        note: note.into(),
-                        warning: warning.clone().into(),
-                        initial: initial.into(),
-                        colour,
-                        ink,
-                        // what a screen reader says: who, missed, when, and the scam mark
-                        spoken: {
-                            let mut words = format!("{title}{count}");
-                            if c.kind == talk::records::call_type::MISSED {
-                                words.push_str(&format!(", {}", w("talk_missed_call")));
-                            }
-                            words.push_str(&format!(", {}", time_label(c.start, offset)));
-                            if !warning.is_empty() {
-                                words.push_str(&format!(", {warning}"));
-                            }
-                            words.into()
-                        },
-                        missed: c.kind == talk::records::call_type::MISSED,
-                        head: show_head.into(),
-                    })
-                })
-                .collect();
+            let scam = talk_logic::answers::ScamCheck::new(&u.k);
+            let shown = still_drawn(u, win, 0).unwrap_or_else(|| {
+                let calls = call_rows(u, win, &scam, &cc, now, offset);
+                let n = calls.len();
+                put_rows(win.get_calls(), calls, |m| win.set_calls(m));
+                drew(u, win, 0, n);
+                n
+            });
             let needs: Vec<NeedRow> = if u.k.on("talk_show_needs_you") {
                 talk::calls::needs_you(&u.lines, &[], now)
                     .into_iter()
@@ -800,13 +1294,12 @@ fn show_tab(win: &TalkWindow, phone: &dyn AppPhone, u: &Ui) {
             if u.lines.is_empty() {
                 win.set_empty_line(w("talk_calls_empty").into());
                 win.set_empty_button(w("talk_open_dialpad").into());
-            } else if calls.is_empty() {
+            } else if shown == 0 {
                 win.set_empty_line(w("talk_no_calls_match").into());
                 win.set_empty_button(SharedString::new());
             } else {
                 win.set_empty_line(SharedString::new());
             }
-            win.set_calls(model(calls));
         }
         TalkTab::Messages => {
             win.set_tab_kind(1);
@@ -827,74 +1320,77 @@ fn show_tab(win: &TalkWindow, phone: &dyn AppPhone, u: &Ui) {
                 );
             }
             let cc = phone.country_code();
-            let convs: Vec<ConvLine> = conv_indexes(u, win)
-                .into_iter()
-                .filter_map(|i| u.convs.get(i))
-                .map(|c| {
-                    let names: Vec<String> = c
-                        .numbers
-                        .iter()
-                        .map(|n| u.name_for(n).unwrap_or_else(|| talk::numbers::format_au(n)))
-                        .collect();
-                    let title = names.join(", ");
-                    let (initial, colour, ink) = person_line(
-                        u,
-                        c.numbers.first().map(String::as_str).unwrap_or(""),
-                        &title,
-                    );
-                    let code = if u.k.on_in(talk::settings::MESSAGE_EXTRAS, "copy_codes") {
-                        talk::texts::code_in(&c.snippet)
-                            .map(|code| fill("talk_copy_code", &[&code]))
-                            .unwrap_or_default()
-                    } else {
-                        String::new()
-                    };
-                    ConvLine {
-                        spoken: format!("{title}: {}", c.snippet).into(),
-                        title: title.into(),
-                        snippet: c.snippet.clone().into(),
-                        time: if day_label(c.date, now, offset) == w("talk_today") {
-                            time_label(c.date, offset)
+            let scam = talk_logic::answers::ScamCheck::new(&u.k);
+            let shown = still_drawn(u, win, 1).unwrap_or_else(|| {
+                let convs: Vec<ConvLine> = conv_indexes(u, win)
+                    .into_iter()
+                    .filter_map(|i| u.convs.get(i))
+                    .map(|c| {
+                        let names: Vec<String> = c
+                            .numbers
+                            .iter()
+                            .map(|n| u.name_for(n).unwrap_or_else(|| talk::numbers::format_au(n)))
+                            .collect();
+                        let title = names.join(", ");
+                        let (initial, colour, ink) = person_line(
+                            u,
+                            c.numbers.first().map(String::as_str).unwrap_or(""),
+                            &title,
+                        );
+                        let code = if u.k.on_in(talk::settings::MESSAGE_EXTRAS, "copy_codes") {
+                            talk::texts::code_in(&c.snippet)
+                                .map(|code| fill("talk_copy_code", &[&code]))
+                                .unwrap_or_default()
                         } else {
-                            day_label(c.date, now, offset)
-                        }
-                        .into(),
-                        unread: !c.read,
-                        initial: initial.into(),
-                        colour,
-                        ink,
-                        code: code.into(),
-                        warning: if c.numbers.len() == 1 {
-                            c.numbers
-                                .first()
-                                .map(|n| {
-                                    talk_logic::answers::verdict_words(
-                                        &talk_logic::answers::scam_verdict(
-                                            &u.k,
+                            String::new()
+                        };
+                        ConvLine {
+                            spoken: format!("{title}: {}", c.snippet).into(),
+                            title: title.into(),
+                            snippet: c.snippet.clone().into(),
+                            time: if day_label(c.date, now, offset) == w("talk_today") {
+                                time_label(c.date, offset)
+                            } else {
+                                day_label(c.date, now, offset)
+                            }
+                            .into(),
+                            unread: !c.read,
+                            initial: initial.into(),
+                            colour,
+                            ink,
+                            code: code.into(),
+                            warning: if c.numbers.len() == 1 {
+                                c.numbers
+                                    .first()
+                                    .map(|n| {
+                                        talk_logic::answers::verdict_words(&scam.verdict(
                                             &cc,
                                             n,
                                             u.name_for(n).is_some(),
-                                        ),
-                                    )
-                                })
-                                .unwrap_or_default()
-                                .into()
-                        } else {
-                            SharedString::new()
-                        },
-                    }
-                })
-                .collect();
+                                        ))
+                                    })
+                                    .unwrap_or_default()
+                                    .into()
+                            } else {
+                                SharedString::new()
+                            },
+                        }
+                    })
+                    .collect();
+                let n = convs.len();
+                put_rows(win.get_conversations(), convs, |m| win.set_conversations(m));
+                drew(u, win, 1, n);
+                n
+            });
             if u.convs.iter().all(|c| archived.contains(&c.thread)) {
                 win.set_empty_line(w("talk_messages_empty").into());
                 win.set_empty_button(w("talk_start_conversation").into());
-            } else if convs.is_empty() {
+            } else if shown == 0 {
                 win.set_empty_line(w("talk_no_texts_match").into());
                 win.set_empty_button(SharedString::new());
             } else {
                 win.set_empty_line(SharedString::new());
             }
-            win.set_conversations(model(convs));
         }
         TalkTab::Contacts => {
             win.set_tab_kind(2);
@@ -912,46 +1408,130 @@ fn show_tab(win: &TalkWindow, phone: &dyn AppPhone, u: &Ui) {
                 .collect();
             let search = win.get_search().to_lowercase();
             let surname = u.k.on("start_name_with_surname");
-            let mut last = String::new();
-            let lines: Vec<ContactLine> = contact_indexes(u, win)
-                .into_iter()
-                .filter_map(|i| u.contacts.get(i))
-                .map(|c| {
-                    let name = c.contact.display(surname);
-                    let letter = plenty_ui::people::letter(&name);
-                    let head = if letter != last {
-                        last = letter.clone();
-                        letter
-                    } else {
-                        String::new()
-                    };
-                    let colour = u.colour_of(c);
-                    ContactLine {
-                        title: name.clone().into(),
-                        line: c.contact.groups.first().cloned().unwrap_or_default().into(),
-                        initial: plenty_ui::people::initial(&name).into(),
-                        colour: col(colour),
-                        ink: col(plenty_ui::people::ink(colour)),
-                        head: head.into(),
-                        emergency: talk_logic::people::is_emergency(&c.contact),
-                    }
-                })
-                .collect();
+            let shown = still_drawn(u, win, 2).unwrap_or_else(|| {
+                let mut last = String::new();
+                let lines: Vec<ContactLine> = contact_indexes(u, win)
+                    .into_iter()
+                    .filter_map(|i| u.contacts.get(i))
+                    .map(|c| {
+                        let name = c.contact.display(surname);
+                        let letter = plenty_ui::people::letter(&name);
+                        let head = if letter != last {
+                            last = letter.clone();
+                            letter
+                        } else {
+                            String::new()
+                        };
+                        let colour = u.colour_of(c);
+                        ContactLine {
+                            title: name.clone().into(),
+                            line: c.contact.groups.first().cloned().unwrap_or_default().into(),
+                            initial: plenty_ui::people::initial(&name).into(),
+                            colour: col(colour),
+                            ink: col(plenty_ui::people::ink(colour)),
+                            head: head.into(),
+                            emergency: talk_logic::people::is_emergency(&c.contact),
+                        }
+                    })
+                    .collect();
+                let n = lines.len();
+                put_rows(win.get_contacts(), lines, |m| win.set_contacts(m));
+                drew(u, win, 2, n);
+                n
+            });
             let nobody = u.contacts.is_empty();
             // no chips while there's nobody (one line and one button: Standard §5.1)
             win.set_chips(model(if nobody { Vec::new() } else { chips }));
-            if lines.is_empty() && search.is_empty() && win.get_chip() <= 0 {
+            if shown == 0 && search.is_empty() && win.get_chip() <= 0 {
                 win.set_empty_line(w("talk_contacts_empty").into());
                 win.set_empty_button(w("talk_add_contact").into());
-            } else if lines.is_empty() {
+            } else if shown == 0 {
                 win.set_empty_line(w("talk_no_contacts_match").into());
                 win.set_empty_button(SharedString::new());
             } else {
                 win.set_empty_line(SharedString::new());
             }
-            win.set_contacts(model(lines));
         }
     }
+    // the lists aren't read yet (a first start, nothing kept): no "nothing here" until they are
+    if u.loads.busy && !u.loads.seen {
+        win.set_empty_line(SharedString::new());
+        win.set_empty_button(SharedString::new());
+    }
+}
+
+/// The Calls tab's rows for its chip and search (TF-02: each number's name from the index, the scam check made once).
+fn call_rows(
+    u: &Ui,
+    win: &TalkWindow,
+    scam: &talk_logic::answers::ScamCheck,
+    cc: &str,
+    now: i64,
+    offset: i64,
+) -> Vec<CallLine> {
+    let mut last_head = String::new();
+    call_indexes(u, win)
+        .into_iter()
+        .filter_map(|i| u.lines.get(i))
+        .filter_map(|g| {
+            let c = g.first()?;
+            let known = u.name_for(&c.number);
+            let warning =
+                talk_logic::answers::verdict_words(&scam.verdict(cc, &c.number, known.is_some()));
+            // a hidden number has no name and no number: say so (it showed as " (2)")
+            let title = known.unwrap_or_else(|| {
+                if talk::numbers::hidden(&c.number) || c.number.trim().is_empty() {
+                    w("talk_hidden_number")
+                } else if c.name.trim().is_empty() {
+                    talk::numbers::format_au(&c.number)
+                } else {
+                    c.name.clone()
+                }
+            });
+            let (initial, colour, ink) = person_line(u, &c.number, &title);
+            let head = day_label(c.start, now, offset);
+            let show_head = if head != last_head {
+                last_head = head.clone();
+                head
+            } else {
+                String::new()
+            };
+            let count = if g.count() > 1 {
+                format!(" ({})", g.count())
+            } else {
+                String::new()
+            };
+            let note = talk::notes::note(&u.k.notes, &c.id, c.start).unwrap_or_default();
+            Some(CallLine {
+                title: format!("{title}{count}").into(),
+                line: format!(
+                    "{} · {}",
+                    talk::numbers::format_au(&c.number),
+                    time_label(c.start, offset)
+                )
+                .into(),
+                note: note.into(),
+                warning: warning.clone().into(),
+                initial: initial.into(),
+                colour,
+                ink,
+                // what a screen reader says: who, missed, when, and the scam mark
+                spoken: {
+                    let mut words = format!("{title}{count}");
+                    if c.kind == talk::records::call_type::MISSED {
+                        words.push_str(&format!(", {}", w("talk_missed_call")));
+                    }
+                    words.push_str(&format!(", {}", time_label(c.start, offset)));
+                    if !warning.is_empty() {
+                        words.push_str(&format!(", {warning}"));
+                    }
+                    words.into()
+                },
+                missed: c.kind == talk::records::call_type::MISSED,
+                head: show_head.into(),
+            })
+        })
+        .collect()
 }
 
 /// The Calls tab's chips (0.20.4's call history filter).
@@ -1841,15 +2421,11 @@ fn ask_next_role(phone: &dyn AppPhone, f: Flavour) -> bool {
     false
 }
 
+/// The tabs drawn at once from what's known, and the lists read again off the screen's thread (they redraw when
+/// they arrive).
 fn reload(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui) {
-    load_contacts(phone, u);
-    if u.f.calls() {
-        load_calls(phone, u);
-    }
-    if u.f.texting() {
-        load_conversations(phone, u);
-    }
     show_tab(win, phone, u);
+    load_later(phone, u);
 }
 
 fn save(phone: &dyn AppPhone, u: &mut Ui) {
@@ -2169,15 +2745,34 @@ pub(crate) fn resumed() {
                 return;
             }
         }
-        // back from Android's question or its settings: a permission may have changed what the lists can show
+        // back from Android's question or its settings: a permission may have changed what the lists can show. A
+        // start's own load (a moment ago, same permissions) isn't made twice (TF-02: coming back loaded twice).
         if u.k.opened && win.get_screen() == screen::TABS {
-            reload(win, phone, u);
+            // what's drawn stays drawn (the first frame back is at once); a load redraws only the rows that changed
+            timing::mark("back");
+            let fresh_enough =
+                phone.now() - u.loads.at < 3_000 && u.loads.perms == list_perms(phone);
+            if !fresh_enough {
+                load_later(phone, u);
+            }
         }
     });
 }
 
 /// Starts the app on its window. `opened`: where it was asked to open (see [`go_to`]).
 pub fn run(win: &TalkWindow, phone: Rc<dyn AppPhone>, opened: Option<String>) {
+    timing::start();
+    {
+        // each marked moment is logged once the frame after it is drawn (Screens' timing check reads the lines)
+        let p = phone.clone();
+        let _ = win.window().set_rendering_notifier(move |state, _api| {
+            if matches!(state, slint::RenderingState::AfterRendering) {
+                if let Some((what, ms)) = timing::drawn() {
+                    p.log(&format!("time: {what} {ms} ms"));
+                }
+            }
+        });
+    }
     let f = Flavour::from_package(&phone.package());
     let (bar, accent) = f.colours();
     let choices = plenty_ui::theme::Choices::default();
@@ -2209,31 +2804,7 @@ pub fn run(win: &TalkWindow, phone: Rc<dyn AppPhone>, opened: Option<String>) {
         .collect();
     let tabs = f.shown_tabs(&hidden);
     let start = f.start_tab(Some(k.text("talk_start_tab").as_str()), None, &hidden);
-    let u = Rc::new(RefCell::new(Ui {
-        f,
-        k,
-        contacts: Vec::new(),
-        colours: Default::default(),
-        shown_contacts: Vec::new(),
-        lines: Vec::new(),
-        convs: Vec::new(),
-        thread: None,
-        person: None,
-        dial: String::new(),
-        pending: None,
-        before_call: screen::TABS,
-        before_sub: screen::TABS,
-        settings_stack: Vec::new(),
-        settings_rows: Vec::new(),
-        tabs: tabs.clone(),
-        ringing_shown: None,
-        over_lock: false,
-        more: more::More::default(),
-        join_link: None,
-        call_keys: Vec::new(),
-        call_main: String::new(),
-        phone: phone.clone(),
-    }));
+    let u = Rc::new(RefCell::new(Ui::new(f, k, tabs.clone(), phone.clone())));
     // the person's own look (Make it yours, Accessibility), as 0.20.4 kept it
     apply_look(win, &u.borrow());
     // what new texts' notifications show on a locked phone
@@ -2334,6 +2905,9 @@ pub fn run(win: &TalkWindow, phone: Rc<dyn AppPhone>, opened: Option<String>) {
         let Ok(mut s) = u.try_borrow_mut() else {
             return;
         };
+        if let Some(sizes) = opened.as_deref().and_then(|p| p.strip_prefix(SEED_PLACE)) {
+            seed(phone.as_ref(), &mut s, sizes);
+        }
         if !s.k.opened {
             first_open_words(win, f);
             win.set_screen(screen::FIRST);
@@ -2341,6 +2915,8 @@ pub fn run(win: &TalkWindow, phone: Rc<dyn AppPhone>, opened: Option<String>) {
             default_step_words(win, f);
             win.set_screen(screen::DEFAULT);
         } else {
+            // the first frame from what the last load kept, then the lists read again off the screen's thread
+            lists_from_cache(phone.as_ref(), &mut s);
             reload(win, phone.as_ref(), &mut s);
             win.set_screen(screen::TABS);
             if s.k.on("open_dial_pad_at_launch") && f.calls() {
@@ -2533,10 +3109,12 @@ fn wire(win: &TalkWindow, phone: Rc<dyn AppPhone>, u: Shared) {
 
     // the tabs
     win.on_tab_chosen(with1!(|w, p, s, i: i32| {
+        timing::mark("tab");
         w.set_tab(i);
         w.set_search(SharedString::new());
         w.set_chip(0);
-        show_tab(&w, p, &s);
+        // a tab whose rows are still right keeps them (TF-03)
+        draw_tab(&w, p, &s);
     }));
     win.on_searched(with1!(|w, p, s, _t: SharedString| {
         show_tab(&w, p, &s);
@@ -3206,6 +3784,172 @@ mod tests {
         assert_eq!(day_label(at - 86_400_000, at, offset), "Yesterday");
         assert_eq!(day_label(at - 2 * 86_400_000, at, offset), "14 Dec");
         assert_eq!(time_label(at + 3 * 3_600_000, offset), "12:30 pm");
+    }
+
+    /// Made-up contacts and calls as Android's rows give them: contact i has 0400 7ii iii, and the calls come from
+    /// them and from 200 numbers nobody has.
+    fn made_up(contacts: usize, calls: usize) -> ListRows {
+        use serde_json::json;
+        let mut rows: Vec<Row> = Vec::new();
+        for i in 0..contacts {
+            let id = (i + 1).to_string();
+            let base = |mime: &str| {
+                let mut r = Row::new();
+                r.insert("contact_id".into(), json!(id));
+                r.insert("raw_contact_id".into(), json!(id));
+                r.insert("lookup".into(), json!(format!("l{id}")));
+                r.insert("mimetype".into(), json!(mime));
+                r
+            };
+            let mut name = base(talk_logic::rows::mime::NAME);
+            name.insert("data1".into(), json!(format!("Sam Testperson{i}")));
+            name.insert("data2".into(), json!("Sam"));
+            name.insert("data3".into(), json!(format!("Testperson{i}")));
+            rows.push(name);
+            let mut phone = base(talk_logic::rows::mime::PHONE);
+            phone.insert("data1".into(), json!(format!("04007{i:05}")));
+            phone.insert("data2".into(), json!(2));
+            rows.push(phone);
+        }
+        let log: Vec<serde_json::Value> = (0..calls)
+            .map(|i| {
+                json!({
+                    "id": i.to_string(),
+                    "number": format!("04007{:05}", (i * 7) % (contacts + 200)),
+                    "name": "",
+                    "type": (i % 3) + 1,
+                    "start": 1_797_377_400_000_i64 - (i as i64) * 1_800_000,
+                    "sim": "",
+                })
+            })
+            .collect();
+        ListRows {
+            want: Want {
+                contacts: true,
+                calls: true,
+                texts: false,
+            },
+            contacts: rows,
+            calls: serde_json::Value::Array(log).to_string(),
+            ..ListRows::default()
+        }
+    }
+
+    fn ui_with(rows: &ListRows, dir: &std::path::Path) -> Ui {
+        let k = Kept::load(dir);
+        let mut u = Ui::new(Flavour::Talk, k, Vec::new(), Rc::new(NoPhone));
+        take_lists(&mut u, fresh_from(rows, 0, false));
+        u
+    }
+
+    fn a_folder(name: &str) -> PathBuf {
+        let d = std::env::temp_dir().join(format!("talk-test-{name}-{}", std::process::id()));
+        let _ = std::fs::create_dir_all(&d);
+        d
+    }
+
+    #[test]
+    fn each_number_finds_the_contact_the_old_search_found() {
+        let dir = a_folder("index");
+        let u = ui_with(&made_up(300, 0), &dir);
+        let old = |n: &str| {
+            u.contacts
+                .iter()
+                .find(|c| {
+                    c.contact
+                        .phones
+                        .iter()
+                        .any(|p| talk::numbers::same(&p.value, n))
+                })
+                .map(|c| c.contact.display(u.k.on("start_name_with_surname")))
+        };
+        for n in [
+            "0400700005",
+            "0400 700 005",
+            "+61 400 700 005",
+            "0400700299",
+            "0400700300",
+            "Private",
+            "",
+            "5",
+        ] {
+            assert_eq!(u.name_for(n), old(n), "{n}");
+        }
+        assert!(u
+            .name_for("+61400700005")
+            .is_some_and(|n| n.contains("Testperson5")));
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// TF-01 and TF-02: with 1,500 contacts and 2,000 calls, naming and colouring every call row (as the Calls tab
+    /// does) looked through every contact twice per row, seconds on a phone: long enough for pinning to show
+    /// Android's "isn't responding". Now each number is found at once.
+    #[test]
+    fn a_long_call_list_is_named_at_once() {
+        let dir = a_folder("speed");
+        let rows = made_up(1500, 2000);
+        let clock = std::time::Instant::now();
+        let u = ui_with(&rows, &dir);
+        let scam = talk_logic::answers::ScamCheck::new(&u.k);
+        let mut named = 0;
+        for g in &u.lines {
+            let Some(c) = g.first() else { continue };
+            let known = u.name_for(&c.number);
+            let _ = person_line(&u, &c.number, known.as_deref().unwrap_or(""));
+            let _ = scam.verdict("61", &c.number, known.is_some());
+            named += usize::from(known.is_some());
+        }
+        let took = clock.elapsed();
+        assert_eq!(u.contacts.len(), 1500);
+        assert!(named > 1000, "{named} of {} named", u.lines.len());
+        assert!(took.as_millis() < 2000, "reading and naming took {took:?}");
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn the_kept_lists_leave_out_what_may_no_longer_be_read() {
+        let dir = a_folder("cache");
+        let rows = made_up(20, 30);
+        keep_rows(&dir, &rows);
+        let all = kept_rows(
+            &dir,
+            Want {
+                contacts: true,
+                calls: true,
+                texts: true,
+            },
+        );
+        let all = all.expect("kept");
+        assert_eq!(all.contacts.len(), rows.contacts.len());
+        assert_eq!(all.calls, rows.calls);
+        assert!(!all.want.texts, "texts weren't read, so none are kept");
+        let no_calls = kept_rows(
+            &dir,
+            Want {
+                contacts: true,
+                calls: false,
+                texts: true,
+            },
+        );
+        let no_calls = no_calls.expect("kept");
+        assert!(!no_calls.want.calls);
+        assert!(no_calls.calls.is_empty());
+        let f = fresh_from(&no_calls, 0, false);
+        assert!(
+            f.lines.is_none(),
+            "the calls stay as they were until they may be read"
+        );
+        forget_rows(&dir);
+        assert!(kept_rows(
+            &dir,
+            Want {
+                contacts: true,
+                calls: true,
+                texts: true
+            }
+        )
+        .is_none());
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     #[test]

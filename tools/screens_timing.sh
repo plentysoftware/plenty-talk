@@ -1,0 +1,134 @@
+#!/usr/bin/env bash
+# Screens' timing check (0.23.1, Declan's TF-02 and TF-03; Plenty Standard 4.3.0 §0b): on the emulator, with 1,500
+# made-up contacts and 2,000 made-up calls, how long the app takes to show its first frame (cold, and coming back
+# after Back) and to switch tabs. The times are written to the job's summary, and the check fails above the limits:
+#   a warm first frame (coming back after Back) over 1,000 ms, or a tab switch over 300 ms.
+# The cold start is reported, not limited (the emulator draws in software).
+# The app logs "time: <what> <ms> ms" once the frame after it is drawn; the first frame is timed from Android's
+# START line to that frame, both read from the log's own clock.
+#   screens_timing.sh <package> [contacts] [calls]
+set -euo pipefail
+pkg="${1:?the package of the app}"
+contacts="${2:-1500}"
+calls="${3:-2000}"
+warm_limit=1000
+tab_limit=300
+summary="${GITHUB_STEP_SUMMARY:-/dev/stdout}"
+act="$(adb shell cmd package resolve-activity --brief "$pkg" | tail -1 | tr -d '\r')"
+fail=0
+
+for p in READ_CONTACTS WRITE_CONTACTS READ_CALL_LOG WRITE_CALL_LOG READ_SMS POST_NOTIFICATIONS; do
+  adb shell pm grant "$pkg" "android.permission.$p" 2>/dev/null || true
+done
+
+# waits up to $2 seconds for a log line matching $1; prints it
+wait_line() {
+  local pattern="$1" secs="$2" line=""
+  for _ in $(seq 1 $((secs * 2))); do
+    line="$(adb logcat -d -v epoch | grep -E "$pattern" | tail -1 || true)"
+    if [ -n "$line" ]; then
+      echo "$line"
+      return 0
+    fi
+    sleep 0.5
+  done
+  return 1
+}
+
+# the epoch time (ms) a log line was written
+at_ms() { awk '{ printf "%d", $1 * 1000 }' <<<"$1"; }
+
+# the made-up people and calls, past first open (only a debug build takes this)
+adb logcat -c
+adb shell am start -n "$act" --es plenty_open "seed:$contacts:$calls" >/dev/null
+seeded="$(wait_line 'seed: [0-9]+ contacts' 240)" || { echo "the app didn't seed its made-up data"; exit 1; }
+echo "${seeded#*seed: }"
+wait_line 'time: lists filled' 120 >/dev/null || { echo "the lists were never filled"; exit 1; }
+sleep 3
+
+# one start: the ms from Android's START to the app's first drawn frame
+start_ms() {
+  adb logcat -c
+  adb shell am start -n "$act" >/dev/null
+  local start frame
+  start="$(wait_line "START u0 .*${pkg}/" 20)" || return 1
+  frame="$(wait_line 'time: (first frame|back) [0-9]+ ms' 30)" || return 1
+  echo $(( $(at_ms "$frame") - $(at_ms "$start") ))
+}
+
+median() { sort -n | awk '{ a[NR] = $1 } END { print a[int((NR + 1) / 2)] }'; }
+
+cold=()
+for _ in 1 2 3; do
+  adb shell am force-stop "$pkg"
+  sleep 2
+  cold+=("$(start_ms || echo 99999)")
+  wait_line 'time: lists filled' 60 >/dev/null || true
+  sleep 2
+done
+warm=()
+for _ in 1 2 3; do
+  adb shell input keyevent BACK
+  sleep 3
+  warm+=("$(start_ms || echo 99999)")
+  wait_line 'time: lists filled' 60 >/dev/null || true
+  sleep 2
+done
+cold_m="$(printf '%s\n' "${cold[@]}" | median)"
+warm_m="$(printf '%s\n' "${warm[@]}" | median)"
+
+# tab switches: each tab at the bottom, three rounds
+adb shell uiautomator dump /sdcard/tabs.xml >/dev/null
+dump="$(adb shell cat /sdcard/tabs.xml)"
+tab_rows=""
+for tab in Calls Messages Contacts; do
+  b="$(tr '>' '\n' <<<"$dump" | grep -F "content-desc=\"$tab\"" | tail -1 | grep -o 'bounds="[^"]*"' | grep -o '[0-9]\+' | tr '\n' ' ' || true)"
+  [ -z "$b" ] && continue
+  read -r x1 y1 x2 y2 <<<"$b"
+  echo "$tab at $(( (x1 + x2) / 2 )),$(( (y1 + y2) / 2 ))"
+  eval "pos_$tab='$(( (x1 + x2) / 2 )) $(( (y1 + y2) / 2 ))'"
+  tab_rows="$tab_rows $tab"
+done
+[ -z "$tab_rows" ] && { echo "no tabs found at the bottom"; exit 1; }
+# the app opens on its first tab: start from the next one, so every tap changes the tab
+read -r first_tab rest_tabs <<<"$tab_rows"
+order="$rest_tabs $first_tab"
+declare -A tab_times
+for _ in 1 2 3; do
+  for tab in $order; do
+    pos="pos_$tab"
+    adb logcat -c
+    # shellcheck disable=SC2086
+    adb shell input tap ${!pos}
+    line="$(wait_line 'time: tab [0-9]+ ms' 10)" || line="time: tab 99999 ms"
+    ms="$(grep -oE 'tab [0-9]+' <<<"$line" | grep -oE '[0-9]+')"
+    tab_times[$tab]="${tab_times[$tab]:-} $ms"
+    sleep 1.5
+  done
+done
+
+{
+  echo "### Timing: ${pkg} (${contacts} contacts, ${calls} calls)"
+  echo
+  echo "| What | Each (ms) | Median (ms) | Limit (ms) |"
+  echo "|---|---|---|---|"
+  echo "| Cold start, first frame | ${cold[*]} | $cold_m | (reported) |"
+  echo "| Back, then open (warm), first frame | ${warm[*]} | $warm_m | $warm_limit |"
+} >>"$summary"
+if [ "$warm_m" -gt "$warm_limit" ]; then
+  echo "warm first frame $warm_m ms is over $warm_limit ms"
+  fail=1
+fi
+for tab in $tab_rows; do
+  # shellcheck disable=SC2086
+  m="$(printf '%s\n' ${tab_times[$tab]} | median)"
+  echo "| Switch to $tab | ${tab_times[$tab]} | $m | $tab_limit |" >>"$summary"
+  if [ "$m" -gt "$tab_limit" ]; then
+    echo "switching to $tab took $m ms, over $tab_limit ms"
+    fail=1
+  fi
+done
+echo >>"$summary"
+echo "cold: ${cold[*]} (median $cold_m); warm: ${warm[*]} (median $warm_m)"
+for tab in $tab_rows; do echo "tab $tab: ${tab_times[$tab]}"; done
+exit "$fail"

@@ -715,6 +715,9 @@ export component TalkWindow inherits PlentyWindow {
         }
         HorizontalLayout {
             padding: 8px;
+            // the keyboard pushes the message box up, so what's typed stays in sight (TF-04); Plenty Core's window
+            // keeps PlentyTheme.keyboard at the keyboard's height (0 while it's down, so nothing moves then)
+            padding-bottom: 8px + PlentyTheme.keyboard;
             spacing: 8px;
             if root.can-text: IconButton { icon: @image-url("../../../plenty-core/crates/plenty-ui/ui/icons/plus.svg"); label: root.w-add-picture; clicked => { root.attach-pressed(); } }
             TextBox { horizontal-stretch: 1; hint: root.draft-hint; text <=> root.draft; }
