@@ -20,6 +20,7 @@ Calls, texts and contacts in one app (Talk), or apart (Phone, Messages, Contacts
 - Allow contacts when the permission is missing; an unknown caller's number once; the call notification quiet over Talk's own call screen.
 
 ## Decisions made for Declan
+- **0.24.0 design approved by Declan (21 Dec)** with changes, in the inbox's `4-Apps/Talk/20261221 Talk 0.24.0 design approval 1.0.0.md`: pinned people on every tab, synced through Android's starred flag; the original tab icons; names by nickname or first name (a setting); the family's choice circles; quick replies editable (up to 10, can be turned off); proportions as drawn. Built in 0.24.0 from that doc.
 - **TALK-05 held (coordinator, 20 Dec; Declan may override).** One home app holding every store for all four needs a Core "Talk family store" provider and a takeover pass (about 2 days of Core work and a Talk round). For now each app keeps its own bin, extras and settings.
 - **Colours and call notes** set in Contacts, Phone or Messages on Android's contacts and calls stay on that phone until TALK-05 (an overlay needs a new server collection).
 - Another phone's records come back under `from_<device>_<id>` ids, so they can never be written over this phone's rows.
@@ -31,9 +32,8 @@ Calls, texts and contacts in one app (Talk), or apart (Phone, Messages, Contacts
 - TALK-05 (above). Restore promises stay out of public text until the restore check (Core 0.34.1) passes.
 
 ## Test first
-1. Join through the Connect app: loading bar, Got it, home; reopen a few times, never first open.
-2. Two of the four on one phone: contacts not doubled.
-3. A call: the call screen and bar; the contact card's Call, Text, Email, More, Share.
+1. Join through the Connect app: loading bar, Got it, home; reopen a few times, never first open. Two of the four on one phone: contacts not doubled.
+2. A call: the call screen and bar; the contact card's Call, Text, Email, More, Share. Pin someone with a full phone: no freeze.
 
 ## Next
-TALK-05's shared home; Core 0.34.1's restore check and template workflows.
+0.24.0, the approved redesign; TALK-05's shared home; Core 0.34.1's restore check and template workflows.
