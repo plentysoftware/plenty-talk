@@ -1,9 +1,9 @@
 # screens-messages-small-phone: success
 
-- commit: 61df794f897c8fd367f23f17a116445bda530155
+- commit: dd054b2a96b37031da1dec4727f376813dc4c60e
 - ref: main
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50727848051
-- time: 2026-12-21T05:23:58Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50786325961
+- time: 2026-12-21T12:02:00Z
 
 ## Errors
 ```
@@ -123,7 +123,7 @@ walk: small-phone: Settings › Help › How do I keep my things safe?
 walk: small-phone: Settings › Help › How do I get updates?
 walk: small-phone: Settings › Help › More help on the web
 walk: small-phone: Settings › About
-walk: small-phone: Settings › About › App version, 0.23.0
+walk: small-phone: Settings › About › App version, 0.23.1
 walk: small-phone: Settings › About › Core version, 0.34.0
 walk: small-phone: Settings › About › Made by, Plenty Software
 walk: small-phone: Settings › About › What's new
