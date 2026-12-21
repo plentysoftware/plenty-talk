@@ -1,47 +1,15 @@
-# screens-talk-0240-contacts-dark: cancelled
+# screens-talk-0240-contacts-dark: failure
 
-- commit: 7ceee67def5c5ea750396872fb9b880606ecde56
+- commit: 16dbf213e55dcb74053884edb0ec1f14c34364ef
 - ref: talk-0240
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50849182091
-- time: 2026-12-21T17:25:58Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50857587094
+- time: 2026-12-21T18:19:20Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
-> Task :shell:mergeDebugConsumerProguardFiles
-> Task :shell:prepareDebugArtProfile
-> Task :shell:prepareLintJarForPublish
-> Task :shell:mergeDebugJavaResource
-> Task :shell:syncDebugLibJars
-> Task :shell:bundleDebugAar
-> Task :shell:assembleDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_4-1797871544446.json
-
-[Incubating] Problems report is available at: file:///home/runner/work/plenty-talk/plenty-talk/android/build/reports/problems/problems-report.html
-
-Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
-
-You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
-
-For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
-
-BUILD SUCCESSFUL in 31s
-172 actionable tasks: 172 executed
-Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
-screenshots allowed (shared_prefs/Prefs.xml)
-walk: dark: Settings › Plenty Connect
-walk: dark: Settings › Plenty Connect › Join Plenty Connect
-walk: dark: Settings › Other ways to sync
-walk: dark: Settings › Other ways to sync › Sync with another device, Off
-walk: dark: Settings › Other ways to sync › Sync with another device, Off › Pair a device
-walk: dark: Settings › Other ways to sync › Sync through a folder, Off
-walk: dark: Settings › Other ways to sync › Sync through a folder, Off › Choose folder, None
-walk: dark: Settings › Other ways to sync › Sync through a folder, Off › Lock the sync files, With the backup password
-walk: dark: Settings › Other ways to sync › Sync through a folder, Off › Lock the sync files, With the backup password
-walk: dark: Settings › Your data
-walk: dark: Settings › Your data › Choose what to export
 walk: dark: Settings › Your data › Choose what to import
 walk: dark: Settings › Your data › Transfer between devices
 walk: dark: Settings › Your data › Transfer between devices › Save to a folder
@@ -130,4 +98,36 @@ walk: dark: Settings › Privacy and security › App lock, Off
 walk: dark: Settings › Privacy and security › Hide from screenshots
 walk: dark: Settings › Help
 walk: dark: Settings › Help › How do I make Talk my phone and texting app?
+walk: dark: Settings › Help › Where are my calls, texts and contacts?
+walk: dark: Settings › Help › Is it really free? What's the catch?
+walk: dark: Settings › Help › Do I need a server or an account?
+walk: dark: Settings › Help › How do I keep my things safe?
+walk: dark: Settings › Help › How do I get updates?
+walk: dark: Settings › Help › More help on the web
+walk: dark: Settings › About
+walk: dark: Settings › About › App version, 0.24.0
+walk: dark: Settings › About › Core version, 0.34.0
+walk: dark: Settings › About › Made by, Plenty Software
+walk: dark: Settings › About › What's new
+walk: dark: Settings › About › Privacy
+walk: dark: Settings › Plenty Software
+PROBLEM: dark: Settings › Format › Units, Region default: Metric: seen, never walked (picture 098.png)
+PROBLEM: dark: Settings › Format › Temperature, Region default: Celsius (°C): seen, never walked (picture 099.png)
+PROBLEM: dark: Settings › Format › Currency, Region default: AUD: seen, never walked (picture 100.png)
+PROBLEM: dark: Settings › Format › Thousands marks, $1,234.00: seen, never walked (picture 101.png)
+PROBLEM: dark: Settings › Format › Energy, Region default: Kilojoules (kJ): seen, never walked (picture 102.png)
+PROBLEM: dark: Settings › Format › Date format, Region default: 21/12/2026: seen, never walked (picture 103.png)
+PROBLEM: dark: Settings › Format › Time format, Region default: 12-hour: seen, never walked (picture 104.png)
+PROBLEM: dark: Settings › Format › First day of the week, Region default: Monday: seen, never walked (picture 105.png)
+looks at the screen: 1052; shard 1 of 1 walked 18 of the 18 top-level Settings rows it saw
+105 screenshots, 8 problems: out/report.md
+Every problem found (8, each printed as PROBLEM when found):
+  1. dark: Settings › Format › Units, Region default: Metric: seen, never walked (picture 098.png)
+  2. dark: Settings › Format › Temperature, Region default: Celsius (°C): seen, never walked (picture 099.png)
+  3. dark: Settings › Format › Currency, Region default: AUD: seen, never walked (picture 100.png)
+  4. dark: Settings › Format › Thousands marks, $1,234.00: seen, never walked (picture 101.png)
+  5. dark: Settings › Format › Energy, Region default: Kilojoules (kJ): seen, never walked (picture 102.png)
+  6. dark: Settings › Format › Date format, Region default: 21/12/2026: seen, never walked (picture 103.png)
+  7. dark: Settings › Format › Time format, Region default: 12-hour: seen, never walked (picture 104.png)
+  8. dark: Settings › Format › First day of the week, Region default: Monday: seen, never walked (picture 105.png)
 ```
