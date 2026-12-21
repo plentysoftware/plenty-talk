@@ -1,34 +1,15 @@
-# screens-talk-0240-contacts-small-phone: success
+# screens-talk-0240-contacts-small-phone: failure
 
-- commit: c44351842e4e67839a0b9a3c5c7f4dedb3643dcb
+- commit: 16dbf213e55dcb74053884edb0ec1f14c34364ef
 - ref: talk-0240
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50814801798
-- time: 2026-12-21T14:35:33Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50857587094
+- time: 2026-12-21T18:18:49Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
-You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
-
-For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
-
-BUILD SUCCESSFUL in 38s
-172 actionable tasks: 172 executed
-Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
-screenshots allowed (shared_prefs/Prefs.xml)
-walk: small-phone: Settings › Plenty Connect
-walk: small-phone: Settings › Plenty Connect › Join Plenty Connect
-walk: small-phone: Settings › Other ways to sync
-walk: small-phone: Settings › Other ways to sync › Sync with another device, Off
-walk: small-phone: Settings › Other ways to sync › Sync with another device, Off › Pair a device
-walk: small-phone: Settings › Other ways to sync › Sync through a folder, Off
-walk: small-phone: Settings › Other ways to sync › Sync through a folder, Off › Choose folder, None
-walk: small-phone: Settings › Other ways to sync › Sync through a folder, Off › Lock the sync files, With the backup password
-walk: small-phone: Settings › Your data
-walk: small-phone: Settings › Your data › Choose what to export
-walk: small-phone: Settings › Your data › Choose what to import
 walk: small-phone: Settings › Your data › Transfer between devices
 walk: small-phone: Settings › Your data › Transfer between devices › Save to a folder
 walk: small-phone: Settings › Your data › Transfer between devices › Share
@@ -40,6 +21,7 @@ walk: small-phone: Settings › Backups › Backup folder, Not chosen
 walk: small-phone: Settings › Backups › How often, Off
 walk: small-phone: Settings › Backups › Keep, The newest 7
 walk: small-phone: Settings › Backups › Password for backups
+walk: small-phone: Settings › Backups › Cancel
 walk: small-phone: Settings › Backups › Back up now, Never
 walk: small-phone: Settings › Recycle bin
 walk: small-phone: Settings › Recycle bin › Use the recycle bin
@@ -129,5 +111,23 @@ walk: small-phone: Settings › About › Made by, Plenty Software
 walk: small-phone: Settings › About › What's new
 walk: small-phone: Settings › About › Privacy
 walk: small-phone: Settings › Plenty Software
-97 screenshots, 0 problems: out/report.md
+PROBLEM: small-phone: Settings › Format › Units, Region default: Metric: seen, never walked (picture 099.png)
+PROBLEM: small-phone: Settings › Format › Temperature, Region default: Celsius (°C): seen, never walked (picture 100.png)
+PROBLEM: small-phone: Settings › Format › Currency, Region default: AUD: seen, never walked (picture 101.png)
+PROBLEM: small-phone: Settings › Format › Thousands marks, $1,234.00: seen, never walked (picture 102.png)
+PROBLEM: small-phone: Settings › Format › Energy, Region default: Kilojoules (kJ): seen, never walked (picture 103.png)
+PROBLEM: small-phone: Settings › Format › Date format, Region default: 21/12/2026: seen, never walked (picture 104.png)
+PROBLEM: small-phone: Settings › Format › Time format, Region default: 12-hour: seen, never walked (picture 105.png)
+PROBLEM: small-phone: Settings › Format › First day of the week, Region default: Monday: seen, never walked (picture 106.png)
+looks at the screen: 1055; shard 1 of 1 walked 18 of the 18 top-level Settings rows it saw
+106 screenshots, 8 problems: out/report.md
+Every problem found (8, each printed as PROBLEM when found):
+  1. small-phone: Settings › Format › Units, Region default: Metric: seen, never walked (picture 099.png)
+  2. small-phone: Settings › Format › Temperature, Region default: Celsius (°C): seen, never walked (picture 100.png)
+  3. small-phone: Settings › Format › Currency, Region default: AUD: seen, never walked (picture 101.png)
+  4. small-phone: Settings › Format › Thousands marks, $1,234.00: seen, never walked (picture 102.png)
+  5. small-phone: Settings › Format › Energy, Region default: Kilojoules (kJ): seen, never walked (picture 103.png)
+  6. small-phone: Settings › Format › Date format, Region default: 21/12/2026: seen, never walked (picture 104.png)
+  7. small-phone: Settings › Format › Time format, Region default: 12-hour: seen, never walked (picture 105.png)
+  8. small-phone: Settings › Format › First day of the week, Region default: Monday: seen, never walked (picture 106.png)
 ```
