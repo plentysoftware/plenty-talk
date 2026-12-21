@@ -209,7 +209,12 @@ pub(crate) fn pin_pick(u: &Ui, query: &str) -> talk_logic::lists::ListPage {
         kind: kind::PIN_PICK.into(),
         title: w("talk_pin_someone"),
         search_hint: w("talk_search_contacts"),
-        empty: w("talk_pin_nobody"),
+        // TH-03: a search that finds no one says so; "Everyone's pinned already." only when it's true
+        empty: if q.is_empty() {
+            w("talk_pin_nobody")
+        } else {
+            fill("talk_no_one_matches", &[query.trim()])
+        },
         items,
         ..talk_logic::lists::ListPage::default()
     }
@@ -371,20 +376,21 @@ pub(crate) fn contact_lines(phone: &dyn AppPhone, u: &Ui, i: usize) -> Vec<Detai
         return Vec::new();
     };
     let c = &pc.contact;
+    // "For this person" (TD 7): each number's SIM, the ringtone, the message sound, Emergency contact
     let line = |label: String, value: String, action: String| DetailLine {
         label: SharedString::new(),
         value: label.into(),
         kind: value.into(),
         action: action.into(),
         group: false,
+        first: false,
+        last: false,
+        text: false,
+        switch: false,
+        on: false,
+        opens: true,
     };
-    let mut out = vec![DetailLine {
-        label: w("talk_calls_and_texts").into(),
-        value: SharedString::new(),
-        kind: SharedString::new(),
-        action: SharedString::new(),
-        group: true,
-    }];
+    let mut out = Vec::new();
     if u.f.calls() {
         let sims = phone.sims();
         if sims.len() > 1 {
@@ -427,16 +433,12 @@ pub(crate) fn contact_lines(phone: &dyn AppPhone, u: &Ui, i: usize) -> Vec<Detai
             out.push(line(w("talk_message_sound"), value, "msg_sound".into()));
         }
     }
-    out.push(line(
-        w("talk_emergency"),
-        w(if people::is_emergency(c) {
-            "talk_yes_emergency"
-        } else {
-            "talk_no_emergency"
-        }),
-        "emergency".into(),
-    ));
-    out.push(line(w("talk_share_qr"), String::new(), "qr".into()));
+    out.push(DetailLine {
+        switch: true,
+        on: people::is_emergency(c),
+        opens: false,
+        ..line(w("talk_emergency"), String::new(), "emergency".into())
+    });
     out
 }
 

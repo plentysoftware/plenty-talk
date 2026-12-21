@@ -227,6 +227,17 @@ impl AppPhone for Android {
             },
         );
     }
+    fn take_photo(&self, then: Box<dyn FnOnce(Option<Vec<u8>>) + Send>) {
+        // the phone's own camera app; the photo is taken into the shell's cache, read, then let go
+        let _ = plenty_shell::files::pick(self.0, &plenty_shell::files::Pick::Photo, move |got| {
+            let bytes = got.and_then(|path| {
+                let b = std::fs::read(&path).ok();
+                let _ = std::fs::remove_file(&path);
+                b
+            });
+            then(bytes.filter(|b| !b.is_empty() && b.len() < 64 * 1024 * 1024));
+        });
+    }
     fn insert_uri(&self, uri: &str, values: &Map<String, serde_json::Value>) -> Option<String> {
         rows::insert(self.0, uri, values)
     }

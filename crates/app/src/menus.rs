@@ -1,0 +1,333 @@
+//! Talk's menus (0.24.0): every ⋮ and hold opens Plenty Core's one centred menu (Standard 4.7.0 §6.6), titled with
+//! the person or thing it's for, with plain rows and deletes in red. Each row carries an act string; the list acts
+//! (`call:`, `text:`, `block:`, `scam:`…) are `lists::act`'s, and the few that belong to a page are here.
+
+use std::cell::RefCell;
+
+use slint::SharedString;
+use talk_logic::rows::PhoneContact;
+use talk_logic::w;
+
+use crate::{screen, AppPhone, MenuItem, TalkWindow, Ui};
+
+/// One row of a menu: its words, what it does, and whether it deletes (red).
+pub(crate) struct MenuChoice {
+    title: String,
+    act: String,
+    danger: bool,
+}
+
+impl MenuChoice {
+    /// A row.
+    pub(crate) fn new(title: &str, act: &str, danger: bool) -> MenuChoice {
+        MenuChoice {
+            title: title.to_string(),
+            act: act.to_string(),
+            danger,
+        }
+    }
+}
+
+thread_local! {
+    /// What the contact page's header card shortcuts do, in order (Call, Text, Email).
+    static PERSON_ACTS: RefCell<Vec<String>> = const { RefCell::new(Vec::new()) };
+}
+
+/// Opens the one centred menu with these rows; the row picked is carried out (nothing on Cancel).
+pub(crate) fn menu(win: &TalkWindow, title: &str, rows: Vec<MenuChoice>) {
+    let items: Vec<MenuItem> = rows
+        .iter()
+        .map(|r| MenuItem {
+            title: r.title.clone().into(),
+            line: SharedString::new(),
+            ticked: false,
+            danger: r.danger,
+        })
+        .collect();
+    let acts: Vec<String> = rows.into_iter().map(|r| r.act).collect();
+    crate::open_centred(win, title, items, move |picked| {
+        let Some(act) = picked.and_then(|i| acts.get(i).cloned()) else {
+            return;
+        };
+        crate::more::with_app(|w, p, s| run(w, p, s, &act));
+    });
+}
+
+/// Carries out a menu row's act: the page's own, else a list act.
+pub(crate) fn run(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, what: &str) {
+    let (verb, arg) = what.split_once(':').unwrap_or((what, ""));
+    match verb {
+        "email" => phone.open_link(&format!("mailto:{arg}")),
+        "pin_person" | "unpin_person" => set_pinned(win, phone, u, arg, verb == "pin_person"),
+        "share_qr" => {
+            crate::people::detail(win, phone, u, "qr");
+        }
+        "block_all" => {
+            let numbers: Vec<&str> = arg.split(',').filter(|n| !n.is_empty()).collect();
+            let ok = !numbers.is_empty() && numbers.iter().all(|n| phone.block(n, true));
+            say(
+                win,
+                &w(if ok {
+                    "talk_blocked_done"
+                } else {
+                    "talk_blocked_needs_default"
+                }),
+            );
+        }
+        "delete_contact" => {
+            if let Some(i) = u.person {
+                crate::more::delete_contact(win, phone, u, i);
+            }
+        }
+        "conv_search" => {
+            win.set_conv_search(SharedString::new());
+            win.set_conv_searching(true);
+        }
+        "archive" | "unarchive" => {
+            crate::lists::act(win, phone, u, what);
+            say(
+                win,
+                &w(if verb == "archive" {
+                    "talk_archived_done"
+                } else {
+                    "talk_unarchived_done"
+                }),
+            );
+            if verb == "archive" && win.get_screen() == screen::CONVERSATION {
+                crate::show_tab(win, phone, u);
+                win.set_screen(screen::TABS);
+            }
+        }
+        "pin_conv" | "unpin_conv" => {
+            crate::lists::act(win, phone, u, what);
+            u.forget_built();
+            say(
+                win,
+                &w(if verb == "pin_conv" {
+                    "talk_pinned_done"
+                } else {
+                    "talk_unpinned_done"
+                }),
+            );
+        }
+        "mute" => {
+            crate::lists::act(win, phone, u, what);
+            say(win, &w("talk_unmuted_done"));
+        }
+        "photos" => crate::more::attach_photo(phone),
+        "camera" => crate::more::attach_camera(win, phone),
+        "files" => crate::more::attach_file(phone),
+        _ => crate::lists::act(win, phone, u, what),
+    }
+}
+
+fn say(win: &TalkWindow, words: &str) {
+    win.set_undo_label(SharedString::new());
+    win.set_message(words.into());
+}
+
+/// Pins or unpins someone (Android's starred flag, so the pin follows them to every phone and all four apps:
+/// decision 1), there and then, with the contacts read again in the background.
+fn set_pinned(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, lookup: &str, on: bool) {
+    let Some(c) = u.contacts.iter().find(|c| c.lookup == lookup).cloned() else {
+        return;
+    };
+    if !phone.batch(
+        talk_logic::rows::CONTACTS_AUTHORITY,
+        &talk_logic::rows::star_ops(&c.raw, on),
+    ) {
+        say(win, &w("talk_not_saved"));
+        return;
+    }
+    for pc in u.contacts.iter_mut().filter(|pc| pc.lookup == lookup) {
+        pc.contact.starred = on;
+    }
+    u.forget_built();
+    say(
+        win,
+        &w(if on {
+            "talk_pinned_done"
+        } else {
+            "talk_unpinned_done"
+        }),
+    );
+    match win.get_screen() {
+        screen::TABS => crate::show_tab(win, phone, u),
+        screen::CONTACT => {
+            if let Some(i) = u.contacts.iter().position(|c| c.lookup == lookup) {
+                crate::open_person(win, phone, u, i);
+            }
+        }
+        _ => {}
+    }
+    crate::load_later(phone, u);
+}
+
+/// The first number of a contact.
+fn first_number(c: &PhoneContact) -> Option<String> {
+    c.contact.phones.first().map(|p| p.value.clone())
+}
+
+/// Holding a pinned person (TH-02): Call, Text, Copy number, Open contact, Unpin.
+pub(crate) fn pinned(win: &TalkWindow, u: &Ui, at: usize) {
+    let Some(c) = u.contacts.get(at) else {
+        return;
+    };
+    let mut rows = Vec::new();
+    if let Some(n) = first_number(c) {
+        if u.f.calls() {
+            rows.push(MenuChoice::new(
+                &w("talk_call"),
+                &format!("call:{n}"),
+                false,
+            ));
+        }
+        if u.f.texting() {
+            rows.push(MenuChoice::new(
+                &w("talk_text"),
+                &format!("text:{n}"),
+                false,
+            ));
+        }
+        rows.push(MenuChoice::new(
+            &w("talk_copy_number_long"),
+            &format!("copy:{n}"),
+            false,
+        ));
+    }
+    rows.push(MenuChoice::new(
+        &w("talk_open_contact_long"),
+        &format!("contact:{}", c.lookup),
+        false,
+    ));
+    rows.push(MenuChoice::new(
+        &w("talk_unpin"),
+        &format!("unpin_person:{}", c.lookup),
+        false,
+    ));
+    menu(win, &crate::short_name(u, c), rows);
+}
+
+/// A conversation's ⋮ (TD-06): Mute, Pin, Archive, Search in conversation, Scheduled texts, Block, This is a scam,
+/// Delete conversation.
+pub(crate) fn conversation(win: &TalkWindow, phone: &dyn AppPhone, u: &Ui) {
+    let Some(c) = u.thread.clone() else {
+        return;
+    };
+    let t = c.thread;
+    let mut rows = Vec::new();
+    if t > 0 {
+        let muted =
+            talk::extras::muted(&crate::lists::extras(u, "muted"), phone.now()).contains_key(&t);
+        rows.push(if muted {
+            MenuChoice::new(&w("talk_unmute"), &format!("mute:{t}:0"), false)
+        } else {
+            MenuChoice::new(&w("talk_mute"), &format!("mute_ask:{t}"), false)
+        });
+        let pinned = talk_logic::pages::pinned_conversations(&u.k).contains(&t);
+        rows.push(if pinned {
+            MenuChoice::new(&w("talk_unpin"), &format!("unpin_conv:{t}"), false)
+        } else {
+            MenuChoice::new(&w("talk_pin"), &format!("pin_conv:{t}"), false)
+        });
+        let archived = crate::lists::is_archived(u, t);
+        rows.push(if archived {
+            MenuChoice::new(&w("talk_unarchive"), &format!("unarchive:{t}"), false)
+        } else {
+            MenuChoice::new(&w("talk_archive"), &format!("archive:{t}"), false)
+        });
+    }
+    rows.push(MenuChoice::new(
+        &w("talk_search_in_conversation"),
+        "conv_search",
+        false,
+    ));
+    if t > 0 {
+        rows.push(MenuChoice::new(
+            &w("talk_scheduled"),
+            &format!("scheduled:{t}"),
+            false,
+        ));
+    }
+    if let [n] = c.numbers.as_slice() {
+        let blocked = phone
+            .blocked()
+            .unwrap_or_default()
+            .iter()
+            .any(|b| talk::numbers::same(b, n));
+        rows.push(if blocked {
+            MenuChoice::new(&w("talk_unblock"), &format!("unblock:{n}"), false)
+        } else {
+            MenuChoice::new(&w("talk_block"), &format!("block:{n}"), false)
+        });
+        let d = talk::numbers::digits(n);
+        let reported = !d.is_empty() && u.k.scam_own().reported.contains(&d);
+        rows.push(if reported {
+            MenuChoice::new(&w("talk_not_a_scam"), &format!("not_scam:{n}"), false)
+        } else {
+            MenuChoice::new(&w("talk_is_a_scam"), &format!("scam:{n}"), false)
+        });
+    }
+    if t > 0 {
+        rows.push(MenuChoice::new(
+            &w("talk_delete_conversation_short"),
+            &format!("delete_conv:{t}"),
+            true,
+        ));
+    }
+    menu(win, &win.get_conv_title(), rows);
+}
+
+/// A contact's ⋮ (TD 7): Share by QR code, Pin or Unpin, Block, Delete.
+pub(crate) fn person(win: &TalkWindow, u: &Ui) {
+    let Some(c) = u.person.and_then(|i| u.contacts.get(i)) else {
+        return;
+    };
+    let mut rows = vec![MenuChoice::new(&w("talk_share_qr"), "share_qr", false)];
+    if !c.raw.is_empty() {
+        rows.push(if c.contact.starred {
+            MenuChoice::new(
+                &w("talk_unpin"),
+                &format!("unpin_person:{}", c.lookup),
+                false,
+            )
+        } else {
+            MenuChoice::new(&w("talk_pin"), &format!("pin_person:{}", c.lookup), false)
+        });
+    }
+    if !c.contact.phones.is_empty() {
+        let numbers: Vec<String> = c.contact.phones.iter().map(|p| p.value.clone()).collect();
+        rows.push(MenuChoice::new(
+            &w("talk_block"),
+            &format!("block_all:{}", numbers.join(",")),
+            false,
+        ));
+    }
+    rows.push(MenuChoice::new(&w("talk_delete"), "delete_contact", true));
+    menu(win, &win.get_person_title(), rows);
+}
+
+/// The contact page's shortcuts are set: what each does.
+pub(crate) fn set_person_acts(acts: Vec<String>) {
+    PERSON_ACTS.with(|a| *a.borrow_mut() = acts);
+}
+
+/// The contact page's shortcut `i`.
+pub(crate) fn person_shortcut(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, i: usize) {
+    if let Some(a) = PERSON_ACTS.with(|a| a.borrow().get(i).cloned()) {
+        run(win, phone, u, &a);
+    }
+}
+
+/// The + in a conversation (DB-06): Photos, Camera, Files.
+pub(crate) fn attach(win: &TalkWindow) {
+    menu(
+        win,
+        &w("talk_add_to_message"),
+        vec![
+            MenuChoice::new(&w("talk_photos"), "photos", false),
+            MenuChoice::new(&w("talk_camera"), "camera", false),
+            MenuChoice::new(&w("talk_files"), "files", false),
+        ],
+    );
+}

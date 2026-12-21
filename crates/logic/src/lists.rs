@@ -60,6 +60,64 @@ pub struct ListPage {
     pub empty: String,
     /// The items.
     pub items: Vec<Item>,
+    /// A header card at the top, before the items (a call's page, TD-01), or `None`.
+    pub card: Option<Card>,
+    /// The rows of the top bar's ⋮ (none: no ⋮).
+    pub menu: Vec<MenuRow>,
+}
+
+/// A header card (Standard §0b.3): the person's picture, their name, one line under it, and up to three round
+/// shortcuts, the first in the accent.
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct Card {
+    /// The name, big.
+    pub name: String,
+    /// The line under it (the number).
+    pub line: String,
+    /// The name the picture's initial and colour come from.
+    pub person: String,
+    /// The number, for the person's colour.
+    pub number: String,
+    /// The shortcuts.
+    pub shortcuts: Vec<Shortcut>,
+}
+
+/// A round shortcut on a header card: its word, its icon (Plenty Core's icon file's name) and what it does.
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct Shortcut {
+    /// The word under it.
+    pub label: String,
+    /// The icon's name (`call`, `message`, `person`, `plus`…).
+    pub icon: String,
+    /// What it does (an act string).
+    pub act: String,
+}
+
+/// A row of a menu: its words, what it does, and whether it's a delete (red).
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct MenuRow {
+    /// The words.
+    pub title: String,
+    /// What it does (an act string).
+    pub act: String,
+    /// Red: it deletes.
+    pub danger: bool,
+}
+
+fn shortcut(label: &str, icon: &str, what: &str) -> Shortcut {
+    Shortcut {
+        label: w(label),
+        icon: icon.into(),
+        act: what.into(),
+    }
+}
+
+fn menu_row(title: &str, what: &str, danger: bool) -> MenuRow {
+    MenuRow {
+        title: w(title),
+        act: what.into(),
+        danger,
+    }
 }
 
 /// The kinds of list.
@@ -283,80 +341,90 @@ pub fn call_details(
 ) -> ListPage {
     let number = g.first().map(|c| c.number.clone()).unwrap_or_default();
     let hidden = talk::numbers::hidden(&number);
-    let mut items = Vec::new();
-    // 0.20.4's call details: Text, Add to contacts (or the contact), Copy the number; Block, This is a scam, Delete
-    if !hidden {
-        items.push(Item {
-            head: w("talk_this_number"),
-            title: talk::numbers::format_au(&number),
-            actions: vec![
-                act("talk_text", &format!("text:{number}")),
-                match &can.contact {
-                    Some(lookup) => act("talk_open_contact", &format!("contact:{lookup}")),
-                    None => act("talk_add_contact", &format!("add_contact:{number}")),
-                },
-                act("talk_copy_number", &format!("copy:{number}")),
-                // a fourth, on its own line: 0.20.4's Add to an existing contact
-                if can.contact.is_none() {
-                    act("talk_add_to_someone", &format!("add_to:{number}"))
-                } else {
-                    (String::new(), String::new())
-                },
-            ],
-            ..Item::default()
-        });
-    }
-    let mut safety = Vec::new();
-    if !hidden {
-        safety.push(if can.blocked {
-            act("talk_unblock", &format!("unblock:{number}"))
-        } else {
-            act("talk_block", &format!("block:{number}"))
-        });
-        safety.push(if can.reported {
-            act("talk_not_a_scam", &format!("not_scam:{number}"))
-        } else {
-            act("talk_is_a_scam", &format!("scam:{number}"))
-        });
-    }
-    safety.push(act(
-        "talk_delete_calls",
-        &format!("delete_calls:{}", can.line),
-    ));
-    items.push(Item {
-        title: w(if hidden {
-            "talk_hidden_number"
-        } else {
-            "talk_number_safety"
-        }),
-        line: can.verdict.clone(),
-        actions: safety,
-        danger_last: true,
-        ..Item::default()
-    });
-    items.extend(g.calls.iter().enumerate().map(|(i, c)| Item {
-        head: if i == 0 {
-            w("talk_calls")
-        } else {
+    // TD-01: a header card with the person and Call, Text, Contact (Add for someone unknown); the rest in the ⋮
+    let card = Card {
+        name: title.to_string(),
+        line: if hidden || title == talk::numbers::format_au(&number) {
             String::new()
+        } else {
+            talk::numbers::format_au(&number)
         },
-        tap: format!("note:{}:{}", c.id, c.start),
-        title: w(call_kind_word(c.kind)),
-        line: when(c.start),
-        note: note(&c.id, c.start).unwrap_or_default(),
-        ..Item::default()
-    }));
-    let mut header = title.to_string();
-    if !hidden && title != talk::numbers::format_au(&number) {
-        header = format!("{title}\n{}", talk::numbers::format_au(&number));
+        person: title.to_string(),
+        number: number.clone(),
+        shortcuts: if hidden {
+            Vec::new()
+        } else {
+            let mut s = Vec::new();
+            if can.calls {
+                s.push(shortcut("talk_call", "call", &format!("call:{number}")));
+            }
+            if can.texts {
+                s.push(shortcut("talk_text", "message", &format!("text:{number}")));
+            }
+            s.push(match &can.contact {
+                Some(lookup) => shortcut("talk_contact", "person", &format!("contact:{lookup}")),
+                None => shortcut("talk_add", "plus", &format!("add_contact:{number}")),
+            });
+            s
+        },
+    };
+    let mut menu = Vec::new();
+    if !hidden {
+        menu.push(menu_row(
+            "talk_copy_number_long",
+            &format!("copy:{number}"),
+            false,
+        ));
+        // 0.20.4's Add to an existing contact
+        if can.contact.is_none() {
+            menu.push(menu_row(
+                "talk_add_to_someone",
+                &format!("add_to:{number}"),
+                false,
+            ));
+        }
+        menu.push(if can.blocked {
+            menu_row("talk_unblock_number", &format!("unblock:{number}"), false)
+        } else {
+            menu_row("talk_block_number", &format!("block:{number}"), false)
+        });
+        menu.push(if can.reported {
+            menu_row("talk_not_a_scam", &format!("not_scam:{number}"), false)
+        } else {
+            menu_row("talk_is_a_scam", &format!("scam:{number}"), false)
+        });
     }
+    menu.push(menu_row(
+        "talk_delete_these_calls",
+        &format!("delete_calls:{}", can.line),
+        true,
+    ));
+    let items = g
+        .calls
+        .iter()
+        .enumerate()
+        .map(|(i, c)| Item {
+            head: if i == 0 {
+                w("talk_calls")
+            } else {
+                String::new()
+            },
+            tap: format!("note:{}:{}", c.id, c.start),
+            title: w(call_kind_word(c.kind)),
+            line: when(c.start),
+            note: note(&c.id, c.start).unwrap_or_default(),
+            ..Item::default()
+        })
+        .collect();
     ListPage {
         kind: kind::CALL_DETAILS.into(),
         title: w("talk_call_details"),
-        header,
-        header_action: (!hidden).then(|| act("talk_call", &format!("call:{number}"))),
+        // the scam check's words, when it has any, where they can't be missed
+        header: can.verdict.clone(),
         note: w("talk_call_details_note"),
         items,
+        card: Some(card),
+        menu,
         ..ListPage::default()
     }
 }
@@ -374,6 +442,10 @@ pub struct DetailsCan {
     pub verdict: String,
     /// The call line's place in the list (what Delete takes away).
     pub line: usize,
+    /// The app makes calls (Call on the card).
+    pub calls: bool,
+    /// The app sends texts (Text on the card).
+    pub texts: bool,
 }
 
 /// Select calls: every call line, a tap picks it or puts it back, and the header deletes those picked (0.20.4's
@@ -1035,14 +1107,28 @@ pub fn clear_speed_dial(text: &str, key: i64) -> String {
     speed_dials_text(&list)
 }
 
-/// Quick replies: each with Remove, and a box to add one.
+/// The most quick replies a person keeps (DA-04).
+pub const MOST_REPLIES: usize = 10;
+
+/// Quick replies (DA-04): each with Move up, Move down and Remove, and a box to add one (up to [`MOST_REPLIES`]).
 pub fn quick_replies(replies: &[String]) -> ListPage {
+    let last = replies.len().saturating_sub(1);
+    let full = replies.len() >= MOST_REPLIES;
     ListPage {
         kind: kind::QUICK_REPLIES.into(),
         title: w("talk_quick_replies"),
         header: w("talk_quick_replies_line"),
-        add_hint: w("talk_new_reply"),
-        add_label: w("talk_add"),
+        add_hint: if full {
+            String::new()
+        } else {
+            w("talk_new_reply")
+        },
+        add_label: if full { String::new() } else { w("talk_add") },
+        note: if full {
+            w("talk_quick_replies_full")
+        } else {
+            String::new()
+        },
         empty: w("talk_quick_replies_none"),
         items: replies
             .iter()
@@ -1050,13 +1136,39 @@ pub fn quick_replies(replies: &[String]) -> ListPage {
             .map(|(i, r)| Item {
                 tap: format!("reply_edit:{i}"),
                 title: r.clone(),
-                actions: vec![act("talk_remove", &format!("reply_remove:{i}"))],
+                actions: vec![
+                    if i > 0 {
+                        act("talk_move_up", &format!("reply_up:{i}"))
+                    } else {
+                        (String::new(), String::new())
+                    },
+                    if i < last {
+                        act("talk_move_down", &format!("reply_down:{i}"))
+                    } else {
+                        (String::new(), String::new())
+                    },
+                    act("talk_remove", &format!("reply_remove:{i}")),
+                ],
                 danger_last: true,
                 ..Item::default()
             })
             .collect(),
         ..ListPage::default()
     }
+}
+
+/// The quick replies with the one at `i` moved one place up (`up`) or down; unchanged at either end.
+pub fn move_reply(replies: &[String], i: usize, up: bool) -> Vec<String> {
+    let mut out = replies.to_vec();
+    let j = if up {
+        i.checked_sub(1)
+    } else {
+        i.checked_add(1)
+    };
+    if let Some(j) = j.filter(|j| *j < out.len() && i < out.len()) {
+        out.swap(i, j);
+    }
+    out
 }
 
 /// The `quick_replies` setting written (a JSON list of words).
@@ -1342,40 +1454,55 @@ mod tests {
         let when = |_: i64| "Today".to_string();
         let can = DetailsCan {
             line: 4,
+            calls: true,
+            texts: true,
             ..DetailsCan::default()
         };
         let p = call_details(&g, "0400 111 222", &none, &when, &can);
-        let acts: Vec<String> = p
-            .items
-            .iter()
-            .flat_map(|i| i.actions.iter().map(|a| a.1.clone()))
-            .collect();
+        // TD-01: the card's shortcuts are Call, Text and Add (someone unknown); the rest is in the ⋮
+        let card = p.card.clone().unwrap_or_default();
+        let shortcuts: Vec<&str> = card.shortcuts.iter().map(|s| s.act.as_str()).collect();
+        assert_eq!(
+            shortcuts,
+            [
+                "call:0400111222",
+                "text:0400111222",
+                "add_contact:0400111222"
+            ]
+        );
+        assert!(card.line.is_empty(), "the number isn't said twice");
+        let acts: Vec<&str> = p.menu.iter().map(|m| m.act.as_str()).collect();
         for want in [
-            "text:0400111222",
-            "add_contact:0400111222",
             "copy:0400111222",
+            "add_to:0400111222",
             "block:0400111222",
             "scam:0400111222",
             "delete_calls:4",
         ] {
-            assert!(acts.iter().any(|a| a == want), "{want}");
+            assert!(acts.contains(&want), "{want}");
         }
+        assert!(p.menu.last().is_some_and(|m| m.danger), "Delete is red");
+        assert!(
+            p.items.iter().all(|i| i.actions.is_empty()),
+            "no row of buttons"
+        );
         // a contact's number opens them; a reported one says Not a scam
         let can = DetailsCan {
             contact: Some("k4".into()),
             reported: true,
             blocked: true,
+            calls: true,
             ..DetailsCan::default()
         };
         let p = call_details(&g, "Sam", &none, &when, &can);
-        let acts: Vec<String> = p
-            .items
-            .iter()
-            .flat_map(|i| i.actions.iter().map(|a| a.1.clone()))
-            .collect();
-        assert!(acts.contains(&"contact:k4".to_string()));
-        assert!(acts.contains(&"not_scam:0400111222".to_string()));
-        assert!(acts.contains(&"unblock:0400111222".to_string()));
+        let card = p.card.clone().unwrap_or_default();
+        assert_eq!(card.line, "0400 111 222");
+        let shortcuts: Vec<&str> = card.shortcuts.iter().map(|s| s.act.as_str()).collect();
+        assert_eq!(shortcuts, ["call:0400111222", "contact:k4"]);
+        let acts: Vec<&str> = p.menu.iter().map(|m| m.act.as_str()).collect();
+        assert!(acts.contains(&"not_scam:0400111222"));
+        assert!(acts.contains(&"unblock:0400111222"));
+        assert!(!acts.contains(&"add_to:0400111222"));
         // the calls themselves are still there, each with its note
         assert!(p.items.iter().any(|i| i.tap == "note:7:1000"));
     }
@@ -1484,9 +1611,23 @@ mod tests {
             r#"["Hi \"you\""]"#
         );
         assert_eq!(
-            quick_replies(&["On my way".into()]).items[0].actions[0].1,
+            quick_replies(&["On my way".into()]).items[0].actions[2].1,
             "reply_remove:0"
         );
+        // DA-04: moved up and down, and no more than ten
+        let three: Vec<String> = ["a", "b", "c"].iter().map(|x| x.to_string()).collect();
+        let p = quick_replies(&three);
+        assert!(p.items[0].actions[0].0.is_empty(), "the first can't go up");
+        assert_eq!(p.items[1].actions[0].1, "reply_up:1");
+        assert_eq!(p.items[1].actions[1].1, "reply_down:1");
+        assert!(p.items[2].actions[1].0.is_empty(), "the last can't go down");
+        assert_eq!(move_reply(&three, 1, true), ["b", "a", "c"]);
+        assert_eq!(move_reply(&three, 1, false), ["a", "c", "b"]);
+        assert_eq!(move_reply(&three, 0, true), three);
+        assert_eq!(move_reply(&three, 2, false), three);
+        let ten: Vec<String> = (0..MOST_REPLIES).map(|i| i.to_string()).collect();
+        assert!(quick_replies(&ten).add_hint.is_empty());
+        assert!(!quick_replies(&three).add_hint.is_empty());
         assert!(blocked(&[], false).add_hint.is_empty());
     }
 

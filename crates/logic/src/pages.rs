@@ -253,7 +253,8 @@ pub fn page(f: Flavour, k: &Kept, id: &str) -> Option<Page> {
                         toggle(k, "talk_carrier_max", "mms_carrier_max"),
                     ],
                 ),
-                section(None, vec![lock_screen_row(k)]),
+                // TD-02: what the messages list shows of each conversation's last text
+                section(None, vec![preview_row(k), lock_screen_row(k)]),
                 section(
                     None,
                     vec![
@@ -264,6 +265,7 @@ pub fn page(f: Flavour, k: &Kept, id: &str) -> Option<Page> {
                 section(
                     None,
                     vec![
+                        toggle(k, "talk_quick_replies_on", talk::settings::QUICK_REPLIES_ON),
                         open_row("talk_quick_replies", "quick_replies"),
                         open_row("talk_archived", "archived"),
                         toggle(k, "talk_keep_archived", "keep_conversations_archived"),
@@ -304,6 +306,14 @@ pub fn page(f: Flavour, k: &Kept, id: &str) -> Option<Page> {
                         ],
                         chosen: plenty_ui::settings::Value::Int(contact_tap(k)),
                     }],
+                ),
+                // DA-02: how names show in lists
+                section(
+                    Some("talk_names_in_lists"),
+                    vec![
+                        toggle(k, "talk_nickname_first", talk::settings::NICKNAME_FIRST),
+                        name_row(k),
+                    ],
                 ),
                 section(
                     None,
@@ -812,6 +822,13 @@ pub fn chosen(k: &mut Kept, key: &str, v: &plenty_ui::settings::Value) -> bool {
             k.set(MAIN, LOCK_SCREEN, json!(t));
             true
         }
+        (
+            talk::settings::NAME_SHOWN | talk::settings::MESSAGE_PREVIEW,
+            plenty_ui::settings::Value::Text(t),
+        ) => {
+            k.set(MAIN, key, json!(t));
+            true
+        }
         (NEW_CONTACTS_TO, plenty_ui::settings::Value::Text(t)) => {
             k.set(MAIN, NEW_CONTACTS_TO, json!(t));
             true
@@ -850,6 +867,46 @@ fn lock_screen_row(k: &Kept) -> Row {
             (v("nothing"), w("talk_lock_screen_nothing")),
         ],
         chosen: v(&lock_screen(k)),
+    }
+}
+
+/// Message preview (TD-02): None (the default), First line, Whole message.
+fn preview_row(k: &Kept) -> Row {
+    use talk::settings::{MESSAGE_PREVIEW, PREVIEW_FIRST, PREVIEW_NONE, PREVIEW_WHOLE};
+    let v = |s: &str| plenty_ui::settings::Value::Text(s.into());
+    let now = k
+        .get(MAIN, MESSAGE_PREVIEW)
+        .and_then(|x| x.as_str().map(str::to_string))
+        .unwrap_or_else(|| PREVIEW_NONE.to_string());
+    Row::Choice {
+        title: w("talk_message_preview"),
+        info: Some(w("talk_message_preview_info")),
+        key: MESSAGE_PREVIEW,
+        options: vec![
+            (v(PREVIEW_NONE), w("talk_preview_none")),
+            (v(PREVIEW_FIRST), w("talk_preview_first")),
+            (v(PREVIEW_WHOLE), w("talk_preview_whole")),
+        ],
+        chosen: v(&now),
+    }
+}
+
+/// Which name lists show (DA-02): first (the default), middle, last, or the whole name.
+fn name_row(k: &Kept) -> Row {
+    use talk::settings::{NAME_FIRST, NAME_FULL, NAME_LAST, NAME_MIDDLE, NAME_SHOWN};
+    let v = |s: &str| plenty_ui::settings::Value::Text(s.into());
+    let (_, now) = crate::people::name_choice(k);
+    Row::Choice {
+        title: w("talk_name_shown"),
+        info: Some(w("talk_name_shown_info")),
+        key: NAME_SHOWN,
+        options: vec![
+            (v(NAME_FIRST), w("talk_name_first")),
+            (v(NAME_MIDDLE), w("talk_name_middle")),
+            (v(NAME_LAST), w("talk_name_last")),
+            (v(NAME_FULL), w("talk_name_full")),
+        ],
+        chosen: v(&now),
     }
 }
 
@@ -1009,6 +1066,41 @@ mod tests {
         ));
         assert!(k.on("disable_proximity_sensor"));
         assert!(!toggled(Flavour::Talk, &mut k, "not_a_key", true));
+        // 0.24.0: quick replies off, nickname first off, the surname shown, the first line as the preview
+        assert!(toggled(
+            Flavour::Talk,
+            &mut k,
+            talk::settings::QUICK_REPLIES_ON,
+            false
+        ));
+        assert!(!k.on(talk::settings::QUICK_REPLIES_ON));
+        assert!(toggled(
+            Flavour::Contacts,
+            &mut k,
+            talk::settings::NICKNAME_FIRST,
+            false
+        ));
+        assert!(!crate::people::name_choice(&k).0);
+        use plenty_ui::settings::Value as V;
+        assert!(chosen(
+            &mut k,
+            talk::settings::NAME_SHOWN,
+            &V::Text("last".into())
+        ));
+        assert_eq!(crate::people::name_choice(&k).1, "last");
+        assert!(chosen(
+            &mut k,
+            talk::settings::MESSAGE_PREVIEW,
+            &V::Text("first".into())
+        ));
+        assert_eq!(crate::people::preview(&k, "a\nb"), "a");
+        // the rows are on their pages
+        let messages = titles(&page(Flavour::Messages, &k, ids::MESSAGES).unwrap());
+        assert!(messages.contains(&w("talk_message_preview")));
+        assert!(messages.contains(&w("talk_quick_replies_on")));
+        let contacts = titles(&page(Flavour::Contacts, &k, ids::CONTACTS).unwrap());
+        assert!(contacts.contains(&w("talk_nickname_first")));
+        assert!(contacts.contains(&w("talk_name_shown")));
         // tabs: one always stays
         toggled(Flavour::Phone, &mut k, "talk_tab_calls", false);
         toggled(Flavour::Phone, &mut k, "talk_tab_contacts", false);

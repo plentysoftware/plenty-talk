@@ -38,10 +38,13 @@ plenty_ui::slint_glue!(TalkWindow);
 plenty_ui::colour_glue!(TalkWindow, 1);
 // Join Plenty Connect, the one join flow (Plenty Core 0.33.0): `join_open`, `join_back`, `join_close`
 plenty_ui::join_glue!(TalkWindow);
+// the one centred menu, opened from Rust (0.24.0: every ⋮ and hold): `open_centred`
+plenty_ui::menu_glue!(TalkWindow);
 
 #[cfg(target_os = "android")]
 mod backups;
 mod lists;
+mod menus;
 mod more;
 mod people;
 mod shared_rows;
@@ -182,6 +185,10 @@ pub trait AppPhone {
     fn shared_action(&self, id: &str, row: usize, done: Box<dyn FnOnce(String) + Send>) -> bool;
     /// Android's file picker for one file of `mime`; `then` gets its bytes, on another thread.
     fn pick_file(&self, mime: &str, then: Box<dyn FnOnce(Option<Vec<u8>>) + Send>);
+    /// A photo from the phone's own camera app (the + in a conversation, DB-06); `None` when none was taken.
+    fn take_photo(&self, then: Box<dyn FnOnce(Option<Vec<u8>>) + Send>) {
+        then(None);
+    }
     /// A choice on one of those pages (Backups' how often and how many); false when it isn't one.
     fn shared_choice(&self, _key: &str, _value: &plenty_ui::settings::Value) -> bool {
         false
@@ -1184,6 +1191,25 @@ fn person_line(u: &Ui, number: &str, title: &str) -> (String, slint::Color, slin
     )
 }
 
+/// One of Plenty Core's icon files by name (`call`, `message`, `person`…), as the shortcuts draw them.
+pub(crate) fn icon(name: &str) -> slint::Image {
+    slint::Image::load_from_svg_data(plenty_ui::icons::svg(name).unwrap_or_default())
+        .unwrap_or_default()
+}
+
+/// How lists show a contact (DA-02): their nickname, else their first name, as Settings › Contacts says.
+pub(crate) fn short_name(u: &Ui, c: &PhoneContact) -> String {
+    let (nick, shown) = talk_logic::people::name_choice(&u.k);
+    talk_logic::people::short_name(&c.contact, nick, &shown, u.k.on("start_name_with_surname"))
+}
+
+impl Ui {
+    /// A number's contact as lists show them (DA-02), if it's someone's.
+    fn short_for(&self, number: &str) -> Option<String> {
+        self.contact_for(number).map(|c| short_name(self, c))
+    }
+}
+
 /// Draws the tab in front afresh (its lists, a search or a chip changed).
 fn show_tab(win: &TalkWindow, phone: &dyn AppPhone, u: &Ui) {
     u.forget_built();
@@ -1272,7 +1298,7 @@ fn draw_tab(win: &TalkWindow, phone: &dyn AppPhone, u: &Ui) {
             let name = c.contact.display(false);
             let colour = u.colour_of(c);
             PinnedPerson {
-                name: c.contact.given.clone().into(),
+                name: short_name(u, c).into(),
                 spoken: name.clone().into(),
                 initial: plenty_ui::people::initial(&name).into(),
                 photo: slint::Image::default(),
@@ -1371,6 +1397,15 @@ fn draw_tab(win: &TalkWindow, phone: &dyn AppPhone, u: &Ui) {
                 u.k.get(talk_logic::takeover::TEXTS_FILE, "archived")
                     .and_then(|v| serde_json::from_value(v).ok())
                     .unwrap_or_default();
+            // All, Unread and Read (TD-04), once there are conversations
+            if !u.convs.is_empty() {
+                win.set_chips(model(
+                    MESSAGE_CHIPS
+                        .iter()
+                        .map(|k| SharedString::from(w(k)))
+                        .collect(),
+                ));
+            }
             if !archived.is_empty() {
                 win.set_archive_label(
                     fill("talk_archive_count", &[&archived.len().to_string()]).into(),
@@ -1387,9 +1422,14 @@ fn draw_tab(win: &TalkWindow, phone: &dyn AppPhone, u: &Ui) {
                         let names: Vec<String> = c
                             .numbers
                             .iter()
-                            .map(|n| u.name_for(n).unwrap_or_else(|| talk::numbers::format_au(n)))
+                            .map(|n| {
+                                u.short_for(n)
+                                    .unwrap_or_else(|| talk::numbers::format_au(n))
+                            })
                             .collect();
                         let title = names.join(", ");
+                        // TD-02: nothing, the first line or all of it, as Settings › Messages says
+                        let preview = talk_logic::people::preview(&u.k, &c.snippet);
                         let (initial, colour, ink) = person_line(
                             u,
                             c.numbers.first().map(String::as_str).unwrap_or(""),
@@ -1403,9 +1443,14 @@ fn draw_tab(win: &TalkWindow, phone: &dyn AppPhone, u: &Ui) {
                             String::new()
                         };
                         ConvLine {
-                            spoken: format!("{title}: {}", c.snippet).into(),
+                            spoken: if c.read {
+                                format!("{title}: {}", c.snippet)
+                            } else {
+                                format!("{title}, {}: {}", w("talk_unread_chip"), c.snippet)
+                            }
+                            .into(),
                             title: title.into(),
-                            snippet: c.snippet.clone().into(),
+                            snippet: preview.into(),
                             time: if day_label(c.date, now, offset) == w("talk_today") {
                                 time_label(c.date, offset)
                             } else {
@@ -1476,6 +1521,8 @@ fn draw_tab(win: &TalkWindow, phone: &dyn AppPhone, u: &Ui) {
                     .filter_map(|i| u.contacts.get(i))
                     .map(|c| {
                         let name = c.contact.display(surname);
+                        // DA-02: the short name, with the whole name under it when it says more
+                        let short = short_name(u, c);
                         let letter = plenty_ui::people::letter(&name);
                         let head = if letter != last {
                             last = letter.clone();
@@ -1485,8 +1532,13 @@ fn draw_tab(win: &TalkWindow, phone: &dyn AppPhone, u: &Ui) {
                         };
                         let colour = u.colour_of(c);
                         ContactLine {
-                            title: name.clone().into(),
-                            line: c.contact.groups.first().cloned().unwrap_or_default().into(),
+                            line: if short != name {
+                                name.clone()
+                            } else {
+                                c.contact.groups.first().cloned().unwrap_or_default()
+                            }
+                            .into(),
+                            title: short.into(),
                             initial: plenty_ui::people::initial(&name).into(),
                             colour: col(colour),
                             ink: col(plenty_ui::people::ink(colour)),
@@ -1540,7 +1592,7 @@ fn call_rows(
         .filter_map(|i| u.lines.get(i))
         .filter_map(|g| {
             let c = g.first()?;
-            let known = u.name_for(&c.number);
+            let known = u.short_for(&c.number);
             let warning =
                 talk_logic::answers::verdict_words(&scam.verdict(cc, &c.number, known.is_some()));
             // a hidden number has no name and no number: say so (it showed as " (2)")
@@ -1607,6 +1659,9 @@ const CALL_CHIPS: [&str; 4] = [
     "talk_outgoing_chip",
 ];
 
+/// The Messages tab's chips (TD-04): All (the default), Unread and Read.
+const MESSAGE_CHIPS: [&str; 3] = ["talk_all", "talk_unread_chip", "talk_read_chip"];
+
 /// The call lines the Calls tab shows now (its chip and the search), as places in `u.lines`.
 fn call_indexes(u: &Ui, win: &TalkWindow) -> Vec<usize> {
     use talk::records::call_type;
@@ -1649,11 +1704,21 @@ fn conv_indexes(u: &Ui, win: &TalkWindow) -> Vec<usize> {
             .unwrap_or_default();
     let search = win.get_search().to_lowercase();
     let pinned = talk_logic::pages::pinned_conversations(&u.k);
+    let chip = if win.get_tab_kind() == 1 {
+        win.get_chip().max(0)
+    } else {
+        0
+    };
     let mut out: Vec<usize> = u
         .convs
         .iter()
         .enumerate()
         .filter(|(_, c)| !archived.contains(&c.thread))
+        .filter(|(_, c)| match chip {
+            1 => !c.read,
+            2 => c.read,
+            _ => true,
+        })
         .filter(|(_, c)| {
             search.is_empty()
                 || c.snippet.to_lowercase().contains(&search)
@@ -1665,8 +1730,14 @@ fn conv_indexes(u: &Ui, win: &TalkWindow) -> Vec<usize> {
         })
         .map(|(i, _)| i)
         .collect();
-    // pinned conversations first (0.20.4), each list still newest first
-    out.sort_by_key(|i| !u.convs.get(*i).is_some_and(|c| pinned.contains(&c.thread)));
+    // unread conversations first until they're read (TD-03), then pinned ones (0.20.4), each still newest first
+    out.sort_by_key(|i| {
+        let c = u.convs.get(*i);
+        (
+            c.is_none_or(|c| c.read),
+            !c.is_some_and(|c| pinned.contains(&c.thread)),
+        )
+    });
     out
 }
 
@@ -1713,6 +1784,7 @@ fn contact_indexes(u: &Ui, win: &TalkWindow) -> Vec<usize> {
         .filter(|(_, c)| {
             search.is_empty()
                 || c.contact.display(surname).to_lowercase().contains(&search)
+                || c.contact.nickname.to_lowercase().contains(&search)
                 || c.contact
                     .phones
                     .iter()
@@ -1760,6 +1832,15 @@ fn show_dialpad(win: &TalkWindow, u: &Ui) {
 type ShownText = (i64, bool, String, Option<slint::Image>, i64);
 
 fn open_conversation(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, c: Conversation) {
+    // another conversation: its own search starts closed
+    let same = u
+        .thread
+        .as_ref()
+        .is_some_and(|t| t.thread == c.thread && t.numbers == c.numbers);
+    if !same {
+        win.set_conv_searching(false);
+        win.set_conv_search(SharedString::new());
+    }
     let now = phone.now();
     let offset = phone.offset(now);
     let texts = phone
@@ -1803,6 +1884,11 @@ fn open_conversation(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, c: Conv
         shown.push((m.date, m.mine, words.join("\n"), picture, -m.id));
     }
     shown.sort_by_key(|x| x.0);
+    // Search in conversation: only the texts with the words
+    let find = win.get_conv_search().to_lowercase();
+    if win.get_conv_searching() && !find.trim().is_empty() {
+        shown.retain(|x| x.2.to_lowercase().contains(find.trim()));
+    }
     let mut last = String::new();
     let bubbles: Vec<Bubble> = shown
         .into_iter()
@@ -1849,8 +1935,12 @@ fn open_conversation(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, c: Conv
     win.set_conv_title(title.join(", ").into());
     win.set_conv_line(talk::numbers::format_au(&first).into());
     win.set_bubbles(model(bubbles));
-    // 0.20.4's five until the person changes the list
-    let replies = lists::replies(u);
+    // 0.20.4's five until the person changes the list; none when quick replies are off (DA-04)
+    let replies = if u.k.on(talk::settings::QUICK_REPLIES_ON) {
+        lists::replies(u)
+    } else {
+        Vec::new()
+    };
     // opening a conversation reads it: its texts marked read in Android's store, and its notification gone
     let unread = texts
         .iter()
@@ -1864,6 +1954,17 @@ fn open_conversation(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, c: Conv
         });
     if let Some(a) = unread {
         phone.conversation_read(&a);
+    }
+    // and the list shows it read straight away (TD-03), before Android's store is read again
+    let mut now_read = false;
+    for x in u.convs.iter_mut() {
+        if x.thread == c.thread && c.thread > 0 && !x.read {
+            x.read = true;
+            now_read = true;
+        }
+    }
+    if now_read {
+        u.forget_built();
     }
     win.set_quick_replies(model(replies.into_iter().map(SharedString::from).collect()));
     win.set_draft_hint(w("talk_text_message").into());
@@ -1890,13 +1991,44 @@ fn open_conversation(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, c: Conv
     }
 }
 
-/// A row of a centred menu.
-fn menu_item(title: String, line: String) -> MenuItem {
-    MenuItem {
-        title: title.into(),
-        line: line.into(),
-        ticked: false,
-        danger: false,
+/// A group's label on a contact's page.
+fn detail_group(label: &str) -> DetailLine {
+    DetailLine {
+        label: w(label).into(),
+        group: true,
+        ..detail_row()
+    }
+}
+
+/// A plain row on a contact's page.
+fn detail_row() -> DetailLine {
+    DetailLine {
+        label: SharedString::new(),
+        value: SharedString::new(),
+        kind: SharedString::new(),
+        action: SharedString::new(),
+        group: false,
+        first: false,
+        last: false,
+        text: false,
+        switch: false,
+        on: false,
+        opens: false,
+    }
+}
+
+/// Each group's rows share one card: its first and last row round its corners.
+fn group_corners(d: &mut [DetailLine]) {
+    let n = d.len();
+    for i in 0..n {
+        let before = i == 0 || d.get(i - 1).is_none_or(|x| x.group);
+        let after = d.get(i + 1).is_none_or(|x| x.group);
+        if let Some(x) = d.get_mut(i) {
+            if !x.group {
+                x.first = before;
+                x.last = after;
+            }
+        }
     }
 }
 
@@ -1913,70 +2045,74 @@ fn open_person(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, i: usize) {
     let photo = more::photo_of(phone, &c.contact.id).and_then(|b| more::image_of(&b, 288));
     win.set_person_has_photo(photo.is_some());
     win.set_person_photo(photo.unwrap_or_default());
-    // the quick actions under the name, and More's menu (TALK-12)
-    let has_number = !c.contact.phones.is_empty();
-    win.set_person_can_call(has_number && u.f.calls());
-    win.set_person_can_text(has_number && u.f.texting());
-    win.set_person_can_email(!c.contact.emails.is_empty());
-    let emergency = talk_logic::people::is_emergency(&c.contact);
-    let mut more: Vec<(MenuItem, &str)> =
-        vec![(menu_item(w("talk_edit_contact"), String::new()), "edit")];
-    if u.f.calls() || u.f.texting() {
-        more.push((
-            menu_item(w("talk_see_everything"), String::new()),
-            "timeline",
+    // the header card (TD 7): the main number under the name; Call, Text and Email (Email only with an address)
+    let first = c.contact.phones.first().map(|p| p.value.clone());
+    win.set_person_line(
+        first
+            .as_deref()
+            .map(talk::numbers::format_au)
+            .unwrap_or_default()
+            .into(),
+    );
+    let mut shortcuts: Vec<(CardShortcut, String)> = Vec::new();
+    if let Some(n) = &first {
+        if u.f.calls() {
+            shortcuts.push((
+                CardShortcut {
+                    icon: icon("call"),
+                    label: w("talk_call").into(),
+                },
+                format!("call:{n}"),
+            ));
+        }
+        if u.f.texting() {
+            shortcuts.push((
+                CardShortcut {
+                    icon: icon("message"),
+                    label: w("talk_text").into(),
+                },
+                format!("text:{n}"),
+            ));
+        }
+    }
+    if let Some(e) = c.contact.emails.first() {
+        // Core has no envelope: the send arrow, as the contact card has used for Email
+        shortcuts.push((
+            CardShortcut {
+                icon: icon("send"),
+                label: w("talk_email").into(),
+            },
+            format!("email:{}", e.value),
         ));
     }
-    more.push((
-        menu_item(
-            w("talk_emergency"),
-            w(if emergency {
-                "talk_yes_emergency"
-            } else {
-                "talk_no_emergency"
-            }),
-        ),
-        "emergency",
-    ));
-    more.push((menu_item(w("talk_share_qr"), String::new()), "qr"));
-    win.set_person_more(model(more.iter().map(|(m, _)| m.clone()).collect()));
-    win.set_person_more_ids(model(
-        more.iter().map(|(_, id)| SharedString::from(*id)).collect(),
-    ));
+    menus::set_person_acts(shortcuts.iter().map(|(_, a)| a.clone()).collect());
+    win.set_person_shortcuts(model(shortcuts.into_iter().map(|(s, _)| s).collect()));
     let mut d: Vec<DetailLine> = Vec::new();
-    let group = |label: &str| DetailLine {
-        label: w(label).into(),
-        value: SharedString::new(),
-        kind: SharedString::new(),
-        action: SharedString::new(),
-        group: true,
-    };
     if !c.contact.phones.is_empty() {
-        d.push(group("talk_phone_numbers"));
+        d.push(detail_group("talk_phone_numbers"));
         for p in &c.contact.phones {
             d.push(DetailLine {
-                label: SharedString::new(),
                 value: talk::numbers::format_au(&p.value).into(),
                 kind: talk_logic::edit::phone_word(p.kind, &p.label).into(),
                 action: format!("call:{}", p.value).into(),
-                group: false,
+                text: u.f.texting(),
+                ..detail_row()
             });
         }
     }
     if !c.contact.emails.is_empty() {
-        d.push(group("talk_emails"));
+        d.push(detail_group("talk_emails"));
         for e in &c.contact.emails {
             d.push(DetailLine {
-                label: SharedString::new(),
                 value: e.value.clone().into(),
                 kind: talk_logic::edit::place_word(e.kind, &e.label).into(),
                 action: format!("email:{}", e.value).into(),
-                group: false,
+                ..detail_row()
             });
         }
     }
     if !c.contact.addresses.is_empty() {
-        d.push(group("talk_addresses"));
+        d.push(detail_group("talk_addresses"));
         for a in &c.contact.addresses {
             let parts: Vec<&str> = [
                 a.street.as_str(),
@@ -1988,58 +2124,109 @@ fn open_person(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, i: usize) {
             .into_iter()
             .filter(|s| !s.is_empty())
             .collect();
+            let words = if parts.is_empty() {
+                a.value.clone()
+            } else {
+                parts.join(", ")
+            };
+            // tap for the map
             d.push(DetailLine {
-                label: SharedString::new(),
-                value: if parts.is_empty() {
-                    a.value.clone()
-                } else {
-                    parts.join(", ")
-                }
-                .into(),
+                action: format!("map:{words}").into(),
+                value: words.into(),
                 kind: talk_logic::edit::place_word(a.kind, &a.label).into(),
-                action: SharedString::new(),
-                group: false,
+                opens: true,
+                ..detail_row()
             });
         }
     }
     if !c.contact.dates.is_empty() {
-        d.push(group("talk_dates"));
+        d.push(detail_group("talk_dates"));
         for x in &c.contact.dates {
             d.push(DetailLine {
-                label: SharedString::new(),
                 value: x.value.clone().into(),
-                kind: SharedString::new(),
-                action: SharedString::new(),
-                group: false,
+                ..detail_row()
             });
         }
     }
     if !c.contact.company.is_empty() || !c.contact.job.is_empty() {
-        d.push(group("talk_work"));
+        d.push(detail_group("talk_work"));
         d.push(DetailLine {
-            label: SharedString::new(),
             value: [c.contact.company.as_str(), c.contact.job.as_str()]
                 .into_iter()
                 .filter(|s| !s.is_empty())
                 .collect::<Vec<_>>()
                 .join(", ")
                 .into(),
-            kind: SharedString::new(),
-            action: SharedString::new(),
-            group: false,
+            ..detail_row()
         });
     }
     if !c.contact.notes.is_empty() {
-        d.push(group("talk_notes"));
+        d.push(detail_group("talk_notes"));
         d.push(DetailLine {
-            label: SharedString::new(),
             value: c.contact.notes.clone().into(),
-            kind: SharedString::new(),
-            action: SharedString::new(),
-            group: false,
+            ..detail_row()
         });
     }
+    let groups: Vec<&String> = c
+        .contact
+        .groups
+        .iter()
+        .filter(|g| !g.trim().eq_ignore_ascii_case(talk_logic::people::EMERGENCY))
+        .collect();
+    if !groups.is_empty() {
+        d.push(detail_group("talk_groups"));
+        for g in groups {
+            d.push(DetailLine {
+                value: g.clone().into(),
+                action: format!("group:{g}").into(),
+                opens: true,
+                ..detail_row()
+            });
+        }
+    }
+    // Calls and texts: the last three calls, then See all (their timeline)
+    if u.f.calls() || u.f.texting() {
+        d.push(detail_group("talk_calls_and_texts"));
+        let now = phone.now();
+        let mut recent: Vec<(usize, &talk::calls::Row)> = u
+            .lines
+            .iter()
+            .enumerate()
+            .flat_map(|(at, g)| g.calls.iter().map(move |call| (at, call)))
+            .filter(|(_, call)| {
+                c.contact
+                    .phones
+                    .iter()
+                    .any(|p| talk::numbers::same(&p.value, &call.number))
+            })
+            .collect();
+        recent.sort_by_key(|(_, call)| std::cmp::Reverse(call.start));
+        for (at, call) in recent.into_iter().take(3) {
+            let off = phone.offset(call.start);
+            d.push(DetailLine {
+                value: w(talk_logic::lists::call_kind_word(call.kind)).into(),
+                kind: format!(
+                    "{} {}",
+                    day_label(call.start, now, off),
+                    time_label(call.start, off)
+                )
+                .into(),
+                action: format!("line:{at}").into(),
+                opens: true,
+                ..detail_row()
+            });
+        }
+        d.push(DetailLine {
+            value: w("talk_see_all").into(),
+            action: "timeline".into(),
+            opens: true,
+            ..detail_row()
+        });
+    }
+    // For this person: each number's SIM, ringtone, message sound, Emergency contact
+    d.push(detail_group("talk_for_this_person"));
     d.extend(people::contact_lines(phone, u, i));
+    group_corners(&mut d);
     win.set_details(model(d));
     u.person = Some(i);
     mark_beside(win);
@@ -2955,11 +3142,13 @@ pub fn run(win: &TalkWindow, phone: Rc<dyn AppPhone>, opened: Option<String>) {
         (TalkWindow::set_w_colour, "talk_colour"),
         (TalkWindow::set_w_details, "talk_details"),
         (TalkWindow::set_w_picture, "talk_picture"),
-        (TalkWindow::set_w_add_picture, "talk_add_picture"),
+        (TalkWindow::set_w_add_picture, "talk_add_to_message"),
         (TalkWindow::set_w_see_everything, "talk_see_everything"),
         (TalkWindow::set_w_email, "talk_email"),
         (TalkWindow::set_w_more, "talk_more"),
         (TalkWindow::set_w_share_qr, "talk_share_qr"),
+        (TalkWindow::set_w_menu, "talk_more_options"),
+        (TalkWindow::set_w_text_number, "talk_text"),
     ] {
         set(win, w(key).into());
     }
@@ -3323,7 +3512,9 @@ fn wire(win: &TalkWindow, phone: Rc<dyn AppPhone>, u: Shared) {
         }
     });
     win.on_pinned_tapped(pin_tap);
+    // holding a pinned person: Call, Text, Copy number, Open contact, Unpin (TH-02)
     win.on_pinned_held(with1!(|w, p, s, i: i32| {
+        let _ = p;
         let idx: Option<usize> = s
             .contacts
             .iter()
@@ -3332,7 +3523,7 @@ fn wire(win: &TalkWindow, phone: Rc<dyn AppPhone>, u: Shared) {
             .nth(i as usize)
             .map(|(j, _)| j);
         if let Some(j) = idx {
-            open_person(&w, p, &mut s, j);
+            menus::pinned(&w, &s, j);
         }
     }));
     // the + isn't shown until pinning from it (pick a contact) is built; a person's page pins them
@@ -3419,6 +3610,40 @@ fn wire(win: &TalkWindow, phone: Rc<dyn AppPhone>, u: Shared) {
             w.set_draft(q);
         }
     }));
+    win.on_conv_menu(with!(|w, p, s| {
+        menus::conversation(&w, p, &s);
+    }));
+    win.on_conv_searched(with1!(|w, p, s, _t: SharedString| {
+        if let Some(t) = s.thread.clone() {
+            open_conversation(&w, p, &mut s, t);
+        }
+    }));
+    win.on_person_menu(with!(|w, p, s| {
+        let _ = p;
+        menus::person(&w, &s);
+    }));
+    win.on_person_shortcut(with1!(|w, p, s, i: i32| {
+        menus::person_shortcut(&w, p, &mut s, i as usize);
+    }));
+    // a number's round Text button on a contact's page
+    win.on_detail_text(with1!(|w, p, s, i: i32| {
+        let a = w
+            .get_details()
+            .iter()
+            .nth(i as usize)
+            .map(|d| d.action.to_string())
+            .unwrap_or_default();
+        if let Some(n) = a.strip_prefix("call:") {
+            lists::act(&w, p, &mut s, &format!("text:{n}"));
+        }
+    }));
+    win.on_list_shortcut(with1!(|w, p, s, i: i32| {
+        lists::shortcut(&w, p, &mut s, i as usize);
+    }));
+    win.on_list_menu(with!(|w, p, s| {
+        let _ = p;
+        lists::menu(&w, &mut s);
+    }));
     win.on_conv_call(with!(|w, p, s| {
         let n = s.thread.as_ref().and_then(|t| t.numbers.first().cloned());
         if let Some(n) = n {
@@ -3468,6 +3693,20 @@ fn wire(win: &TalkWindow, phone: Rc<dyn AppPhone>, u: Shared) {
             call(&w, p, &mut s, n);
         } else if let Some(e) = a.strip_prefix("email:") {
             p.open_link(&format!("mailto:{e}"));
+        } else if let Some(place) = a.strip_prefix("map:") {
+            // an address opens in the phone's maps
+            let q: String = place
+                .chars()
+                .map(|ch| if ch == ' ' { '+' } else { ch })
+                .filter(|ch| !matches!(ch, '&' | '#' | '?'))
+                .collect();
+            p.open_link(&format!("geo:0,0?q={q}"));
+        } else if let Some(g) = a.strip_prefix("group:") {
+            lists::open(&w, p, &mut s, talk_logic::lists::kind::GROUP, g);
+        } else if let Some(at) = a.strip_prefix("line:") {
+            lists::open(&w, p, &mut s, talk_logic::lists::kind::CALL_DETAILS, at);
+        } else if a == "timeline" {
+            lists::open(&w, p, &mut s, talk_logic::lists::kind::TIMELINE, "");
         } else {
             people::detail(&w, p, &mut s, &a);
         }
@@ -3629,7 +3868,12 @@ fn wire(win: &TalkWindow, phone: Rc<dyn AppPhone>, u: Shared) {
     }));
     // Reply with a text on an incoming call: the call is declined and the reply chosen goes as a text
     win.on_call_reply(with!(|w, p, s| {
-        let replies = lists::replies(&s);
+        // quick replies off (DA-04): Reply with a text goes straight to the phone's own reply
+        let replies = if s.k.on(talk::settings::QUICK_REPLIES_ON) {
+            lists::replies(&s)
+        } else {
+            Vec::new()
+        };
         if replies.is_empty() {
             p.act("", "reply", "");
             return;
@@ -3823,6 +4067,12 @@ fn wire(win: &TalkWindow, phone: Rc<dyn AppPhone>, u: Shared) {
             screen::DIALPAD => {
                 s.dial.clear();
                 w.set_screen(s.before_sub.max(screen::TABS));
+            }
+            // a contact opened from a conversation's top bar goes back to it
+            screen::CONTACT if s.before_sub == screen::CONVERSATION && s.thread.is_some() => {
+                if let Some(t) = s.thread.clone() {
+                    open_conversation(&w, p, &mut s, t);
+                }
             }
             _ => {
                 show_tab(&w, p, &s);

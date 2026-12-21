@@ -113,6 +113,12 @@ pub fn all() -> Vec<Setting> {
         // new in 0.21.0: scam checks (Declan, 16 December 2026)
         s(MAIN, SCAM_CHECK, json!(true), Calls),
         s(MAIN, SCAM_BLOCK, json!(false), Calls),
+        // new in 0.24.0 (Declan, 21 December 2026): how names show in lists (DA-02), the messages list's preview
+        // (TD-02) and quick replies on or off (DA-04)
+        s(MAIN, NICKNAME_FIRST, json!(true), All),
+        s(MAIN, NAME_SHOWN, json!(NAME_FIRST), All),
+        s(MAIN, MESSAGE_PREVIEW, json!(PREVIEW_NONE), Texts),
+        s(MAIN, QUICK_REPLIES_ON, json!(true), Texts),
     ]
 }
 
@@ -132,6 +138,31 @@ pub const LOCK_SCREEN_SENDER_MESSAGE: i64 = 1;
 pub const SCAM_CHECK: &str = "talk_scam_check";
 /// Send numbers the person reported as a scam to voicemail (new, off).
 pub const SCAM_BLOCK: &str = "talk_scam_block";
+
+/// Lists show a person's nickname first, when they have one (DA-02; on by default).
+pub const NICKNAME_FIRST: &str = "talk_nickname_first";
+/// Which part of a person's name lists show (DA-02): [`NAME_FIRST`] (the default), [`NAME_MIDDLE`], [`NAME_LAST`] or
+/// [`NAME_FULL`].
+pub const NAME_SHOWN: &str = "talk_name_shown";
+/// The first name.
+pub const NAME_FIRST: &str = "first";
+/// The middle name.
+pub const NAME_MIDDLE: &str = "middle";
+/// The surname.
+pub const NAME_LAST: &str = "last";
+/// The whole name.
+pub const NAME_FULL: &str = "full";
+/// What the messages list shows of the last text (TD-02): [`PREVIEW_NONE`] (the default), [`PREVIEW_FIRST`] or
+/// [`PREVIEW_WHOLE`].
+pub const MESSAGE_PREVIEW: &str = "talk_message_preview";
+/// Just who it's from.
+pub const PREVIEW_NONE: &str = "none";
+/// The first line.
+pub const PREVIEW_FIRST: &str = "first";
+/// The whole message.
+pub const PREVIEW_WHOLE: &str = "whole";
+/// Quick replies offered at all (DA-04; on by default).
+pub const QUICK_REPLIES_ON: &str = "talk_quick_replies_on";
 
 /// Whether a key in a file stays on this phone (never in a settings file, Move or phone sync): 0.20.4's
 /// `phoneOnly` rules, plus the new scam checks' own lists.
@@ -208,6 +239,11 @@ mod tests {
         assert_eq!(default_of(BACKUP, "daily"), Some(json!(false)));
         assert_eq!(default_of(MAIN, SCAM_CHECK), Some(json!(true)));
         assert_eq!(default_of(MAIN, SCAM_BLOCK), Some(json!(false)));
+        // 0.24.0: nickname first, the first name, no preview, quick replies on
+        assert_eq!(default_of(MAIN, NICKNAME_FIRST), Some(json!(true)));
+        assert_eq!(default_of(MAIN, NAME_SHOWN), Some(json!("first")));
+        assert_eq!(default_of(MAIN, MESSAGE_PREVIEW), Some(json!("none")));
+        assert_eq!(default_of(MAIN, QUICK_REPLIES_ON), Some(json!(true)));
         // no key twice
         let all = all();
         for (i, a) in all.iter().enumerate() {

@@ -575,6 +575,22 @@ pub fn picture_for_message(bytes: &[u8], limit: usize) -> Result<Vec<u8>, String
     Err(w("talk_picture_too_big"))
 }
 
+/// Whether a file is a picture a picture message can carry (JPEG, PNG, GIF, WebP, BMP or HEIF), by its first bytes
+/// (DB-06: anything else "can't be sent by text message").
+pub fn is_picture(bytes: &[u8]) -> bool {
+    let starts = |m: &[u8]| bytes.starts_with(m);
+    starts(&[0xFF, 0xD8, 0xFF])
+        || starts(&[0x89, b'P', b'N', b'G'])
+        || starts(b"GIF8")
+        || starts(b"BM")
+        || (starts(b"RIFF") && bytes.get(8..12) == Some(b"WEBP".as_slice()))
+        || (bytes.get(4..8) == Some(b"ftyp".as_slice())
+            && matches!(
+                bytes.get(8..12),
+                Some(b"heic" | b"heix" | b"mif1" | b"msf1" | b"avif")
+            ))
+}
+
 /// The main colour of a contact's photo ("Pick from her photo"), if it has one that isn't grey.
 pub fn photo_colour(bytes: &[u8]) -> Option<u32> {
     use plenty_ui::picture::{decode, Read};
@@ -722,5 +738,18 @@ mod tests {
         assert!(tapped(&mut c, "group:Footy"));
         assert_eq!(c.groups, vec!["Family".to_string()]);
         assert!(group_lines(&Contact::default(), &[]).is_empty());
+    }
+
+    #[test]
+    fn what_a_picture_message_can_carry() {
+        assert!(is_picture(&[0xFF, 0xD8, 0xFF, 0xE0, 0, 0]));
+        assert!(is_picture(b"\x89PNG\r\n"));
+        assert!(is_picture(b"GIF89a"));
+        assert!(is_picture(b"RIFF\x10\0\0\0WEBPVP8 "));
+        assert!(is_picture(b"\0\0\0\x18ftypheic"));
+        assert!(!is_picture(b"%PDF-1.7"));
+        assert!(!is_picture(b"BEGIN:VCARD"));
+        assert!(!is_picture(b""));
+        assert!(!is_picture(b"RIFF\x10\0\0\0WAVEfmt "));
     }
 }

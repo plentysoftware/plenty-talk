@@ -8,7 +8,7 @@ use talk_logic::lists::{self, kind, ListPage};
 use talk_logic::rows::Conversation;
 use talk_logic::{fill, w as tw};
 
-use crate::{model, screen, AppPhone, ItemLine, TalkWindow, Ui};
+use crate::{model, screen, AppPhone, CardShortcut, ItemLine, TalkWindow, Ui};
 
 /// The list on screen and what it was opened for.
 #[derive(Default)]
@@ -95,6 +95,32 @@ fn show(win: &TalkWindow, u: &mut Ui, page: ListPage) {
     win.set_list_note(page.note.clone().into());
     win.set_list_empty(page.empty.clone().into());
     win.set_list_items(model(items));
+    // a call's page (TD-01): its header card and its ⋮
+    match &page.card {
+        Some(card) => {
+            let (initial, colour, ink) = crate::person_line(u, &card.number, &card.person);
+            win.set_list_card_name(card.name.clone().into());
+            win.set_list_card_line(card.line.clone().into());
+            win.set_list_card_initial(initial.into());
+            win.set_list_card_colour(colour);
+            win.set_list_card_ink(ink);
+            win.set_list_shortcuts(model(
+                card.shortcuts
+                    .iter()
+                    .map(|s| CardShortcut {
+                        icon: crate::icon(&s.icon),
+                        label: s.label.clone().into(),
+                    })
+                    .collect(),
+            ));
+            win.set_list_card_shown(true);
+        }
+        None => {
+            win.set_list_card_shown(false);
+            win.set_list_shortcuts(model(Vec::new()));
+        }
+    }
+    win.set_list_has_menu(!page.menu.is_empty());
     u.more.list.page = page;
     crate::mark_beside(win);
     win.set_screen(screen::LIST);
@@ -113,6 +139,16 @@ pub(crate) fn open(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, which: &s
     win.set_list_search(SharedString::new());
     win.set_list_add_text(SharedString::new());
     refresh(win, phone, u, which);
+}
+
+/// Whether a conversation is archived.
+pub(crate) fn is_archived(u: &Ui, thread: i64) -> bool {
+    archived(u).contains(&thread)
+}
+
+/// One of the texts' extras kept as text (`muted`, `sounds`).
+pub(crate) fn extras(u: &Ui, key: &str) -> String {
+    extras_text(u, key)
 }
 
 fn archived(u: &Ui) -> Vec<i64> {
@@ -210,6 +246,10 @@ fn conversation(u: &Ui, thread: &str) -> Option<Conversation> {
 
 /// Shows list `which` again from what's there now.
 pub(crate) fn refresh(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, which: &str) {
+    // an act from a menu on another screen (a conversation's or a contact's ⋮): no list to show again
+    if which.is_empty() {
+        return;
+    }
     let about = u.more.list.about.clone();
     let query = win.get_list_search().to_string();
     // scheduled texts may have gone in the background
@@ -266,6 +306,8 @@ pub(crate) fn refresh(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, which:
                     known.is_some(),
                 )),
                 line: about.parse().unwrap_or(0),
+                calls: u.f.calls(),
+                texts: u.f.texting(),
             };
             lists::call_details(g, &title, &note, &when(phone), &can)
         }
@@ -557,7 +599,12 @@ fn write_down(win: &TalkWindow, phone: &dyn AppPhone, id: String) {
 
 /// Carries out an act (a button, a tap).
 pub(crate) fn act(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, what: &str) {
-    let which = u.more.list.page.kind.clone();
+    // the list shown again after an act only when it's the list on screen (a menu elsewhere uses these acts too)
+    let which = if win.get_screen() == screen::LIST {
+        u.more.list.page.kind.clone()
+    } else {
+        String::new()
+    };
     let (verb, arg) = what.split_once(':').unwrap_or((what, ""));
     match verb {
         "call" => crate::call(win, phone, u, arg),
@@ -821,6 +868,18 @@ pub(crate) fn act(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, what: &str
             crate::save(phone, u);
             refresh(win, phone, u, &which);
         }
+        "reply_up" | "reply_down" => {
+            if let Ok(i) = arg.parse::<usize>() {
+                let r = lists::move_reply(&replies(u), i, verb == "reply_up");
+                u.k.set(
+                    talk::settings::MESSAGE_EXTRAS,
+                    "quick_replies",
+                    serde_json::Value::String(lists::quick_replies_text(&r)),
+                );
+                crate::save(phone, u);
+            }
+            refresh(win, phone, u, &which);
+        }
         "reply_remove" => {
             let mut r = replies(u);
             if let Ok(i) = arg.parse::<usize>() {
@@ -888,6 +947,11 @@ pub(crate) fn add(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui) {
         }
         kind::QUICK_REPLIES => {
             let mut r = replies(u);
+            // up to ten (DA-04)
+            if r.len() >= lists::MOST_REPLIES {
+                done(win, "talk_quick_replies_full");
+                return;
+            }
             r.push(typed.trim().to_string());
             u.k.set(
                 talk::settings::MESSAGE_EXTRAS,
@@ -986,6 +1050,41 @@ pub(crate) fn header(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui) {
         .map(|x| x.1.clone())
         .unwrap_or_default();
     act(win, phone, u, &a);
+}
+
+/// The header card's shortcut `i` (a call's page: Call, Text, Contact or Add).
+pub(crate) fn shortcut(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, i: usize) {
+    let a = u
+        .more
+        .list
+        .page
+        .card
+        .as_ref()
+        .and_then(|c| c.shortcuts.get(i))
+        .map(|s| s.act.clone())
+        .unwrap_or_default();
+    if !a.is_empty() {
+        act(win, phone, u, &a);
+    }
+}
+
+/// The list's ⋮: its rows in the one centred menu, titled with the card's name.
+pub(crate) fn menu(win: &TalkWindow, u: &mut Ui) {
+    let page = &u.more.list.page;
+    if page.menu.is_empty() {
+        return;
+    }
+    let title = page
+        .card
+        .as_ref()
+        .map(|c| c.name.clone())
+        .unwrap_or_else(|| page.title.clone());
+    let rows: Vec<crate::menus::MenuChoice> = page
+        .menu
+        .iter()
+        .map(|m| crate::menus::MenuChoice::new(&m.title, &m.act, m.danger))
+        .collect();
+    crate::menus::menu(win, &title, rows);
 }
 
 /// Back from a list.

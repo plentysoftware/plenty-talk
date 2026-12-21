@@ -2,6 +2,30 @@
 
 **Version 0.23.1 (beta), a fix update, released 21 Dec 2026** (tag `v0.23.1`, `main` dd054b2; Talk 28; Phone, Messages and Contacts 26), on Plenty Core 0.34.0. Release run 50786326728 green; every APK on the family key `1a5e1a45…d83b` (checked again on the arm64 downloads); F-Droid lists 0.23.1 for all four (plenty-fdroid repo.yml 50790301012). Before it: 0.23.0 (21 Dec 2026, tag `v0.23.0`, `main` 61df794; every APK on the family key `1a5e1a45…d83b`).
 
+## 0.24.0 (in progress, branch `talk-0240`): Declan's approved redesign
+Built from the inbox's `4-Apps/Talk/` design 1.0.0 with its approval (DA-01 to DA-06), part 2 1.1.0 with its approval (DB-01 to DB-07) and the feedback 1.2.0 (TF, TD, TH). Declan, 21 Dec 23:00: everything is approved; no approval pages.
+
+**Round 1 (Talk's own side, on Plenty Core 0.34.0):**
+- **Names (DA-02):** lists show the nickname, else the first name (Settings › Contacts › Names in lists: Use nickname first, on; Name to show: first, middle, surname or full). Calls, Messages, pinned people and Contacts use it; Contacts shows the whole name under a short one. Search still finds every part of the name, the nickname too.
+- **Messages:** the preview setting (Settings › Messages › Message preview: None, the default; First line; Whole message, TD-02); unread conversations first and in bold until opened, read at once on opening (TD-03); the All, Unread and Read chips (TD-04).
+- **A conversation:** quick replies as Core's chips in one sideways row, gone once you type (TD-05); the top bar's phone button, the person (their page, or the conversation's details for a group or a stranger) and a ⋮ with Mute, Pin, Archive, Search in conversation, Scheduled texts, Block, This is a scam, Delete conversation (TD-06); Search in conversation; the + in the light icon colour (TF-05) asking Photos, Camera or Files, and "This can't be sent by text message." for anything that isn't a picture (DB-06).
+- **Quick replies (DA-04):** add, change, move up and down, remove; up to 10, no minimum; Settings › Messages › Offer quick replies turns them off everywhere (Reply with a text on a call then goes straight to the phone's own reply).
+- **A call's page (TD-01):** a header card (picture, name, number) with Call, Text and Contact (Add for someone unknown), then that number's calls, each with its note; the ⋮ holds Copy number, Add to someone, Block number, This is a scam (or Not a scam) and Delete these calls (red). The scam check's words show at the top.
+- **A contact's page (TD 7):** Edit and a ⋮ (Share by QR code, Pin or Unpin, Block, Delete) in the top bar; a header card with Call, Text and Email; cards for Phone numbers (each with a round Text button), Email, Address (tap for the map), Dates, Work, Notes, Groups, Calls and texts (the last three, then See all) and For this person (each number's SIM, Ringtone, Message sound, Emergency contact as a switch); thin lines between rows.
+- **Pins (decision 1, TH-01 to TH-03):** pinned people on all three tabs through Android's starred flag (as 0.23.1); holding one opens Call, Text, Copy number, Open contact, Unpin; Pin someone's search says "No one matches …" when nothing matches.
+- Every menu from Rust is Plenty Core's one centred menu (`menu_glue!`).
+- Versions: 0.24.0; Talk 29; Phone, Messages and Contacts 27.
+
+**Waiting on Plenty Core 0.34.1** (track L1/L2; Talk switches to each piece once `core-0341-l1` is green, and releases only on `v0.34.1`):
+- the call bar as a band at the very top, green, orange while muted (DB-02, DB-07), with Speaker opening the sound chooser (DB-01, L1.9 and L1.10);
+- Silence on a second incoming call, with "Ringing silenced" (DB-05, L1.11); keys that keep their size at large text (L1.12);
+- the unread layout with the count badge (L1.5; Talk today shows bold and the time in the accent);
+- the person's picture as the conversation's top-bar button (L1.6; today Core's person icon stands in);
+- Core's HeaderCard (L1.7; Talk draws the same card itself until then, in one place, `TalkHeaderCard`);
+- the choice circle, look B, for Message preview and Name to show (DA-03, L1.2), and menu rows with icons and ticks (L1.3, L1.4);
+- **asked of Core:** a `held` callback on PeopleRow, for the hold menus on call rows (Call, Text, Copy number, Add to contacts, Block, Delete), conversation rows (Pin, Mark as read or unread, Mute, Archive, Delete) and contact rows (Call, Text, Pin, Share, Delete). PeopleRow 0.34.0 has no hold.
+- the app's Text size on top of the phone's (L2.1) and row lines in Settings (L2.3).
+
 ## 0.23.1 (Declan's feedback on 0.23.0, TF-01 to TF-04)
 - **TF-01 pin "crash":** Android's "isn't responding" (5 s without an answer). Pinning read every contact and call again on the screen's thread; with 1,503 contacts and 2,043 calls on the Pixel 3a it froze past 5 s (am_anr logged). Pinning now stars at once and reads again in the background.
 - **TF-02 and TF-03 speed:** every list was read and built on the screen's thread; each call row searched every contact's numbers twice; every tab switch, keystroke and resume rebuilt everything. Now: the first frame from the lists kept last time, loads off the screen's thread, one number index, the scam check made once, each tab keeps its rows, rows updated in place.
@@ -20,6 +44,15 @@ Calls, texts and contacts in one app (Talk), or apart (Phone, Messages, Contacts
 - Allow contacts when the permission is missing; an unknown caller's number once; the call notification quiet over Talk's own call screen.
 
 ## Decisions made for Declan
+- **0.24.0, from the documents (21 Dec, Declan: decide by the Standard):**
+  - Quick replies' defaults stay the five the app has always had ("the defaults are the ones in today's app"); the approval note's list of six was a reading of the design picture.
+  - Contacts' list shows the short name (DA-02) with the whole name under it when they differ, so two people with the same first name can be told apart; the letters still follow the whole name.
+  - The conversation's person button opens their contact page; for a group or a number no one has, it opens the conversation's details (People, Mute, Archive, Scheduled texts), as ⓘ did.
+  - Scheduled texts stays in the conversation's ⋮ (it was on the details page) so no feature is lost.
+  - Files in the + menu send a picture as a picture message; anything else says "This can't be sent by text message." and nothing is sent. Camera asks for the camera first (Android refuses the camera app otherwise).
+  - Deleting a contact from its ⋮ goes to the bin with Undo, as before (no extra question).
+  - A call's page shows no call lengths: Talk's call list doesn't read them yet.
+  - Turning quick replies off hides them in conversations and on an incoming call (Reply with a text opens the phone's own reply).
 - **0.24.0 design approved by Declan (21 Dec)** with changes, in the inbox's `4-Apps/Talk/20261221 Talk 0.24.0 design approval 1.0.0.md`: pinned people on every tab, synced through Android's starred flag; the original tab icons; names by nickname or first name (a setting); the family's choice circles; quick replies editable (up to 10, can be turned off); proportions as drawn. Built in 0.24.0 from that doc.
 - **TALK-05 held (coordinator, 20 Dec; Declan may override).** One home app holding every store for all four needs a Core "Talk family store" provider and a takeover pass (about 2 days of Core work and a Talk round). For now each app keeps its own bin, extras and settings.
 - **Colours and call notes** set in Contacts, Phone or Messages on Android's contacts and calls stay on that phone until TALK-05 (an overlay needs a new server collection).
@@ -36,4 +69,4 @@ Calls, texts and contacts in one app (Talk), or apart (Phone, Messages, Contacts
 2. A call: the call screen and bar; the contact card's Call, Text, Email, More, Share. Pin someone with a full phone: no freeze.
 
 ## Next
-0.24.0, the approved redesign; TALK-05's shared home; Core 0.34.1's restore check and template workflows.
+0.24.0's round 2 onto Core 0.34.1's pieces (above); TALK-05's shared home; Core 0.34.1's restore check and template workflows.

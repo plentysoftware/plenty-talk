@@ -194,7 +194,7 @@ dependencies = [
 
 [[package]]
 name = "talk"
-version = "0.23.1"
+version = "0.24.0"
 dependencies = [
  "base64",
  "serde_json",

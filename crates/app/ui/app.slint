@@ -3,13 +3,13 @@
 // the call screen (ringing and on a call) and the call bar pinned on top while a call is on (Declan, 16 December
 // 2026); Settings. One window for all four apps: Phone, Messages and Contacts are Talk's screens without the parts
 // they don't have. Made only of plenty-ui pieces (plenty.slint and people.slint).
-import { PlentyTheme, PlentyWindow, FirstOpen, Point, TopBar, BottomBar, Tab, Card, Row, Button, MainAction, IconButton, EmptyScreen, SectionTitle, SettingsPage, SettingsList, SettingsSectionData, SettingsRowData, Dialog, Message, NeedsYou, NeedRow, TextBox } from "@plenty/plenty.slint";
+import { PlentyTheme, PlentyWindow, FirstOpen, Point, TopBar, BottomBar, Tab, Card, Row, Button, MainAction, IconButton, Chip, EmptyScreen, SectionTitle, SettingsPage, SettingsList, SettingsSectionData, SettingsRowData, Dialog, Message, NeedsYou, NeedRow, TextBox } from "@plenty/plenty.slint";
 import { FormScreen, RecycleBin, BinItem, SwatchPicker, SwitchRow, ColourPicker, Choice, QrCode, LockScreen, JoinScreen } from "@plenty/plenty.slint";
 import { PlentyJoin, JoinStart, HelpScreen, HelpItem, FeedbackScreen } from "@plenty/plenty.slint";
-import { BarKind, TopAction, MenuItem, MenuPlace, PlentyMenuHost } from "@plenty/plenty.slint";
+import { BarKind, TopAction, MenuItem, GroupedItem, MenuPlace, PlentyMenuHost, PlentyBackdrop } from "@plenty/plenty.slint";
 import { Person, PinnedPeople, PinnedPerson, PeopleRow, RoundCallButton, CallGrid, CallKey, CallCard, CallScreen, CallBar, DialKeys } from "@plenty/people.slint";
 import { ListView, ScrollView } from "std-widgets.slint";
-export { MenuItem, BinItem, PlentyTheme, PlentyJoin, HelpItem, SettingsSectionData, SettingsRowData, Point, Tab, NeedRow, PinnedPerson, CallKey }
+export { MenuItem, GroupedItem, MenuPlace, PlentyMenuHost, PlentyBackdrop, BinItem, PlentyTheme, PlentyJoin, HelpItem, SettingsSectionData, SettingsRowData, Point, Tab, NeedRow, PinnedPerson, CallKey }
 
 // A line in Calls: who, how many, the direction and time, the call note, the scam label.
 export struct CallLine { title: string, line: string, note: string, warning: string, initial: string, colour: color, ink: color, spoken: string, missed: bool, head: string }
@@ -19,8 +19,73 @@ export struct ConvLine { title: string, snippet: string, time: string, unread: b
 export struct ContactLine { title: string, line: string, initial: string, colour: color, ink: color, head: string, emergency: bool }
 // A text in a conversation.
 export struct Bubble { text: string, mine: bool, time: string, head: string, reactions: string, picture: image, has-picture: bool, key: int }
-// A row on a contact's page: a group label, or a value with its kind and an action.
-export struct DetailLine { label: string, value: string, kind: string, action: string, group: bool }
+// A row on a contact's page: a group label, or a value with its kind and an action. The rows of a group share one
+// card (first and last round its corners, a thin line between rows); `text` puts a round Text button at its end (a
+// number), `switch` draws it as a switch, `on` or off (Emergency contact), `opens` gives it › (it opens a page).
+export struct DetailLine { label: string, value: string, kind: string, action: string, group: bool, first: bool, last: bool, text: bool, switch: bool, on: bool, opens: bool }
+
+// A round shortcut on a header card (TD-01, the contact's page): its icon and its word.
+export struct CardShortcut { icon: image, label: string }
+
+// One round shortcut under a header card's picture (Standard §0b.3; the look book's "48 px shortcuts under a 72 px
+// picture"): the first filled in the accent, the rest in the card colour with the round keys' thin edge.
+component HeaderShortcut inherits Rectangle {
+    in property <image> icon;
+    in property <string> label;
+    in property <bool> first;
+    callback clicked;
+    width: 76px;
+    accessible-role: button;
+    accessible-label: root.label;
+    accessible-action-default => { root.clicked(); }
+    VerticalLayout {
+        spacing: 6px;
+        HorizontalLayout {
+            alignment: center;
+            Rectangle {
+                width: 48px;
+                height: 48px;
+                border-radius: 24px;
+                background: ta.pressed ? (root.first ? PlentyTheme.accent.darker(0.2) : PlentyTheme.card.mix(PlentyTheme.text, 0.88)) : (root.first ? PlentyTheme.accent : PlentyTheme.card);
+                border-width: root.first ? 0px : 1px;
+                border-color: PlentyTheme.quiet.with-alpha(0.45);
+                Image { source: root.icon; colorize: root.first ? PlentyTheme.on-accent : PlentyTheme.text-accent; width: 24px; height: 24px; accessible-role: none; }
+            }
+        }
+        Text { text: root.label; color: PlentyTheme.text; font-size: 0.929rem; horizontal-alignment: center; overflow: elide; accessible-role: none; }
+    }
+    ta := TouchArea { clicked => { root.clicked(); } }
+}
+
+// A header card (Standard §0b.3): everything centred; the picture 72 px, the name big and bold, one quiet line under
+// it, then up to three round shortcuts. A call's page and a contact's page both open with it.
+component TalkHeaderCard inherits Card {
+    in property <image> photo;
+    in property <bool> has-photo;
+    in property <string> initial;
+    in property <color> colour;
+    in property <color> ink;
+    in property <string> name;
+    in property <string> line;
+    in property <[CardShortcut]> shortcuts;
+    callback shortcut(int);
+    VerticalLayout {
+        padding: 16px;
+        spacing: 6px;
+        HorizontalLayout {
+            alignment: center;
+            Person { photo: root.photo; has-photo: root.has-photo; initial: root.initial; colour: root.colour; ink: root.ink; size: 72px; }
+        }
+        Text { text: root.name; color: PlentyTheme.text; font-size: 1.429rem; font-weight: 700; horizontal-alignment: center; wrap: word-wrap; }
+        if root.line != "": Text { text: root.line; color: PlentyTheme.quiet; font-size: 1.071rem; horizontal-alignment: center; wrap: word-wrap; }
+        if root.shortcuts.length > 0: HorizontalLayout {
+            alignment: center;
+            spacing: 8px;
+            padding-top: 10px;
+            for sc[i] in root.shortcuts: HeaderShortcut { icon: sc.icon; label: sc.label; first: i == 0; clicked => { root.shortcut(i); } }
+        }
+    }
+}
 // A dialpad match.
 export struct EditLine { key: string, label: string, value: string, kind: string, on: bool }
 
@@ -168,6 +233,12 @@ export component TalkWindow inherits PlentyWindow {
     in property <string> w-add-picture;
     callback quick-reply(int);
     callback conv-call();
+    // the conversation's ⋮ (TD-06: Mute, Pin, Archive, Search in conversation, Scheduled texts, Block, This is a scam,
+    // Delete conversation), and its search (Search in conversation: only the texts with the words show)
+    callback conv-menu();
+    in-out property <bool> conv-searching;
+    in-out property <string> conv-search;
+    callback conv-searched(string);
     // a contact's page
     in property <string> person-title;
     in property <string> person-initial;
@@ -175,27 +246,21 @@ export component TalkWindow inherits PlentyWindow {
     in property <color> person-ink;
     in property <[DetailLine]> details;
     in property <image> person-photo;
-    // a contact's quick actions (TALK-12): Call and Text when they have a number and the app calls or texts, Email when
-    // they have an address; More opens a centred menu of the rest (each row's action in person-more-ids)
-    in property <bool> person-can-call;
-    in property <bool> person-can-text;
-    in property <bool> person-can-email;
-    in property <[MenuItem]> person-more;
-    in property <[string]> person-more-ids;
+    // a contact's page's own actions (TALK-12), by id ("edit", "timeline", "email", the page's rows)
     in property <string> w-email;
     in property <string> w-more;
     in property <string> w-share-qr;
     callback person-quick(string);
-    property <bool> person-more-open;
-    property <int> person-more-answered: PlentyMenuHost.answered;
-    changed person-more-answered => {
-        if (root.person-more-open) {
-            root.person-more-open = false;
-            if (PlentyMenuHost.answer >= 0) { root.person-quick(root.person-more-ids[PlentyMenuHost.answer]); }
-        }
-    }
     in property <bool> person-has-photo;
-    callback person-call();
+    // the contact's page (TD 7): the number under the name, the header card's shortcuts (Call, Text, Email), and
+    // its top bar's ⋮ (Share by QR code, Pin or Unpin, Block, Delete)
+    in property <string> person-line;
+    in property <[CardShortcut]> person-shortcuts;
+    callback person-shortcut(int);
+    callback person-menu();
+    callback detail-text(int);
+    in property <string> w-text-number;
+    in property <string> w-menu;
     callback person-text();
     callback detail-tapped(int);
     // the call screen
@@ -371,6 +436,17 @@ export component TalkWindow inherits PlentyWindow {
     callback list-header-pressed();
     callback list-add-pressed();
     callback list-back();
+    // a call's page (TD-01): the header card, and the top bar's ⋮
+    in property <bool> list-card-shown;
+    in property <string> list-card-name;
+    in property <string> list-card-line;
+    in property <string> list-card-initial;
+    in property <color> list-card-colour;
+    in property <color> list-card-ink;
+    in property <[CardShortcut]> list-shortcuts;
+    in property <bool> list-has-menu;
+    callback list-shortcut(int);
+    callback list-menu();
     callback conv-info();
     callback person-timeline();
     callback chip-held(int);
@@ -443,6 +519,7 @@ export component TalkWindow inherits PlentyWindow {
         else if (root.edit-asking) { root.edit-asking = false; }
         else if (root.screen == 9) { root.edit-back(); }
         else if (root.screen == 11) { root.list-back(); }
+        else if (root.screen == 5 && root.conv-searching) { root.conv-searching = false; root.conv-search = ""; root.conv-searched(""); }
         else if (root.screen == 7 && root.call-pad) { root.call-pad = false; }
         else if (root.screen == 7) { root.call-back-to-app(); }
         else if (root.screen == 8) { root.settings-back(); }
@@ -667,14 +744,22 @@ export component TalkWindow inherits PlentyWindow {
             subtitle: root.conv-line;
             back: true;
             go-back => { root.sub-back(); }
+            // Search in conversation (from the ⋮): the search bar under the title while it's on
+            searchable: root.conv-searching;
+            search-hint: root.w-search;
+            search <=> root.conv-search;
+            searched(t) => { root.conv-searched(t); }
+            // the phone button, the person (their page), then the ⋮ with the rest (TD-06)
             actions: root.can-call ? [
                 { kind: BarKind.own, id: "call", icon: @image-url("../../../plenty-core/crates/plenty-ui/ui/icons/call.svg"), label: root.w-call },
-                { kind: BarKind.own, id: "info", icon: @image-url("../../../plenty-core/crates/plenty-ui/ui/icons/info.svg"), label: root.w-details },
+                { kind: BarKind.own, id: "info", icon: @image-url("../../../plenty-core/crates/plenty-ui/ui/icons/person.svg"), label: root.w-details },
+                { kind: BarKind.own, id: "menu", icon: @image-url("../../../plenty-core/crates/plenty-ui/ui/icons/more.svg"), label: root.w-menu },
             ] : [
-                { kind: BarKind.own, id: "info", icon: @image-url("../../../plenty-core/crates/plenty-ui/ui/icons/info.svg"), label: root.w-details },
+                { kind: BarKind.own, id: "info", icon: @image-url("../../../plenty-core/crates/plenty-ui/ui/icons/person.svg"), label: root.w-details },
+                { kind: BarKind.own, id: "menu", icon: @image-url("../../../plenty-core/crates/plenty-ui/ui/icons/more.svg"), label: root.w-menu },
             ];
             action(id) => {
-                if (id == "call") { root.conv-call(); } else { root.conv-info(); }
+                if (id == "call") { root.conv-call(); } else if (id == "menu") { root.conv-menu(); } else { root.conv-info(); }
             }
         }
         if root.bar-shown: CallBar {
@@ -708,10 +793,20 @@ export component TalkWindow inherits PlentyWindow {
                 }
             }
         }
-        if root.quick-replies.length > 0: HorizontalLayout {
-            padding-left: 8px;
-            spacing: 6px;
-            for q[i] in root.quick-replies: Button { label: q; tonal: true; clicked => { root.quick-reply(i); } }
+        // quick replies (TD-05): one row of Core's chips, each as wide as its words, scrolling sideways; gone once
+        // something's typed
+        if root.quick-replies.length > 0 && root.draft == "": replies-strip := Flickable {
+            height: PlentyTheme.touch;
+            content-height: self.height;
+            content-width: max(self.width, replies-row.preferred-width);
+            replies-row := HorizontalLayout {
+                height: replies-strip.height;
+                padding-left: PlentyTheme.page-pad;
+                padding-right: PlentyTheme.page-pad;
+                spacing: 8px;
+                alignment: start;
+                for q[i] in root.quick-replies: Chip { label: q; clicked => { root.quick-reply(i); } }
+            }
         }
         HorizontalLayout {
             padding: 8px;
@@ -719,7 +814,8 @@ export component TalkWindow inherits PlentyWindow {
             // keeps PlentyTheme.keyboard at the keyboard's height (0 while it's down, so nothing moves then)
             padding-bottom: 8px + PlentyTheme.keyboard;
             spacing: 8px;
-            if root.can-text: IconButton { icon: @image-url("../../../plenty-core/crates/plenty-ui/ui/icons/plus.svg"); label: root.w-add-picture; clicked => { root.attach-pressed(); } }
+            // the + in the light icon colour on the page, never white on white (TF-05); it asks what to add (DB-06)
+            if root.can-text: IconButton { icon: @image-url("../../../plenty-core/crates/plenty-ui/ui/icons/plus.svg"); label: root.w-add-picture; tint: PlentyTheme.text; clicked => { root.attach-pressed(); } }
             TextBox { horizontal-stretch: 1; hint: root.draft-hint; text <=> root.draft; }
             // 0.20.4's hold Send to schedule: a clock beside Send once there's something typed
             if root.can-text && root.draft != "": IconButton { icon: @image-url("../../../plenty-core/crates/plenty-ui/ui/icons/clock.svg"); label: root.w-schedule; clicked => { root.schedule-pressed(); } }
@@ -730,16 +826,18 @@ export component TalkWindow inherits PlentyWindow {
     if root.screen == 6: VerticalLayout {
         x: root.beside ? root.list-width + 1px : 0px;
         width: root.beside ? root.width - root.list-width - 1px : root.width;
+        // TD 7: Edit and the ⋮ (Share by QR code, Pin or Unpin, Block, Delete); the header card's Call, Text and
+        // Email; then a card for each part that has something in it
         TopBar {
             title: root.person-title;
             back: true;
             go-back => { root.sub-back(); }
             actions: [
-                { kind: BarKind.own, id: "qr", icon: @image-url("../../../plenty-core/crates/plenty-ui/ui/icons/share.svg"), label: root.w-share-qr },
                 { kind: BarKind.own, id: "edit", icon: @image-url("../../../plenty-core/crates/plenty-ui/ui/icons/edit.svg"), label: root.w-edit },
+                { kind: BarKind.own, id: "menu", icon: @image-url("../../../plenty-core/crates/plenty-ui/ui/icons/more.svg"), label: root.w-menu },
             ];
             action(id) => {
-                if (id == "edit") { root.person-edit(); } else { root.person-quick(id); }
+                if (id == "edit") { root.person-edit(); } else { root.person-menu(); }
             }
         }
         if root.bar-shown: CallBar {
@@ -750,44 +848,41 @@ export component TalkWindow inherits PlentyWindow {
         ScrollView {
             vertical-stretch: 1;
             VerticalLayout {
-                padding: 16px;
-                spacing: 12px;
+                padding: PlentyTheme.page-pad;
+                spacing: 0px;
                 alignment: start;
-                Card {
-                    VerticalLayout {
-                        padding: 20px;
-                        spacing: 12px;
+                TalkHeaderCard {
+                    photo: root.person-photo; has-photo: root.person-has-photo;
+                    initial: root.person-initial; colour: root.person-colour; ink: root.person-ink;
+                    name: root.person-title; line: root.person-line;
+                    shortcuts: root.person-shortcuts;
+                    shortcut(i) => { root.person-shortcut(i); }
+                }
+                for d[i] in root.details: VerticalLayout {
+                    if d.group: HorizontalLayout {
+                        padding-top: PlentyTheme.gap-large;
+                        padding-bottom: PlentyTheme.gap-small;
+                        padding-left: 4px;
+                        SectionTitle { text: d.label; }
+                    }
+                    if !d.group: Rectangle {
+                        background: PlentyTheme.card;
+                        border-top-left-radius: d.first ? PlentyTheme.card-corner : 0px;
+                        border-top-right-radius: d.first ? PlentyTheme.card-corner : 0px;
+                        border-bottom-left-radius: d.last ? PlentyTheme.card-corner : 0px;
+                        border-bottom-right-radius: d.last ? PlentyTheme.card-corner : 0px;
                         HorizontalLayout {
-                            alignment: center;
-                            Person { photo: root.person-photo; has-photo: root.person-has-photo; initial: root.person-initial; colour: root.person-colour; ink: root.person-ink; size: 96px; }
-                        }
-                        Text { text: root.person-title; color: PlentyTheme.text; font-size: 1.571rem; horizontal-alignment: center; wrap: word-wrap; }
-                        HorizontalLayout {
-                            alignment: center;
-                            spacing: 20px;
-                            if root.person-can-call: RoundCallButton { icon: @image-url("../../../plenty-core/crates/plenty-ui/ui/icons/call.svg"); label: root.w-call; size: 56px; clicked => { root.person-call(); } }
-                            if root.person-can-text: RoundCallButton { icon: @image-url("../../../plenty-core/crates/plenty-ui/ui/icons/message.svg"); label: root.w-text; size: 56px; clicked => { root.person-text(); } }
-                            if root.person-can-email: RoundCallButton { icon: @image-url("../../../plenty-core/crates/plenty-ui/ui/icons/send.svg"); label: root.w-email; size: 56px; clicked => { root.person-quick("email"); } }
-                            RoundCallButton {
-                                icon: @image-url("../../../plenty-core/crates/plenty-ui/ui/icons/more.svg");
-                                label: root.w-more;
-                                size: 56px;
-                                clicked => {
-                                    PlentyMenuHost.place = MenuPlace.centred;
-                                    PlentyMenuHost.title = root.person-title;
-                                    PlentyMenuHost.items = root.person-more;
-                                    PlentyMenuHost.groups = [];
-                                    root.person-more-open = true;
-                                    PlentyMenuHost.open = true;
-                                }
+                            if d.switch: SwitchRow { horizontal-stretch: 1; label: d.value; line: d.kind; on: d.on; toggled(on) => { root.detail-tapped(i); } }
+                            if !d.switch: Row { horizontal-stretch: 1; label: d.value; line: d.kind; opens: d.opens; clicked => { root.detail-tapped(i); } }
+                            if d.text: VerticalLayout {
+                                alignment: center;
+                                padding-right: 4px;
+                                IconButton { icon: @image-url("../../../plenty-core/crates/plenty-ui/ui/icons/message.svg"); label: root.w-text-number + " " + d.value; tint: PlentyTheme.text-accent; clicked => { root.detail-text(i); } }
                             }
                         }
+                        // a thin line between rows, 16 px in from each side (the look book's rows in a card)
+                        if !d.last: Rectangle { x: 16px; y: parent.height - 1px; width: parent.width - 32px; height: 1px; background: PlentyTheme.quiet.with-alpha(0.25); }
                     }
-                }
-                Row { label: root.w-see-everything; opens: true; clicked => { root.person-timeline(); } }
-                for d[i] in root.details: VerticalLayout {
-                    if d.group: SectionTitle { text: d.label; }
-                    if !d.group: Row { label: d.value; line: d.kind; opens: d.action != ""; clicked => { root.detail-tapped(i); } }
                 }
             }
         }
@@ -961,6 +1056,11 @@ export component TalkWindow inherits PlentyWindow {
             search <=> root.list-search;
             searched(t) => { root.list-searched(t); }
             go-back => { root.list-back(); }
+            // a call's page keeps Copy, Block, This is a scam and Delete in its ⋮ (TD-01)
+            actions: root.list-has-menu ? [
+                { kind: BarKind.own, id: "menu", icon: @image-url("../../../plenty-core/crates/plenty-ui/ui/icons/more.svg"), label: root.w-menu },
+            ] : [];
+            action(id) => { root.list-menu(); }
         }
         if root.bar-shown: CallBar {
             title: root.bar-title; time: root.bar-time; muted: root.bar-muted; speaker: root.bar-speaker;
@@ -971,6 +1071,18 @@ export component TalkWindow inherits PlentyWindow {
             vertical-stretch: 1;
             VerticalLayout {
             alignment: start;
+            if root.list-card-shown: HorizontalLayout {
+                padding-left: PlentyTheme.page-pad;
+                padding-right: PlentyTheme.page-pad;
+                padding-top: PlentyTheme.page-pad;
+                TalkHeaderCard {
+                    horizontal-stretch: 1;
+                    initial: root.list-card-initial; colour: root.list-card-colour; ink: root.list-card-ink;
+                    name: root.list-card-name; line: root.list-card-line;
+                    shortcuts: root.list-shortcuts;
+                    shortcut(i) => { root.list-shortcut(i); }
+                }
+            }
             if root.list-header != "" || root.list-add-hint != "": VerticalLayout {
                 padding: 12px;
                 spacing: 8px;
@@ -1023,10 +1135,11 @@ export component TalkWindow inherits PlentyWindow {
                                 if it.note != "": Text { text: it.note; color: PlentyTheme.text-accent; font-size: 0.929rem; wrap: word-wrap; accessible-role: none; }
                             }
                         }
-                        if it.a1 != "": HorizontalLayout {
+                        // each button only when it has words (a quick reply at the top has no Move up)
+                        if it.a1 != "" || it.a2 != "" || it.a3 != "": HorizontalLayout {
                             alignment: end;
                             spacing: 8px;
-                            Button { label: it.a1; tonal: true; danger: it.danger-last && it.a2 == ""; clicked => { root.list-act(i, 0); } }
+                            if it.a1 != "": Button { label: it.a1; tonal: !(it.danger-last && it.a2 == "" && it.a3 == ""); danger: it.danger-last && it.a2 == "" && it.a3 == ""; clicked => { root.list-act(i, 0); } }
                             if it.a2 != "": Button { label: it.a2; tonal: it.a3 != "" || !it.danger-last; danger: it.danger-last && it.a3 == ""; clicked => { root.list-act(i, 1); } }
                             if it.a3 != "": Button { label: it.a3; danger: it.danger-last; tonal: !it.danger-last; clicked => { root.list-act(i, 2); } }
                         }

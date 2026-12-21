@@ -1031,6 +1031,49 @@ pub(crate) fn send_picture(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, b
     }
 }
 
+/// A picture chosen or taken goes into the conversation on screen as a picture message.
+fn picture_then() -> Box<dyn FnOnce(Option<Vec<u8>>) + Send> {
+    Box::new(|got| {
+        let Some(bytes) = got else {
+            return;
+        };
+        let _ = slint::invoke_from_event_loop(move || {
+            with_app(|w, p, s| {
+                if edit::is_picture(&bytes) {
+                    send_picture(w, p, s, &bytes);
+                } else {
+                    // DB-06: said plainly, and nothing is sent
+                    w.set_undo_label(SharedString::new());
+                    w.set_message(tw("talk_cant_send_by_text").into());
+                }
+            });
+        });
+    })
+}
+
+/// The + menu's Photos: Android's photo picker.
+pub(crate) fn attach_photo(phone: &dyn AppPhone) {
+    phone.pick_photo(picture_then());
+}
+
+/// The + menu's Camera: the phone's own camera app. Android lets an app that lists the camera open the camera app
+/// only once the camera is allowed, so it's asked for first.
+pub(crate) fn attach_camera(win: &TalkWindow, phone: &dyn AppPhone) {
+    const CAMERA: &str = "android.permission.CAMERA";
+    if !phone.has_permission(CAMERA) {
+        phone.ask(&[CAMERA]);
+        win.set_undo_label(SharedString::new());
+        win.set_message(tw("talk_camera_allow_first").into());
+        return;
+    }
+    phone.take_photo(picture_then());
+}
+
+/// The + menu's Files: any file; a picture goes as a picture message, anything else can't be sent by text.
+pub(crate) fn attach_file(phone: &dyn AppPhone) {
+    phone.pick_file("*/*", picture_then());
+}
+
 /// Wires the extra screens.
 pub(crate) fn wire(win: &TalkWindow, phone: Rc<dyn AppPhone>, u: Shared) {
     APP.with(|a| *a.borrow_mut() = Some((win.as_weak(), phone.clone(), u.clone())));
@@ -1245,16 +1288,10 @@ pub(crate) fn wire(win: &TalkWindow, phone: Rc<dyn AppPhone>, u: Shared) {
         }
     }));
 
+    // the + asks first (DB-06): Photos, Camera, Files
     win.on_attach_pressed(with!(|w, p, s| {
-        let _ = (&w, &s);
-        p.pick_photo(Box::new(|got| {
-            let Some(bytes) = got else {
-                return;
-            };
-            let _ = slint::invoke_from_event_loop(move || {
-                with_app(|w, p, s| send_picture(w, p, s, &bytes));
-            });
-        }));
+        let _ = (p, &s);
+        crate::menus::attach(&w);
     }));
 
     // the list screens
@@ -1288,7 +1325,21 @@ pub(crate) fn wire(win: &TalkWindow, phone: Rc<dyn AppPhone>, u: Shared) {
             None => crate::lists::save_note(&w, p, &mut s),
         }
     }));
+    // the person in a conversation's top bar (TD-06): their page, when they're a contact; else the conversation's
+    // details (a group, or a number no one has)
     win.on_conv_info(with!(|w, p, s| {
+        let one = s.thread.as_ref().and_then(|t| match t.numbers.as_slice() {
+            [n] => Some(n.clone()),
+            _ => None,
+        });
+        let at = one.and_then(|n| {
+            let d = talk::numbers::digits(&n);
+            s.by_number.get(&d).copied()
+        });
+        if let Some(i) = at {
+            crate::open_person(&w, p, &mut s, i);
+            return;
+        }
         let t = s
             .thread
             .as_ref()

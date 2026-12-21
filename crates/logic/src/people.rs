@@ -4,7 +4,10 @@
 
 use serde_json::{json, Value};
 use talk::records::Contact;
-use talk::settings::MAIN;
+use talk::settings::{
+    MAIN, MESSAGE_PREVIEW, NAME_FIRST, NAME_FULL, NAME_LAST, NAME_MIDDLE, NAME_SHOWN,
+    NICKNAME_FIRST, PREVIEW_FIRST, PREVIEW_NONE, PREVIEW_WHOLE,
+};
 
 use crate::kept::Kept;
 
@@ -117,6 +120,57 @@ pub fn next_sim(now: Option<&str>, sims: &[String]) -> Option<String> {
     }
 }
 
+/// How lists show a person's name (DA-02): their nickname when "Use nickname first" is on and they have one, else
+/// the part of the name chosen (the first name by default; middle, surname or the whole name). A name part that's
+/// empty falls back to the whole name as Android shows it, so no one is ever shown blank.
+pub fn short_name(c: &Contact, nickname_first: bool, shown: &str, surname_first: bool) -> String {
+    if nickname_first && !c.nickname.trim().is_empty() {
+        return c.nickname.trim().to_string();
+    }
+    let part = match shown {
+        NAME_FULL => "",
+        NAME_MIDDLE => c.middle.trim(),
+        NAME_LAST => c.family.trim(),
+        _ => c.given.trim(),
+    };
+    if part.is_empty() {
+        c.display(surname_first)
+    } else {
+        part.to_string()
+    }
+}
+
+/// The name settings as kept: (nickname first, which part).
+pub fn name_choice(k: &Kept) -> (bool, String) {
+    let nick = k.on(NICKNAME_FIRST);
+    let shown = k
+        .get(MAIN, NAME_SHOWN)
+        .and_then(|v| v.as_str().map(str::to_string))
+        .filter(|v| [NAME_FIRST, NAME_MIDDLE, NAME_LAST, NAME_FULL].contains(&v.as_str()))
+        .unwrap_or_else(|| NAME_FIRST.to_string());
+    (nick, shown)
+}
+
+/// What the messages list shows of a conversation's last text (TD-02): nothing (the default), its first line, or
+/// all of it.
+pub fn preview(k: &Kept, snippet: &str) -> String {
+    let how = k
+        .get(MAIN, MESSAGE_PREVIEW)
+        .and_then(|v| v.as_str().map(str::to_string))
+        .unwrap_or_else(|| PREVIEW_NONE.to_string());
+    match how.as_str() {
+        PREVIEW_WHOLE => snippet.trim().to_string(),
+        PREVIEW_FIRST => snippet
+            .trim()
+            .lines()
+            .next()
+            .unwrap_or_default()
+            .trim()
+            .to_string(),
+        _ => String::new(),
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -130,6 +184,45 @@ mod tests {
                 .unwrap()
                 .as_nanos()
         )))
+    }
+
+    #[test]
+    fn names_in_lists_and_the_preview() {
+        let c = Contact {
+            given: "Rebecca".into(),
+            middle: "Jane".into(),
+            family: "Testperson".into(),
+            nickname: "Bec".into(),
+            ..Contact::default()
+        };
+        let mut k = kept();
+        // DA-02: the nickname, then the first name, by default
+        let (nick, shown) = name_choice(&k);
+        assert!(nick);
+        assert_eq!(shown, "first");
+        assert_eq!(short_name(&c, nick, &shown, false), "Bec");
+        assert_eq!(short_name(&c, false, "first", false), "Rebecca");
+        assert_eq!(short_name(&c, false, "middle", false), "Jane");
+        assert_eq!(short_name(&c, false, "last", false), "Testperson");
+        assert_eq!(
+            short_name(&c, false, "full", false),
+            "Rebecca Jane Testperson"
+        );
+        // a part that isn't there: the whole name, never blank
+        let plain = Contact {
+            given: "Lee".into(),
+            ..Contact::default()
+        };
+        assert_eq!(short_name(&plain, true, "last", false), "Lee");
+        k.set(MAIN, NAME_SHOWN, json!("odd"));
+        assert_eq!(name_choice(&k).1, "first");
+        // TD-02: no preview by default; the first line; the whole text
+        let text = "Running late\nbe there soon";
+        assert_eq!(preview(&k, text), "");
+        k.set(MAIN, MESSAGE_PREVIEW, json!("first"));
+        assert_eq!(preview(&k, text), "Running late");
+        k.set(MAIN, MESSAGE_PREVIEW, json!("whole"));
+        assert_eq!(preview(&k, text), text);
     }
 
     #[test]
