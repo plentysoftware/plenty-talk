@@ -1,26 +1,15 @@
-# screens-talk-0240-talk-small-phone: success
+# screens-talk-0240-talk-small-phone: failure
 
-- commit: c44351842e4e67839a0b9a3c5c7f4dedb3643dcb
+- commit: 16dbf213e55dcb74053884edb0ec1f14c34364ef
 - ref: talk-0240
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50814801798
-- time: 2026-12-21T14:57:16Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50857587094
+- time: 2026-12-21T18:42:26Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
-walk: small-phone: Settings › Messages › Copy button for codes
-walk: small-phone: Settings › Messages › Tidy away codes after a day
-walk: small-phone: Settings › Messages › Offer quick replies
-walk: small-phone: Settings › Messages › Quick replies
-walk: small-phone: Settings › Messages › Quick replies › Add
-walk: small-phone: Settings › Messages › Quick replies › On my way,
-walk: small-phone: Settings › Messages › Quick replies › Running late, be there soon,
-walk: small-phone: Settings › Messages › Quick replies › Move down
-walk: small-phone: Settings › Messages › Quick replies › Move up
-walk: small-phone: Settings › Messages › Quick replies › Sounds good,
-walk: small-phone: Settings › Messages › Quick replies › Thanks!,
 walk: small-phone: Settings › Messages › Archived conversations
 walk: small-phone: Settings › Messages › Keep chats archived
 walk: small-phone: Settings › Messages › Use the recycle bin
@@ -122,12 +111,23 @@ walk: small-phone: Settings › About › Made by, Plenty Software
 walk: small-phone: Settings › About › What's new
 walk: small-phone: Settings › About › Privacy
 walk: small-phone: Settings › Plenty Software
-161 screenshots, 0 problems: out/report.md
-OK
-call step: call-ringing.png
-OK
-call step: call-on.png
-call step: call-bar.png
-OK
-call step: done, the call bar went when the call ended
+PROBLEM: small-phone: Settings › Format › Units, Region default: Metric: seen, never walked (picture 164.png)
+PROBLEM: small-phone: Settings › Format › Temperature, Region default: Celsius (°C): seen, never walked (picture 165.png)
+PROBLEM: small-phone: Settings › Format › Currency, Region default: AUD: seen, never walked (picture 166.png)
+PROBLEM: small-phone: Settings › Format › Thousands marks, $1,234.00: seen, never walked (picture 167.png)
+PROBLEM: small-phone: Settings › Format › Energy, Region default: Kilojoules (kJ): seen, never walked (picture 168.png)
+PROBLEM: small-phone: Settings › Format › Date format, Region default: 21/12/2026: seen, never walked (picture 169.png)
+PROBLEM: small-phone: Settings › Format › Time format, Region default: 12-hour: seen, never walked (picture 170.png)
+PROBLEM: small-phone: Settings › Format › First day of the week, Region default: Monday: seen, never walked (picture 171.png)
+looks at the screen: 1582; shard 1 of 1 walked 22 of the 22 top-level Settings rows it saw
+171 screenshots, 8 problems: out/report.md
+Every problem found (8, each printed as PROBLEM when found):
+  1. small-phone: Settings › Format › Units, Region default: Metric: seen, never walked (picture 164.png)
+  2. small-phone: Settings › Format › Temperature, Region default: Celsius (°C): seen, never walked (picture 165.png)
+  3. small-phone: Settings › Format › Currency, Region default: AUD: seen, never walked (picture 166.png)
+  4. small-phone: Settings › Format › Thousands marks, $1,234.00: seen, never walked (picture 167.png)
+  5. small-phone: Settings › Format › Energy, Region default: Kilojoules (kJ): seen, never walked (picture 168.png)
+  6. small-phone: Settings › Format › Date format, Region default: 21/12/2026: seen, never walked (picture 169.png)
+  7. small-phone: Settings › Format › Time format, Region default: 12-hour: seen, never walked (picture 170.png)
+  8. small-phone: Settings › Format › First day of the week, Region default: Monday: seen, never walked (picture 171.png)
 ```
