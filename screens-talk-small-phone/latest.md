@@ -1,15 +1,33 @@
 # screens-talk-small-phone: success
 
-- commit: 61df794f897c8fd367f23f17a116445bda530155
+- commit: dd054b2a96b37031da1dec4727f376813dc4c60e
 - ref: main
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50727848051
-- time: 2026-12-21T05:36:45Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50786325961
+- time: 2026-12-21T12:04:09Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
+walk: small-phone: Settings › Calls and dialpad › Speed dial › 2, Not set
+walk: small-phone: Settings › Calls and dialpad › Speed dial › 3, Not set
+walk: small-phone: Settings › Calls and dialpad › Speed dial › 4, Not set
+walk: small-phone: Settings › Calls and dialpad › Speed dial › 5, Not set
+walk: small-phone: Settings › Calls and dialpad › Speed dial › 6, Not set
+walk: small-phone: Settings › Calls and dialpad › Speed dial › 7, Not set
+walk: small-phone: Settings › Calls and dialpad › Speed dial › 8, Not set
+walk: small-phone: Settings › Calls and dialpad › Speed dial › 9, Not set
+walk: small-phone: Settings › Calls and dialpad › Open the dialpad when the app opens
+walk: small-phone: Settings › Calls and dialpad › Hide dialpad numbers
+walk: small-phone: Settings › Calls and dialpad › Vibrate on key press
+walk: small-phone: Settings › Calls and dialpad › Key tones
+walk: small-phone: Settings › Voicemail
+walk: small-phone: Settings › Voicemail › Voicemail messages
+walk: small-phone: Settings › Messages
+walk: small-phone: Settings › Messages › Show character count
+walk: small-phone: Settings › Messages › Use simple characters
+walk: small-phone: Settings › Messages › Enter key sends
 walk: small-phone: Settings › Messages › Delivery reports
 walk: small-phone: Settings › Messages › Send long texts as picture messages
 walk: small-phone: Settings › Messages › Send group texts as picture messages
@@ -27,19 +45,6 @@ walk: small-phone: Settings › Messages › Archived conversations
 walk: small-phone: Settings › Messages › Keep chats archived
 walk: small-phone: Settings › Messages › Use the recycle bin
 walk: small-phone: Settings › Contacts
-walk: small-phone: Settings › Contacts › Tapping a contact, Opens their page
-walk: small-phone: Settings › Contacts › Import contacts from a file
-walk: small-phone: Settings › Contacts › Merge duplicate contacts
-walk: small-phone: Settings › Contacts › Show private contacts
-walk: small-phone: Settings › Contacts › Start names with surname
-walk: small-phone: Settings › Contacts › Format phone numbers
-walk: small-phone: Settings › Contacts › Only contacts with numbers
-walk: small-phone: Settings › Contacts › Show contact photos
-walk: small-phone: Settings › Contacts › Show numbers in the list
-walk: small-phone: Settings › Contacts › Emergency contacts
-walk: small-phone: Settings › Contacts › Emergency contacts › Your phone's emergency information
-walk: small-phone: Settings › Contacts › Birthdays in Plenty Calendar
-walk: small-phone: Settings › Contacts › Find duplicates
 walk: small-phone: Settings › Blocking and scams
 walk: small-phone: Settings › Blocking and scams › Blocked numbers
 walk: small-phone: Settings › Blocking and scams › Import blocked numbers
@@ -59,11 +64,6 @@ walk: small-phone: Settings › Notifications › Sounds for people and groups
 walk: small-phone: Settings › Notifications › Muted conversations
 walk: small-phone: Settings › Notifications › Notification settings
 walk: small-phone: Settings › Permissions
-walk: small-phone: Settings › Permissions › Contacts, Not allowed
-walk: small-phone: Settings › Permissions › Phone, Not allowed
-walk: small-phone: Settings › Permissions › Texts, Not allowed
-walk: small-phone: Settings › Permissions › Notifications, Allowed
-walk: small-phone: Settings › Permissions › App permissions
 walk: small-phone: Settings › Make it yours
 walk: small-phone: Settings › Make it yours › Theme, True black
 walk: small-phone: Settings › Make it yours › App colour
@@ -116,13 +116,13 @@ walk: small-phone: Settings › Help › How do I keep my things safe?
 walk: small-phone: Settings › Help › How do I get updates?
 walk: small-phone: Settings › Help › More help on the web
 walk: small-phone: Settings › About
-walk: small-phone: Settings › About › App version, 0.23.0
+walk: small-phone: Settings › About › App version, 0.23.1
 walk: small-phone: Settings › About › Core version, 0.34.0
 walk: small-phone: Settings › About › Made by, Plenty Software
 walk: small-phone: Settings › About › What's new
 walk: small-phone: Settings › About › Privacy
 walk: small-phone: Settings › Plenty Software
-156 screenshots, 0 problems: out/report.md
+142 screenshots, 0 problems: out/report.md
 OK
 call step: call-ringing.png
 OK
