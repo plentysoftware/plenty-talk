@@ -2,7 +2,9 @@
 
 ## Problems
 
-None.
+- normal: Join Plenty Connect › Scan the QR code with the camera refused (or none) didn't say so (picture 006.png)
+- normal: Join Plenty Connect › with the camera refused (or none), Paste and Join weren't there (picture 007.png)
+- normal: no Settings button on the main screen (picture 010.png)
 
 The app's language: en-AU.
 
@@ -14,227 +16,18 @@ The app's language: en-AU.
 - `004.png` normal: Join Plenty Connect
 - `005.png` normal: Join Plenty Connect › why the camera
   - (Android asked for the camera: Don't allow)
-- `006.png` normal: Join Plenty Connect, the camera refused or none
-  - Join Plenty Connect: Scan and Paste together; backed out to Plenty Connect
-- `007.png` normal: main screen
-- `008.png` normal: Settings
-- `009.png` normal: Settings › Plenty Connect
-  - Plenty Connect: opened Plenty Connect
-- `010.png` normal: Settings › Plenty Connect › Join Plenty Connect
-  - Join Plenty Connect: opened Join Plenty Connect (walked on its own above), then back
-- `011.png` normal: Settings › Other ways to sync
-  - Other ways to sync: opened Other ways to sync
-- `012.png` normal: Settings › Other ways to sync › Sync with another device, Off
-  - Sync with another device, Off: opened Sync with another device
-- `013.png` normal: Settings › Other ways to sync › Sync with another device, Off › Pair a device
-  - Pair a device: opened Pair a device
-- `014.png` normal: Settings › Other ways to sync › Sync through a folder, Off
-  - Sync through a folder, Off: opened Sync through a folder
-  - Choose folder, None: opened another app or Android's own screen
-  - Lock the sync files, With the backup password: did nothing on screen
-- `015.png` normal: Settings › Your data
-  - Your data: opened Your data
-  - Choose what to export: opened another app or Android's own screen
-  - Choose what to import: opened another app or Android's own screen
-- `016.png` normal: Settings › Your data › Transfer between devices
-  - Transfer between devices: opened Move your data
-  - Save to a folder: opened another app or Android's own screen
-  - Share: opened another app or Android's own screen
-- `017.png` normal: Settings › Your data › Transfer between devices › Send to a device nearby (over the page)
-  - Send to a device nearby: opened a dialog
-  - From a file: opened another app or Android's own screen
-  - What's stored: did nothing on screen
-- `018.png` normal: Settings › Backups
-  - Backups: opened Backups
-  - Backup folder, Not chosen: opened another app or Android's own screen
-- `019.png` normal: Settings › Backups › How often, Off (over the page)
-  - How often, Off: opened a dialog
-- `020.png` normal: Settings › Backups › Keep, The newest 7 (a list of 9)
-  - Keep, The newest 7: opened a list of 9 choices
-- `021.png` normal: Settings › Backups › Password for backups (switched)
-  - Password for backups: switched on, then back
-- `022.png` normal: Settings › Backups › Back up now, Never (over the page)
-  - Back up now, Never: changed the page
-- `023.png` normal: Settings › Recycle bin
-  - Recycle bin: opened Recycle bin
-- `024.png` normal: Settings › Recycle bin › Use the recycle bin (switched)
-  - Use the recycle bin: switched (no change shown), then back
-- `025.png` normal: Settings › Tabs
-  - Tabs: opened Tabs
-- `026.png` normal: Settings › Tabs › Show the Calls tab (switched)
-  - Show the Calls tab: switched on, then back
-- `027.png` normal: Settings › Tabs › Show the Contacts tab (switched)
-  - Show the Contacts tab: switched on, then back
-- `028.png` normal: Settings › Tabs › Open on, The tab used last (over the page)
-  - Open on, The tab used last: opened a dialog
-- `029.png` normal: Settings › Calls and dialpad
-  - Calls and dialpad: opened Calls and dialpad
-- `030.png` normal: Settings › Calls and dialpad › Show "Needs you" (switched)
-  - Show "Needs you": switched on, then back
-- `031.png` normal: Settings › Calls and dialpad › Group calls from the same person (switched)
-  - Group calls from the same person: switched on, then back
-- `032.png` normal: Settings › Calls and dialpad › Ask before calling (switched)
-  - Ask before calling: switched on, then back
-- `033.png` normal: Settings › Calls and dialpad › Turn the screen off at your ear (switched)
-  - Turn the screen off at your ear: switched on, then back
-- `034.png` normal: Settings › Calls and dialpad › Tap to answer (switched)
-  - Tap to answer: switched on, then back
-- `035.png` normal: Settings › Calls and dialpad › Incoming calls full screen (switched)
-  - Incoming calls full screen: switched on, then back
-  - Speed dial: did nothing on screen
-- `036.png` normal: Settings › Calls and dialpad › Open the dialpad when the app opens (switched)
-  - Open the dialpad when the app opens: switched on, then back
-- `037.png` normal: Settings › Calls and dialpad › Hide dialpad numbers (switched)
-  - Hide dialpad numbers: switched on, then back
-- `038.png` normal: Settings › Calls and dialpad › Vibrate on key press (switched)
-  - Vibrate on key press: switched on, then back
-- `039.png` normal: Settings › Calls and dialpad › Key tones (switched)
-  - Key tones: switched (no change shown), then back
-- `040.png` normal: Settings › Voicemail
-  - Voicemail: opened Voicemail
-- `041.png` normal: Settings › Voicemail › Voicemail messages
-  - Voicemail messages: opened Voicemail messages
-- `042.png` normal: Settings › Contacts
-  - Contacts: opened Contacts
-- `043.png` normal: Settings › Contacts › Tapping a contact, Opens their page (over the page)
-  - Tapping a contact, Opens their page: opened a dialog
-  - Import contacts from a file: opened another app or Android's own screen
-- `044.png` normal: Settings › Contacts › Merge duplicate contacts (switched)
-  - Merge duplicate contacts: switched on, then back
-- `045.png` normal: Settings › Contacts › Show private contacts (switched)
-  - Show private contacts: switched on, then back
-- `046.png` normal: Settings › Contacts › Start names with surname (switched)
-  - Start names with surname: switched on, then back
-- `047.png` normal: Settings › Contacts › Format phone numbers (switched)
-  - Format phone numbers: switched on, then back
-- `048.png` normal: Settings › Contacts › Only contacts with numbers (switched)
-  - Only contacts with numbers: switched on, then back
-- `049.png` normal: Settings › Contacts › Show contact photos (switched)
-  - Show contact photos: switched on, then back
-- `050.png` normal: Settings › Contacts › Show numbers in the list (switched)
-  - Show numbers in the list: switched on, then back
-- `051.png` normal: Settings › Contacts › Emergency contacts
-  - Emergency contacts: opened Emergency contacts
-  - Your phone's emergency information: opened another app or Android's own screen
-- `052.png` normal: Settings › Contacts › Birthdays in Plenty Calendar (over the page)
-  - Birthdays in Plenty Calendar: opened a dialog
-- `053.png` normal: Settings › Contacts › Find duplicates
-  - Find duplicates: opened Find duplicates
-  - Blocking and scams: did nothing on screen
-- `054.png` normal: Settings › Accounts
-  - Accounts: opened Accounts
-- `055.png` normal: Settings › Accounts › This phone, 0 shown (over the page)
-  - This phone, 0 shown: changed the page
-- `056.png` normal: Settings › Accounts › This phone, Hidden (over the page)
-  - This phone, Hidden: changed the page
-- `057.png` normal: Settings › Accounts › New contacts go to, This phone (over the page)
-  - New contacts go to, This phone: opened a dialog
-- `058.png` normal: Settings › Notifications
-  - Notifications: opened Notifications
-  - Notification settings: opened another app or Android's own screen
-- `059.png` normal: Settings › Permissions
-  - Permissions: opened Permissions
-  - Contacts, Not allowed: opened another app or Android's own screen
-  - Phone, Not allowed: opened another app or Android's own screen
-  - Notifications, Allowed: opened another app or Android's own screen
-  - App permissions: opened another app or Android's own screen
-- `060.png` normal: Settings › Make it yours
-  - Make it yours: opened Make it yours
-- `061.png` normal: Settings › Make it yours › Theme, True black (over the page)
-  - Theme, True black: opened a dialog
-- `062.png` normal: Settings › Make it yours › App colour (a list of 10)
-  - App colour: opened a list of 10 choices
-  - Accent: did nothing on screen
-- `063.png` normal: Settings › Make it yours › Same colours in every Plenty app (switched)
-  - Same colours in every Plenty app: switched on, then back
-- `064.png` normal: Settings › Make it yours › Style, Plenty (over the page)
-  - Style, Plenty: opened a dialog
-- `065.png` normal: Settings › Make it yours › Corners, Round (over the page)
-  - Corners, Round: opened a dialog
-- `066.png` normal: Settings › Make it yours › Spacing, Normal (over the page)
-  - Spacing, Normal: opened a dialog
-- `067.png` normal: Settings › Make it yours › Names under the tabs, Always (over the page)
-  - Names under the tabs, Always: opened a dialog
-- `068.png` normal: Settings › Accessibility
-  - Accessibility: opened Accessibility
-- `069.png` normal: Settings › Accessibility › Text size, Normal (over the page)
-  - Text size, Normal: opened a dialog
-- `070.png` normal: Settings › Accessibility › Bold text. Heavier letters everywhere, easier to read. (switched)
-  - Bold text. Heavier letters everywhere, easier to read.: switched on, then back
-- `071.png` normal: Settings › Accessibility › Bold text (switched)
-  - Bold text: switched on, then back
-- `072.png` normal: Settings › Accessibility › High contrast (switched)
-  - High contrast: switched on, then back
-- `073.png` normal: Settings › Accessibility › Easier reading spacing. More space between letters and lines. Can help with dyslexia. (switched)
-  - Easier reading spacing. More space between letters and lines. Can help with dyslexia.: switched on, then back
-- `074.png` normal: Settings › Accessibility › Easier reading spacing (switched)
-  - Easier reading spacing: switched on, then back
-- `075.png` normal: Settings › Accessibility › Show ticks on switches (switched)
-  - Show ticks on switches: switched on, then back
-- `076.png` normal: Settings › Accessibility › Bigger buttons. Every button, tab and row at least finger-sized. (switched)
-  - Bigger buttons. Every button, tab and row at least finger-sized.: switched on, then back
-- `077.png` normal: Settings › Accessibility › Bigger buttons (switched)
-  - Bigger buttons: switched on, then back
-- `078.png` normal: Settings › Accessibility › No swiping. Nothing happens by swiping; use the buttons instead. (switched)
-  - No swiping. Nothing happens by swiping; use the buttons instead.: switched on, then back
-- `079.png` normal: Settings › Accessibility › No swiping (switched)
-  - No swiping: switched on, then back
-- `080.png` normal: Settings › Accessibility › Less motion (switched)
-  - Less motion: switched on, then back
-- `081.png` normal: Settings › Accessibility › Messages stay longer. Short messages at the bottom of the screen stay longer. (switched)
-  - Messages stay longer. Short messages at the bottom of the screen stay longer.: switched on, then back
-- `082.png` normal: Settings › Accessibility › Messages stay longer (switched)
-  - Messages stay longer: switched on, then back
-  - Phone's accessibility settings: opened another app or Android's own screen
-- `083.png` normal: Settings › Language and region
-  - Language and region: opened Language and region
-- `084.png` normal: Settings › Language and region › Language, English (over the page)
-  - Language, English: opened a dialog
-- `085.png` normal: Settings › Language and region › Region, As the phone: Australia (a list of 9)
-  - Region, As the phone: Australia: opened a list of 9 choices
-- `086.png` normal: Settings › Language and region › Format
-  - Format: opened Format
-- `087.png` normal: Settings › Language and region › Format › Units, Region default: Metric (over the page)
-  - Units, Region default: Metric: opened a dialog
-- `088.png` normal: Settings › Language and region › Format › Temperature, Region default: Celsius (°C) (over the page)
-  - Temperature, Region default: Celsius (°C): opened a dialog
-- `089.png` normal: Settings › Language and region › Format › Currency, Region default: AUD (a list of 9)
-  - Currency, Region default: AUD: opened a list of 9 choices
-- `090.png` normal: Settings › Language and region › Format › Thousands marks, $1,234.00 (over the page)
-  - Thousands marks, $1,234.00: opened a dialog
-- `091.png` normal: Settings › Language and region › Format › Energy, Region default: Kilojoules (kJ) (over the page)
-  - Energy, Region default: Kilojoules (kJ): opened a dialog
-  - Date format, Region default: 21/12/2026: did nothing on screen
-- `092.png` normal: Settings › Language and region › Format › Time format, Region default: 12-hour (over the page)
-  - Time format, Region default: 12-hour: opened a dialog
-- `093.png` normal: Settings › Language and region › Format › First day of the week, Region default: Monday (over the page)
-  - First day of the week, Region default: Monday: opened a dialog
-- `094.png` normal: Settings › Format
-  - Format: opened Format
-- `095.png` normal: Settings › Privacy and security
-  - Privacy and security: opened Privacy and security
-- `096.png` normal: Settings › Privacy and security › App lock, Off (a list of 16)
-  - App lock, Off: opened a list of 16 choices
-- `097.png` normal: Settings › Privacy and security › Hide from screenshots (switched)
-  - Hide from screenshots: switched on, then back
-- `098.png` normal: Settings › Help
-  - Help: opened Help
-- `099.png` normal: Settings › Help › How do I make Talk my phone and texting app? (over the page)
-  - How do I make Talk my phone and texting app?: changed the page
-- `100.png` normal: Settings › Help › Where are my calls, texts and contacts? (over the page)
-  - Where are my calls, texts and contacts?: changed the page
-- `101.png` normal: Settings › Help › How does the scam check work? (over the page)
-  - How does the scam check work?: changed the page
-- `102.png` normal: Settings › Help › Why can't I play my voicemail here? (over the page)
-  - Why can't I play my voicemail here?: changed the page
-- `103.png` normal: Settings › Help › Is it really free? What's the catch? (over the page)
-  - Is it really free? What's the catch?: changed the page
-- `104.png` normal: Settings › Help › Do I need a server or an account? (over the page)
-  - Do I need a server or an account?: changed the page
-- `105.png` normal: Settings › Help › How do I keep my things safe? (over the page)
-  - How do I keep my things safe?: changed the page
-- `106.png` normal: Settings › Help › How do I get updates? (over the page)
-  - How do I get updates?: changed the page
-  - More help on the web: did nothing on screen
-  - About: did nothing on screen
-  - Plenty Software: opened another app or Android's own screen
+  - (Android asked for the camera: Don't allow)
+  - (Android asked for the camera: Don't allow)
+  - (Android asked for the camera: Don't allow)
+  - (Android asked for the camera: Don't allow)
+  - (Android asked for the camera: Don't allow)
+  - (Android asked for the camera: Don't allow)
+  - (Android asked for the camera: Don't allow)
+  - PROBLEM: normal: Join Plenty Connect › Scan the QR code with the camera refused (or none) didn't say so (picture 006.png)
+  - PROBLEM: normal: Join Plenty Connect › with the camera refused (or none), Paste and Join weren't there (picture 007.png)
+  - Join Plenty Connect: Scan and Paste together; backed out to 
+- `008.png` normal: first open 1
+- `009.png` normal: main screen
+  - PROBLEM: normal: no Settings button on the main screen (picture 010.png)
+- `011.png` normal: first open 1
+- `012.png` normal: first open 1
