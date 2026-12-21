@@ -1,0 +1,216 @@
+# Screens check: org.plentysoftware.contacts.debug
+
+## Problems
+
+None.
+
+The app's language: en-AU.
+
+## normal
+
+- `001.png` normal: first open 1
+- `002.png` normal: first open 2
+- `003.png` normal: Join Plenty Connect
+- `004.png` normal: Join Plenty Connect › why the camera
+  - (Android asked for the camera: Don't allow)
+- `005.png` normal: Join Plenty Connect, the camera refused or none
+  - Join Plenty Connect: Scan and Paste together; backed out to Plenty Connect
+- `006.png` normal: main screen
+- `007.png` normal: Settings
+- `008.png` normal: Settings › Plenty Connect
+  - Plenty Connect: opened Plenty Connect
+- `009.png` normal: Settings › Plenty Connect › Join Plenty Connect
+  - Join Plenty Connect: opened Join Plenty Connect (walked on its own above), then back
+- `010.png` normal: Settings › Other ways to sync
+  - Other ways to sync: opened Other ways to sync
+- `011.png` normal: Settings › Other ways to sync › Sync with another device, Off
+  - Sync with another device, Off: opened Sync with another device
+- `012.png` normal: Settings › Other ways to sync › Sync with another device, Off › Pair a device
+  - Pair a device: opened Pair a device
+- `013.png` normal: Settings › Other ways to sync › Sync through a folder, Off
+  - Sync through a folder, Off: opened Sync through a folder
+  - Choose folder, None: opened another app or Android's own screen
+  - Lock the sync files, With the backup password: did nothing on screen
+- `014.png` normal: Settings › Your data
+  - Your data: opened Your data
+  - Choose what to export: opened another app or Android's own screen
+  - Choose what to import: opened another app or Android's own screen
+- `015.png` normal: Settings › Your data › Transfer between devices
+  - Transfer between devices: opened Move your data
+  - Save to a folder: opened another app or Android's own screen
+  - Share: opened another app or Android's own screen
+- `016.png` normal: Settings › Your data › Transfer between devices › Send to a device nearby (over the page)
+  - Send to a device nearby: opened a dialog
+  - From a file: opened another app or Android's own screen
+  - What's stored: did nothing on screen
+- `017.png` normal: Settings › Backups
+  - Backups: opened Backups
+  - Backup folder, Not chosen: opened another app or Android's own screen
+- `018.png` normal: Settings › Backups › How often, Off (over the page)
+  - How often, Off: opened a dialog
+- `019.png` normal: Settings › Backups › Keep, The newest 7 (a list of 9)
+  - Keep, The newest 7: opened a list of 9 choices
+- `020.png` normal: Settings › Backups › Password for backups (switched)
+  - Password for backups: switched on, then back
+- `021.png` normal: Settings › Backups › Back up now, Never (over the page)
+  - Back up now, Never: changed the page
+- `022.png` normal: Settings › Recycle bin
+  - Recycle bin: opened Recycle bin
+- `023.png` normal: Settings › Recycle bin › Use the recycle bin (switched)
+  - Use the recycle bin: switched (no change shown), then back
+- `024.png` normal: Settings › Contacts
+  - Contacts: opened Contacts
+- `025.png` normal: Settings › Contacts › Tapping a contact, Opens their page (over the page)
+  - Tapping a contact, Opens their page: opened a dialog
+- `026.png` normal: Settings › Contacts › Use nickname first (switched)
+  - Use nickname first: switched on, then back
+- `027.png` normal: Settings › Contacts › Name to show, First name (over the page)
+  - Name to show, First name: opened a dialog
+  - Import contacts from a file: opened another app or Android's own screen
+- `028.png` normal: Settings › Contacts › Merge duplicate contacts (switched)
+  - Merge duplicate contacts: switched on, then back
+- `029.png` normal: Settings › Contacts › Show private contacts (switched)
+  - Show private contacts: switched (no change shown), then back
+- `030.png` normal: Settings › Contacts › Start names with surname (switched)
+  - Start names with surname: switched on, then back
+- `031.png` normal: Settings › Contacts › Format phone numbers (switched)
+  - Format phone numbers: switched on, then back
+- `032.png` normal: Settings › Contacts › Only contacts with numbers (switched)
+  - Only contacts with numbers: switched on, then back
+- `033.png` normal: Settings › Contacts › Show contact photos (switched)
+  - Show contact photos: switched on, then back
+- `034.png` normal: Settings › Contacts › Show numbers in the list (switched)
+  - Show numbers in the list: switched on, then back
+- `035.png` normal: Settings › Contacts › Emergency contacts
+  - Emergency contacts: opened Emergency contacts
+  - Your phone's emergency information: opened another app or Android's own screen
+  - Birthdays in Plenty Calendar: did nothing on screen
+- `036.png` normal: Settings › Contacts › Find duplicates
+  - Find duplicates: opened Find duplicates
+- `037.png` normal: Settings › Blocking and scams
+  - Blocking and scams: opened Blocking and scams
+- `038.png` normal: Settings › Blocking and scams › Blocked numbers
+  - Blocked numbers: opened Blocked numbers
+  - Import blocked numbers: opened another app or Android's own screen
+- `039.png` normal: Settings › Blocking and scams › Block numbers not in contacts (switched)
+  - Block numbers not in contacts: switched on, then back
+- `040.png` normal: Settings › Blocking and scams › Block hidden numbers (switched)
+  - Block hidden numbers: switched on, then back
+- `041.png` normal: Settings › Accounts
+  - Accounts: opened Accounts
+- `042.png` normal: Settings › Accounts › This phone, 0 shown (over the page)
+  - This phone, 0 shown: changed the page
+- `043.png` normal: Settings › Accounts › This phone, Hidden (over the page)
+  - This phone, Hidden: changed the page
+- `044.png` normal: Settings › Accounts › New contacts go to, This phone (over the page)
+  - New contacts go to, This phone: opened a dialog
+- `045.png` normal: Settings › Notifications
+  - Notifications: opened Notifications
+  - Notification settings: opened another app or Android's own screen
+- `046.png` normal: Settings › Permissions
+  - Permissions: opened Permissions
+  - Contacts, Not allowed: opened another app or Android's own screen
+  - Notifications, Allowed: opened another app or Android's own screen
+  - App permissions: opened another app or Android's own screen
+- `047.png` normal: Settings › Make it yours
+  - Make it yours: opened Make it yours
+- `048.png` normal: Settings › Make it yours › Theme, True black (over the page)
+  - Theme, True black: opened a dialog
+- `049.png` normal: Settings › Make it yours › App colour (a list of 10)
+  - App colour: opened a list of 10 choices
+  - Accent: did nothing on screen
+- `050.png` normal: Settings › Make it yours › Same colours in every Plenty app (switched)
+  - Same colours in every Plenty app: switched on, then back
+- `051.png` normal: Settings › Make it yours › Style, Plenty (over the page)
+  - Style, Plenty: opened a dialog
+- `052.png` normal: Settings › Make it yours › Corners, Round (over the page)
+  - Corners, Round: opened a dialog
+- `053.png` normal: Settings › Make it yours › Spacing, Normal (over the page)
+  - Spacing, Normal: opened a dialog
+- `054.png` normal: Settings › Accessibility
+  - Accessibility: opened Accessibility
+- `055.png` normal: Settings › Accessibility › Text size, Normal (over the page)
+  - Text size, Normal: opened a dialog
+- `056.png` normal: Settings › Accessibility › Bold text. Heavier letters everywhere, easier to read. (switched)
+  - Bold text. Heavier letters everywhere, easier to read.: switched on, then back
+- `057.png` normal: Settings › Accessibility › Bold text (switched)
+  - Bold text: switched on, then back
+- `058.png` normal: Settings › Accessibility › High contrast (switched)
+  - High contrast: switched on, then back
+- `059.png` normal: Settings › Accessibility › Easier reading spacing. More space between letters and lines. Can help with dyslexia. (switched)
+  - Easier reading spacing. More space between letters and lines. Can help with dyslexia.: switched on, then back
+- `060.png` normal: Settings › Accessibility › Easier reading spacing (switched)
+  - Easier reading spacing: switched on, then back
+- `061.png` normal: Settings › Accessibility › Show ticks on switches (switched)
+  - Show ticks on switches: switched on, then back
+- `062.png` normal: Settings › Accessibility › Bigger buttons. Every button, tab and row at least finger-sized. (switched)
+  - Bigger buttons. Every button, tab and row at least finger-sized.: switched on, then back
+- `063.png` normal: Settings › Accessibility › Bigger buttons (switched)
+  - Bigger buttons: switched on, then back
+- `064.png` normal: Settings › Accessibility › No swiping. Nothing happens by swiping; use the buttons instead. (switched)
+  - No swiping. Nothing happens by swiping; use the buttons instead.: switched on, then back
+- `065.png` normal: Settings › Accessibility › No swiping (switched)
+  - No swiping: switched on, then back
+- `066.png` normal: Settings › Accessibility › Less motion (switched)
+  - Less motion: switched on, then back
+- `067.png` normal: Settings › Accessibility › Messages stay longer. Short messages at the bottom of the screen stay longer. (switched)
+  - Messages stay longer. Short messages at the bottom of the screen stay longer.: switched on, then back
+- `068.png` normal: Settings › Accessibility › Messages stay longer (switched)
+  - Messages stay longer: switched (no change shown), then back
+  - Phone's accessibility settings: opened another app or Android's own screen
+- `069.png` normal: Settings › Language and region
+  - Language and region: opened Language and region
+- `070.png` normal: Settings › Language and region › Language, English (over the page)
+  - Language, English: opened a dialog
+- `071.png` normal: Settings › Language and region › Region, As the phone: Australia (a list of 9)
+  - Region, As the phone: Australia: opened a list of 9 choices
+- `072.png` normal: Settings › Language and region › Format
+  - Format: opened Format
+- `073.png` normal: Settings › Language and region › Format › Units, Region default: Metric (over the page)
+  - Units, Region default: Metric: opened a dialog
+- `074.png` normal: Settings › Language and region › Format › Temperature, Region default: Celsius (°C) (over the page)
+  - Temperature, Region default: Celsius (°C): opened a dialog
+- `075.png` normal: Settings › Language and region › Format › Currency, Region default: AUD (a list of 9)
+  - Currency, Region default: AUD: opened a list of 9 choices
+- `076.png` normal: Settings › Language and region › Format › Thousands marks, $1,234.00 (over the page)
+  - Thousands marks, $1,234.00: opened a dialog
+- `077.png` normal: Settings › Language and region › Format › Energy, Region default: Kilojoules (kJ) (over the page)
+  - Energy, Region default: Kilojoules (kJ): opened a dialog
+  - Date format, Region default: 21/12/2026: did nothing on screen
+- `078.png` normal: Settings › Language and region › Format › Time format, Region default: 12-hour (over the page)
+  - Time format, Region default: 12-hour: opened a dialog
+- `079.png` normal: Settings › Language and region › Format › First day of the week, Region default: Monday (over the page)
+  - First day of the week, Region default: Monday: opened a dialog
+- `080.png` normal: Settings › Format
+  - Format: opened Format
+- `081.png` normal: Settings › Privacy and security
+  - Privacy and security: opened Privacy and security
+- `082.png` normal: Settings › Privacy and security › App lock, Off (a list of 16)
+  - App lock, Off: opened a list of 16 choices
+- `083.png` normal: Settings › Privacy and security › Hide from screenshots (switched)
+  - Hide from screenshots: switched on, then back
+- `084.png` normal: Settings › Help
+  - Help: opened Help
+- `085.png` normal: Settings › Help › How do I make Talk my phone and texting app? (over the page)
+  - How do I make Talk my phone and texting app?: changed the page
+- `086.png` normal: Settings › Help › Where are my calls, texts and contacts? (over the page)
+  - Where are my calls, texts and contacts?: changed the page
+- `087.png` normal: Settings › Help › Is it really free? What's the catch? (over the page)
+  - Is it really free? What's the catch?: changed the page
+- `088.png` normal: Settings › Help › Do I need a server or an account? (over the page)
+  - Do I need a server or an account?: changed the page
+- `089.png` normal: Settings › Help › How do I keep my things safe? (over the page)
+  - How do I keep my things safe?: changed the page
+- `090.png` normal: Settings › Help › How do I get updates? (over the page)
+  - How do I get updates?: changed the page
+  - More help on the web: opened another app or Android's own screen
+- `091.png` normal: Settings › About
+  - About: opened About
+- `092.png` normal: Settings › About › App version, 0.24.0 (over the page)
+  - App version, 0.24.0: changed the page
+- `093.png` normal: Settings › About › Core version, 0.34.0 (over the page)
+  - Core version, 0.34.0: changed the page
+  - Made by, Plenty Software: opened another app or Android's own screen
+  - What's new: opened another app or Android's own screen
+  - Privacy: opened another app or Android's own screen
+  - Plenty Software: opened another app or Android's own screen
