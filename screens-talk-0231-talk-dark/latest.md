@@ -1,28 +1,15 @@
 # screens-talk-0231-talk-dark: success
 
-- commit: 59706d83d12c45dae509ab904051c1da2db50787
+- commit: ba922b4684e35c14becb579ff7ed1999be7b7c0b
 - ref: talk-0231
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50744216794
-- time: 2026-12-21T07:34:49Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50760974649
+- time: 2026-12-21T09:35:06Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
-walk: dark: Settings › Calls and dialpad › Incoming calls full screen
-walk: dark: Settings › Calls and dialpad › Speed dial
-walk: dark: Settings › Calls and dialpad › Speed dial › Set
-walk: dark: Settings › Calls and dialpad › Speed dial › 2, Not set
-walk: dark: Settings › Calls and dialpad › Speed dial › 3, Not set
-walk: dark: Settings › Calls and dialpad › Speed dial › 4, Not set
-walk: dark: Settings › Calls and dialpad › Speed dial › 5, Not set
-walk: dark: Settings › Calls and dialpad › Speed dial › 6, Not set
-walk: dark: Settings › Calls and dialpad › Speed dial › 7, Not set
-walk: dark: Settings › Calls and dialpad › Speed dial › 8, Not set
-walk: dark: Settings › Calls and dialpad › Speed dial › 9, Not set
-walk: dark: Settings › Calls and dialpad › Open the dialpad when the app opens
-walk: dark: Settings › Calls and dialpad › Hide dialpad numbers
 walk: dark: Settings › Calls and dialpad › Vibrate on key press
 walk: dark: Settings › Calls and dialpad › Key tones
 walk: dark: Settings › Voicemail
@@ -48,6 +35,19 @@ walk: dark: Settings › Messages › Archived conversations
 walk: dark: Settings › Messages › Keep chats archived
 walk: dark: Settings › Messages › Use the recycle bin
 walk: dark: Settings › Contacts
+walk: dark: Settings › Contacts › Tapping a contact, Opens their page
+walk: dark: Settings › Contacts › Import contacts from a file
+walk: dark: Settings › Contacts › Merge duplicate contacts
+walk: dark: Settings › Contacts › Show private contacts
+walk: dark: Settings › Contacts › Start names with surname
+walk: dark: Settings › Contacts › Format phone numbers
+walk: dark: Settings › Contacts › Only contacts with numbers
+walk: dark: Settings › Contacts › Show contact photos
+walk: dark: Settings › Contacts › Show numbers in the list
+walk: dark: Settings › Contacts › Emergency contacts
+walk: dark: Settings › Contacts › Emergency contacts › Your phone's emergency information
+walk: dark: Settings › Contacts › Birthdays in Plenty Calendar
+walk: dark: Settings › Contacts › Find duplicates
 walk: dark: Settings › Blocking and scams
 walk: dark: Settings › Blocking and scams › Blocked numbers
 walk: dark: Settings › Blocking and scams › Import blocked numbers
@@ -122,7 +122,7 @@ walk: dark: Settings › About › Made by, Plenty Software
 walk: dark: Settings › About › What's new
 walk: dark: Settings › About › Privacy
 walk: dark: Settings › Plenty Software
-135 screenshots, 0 problems: out/report.md
+148 screenshots, 0 problems: out/report.md
 OK
 call step: call-ringing.png
 OK
