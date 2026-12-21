@@ -162,163 +162,143 @@ The app's language: en-AU.
   - Keep chats archived: switched on, then back
 - `075.png` normal: Settings › Messages › Use the recycle bin (switched)
   - Use the recycle bin: switched on, then back
-- `076.png` normal: Settings › Contacts
-  - Contacts: opened Contacts
-- `077.png` normal: Settings › Contacts › Tapping a contact, Opens their page (over the page)
-  - Tapping a contact, Opens their page: opened a dialog
-  - Import contacts from a file: opened another app or Android's own screen
-- `078.png` normal: Settings › Contacts › Merge duplicate contacts (switched)
-  - Merge duplicate contacts: switched on, then back
-- `079.png` normal: Settings › Contacts › Show private contacts (switched)
-  - Show private contacts: switched on, then back
-- `080.png` normal: Settings › Contacts › Start names with surname (switched)
-  - Start names with surname: switched on, then back
-- `081.png` normal: Settings › Contacts › Format phone numbers (switched)
-  - Format phone numbers: switched on, then back
-- `082.png` normal: Settings › Contacts › Only contacts with numbers (switched)
-  - Only contacts with numbers: switched on, then back
-- `083.png` normal: Settings › Contacts › Show contact photos (switched)
-  - Show contact photos: switched on, then back
-- `084.png` normal: Settings › Contacts › Show numbers in the list (switched)
-  - Show numbers in the list: switched on, then back
-- `085.png` normal: Settings › Contacts › Emergency contacts
-  - Emergency contacts: opened Emergency contacts
-  - Your phone's emergency information: opened another app or Android's own screen
-- `086.png` normal: Settings › Contacts › Birthdays in Plenty Calendar (over the page)
-  - Birthdays in Plenty Calendar: opened a dialog
-- `087.png` normal: Settings › Contacts › Find duplicates
-  - Find duplicates: opened Find duplicates
-- `088.png` normal: Settings › Blocking and scams
+  - Contacts: did nothing on screen
+- `076.png` normal: Settings › Blocking and scams
   - Blocking and scams: opened Blocking and scams
-- `089.png` normal: Settings › Blocking and scams › Blocked numbers
+- `077.png` normal: Settings › Blocking and scams › Blocked numbers
   - Blocked numbers: opened Blocked numbers
   - Import blocked numbers: opened another app or Android's own screen
-- `090.png` normal: Settings › Blocking and scams › Blocked words
+- `078.png` normal: Settings › Blocking and scams › Blocked words
   - Blocked words: opened Blocked words
-- `091.png` normal: Settings › Blocking and scams › Blocked words › Block (over the page)
+- `079.png` normal: Settings › Blocking and scams › Blocked words › Block (over the page)
   - Block: changed the page
-- `092.png` normal: Settings › Blocking and scams › Block numbers not in contacts (switched)
+- `080.png` normal: Settings › Blocking and scams › Block numbers not in contacts (switched)
   - Block numbers not in contacts: switched on, then back
-- `093.png` normal: Settings › Blocking and scams › Block hidden numbers (switched)
+- `081.png` normal: Settings › Blocking and scams › Block hidden numbers (switched)
   - Block hidden numbers: switched on, then back
-- `094.png` normal: Settings › Blocking and scams › Silence unknown callers (switched)
+- `082.png` normal: Settings › Blocking and scams › Silence unknown callers (switched)
   - Silence unknown callers: switched on, then back
-- `095.png` normal: Settings › Blocking and scams › Check calls and texts for scams (switched)
+- `083.png` normal: Settings › Blocking and scams › Check calls and texts for scams (switched)
   - Check calls and texts for scams: switched (no change shown), then back
-- `096.png` normal: Settings › Blocking and scams › Send scam numbers to voicemail (switched)
+- `084.png` normal: Settings › Blocking and scams › Send scam numbers to voicemail (switched)
   - Send scam numbers to voicemail: switched on, then back
-- `097.png` normal: Settings › Accounts
+- `085.png` normal: Settings › Accounts
   - Accounts: opened Accounts
-- `098.png` normal: Settings › Accounts › This phone, 0 shown (over the page)
+- `086.png` normal: Settings › Accounts › This phone, 0 shown (over the page)
   - This phone, 0 shown: changed the page
-- `099.png` normal: Settings › Accounts › This phone, Hidden (over the page)
+- `087.png` normal: Settings › Accounts › This phone, Hidden (over the page)
   - This phone, Hidden: changed the page
-- `100.png` normal: Settings › Accounts › New contacts go to, This phone (over the page)
+- `088.png` normal: Settings › Accounts › New contacts go to, This phone (over the page)
   - New contacts go to, This phone: opened a dialog
-- `101.png` normal: Settings › Notifications
+- `089.png` normal: Settings › Notifications
   - Notifications: opened Notifications
-- `102.png` normal: Settings › Notifications › Sounds for people and groups
+- `090.png` normal: Settings › Notifications › Sounds for people and groups
   - Sounds for people and groups: opened Sounds for people and groups
-- `103.png` normal: Settings › Notifications › Muted conversations
+- `091.png` normal: Settings › Notifications › Muted conversations
   - Muted conversations: opened Muted conversations
   - Notification settings: opened another app or Android's own screen
-  - Permissions: did nothing on screen
-- `104.png` normal: Settings › Make it yours
+- `092.png` normal: Settings › Permissions
+  - Permissions: opened Permissions
+  - Contacts, Not allowed: opened another app or Android's own screen
+  - Phone, Not allowed: opened another app or Android's own screen
+  - Texts, Not allowed: opened another app or Android's own screen
+  - Notifications, Allowed: opened another app or Android's own screen
+  - App permissions: opened another app or Android's own screen
+- `093.png` normal: Settings › Make it yours
   - Make it yours: opened Make it yours
-- `105.png` normal: Settings › Make it yours › Theme, True black (over the page)
+- `094.png` normal: Settings › Make it yours › Theme, True black (over the page)
   - Theme, True black: opened a dialog
-- `106.png` normal: Settings › Make it yours › App colour (a list of 10)
+- `095.png` normal: Settings › Make it yours › App colour (a list of 10)
   - App colour: opened a list of 10 choices
   - Accent: did nothing on screen
-- `107.png` normal: Settings › Make it yours › Same colours in every Plenty app (switched)
+- `096.png` normal: Settings › Make it yours › Same colours in every Plenty app (switched)
   - Same colours in every Plenty app: switched on, then back
-- `108.png` normal: Settings › Make it yours › Style, Plenty (over the page)
+- `097.png` normal: Settings › Make it yours › Style, Plenty (over the page)
   - Style, Plenty: opened a dialog
-- `109.png` normal: Settings › Make it yours › Corners, Round (over the page)
-  - Corners, Round: opened a dialog
-- `110.png` normal: Settings › Make it yours › Spacing, Normal (over the page)
+  - Corners, Round: did nothing on screen
+- `098.png` normal: Settings › Make it yours › Spacing, Normal (over the page)
   - Spacing, Normal: opened a dialog
-- `111.png` normal: Settings › Make it yours › Names under the tabs, Always (over the page)
+- `099.png` normal: Settings › Make it yours › Names under the tabs, Always (over the page)
   - Names under the tabs, Always: opened a dialog
-- `112.png` normal: Settings › Accessibility
+- `100.png` normal: Settings › Accessibility
   - Accessibility: opened Accessibility
-- `113.png` normal: Settings › Accessibility › Text size, Normal (over the page)
+- `101.png` normal: Settings › Accessibility › Text size, Normal (over the page)
   - Text size, Normal: opened a dialog
-- `114.png` normal: Settings › Accessibility › Bold text. Heavier letters everywhere, easier to read. (switched)
+- `102.png` normal: Settings › Accessibility › Bold text. Heavier letters everywhere, easier to read. (switched)
   - Bold text. Heavier letters everywhere, easier to read.: switched on, then back
-- `115.png` normal: Settings › Accessibility › Bold text (switched)
+- `103.png` normal: Settings › Accessibility › Bold text (switched)
   - Bold text: switched on, then back
-- `116.png` normal: Settings › Accessibility › High contrast (switched)
+- `104.png` normal: Settings › Accessibility › High contrast (switched)
   - High contrast: switched on, then back
-- `117.png` normal: Settings › Accessibility › Easier reading spacing. More space between letters and lines. Can help with dyslexia. (switched)
+- `105.png` normal: Settings › Accessibility › Easier reading spacing. More space between letters and lines. Can help with dyslexia. (switched)
   - Easier reading spacing. More space between letters and lines. Can help with dyslexia.: switched on, then back
-- `118.png` normal: Settings › Accessibility › Easier reading spacing (switched)
+- `106.png` normal: Settings › Accessibility › Easier reading spacing (switched)
   - Easier reading spacing: switched on, then back
-- `119.png` normal: Settings › Accessibility › Show ticks on switches (switched)
+- `107.png` normal: Settings › Accessibility › Show ticks on switches (switched)
   - Show ticks on switches: switched on, then back
-- `120.png` normal: Settings › Accessibility › Bigger buttons. Every button, tab and row at least finger-sized. (switched)
+- `108.png` normal: Settings › Accessibility › Bigger buttons. Every button, tab and row at least finger-sized. (switched)
   - Bigger buttons. Every button, tab and row at least finger-sized.: switched on, then back
-- `121.png` normal: Settings › Accessibility › Bigger buttons (switched)
+- `109.png` normal: Settings › Accessibility › Bigger buttons (switched)
   - Bigger buttons: switched on, then back
-- `122.png` normal: Settings › Accessibility › No swiping. Nothing happens by swiping; use the buttons instead. (switched)
+- `110.png` normal: Settings › Accessibility › No swiping. Nothing happens by swiping; use the buttons instead. (switched)
   - No swiping. Nothing happens by swiping; use the buttons instead.: switched on, then back
-- `123.png` normal: Settings › Accessibility › No swiping (switched)
+- `111.png` normal: Settings › Accessibility › No swiping (switched)
   - No swiping: switched on, then back
-- `124.png` normal: Settings › Accessibility › Less motion (switched)
+- `112.png` normal: Settings › Accessibility › Less motion (switched)
   - Less motion: switched on, then back
-- `125.png` normal: Settings › Accessibility › Messages stay longer. Short messages at the bottom of the screen stay longer. (switched)
+- `113.png` normal: Settings › Accessibility › Messages stay longer. Short messages at the bottom of the screen stay longer. (switched)
   - Messages stay longer. Short messages at the bottom of the screen stay longer.: switched on, then back
-- `126.png` normal: Settings › Accessibility › Messages stay longer (switched)
+- `114.png` normal: Settings › Accessibility › Messages stay longer (switched)
   - Messages stay longer: switched on, then back
   - Phone's accessibility settings: opened another app or Android's own screen
   - Language and region: did nothing on screen
-- `127.png` normal: Settings › Format
+- `115.png` normal: Settings › Format
   - Format: opened Format
-- `128.png` normal: Settings › Format › Units, Region default: Metric (over the page)
+- `116.png` normal: Settings › Format › Units, Region default: Metric (over the page)
   - Units, Region default: Metric: opened a dialog
-- `129.png` normal: Settings › Format › Temperature, Region default: Celsius (°C) (over the page)
+- `117.png` normal: Settings › Format › Temperature, Region default: Celsius (°C) (over the page)
   - Temperature, Region default: Celsius (°C): opened a dialog
-- `130.png` normal: Settings › Format › Currency, Region default: AUD (a list of 9)
+- `118.png` normal: Settings › Format › Currency, Region default: AUD (a list of 9)
   - Currency, Region default: AUD: opened a list of 9 choices
-- `131.png` normal: Settings › Format › Thousands marks, $1,234.00 (over the page)
+- `119.png` normal: Settings › Format › Thousands marks, $1,234.00 (over the page)
   - Thousands marks, $1,234.00: opened a dialog
-- `132.png` normal: Settings › Format › Energy, Region default: Kilojoules (kJ) (over the page)
+- `120.png` normal: Settings › Format › Energy, Region default: Kilojoules (kJ) (over the page)
   - Energy, Region default: Kilojoules (kJ): opened a dialog
   - Date format, Region default: 21/12/2026: did nothing on screen
-- `133.png` normal: Settings › Format › Time format, Region default: 12-hour (over the page)
+- `121.png` normal: Settings › Format › Time format, Region default: 12-hour (over the page)
   - Time format, Region default: 12-hour: opened a dialog
-- `134.png` normal: Settings › Format › First day of the week, Region default: Monday (over the page)
+- `122.png` normal: Settings › Format › First day of the week, Region default: Monday (over the page)
   - First day of the week, Region default: Monday: opened a dialog
-- `135.png` normal: Settings › Privacy and security
+- `123.png` normal: Settings › Privacy and security
   - Privacy and security: opened Privacy and security
-- `136.png` normal: Settings › Privacy and security › App lock, Off (a list of 16)
+- `124.png` normal: Settings › Privacy and security › App lock, Off (a list of 16)
   - App lock, Off: opened a list of 16 choices
-- `137.png` normal: Settings › Privacy and security › Hide from screenshots (switched)
+- `125.png` normal: Settings › Privacy and security › Hide from screenshots (switched)
   - Hide from screenshots: switched on, then back
-- `138.png` normal: Settings › Help
+- `126.png` normal: Settings › Help
   - Help: opened Help
-- `139.png` normal: Settings › Help › How do I make Talk my phone and texting app? (over the page)
+- `127.png` normal: Settings › Help › How do I make Talk my phone and texting app? (over the page)
   - How do I make Talk my phone and texting app?: changed the page
-- `140.png` normal: Settings › Help › Where are my calls, texts and contacts? (over the page)
+- `128.png` normal: Settings › Help › Where are my calls, texts and contacts? (over the page)
   - Where are my calls, texts and contacts?: changed the page
-- `141.png` normal: Settings › Help › How does the scam check work? (over the page)
+- `129.png` normal: Settings › Help › How does the scam check work? (over the page)
   - How does the scam check work?: changed the page
-- `142.png` normal: Settings › Help › Why can't I play my voicemail here? (over the page)
+- `130.png` normal: Settings › Help › Why can't I play my voicemail here? (over the page)
   - Why can't I play my voicemail here?: changed the page
-- `143.png` normal: Settings › Help › Is it really free? What's the catch? (over the page)
+- `131.png` normal: Settings › Help › Is it really free? What's the catch? (over the page)
   - Is it really free? What's the catch?: changed the page
-- `144.png` normal: Settings › Help › Do I need a server or an account? (over the page)
+- `132.png` normal: Settings › Help › Do I need a server or an account? (over the page)
   - Do I need a server or an account?: changed the page
-- `145.png` normal: Settings › Help › How do I keep my things safe? (over the page)
+- `133.png` normal: Settings › Help › How do I keep my things safe? (over the page)
   - How do I keep my things safe?: changed the page
-- `146.png` normal: Settings › Help › How do I get updates? (over the page)
+- `134.png` normal: Settings › Help › How do I get updates? (over the page)
   - How do I get updates?: changed the page
   - More help on the web: did nothing on screen
-- `147.png` normal: Settings › About
+- `135.png` normal: Settings › About
   - About: opened About
-- `148.png` normal: Settings › About › App version, 0.23.1 (over the page)
+- `136.png` normal: Settings › About › App version, 0.23.1 (over the page)
   - App version, 0.23.1: changed the page
-- `149.png` normal: Settings › About › Core version, 0.34.0 (over the page)
+- `137.png` normal: Settings › About › Core version, 0.34.0 (over the page)
   - Core version, 0.34.0: changed the page
   - Made by, Plenty Software: opened another app or Android's own screen
   - What's new: opened another app or Android's own screen
@@ -445,7 +425,7 @@ The app's language: en-AU.
 - `052.png` normal: Settings › Calls and dialpad › Vibrate on key press (switched)
   - Vibrate on key press: switched on, then back
 - `053.png` normal: Settings › Calls and dialpad › Key tones (switched)
-  - Key tones: switched on, then back
+  - Key tones: switched (no change shown), then back
 - `054.png` normal: Settings › Voicemail
   - Voicemail: opened Voicemail
 - `055.png` normal: Settings › Voicemail › Voicemail messages
@@ -471,7 +451,7 @@ The app's language: en-AU.
 - `065.png` normal: Settings › Messages › Copy button for codes (switched)
   - Copy button for codes: switched on, then back
 - `066.png` normal: Settings › Messages › Tidy away codes after a day (switched)
-  - Tidy away codes after a day: switched (no change shown), then back
+  - Tidy away codes after a day: switched on, then back
 - `067.png` normal: Settings › Messages › Quick replies
   - Quick replies: opened Quick replies
 - `068.png` normal: Settings › Messages › Quick replies › Add (over the page)
@@ -489,139 +469,169 @@ The app's language: en-AU.
 - `074.png` normal: Settings › Messages › Keep chats archived (switched)
   - Keep chats archived: switched on, then back
 - `075.png` normal: Settings › Messages › Use the recycle bin (switched)
-  - Use the recycle bin: switched on, then back
-  - Contacts: did nothing on screen
-- `076.png` normal: Settings › Blocking and scams
+  - Use the recycle bin: switched (no change shown), then back
+- `076.png` normal: Settings › Contacts
+  - Contacts: opened Contacts
+- `077.png` normal: Settings › Contacts › Tapping a contact, Opens their page (over the page)
+  - Tapping a contact, Opens their page: opened a dialog
+  - Import contacts from a file: opened another app or Android's own screen
+- `078.png` normal: Settings › Contacts › Merge duplicate contacts (switched)
+  - Merge duplicate contacts: switched on, then back
+- `079.png` normal: Settings › Contacts › Show private contacts (switched)
+  - Show private contacts: switched on, then back
+- `080.png` normal: Settings › Contacts › Start names with surname (switched)
+  - Start names with surname: switched on, then back
+- `081.png` normal: Settings › Contacts › Format phone numbers (switched)
+  - Format phone numbers: switched on, then back
+- `082.png` normal: Settings › Contacts › Only contacts with numbers (switched)
+  - Only contacts with numbers: switched on, then back
+- `083.png` normal: Settings › Contacts › Show contact photos (switched)
+  - Show contact photos: switched on, then back
+- `084.png` normal: Settings › Contacts › Show numbers in the list (switched)
+  - Show numbers in the list: switched on, then back
+- `085.png` normal: Settings › Contacts › Emergency contacts
+  - Emergency contacts: opened Emergency contacts
+  - Your phone's emergency information: opened another app or Android's own screen
+- `086.png` normal: Settings › Contacts › Birthdays in Plenty Calendar (over the page)
+  - Birthdays in Plenty Calendar: opened a dialog
+- `087.png` normal: Settings › Contacts › Find duplicates
+  - Find duplicates: opened Find duplicates
+- `088.png` normal: Settings › Blocking and scams
   - Blocking and scams: opened Blocking and scams
-- `077.png` normal: Settings › Blocking and scams › Blocked numbers
+- `089.png` normal: Settings › Blocking and scams › Blocked numbers
   - Blocked numbers: opened Blocked numbers
   - Import blocked numbers: opened another app or Android's own screen
-- `078.png` normal: Settings › Blocking and scams › Blocked words
+- `090.png` normal: Settings › Blocking and scams › Blocked words
   - Blocked words: opened Blocked words
-- `079.png` normal: Settings › Blocking and scams › Blocked words › Block (over the page)
+- `091.png` normal: Settings › Blocking and scams › Blocked words › Block (over the page)
   - Block: changed the page
-- `080.png` normal: Settings › Blocking and scams › Block numbers not in contacts (switched)
+- `092.png` normal: Settings › Blocking and scams › Block numbers not in contacts (switched)
   - Block numbers not in contacts: switched on, then back
-- `081.png` normal: Settings › Blocking and scams › Block hidden numbers (switched)
+- `093.png` normal: Settings › Blocking and scams › Block hidden numbers (switched)
   - Block hidden numbers: switched on, then back
-- `082.png` normal: Settings › Blocking and scams › Silence unknown callers (switched)
+- `094.png` normal: Settings › Blocking and scams › Silence unknown callers (switched)
   - Silence unknown callers: switched on, then back
-- `083.png` normal: Settings › Blocking and scams › Check calls and texts for scams (switched)
+- `095.png` normal: Settings › Blocking and scams › Check calls and texts for scams (switched)
   - Check calls and texts for scams: switched (no change shown), then back
-- `084.png` normal: Settings › Blocking and scams › Send scam numbers to voicemail (switched)
+- `096.png` normal: Settings › Blocking and scams › Send scam numbers to voicemail (switched)
   - Send scam numbers to voicemail: switched on, then back
-- `085.png` normal: Settings › Accounts
+- `097.png` normal: Settings › Accounts
   - Accounts: opened Accounts
-- `086.png` normal: Settings › Accounts › This phone, 0 shown (over the page)
+- `098.png` normal: Settings › Accounts › This phone, 0 shown (over the page)
   - This phone, 0 shown: changed the page
-- `087.png` normal: Settings › Accounts › This phone, Hidden (over the page)
+- `099.png` normal: Settings › Accounts › This phone, Hidden (over the page)
   - This phone, Hidden: changed the page
-- `088.png` normal: Settings › Accounts › New contacts go to, This phone (over the page)
+- `100.png` normal: Settings › Accounts › New contacts go to, This phone (over the page)
   - New contacts go to, This phone: opened a dialog
-- `089.png` normal: Settings › Notifications
+- `101.png` normal: Settings › Notifications
   - Notifications: opened Notifications
-- `090.png` normal: Settings › Notifications › Sounds for people and groups
+- `102.png` normal: Settings › Notifications › Sounds for people and groups
   - Sounds for people and groups: opened Sounds for people and groups
-- `091.png` normal: Settings › Notifications › Muted conversations
+- `103.png` normal: Settings › Notifications › Muted conversations
   - Muted conversations: opened Muted conversations
   - Notification settings: opened another app or Android's own screen
-  - Permissions: did nothing on screen
-- `092.png` normal: Settings › Make it yours
+- `104.png` normal: Settings › Permissions
+  - Permissions: opened Permissions
+  - Contacts, Not allowed: opened another app or Android's own screen
+  - Phone, Not allowed: opened another app or Android's own screen
+  - Texts, Not allowed: opened another app or Android's own screen
+  - Notifications, Allowed: opened another app or Android's own screen
+  - App permissions: opened another app or Android's own screen
+- `105.png` normal: Settings › Make it yours
   - Make it yours: opened Make it yours
-- `093.png` normal: Settings › Make it yours › Theme, True black (over the page)
+- `106.png` normal: Settings › Make it yours › Theme, True black (over the page)
   - Theme, True black: opened a dialog
-- `094.png` normal: Settings › Make it yours › App colour (a list of 10)
+- `107.png` normal: Settings › Make it yours › App colour (a list of 10)
   - App colour: opened a list of 10 choices
   - Accent: did nothing on screen
-- `095.png` normal: Settings › Make it yours › Same colours in every Plenty app (switched)
+- `108.png` normal: Settings › Make it yours › Same colours in every Plenty app (switched)
   - Same colours in every Plenty app: switched on, then back
-- `096.png` normal: Settings › Make it yours › Style, Plenty (over the page)
+- `109.png` normal: Settings › Make it yours › Style, Plenty (over the page)
   - Style, Plenty: opened a dialog
-- `097.png` normal: Settings › Make it yours › Corners, Round (over the page)
-  - Corners, Round: opened a dialog
-- `098.png` normal: Settings › Make it yours › Spacing, Normal (over the page)
+  - Corners, Round: did nothing on screen
+- `110.png` normal: Settings › Make it yours › Spacing, Normal (over the page)
   - Spacing, Normal: opened a dialog
-- `099.png` normal: Settings › Make it yours › Names under the tabs, Always (over the page)
+- `111.png` normal: Settings › Make it yours › Names under the tabs, Always (over the page)
   - Names under the tabs, Always: opened a dialog
-- `100.png` normal: Settings › Accessibility
+- `112.png` normal: Settings › Accessibility
   - Accessibility: opened Accessibility
-- `101.png` normal: Settings › Accessibility › Text size, Normal (over the page)
+- `113.png` normal: Settings › Accessibility › Text size, Normal (over the page)
   - Text size, Normal: opened a dialog
-- `102.png` normal: Settings › Accessibility › Bold text. Heavier letters everywhere, easier to read. (switched)
+- `114.png` normal: Settings › Accessibility › Bold text. Heavier letters everywhere, easier to read. (switched)
   - Bold text. Heavier letters everywhere, easier to read.: switched on, then back
-- `103.png` normal: Settings › Accessibility › Bold text (switched)
+- `115.png` normal: Settings › Accessibility › Bold text (switched)
   - Bold text: switched on, then back
-- `104.png` normal: Settings › Accessibility › High contrast (switched)
+- `116.png` normal: Settings › Accessibility › High contrast (switched)
   - High contrast: switched on, then back
-- `105.png` normal: Settings › Accessibility › Easier reading spacing. More space between letters and lines. Can help with dyslexia. (switched)
+- `117.png` normal: Settings › Accessibility › Easier reading spacing. More space between letters and lines. Can help with dyslexia. (switched)
   - Easier reading spacing. More space between letters and lines. Can help with dyslexia.: switched on, then back
-- `106.png` normal: Settings › Accessibility › Easier reading spacing (switched)
+- `118.png` normal: Settings › Accessibility › Easier reading spacing (switched)
   - Easier reading spacing: switched on, then back
-- `107.png` normal: Settings › Accessibility › Show ticks on switches (switched)
+- `119.png` normal: Settings › Accessibility › Show ticks on switches (switched)
   - Show ticks on switches: switched on, then back
-- `108.png` normal: Settings › Accessibility › Bigger buttons. Every button, tab and row at least finger-sized. (switched)
+- `120.png` normal: Settings › Accessibility › Bigger buttons. Every button, tab and row at least finger-sized. (switched)
   - Bigger buttons. Every button, tab and row at least finger-sized.: switched on, then back
-- `109.png` normal: Settings › Accessibility › Bigger buttons (switched)
+- `121.png` normal: Settings › Accessibility › Bigger buttons (switched)
   - Bigger buttons: switched on, then back
-- `110.png` normal: Settings › Accessibility › No swiping. Nothing happens by swiping; use the buttons instead. (switched)
+- `122.png` normal: Settings › Accessibility › No swiping. Nothing happens by swiping; use the buttons instead. (switched)
   - No swiping. Nothing happens by swiping; use the buttons instead.: switched on, then back
-- `111.png` normal: Settings › Accessibility › No swiping (switched)
+- `123.png` normal: Settings › Accessibility › No swiping (switched)
   - No swiping: switched on, then back
-- `112.png` normal: Settings › Accessibility › Less motion (switched)
+- `124.png` normal: Settings › Accessibility › Less motion (switched)
   - Less motion: switched on, then back
-- `113.png` normal: Settings › Accessibility › Messages stay longer. Short messages at the bottom of the screen stay longer. (switched)
+- `125.png` normal: Settings › Accessibility › Messages stay longer. Short messages at the bottom of the screen stay longer. (switched)
   - Messages stay longer. Short messages at the bottom of the screen stay longer.: switched on, then back
-- `114.png` normal: Settings › Accessibility › Messages stay longer (switched)
+- `126.png` normal: Settings › Accessibility › Messages stay longer (switched)
   - Messages stay longer: switched on, then back
   - Phone's accessibility settings: opened another app or Android's own screen
   - Language and region: did nothing on screen
-- `115.png` normal: Settings › Format
+- `127.png` normal: Settings › Format
   - Format: opened Format
-- `116.png` normal: Settings › Format › Units, Region default: Metric (over the page)
+- `128.png` normal: Settings › Format › Units, Region default: Metric (over the page)
   - Units, Region default: Metric: opened a dialog
-- `117.png` normal: Settings › Format › Temperature, Region default: Celsius (°C) (over the page)
+- `129.png` normal: Settings › Format › Temperature, Region default: Celsius (°C) (over the page)
   - Temperature, Region default: Celsius (°C): opened a dialog
-- `118.png` normal: Settings › Format › Currency, Region default: AUD (a list of 9)
+- `130.png` normal: Settings › Format › Currency, Region default: AUD (a list of 9)
   - Currency, Region default: AUD: opened a list of 9 choices
-- `119.png` normal: Settings › Format › Thousands marks, $1,234.00 (over the page)
+- `131.png` normal: Settings › Format › Thousands marks, $1,234.00 (over the page)
   - Thousands marks, $1,234.00: opened a dialog
-- `120.png` normal: Settings › Format › Energy, Region default: Kilojoules (kJ) (over the page)
+- `132.png` normal: Settings › Format › Energy, Region default: Kilojoules (kJ) (over the page)
   - Energy, Region default: Kilojoules (kJ): opened a dialog
   - Date format, Region default: 21/12/2026: did nothing on screen
-- `121.png` normal: Settings › Format › Time format, Region default: 12-hour (over the page)
+- `133.png` normal: Settings › Format › Time format, Region default: 12-hour (over the page)
   - Time format, Region default: 12-hour: opened a dialog
-- `122.png` normal: Settings › Format › First day of the week, Region default: Monday (over the page)
+- `134.png` normal: Settings › Format › First day of the week, Region default: Monday (over the page)
   - First day of the week, Region default: Monday: opened a dialog
-- `123.png` normal: Settings › Privacy and security
+- `135.png` normal: Settings › Privacy and security
   - Privacy and security: opened Privacy and security
-- `124.png` normal: Settings › Privacy and security › App lock, Off (a list of 16)
+- `136.png` normal: Settings › Privacy and security › App lock, Off (a list of 16)
   - App lock, Off: opened a list of 16 choices
-- `125.png` normal: Settings › Privacy and security › Hide from screenshots (switched)
+- `137.png` normal: Settings › Privacy and security › Hide from screenshots (switched)
   - Hide from screenshots: switched on, then back
-- `126.png` normal: Settings › Help
+- `138.png` normal: Settings › Help
   - Help: opened Help
-- `127.png` normal: Settings › Help › How do I make Talk my phone and texting app? (over the page)
+- `139.png` normal: Settings › Help › How do I make Talk my phone and texting app? (over the page)
   - How do I make Talk my phone and texting app?: changed the page
-- `128.png` normal: Settings › Help › Where are my calls, texts and contacts? (over the page)
+- `140.png` normal: Settings › Help › Where are my calls, texts and contacts? (over the page)
   - Where are my calls, texts and contacts?: changed the page
-- `129.png` normal: Settings › Help › How does the scam check work? (over the page)
+- `141.png` normal: Settings › Help › How does the scam check work? (over the page)
   - How does the scam check work?: changed the page
-- `130.png` normal: Settings › Help › Why can't I play my voicemail here? (over the page)
+- `142.png` normal: Settings › Help › Why can't I play my voicemail here? (over the page)
   - Why can't I play my voicemail here?: changed the page
-- `131.png` normal: Settings › Help › Is it really free? What's the catch? (over the page)
+- `143.png` normal: Settings › Help › Is it really free? What's the catch? (over the page)
   - Is it really free? What's the catch?: changed the page
-- `132.png` normal: Settings › Help › Do I need a server or an account? (over the page)
+- `144.png` normal: Settings › Help › Do I need a server or an account? (over the page)
   - Do I need a server or an account?: changed the page
-- `133.png` normal: Settings › Help › How do I keep my things safe? (over the page)
+- `145.png` normal: Settings › Help › How do I keep my things safe? (over the page)
   - How do I keep my things safe?: changed the page
-- `134.png` normal: Settings › Help › How do I get updates? (over the page)
+- `146.png` normal: Settings › Help › How do I get updates? (over the page)
   - How do I get updates?: changed the page
   - More help on the web: did nothing on screen
-- `135.png` normal: Settings › About
+- `147.png` normal: Settings › About
   - About: opened About
-- `136.png` normal: Settings › About › App version, 0.23.1 (over the page)
+- `148.png` normal: Settings › About › App version, 0.23.1 (over the page)
   - App version, 0.23.1: changed the page
-- `137.png` normal: Settings › About › Core version, 0.34.0 (over the page)
+- `149.png` normal: Settings › About › Core version, 0.34.0 (over the page)
   - Core version, 0.34.0: changed the page
   - Made by, Plenty Software: opened another app or Android's own screen
   - What's new: opened another app or Android's own screen

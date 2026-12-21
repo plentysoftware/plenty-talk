@@ -1,33 +1,15 @@
 # household-talk-0231: success
 
-- commit: 59706d83d12c45dae509ab904051c1da2db50787
+- commit: ba922b4684e35c14becb579ff7ed1999be7b7c0b
 - ref: talk-0231
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50744221067
-- time: 2026-12-21T08:30:26Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50760979273
+- time: 2026-12-21T10:36:34Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
-walk: normal: Settings › Tabs › Open on, The tab used last
-walk: normal: Settings › Calls and dialpad
-walk: normal: Settings › Calls and dialpad › Show "Needs you"
-walk: normal: Settings › Calls and dialpad › Group calls from the same person
-walk: normal: Settings › Calls and dialpad › Ask before calling
-walk: normal: Settings › Calls and dialpad › Turn the screen off at your ear
-walk: normal: Settings › Calls and dialpad › Tap to answer
-walk: normal: Settings › Calls and dialpad › Incoming calls full screen
-walk: normal: Settings › Calls and dialpad › Speed dial
-walk: normal: Settings › Calls and dialpad › Speed dial › Set
-walk: normal: Settings › Calls and dialpad › Speed dial › 2, Not set
-walk: normal: Settings › Calls and dialpad › Speed dial › 3, Not set
-walk: normal: Settings › Calls and dialpad › Speed dial › 4, Not set
-walk: normal: Settings › Calls and dialpad › Speed dial › 5, Not set
-walk: normal: Settings › Calls and dialpad › Speed dial › 6, Not set
-walk: normal: Settings › Calls and dialpad › Speed dial › 7, Not set
-walk: normal: Settings › Calls and dialpad › Speed dial › 8, Not set
-walk: normal: Settings › Calls and dialpad › Speed dial › 9, Not set
 walk: normal: Settings › Calls and dialpad › Open the dialpad when the app opens
 walk: normal: Settings › Calls and dialpad › Hide dialpad numbers
 walk: normal: Settings › Calls and dialpad › Vibrate on key press
@@ -55,6 +37,19 @@ walk: normal: Settings › Messages › Archived conversations
 walk: normal: Settings › Messages › Keep chats archived
 walk: normal: Settings › Messages › Use the recycle bin
 walk: normal: Settings › Contacts
+walk: normal: Settings › Contacts › Tapping a contact, Opens their page
+walk: normal: Settings › Contacts › Import contacts from a file
+walk: normal: Settings › Contacts › Merge duplicate contacts
+walk: normal: Settings › Contacts › Show private contacts
+walk: normal: Settings › Contacts › Start names with surname
+walk: normal: Settings › Contacts › Format phone numbers
+walk: normal: Settings › Contacts › Only contacts with numbers
+walk: normal: Settings › Contacts › Show contact photos
+walk: normal: Settings › Contacts › Show numbers in the list
+walk: normal: Settings › Contacts › Emergency contacts
+walk: normal: Settings › Contacts › Emergency contacts › Your phone's emergency information
+walk: normal: Settings › Contacts › Birthdays in Plenty Calendar
+walk: normal: Settings › Contacts › Find duplicates
 walk: normal: Settings › Blocking and scams
 walk: normal: Settings › Blocking and scams › Blocked numbers
 walk: normal: Settings › Blocking and scams › Import blocked numbers
@@ -74,6 +69,11 @@ walk: normal: Settings › Notifications › Sounds for people and groups
 walk: normal: Settings › Notifications › Muted conversations
 walk: normal: Settings › Notifications › Notification settings
 walk: normal: Settings › Permissions
+walk: normal: Settings › Permissions › Contacts, Not allowed
+walk: normal: Settings › Permissions › Phone, Not allowed
+walk: normal: Settings › Permissions › Texts, Not allowed
+walk: normal: Settings › Permissions › Notifications, Allowed
+walk: normal: Settings › Permissions › App permissions
 walk: normal: Settings › Make it yours
 walk: normal: Settings › Make it yours › Theme, True black
 walk: normal: Settings › Make it yours › App colour
@@ -129,5 +129,5 @@ walk: normal: Settings › About › Made by, Plenty Software
 walk: normal: Settings › About › What's new
 walk: normal: Settings › About › Privacy
 walk: normal: Settings › Plenty Software
-137 screenshots, 0 problems: out-reinstall/report.md
+149 screenshots, 0 problems: out-reinstall/report.md
 ```
