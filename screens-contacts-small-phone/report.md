@@ -205,8 +205,8 @@ The app's language: en-AU.
   - More help on the web: opened another app or Android's own screen
 - `092.png` small-phone: Settings › About
   - About: opened About
-- `093.png` small-phone: Settings › About › App version, 0.23.0 (over the page)
-  - App version, 0.23.0: changed the page
+- `093.png` small-phone: Settings › About › App version, 0.23.1 (over the page)
+  - App version, 0.23.1: changed the page
 - `094.png` small-phone: Settings › About › Core version, 0.34.0 (over the page)
   - Core version, 0.34.0: changed the page
   - Made by, Plenty Software: opened another app or Android's own screen
