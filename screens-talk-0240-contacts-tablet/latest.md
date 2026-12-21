@@ -1,37 +1,15 @@
-# screens-talk-0240-contacts-tablet: cancelled
+# screens-talk-0240-contacts-tablet: failure
 
-- commit: 7ceee67def5c5ea750396872fb9b880606ecde56
+- commit: 16dbf213e55dcb74053884edb0ec1f14c34364ef
 - ref: talk-0240
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50849182091
-- time: 2026-12-21T17:25:29Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50857587094
+- time: 2026-12-21T18:14:56Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
-
-You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
-
-For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
-
-BUILD SUCCESSFUL in 31s
-172 actionable tasks: 172 executed
-Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
-screenshots allowed (shared_prefs/Prefs.xml)
-walk: tablet: Settings › Plenty Connect
-walk: tablet: Settings › Plenty Connect › Join Plenty Connect
-walk: tablet: Settings › Other ways to sync
-walk: tablet: Settings › Other ways to sync › Sync with another device, Off
-walk: tablet: Settings › Other ways to sync › Sync with another device, Off › Pair a device
-walk: tablet: Settings › Other ways to sync › Sync through a folder, Off
-walk: tablet: Settings › Other ways to sync › Sync through a folder, Off › Choose folder, None
-walk: tablet: Settings › Other ways to sync › Sync through a folder, Off › Lock the sync files, With the backup password
-walk: tablet: Settings › Other ways to sync › Sync through a folder, Off › Lock the sync files, With the backup password
-walk: tablet: Settings › Your data
-walk: tablet: Settings › Your data › Choose what to export
-walk: tablet: Settings › Your data › Choose what to import
-walk: tablet: Settings › Your data › Transfer between devices
 walk: tablet: Settings › Your data › Transfer between devices › Save to a folder
 walk: tablet: Settings › Your data › Transfer between devices › Share
 walk: tablet: Settings › Your data › Transfer between devices › Send to a device nearby
@@ -130,4 +108,26 @@ walk: tablet: Settings › About
 walk: tablet: Settings › About › App version, 0.24.0
 walk: tablet: Settings › About › Core version, 0.34.0
 walk: tablet: Settings › About › Made by, Plenty Software
+walk: tablet: Settings › About › What's new
+walk: tablet: Settings › About › Privacy
+walk: tablet: Settings › Plenty Software
+PROBLEM: tablet: Settings › Format › Units, Region default: Metric: seen, never walked (picture 099.png)
+PROBLEM: tablet: Settings › Format › Temperature, Region default: Celsius (°C): seen, never walked (picture 100.png)
+PROBLEM: tablet: Settings › Format › Currency, Region default: AUD: seen, never walked (picture 101.png)
+PROBLEM: tablet: Settings › Format › Thousands marks, $1,234.00: seen, never walked (picture 102.png)
+PROBLEM: tablet: Settings › Format › Energy, Region default: Kilojoules (kJ): seen, never walked (picture 103.png)
+PROBLEM: tablet: Settings › Format › Date format, Region default: 21/12/2026: seen, never walked (picture 104.png)
+PROBLEM: tablet: Settings › Format › Time format, Region default: 12-hour: seen, never walked (picture 105.png)
+PROBLEM: tablet: Settings › Format › First day of the week, Region default: Monday: seen, never walked (picture 106.png)
+looks at the screen: 944; shard 1 of 1 walked 18 of the 18 top-level Settings rows it saw
+106 screenshots, 8 problems: out/report.md
+Every problem found (8, each printed as PROBLEM when found):
+  1. tablet: Settings › Format › Units, Region default: Metric: seen, never walked (picture 099.png)
+  2. tablet: Settings › Format › Temperature, Region default: Celsius (°C): seen, never walked (picture 100.png)
+  3. tablet: Settings › Format › Currency, Region default: AUD: seen, never walked (picture 101.png)
+  4. tablet: Settings › Format › Thousands marks, $1,234.00: seen, never walked (picture 102.png)
+  5. tablet: Settings › Format › Energy, Region default: Kilojoules (kJ): seen, never walked (picture 103.png)
+  6. tablet: Settings › Format › Date format, Region default: 21/12/2026: seen, never walked (picture 104.png)
+  7. tablet: Settings › Format › Time format, Region default: 12-hour: seen, never walked (picture 105.png)
+  8. tablet: Settings › Format › First day of the week, Region default: Monday: seen, never walked (picture 106.png)
 ```
