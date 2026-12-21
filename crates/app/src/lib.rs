@@ -3652,16 +3652,6 @@ fn wire(win: &TalkWindow, phone: Rc<dyn AppPhone>, u: Shared) {
     }));
 
     // a contact
-    win.on_person_call(with!(|w, p, s| {
-        let n = s
-            .person
-            .and_then(|i| s.contacts.get(i))
-            .and_then(|c| c.contact.phones.first())
-            .map(|x| x.value.clone());
-        if let Some(n) = n {
-            call(&w, p, &mut s, &n);
-        }
-    }));
     win.on_person_text(with!(|w, p, s| {
         let n = s
             .person
