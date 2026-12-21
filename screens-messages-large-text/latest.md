@@ -1,30 +1,15 @@
 # screens-messages-large-text: success
 
-- commit: 61df794f897c8fd367f23f17a116445bda530155
+- commit: dd054b2a96b37031da1dec4727f376813dc4c60e
 - ref: main
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50727848051
-- time: 2026-12-21T05:30:25Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50786325961
+- time: 2026-12-21T12:07:45Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
-walk: large-text: Settings › Your data
-walk: large-text: Settings › Your data › Choose what to export
-walk: large-text: Settings › Your data › Choose what to import
-walk: large-text: Settings › Your data › Transfer between devices
-walk: large-text: Settings › Your data › Transfer between devices › Save to a folder
-walk: large-text: Settings › Your data › Transfer between devices › Share
-walk: large-text: Settings › Your data › Transfer between devices › Send to a device nearby
-walk: large-text: Settings › Your data › Transfer between devices › From a file
-walk: large-text: Settings › Your data › What's stored
-walk: large-text: Settings › Backups
-walk: large-text: Settings › Backups › Backup folder, Not chosen
-walk: large-text: Settings › Backups › How often, Off
-walk: large-text: Settings › Backups › Keep, The newest 7
-walk: large-text: Settings › Backups › Password for backups
-walk: large-text: Settings › Backups › Cancel
 walk: large-text: Settings › Backups › Back up now, Never
 walk: large-text: Settings › Recycle bin
 walk: large-text: Settings › Tabs
@@ -97,6 +82,21 @@ walk: large-text: Settings › Make it yours › Corners, Round
 walk: large-text: Settings › Make it yours › Spacing, Normal
 walk: large-text: Settings › Make it yours › Names under the tabs, Always
 walk: large-text: Settings › Accessibility
+walk: large-text: Settings › Accessibility › Text size, Normal
+walk: large-text: Settings › Accessibility › Bold text. Heavier letters everywhere, easier to read.
+walk: large-text: Settings › Accessibility › Bold text
+walk: large-text: Settings › Accessibility › High contrast
+walk: large-text: Settings › Accessibility › Easier reading spacing. More space between letters and lines. Can help with dyslexia.
+walk: large-text: Settings › Accessibility › Easier reading spacing
+walk: large-text: Settings › Accessibility › Show ticks on switches
+walk: large-text: Settings › Accessibility › Bigger buttons. Every button, tab and row at least finger-sized.
+walk: large-text: Settings › Accessibility › Bigger buttons
+walk: large-text: Settings › Accessibility › No swiping. Nothing happens by swiping; use the buttons instead.
+walk: large-text: Settings › Accessibility › No swiping
+walk: large-text: Settings › Accessibility › Less motion
+walk: large-text: Settings › Accessibility › Messages stay longer. Short messages at the bottom of the screen stay longer.
+walk: large-text: Settings › Accessibility › Messages stay longer
+walk: large-text: Settings › Accessibility › Phone's accessibility settings
 walk: large-text: Settings › Language and region
 walk: large-text: Settings › Language and region › Language, English
 walk: large-text: Settings › Language and region › Region, As the phone: Australia
@@ -123,11 +123,11 @@ walk: large-text: Settings › Help › How do I keep my things safe?
 walk: large-text: Settings › Help › How do I get updates?
 walk: large-text: Settings › Help › More help on the web
 walk: large-text: Settings › About
-walk: large-text: Settings › About › App version, 0.23.0
+walk: large-text: Settings › About › App version, 0.23.1
 walk: large-text: Settings › About › Core version, 0.34.0
 walk: large-text: Settings › About › Made by, Plenty Software
 walk: large-text: Settings › About › What's new
 walk: large-text: Settings › About › Privacy
 walk: large-text: Settings › Plenty Software
-110 screenshots, 0 problems: out/report.md
+126 screenshots, 0 problems: out/report.md
 ```
