@@ -1,15 +1,22 @@
 # screens-ui-0230-phone: success
 
-- commit: eebc18e3e1f845d8f1ed3e949d02add7536600c4
+- commit: 7b9d245758af555fd0928375c7264d00c8dcdc34
 - ref: ui-0230
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50656425842
-- time: 2026-12-20T18:19:14Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50706518022
+- time: 2026-12-21T02:10:21Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
+walk: normal: Settings › Backups › How often, Off
+walk: normal: Settings › Backups › Keep, The newest 7
+walk: normal: Settings › Backups › Password for backups
+walk: normal: Settings › Backups › Back up now, Never
+walk: normal: Settings › Recycle bin
+walk: normal: Settings › Recycle bin › Use the recycle bin
+walk: normal: Settings › Tabs
 walk: normal: Settings › Tabs › Show the Calls tab
 walk: normal: Settings › Tabs › Show the Contacts tab
 walk: normal: Settings › Tabs › Open on, The tab used last
@@ -51,13 +58,6 @@ walk: normal: Settings › Contacts › Emergency contacts › Your phone's emer
 walk: normal: Settings › Contacts › Birthdays in Plenty Calendar
 walk: normal: Settings › Contacts › Find duplicates
 walk: normal: Settings › Blocking and scams
-walk: normal: Settings › Blocking and scams › Blocked numbers
-walk: normal: Settings › Blocking and scams › Import blocked numbers
-walk: normal: Settings › Blocking and scams › Block numbers not in contacts
-walk: normal: Settings › Blocking and scams › Block hidden numbers
-walk: normal: Settings › Blocking and scams › Silence unknown callers
-walk: normal: Settings › Blocking and scams › Check calls and texts for scams
-walk: normal: Settings › Blocking and scams › Send scam numbers to voicemail
 walk: normal: Settings › Accounts
 walk: normal: Settings › Accounts › This phone, 0 shown
 walk: normal: Settings › Accounts › This phone, Hidden
@@ -103,7 +103,7 @@ walk: normal: Settings › Language and region › Format › Temperature, Regio
 walk: normal: Settings › Language and region › Format › Currency, Region default: AUD
 walk: normal: Settings › Language and region › Format › Thousands marks, $1,234.00
 walk: normal: Settings › Language and region › Format › Energy, Region default: Kilojoules (kJ)
-walk: normal: Settings › Language and region › Format › Date format, Region default: 20/12/2026
+walk: normal: Settings › Language and region › Format › Date format, Region default: 21/12/2026
 walk: normal: Settings › Language and region › Format › Time format, Region default: 12-hour
 walk: normal: Settings › Language and region › Format › First day of the week, Region default: Monday
 walk: normal: Settings › Format
@@ -122,7 +122,7 @@ walk: normal: Settings › Help › How do I get updates?
 walk: normal: Settings › Help › More help on the web
 walk: normal: Settings › About
 walk: normal: Settings › Plenty Software
-114 screenshots, 0 problems: out/report.md
+116 screenshots, 0 problems: out/report.md
 OK
 call step: call-ringing.png
 OK
