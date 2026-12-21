@@ -1,82 +1,15 @@
-# screens-talk-0240-messages-tablet: cancelled
+# screens-talk-0240-messages-tablet: failure
 
-- commit: 7ceee67def5c5ea750396872fb9b880606ecde56
+- commit: 16dbf213e55dcb74053884edb0ec1f14c34364ef
 - ref: talk-0240
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50849182091
-- time: 2026-12-21T17:26:06Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50857587094
+- time: 2026-12-21T18:25:12Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
-> Task :shell:syncDebugLibJars
-> Task :shell:bundleDebugAar
-> Task :shell:assembleDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_4-1797871544446.json
-
-[Incubating] Problems report is available at: file:///home/runner/work/plenty-talk/plenty-talk/android/build/reports/problems/problems-report.html
-
-Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
-
-You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
-
-For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
-
-BUILD SUCCESSFUL in 31s
-172 actionable tasks: 172 executed
-Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
-screenshots allowed (shared_prefs/Prefs.xml)
-walk: tablet: Settings › Plenty Connect
-walk: tablet: Settings › Plenty Connect › Join Plenty Connect
-walk: tablet: Settings › Other ways to sync
-walk: tablet: Settings › Other ways to sync › Sync with another device, Off
-walk: tablet: Settings › Other ways to sync › Sync with another device, Off › Pair a device
-walk: tablet: Settings › Other ways to sync › Sync through a folder, Off
-walk: tablet: Settings › Other ways to sync › Sync through a folder, Off › Choose folder, None
-walk: tablet: Settings › Other ways to sync › Sync through a folder, Off › Lock the sync files, With the backup password
-walk: tablet: Settings › Other ways to sync › Sync through a folder, Off › Lock the sync files, With the backup password
-walk: tablet: Settings › Your data
-walk: tablet: Settings › Your data › Choose what to export
-walk: tablet: Settings › Your data › Choose what to import
-walk: tablet: Settings › Your data › Transfer between devices
-walk: tablet: Settings › Your data › Transfer between devices › Save to a folder
-walk: tablet: Settings › Your data › Transfer between devices › Share
-walk: tablet: Settings › Your data › Transfer between devices › Send to a device nearby
-walk: tablet: Settings › Your data › Transfer between devices › From a file
-walk: tablet: Settings › Your data › What's stored
-walk: tablet: Settings › Backups
-walk: tablet: Settings › Backups › Backup folder, Not chosen
-walk: tablet: Settings › Backups › How often, Off
-walk: tablet: Settings › Backups › Keep, The newest 7
-walk: tablet: Settings › Backups › Password for backups
-walk: tablet: Settings › Backups › Back up now, Never
-walk: tablet: Settings › Backups › Cancel
-walk: tablet: Settings › Backups › Back up now, Never
-walk: tablet: Settings › Recycle bin
-walk: tablet: Settings › Recycle bin › Use the recycle bin
-walk: tablet: Settings › Tabs
-walk: tablet: Settings › Tabs › Show the Messages tab
-walk: tablet: Settings › Tabs › Show the Contacts tab
-walk: tablet: Settings › Tabs › Open on, The tab used last
-walk: tablet: Settings › Messages
-walk: tablet: Settings › Messages › Show character count
-walk: tablet: Settings › Messages › Use simple characters
-walk: tablet: Settings › Messages › Enter key sends
-walk: tablet: Settings › Messages › Delivery reports
-walk: tablet: Settings › Messages › Send long texts as picture messages
-walk: tablet: Settings › Messages › Send group texts as picture messages
-walk: tablet: Settings › Messages › As big as my carrier allows
-walk: tablet: Settings › Messages › Message preview, None
-walk: tablet: Settings › Messages › On the lock screen, Everything (as the phone's own setting allows)
-walk: tablet: Settings › Messages › Copy button for codes
-walk: tablet: Settings › Messages › Tidy away codes after a day
-walk: tablet: Settings › Messages › Offer quick replies
-walk: tablet: Settings › Messages › Quick replies
-walk: tablet: Settings › Messages › Quick replies › Add
-walk: tablet: Settings › Messages › Quick replies › On my way,
-walk: tablet: Settings › Messages › Quick replies › Move down
-walk: tablet: Settings › Messages › Quick replies › Running late, be there soon,
 walk: tablet: Settings › Messages › Quick replies › Move up
 walk: tablet: Settings › Messages › Quick replies › Sounds good,
 walk: tablet: Settings › Messages › Quick replies › Thanks!,
@@ -130,4 +63,71 @@ walk: tablet: Settings › Make it yours › Style, Plenty
 walk: tablet: Settings › Make it yours › Corners, Round
 walk: tablet: Settings › Make it yours › Spacing, Normal
 walk: tablet: Settings › Make it yours › Names under the tabs, Always
+walk: tablet: Settings › Accessibility
+walk: tablet: Settings › Accessibility › Text size, Normal
+walk: tablet: Settings › Accessibility › Bold text. Heavier letters everywhere, easier to read.
+walk: tablet: Settings › Accessibility › Bold text
+walk: tablet: Settings › Accessibility › High contrast
+walk: tablet: Settings › Accessibility › Easier reading spacing. More space between letters and lines. Can help with dyslexia.
+walk: tablet: Settings › Accessibility › Easier reading spacing
+walk: tablet: Settings › Accessibility › Show ticks on switches
+walk: tablet: Settings › Accessibility › Bigger buttons. Every button, tab and row at least finger-sized.
+walk: tablet: Settings › Accessibility › Bigger buttons
+walk: tablet: Settings › Accessibility › No swiping. Nothing happens by swiping; use the buttons instead.
+walk: tablet: Settings › Accessibility › No swiping
+walk: tablet: Settings › Accessibility › Less motion
+walk: tablet: Settings › Accessibility › Messages stay longer. Short messages at the bottom of the screen stay longer.
+walk: tablet: Settings › Accessibility › Messages stay longer
+walk: tablet: Settings › Accessibility › Phone's accessibility settings
+walk: tablet: Settings › Language and region
+walk: tablet: Settings › Language and region › Language, English
+walk: tablet: Settings › Language and region › Region, As the phone: Australia
+walk: tablet: Settings › Language and region › Format
+walk: tablet: Settings › Language and region › Format › Units, Region default: Metric
+walk: tablet: Settings › Language and region › Format › Temperature, Region default: Celsius (°C)
+walk: tablet: Settings › Language and region › Format › Currency, Region default: AUD
+walk: tablet: Settings › Language and region › Format › Thousands marks, $1,234.00
+walk: tablet: Settings › Language and region › Format › Energy, Region default: Kilojoules (kJ)
+walk: tablet: Settings › Language and region › Format › Date format, Region default: 21/12/2026
+walk: tablet: Settings › Language and region › Format › Time format, Region default: 12-hour
+walk: tablet: Settings › Language and region › Format › First day of the week, Region default: Monday
+walk: tablet: Settings › Format
+walk: tablet: Settings › Privacy and security
+walk: tablet: Settings › Privacy and security › App lock, Off
+walk: tablet: Settings › Privacy and security › Hide from screenshots
+walk: tablet: Settings › Help
+walk: tablet: Settings › Help › How do I make Talk my phone and texting app?
+walk: tablet: Settings › Help › Where are my calls, texts and contacts?
+walk: tablet: Settings › Help › How does the scam check work?
+walk: tablet: Settings › Help › Is it really free? What's the catch?
+walk: tablet: Settings › Help › Do I need a server or an account?
+walk: tablet: Settings › Help › How do I keep my things safe?
+walk: tablet: Settings › Help › How do I get updates?
+walk: tablet: Settings › Help › More help on the web
+walk: tablet: Settings › About
+walk: tablet: Settings › About › App version, 0.24.0
+walk: tablet: Settings › About › Core version, 0.34.0
+walk: tablet: Settings › About › Made by, Plenty Software
+walk: tablet: Settings › About › What's new
+walk: tablet: Settings › About › Privacy
+walk: tablet: Settings › Plenty Software
+PROBLEM: tablet: Settings › Format › Units, Region default: Metric: seen, never walked (picture 136.png)
+PROBLEM: tablet: Settings › Format › Temperature, Region default: Celsius (°C): seen, never walked (picture 137.png)
+PROBLEM: tablet: Settings › Format › Currency, Region default: AUD: seen, never walked (picture 138.png)
+PROBLEM: tablet: Settings › Format › Thousands marks, $1,234.00: seen, never walked (picture 139.png)
+PROBLEM: tablet: Settings › Format › Energy, Region default: Kilojoules (kJ): seen, never walked (picture 140.png)
+PROBLEM: tablet: Settings › Format › Date format, Region default: 21/12/2026: seen, never walked (picture 141.png)
+PROBLEM: tablet: Settings › Format › Time format, Region default: 12-hour: seen, never walked (picture 142.png)
+PROBLEM: tablet: Settings › Format › First day of the week, Region default: Monday: seen, never walked (picture 143.png)
+looks at the screen: 1191; shard 1 of 1 walked 20 of the 20 top-level Settings rows it saw
+143 screenshots, 8 problems: out/report.md
+Every problem found (8, each printed as PROBLEM when found):
+  1. tablet: Settings › Format › Units, Region default: Metric: seen, never walked (picture 136.png)
+  2. tablet: Settings › Format › Temperature, Region default: Celsius (°C): seen, never walked (picture 137.png)
+  3. tablet: Settings › Format › Currency, Region default: AUD: seen, never walked (picture 138.png)
+  4. tablet: Settings › Format › Thousands marks, $1,234.00: seen, never walked (picture 139.png)
+  5. tablet: Settings › Format › Energy, Region default: Kilojoules (kJ): seen, never walked (picture 140.png)
+  6. tablet: Settings › Format › Date format, Region default: 21/12/2026: seen, never walked (picture 141.png)
+  7. tablet: Settings › Format › Time format, Region default: 12-hour: seen, never walked (picture 142.png)
+  8. tablet: Settings › Format › First day of the week, Region default: Monday: seen, never walked (picture 143.png)
 ```
