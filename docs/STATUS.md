@@ -6,7 +6,7 @@
 - **TF-01 pin "crash":** Android's "isn't responding" (5 s without an answer). Pinning read every contact and call again on the screen's thread; with 1,503 contacts and 2,043 calls on the Pixel 3a it froze past 5 s (am_anr logged). Pinning now stars at once and reads again in the background.
 - **TF-02 and TF-03 speed:** every list was read and built on the screen's thread; each call row searched every contact's numbers twice; every tab switch, keystroke and resume rebuilt everything. Now: the first frame from the lists kept last time, loads off the screen's thread, one number index, the scam check made once, each tab keeps its rows, rows updated in place.
 - **TF-04:** the message box sits above the keyboard (Core's `PlentyTheme.keyboard`).
-- **Speed check:** Screens' timing job (1,500 contacts, 2,000 calls, made up) fails above a 1 s warm first frame or a 300 ms tab switch; the app logs "time: …" lines.
+- **Speed check:** Screens' timing job (1,500 contacts, 2,000 calls, made up) fails above a 1 s warm first frame or a 300 ms tab switch; the app logs "time: …" lines. **Pixel 3a** (1,503 contacts, 2,043 calls): cold start 10 s → 1.2 s, back-then-open 8.1 s → 0.53 s, switch to Calls 2.05 s → 26 ms, pinning no longer freezes.
 
 ## What it does now
 Calls, texts and contacts in one app (Talk), or apart (Phone, Messages, Contacts), from one Rust codebase. Contacts, calls and texts stay in Android's own lists; Plenty Connect, a paired device or a folder keep them in step. Everything 0.20.4 had is here (feature list: this file's history, 0.22.0).
