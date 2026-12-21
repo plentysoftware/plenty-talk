@@ -1,15 +1,23 @@
 # screens-ui-0230-messages: success
 
-- commit: eebc18e3e1f845d8f1ed3e949d02add7536600c4
+- commit: 7b9d245758af555fd0928375c7264d00c8dcdc34
 - ref: ui-0230
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50656425842
-- time: 2026-12-20T18:22:00Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50706518022
+- time: 2026-12-21T02:12:31Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
+walk: normal: Settings › Your data › Transfer between devices › Save to a folder
+walk: normal: Settings › Your data › Transfer between devices › Share
+walk: normal: Settings › Your data › Transfer between devices › Send to a device nearby
+walk: normal: Settings › Your data › Transfer between devices › From a file
+walk: normal: Settings › Your data › What's stored
+walk: normal: Settings › Backups
+walk: normal: Settings › Backups › Backup folder, Not chosen
+walk: normal: Settings › Backups › How often, Off
 walk: normal: Settings › Backups › Keep, The newest 7
 walk: normal: Settings › Backups › Password for backups
 walk: normal: Settings › Backups › Back up now, Never
@@ -73,14 +81,6 @@ walk: normal: Settings › Permissions › Texts, Not allowed
 walk: normal: Settings › Permissions › Notifications, Allowed
 walk: normal: Settings › Permissions › App permissions
 walk: normal: Settings › Make it yours
-walk: normal: Settings › Make it yours › Theme, True black
-walk: normal: Settings › Make it yours › App colour
-walk: normal: Settings › Make it yours › Accent
-walk: normal: Settings › Make it yours › Same colours in every Plenty app
-walk: normal: Settings › Make it yours › Style, Plenty
-walk: normal: Settings › Make it yours › Corners, Round
-walk: normal: Settings › Make it yours › Spacing, Normal
-walk: normal: Settings › Make it yours › Names under the tabs, Always
 walk: normal: Settings › Accessibility
 walk: normal: Settings › Accessibility › Text size, Normal
 walk: normal: Settings › Accessibility › Bold text. Heavier letters everywhere, easier to read.
@@ -106,7 +106,7 @@ walk: normal: Settings › Language and region › Format › Temperature, Regio
 walk: normal: Settings › Language and region › Format › Currency, Region default: AUD
 walk: normal: Settings › Language and region › Format › Thousands marks, $1,234.00
 walk: normal: Settings › Language and region › Format › Energy, Region default: Kilojoules (kJ)
-walk: normal: Settings › Language and region › Format › Date format, Region default: 20/12/2026
+walk: normal: Settings › Language and region › Format › Date format, Region default: 21/12/2026
 walk: normal: Settings › Language and region › Format › Time format, Region default: 12-hour
 walk: normal: Settings › Language and region › Format › First day of the week, Region default: Monday
 walk: normal: Settings › Format
@@ -124,7 +124,7 @@ walk: normal: Settings › Help › How do I get updates?
 walk: normal: Settings › Help › More help on the web
 walk: normal: Settings › About
 walk: normal: Settings › About › App version, 0.23.0
-walk: normal: Settings › About › Core version, 0.33.0
+walk: normal: Settings › About › Core version, 0.34.0
 walk: normal: Settings › About › Made by, Plenty Software
 walk: normal: Settings › About › What's new
 walk: normal: Settings › About › Privacy
