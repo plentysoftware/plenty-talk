@@ -1,15 +1,21 @@
-# screens-talk-0240-contacts-large-text: success
+# screens-talk-0240-contacts-large-text: cancelled
 
-- commit: c44351842e4e67839a0b9a3c5c7f4dedb3643dcb
+- commit: 7ceee67def5c5ea750396872fb9b880606ecde56
 - ref: talk-0240
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50814801798
-- time: 2026-12-21T14:34:47Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50849182091
+- time: 2026-12-21T17:25:28Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
+> Task :app:assembleTalkDebug
+> Task :app:assembleDebug
+> Task :shell:checkDebugAarMetadata
+> Task :shell:stripDebugDebugSymbols NO-SOURCE
+> Task :shell:copyDebugJniLibsProjectAndLocalJars
+> Task :shell:extractDebugAnnotations
 > Task :shell:extractDeepLinksForAarDebug
 > Task :shell:mergeDebugGeneratedProguardFiles
 > Task :shell:mergeDebugConsumerProguardFiles
@@ -19,7 +25,7 @@
 > Task :shell:syncDebugLibJars
 > Task :shell:bundleDebugAar
 > Task :shell:assembleDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_4-1797861075572.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_4-1797871544446.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/plenty-talk/plenty-talk/android/build/reports/problems/problems-report.html
 
@@ -29,7 +35,7 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 38s
+BUILD SUCCESSFUL in 31s
 172 actionable tasks: 172 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
 screenshots allowed (shared_prefs/Prefs.xml)
@@ -40,6 +46,7 @@ walk: large-text: Settings › Other ways to sync › Sync with another device, 
 walk: large-text: Settings › Other ways to sync › Sync with another device, Off › Pair a device
 walk: large-text: Settings › Other ways to sync › Sync through a folder, Off
 walk: large-text: Settings › Other ways to sync › Sync through a folder, Off › Choose folder, None
+walk: large-text: Settings › Other ways to sync › Sync through a folder, Off › Lock the sync files, With the backup password
 walk: large-text: Settings › Other ways to sync › Sync through a folder, Off › Lock the sync files, With the backup password
 walk: large-text: Settings › Your data
 walk: large-text: Settings › Your data › Choose what to export
@@ -58,6 +65,7 @@ walk: large-text: Settings › Backups › Password for backups
 walk: large-text: Settings › Backups › Cancel
 walk: large-text: Settings › Backups › Back up now, Never
 walk: large-text: Settings › Recycle bin
+walk: large-text: Settings › Recycle bin › Use the recycle bin
 walk: large-text: Settings › Contacts
 walk: large-text: Settings › Contacts › Tapping a contact, Opens their page
 walk: large-text: Settings › Contacts › Use nickname first
@@ -71,9 +79,14 @@ walk: large-text: Settings › Contacts › Only contacts with numbers
 walk: large-text: Settings › Contacts › Show contact photos
 walk: large-text: Settings › Contacts › Show numbers in the list
 walk: large-text: Settings › Contacts › Emergency contacts
+walk: large-text: Settings › Contacts › Emergency contacts › Your phone's emergency information
 walk: large-text: Settings › Contacts › Birthdays in Plenty Calendar
 walk: large-text: Settings › Contacts › Find duplicates
 walk: large-text: Settings › Blocking and scams
+walk: large-text: Settings › Blocking and scams › Blocked numbers
+walk: large-text: Settings › Blocking and scams › Import blocked numbers
+walk: large-text: Settings › Blocking and scams › Block numbers not in contacts
+walk: large-text: Settings › Blocking and scams › Block hidden numbers
 walk: large-text: Settings › Accounts
 walk: large-text: Settings › Accounts › This phone, 0 shown
 walk: large-text: Settings › Accounts › This phone, Hidden
@@ -81,7 +94,11 @@ walk: large-text: Settings › Accounts › New contacts go to, This phone
 walk: large-text: Settings › Notifications
 walk: large-text: Settings › Notifications › Notification settings
 walk: large-text: Settings › Permissions
+walk: large-text: Settings › Permissions › Contacts, Not allowed
+walk: large-text: Settings › Permissions › Notifications, Allowed
+walk: large-text: Settings › Permissions › App permissions
 walk: large-text: Settings › Make it yours
+walk: large-text: Settings › Make it yours › Theme, True black
 walk: large-text: Settings › Make it yours › Theme, True black
 walk: large-text: Settings › Make it yours › App colour
 walk: large-text: Settings › Make it yours › Accent
@@ -113,21 +130,4 @@ walk: large-text: Settings › Language and region › Format › Units, Region 
 walk: large-text: Settings › Language and region › Format › Temperature, Region default: Celsius (°C)
 walk: large-text: Settings › Language and region › Format › Currency, Region default: AUD
 walk: large-text: Settings › Language and region › Format › Thousands marks, $1,234.00
-walk: large-text: Settings › Language and region › Format › Energy, Region default: Kilojoules (kJ)
-walk: large-text: Settings › Language and region › Format › Date format, Region default: 21/12/2026
-walk: large-text: Settings › Language and region › Format › Time format, Region default: 12-hour
-walk: large-text: Settings › Language and region › Format › First day of the week, Region default: Monday
-walk: large-text: Settings › Format
-walk: large-text: Settings › Privacy and security
-walk: large-text: Settings › Privacy and security › App lock, Off
-walk: large-text: Settings › Privacy and security › Hide from screenshots
-walk: large-text: Settings › Help
-walk: large-text: Settings › About
-walk: large-text: Settings › About › App version, 0.24.0
-walk: large-text: Settings › About › Core version, 0.34.0
-walk: large-text: Settings › About › Made by, Plenty Software
-walk: large-text: Settings › About › What's new
-walk: large-text: Settings › About › Privacy
-walk: large-text: Settings › Plenty Software
-80 screenshots, 0 problems: out/report.md
 ```
