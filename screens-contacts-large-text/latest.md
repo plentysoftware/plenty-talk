@@ -1,18 +1,15 @@
 # screens-contacts-large-text: success
 
-- commit: 61df794f897c8fd367f23f17a116445bda530155
+- commit: dd054b2a96b37031da1dec4727f376813dc4c60e
 - ref: main
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50727848051
-- time: 2026-12-21T05:15:30Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50786325961
+- time: 2026-12-21T11:51:22Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
-> Task :shell:checkDebugAarMetadata
-> Task :shell:stripDebugDebugSymbols NO-SOURCE
-> Task :shell:copyDebugJniLibsProjectAndLocalJars
 > Task :shell:extractDebugAnnotations
 > Task :shell:extractDeepLinksForAarDebug
 > Task :shell:mergeDebugGeneratedProguardFiles
@@ -23,7 +20,7 @@
 > Task :shell:syncDebugLibJars
 > Task :shell:bundleDebugAar
 > Task :shell:assembleDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_4-1797827462670.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_4-1797851212257.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/plenty-talk/plenty-talk/android/build/reports/problems/problems-report.html
 
@@ -33,7 +30,7 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 56s
+BUILD SUCCESSFUL in 33s
 172 actionable tasks: 172 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
 screenshots allowed (shared_prefs/Prefs.xml)
@@ -109,25 +106,28 @@ walk: large-text: Settings › Accessibility › Messages stay longer. Short mes
 walk: large-text: Settings › Accessibility › Messages stay longer
 walk: large-text: Settings › Accessibility › Phone's accessibility settings
 walk: large-text: Settings › Language and region
+walk: large-text: Settings › Language and region › Language, English
+walk: large-text: Settings › Language and region › Region, As the phone: Australia
+walk: large-text: Settings › Language and region › Format
+walk: large-text: Settings › Language and region › Format › Units, Region default: Metric
+walk: large-text: Settings › Language and region › Format › Temperature, Region default: Celsius (°C)
+walk: large-text: Settings › Language and region › Format › Currency, Region default: AUD
+walk: large-text: Settings › Language and region › Format › Thousands marks, $1,234.00
+walk: large-text: Settings › Language and region › Format › Energy, Region default: Kilojoules (kJ)
+walk: large-text: Settings › Language and region › Format › Date format, Region default: 21/12/2026
+walk: large-text: Settings › Language and region › Format › Time format, Region default: 12-hour
+walk: large-text: Settings › Language and region › Format › First day of the week, Region default: Monday
 walk: large-text: Settings › Format
-walk: large-text: Settings › Format › Units, Region default: Metric
-walk: large-text: Settings › Format › Temperature, Region default: Celsius (°C)
-walk: large-text: Settings › Format › Currency, Region default: AUD
-walk: large-text: Settings › Format › Thousands marks, $1,234.00
-walk: large-text: Settings › Format › Energy, Region default: Kilojoules (kJ)
-walk: large-text: Settings › Format › Date format, Region default: 21/12/2026
-walk: large-text: Settings › Format › Time format, Region default: 12-hour
-walk: large-text: Settings › Format › First day of the week, Region default: Monday
 walk: large-text: Settings › Privacy and security
 walk: large-text: Settings › Privacy and security › App lock, Off
 walk: large-text: Settings › Privacy and security › Hide from screenshots
 walk: large-text: Settings › Help
 walk: large-text: Settings › About
-walk: large-text: Settings › About › App version, 0.23.0
+walk: large-text: Settings › About › App version, 0.23.1
 walk: large-text: Settings › About › Core version, 0.34.0
 walk: large-text: Settings › About › Made by, Plenty Software
 walk: large-text: Settings › About › What's new
 walk: large-text: Settings › About › Privacy
 walk: large-text: Settings › Plenty Software
-77 screenshots, 0 problems: out/report.md
+80 screenshots, 0 problems: out/report.md
 ```

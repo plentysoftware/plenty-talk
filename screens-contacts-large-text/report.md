@@ -129,7 +129,7 @@ The app's language: en-AU.
 - `055.png` large-text: Settings › Accessibility › Show ticks on switches (switched)
   - Show ticks on switches: switched on, then back
 - `056.png` large-text: Settings › Accessibility › Bigger buttons. Every button, tab and row at least finger-sized. (switched)
-  - Bigger buttons. Every button, tab and row at least finger-sized.: switched (no change shown), then back
+  - Bigger buttons. Every button, tab and row at least finger-sized.: switched on, then back
 - `057.png` large-text: Settings › Accessibility › Bigger buttons (switched)
   - Bigger buttons: switched on, then back
 - `058.png` large-text: Settings › Accessibility › No swiping. Nothing happens by swiping; use the buttons instead. (switched)
@@ -137,45 +137,51 @@ The app's language: en-AU.
 - `059.png` large-text: Settings › Accessibility › No swiping (switched)
   - No swiping: switched on, then back
 - `060.png` large-text: Settings › Accessibility › Less motion (switched)
-  - Less motion: switched (no change shown), then back
+  - Less motion: switched on, then back
 - `061.png` large-text: Settings › Accessibility › Messages stay longer. Short messages at the bottom of the screen stay longer. (switched)
   - Messages stay longer. Short messages at the bottom of the screen stay longer.: switched on, then back
 - `062.png` large-text: Settings › Accessibility › Messages stay longer (switched)
   - Messages stay longer: switched on, then back
   - Phone's accessibility settings: opened another app or Android's own screen
-  - Language and region: did nothing on screen
-- `063.png` large-text: Settings › Format
+- `063.png` large-text: Settings › Language and region
+  - Language and region: opened Language and region
+- `064.png` large-text: Settings › Language and region › Language, English (over the page)
+  - Language, English: opened a dialog
+- `065.png` large-text: Settings › Language and region › Region, As the phone: Australia (a list of 9)
+  - Region, As the phone: Australia: opened a list of 9 choices
+- `066.png` large-text: Settings › Language and region › Format
   - Format: opened Format
-- `064.png` large-text: Settings › Format › Units, Region default: Metric (over the page)
+- `067.png` large-text: Settings › Language and region › Format › Units, Region default: Metric (over the page)
   - Units, Region default: Metric: opened a dialog
-- `065.png` large-text: Settings › Format › Temperature, Region default: Celsius (°C) (over the page)
+- `068.png` large-text: Settings › Language and region › Format › Temperature, Region default: Celsius (°C) (over the page)
   - Temperature, Region default: Celsius (°C): opened a dialog
-- `066.png` large-text: Settings › Format › Currency, Region default: AUD (a list of 9)
+- `069.png` large-text: Settings › Language and region › Format › Currency, Region default: AUD (a list of 9)
   - Currency, Region default: AUD: opened a list of 9 choices
-- `067.png` large-text: Settings › Format › Thousands marks, $1,234.00 (over the page)
+- `070.png` large-text: Settings › Language and region › Format › Thousands marks, $1,234.00 (over the page)
   - Thousands marks, $1,234.00: opened a dialog
-- `068.png` large-text: Settings › Format › Energy, Region default: Kilojoules (kJ) (over the page)
+- `071.png` large-text: Settings › Language and region › Format › Energy, Region default: Kilojoules (kJ) (over the page)
   - Energy, Region default: Kilojoules (kJ): opened a dialog
-- `069.png` large-text: Settings › Format › Date format, Region default: 21/12/2026 (a list of 9)
+- `072.png` large-text: Settings › Language and region › Format › Date format, Region default: 21/12/2026 (a list of 9)
   - Date format, Region default: 21/12/2026: opened a list of 9 choices
-- `070.png` large-text: Settings › Format › Time format, Region default: 12-hour (over the page)
+- `073.png` large-text: Settings › Language and region › Format › Time format, Region default: 12-hour (over the page)
   - Time format, Region default: 12-hour: opened a dialog
-- `071.png` large-text: Settings › Format › First day of the week, Region default: Monday (over the page)
+- `074.png` large-text: Settings › Language and region › Format › First day of the week, Region default: Monday (over the page)
   - First day of the week, Region default: Monday: opened a dialog
-- `072.png` large-text: Settings › Privacy and security
+  - Format: did nothing on screen
+- `075.png` large-text: Settings › Privacy and security
   - Privacy and security: opened Privacy and security
-- `073.png` large-text: Settings › Privacy and security › App lock, Off (a list of 16)
+- `076.png` large-text: Settings › Privacy and security › App lock, Off (a list of 16)
   - App lock, Off: opened a list of 16 choices
-- `074.png` large-text: Settings › Privacy and security › Hide from screenshots (switched)
+- `077.png` large-text: Settings › Privacy and security › Hide from screenshots (switched)
   - Hide from screenshots: switched on, then back
   - Help: did nothing on screen
-- `075.png` large-text: Settings › About
+- `078.png` large-text: Settings › About
   - About: opened About
-- `076.png` large-text: Settings › About › App version, 0.23.0 (over the page)
-  - App version, 0.23.0: changed the page
-- `077.png` large-text: Settings › About › Core version, 0.34.0 (over the page)
+- `079.png` large-text: Settings › About › App version, 0.23.1 (over the page)
+  - App version, 0.23.1: changed the page
+- `080.png` large-text: Settings › About › Core version, 0.34.0 (over the page)
   - Core version, 0.34.0: changed the page
   - Made by, Plenty Software: opened another app or Android's own screen
   - What's new: opened another app or Android's own screen
   - Privacy: did nothing on screen
-  - Plenty Software: did nothing on screen
+  - Plenty Software: opened another app or Android's own screen
