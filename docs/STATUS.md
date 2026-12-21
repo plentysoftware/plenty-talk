@@ -38,6 +38,8 @@ Built from the inbox's `4-Apps/Talk/` design 1.0.0 with its approval (DA-01 to D
 
 **Round 5 (from the Pixel 3a check of round 4b, 7ceee67):** the holds work on all three tabs (call rows, Add to contacts for an unknown number, contact rows with Share); the round 3 fixes hold (search in conversation opens with its words and the keyboard; Back from a conversation goes to the contact it came from; pinned Alexes show whole names). Two fixes: Back after closing the conversation's search closed the app (the search box had the focus, and it was gone), and a contact's hold menu was titled with the short name ("Alex"); it's the whole name now.
 
+**Checks on round 5 (16dbf21):** Build 50857516049 green. Screens 50857587094 and Household 50857593511 fail only on Plenty Core 6c0906d's new "seen, never walked" check: Core's Settings shows the Format page twice (top level, in Make it yours' section, and inside Language and region). The walk opens it first under Language and region, and then lists the second copy's eight rows as never walked, in every app and every variant. Talk can't fix this without changing Core's pages or the check; it needs Core to fix it (drop one Format, or have the walk count a page it already walked). Screens' phone timing job failed once ("no tabs found at the bottom") and passed on a rerun.
+
 **Still waiting on Plenty Core:**
 - (done in round 4) the row hold menus, on Core's PeopleRow `has-hold`/`held()` (core-0341 6c0906d).
 - the app's Text size on top of the phone's (L2.1) and row lines in Settings (L2.3).
