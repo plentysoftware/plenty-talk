@@ -127,128 +127,142 @@ The app's language: en-AU.
   - Show contact photos: switched (no change shown), then back
 - `056.png` sideways: Settings › Contacts › Show numbers in the list (switched)
   - Show numbers in the list: switched on, then back
-- `057.png` sideways: Settings › Contacts › Emergency contacts
-  - Emergency contacts: opened Emergency contacts
-  - Your phone's emergency information: opened another app or Android's own screen
-- `058.png` sideways: Settings › Contacts › Birthdays in Plenty Calendar (over the page)
+  - Emergency contacts: did nothing on screen
+- `057.png` sideways: Settings › Contacts › Birthdays in Plenty Calendar (over the page)
   - Birthdays in Plenty Calendar: opened a dialog
-- `059.png` sideways: Settings › Contacts › Find duplicates
+- `058.png` sideways: Settings › Contacts › Find duplicates
   - Find duplicates: opened Find duplicates
-- `060.png` sideways: Settings › Blocking and scams
+- `059.png` sideways: Settings › Blocking and scams
   - Blocking and scams: opened Blocking and scams
-- `061.png` sideways: Settings › Blocking and scams › Blocked numbers
+- `060.png` sideways: Settings › Blocking and scams › Blocked numbers
   - Blocked numbers: opened Blocked numbers
   - Import blocked numbers: opened another app or Android's own screen
-- `062.png` sideways: Settings › Blocking and scams › Blocked words
+- `061.png` sideways: Settings › Blocking and scams › Blocked words
   - Blocked words: opened Blocked words
-- `063.png` sideways: Settings › Blocking and scams › Blocked words › Block (over the page)
+- `062.png` sideways: Settings › Blocking and scams › Blocked words › Block (over the page)
   - Block: changed the page
-- `064.png` sideways: Settings › Blocking and scams › Block numbers not in contacts (switched)
+- `063.png` sideways: Settings › Blocking and scams › Block numbers not in contacts (switched)
   - Block numbers not in contacts: switched on, then back
-- `065.png` sideways: Settings › Blocking and scams › Block hidden numbers (switched)
+- `064.png` sideways: Settings › Blocking and scams › Block hidden numbers (switched)
   - Block hidden numbers: switched on, then back
-- `066.png` sideways: Settings › Blocking and scams › Check calls and texts for scams (switched)
+- `065.png` sideways: Settings › Blocking and scams › Check calls and texts for scams (switched)
   - Check calls and texts for scams: switched (no change shown), then back
-- `067.png` sideways: Settings › Blocking and scams › Send scam numbers to voicemail (switched)
+- `066.png` sideways: Settings › Blocking and scams › Send scam numbers to voicemail (switched)
   - Send scam numbers to voicemail: switched on, then back
   - Accounts: did nothing on screen
-- `068.png` sideways: Settings › Notifications
+- `067.png` sideways: Settings › Notifications
   - Notifications: opened Notifications
-- `069.png` sideways: Settings › Notifications › Sounds for people and groups
+- `068.png` sideways: Settings › Notifications › Sounds for people and groups
   - Sounds for people and groups: opened Sounds for people and groups
-- `070.png` sideways: Settings › Notifications › Muted conversations
+- `069.png` sideways: Settings › Notifications › Muted conversations
   - Muted conversations: opened Muted conversations
   - Notification settings: opened another app or Android's own screen
-- `071.png` sideways: Settings › Permissions
+- `070.png` sideways: Settings › Permissions
   - Permissions: opened Permissions
   - Contacts, Not allowed: opened another app or Android's own screen
   - Texts, Not allowed: opened another app or Android's own screen
   - Notifications, Allowed: opened another app or Android's own screen
   - App permissions: opened another app or Android's own screen
-  - Make it yours: did nothing on screen
-- `072.png` sideways: Settings › Accessibility
+- `071.png` sideways: Settings › Make it yours
+  - Make it yours: opened Make it yours
+- `072.png` sideways: Settings › Make it yours › Theme, True black (over the page)
+  - Theme, True black: opened a dialog
+- `073.png` sideways: Settings › Make it yours › App colour (a list of 10)
+  - App colour: opened a list of 10 choices
+- `074.png` sideways: Settings › Make it yours › Accent (a list of 10)
+  - Accent: opened a list of 10 choices
+- `075.png` sideways: Settings › Make it yours › Same colours in every Plenty app (switched)
+  - Same colours in every Plenty app: switched on, then back
+- `076.png` sideways: Settings › Make it yours › Style, Plenty (over the page)
+  - Style, Plenty: opened a dialog
+- `077.png` sideways: Settings › Make it yours › Corners, Round (over the page)
+  - Corners, Round: opened a dialog
+  - Spacing, Normal: did nothing on screen
+- `078.png` sideways: Settings › Make it yours › Names under the tabs, Always (over the page)
+  - Names under the tabs, Always: opened a dialog
+- `079.png` sideways: Settings › Accessibility
   - Accessibility: opened Accessibility
-- `073.png` sideways: Settings › Accessibility › Text size, Normal (over the page)
+- `080.png` sideways: Settings › Accessibility › Text size, Normal (over the page)
   - Text size, Normal: opened a dialog
-- `074.png` sideways: Settings › Accessibility › Bold text. Heavier letters everywhere, easier to read. (switched)
+- `081.png` sideways: Settings › Accessibility › Bold text. Heavier letters everywhere, easier to read. (switched)
   - Bold text. Heavier letters everywhere, easier to read.: switched on, then back
-- `075.png` sideways: Settings › Accessibility › Bold text (switched)
+- `082.png` sideways: Settings › Accessibility › Bold text (switched)
   - Bold text: switched on, then back
-- `076.png` sideways: Settings › Accessibility › High contrast (switched)
+- `083.png` sideways: Settings › Accessibility › High contrast (switched)
   - High contrast: switched (no change shown), then back
-- `077.png` sideways: Settings › Accessibility › Easier reading spacing. More space between letters and lines. Can help with dyslexia. (switched)
+- `084.png` sideways: Settings › Accessibility › Easier reading spacing. More space between letters and lines. Can help with dyslexia. (switched)
   - Easier reading spacing. More space between letters and lines. Can help with dyslexia.: switched on, then back
-- `078.png` sideways: Settings › Accessibility › Easier reading spacing (switched)
+- `085.png` sideways: Settings › Accessibility › Easier reading spacing (switched)
   - Easier reading spacing: switched on, then back
-- `079.png` sideways: Settings › Accessibility › Show ticks on switches (switched)
+- `086.png` sideways: Settings › Accessibility › Show ticks on switches (switched)
   - Show ticks on switches: switched on, then back
-- `080.png` sideways: Settings › Accessibility › Bigger buttons. Every button, tab and row at least finger-sized. (switched)
+- `087.png` sideways: Settings › Accessibility › Bigger buttons. Every button, tab and row at least finger-sized. (switched)
   - Bigger buttons. Every button, tab and row at least finger-sized.: switched on, then back
-- `081.png` sideways: Settings › Accessibility › Bigger buttons (switched)
+- `088.png` sideways: Settings › Accessibility › Bigger buttons (switched)
   - Bigger buttons: switched on, then back
-- `082.png` sideways: Settings › Accessibility › No swiping. Nothing happens by swiping; use the buttons instead. (switched)
+- `089.png` sideways: Settings › Accessibility › No swiping. Nothing happens by swiping; use the buttons instead. (switched)
   - No swiping. Nothing happens by swiping; use the buttons instead.: switched on, then back
-- `083.png` sideways: Settings › Accessibility › No swiping (switched)
-  - No swiping: switched (no change shown), then back
-- `084.png` sideways: Settings › Accessibility › Less motion (switched)
+- `090.png` sideways: Settings › Accessibility › No swiping (switched)
+  - No swiping: switched on, then back
+- `091.png` sideways: Settings › Accessibility › Less motion (switched)
   - Less motion: switched on, then back
-- `085.png` sideways: Settings › Accessibility › Messages stay longer. Short messages at the bottom of the screen stay longer. (switched)
+- `092.png` sideways: Settings › Accessibility › Messages stay longer. Short messages at the bottom of the screen stay longer. (switched)
   - Messages stay longer. Short messages at the bottom of the screen stay longer.: switched on, then back
-- `086.png` sideways: Settings › Accessibility › Messages stay longer (switched)
+- `093.png` sideways: Settings › Accessibility › Messages stay longer (switched)
   - Messages stay longer: switched on, then back
   - Phone's accessibility settings: opened another app or Android's own screen
-- `087.png` sideways: Settings › Language and region
+- `094.png` sideways: Settings › Language and region
   - Language and region: opened Language and region
-- `088.png` sideways: Settings › Language and region › Language, English (over the page)
+- `095.png` sideways: Settings › Language and region › Language, English (over the page)
   - Language, English: opened a dialog
-- `089.png` sideways: Settings › Language and region › Region, As the phone: Australia (over the page)
+- `096.png` sideways: Settings › Language and region › Region, As the phone: Australia (over the page)
   - Region, As the phone: Australia: opened a dialog
-- `090.png` sideways: Settings › Language and region › Format
+- `097.png` sideways: Settings › Language and region › Format
   - Format: opened Format
-- `091.png` sideways: Settings › Language and region › Format › Units, Region default: Metric (over the page)
+- `098.png` sideways: Settings › Language and region › Format › Units, Region default: Metric (over the page)
   - Units, Region default: Metric: opened a dialog
-- `092.png` sideways: Settings › Language and region › Format › Temperature, Region default: Celsius (°C) (over the page)
+- `099.png` sideways: Settings › Language and region › Format › Temperature, Region default: Celsius (°C) (over the page)
   - Temperature, Region default: Celsius (°C): opened a dialog
   - Currency, Region default: AUD: did nothing on screen
-- `093.png` sideways: Settings › Language and region › Format › Thousands marks, $1,234.00 (over the page)
+- `100.png` sideways: Settings › Language and region › Format › Thousands marks, $1,234.00 (over the page)
   - Thousands marks, $1,234.00: opened a dialog
-- `094.png` sideways: Settings › Language and region › Format › Energy, Region default: Kilojoules (kJ) (over the page)
+- `101.png` sideways: Settings › Language and region › Format › Energy, Region default: Kilojoules (kJ) (over the page)
   - Energy, Region default: Kilojoules (kJ): opened a dialog
-- `095.png` sideways: Settings › Language and region › Format › Date format, Region default: 21/12/2026 (over the page)
+- `102.png` sideways: Settings › Language and region › Format › Date format, Region default: 21/12/2026 (over the page)
   - Date format, Region default: 21/12/2026: opened a dialog
-- `096.png` sideways: Settings › Language and region › Format › Time format, Region default: 12-hour (over the page)
+- `103.png` sideways: Settings › Language and region › Format › Time format, Region default: 12-hour (over the page)
   - Time format, Region default: 12-hour: opened a dialog
   - First day of the week, Region default: Monday: did nothing on screen
-- `097.png` sideways: Settings › Format
+- `104.png` sideways: Settings › Format
   - Format: opened Format
-- `098.png` sideways: Settings › Privacy and security
+- `105.png` sideways: Settings › Privacy and security
   - Privacy and security: opened Privacy and security
-- `099.png` sideways: Settings › Privacy and security › App lock, Off (a list of 12)
+- `106.png` sideways: Settings › Privacy and security › App lock, Off (a list of 12)
   - App lock, Off: opened a list of 12 choices
-- `100.png` sideways: Settings › Privacy and security › Hide from screenshots (switched)
+- `107.png` sideways: Settings › Privacy and security › Hide from screenshots (switched)
   - Hide from screenshots: switched on, then back
-- `101.png` sideways: Settings › Help
+- `108.png` sideways: Settings › Help
   - Help: opened Help
-- `102.png` sideways: Settings › Help › How do I make Talk my phone and texting app? (over the page)
+- `109.png` sideways: Settings › Help › How do I make Talk my phone and texting app? (over the page)
   - How do I make Talk my phone and texting app?: changed the page
-- `103.png` sideways: Settings › Help › Where are my calls, texts and contacts? (over the page)
+- `110.png` sideways: Settings › Help › Where are my calls, texts and contacts? (over the page)
   - Where are my calls, texts and contacts?: changed the page
-- `104.png` sideways: Settings › Help › How does the scam check work? (over the page)
+- `111.png` sideways: Settings › Help › How does the scam check work? (over the page)
   - How does the scam check work?: changed the page
-- `105.png` sideways: Settings › Help › Is it really free? What's the catch? (over the page)
+- `112.png` sideways: Settings › Help › Is it really free? What's the catch? (over the page)
   - Is it really free? What's the catch?: changed the page
-- `106.png` sideways: Settings › Help › Do I need a server or an account? (over the page)
+- `113.png` sideways: Settings › Help › Do I need a server or an account? (over the page)
   - Do I need a server or an account?: changed the page
-- `107.png` sideways: Settings › Help › How do I keep my things safe? (over the page)
+- `114.png` sideways: Settings › Help › How do I keep my things safe? (over the page)
   - How do I keep my things safe?: changed the page
-- `108.png` sideways: Settings › Help › How do I get updates? (over the page)
+- `115.png` sideways: Settings › Help › How do I get updates? (over the page)
   - How do I get updates?: changed the page
   - More help on the web: opened another app or Android's own screen
-- `109.png` sideways: Settings › About
+- `116.png` sideways: Settings › About
   - About: opened About
-- `110.png` sideways: Settings › About › App version, 0.23.0 (over the page)
-  - App version, 0.23.0: changed the page
-- `111.png` sideways: Settings › About › Core version, 0.34.0 (over the page)
+- `117.png` sideways: Settings › About › App version, 0.23.1 (over the page)
+  - App version, 0.23.1: changed the page
+- `118.png` sideways: Settings › About › Core version, 0.34.0 (over the page)
   - Core version, 0.34.0: changed the page
   - Made by, Plenty Software: opened another app or Android's own screen
   - What's new: opened another app or Android's own screen

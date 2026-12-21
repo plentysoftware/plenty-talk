@@ -1,22 +1,15 @@
 # screens-messages-sideways: success
 
-- commit: 61df794f897c8fd367f23f17a116445bda530155
+- commit: dd054b2a96b37031da1dec4727f376813dc4c60e
 - ref: main
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50727848051
-- time: 2026-12-21T05:23:03Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50786325961
+- time: 2026-12-21T11:58:56Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
-walk: sideways: Settings › Your data › Transfer between devices › Save to a folder
-walk: sideways: Settings › Your data › Transfer between devices › Share
-walk: sideways: Settings › Your data › Transfer between devices › Send to a device nearby
-walk: sideways: Settings › Your data › Transfer between devices › From a file
-walk: sideways: Settings › Your data › What's stored
-walk: sideways: Settings › Backups
-walk: sideways: Settings › Backups › Backup folder, Not chosen
 walk: sideways: Settings › Backups › How often, Off
 walk: sideways: Settings › Backups › Keep, The newest 7
 walk: sideways: Settings › Backups › Password for backups
@@ -58,7 +51,6 @@ walk: sideways: Settings › Contacts › Only contacts with numbers
 walk: sideways: Settings › Contacts › Show contact photos
 walk: sideways: Settings › Contacts › Show numbers in the list
 walk: sideways: Settings › Contacts › Emergency contacts
-walk: sideways: Settings › Contacts › Emergency contacts › Your phone's emergency information
 walk: sideways: Settings › Contacts › Birthdays in Plenty Calendar
 walk: sideways: Settings › Contacts › Find duplicates
 walk: sideways: Settings › Blocking and scams
@@ -81,6 +73,14 @@ walk: sideways: Settings › Permissions › Texts, Not allowed
 walk: sideways: Settings › Permissions › Notifications, Allowed
 walk: sideways: Settings › Permissions › App permissions
 walk: sideways: Settings › Make it yours
+walk: sideways: Settings › Make it yours › Theme, True black
+walk: sideways: Settings › Make it yours › App colour
+walk: sideways: Settings › Make it yours › Accent
+walk: sideways: Settings › Make it yours › Same colours in every Plenty app
+walk: sideways: Settings › Make it yours › Style, Plenty
+walk: sideways: Settings › Make it yours › Corners, Round
+walk: sideways: Settings › Make it yours › Spacing, Normal
+walk: sideways: Settings › Make it yours › Names under the tabs, Always
 walk: sideways: Settings › Accessibility
 walk: sideways: Settings › Accessibility › Text size, Normal
 walk: sideways: Settings › Accessibility › Bold text. Heavier letters everywhere, easier to read.
@@ -123,11 +123,11 @@ walk: sideways: Settings › Help › How do I keep my things safe?
 walk: sideways: Settings › Help › How do I get updates?
 walk: sideways: Settings › Help › More help on the web
 walk: sideways: Settings › About
-walk: sideways: Settings › About › App version, 0.23.0
+walk: sideways: Settings › About › App version, 0.23.1
 walk: sideways: Settings › About › Core version, 0.34.0
 walk: sideways: Settings › About › Made by, Plenty Software
 walk: sideways: Settings › About › What's new
 walk: sideways: Settings › About › Privacy
 walk: sideways: Settings › Plenty Software
-111 screenshots, 0 problems: out/report.md
+118 screenshots, 0 problems: out/report.md
 ```
