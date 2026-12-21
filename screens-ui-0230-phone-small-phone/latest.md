@@ -1,15 +1,18 @@
 # screens-ui-0230-phone-small-phone: success
 
-- commit: eebc18e3e1f845d8f1ed3e949d02add7536600c4
+- commit: 7b9d245758af555fd0928375c7264d00c8dcdc34
 - ref: ui-0230
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50656425842
-- time: 2026-12-20T18:21:04Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50706518022
+- time: 2026-12-21T02:12:58Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
+walk: small-phone: Settings › Your data › What's stored
+walk: small-phone: Settings › Backups
+walk: small-phone: Settings › Backups › Backup folder, Not chosen
 walk: small-phone: Settings › Backups › How often, Off
 walk: small-phone: Settings › Backups › Keep, The newest 7
 walk: small-phone: Settings › Backups › Password for backups
@@ -58,6 +61,13 @@ walk: small-phone: Settings › Contacts › Emergency contacts › Your phone's
 walk: small-phone: Settings › Contacts › Birthdays in Plenty Calendar
 walk: small-phone: Settings › Contacts › Find duplicates
 walk: small-phone: Settings › Blocking and scams
+walk: small-phone: Settings › Blocking and scams › Blocked numbers
+walk: small-phone: Settings › Blocking and scams › Import blocked numbers
+walk: small-phone: Settings › Blocking and scams › Block numbers not in contacts
+walk: small-phone: Settings › Blocking and scams › Block hidden numbers
+walk: small-phone: Settings › Blocking and scams › Silence unknown callers
+walk: small-phone: Settings › Blocking and scams › Check calls and texts for scams
+walk: small-phone: Settings › Blocking and scams › Send scam numbers to voicemail
 walk: small-phone: Settings › Accounts
 walk: small-phone: Settings › Accounts › This phone, 0 shown
 walk: small-phone: Settings › Accounts › This phone, Hidden
@@ -79,21 +89,6 @@ walk: small-phone: Settings › Make it yours › Corners, Round
 walk: small-phone: Settings › Make it yours › Spacing, Normal
 walk: small-phone: Settings › Make it yours › Names under the tabs, Always
 walk: small-phone: Settings › Accessibility
-walk: small-phone: Settings › Accessibility › Text size, Normal
-walk: small-phone: Settings › Accessibility › Bold text. Heavier letters everywhere, easier to read.
-walk: small-phone: Settings › Accessibility › Bold text
-walk: small-phone: Settings › Accessibility › High contrast
-walk: small-phone: Settings › Accessibility › Easier reading spacing. More space between letters and lines. Can help with dyslexia.
-walk: small-phone: Settings › Accessibility › Easier reading spacing
-walk: small-phone: Settings › Accessibility › Show ticks on switches
-walk: small-phone: Settings › Accessibility › Bigger buttons. Every button, tab and row at least finger-sized.
-walk: small-phone: Settings › Accessibility › Bigger buttons
-walk: small-phone: Settings › Accessibility › No swiping. Nothing happens by swiping; use the buttons instead.
-walk: small-phone: Settings › Accessibility › No swiping
-walk: small-phone: Settings › Accessibility › Less motion
-walk: small-phone: Settings › Accessibility › Messages stay longer. Short messages at the bottom of the screen stay longer.
-walk: small-phone: Settings › Accessibility › Messages stay longer
-walk: small-phone: Settings › Accessibility › Phone's accessibility settings
 walk: small-phone: Settings › Language and region
 walk: small-phone: Settings › Language and region › Language, English
 walk: small-phone: Settings › Language and region › Region, As the phone: Australia
@@ -103,7 +98,7 @@ walk: small-phone: Settings › Language and region › Format › Temperature, 
 walk: small-phone: Settings › Language and region › Format › Currency, Region default: AUD
 walk: small-phone: Settings › Language and region › Format › Thousands marks, $1,234.00
 walk: small-phone: Settings › Language and region › Format › Energy, Region default: Kilojoules (kJ)
-walk: small-phone: Settings › Language and region › Format › Date format, Region default: 20/12/2026
+walk: small-phone: Settings › Language and region › Format › Date format, Region default: 21/12/2026
 walk: small-phone: Settings › Language and region › Format › Time format, Region default: 12-hour
 walk: small-phone: Settings › Language and region › Format › First day of the week, Region default: Monday
 walk: small-phone: Settings › Format
@@ -121,8 +116,13 @@ walk: small-phone: Settings › Help › How do I keep my things safe?
 walk: small-phone: Settings › Help › How do I get updates?
 walk: small-phone: Settings › Help › More help on the web
 walk: small-phone: Settings › About
+walk: small-phone: Settings › About › App version, 0.23.0
+walk: small-phone: Settings › About › Core version, 0.34.0
+walk: small-phone: Settings › About › Made by, Plenty Software
+walk: small-phone: Settings › About › What's new
+walk: small-phone: Settings › About › Privacy
 walk: small-phone: Settings › Plenty Software
-110 screenshots, 0 problems: out/report.md
+113 screenshots, 0 problems: out/report.md
 OK
 call step: call-ringing.png
 OK
