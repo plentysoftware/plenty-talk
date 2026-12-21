@@ -394,6 +394,7 @@ export component TalkWindow inherits PlentyWindow {
     callback conv-info();
     // the conversation's ⋮ rows (TD-06), and the person's picture in its top bar
     in property <[MenuItem]> conv-more;
+    in-out property <int> conv-search-focus;
     callback conv-more-picked(string);
     in property <image> conv-photo;
     in property <bool> conv-has-photo;
@@ -720,6 +721,7 @@ export component TalkWindow inherits PlentyWindow {
             // Search in conversation (from the ⋮): the search bar under the title while it's on
             searchable: root.conv-searching;
             search-hint: root.w-search;
+            search-focus: root.conv-search-focus;
             search <=> root.conv-search;
             searched(t) => { root.conv-searched(t); }
             // the phone button, the person's picture (their page; Plenty Core 0.34.1's picture button), then the ⋮
@@ -785,7 +787,7 @@ export component TalkWindow inherits PlentyWindow {
             padding: 8px;
             // the keyboard pushes the message box up, so what's typed stays in sight (TF-04); Plenty Core's window
             // keeps PlentyTheme.keyboard at the keyboard's height (0 while it's down, so nothing moves then)
-            padding-bottom: 8px + PlentyTheme.keyboard;
+            padding-bottom: 8px + max(PlentyTheme.keyboard, PlentyTheme.inset-bottom);
             spacing: 8px;
             // the + in the light icon colour on the page, never white on white (TF-05); it asks what to add (DB-06)
             if root.can-text: IconButton { icon: @image-url("../../../plenty-core/crates/plenty-ui/ui/icons/plus.svg"); label: root.w-add-picture; tint: PlentyTheme.text; clicked => { root.attach-pressed(); } }

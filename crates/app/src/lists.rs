@@ -141,6 +141,12 @@ pub(crate) fn open(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, which: &s
     refresh(win, phone, u, which);
 }
 
+/// The list last shown, shown again (Back from a contact or a conversation opened from it).
+pub(crate) fn show_again(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui) {
+    let which = u.more.list.page.kind.clone();
+    refresh(win, phone, u, &which);
+}
+
 /// Whether a conversation is archived.
 pub(crate) fn is_archived(u: &Ui, thread: i64) -> bool {
     archived(u).contains(&thread)

@@ -84,6 +84,13 @@ pub(crate) fn run(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, what: &str
         "conv_search" => {
             win.set_conv_search(SharedString::new());
             win.set_conv_searching(true);
+            // the keyboard up in the search box once it's drawn
+            let weak = win.as_weak();
+            slint::Timer::single_shot(std::time::Duration::from_millis(150), move || {
+                if let Some(w) = weak.upgrade() {
+                    w.set_conv_search_focus(w.get_conv_search_focus() + 1);
+                }
+            });
         }
         "archive" | "unarchive" => {
             crate::lists::act(win, phone, u, what);

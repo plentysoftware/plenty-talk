@@ -1299,6 +1299,11 @@ fn draw_tab(win: &TalkWindow, phone: &dyn AppPhone, u: &Ui) {
     win.set_chips(model(Vec::new()));
     win.set_main_label(SharedString::new());
     win.set_archive_label(SharedString::new());
+    // two pinned people with the same short name (two Alexes) show their whole names, so they can be told apart
+    let mut shorts: std::collections::BTreeMap<String, usize> = std::collections::BTreeMap::new();
+    for c in u.contacts.iter().filter(|c| c.contact.starred) {
+        *shorts.entry(short_name(u, c)).or_default() += 1;
+    }
     let pinned: Vec<PinnedPerson> = u
         .contacts
         .iter()
@@ -1307,8 +1312,14 @@ fn draw_tab(win: &TalkWindow, phone: &dyn AppPhone, u: &Ui) {
         .map(|c| {
             let name = c.contact.display(false);
             let colour = u.colour_of(c);
+            let short = short_name(u, c);
             PinnedPerson {
-                name: short_name(u, c).into(),
+                name: if shorts.get(&short).copied().unwrap_or(0) > 1 {
+                    name.clone()
+                } else {
+                    short
+                }
+                .into(),
                 spoken: name.clone().into(),
                 initial: plenty_ui::people::initial(&name).into(),
                 photo: slint::Image::default(),
@@ -2013,7 +2024,10 @@ fn open_conversation(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, c: Conv
     u.thread = Some(c);
     menus::set_conversation_more(win, phone, u);
     mark_beside(win);
-    u.before_sub = win.get_screen();
+    // shown again in place (a search, a pin): Back still goes where it was opened from
+    if win.get_screen() != screen::CONVERSATION {
+        u.before_sub = win.get_screen();
+    }
     win.set_screen(screen::CONVERSATION);
     // a picture shared to the app: sent here as a picture message (with any words in the box) once the person says
     if let Some(bytes) = u.more.forward_picture.take() {
@@ -2267,7 +2281,10 @@ fn open_person(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, i: usize) {
     win.set_details(model(d));
     u.person = Some(i);
     mark_beside(win);
-    u.before_sub = win.get_screen();
+    // shown again in place (a search, a pin): Back still goes where it was opened from
+    if win.get_screen() != screen::CONTACT {
+        u.before_sub = win.get_screen();
+    }
     win.set_screen(screen::CONTACT);
 }
 
@@ -3229,6 +3246,7 @@ pub fn run(win: &TalkWindow, phone: Rc<dyn AppPhone>, opened: Option<String>) {
         (TalkWindow::set_w_more, "talk_more"),
         (TalkWindow::set_w_share_qr, "talk_share_qr"),
         (TalkWindow::set_w_menu, "talk_more_options"),
+        (TalkWindow::set_w_search, "talk_search_in_conversation"),
         (TalkWindow::set_w_text_number, "talk_text"),
     ] {
         set(win, w(key).into());
@@ -4117,11 +4135,23 @@ fn wire(win: &TalkWindow, phone: Rc<dyn AppPhone>, u: Shared) {
                 s.dial.clear();
                 w.set_screen(s.before_sub.max(screen::TABS));
             }
-            // a contact opened from a conversation's top bar goes back to it
+            // a contact opened from a conversation's top bar goes back to it, and a conversation opened from a
+            // contact's page back to the page (once: the page it goes back to then goes back to the tabs)
             screen::CONTACT if s.before_sub == screen::CONVERSATION && s.thread.is_some() => {
                 if let Some(t) = s.thread.clone() {
                     open_conversation(&w, p, &mut s, t);
+                    s.before_sub = screen::TABS;
                 }
+            }
+            screen::CONVERSATION if s.before_sub == screen::CONTACT && s.person.is_some() => {
+                if let Some(i) = s.person {
+                    open_person(&w, p, &mut s, i);
+                    s.before_sub = screen::TABS;
+                }
+            }
+            // a contact or a conversation opened from a list (a call's page) goes back to that list
+            screen::CONTACT | screen::CONVERSATION if s.before_sub == screen::LIST => {
+                lists::show_again(&w, p, &mut s);
             }
             _ => {
                 show_tab(&w, p, &s);

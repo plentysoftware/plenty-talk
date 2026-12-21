@@ -26,6 +26,14 @@ Built from the inbox's `4-Apps/Talk/` design 1.0.0 with its approval (DA-01 to D
 
 **Checks (round 2, c443518):** Build 50813110581 green; Screens 50814801798 green (all 24 walks; the phone timing job's first try was over, warm 1,113 ms, and its rerun was well under, warm 613 ms: the emulator varies, as on main's 0.23.1 run 50786325961, warm 1,121 ms); Household 50814808953 started by hand on the branch.
 
+**Pixel 3a click-through (c443518's debug APK, 22 Dec):** first open, the three tabs (switches 42 and 55 ms; cold start 823 ms to Android, first frame 286 ms; warm 211 ms), the contact page (header card, cards, ⋮: Share by QR code, Unpin and Pin, Block, Delete; Emergency switch and its lock-screen question), a call's page (card, ⋮, Copy number, Contact), a new conversation (picture button, ⋮, + menu, quick replies), Settings › Messages (Message preview's choice circles, Offer quick replies, Quick replies' Move up and down) and › Contacts (Names in lists), the pinned hold menu and Pin someone's "No one matches". The phone has no texts, so the unread layout was checked on the emulator only; the call band and sound chooser need a real call (Screens' call step covers the band).
+
+**Round 3 (fixes from the click-through):**
+- Search in conversation had no words in its box and no keyboard: it says "Search in conversation" and opens with the keyboard up.
+- Two pinned people with the same first name (five Alexes) all read "Alex": a short name that two pinned people share shows their whole names.
+- Back from a conversation opened from a contact's page went to the tabs: it goes back to the page; Back from a contact or a conversation opened from a call's page goes back to that page; a page drawn again in place (a search, a pin) keeps where Back goes.
+- The message box sat under Android's gesture bar: it keeps above it (and above the keyboard while it's up).
+
 **Still waiting on Plenty Core:**
 - **asked of Core:** a `held` callback on PeopleRow, for the hold menus on call rows (Call, Text, Copy number, Add to contacts, Block, Delete), conversation rows (Pin, Mark as read or unread, Mute, Archive, Delete) and contact rows (Call, Text, Pin, Share, Delete). PeopleRow has no hold in 0.34.1's L1 either; pinned people already have theirs.
 - the app's Text size on top of the phone's (L2.1) and row lines in Settings (L2.3).
