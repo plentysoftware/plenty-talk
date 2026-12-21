@@ -39,7 +39,7 @@ The app's language: en-AU.
 - `016.png` large-text: Settings › Your data › Transfer between devices
   - Transfer between devices: opened Move your data
   - Save to a folder: opened another app or Android's own screen
-  - Share: did nothing on screen
+  - Share: opened another app or Android's own screen
 - `017.png` large-text: Settings › Your data › Transfer between devices › Send to a device nearby (over the page)
   - Send to a device nearby: opened a dialog
   - From a file: opened another app or Android's own screen
@@ -108,7 +108,7 @@ The app's language: en-AU.
 - `048.png` large-text: Settings › Calls and dialpad › Vibrate on key press (switched)
   - Vibrate on key press: switched on, then back
 - `049.png` large-text: Settings › Calls and dialpad › Key tones (switched)
-  - Key tones: switched on, then back
+  - Key tones: switched (no change shown), then back
 - `050.png` large-text: Settings › Voicemail
   - Voicemail: opened Voicemail
 - `051.png` large-text: Settings › Voicemail › Voicemail messages
@@ -184,66 +184,66 @@ The app's language: en-AU.
   - Style, Plenty: opened a dialog
 - `082.png` large-text: Settings › Make it yours › Corners, Round (over the page)
   - Corners, Round: opened a dialog
-- `083.png` large-text: Settings › Make it yours › Spacing, Normal (over the page)
-  - Spacing, Normal: opened a dialog
-- `084.png` large-text: Settings › Make it yours › Names under the tabs, Always (over the page)
+  - Spacing, Normal: did nothing on screen
+- `083.png` large-text: Settings › Make it yours › Names under the tabs, Always (over the page)
   - Names under the tabs, Always: opened a dialog
-- `085.png` large-text: Settings › Accessibility
+- `084.png` large-text: Settings › Accessibility
   - Accessibility: opened Accessibility
-- `086.png` large-text: Settings › Accessibility › Text size, Normal (over the page)
+- `085.png` large-text: Settings › Accessibility › Text size, Normal (over the page)
   - Text size, Normal: opened a dialog
-- `087.png` large-text: Settings › Accessibility › Bold text. Heavier letters everywhere, easier to read. (switched)
+- `086.png` large-text: Settings › Accessibility › Bold text. Heavier letters everywhere, easier to read. (switched)
   - Bold text. Heavier letters everywhere, easier to read.: switched on, then back
-- `088.png` large-text: Settings › Accessibility › Bold text (switched)
+- `087.png` large-text: Settings › Accessibility › Bold text (switched)
   - Bold text: switched on, then back
-- `089.png` large-text: Settings › Accessibility › High contrast (switched)
+- `088.png` large-text: Settings › Accessibility › High contrast (switched)
   - High contrast: switched on, then back
-- `090.png` large-text: Settings › Accessibility › Easier reading spacing. More space between letters and lines. Can help with dyslexia. (switched)
+- `089.png` large-text: Settings › Accessibility › Easier reading spacing. More space between letters and lines. Can help with dyslexia. (switched)
   - Easier reading spacing. More space between letters and lines. Can help with dyslexia.: switched on, then back
-- `091.png` large-text: Settings › Accessibility › Easier reading spacing (switched)
+- `090.png` large-text: Settings › Accessibility › Easier reading spacing (switched)
   - Easier reading spacing: switched on, then back
-- `092.png` large-text: Settings › Accessibility › Show ticks on switches (switched)
+- `091.png` large-text: Settings › Accessibility › Show ticks on switches (switched)
   - Show ticks on switches: switched on, then back
-- `093.png` large-text: Settings › Accessibility › Bigger buttons. Every button, tab and row at least finger-sized. (switched)
+- `092.png` large-text: Settings › Accessibility › Bigger buttons. Every button, tab and row at least finger-sized. (switched)
   - Bigger buttons. Every button, tab and row at least finger-sized.: switched on, then back
-- `094.png` large-text: Settings › Accessibility › Bigger buttons (switched)
+- `093.png` large-text: Settings › Accessibility › Bigger buttons (switched)
   - Bigger buttons: switched on, then back
-- `095.png` large-text: Settings › Accessibility › No swiping. Nothing happens by swiping; use the buttons instead. (switched)
+- `094.png` large-text: Settings › Accessibility › No swiping. Nothing happens by swiping; use the buttons instead. (switched)
   - No swiping. Nothing happens by swiping; use the buttons instead.: switched on, then back
-- `096.png` large-text: Settings › Accessibility › No swiping (switched)
+- `095.png` large-text: Settings › Accessibility › No swiping (switched)
   - No swiping: switched on, then back
-- `097.png` large-text: Settings › Accessibility › Less motion (switched)
-  - Less motion: switched on, then back
-- `098.png` large-text: Settings › Accessibility › Messages stay longer. Short messages at the bottom of the screen stay longer. (switched)
+- `096.png` large-text: Settings › Accessibility › Less motion (switched)
+  - Less motion: switched (no change shown), then back
+- `097.png` large-text: Settings › Accessibility › Messages stay longer. Short messages at the bottom of the screen stay longer. (switched)
   - Messages stay longer. Short messages at the bottom of the screen stay longer.: switched on, then back
-- `099.png` large-text: Settings › Accessibility › Messages stay longer (switched)
+- `098.png` large-text: Settings › Accessibility › Messages stay longer (switched)
   - Messages stay longer: switched on, then back
   - Phone's accessibility settings: opened another app or Android's own screen
-- `100.png` large-text: Settings › Language and region
+- `099.png` large-text: Settings › Language and region
   - Language and region: opened Language and region
-- `101.png` large-text: Settings › Language and region › Language, English (over the page)
+- `100.png` large-text: Settings › Language and region › Language, English (over the page)
   - Language, English: opened a dialog
-- `102.png` large-text: Settings › Language and region › Region, As the phone: Australia (a list of 9)
+- `101.png` large-text: Settings › Language and region › Region, As the phone: Australia (a list of 9)
   - Region, As the phone: Australia: opened a list of 9 choices
-- `103.png` large-text: Settings › Language and region › Format
+- `102.png` large-text: Settings › Language and region › Format
   - Format: opened Format
-- `104.png` large-text: Settings › Language and region › Format › Units, Region default: Metric (over the page)
+- `103.png` large-text: Settings › Language and region › Format › Units, Region default: Metric (over the page)
   - Units, Region default: Metric: opened a dialog
-- `105.png` large-text: Settings › Language and region › Format › Temperature, Region default: Celsius (°C) (over the page)
+- `104.png` large-text: Settings › Language and region › Format › Temperature, Region default: Celsius (°C) (over the page)
   - Temperature, Region default: Celsius (°C): opened a dialog
-- `106.png` large-text: Settings › Language and region › Format › Currency, Region default: AUD (a list of 9)
+- `105.png` large-text: Settings › Language and region › Format › Currency, Region default: AUD (a list of 9)
   - Currency, Region default: AUD: opened a list of 9 choices
-- `107.png` large-text: Settings › Language and region › Format › Thousands marks, $1,234.00 (over the page)
+- `106.png` large-text: Settings › Language and region › Format › Thousands marks, $1,234.00 (over the page)
   - Thousands marks, $1,234.00: opened a dialog
-- `108.png` large-text: Settings › Language and region › Format › Energy, Region default: Kilojoules (kJ) (over the page)
+- `107.png` large-text: Settings › Language and region › Format › Energy, Region default: Kilojoules (kJ) (over the page)
   - Energy, Region default: Kilojoules (kJ): opened a dialog
-- `109.png` large-text: Settings › Language and region › Format › Date format, Region default: 21/12/2026 (a list of 9)
+- `108.png` large-text: Settings › Language and region › Format › Date format, Region default: 21/12/2026 (a list of 9)
   - Date format, Region default: 21/12/2026: opened a list of 9 choices
-- `110.png` large-text: Settings › Language and region › Format › Time format, Region default: 12-hour (over the page)
+- `109.png` large-text: Settings › Language and region › Format › Time format, Region default: 12-hour (over the page)
   - Time format, Region default: 12-hour: opened a dialog
-- `111.png` large-text: Settings › Language and region › Format › First day of the week, Region default: Monday (over the page)
+- `110.png` large-text: Settings › Language and region › Format › First day of the week, Region default: Monday (over the page)
   - First day of the week, Region default: Monday: opened a dialog
-  - Format: did nothing on screen
+- `111.png` large-text: Settings › Format
+  - Format: opened Format
 - `112.png` large-text: Settings › Privacy and security
   - Privacy and security: opened Privacy and security
 - `113.png` large-text: Settings › Privacy and security › App lock, Off (a list of 16)
