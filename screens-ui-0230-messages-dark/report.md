@@ -88,7 +88,7 @@ The app's language: en-AU.
 - `038.png` dark: Settings › Messages › Copy button for codes (switched)
   - Copy button for codes: switched on, then back
 - `039.png` dark: Settings › Messages › Tidy away codes after a day (switched)
-  - Tidy away codes after a day: switched (no change shown), then back
+  - Tidy away codes after a day: switched on, then back
 - `040.png` dark: Settings › Messages › Quick replies
   - Quick replies: opened Quick replies
 - `041.png` dark: Settings › Messages › Quick replies › Add (over the page)
@@ -194,7 +194,7 @@ The app's language: en-AU.
 - `086.png` dark: Settings › Accessibility › Messages stay longer. Short messages at the bottom of the screen stay longer. (switched)
   - Messages stay longer. Short messages at the bottom of the screen stay longer.: switched on, then back
 - `087.png` dark: Settings › Accessibility › Messages stay longer (switched)
-  - Messages stay longer: switched on, then back
+  - Messages stay longer: switched (no change shown), then back
   - Phone's accessibility settings: opened another app or Android's own screen
 - `088.png` dark: Settings › Language and region
   - Language and region: opened Language and region
@@ -214,7 +214,7 @@ The app's language: en-AU.
   - Thousands marks, $1,234.00: opened a dialog
 - `096.png` dark: Settings › Language and region › Format › Energy, Region default: Kilojoules (kJ) (over the page)
   - Energy, Region default: Kilojoules (kJ): opened a dialog
-  - Date format, Region default: 20/12/2026: did nothing on screen
+  - Date format, Region default: 21/12/2026: did nothing on screen
 - `097.png` dark: Settings › Language and region › Format › Time format, Region default: 12-hour (over the page)
   - Time format, Region default: 12-hour: opened a dialog
 - `098.png` dark: Settings › Language and region › Format › First day of the week, Region default: Monday (over the page)
@@ -229,21 +229,28 @@ The app's language: en-AU.
   - Hide from screenshots: switched on, then back
 - `103.png` dark: Settings › Help
   - Help: opened Help
-  - How do I make Talk my phone and texting app?: did nothing on screen
-  - Where are my calls, texts and contacts?: did nothing on screen
-  - How does the scam check work?: did nothing on screen
-  - Is it really free? What's the catch?: did nothing on screen
-  - Do I need a server or an account?: did nothing on screen
-  - How do I keep my things safe?: did nothing on screen
-  - How do I get updates?: did nothing on screen
+- `104.png` dark: Settings › Help › How do I make Talk my phone and texting app? (over the page)
+  - How do I make Talk my phone and texting app?: changed the page
+- `105.png` dark: Settings › Help › Where are my calls, texts and contacts? (over the page)
+  - Where are my calls, texts and contacts?: changed the page
+- `106.png` dark: Settings › Help › How does the scam check work? (over the page)
+  - How does the scam check work?: changed the page
+- `107.png` dark: Settings › Help › Is it really free? What's the catch? (over the page)
+  - Is it really free? What's the catch?: changed the page
+- `108.png` dark: Settings › Help › Do I need a server or an account? (over the page)
+  - Do I need a server or an account?: changed the page
+- `109.png` dark: Settings › Help › How do I keep my things safe? (over the page)
+  - How do I keep my things safe?: changed the page
+- `110.png` dark: Settings › Help › How do I get updates? (over the page)
+  - How do I get updates?: changed the page
   - More help on the web: opened another app or Android's own screen
-- `104.png` dark: Settings › About
+- `111.png` dark: Settings › About
   - About: opened About
-- `105.png` dark: Settings › About › App version, 0.23.0 (over the page)
+- `112.png` dark: Settings › About › App version, 0.23.0 (over the page)
   - App version, 0.23.0: changed the page
-- `106.png` dark: Settings › About › Core version, 0.33.0 (over the page)
-  - Core version, 0.33.0: changed the page
+- `113.png` dark: Settings › About › Core version, 0.34.0 (over the page)
+  - Core version, 0.34.0: changed the page
   - Made by, Plenty Software: opened another app or Android's own screen
   - What's new: opened another app or Android's own screen
   - Privacy: opened another app or Android's own screen
-  - Plenty Software: opened another app or Android's own screen
+  - Plenty Software: did nothing on screen

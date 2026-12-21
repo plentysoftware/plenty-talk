@@ -1,9 +1,9 @@
 # screens-ui-0230-messages-dark: success
 
-- commit: eebc18e3e1f845d8f1ed3e949d02add7536600c4
+- commit: 7b9d245758af555fd0928375c7264d00c8dcdc34
 - ref: ui-0230
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50656425842
-- time: 2026-12-20T19:35:16Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50706518022
+- time: 2026-12-21T02:10:56Z
 
 ## Errors
 ```
@@ -106,7 +106,7 @@ walk: dark: Settings › Language and region › Format › Temperature, Region 
 walk: dark: Settings › Language and region › Format › Currency, Region default: AUD
 walk: dark: Settings › Language and region › Format › Thousands marks, $1,234.00
 walk: dark: Settings › Language and region › Format › Energy, Region default: Kilojoules (kJ)
-walk: dark: Settings › Language and region › Format › Date format, Region default: 20/12/2026
+walk: dark: Settings › Language and region › Format › Date format, Region default: 21/12/2026
 walk: dark: Settings › Language and region › Format › Time format, Region default: 12-hour
 walk: dark: Settings › Language and region › Format › First day of the week, Region default: Monday
 walk: dark: Settings › Format
@@ -124,10 +124,10 @@ walk: dark: Settings › Help › How do I get updates?
 walk: dark: Settings › Help › More help on the web
 walk: dark: Settings › About
 walk: dark: Settings › About › App version, 0.23.0
-walk: dark: Settings › About › Core version, 0.33.0
+walk: dark: Settings › About › Core version, 0.34.0
 walk: dark: Settings › About › Made by, Plenty Software
 walk: dark: Settings › About › What's new
 walk: dark: Settings › About › Privacy
 walk: dark: Settings › Plenty Software
-106 screenshots, 0 problems: out/report.md
+113 screenshots, 0 problems: out/report.md
 ```
