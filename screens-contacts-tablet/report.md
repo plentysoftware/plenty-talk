@@ -192,8 +192,8 @@ The app's language: en-AU.
   - Help: did nothing on screen
 - `085.png` tablet: Settings › About
   - About: opened About
-- `086.png` tablet: Settings › About › App version, 0.23.0 (over the page)
-  - App version, 0.23.0: changed the page
+- `086.png` tablet: Settings › About › App version, 0.23.1 (over the page)
+  - App version, 0.23.1: changed the page
 - `087.png` tablet: Settings › About › Core version, 0.34.0 (over the page)
   - Core version, 0.34.0: changed the page
   - Made by, Plenty Software: opened another app or Android's own screen
