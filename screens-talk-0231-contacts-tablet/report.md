@@ -189,26 +189,12 @@ The app's language: en-AU.
   - App lock, Off: opened a list of 16 choices
 - `084.png` tablet: Settings › Privacy and security › Hide from screenshots (switched)
   - Hide from screenshots: switched on, then back
-- `085.png` tablet: Settings › Help
-  - Help: opened Help
-- `086.png` tablet: Settings › Help › How do I make Talk my phone and texting app? (over the page)
-  - How do I make Talk my phone and texting app?: changed the page
-- `087.png` tablet: Settings › Help › Where are my calls, texts and contacts? (over the page)
-  - Where are my calls, texts and contacts?: changed the page
-- `088.png` tablet: Settings › Help › Is it really free? What's the catch? (over the page)
-  - Is it really free? What's the catch?: changed the page
-- `089.png` tablet: Settings › Help › Do I need a server or an account? (over the page)
-  - Do I need a server or an account?: changed the page
-- `090.png` tablet: Settings › Help › How do I keep my things safe? (over the page)
-  - How do I keep my things safe?: changed the page
-- `091.png` tablet: Settings › Help › How do I get updates? (over the page)
-  - How do I get updates?: changed the page
-  - More help on the web: opened another app or Android's own screen
-- `092.png` tablet: Settings › About
+  - Help: did nothing on screen
+- `085.png` tablet: Settings › About
   - About: opened About
-- `093.png` tablet: Settings › About › App version, 0.23.1 (over the page)
+- `086.png` tablet: Settings › About › App version, 0.23.1 (over the page)
   - App version, 0.23.1: changed the page
-- `094.png` tablet: Settings › About › Core version, 0.34.0 (over the page)
+- `087.png` tablet: Settings › About › Core version, 0.34.0 (over the page)
   - Core version, 0.34.0: changed the page
   - Made by, Plenty Software: opened another app or Android's own screen
   - What's new: opened another app or Android's own screen
