@@ -587,6 +587,8 @@ pub struct Ui {
     built: RefCell<[Option<(String, usize)>; 3]>,
     /// The lists' loading off the screen's thread.
     loads: Loads,
+    /// The start's first frame shows each list's first page only; the rest follows that frame (TF-02).
+    first_page: std::cell::Cell<bool>,
 }
 
 /// The lists' loading off the screen's thread (0.23.1).
@@ -639,6 +641,17 @@ mod timing {
 
     thread_local! {
         static WAITING: RefCell<Option<(&'static str, Instant)>> = const { RefCell::new(None) };
+        static WHOLE_LIST: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+    }
+
+    /// The first frame showed only the list's first page: the rest is drawn once that frame is up.
+    pub(crate) fn whole_list_after_frame() {
+        WHOLE_LIST.with(|w| w.set(true));
+    }
+
+    /// Whether the rest of the list waits for the frame just drawn (taken).
+    pub(crate) fn take_whole_list() -> bool {
+        WHOLE_LIST.with(|w| w.replace(false))
     }
 
     /// Something to time from now to the next frame (a start not drawn yet keeps its own mark).
@@ -672,6 +685,9 @@ mod timing {
     }
 }
 
+/// The rows the start's first frame builds (a screenful and more); the rest follow once it's drawn.
+const FIRST_PAGE: usize = 40;
+
 /// How many of the newest calls the Calls tab shows.
 const CALLS_SHOWN: i32 = 2000;
 
@@ -700,6 +716,7 @@ pub fn read_rows(
 }
 
 /// The lists made from the rows (on the loading thread too): `None` for one that wasn't read.
+#[derive(Clone)]
 pub struct Fresh {
     contacts: Option<Vec<PhoneContact>>,
     lines: Option<Vec<talk::calls::Group>>,
@@ -723,6 +740,10 @@ pub fn fresh_from(rows: &ListRows, offset: i64, group: bool) -> Fresh {
             .then(|| talk_logic::rows::conversations_from_rows(&rows.convs, &rows.canonical)),
     }
 }
+
+/// The lists as the last load made them, while the app's process lives: coming back after Back draws from these
+/// at once, without reading the kept copy again.
+static LAST_LISTS: std::sync::Mutex<Option<Fresh>> = std::sync::Mutex::new(None);
 
 /// The copy of the lists' rows kept for the next start's first frame (the app's own private folder).
 const LISTS_CACHE: &str = "lists-cache.json";
@@ -931,6 +952,7 @@ impl Ui {
             by_number: std::collections::HashMap::new(),
             built: RefCell::new(Default::default()),
             loads: Loads::default(),
+            first_page: std::cell::Cell::new(true),
         }
     }
 }
@@ -1038,10 +1060,31 @@ fn lists_from_cache(phone: &dyn AppPhone, u: &mut Ui) {
         forget_rows(&dir);
         return;
     }
-    if let Some(rows) = kept_rows(&dir, allowed) {
+    let clock = std::time::Instant::now();
+    // still in this process (coming back after Back): the lists as they were, for what may still be read
+    let last = LAST_LISTS.lock().ok().and_then(|l| l.clone()).map(|mut f| {
+        if !allowed.contacts {
+            f.contacts = None;
+        }
+        if !allowed.calls {
+            f.lines = None;
+        }
+        if !allowed.texts {
+            f.convs = None;
+        }
+        f
+    });
+    let fresh = last.or_else(|| {
+        let rows = kept_rows(&dir, allowed)?;
         let offset = phone.offset(phone.now());
-        let fresh = fresh_from(&rows, offset, u.k.on("group_subsequent_calls"));
+        Some(fresh_from(&rows, offset, u.k.on("group_subsequent_calls")))
+    });
+    if let Some(fresh) = fresh {
         take_lists(u, fresh);
+        phone.log(&format!(
+            "time: lists from the kept copy {} ms",
+            clock.elapsed().as_millis()
+        ));
     }
 }
 
@@ -1091,6 +1134,9 @@ fn arrived(fresh: Fresh, clock: std::time::Instant) {
             fresh.lines.as_ref().map_or(0, Vec::len),
             fresh.convs.as_ref().map_or(0, Vec::len),
         );
+        if let Ok(mut last) = LAST_LISTS.lock() {
+            *last = Some(fresh.clone());
+        }
         take_lists(u, fresh);
         show_tab(win, phone, u);
         phone.log(&format!(
@@ -1189,6 +1235,15 @@ fn drew(u: &Ui, win: &TalkWindow, i: usize, rows: usize) {
 
 /// Draws the tab in front: a tab whose rows are still right for its search and chip keeps them (TF-03).
 fn draw_tab(win: &TalkWindow, phone: &dyn AppPhone, u: &Ui) {
+    // the start's first frame: the first page only, the rest once it's drawn
+    let page = if u.first_page.get() && u.loads.seen {
+        u.first_page.set(false);
+        timing::whole_list_after_frame();
+        u.forget_built();
+        FIRST_PAGE
+    } else {
+        usize::MAX
+    };
     let Some(tab) = u
         .tabs
         .get(win.get_tab() as usize)
@@ -1256,10 +1311,12 @@ fn draw_tab(win: &TalkWindow, phone: &dyn AppPhone, u: &Ui) {
             }
             let scam = talk_logic::answers::ScamCheck::new(&u.k);
             let shown = still_drawn(u, win, 0).unwrap_or_else(|| {
-                let calls = call_rows(u, win, &scam, &cc, now, offset);
+                let calls = call_rows(u, win, &scam, &cc, now, offset, page);
                 let n = calls.len();
                 put_rows(win.get_calls(), calls, |m| win.set_calls(m));
-                drew(u, win, 0, n);
+                if page == usize::MAX {
+                    drew(u, win, 0, n);
+                }
                 n
             });
             let needs: Vec<NeedRow> = if u.k.on("talk_show_needs_you") {
@@ -1324,6 +1381,7 @@ fn draw_tab(win: &TalkWindow, phone: &dyn AppPhone, u: &Ui) {
             let shown = still_drawn(u, win, 1).unwrap_or_else(|| {
                 let convs: Vec<ConvLine> = conv_indexes(u, win)
                     .into_iter()
+                    .take(page)
                     .filter_map(|i| u.convs.get(i))
                     .map(|c| {
                         let names: Vec<String> = c
@@ -1379,7 +1437,9 @@ fn draw_tab(win: &TalkWindow, phone: &dyn AppPhone, u: &Ui) {
                     .collect();
                 let n = convs.len();
                 put_rows(win.get_conversations(), convs, |m| win.set_conversations(m));
-                drew(u, win, 1, n);
+                if page == usize::MAX {
+                    drew(u, win, 1, n);
+                }
                 n
             });
             if u.convs.iter().all(|c| archived.contains(&c.thread)) {
@@ -1412,6 +1472,7 @@ fn draw_tab(win: &TalkWindow, phone: &dyn AppPhone, u: &Ui) {
                 let mut last = String::new();
                 let lines: Vec<ContactLine> = contact_indexes(u, win)
                     .into_iter()
+                    .take(page)
                     .filter_map(|i| u.contacts.get(i))
                     .map(|c| {
                         let name = c.contact.display(surname);
@@ -1436,7 +1497,9 @@ fn draw_tab(win: &TalkWindow, phone: &dyn AppPhone, u: &Ui) {
                     .collect();
                 let n = lines.len();
                 put_rows(win.get_contacts(), lines, |m| win.set_contacts(m));
-                drew(u, win, 2, n);
+                if page == usize::MAX {
+                    drew(u, win, 2, n);
+                }
                 n
             });
             let nobody = u.contacts.is_empty();
@@ -1468,10 +1531,12 @@ fn call_rows(
     cc: &str,
     now: i64,
     offset: i64,
+    page: usize,
 ) -> Vec<CallLine> {
     let mut last_head = String::new();
     call_indexes(u, win)
         .into_iter()
+        .take(page)
         .filter_map(|i| u.lines.get(i))
         .filter_map(|g| {
             let c = g.first()?;
@@ -2762,6 +2827,7 @@ pub(crate) fn resumed() {
 /// Starts the app on its window. `opened`: where it was asked to open (see [`go_to`]).
 pub fn run(win: &TalkWindow, phone: Rc<dyn AppPhone>, opened: Option<String>) {
     timing::start();
+    let started = std::time::Instant::now();
     {
         // each marked moment is logged once the frame after it is drawn (Screens' timing check reads the lines)
         let p = phone.clone();
@@ -2769,6 +2835,11 @@ pub fn run(win: &TalkWindow, phone: Rc<dyn AppPhone>, opened: Option<String>) {
             if matches!(state, slint::RenderingState::AfterRendering) {
                 if let Some((what, ms)) = timing::drawn() {
                     p.log(&format!("time: {what} {ms} ms"));
+                }
+                if timing::take_whole_list() {
+                    let _ = slint::invoke_from_event_loop(|| {
+                        more::with_app(|win, phone, u| draw_tab(win, phone, u));
+                    });
                 }
             }
         });
@@ -2969,6 +3040,10 @@ pub fn run(win: &TalkWindow, phone: Rc<dyn AppPhone>, opened: Option<String>) {
     }
 
     more::wire(win, phone.clone(), u.clone());
+    phone.log(&format!(
+        "time: start built {} ms",
+        started.elapsed().as_millis()
+    ));
     wire(win, phone, u);
     // a round that ended (in the background, Sync now, another app's door): what's kept is read again and the lists
     // and the Plenty Connect page drawn again (TALK-07)

@@ -73,6 +73,8 @@ for _ in 1 2 3; do
   warm+=("$(start_ms || echo 99999)")
   wait_line 'time: lists filled' 60 >/dev/null || true
   sleep 2
+  # the app's own times for this start (how the first frame's time is made up)
+  warm_lines="$(adb logcat -d | grep -oE 'time: .*' | head -12 || true)"
 done
 cold_m="$(printf '%s\n' "${cold[@]}" | median)"
 warm_m="$(printf '%s\n' "${warm[@]}" | median)"
@@ -128,7 +130,15 @@ for tab in $tab_rows; do
     fail=1
   fi
 done
-echo >>"$summary"
+{
+  echo
+  echo "The app's own times on the last warm start:"
+  echo
+  echo '```'
+  echo "${warm_lines:-none}"
+  echo '```'
+  echo
+} >>"$summary"
 echo "cold: ${cold[*]} (median $cold_m); warm: ${warm[*]} (median $warm_m)"
 for tab in $tab_rows; do echo "tab $tab: ${tab_times[$tab]}"; done
 exit "$fail"
