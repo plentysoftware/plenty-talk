@@ -217,7 +217,6 @@ The app's language: en-AU.
   - Made by, Plenty Software: opened another app or Android's own screen
   - What's new: opened another app or Android's own screen
   - Privacy: opened another app or Android's own screen
-  - (Plenty Software did nothing: the list scrolled up, and it's tapped again)
   - Plenty Software: opened another app or Android's own screen
 
 ### large-text: choices already chosen, tapped again (1)
