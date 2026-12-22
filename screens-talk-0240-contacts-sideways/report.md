@@ -208,7 +208,6 @@ The app's language: en-AU.
   - How do I keep my things safe?: changed the page
 - `093.png` sideways: Settings › Help › How do I get updates? (over the page)
   - How do I get updates?: changed the page
-  - (More help on the web did nothing: the list scrolled up, and it's tapped again)
   - More help on the web: opened another app or Android's own screen
 - `094.png` sideways: Settings › About
   - About: opened About
