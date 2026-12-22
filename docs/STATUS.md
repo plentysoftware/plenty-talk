@@ -64,7 +64,7 @@ Built from the inbox's `4-Apps/Talk/` design 1.0.0 with its approval (DA-01 to D
 
 **Round 6 (Core pinned at `core-0341` da9edb4, round 17: Encrypted link shown, not tapped):** three rows of Core's shared Settings pages that Talk didn't answer, found by the seven-screen walk (Talk 0.24.1's Screens 51075444676):
 - Other ways to sync › Sync through a folder › Lock the sync files opens its choice (With the backup password, With a password of their own, Not locked; the one in use ticked): the backup password needs one set (else it says so), their own asks for it, Not locked asks first. Kept by Plenty Core's `Keep::set_lock`.
-- The password box's OK with nothing typed says "Type a password first." and stays open.
+- The password box's OK with nothing typed closes it as Cancel does and says "No password was typed, so nothing was changed." (round 7: in round 6 it said why and stayed open, and the walk then tapped Back up now behind the open box, 10 of talk-0240's Screens 51106138713 walks).
 - Backups › Back up now with no folder chosen opens Android's folder picker first, then backs up there.
 
 **Still waiting on Plenty Core:**

@@ -378,7 +378,7 @@ const WORDS: &[(&str, &str)] = &[
     ("talk_backup_unreadable", "That file isn't a backup these apps can read."),
     ("talk_backup_empty", "There was nothing in that backup to bring in."),
     ("talk_backup_no_folder", "Choose a folder for backups first."),
-    ("talk_password_empty", "Type a password first."),
+    ("talk_password_empty", "No password was typed, so nothing was changed."),
     ("talk_backup_done", "Backed up"),
     ("talk_backup_wrong_password", "That password doesn't open this backup."),
     ("talk_backup_locked_title", "This backup is locked"),
