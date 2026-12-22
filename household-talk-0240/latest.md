@@ -1,15 +1,17 @@
-# household-talk-0240: failure
+# household-talk-0240: success
 
-- commit: c0cf41af468d1bb17cc36b78ebf74b44af6f808b
+- commit: bb046bf72dd054da95a6bec30c987c38f15805ba
 - ref: talk-0240
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51135648663
-- time: 2026-12-22T19:58:07Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51159850922
+- time: 2026-12-22T23:11:04Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
+walk: normal: Settings › Messages › Enter key sends
+walk: normal: Settings › Messages › Delivery reports
 walk: normal: Settings › Messages › Send long texts as picture messages
 walk: normal: Settings › Messages › Send group texts as picture messages
 walk: normal: Settings › Messages › As big as my carrier allows
@@ -126,8 +128,6 @@ walk: normal: Settings › About › Made by, Plenty Software
 walk: normal: Settings › About › What's new
 walk: normal: Settings › About › Privacy
 walk: normal: Settings › Plenty Software
-looks at the screen: 2052; shard 1 of 1 walked 22 of the 22 top-level Settings rows it saw
-162 screenshots, 1 problems: out/report.md
-Every problem found (1, each printed as PROBLEM when found):
-  1. normal: Settings › Plenty Connect › Everything this phone sends to the server and gets back is encrypted with the server's own key, which came in the QR code. Each request is also signed with this phone's key, so no one else can pretend to be it.: did nothing twice (tapped, then the list moved and tapped again: nothing changed on screen either time; Android's View) (picture 012.png)
+looks at the screen: 2107; shard 1 of 1 walked 22 of the 22 top-level Settings rows it saw
+162 screenshots, 0 problems: out-reinstall/report.md
 ```
