@@ -1,9 +1,9 @@
 # screens-talk-0240-messages-tablet: success
 
-- commit: c0cf41af468d1bb17cc36b78ebf74b44af6f808b
+- commit: bb046bf72dd054da95a6bec30c987c38f15805ba
 - ref: talk-0240
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51135640924
-- time: 2026-12-22T19:34:37Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51159845204
+- time: 2026-12-22T21:33:02Z
 
 ## Errors
 ```
@@ -128,6 +128,6 @@ walk: tablet: Settings › About › Made by, Plenty Software
 walk: tablet: Settings › About › What's new
 walk: tablet: Settings › About › Privacy
 walk: tablet: Settings › Plenty Software
-looks at the screen: 1527; shard 1 of 1 walked 20 of the 20 top-level Settings rows it saw
+looks at the screen: 1583; shard 1 of 1 walked 20 of the 20 top-level Settings rows it saw
 133 screenshots, 0 problems: out/report.md
 ```
