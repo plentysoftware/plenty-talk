@@ -1,15 +1,29 @@
 # screens-talk-0240-contacts-tablet: failure
 
-- commit: 16dbf213e55dcb74053884edb0ec1f14c34364ef
+- commit: 976cd71a5797dd36df995ae6c9c17db87e2df8b6
 - ref: talk-0240
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50857587094
-- time: 2026-12-21T18:14:56Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51106138713
+- time: 2026-12-22T17:12:00Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
+screenshots allowed (shared_prefs/Prefs.xml)
+walk: tablet: Settings › Plenty Connect
+walk: tablet: Settings › Plenty Connect › Join Plenty Connect
+walk: tablet: Settings › Other ways to sync
+walk: tablet: Settings › Other ways to sync › Sync with another device, Off
+walk: tablet: Settings › Other ways to sync › Sync with another device, Off › Pair a device
+walk: tablet: Settings › Other ways to sync › Sync through a folder, Off
+walk: tablet: Settings › Other ways to sync › Sync through a folder, Off › Choose folder, None
+walk: tablet: Settings › Other ways to sync › Sync through a folder, Off › Lock the sync files, With the backup password
+walk: tablet: Settings › Your data
+walk: tablet: Settings › Your data › Choose what to export
+walk: tablet: Settings › Your data › Choose what to import
+walk: tablet: Settings › Your data › Transfer between devices
 walk: tablet: Settings › Your data › Transfer between devices › Save to a folder
 walk: tablet: Settings › Your data › Transfer between devices › Share
 walk: tablet: Settings › Your data › Transfer between devices › Send to a device nearby
@@ -20,9 +34,11 @@ walk: tablet: Settings › Backups › Backup folder, Not chosen
 walk: tablet: Settings › Backups › How often, Off
 walk: tablet: Settings › Backups › Keep, The newest 7
 walk: tablet: Settings › Backups › Password for backups
+walk: tablet: Settings › Backups › OK
 walk: tablet: Settings › Backups › Back up now, Never
+walk: tablet: Settings › Backups › Back up now, Never
+PROBLEM: tablet: Settings › Backups › Back up now, Never: did nothing twice (tapped, then the list moved and tapped again: nothing changed on screen either time; Android's Button) (picture 024.png)
 walk: tablet: Settings › Backups › Cancel
-walk: tablet: Settings › Backups › Back up now, Never
 walk: tablet: Settings › Recycle bin
 walk: tablet: Settings › Recycle bin › Use the recycle bin
 walk: tablet: Settings › Contacts
@@ -83,16 +99,15 @@ walk: tablet: Settings › Accessibility › Phone's accessibility settings
 walk: tablet: Settings › Language and region
 walk: tablet: Settings › Language and region › Language, English
 walk: tablet: Settings › Language and region › Region, As the phone: Australia
-walk: tablet: Settings › Language and region › Format
-walk: tablet: Settings › Language and region › Format › Units, Region default: Metric
-walk: tablet: Settings › Language and region › Format › Temperature, Region default: Celsius (°C)
-walk: tablet: Settings › Language and region › Format › Currency, Region default: AUD
-walk: tablet: Settings › Language and region › Format › Thousands marks, $1,234.00
-walk: tablet: Settings › Language and region › Format › Energy, Region default: Kilojoules (kJ)
-walk: tablet: Settings › Language and region › Format › Date format, Region default: 21/12/2026
-walk: tablet: Settings › Language and region › Format › Time format, Region default: 12-hour
-walk: tablet: Settings › Language and region › Format › First day of the week, Region default: Monday
 walk: tablet: Settings › Format
+walk: tablet: Settings › Format › Units, Region default: Metric
+walk: tablet: Settings › Format › Temperature, Region default: Celsius (°C)
+walk: tablet: Settings › Format › Currency, Region default: AUD
+walk: tablet: Settings › Format › Thousands marks, $1,234.00
+walk: tablet: Settings › Format › Energy, Region default: Kilojoules (kJ)
+walk: tablet: Settings › Format › Date format, Region default: 22/12/2026
+walk: tablet: Settings › Format › Time format, Region default: 12-hour
+walk: tablet: Settings › Format › First day of the week, Region default: Monday
 walk: tablet: Settings › Privacy and security
 walk: tablet: Settings › Privacy and security › App lock, Off
 walk: tablet: Settings › Privacy and security › Hide from screenshots
@@ -106,28 +121,13 @@ walk: tablet: Settings › Help › How do I get updates?
 walk: tablet: Settings › Help › More help on the web
 walk: tablet: Settings › About
 walk: tablet: Settings › About › App version, 0.24.0
-walk: tablet: Settings › About › Core version, 0.34.0
+walk: tablet: Settings › About › Core version, 0.34.1
 walk: tablet: Settings › About › Made by, Plenty Software
 walk: tablet: Settings › About › What's new
 walk: tablet: Settings › About › Privacy
 walk: tablet: Settings › Plenty Software
-PROBLEM: tablet: Settings › Format › Units, Region default: Metric: seen, never walked (picture 099.png)
-PROBLEM: tablet: Settings › Format › Temperature, Region default: Celsius (°C): seen, never walked (picture 100.png)
-PROBLEM: tablet: Settings › Format › Currency, Region default: AUD: seen, never walked (picture 101.png)
-PROBLEM: tablet: Settings › Format › Thousands marks, $1,234.00: seen, never walked (picture 102.png)
-PROBLEM: tablet: Settings › Format › Energy, Region default: Kilojoules (kJ): seen, never walked (picture 103.png)
-PROBLEM: tablet: Settings › Format › Date format, Region default: 21/12/2026: seen, never walked (picture 104.png)
-PROBLEM: tablet: Settings › Format › Time format, Region default: 12-hour: seen, never walked (picture 105.png)
-PROBLEM: tablet: Settings › Format › First day of the week, Region default: Monday: seen, never walked (picture 106.png)
-looks at the screen: 944; shard 1 of 1 walked 18 of the 18 top-level Settings rows it saw
-106 screenshots, 8 problems: out/report.md
-Every problem found (8, each printed as PROBLEM when found):
-  1. tablet: Settings › Format › Units, Region default: Metric: seen, never walked (picture 099.png)
-  2. tablet: Settings › Format › Temperature, Region default: Celsius (°C): seen, never walked (picture 100.png)
-  3. tablet: Settings › Format › Currency, Region default: AUD: seen, never walked (picture 101.png)
-  4. tablet: Settings › Format › Thousands marks, $1,234.00: seen, never walked (picture 102.png)
-  5. tablet: Settings › Format › Energy, Region default: Kilojoules (kJ): seen, never walked (picture 103.png)
-  6. tablet: Settings › Format › Date format, Region default: 21/12/2026: seen, never walked (picture 104.png)
-  7. tablet: Settings › Format › Time format, Region default: 12-hour: seen, never walked (picture 105.png)
-  8. tablet: Settings › Format › First day of the week, Region default: Monday: seen, never walked (picture 106.png)
+looks at the screen: 1214; shard 1 of 1 walked 18 of the 18 top-level Settings rows it saw
+98 screenshots, 1 problems: out/report.md
+Every problem found (1, each printed as PROBLEM when found):
+  1. tablet: Settings › Backups › Back up now, Never: did nothing twice (tapped, then the list moved and tapped again: nothing changed on screen either time; Android's Button) (picture 024.png)
 ```
