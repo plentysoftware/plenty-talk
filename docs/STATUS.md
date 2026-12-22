@@ -1,6 +1,6 @@
 # Plenty Talk, Phone, Messages and Contacts: status
 
-**Version 0.24.0 (beta), the approved redesign, released 23 Dec 2026** (tag `v0.24.0`, Talk 29; Phone, Messages and Contacts 27), on Plenty Core 0.34.1. The release run and the APK fingerprints are checked in the next docs commit. Before it: 0.23.1 (21 Dec 2026, tag `v0.23.1`, `main` dd054b2).
+**Version 0.24.0 (beta), the approved redesign, released 23 Dec 2026** (tag `v0.24.0`, `main` 9269db7; Talk 29; Phone, Messages and Contacts 27), on Plenty Core 0.34.1 (`v0.34.1`, ee91a1b). Release run 51197251841 green; all 12 APKs on the family key `1a5e1a45…d83b` (checked on the downloads). Update test on the Pixel 3a: Talk, Phone and Messages 0.23.0 → 0.24.0 in place (arm64), Talk opens (first frame 217 ms) with its settings kept, tabs switch (14 ms), no crash. Before it: 0.23.1 (21 Dec 2026, tag `v0.23.1`, `main` dd054b2).
 
 ## 0.24.0 (Declan's approved design: DA-01 to DA-06, DB-01 to DB-07, feedback TF, TD, TH)
 - Names in lists by nickname or first name (a setting); pinned people on every tab through Android's starred flag, with a hold menu.
