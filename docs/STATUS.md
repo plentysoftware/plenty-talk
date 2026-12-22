@@ -45,6 +45,8 @@ Built from the inbox's `4-Apps/Talk/` design 1.0.0 with its approval (DA-01 to D
 - The password box's OK with nothing typed closes it as Cancel does and says "No password was typed, so nothing was changed." (round 7: in round 6 it said why and stayed open, and the walk then tapped Back up now behind the open box, 10 of talk-0240's Screens 51106138713 walks).
 - Backups › Back up now with no folder chosen opens Android's folder picker first, then backs up there.
 
+**Round 8 (Core pinned at `core-0341-r4` ee91a1b, round 18):** Core's fix for the ⓘ of a shown value (Plenty Connect › Encrypted link's explanation now shows under its row, so the walk no longer taps it as a dead row) and the walk failing a freeze of the app under test. Nothing changed in Talk. Rounds 6 and 7 on da9edb4: Build 51132640292 and Screens 51135640924 green (27 of 27); Household 51135648663 red only on that Encrypted link line.
+
 **Still waiting on Plenty Core:**
 - (done in round 4) the row hold menus, on Core's PeopleRow `has-hold`/`held()` (core-0341 6c0906d).
 - the app's Text size on top of the phone's (L2.1) and row lines in Settings (L2.3).
