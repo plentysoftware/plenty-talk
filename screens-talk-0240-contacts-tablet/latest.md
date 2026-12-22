@@ -1,15 +1,20 @@
-# screens-talk-0240-contacts-tablet: failure
+# screens-talk-0240-contacts-tablet: success
 
-- commit: 976cd71a5797dd36df995ae6c9c17db87e2df8b6
+- commit: c0cf41af468d1bb17cc36b78ebf74b44af6f808b
 - ref: talk-0240
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51106138713
-- time: 2026-12-22T17:12:00Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51135640924
+- time: 2026-12-22T19:35:25Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
+
+For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 46s
+172 actionable tasks: 172 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
 screenshots allowed (shared_prefs/Prefs.xml)
 walk: tablet: Settings › Plenty Connect
@@ -36,9 +41,6 @@ walk: tablet: Settings › Backups › Keep, The newest 7
 walk: tablet: Settings › Backups › Password for backups
 walk: tablet: Settings › Backups › OK
 walk: tablet: Settings › Backups › Back up now, Never
-walk: tablet: Settings › Backups › Back up now, Never
-PROBLEM: tablet: Settings › Backups › Back up now, Never: did nothing twice (tapped, then the list moved and tapped again: nothing changed on screen either time; Android's Button) (picture 024.png)
-walk: tablet: Settings › Backups › Cancel
 walk: tablet: Settings › Recycle bin
 walk: tablet: Settings › Recycle bin › Use the recycle bin
 walk: tablet: Settings › Contacts
@@ -126,8 +128,6 @@ walk: tablet: Settings › About › Made by, Plenty Software
 walk: tablet: Settings › About › What's new
 walk: tablet: Settings › About › Privacy
 walk: tablet: Settings › Plenty Software
-looks at the screen: 1214; shard 1 of 1 walked 18 of the 18 top-level Settings rows it saw
-98 screenshots, 1 problems: out/report.md
-Every problem found (1, each printed as PROBLEM when found):
-  1. tablet: Settings › Backups › Back up now, Never: did nothing twice (tapped, then the list moved and tapped again: nothing changed on screen either time; Android's Button) (picture 024.png)
+looks at the screen: 1210; shard 1 of 1 walked 18 of the 18 top-level Settings rows it saw
+96 screenshots, 0 problems: out/report.md
 ```
