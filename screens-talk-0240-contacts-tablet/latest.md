@@ -1,9 +1,9 @@
 # screens-talk-0240-contacts-tablet: success
 
-- commit: c0cf41af468d1bb17cc36b78ebf74b44af6f808b
+- commit: bb046bf72dd054da95a6bec30c987c38f15805ba
 - ref: talk-0240
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51135640924
-- time: 2026-12-22T19:35:25Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51159845204
+- time: 2026-12-22T21:20:44Z
 
 ## Errors
 ```
@@ -13,7 +13,7 @@
 
 For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 46s
+BUILD SUCCESSFUL in 38s
 172 actionable tasks: 172 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
 screenshots allowed (shared_prefs/Prefs.xml)
@@ -128,6 +128,6 @@ walk: tablet: Settings › About › Made by, Plenty Software
 walk: tablet: Settings › About › What's new
 walk: tablet: Settings › About › Privacy
 walk: tablet: Settings › Plenty Software
-looks at the screen: 1210; shard 1 of 1 walked 18 of the 18 top-level Settings rows it saw
+looks at the screen: 1252; shard 1 of 1 walked 18 of the 18 top-level Settings rows it saw
 96 screenshots, 0 problems: out/report.md
 ```
