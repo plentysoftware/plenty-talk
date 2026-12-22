@@ -1,17 +1,15 @@
 # screens-talk-0240-messages-sideways: success
 
-- commit: c0cf41af468d1bb17cc36b78ebf74b44af6f808b
+- commit: bb046bf72dd054da95a6bec30c987c38f15805ba
 - ref: talk-0240
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51135640924
-- time: 2026-12-22T19:59:15Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51159845204
+- time: 2026-12-22T21:54:32Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
-walk: sideways: Settings › Messages
-walk: sideways: Settings › Messages › Show character count
 walk: sideways: Settings › Messages › Use simple characters
 walk: sideways: Settings › Messages › Enter key sends
 walk: sideways: Settings › Messages › Delivery reports
@@ -121,6 +119,7 @@ walk: sideways: Settings › Help › Do I need a server or an account?
 walk: sideways: Settings › Help › How do I keep my things safe?
 walk: sideways: Settings › Help › How do I get updates?
 walk: sideways: Settings › Help › More help on the web
+walk: sideways: Settings › Help › More help on the web
 walk: sideways: Settings › About
 walk: sideways: Settings › About › App version, 0.24.0
 walk: sideways: Settings › About › Core version, 0.34.1
@@ -128,6 +127,7 @@ walk: sideways: Settings › About › Made by, Plenty Software
 walk: sideways: Settings › About › What's new
 walk: sideways: Settings › About › Privacy
 walk: sideways: Settings › Plenty Software
-looks at the screen: 2129; shard 1 of 1 walked 20 of the 20 top-level Settings rows it saw
+walk: sideways: Settings › Plenty Software
+looks at the screen: 2165; shard 1 of 1 walked 20 of the 20 top-level Settings rows it saw
 133 screenshots, 0 problems: out/report.md
 ```
