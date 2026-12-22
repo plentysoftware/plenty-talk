@@ -1,15 +1,26 @@
-# screens-talk-0240-phone-dark: failure
+# screens-talk-0240-phone-dark: success
 
-- commit: 16dbf213e55dcb74053884edb0ec1f14c34364ef
+- commit: 976cd71a5797dd36df995ae6c9c17db87e2df8b6
 - ref: talk-0240
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50857587094
-- time: 2026-12-21T18:32:30Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51106138713
+- time: 2026-12-22T17:55:50Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
+walk: dark: Settings › Calls and dialpad › Turn the screen off at your ear
+walk: dark: Settings › Calls and dialpad › Tap to answer
+walk: dark: Settings › Calls and dialpad › Incoming calls full screen
+walk: dark: Settings › Calls and dialpad › Speed dial
+walk: dark: Settings › Calls and dialpad › Speed dial › Set
+walk: dark: Settings › Calls and dialpad › Speed dial › 2, Not set
+walk: dark: Settings › Calls and dialpad › Speed dial › 3, Not set
+walk: dark: Settings › Calls and dialpad › Speed dial › 4, Not set
+walk: dark: Settings › Calls and dialpad › Speed dial › 5, Not set
+walk: dark: Settings › Calls and dialpad › Speed dial › 6, Not set
+walk: dark: Settings › Calls and dialpad › Speed dial › 7, Not set
 walk: dark: Settings › Calls and dialpad › Speed dial › 8, Not set
 walk: dark: Settings › Calls and dialpad › Speed dial › 9, Not set
 walk: dark: Settings › Calls and dialpad › Open the dialpad when the app opens
@@ -81,16 +92,15 @@ walk: dark: Settings › Accessibility › Phone's accessibility settings
 walk: dark: Settings › Language and region
 walk: dark: Settings › Language and region › Language, English
 walk: dark: Settings › Language and region › Region, As the phone: Australia
-walk: dark: Settings › Language and region › Format
-walk: dark: Settings › Language and region › Format › Units, Region default: Metric
-walk: dark: Settings › Language and region › Format › Temperature, Region default: Celsius (°C)
-walk: dark: Settings › Language and region › Format › Currency, Region default: AUD
-walk: dark: Settings › Language and region › Format › Thousands marks, $1,234.00
-walk: dark: Settings › Language and region › Format › Energy, Region default: Kilojoules (kJ)
-walk: dark: Settings › Language and region › Format › Date format, Region default: 21/12/2026
-walk: dark: Settings › Language and region › Format › Time format, Region default: 12-hour
-walk: dark: Settings › Language and region › Format › First day of the week, Region default: Monday
 walk: dark: Settings › Format
+walk: dark: Settings › Format › Units, Region default: Metric
+walk: dark: Settings › Format › Temperature, Region default: Celsius (°C)
+walk: dark: Settings › Format › Currency, Region default: AUD
+walk: dark: Settings › Format › Thousands marks, $1,234.00
+walk: dark: Settings › Format › Energy, Region default: Kilojoules (kJ)
+walk: dark: Settings › Format › Date format, Region default: 22/12/2026
+walk: dark: Settings › Format › Time format, Region default: 12-hour
+walk: dark: Settings › Format › First day of the week, Region default: Monday
 walk: dark: Settings › Privacy and security
 walk: dark: Settings › Privacy and security › App lock, Off
 walk: dark: Settings › Privacy and security › Hide from screenshots
@@ -99,35 +109,25 @@ walk: dark: Settings › Help › How do I make Talk my phone and texting app?
 walk: dark: Settings › Help › Where are my calls, texts and contacts?
 walk: dark: Settings › Help › How does the scam check work?
 walk: dark: Settings › Help › Why can't I play my voicemail here?
+walk: dark: Settings › Help › More help on the web
 walk: dark: Settings › Help › Is it really free? What's the catch?
 walk: dark: Settings › Help › Do I need a server or an account?
 walk: dark: Settings › Help › How do I keep my things safe?
 walk: dark: Settings › Help › How do I get updates?
-walk: dark: Settings › Help › More help on the web
 walk: dark: Settings › About
 walk: dark: Settings › About › App version, 0.24.0
-walk: dark: Settings › About › Core version, 0.34.0
+walk: dark: Settings › About › Core version, 0.34.1
 walk: dark: Settings › About › Made by, Plenty Software
 walk: dark: Settings › About › What's new
 walk: dark: Settings › About › Privacy
 walk: dark: Settings › Plenty Software
-PROBLEM: dark: Settings › Format › Units, Region default: Metric: seen, never walked (picture 132.png)
-PROBLEM: dark: Settings › Format › Temperature, Region default: Celsius (°C): seen, never walked (picture 133.png)
-PROBLEM: dark: Settings › Format › Currency, Region default: AUD: seen, never walked (picture 134.png)
-PROBLEM: dark: Settings › Format › Thousands marks, $1,234.00: seen, never walked (picture 135.png)
-PROBLEM: dark: Settings › Format › Energy, Region default: Kilojoules (kJ): seen, never walked (picture 136.png)
-PROBLEM: dark: Settings › Format › Date format, Region default: 21/12/2026: seen, never walked (picture 137.png)
-PROBLEM: dark: Settings › Format › Time format, Region default: 12-hour: seen, never walked (picture 138.png)
-PROBLEM: dark: Settings › Format › First day of the week, Region default: Monday: seen, never walked (picture 139.png)
-looks at the screen: 1343; shard 1 of 1 walked 21 of the 21 top-level Settings rows it saw
-139 screenshots, 8 problems: out/report.md
-Every problem found (8, each printed as PROBLEM when found):
-  1. dark: Settings › Format › Units, Region default: Metric: seen, never walked (picture 132.png)
-  2. dark: Settings › Format › Temperature, Region default: Celsius (°C): seen, never walked (picture 133.png)
-  3. dark: Settings › Format › Currency, Region default: AUD: seen, never walked (picture 134.png)
-  4. dark: Settings › Format › Thousands marks, $1,234.00: seen, never walked (picture 135.png)
-  5. dark: Settings › Format › Energy, Region default: Kilojoules (kJ): seen, never walked (picture 136.png)
-  6. dark: Settings › Format › Date format, Region default: 21/12/2026: seen, never walked (picture 137.png)
-  7. dark: Settings › Format › Time format, Region default: 12-hour: seen, never walked (picture 138.png)
-  8. dark: Settings › Format › First day of the week, Region default: Monday: seen, never walked (picture 139.png)
+looks at the screen: 1739; shard 1 of 1 walked 21 of the 21 top-level Settings rows it saw
+129 screenshots, 0 problems: out/report.md
+OK
+call step: call-ringing.png
+OK
+call step: call-on.png
+call step: call-bar.png
+OK
+call step: done, the call bar went when the call ended
 ```
