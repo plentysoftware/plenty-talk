@@ -1,15 +1,31 @@
 # screens-talk-0240-messages-tablet: failure
 
-- commit: 16dbf213e55dcb74053884edb0ec1f14c34364ef
+- commit: 976cd71a5797dd36df995ae6c9c17db87e2df8b6
 - ref: talk-0240
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50857587094
-- time: 2026-12-21T18:25:12Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51106138713
+- time: 2026-12-22T17:51:58Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
+walk: tablet: Settings › Messages › Use simple characters
+walk: tablet: Settings › Messages › Enter key sends
+walk: tablet: Settings › Messages › Delivery reports
+walk: tablet: Settings › Messages › Send long texts as picture messages
+walk: tablet: Settings › Messages › Send group texts as picture messages
+walk: tablet: Settings › Messages › As big as my carrier allows
+walk: tablet: Settings › Messages › Message preview, None
+walk: tablet: Settings › Messages › On the lock screen, Everything (as the phone's own setting allows)
+walk: tablet: Settings › Messages › Copy button for codes
+walk: tablet: Settings › Messages › Tidy away codes after a day
+walk: tablet: Settings › Messages › Offer quick replies
+walk: tablet: Settings › Messages › Quick replies
+walk: tablet: Settings › Messages › Quick replies › Add
+walk: tablet: Settings › Messages › Quick replies › On my way,
+walk: tablet: Settings › Messages › Quick replies › Move down
+walk: tablet: Settings › Messages › Quick replies › Running late, be there soon,
 walk: tablet: Settings › Messages › Quick replies › Move up
 walk: tablet: Settings › Messages › Quick replies › Sounds good,
 walk: tablet: Settings › Messages › Quick replies › Thanks!,
@@ -82,16 +98,15 @@ walk: tablet: Settings › Accessibility › Phone's accessibility settings
 walk: tablet: Settings › Language and region
 walk: tablet: Settings › Language and region › Language, English
 walk: tablet: Settings › Language and region › Region, As the phone: Australia
-walk: tablet: Settings › Language and region › Format
-walk: tablet: Settings › Language and region › Format › Units, Region default: Metric
-walk: tablet: Settings › Language and region › Format › Temperature, Region default: Celsius (°C)
-walk: tablet: Settings › Language and region › Format › Currency, Region default: AUD
-walk: tablet: Settings › Language and region › Format › Thousands marks, $1,234.00
-walk: tablet: Settings › Language and region › Format › Energy, Region default: Kilojoules (kJ)
-walk: tablet: Settings › Language and region › Format › Date format, Region default: 21/12/2026
-walk: tablet: Settings › Language and region › Format › Time format, Region default: 12-hour
-walk: tablet: Settings › Language and region › Format › First day of the week, Region default: Monday
 walk: tablet: Settings › Format
+walk: tablet: Settings › Format › Units, Region default: Metric
+walk: tablet: Settings › Format › Temperature, Region default: Celsius (°C)
+walk: tablet: Settings › Format › Currency, Region default: AUD
+walk: tablet: Settings › Format › Thousands marks, $1,234.00
+walk: tablet: Settings › Format › Energy, Region default: Kilojoules (kJ)
+walk: tablet: Settings › Format › Date format, Region default: 22/12/2026
+walk: tablet: Settings › Format › Time format, Region default: 12-hour
+walk: tablet: Settings › Format › First day of the week, Region default: Monday
 walk: tablet: Settings › Privacy and security
 walk: tablet: Settings › Privacy and security › App lock, Off
 walk: tablet: Settings › Privacy and security › Hide from screenshots
@@ -106,28 +121,13 @@ walk: tablet: Settings › Help › How do I get updates?
 walk: tablet: Settings › Help › More help on the web
 walk: tablet: Settings › About
 walk: tablet: Settings › About › App version, 0.24.0
-walk: tablet: Settings › About › Core version, 0.34.0
+walk: tablet: Settings › About › Core version, 0.34.1
 walk: tablet: Settings › About › Made by, Plenty Software
 walk: tablet: Settings › About › What's new
 walk: tablet: Settings › About › Privacy
 walk: tablet: Settings › Plenty Software
-PROBLEM: tablet: Settings › Format › Units, Region default: Metric: seen, never walked (picture 136.png)
-PROBLEM: tablet: Settings › Format › Temperature, Region default: Celsius (°C): seen, never walked (picture 137.png)
-PROBLEM: tablet: Settings › Format › Currency, Region default: AUD: seen, never walked (picture 138.png)
-PROBLEM: tablet: Settings › Format › Thousands marks, $1,234.00: seen, never walked (picture 139.png)
-PROBLEM: tablet: Settings › Format › Energy, Region default: Kilojoules (kJ): seen, never walked (picture 140.png)
-PROBLEM: tablet: Settings › Format › Date format, Region default: 21/12/2026: seen, never walked (picture 141.png)
-PROBLEM: tablet: Settings › Format › Time format, Region default: 12-hour: seen, never walked (picture 142.png)
-PROBLEM: tablet: Settings › Format › First day of the week, Region default: Monday: seen, never walked (picture 143.png)
-looks at the screen: 1191; shard 1 of 1 walked 20 of the 20 top-level Settings rows it saw
-143 screenshots, 8 problems: out/report.md
-Every problem found (8, each printed as PROBLEM when found):
-  1. tablet: Settings › Format › Units, Region default: Metric: seen, never walked (picture 136.png)
-  2. tablet: Settings › Format › Temperature, Region default: Celsius (°C): seen, never walked (picture 137.png)
-  3. tablet: Settings › Format › Currency, Region default: AUD: seen, never walked (picture 138.png)
-  4. tablet: Settings › Format › Thousands marks, $1,234.00: seen, never walked (picture 139.png)
-  5. tablet: Settings › Format › Energy, Region default: Kilojoules (kJ): seen, never walked (picture 140.png)
-  6. tablet: Settings › Format › Date format, Region default: 21/12/2026: seen, never walked (picture 141.png)
-  7. tablet: Settings › Format › Time format, Region default: 12-hour: seen, never walked (picture 142.png)
-  8. tablet: Settings › Format › First day of the week, Region default: Monday: seen, never walked (picture 143.png)
+looks at the screen: 1536; shard 1 of 1 walked 20 of the 20 top-level Settings rows it saw
+135 screenshots, 1 problems: out/report.md
+Every problem found (1, each printed as PROBLEM when found):
+  1. tablet: Settings › Backups › Back up now, Never: did nothing twice (tapped, then the list moved and tapped again: nothing changed on screen either time; Android's Button) (picture 025.png)
 ```
