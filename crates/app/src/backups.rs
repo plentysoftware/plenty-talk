@@ -347,6 +347,25 @@ pub fn action(p: &'static ShellPhone, id: &str, done: Box<dyn FnOnce(String) + S
                 done(String::new());
             });
         }
+        // no folder yet: Back up now asks where first (Android's folder picker), then backs up there
+        "backup_now" if text(&kept(p), "tree_folder").is_empty() => {
+            let _ = files::pick(p, &Pick::Folder, move |got| {
+                let Some(tree) = got else {
+                    done(w("talk_backup_no_folder"));
+                    return;
+                };
+                let mut k = kept(p);
+                k.set(FILE, "tree_folder", json!(tree));
+                let _ = k.save();
+                schedule(p, &k);
+                std::thread::spawn(move || {
+                    done(match back_up(p) {
+                        Ok(()) => w("talk_backup_done"),
+                        Err(e) => e,
+                    });
+                });
+            });
+        }
         "backup_now" => {
             std::thread::spawn(move || {
                 done(match back_up(p) {

@@ -40,6 +40,11 @@ Built from the inbox's `4-Apps/Talk/` design 1.0.0 with its approval (DA-01 to D
 
 **Checks on round 5 (16dbf21):** Build 50857516049 green. Screens 50857587094 and Household 50857593511 fail only on Plenty Core 6c0906d's new "seen, never walked" check: Core's Settings shows the Format page twice (top level, in Make it yours' section, and inside Language and region). The walk opens it first under Language and region, and then lists the second copy's eight rows as never walked, in every app and every variant. Talk can't fix this without changing Core's pages or the check; it needs Core to fix it (drop one Format, or have the walk count a page it already walked). Screens' phone timing job failed once ("no tabs found at the bottom") and passed on a rerun.
 
+**Round 6 (Core pinned at `core-0341` da9edb4, round 17: Encrypted link shown, not tapped):** three rows of Core's shared Settings pages that Talk didn't answer, found by the seven-screen walk (Talk 0.24.1's Screens 51075444676):
+- Other ways to sync › Sync through a folder › Lock the sync files opens its choice (With the backup password, With a password of their own, Not locked; the one in use ticked): the backup password needs one set (else it says so), their own asks for it, Not locked asks first. Kept by Plenty Core's `Keep::set_lock`.
+- The password box's OK with nothing typed says "Type a password first." and stays open.
+- Backups › Back up now with no folder chosen opens Android's folder picker first, then backs up there.
+
 **Still waiting on Plenty Core:**
 - (done in round 4) the row hold menus, on Core's PeopleRow `has-hold`/`held()` (core-0341 6c0906d).
 - the app's Text size on top of the phone's (L2.1) and row lines in Settings (L2.3).
