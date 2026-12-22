@@ -1,15 +1,16 @@
 # screens-talk-0240-phone-large-text: success
 
-- commit: 976cd71a5797dd36df995ae6c9c17db87e2df8b6
+- commit: c0cf41af468d1bb17cc36b78ebf74b44af6f808b
 - ref: talk-0240
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51106138713
-- time: 2026-12-22T17:41:53Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51135640924
+- time: 2026-12-22T19:53:39Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
+walk: large-text: Settings › Calls and dialpad › Tap to answer
 walk: large-text: Settings › Calls and dialpad › Incoming calls full screen
 walk: large-text: Settings › Calls and dialpad › Speed dial
 walk: large-text: Settings › Calls and dialpad › Speed dial › Set
@@ -119,10 +120,9 @@ walk: large-text: Settings › About › Core version, 0.34.1
 walk: large-text: Settings › About › Made by, Plenty Software
 walk: large-text: Settings › About › What's new
 walk: large-text: Settings › About › Privacy
-walk: large-text: Settings › About › Privacy
 walk: large-text: Settings › Plenty Software
-looks at the screen: 2012; shard 1 of 1 walked 21 of the 21 top-level Settings rows it saw
-131 screenshots, 0 problems: out/report.md
+looks at the screen: 2008; shard 1 of 1 walked 21 of the 21 top-level Settings rows it saw
+130 screenshots, 0 problems: out/report.md
 OK
 call step: call-ringing.png
 OK
