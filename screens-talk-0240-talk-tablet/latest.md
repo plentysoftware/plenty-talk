@@ -1,20 +1,15 @@
-# screens-talk-0240-talk-tablet: failure
+# screens-talk-0240-talk-tablet: success
 
-- commit: 976cd71a5797dd36df995ae6c9c17db87e2df8b6
+- commit: c0cf41af468d1bb17cc36b78ebf74b44af6f808b
 - ref: talk-0240
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51106138713
-- time: 2026-12-22T17:35:54Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51135640924
+- time: 2026-12-22T19:46:19Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
-walk: tablet: Settings › Messages › Send long texts as picture messages
-walk: tablet: Settings › Messages › Send group texts as picture messages
-walk: tablet: Settings › Messages › As big as my carrier allows
-walk: tablet: Settings › Messages › Message preview, None
-walk: tablet: Settings › Messages › On the lock screen, Everything (as the phone's own setting allows)
 walk: tablet: Settings › Messages › Copy button for codes
 walk: tablet: Settings › Messages › Tidy away codes after a day
 walk: tablet: Settings › Messages › Offer quick replies
@@ -126,8 +121,13 @@ walk: tablet: Settings › About › Made by, Plenty Software
 walk: tablet: Settings › About › What's new
 walk: tablet: Settings › About › Privacy
 walk: tablet: Settings › Plenty Software
-looks at the screen: 1805; shard 1 of 1 walked 22 of the 22 top-level Settings rows it saw
-163 screenshots, 1 problems: out/report.md
-Every problem found (1, each printed as PROBLEM when found):
-  1. tablet: Settings › Backups › Back up now, Never: did nothing twice (tapped, then the list moved and tapped again: nothing changed on screen either time; Android's Button) (picture 027.png)
+looks at the screen: 1798; shard 1 of 1 walked 22 of the 22 top-level Settings rows it saw
+161 screenshots, 0 problems: out/report.md
+OK
+call step: call-ringing.png
+OK
+call step: call-on.png
+call step: call-bar.png
+OK
+call step: done, the call bar went when the call ended
 ```
