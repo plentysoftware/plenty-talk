@@ -1,9 +1,9 @@
 # screens-talk-0240-talk-small-phone: success
 
-- commit: c0cf41af468d1bb17cc36b78ebf74b44af6f808b
+- commit: bb046bf72dd054da95a6bec30c987c38f15805ba
 - ref: talk-0240
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51135640924
-- time: 2026-12-22T19:57:54Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51159845204
+- time: 2026-12-22T21:50:48Z
 
 ## Errors
 ```
@@ -121,7 +121,7 @@ walk: small-phone: Settings › About › Made by, Plenty Software
 walk: small-phone: Settings › About › What's new
 walk: small-phone: Settings › About › Privacy
 walk: small-phone: Settings › Plenty Software
-looks at the screen: 2028; shard 1 of 1 walked 22 of the 22 top-level Settings rows it saw
+looks at the screen: 2085; shard 1 of 1 walked 22 of the 22 top-level Settings rows it saw
 161 screenshots, 0 problems: out/report.md
 OK
 call step: call-ringing.png
