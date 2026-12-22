@@ -1,20 +1,15 @@
-# screens-talk-0240-phone-small-phone: failure
+# screens-talk-0240-phone-small-phone: success
 
-- commit: 976cd71a5797dd36df995ae6c9c17db87e2df8b6
+- commit: c0cf41af468d1bb17cc36b78ebf74b44af6f808b
 - ref: talk-0240
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51106138713
-- time: 2026-12-22T17:35:40Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51135640924
+- time: 2026-12-22T19:45:35Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
-walk: small-phone: Settings › Tabs › Open on, The tab used last
-walk: small-phone: Settings › Calls and dialpad
-walk: small-phone: Settings › Calls and dialpad › Show "Needs you"
-walk: small-phone: Settings › Calls and dialpad › Group calls from the same person
-walk: small-phone: Settings › Calls and dialpad › Ask before calling
 walk: small-phone: Settings › Calls and dialpad › Turn the screen off at your ear
 walk: small-phone: Settings › Calls and dialpad › Tap to answer
 walk: small-phone: Settings › Calls and dialpad › Incoming calls full screen
@@ -126,8 +121,13 @@ walk: small-phone: Settings › About › Made by, Plenty Software
 walk: small-phone: Settings › About › What's new
 walk: small-phone: Settings › About › Privacy
 walk: small-phone: Settings › Plenty Software
-looks at the screen: 1750; shard 1 of 1 walked 21 of the 21 top-level Settings rows it saw
-132 screenshots, 1 problems: out/report.md
-Every problem found (1, each printed as PROBLEM when found):
-  1. small-phone: Settings › Backups › Back up now, Never: did nothing twice (tapped, then the list moved and tapped again: nothing changed on screen either time; Android's Button) (picture 025.png)
+looks at the screen: 1742; shard 1 of 1 walked 21 of the 21 top-level Settings rows it saw
+130 screenshots, 0 problems: out/report.md
+OK
+call step: call-ringing.png
+OK
+call step: call-on.png
+call step: call-bar.png
+OK
+call step: done, the call bar went when the call ended
 ```
