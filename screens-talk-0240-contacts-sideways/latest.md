@@ -1,15 +1,20 @@
-# screens-talk-0240-contacts-sideways: failure
+# screens-talk-0240-contacts-sideways: success
 
-- commit: 976cd71a5797dd36df995ae6c9c17db87e2df8b6
+- commit: c0cf41af468d1bb17cc36b78ebf74b44af6f808b
 - ref: talk-0240
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51106138713
-- time: 2026-12-22T17:53:45Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51135640924
+- time: 2026-12-22T19:47:06Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
+For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 46s
+172 actionable tasks: 172 executed
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
 screenshots allowed (shared_prefs/Prefs.xml)
 walk: sideways: Settings › Plenty Connect
 walk: sideways: Settings › Plenty Connect › Join Plenty Connect
@@ -35,9 +40,6 @@ walk: sideways: Settings › Backups › Keep, The newest 7
 walk: sideways: Settings › Backups › Password for backups
 walk: sideways: Settings › Backups › OK
 walk: sideways: Settings › Backups › Back up now, Never
-walk: sideways: Settings › Backups › Back up now, Never
-PROBLEM: sideways: Settings › Backups › Back up now, Never: did nothing twice (tapped, then the list moved and tapped again: nothing changed on screen either time; Android's Button) (picture 024.png)
-walk: sideways: Settings › Backups › Cancel
 walk: sideways: Settings › Recycle bin
 walk: sideways: Settings › Recycle bin › Use the recycle bin
 walk: sideways: Settings › Contacts
@@ -118,16 +120,14 @@ walk: sideways: Settings › Help › Do I need a server or an account?
 walk: sideways: Settings › Help › How do I keep my things safe?
 walk: sideways: Settings › Help › How do I get updates?
 walk: sideways: Settings › Help › More help on the web
+walk: sideways: Settings › Help › More help on the web
 walk: sideways: Settings › About
 walk: sideways: Settings › About › App version, 0.24.0
 walk: sideways: Settings › About › Core version, 0.34.1
 walk: sideways: Settings › About › Made by, Plenty Software
 walk: sideways: Settings › About › What's new
-walk: sideways: Settings › About › What's new
 walk: sideways: Settings › About › Privacy
 walk: sideways: Settings › Plenty Software
-looks at the screen: 1659; shard 1 of 1 walked 18 of the 18 top-level Settings rows it saw
-98 screenshots, 1 problems: out/report.md
-Every problem found (1, each printed as PROBLEM when found):
-  1. sideways: Settings › Backups › Back up now, Never: did nothing twice (tapped, then the list moved and tapped again: nothing changed on screen either time; Android's Button) (picture 024.png)
+looks at the screen: 1681; shard 1 of 1 walked 18 of the 18 top-level Settings rows it saw
+96 screenshots, 0 problems: out/report.md
 ```
