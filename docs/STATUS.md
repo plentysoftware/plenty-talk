@@ -2,6 +2,16 @@
 
 **Version 0.23.1 (beta), a fix update, released 21 Dec 2026** (tag `v0.23.1`, `main` dd054b2; Talk 28; Phone, Messages and Contacts 26), on Plenty Core 0.34.0. Release run 50786326728 green; every APK on the family key `1a5e1a45…d83b` (checked again on the arm64 downloads); F-Droid lists 0.23.1 for all four (plenty-fdroid repo.yml 50790301012). Before it: 0.23.0 (21 Dec 2026, tag `v0.23.0`, `main` 61df794; every APK on the family key `1a5e1a45…d83b`).
 
+## 0.24.2 (in progress, branch `talk-0242`): what was held
+Cut from `talk-0241`'s head (bd13ec4, 0.24.1 ready, waiting on Plenty Core's tag `v0.34.2`); `talk-0241` is merged in again as it moves. Released straight after 0.24.1. Core stays pinned with 0.24.1's (`core-0342-e` 633ce0a) until `v0.34.2`, then Core 0.34.3 for TALK-05.
+
+- **Bluetooth names in the sound chooser (DB-01):** the first time Speaker is tapped with a Bluetooth device there and Android would still ask, Talk and Phone ask for Nearby devices through Plenty Core's permission flow (`plenty_shell::permission::fix`, `Need::NearbyDevices`: Android's own question), then open the chooser. A "no" opens it anyway, each device as "Bluetooth" without its name (two or more: "Device 1", "Device 2" under them), and the app doesn't ask again by itself. Settings › Permissions has a **Nearby devices** row (Talk and Phone; Allowed or Not allowed, read from the phone): a tap asks, or after two refusals opens the closest switch, watched, and the page shows the answer.
+- **Call lengths on a call's page** (design 1.0.0 §3, held in 0.24.0's decisions): each answered call shows how long it lasted after its time ("Today 3:32 pm · 2:05"; an hour or more "1:02:05"), from Android's call log (Core's `call_log` already carried `duration`). A call no one answered shows no length. A call put in the bin and brought back keeps its length (it was written back as 0).
+- **TALK-05, Talk's side prepared** (Plenty Core 0.34.3's family store, being built on `core-0343`): `talk_logic::family_extras` holds the data model and the exchange. Collection `talk-extras`, newest change wins, a taken-away one kept as `null`: `colour:<lookup key>` → `{"colour"}`, `note:<call id>:<start>` → `{"text", "n"}`. Each app keeps its own copy for its screens; an exchange sends what's newer here and takes what's newer there; the first one moves everything the app had (the migration; nothing deleted). A contact's colour now keeps when it changed, and a colour taken away is kept as taken away (it was forgotten), so an older colour in another app can't bring it back. Wiring it to Core's `FamilyStore` (the home app's own store, the others through the family door) waits for core-0343's API.
+- Versions: 0.24.2; Talk 31; Phone, Messages and Contacts 29.
+
+Decisions: in "Decisions made for Declan" below (0.24.2).
+
 ## 0.24.1 (in progress, branch `talk-0241`): onto Plenty Core 0.34.2 (security and the app template)
 Cut from `talk-0240`'s head (f8a0f8b, 0.24.0 ready). Released straight after 0.24.0, and only once Plenty Core tags `v0.34.2`; until then Core is pinned by commit at `core-0342-e` 633ce0a (its Check and release dry run green). Nothing a person sees changes except one permission (below).
 
@@ -90,8 +100,13 @@ Calls, texts and contacts in one app (Talk), or apart (Phone, Messages, Contacts
 - Allow contacts when the permission is missing; an unknown caller's number once; the call notification quiet over Talk's own call screen.
 
 ## Decisions made for Declan
+- **0.24.2 (what was held, 23 Dec):**
+  - Nearby devices is asked once, by itself, the first time Speaker is tapped with a Bluetooth device there (Standard §6.12: at first use, Android's own question); after that only from Settings › Permissions, so a call is never interrupted twice. Before Android 12 there's nothing to ask (Bluetooth names are allowed at install), and the row reads Allowed.
+  - Two or more Bluetooth devices without names read "Device 1", "Device 2" under "Bluetooth", so they can be told apart; there's no message sending people to Settings (§6.12).
+  - A call's length is written as the call bar's running time (m:ss, h:mm:ss), as the design drew it.
+  - TALK-05: colours and notes stay keyed by the phone's own ids (lookup keys, call ids), the same for all four apps on one phone; they reach other devices, as before, inside the contacts and calls records the syncing app sends, so `talk-extras` itself isn't added to a Plenty Connect round (no server change needed for it).
 - **0.24.1 (Plenty Core 0.34.2's move, 22 Dec):**
-  - Bluetooth names in the sound chooser: `BLUETOOTH` (up to Android 11) and `BLUETOOTH_CONNECT` are declared in Talk and Phone, not asked for; asking for Nearby devices would be a new question on screen, so it waits for a design.
+  - Bluetooth names in the sound chooser: `BLUETOOTH` (up to Android 11) and `BLUETOOTH_CONNECT` are declared in Talk and Phone, not asked for; asking for Nearby devices would be a new question on screen, so it waits for a design. (0.24.2 asks for it: Declan, 23 Dec, everything is approved.)
   - Build and Release stay Talk's own jobs held to the shared shape (the template's guide allows it for an app that releases several apps); Screens uses Core's shared workflow with Talk's call step and speed check beside it; the app lint runs on `crates` and `android` (not `docs/designs`, whose pictures of Settings pages it would take for icons).
 - **0.24.0, from the documents (21 Dec, Declan: decide by the Standard):**
   - Quick replies' defaults stay the five the app has always had ("the defaults are the ones in today's app"); the approval note's list of six was a reading of the design picture.
@@ -100,7 +115,7 @@ Calls, texts and contacts in one app (Talk), or apart (Phone, Messages, Contacts
   - Scheduled texts stays in the conversation's ⋮ (it was on the details page) so no feature is lost.
   - Files in the + menu send a picture as a picture message; anything else says "This can't be sent by text message." and nothing is sent. Camera asks for the camera first (Android refuses the camera app otherwise).
   - Deleting a contact from its ⋮ goes to the bin with Undo, as before (no extra question).
-  - A call's page shows no call lengths: Talk's call list doesn't read them yet.
+  - A call's page shows no call lengths: Talk's call list doesn't read them yet. (0.24.2 shows them.)
   - Turning quick replies off hides them in conversations and on an incoming call (Reply with a text opens the phone's own reply).
   - The one-colour launcher icons: Talk, Phone, Messages and Contacts already have theirs (`ic_launcher_monochrome.xml`, from plenty-fdroid's `make_icons.py`), so the Logos folder's drafts, made for apps that lacked one, aren't swapped in.
   - The call band on a wide screen with a page beside the tabs: the band sits over the tabs, and its colour carries across the top of the page beside them, so the status bar is one colour.
@@ -114,7 +129,7 @@ Calls, texts and contacts in one app (Talk), or apart (Phone, Messages, Contacts
 - **Screens' timing data is made up by the debug build itself** (opened at `seed:<contacts>:<calls>`); a release build ignores it.
 
 ## Held
-- TALK-05 (above). Restore promises stay out of public text until the restore check (Core 0.34.1) passes.
+- TALK-05 (above): Talk's side prepared in 0.24.2; wired once Plenty Core 0.34.3's family store is there. Restore promises stay out of public text until the restore check (Core 0.34.1) passes.
 
 ## Test first
 1. Join through the Connect app: loading bar, Got it, home; reopen a few times, never first open. Two of the four on one phone: contacts not doubled.

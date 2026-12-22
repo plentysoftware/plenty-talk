@@ -18,6 +18,8 @@ pub struct Row {
     pub kind: i64,
     /// Start (ms).
     pub start: i64,
+    /// How long it lasted (s; 0 for a call no one answered).
+    pub duration: i64,
     /// The local day (any number that's the same for the same day, such as days since 1970 in local time).
     pub day: i64,
     /// The SIM.
@@ -152,6 +154,7 @@ mod tests {
             name: name.into(),
             kind,
             start,
+            duration: 0,
             day,
             sim: "1".into(),
             unknown: false,

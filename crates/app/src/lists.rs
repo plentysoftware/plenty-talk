@@ -215,7 +215,7 @@ fn delete_lines(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, lines: &[usi
                 &title,
                 serde_json::json!({
                     "uri": "content://call_log/calls",
-                    "values": { "number": c.number, "type": c.kind, "date": c.start, "duration": 0, "new": 0 }
+                    "values": { "number": c.number, "type": c.kind, "date": c.start, "duration": c.duration, "new": 0 }
                 }),
                 phone.now(),
             ));

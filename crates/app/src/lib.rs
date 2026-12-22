@@ -11,6 +11,7 @@ use std::cell::RefCell;
 use std::path::PathBuf;
 use std::rc::Rc;
 
+use plenty_shell::permission::{Need, State as NeedState};
 use plenty_shell::rows::{Query, Row};
 use plenty_shell::telecom::{CallsNow, Role};
 use slint::{ComponentHandle, Model, ModelRc, SharedString, VecModel};
@@ -337,6 +338,15 @@ pub trait AppPhone {
     /// Whether the app has an Android permission.
     fn has_permission(&self, _permission: &str) -> bool {
         false
+    }
+    /// Where one of the family's needs stands on this phone (Plenty Core's permission flow).
+    fn need_state(&self, _need: Need) -> NeedState {
+        NeedState::NotOnThisPhone
+    }
+    /// Asks for one need the family's way (Android's own question, or the closest switch, watched until it's back);
+    /// `then` gets whether it's allowed, on any thread.
+    fn fix_need(&self, _need: Need, then: Box<dyn FnOnce(bool) + Send>) {
+        then(false);
     }
     /// The phone's region ("AU"), "" when it can't be read.
     fn region(&self) -> String {
@@ -2349,14 +2359,62 @@ fn refresh_calls(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui) {
     }
 }
 
+/// Speaker on the call screen or the call bar (DB-01). The first time a Bluetooth device is there and Android would
+/// still ask, Nearby devices is asked for first, through Plenty Core's permission flow, so the chooser can name each
+/// device; the chooser opens once it's answered. A "no" still opens it, each device as "Bluetooth" without its name,
+/// and it isn't asked again here: Settings › Permissions › Nearby devices asks whenever the person wants.
+fn speaker_pressed(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui) {
+    let now = phone.calls_now();
+    let ask = now.routes.iter().any(|r| r == "bluetooth")
+        && phone.need_state(Need::NearbyDevices) == NeedState::CanAsk
+        && !u.k.on(talk::settings::NEARBY_ASKED);
+    if !ask {
+        sound_chooser(win, phone);
+        return;
+    }
+    u.k.set(
+        talk::settings::MAIN,
+        talk::settings::NEARBY_ASKED,
+        serde_json::json!(true),
+    );
+    let _ = u.k.save();
+    phone.fix_need(
+        Need::NearbyDevices,
+        Box::new(|_allowed| {
+            let _ = slint::invoke_from_event_loop(|| {
+                more::with_app(|w, p, _s| {
+                    // the call may have ended while Android asked
+                    if !p.calls_now().calls.is_empty() {
+                        sound_chooser(w, p);
+                    }
+                });
+            });
+        }),
+    );
+}
+
 /// The sound chooser (DB-01, Plenty Core 0.34.1's quick chooser): Phone and Speaker, each Bluetooth device by its
-/// own name, a wired headset when one's in; the one in use ticked. A tap moves the sound at once.
+/// own name, a wired headset when one's in; the one in use ticked. A tap moves the sound at once. Without Nearby
+/// devices Android gives no names: one device is just "Bluetooth", and two or more are "Device 1", "Device 2" under it.
 fn sound_chooser(win: &TalkWindow, phone: &dyn AppPhone) {
     let now = phone.calls_now();
-    let choices =
+    let mut choices =
         plenty_ui::people::sound_choices(&now.routes, &now.device_names(), &now.route, &now.device);
     if choices.is_empty() {
         return;
+    }
+    let nameless: Vec<usize> = choices
+        .iter()
+        .enumerate()
+        .filter(|(_, c)| c.route.starts_with("bluetooth:") && c.line.trim().is_empty())
+        .map(|(i, _)| i)
+        .collect();
+    if nameless.len() > 1 {
+        for (n, i) in nameless.into_iter().enumerate() {
+            if let Some(c) = choices.get_mut(i) {
+                c.line = fill("talk_bluetooth_device", &[(n + 1).to_string().as_str()]);
+            }
+        }
     }
     let items: Vec<MenuItem> = choices
         .iter()
@@ -2652,9 +2710,12 @@ fn needs(f: Flavour) -> Vec<(&'static str, String, String, &'static [&'static st
     out
 }
 
+/// Settings › Permissions' row for Nearby devices (Talk and Phone: each Bluetooth device's name in the sound chooser).
+const NEARBY_ROW: &str = "nearby_devices";
+
 /// Settings › Permissions: each thing the app may ask for, Allowed or Not allowed, then Android's own page.
 fn permissions_page(f: Flavour, phone: &dyn AppPhone) -> plenty_ui::settings::Page {
-    let list: Vec<plenty_ui::settings::Need> = needs(f)
+    let mut list: Vec<plenty_ui::settings::Need> = needs(f)
         .into_iter()
         .map(|(id, title, why, perms)| plenty_ui::settings::Need {
             id,
@@ -2663,12 +2724,43 @@ fn permissions_page(f: Flavour, phone: &dyn AppPhone) -> plenty_ui::settings::Pa
             allowed: perms.iter().all(|p| phone.has_permission(p)),
         })
         .collect();
+    if f.calls() {
+        let state = phone.need_state(Need::NearbyDevices);
+        if state != NeedState::NotOnThisPhone {
+            list.push(plenty_ui::settings::Need {
+                id: NEARBY_ROW,
+                title: w("plenty_perm_nearby"),
+                why: w("talk_perm_nearby_why"),
+                allowed: state == NeedState::Granted,
+            });
+        }
+    }
     plenty_ui::settings::permissions(&list, Vec::new())
 }
 
 /// A Permissions row tapped: Android's question when it isn't allowed, else the app's page in Android's settings.
 /// False when it isn't one.
 pub(crate) fn permission_tapped(f: Flavour, phone: &dyn AppPhone, id: &str) -> bool {
+    if id == NEARBY_ROW && f.calls() {
+        if phone.need_state(Need::NearbyDevices) == NeedState::Granted {
+            phone.open_system("app");
+        } else {
+            // Android's question, or (refused twice) the closest switch, watched; the page shows the answer
+            phone.fix_need(
+                Need::NearbyDevices,
+                Box::new(|_allowed| {
+                    let _ = slint::invoke_from_event_loop(|| {
+                        more::with_app(|w, _p, s| {
+                            if w.get_screen() == screen::SETTINGS {
+                                show_settings(w, s);
+                            }
+                        });
+                    });
+                }),
+            );
+        }
+        return true;
+    }
     let Some((_, _, _, perms)) = needs(f).into_iter().find(|n| n.0 == id) else {
         return false;
     };
@@ -3914,8 +4006,7 @@ fn wire(win: &TalkWindow, phone: Rc<dyn AppPhone>, u: Shared) {
     }));
     // Speaker on the call bar: where the sound goes (DB-01)
     win.on_bar_speaker_pressed(with!(|w, p, s| {
-        let _ = &s;
-        sound_chooser(&w, p);
+        speaker_pressed(&w, p, &mut s);
     }));
     win.on_bar_open(with!(|w, p, s| {
         let _ = p;
@@ -3939,7 +4030,7 @@ fn wire(win: &TalkWindow, phone: Rc<dyn AppPhone>, u: Shared) {
                 w.set_call_pad(true);
             }
             // where the sound goes (DB-01): Phone and Speaker, and Bluetooth or a headset when there's one
-            "speaker" => sound_chooser(&w, p),
+            "speaker" => speaker_pressed(&w, p, &mut s),
             "hold" => {
                 let main = s.call_main.clone();
                 let held = now

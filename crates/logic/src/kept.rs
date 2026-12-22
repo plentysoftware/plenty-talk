@@ -20,7 +20,8 @@ pub const STATE_FILE: &str = "talk-app.json";
 
 /// The store's collections.
 pub mod coll {
-    /// Each contact's colour, by lookup key: `{"colour": "#RRGGBB"}`.
+    /// Each contact's colour, by lookup key: `{"colour": "#RRGGBB", "changed": ms}`; `"colour": null` once taken away
+    /// (0.24.2: kept, so the four apps can tell which change is newest; before it, `changed` was missing: 0).
     pub const COLOUR: &str = "colour";
     /// The person's own "This is a scam" numbers (synced as `scam-reports`).
     pub const SCAM: &str = "scam-reports";
@@ -276,22 +277,44 @@ impl Kept {
             .collect()
     }
 
-    /// Sets (or with `None` takes away: automatic) a contact's colour.
+    /// Each contact's colour and when it last changed (ms; 0 before 0.24.2), taken-away ones as `None`, by lookup
+    /// key: what the four apps hand each other through the family store (TALK-05).
+    pub fn colour_entries(&self) -> BTreeMap<String, (Option<String>, i64)> {
+        let Some(st) = &self.store else {
+            return BTreeMap::new();
+        };
+        st.list(coll::COLOUR)
+            .unwrap_or_default()
+            .into_iter()
+            .map(|r| {
+                let colour = r
+                    .data
+                    .get("colour")
+                    .and_then(Value::as_str)
+                    .and_then(talk::colour::parse_hex)
+                    .map(talk::colour::hex);
+                let changed = r.data.get("changed").and_then(Value::as_i64).unwrap_or(0);
+                (r.id, (colour, changed))
+            })
+            .collect()
+    }
+
+    /// Sets (or with `None` takes away: automatic) a contact's colour. A colour taken away is kept as taken away,
+    /// with when, so another of the four apps with an older colour doesn't bring it back.
     pub fn set_colour(&self, lookup: &str, colour: Option<&str>, now: i64) -> bool {
         let Some(st) = &self.store else {
             return false;
         };
-        match colour.and_then(talk::colour::parse_hex) {
-            Some(c) => st
-                .put(
-                    coll::COLOUR,
-                    lookup,
-                    json!({ "colour": talk::colour::hex(c) }),
-                    now,
-                )
-                .is_ok(),
-            None => st.forget(coll::COLOUR, lookup).is_ok(),
-        }
+        let colour = colour
+            .and_then(talk::colour::parse_hex)
+            .map(talk::colour::hex);
+        st.put(
+            coll::COLOUR,
+            lookup,
+            json!({ "colour": colour, "changed": now }),
+            now,
+        )
+        .is_ok()
     }
 
     /// What the person said about numbers: their reports (from the store) and Not a scam.

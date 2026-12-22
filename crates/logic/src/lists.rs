@@ -411,7 +411,7 @@ pub fn call_details(
             },
             tap: format!("note:{}:{}", c.id, c.start),
             title: w(call_kind_word(c.kind)),
-            line: when(c.start),
+            line: call_line(&when(c.start), c.duration),
             note: note(&c.id, c.start).unwrap_or_default(),
             ..Item::default()
         })
@@ -508,6 +508,19 @@ pub fn blocked_words(words: &[String]) -> ListPage {
             })
             .collect(),
         ..ListPage::default()
+    }
+}
+
+/// A call's time on its page, and how long it lasted when it was answered (design 1.0.0 §3: "Today 3:32 pm · 2:05",
+/// from Android's call log; a call no one answered has no length).
+pub fn call_line(when: &str, duration: i64) -> String {
+    if duration > 0 {
+        format!(
+            "{when} · {}",
+            talk::callbar::running(duration.saturating_mul(1000))
+        )
+    } else {
+        when.to_string()
     }
 }
 
@@ -1437,6 +1450,38 @@ pub fn muted(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_calls_page_shows_how_long_each_call_lasted() {
+        assert_eq!(call_line("Today 3:32 pm", 125), "Today 3:32 pm · 2:05");
+        assert_eq!(call_line("Today 3:32 pm", 3725), "Today 3:32 pm · 1:02:05");
+        assert_eq!(call_line("18 Dec 6:40 pm", 0), "18 Dec 6:40 pm");
+        use talk::calls::Row as CallRow;
+        let g = Group {
+            calls: vec![
+                CallRow {
+                    id: "8".into(),
+                    number: "0400111222".into(),
+                    kind: 2,
+                    start: 2000,
+                    duration: 125,
+                    ..CallRow::default()
+                },
+                CallRow {
+                    id: "7".into(),
+                    number: "0400111222".into(),
+                    kind: 3,
+                    start: 1000,
+                    ..CallRow::default()
+                },
+            ],
+        };
+        let none = |_: &str, _: i64| None;
+        let when = |_: i64| "Today".to_string();
+        let p = call_details(&g, "Sam", &none, &when, &DetailsCan::default());
+        let lines: Vec<&str> = p.items.iter().map(|i| i.line.as_str()).collect();
+        assert_eq!(lines, ["Today · 2:05", "Today"]);
+    }
 
     #[test]
     fn call_details_texts_adds_copies_blocks_reports_and_deletes() {

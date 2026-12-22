@@ -6,6 +6,8 @@
 //!   and texts, through `plenty_shell::rows`.
 //! - [`kept`]: what the apps keep beside Android's stores: the settings (0.20.4's keys), call notes, texts' extras,
 //!   group sharing, each contact's colour, scam reports and Not a scam.
+//! - [`family_extras`]: colours and call notes handed between Talk, Phone, Messages and Contacts on one phone through
+//!   Plenty Core's family store (TALK-05).
 //! - [`takeover`]: 0.20.4's settings files and databases read once and moved in; the old files are only read.
 //! - [`answers`]: the answers to the phone's events: a call to screen, the call notification's words, a text that
 //!   arrived, the call bar.
@@ -28,6 +30,7 @@ pub mod backups;
 pub mod bin;
 pub mod edit;
 pub mod family;
+pub mod family_extras;
 pub mod kept;
 pub mod lists;
 pub mod pages;

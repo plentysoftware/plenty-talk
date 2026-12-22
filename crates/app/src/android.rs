@@ -556,6 +556,12 @@ impl AppPhone for Android {
     fn has_permission(&self, permission: &str) -> bool {
         plenty_shell::permission::has(self.0, permission)
     }
+    fn need_state(&self, need: plenty_shell::permission::Need) -> plenty_shell::permission::State {
+        plenty_shell::permission::state(self.0, need)
+    }
+    fn fix_need(&self, need: plenty_shell::permission::Need, then: Box<dyn FnOnce(bool) + Send>) {
+        plenty_shell::permission::fix(self.0, need, then);
+    }
     fn region(&self) -> String {
         plenty_shell::phone::country(self.0).unwrap_or_default()
     }

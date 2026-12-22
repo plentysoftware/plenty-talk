@@ -97,6 +97,7 @@ const WORDS: &[(&str, &str)] = &[
     ("talk_sound_to", "Where the sound goes"),
     ("talk_earpiece", "Phone"),
     ("talk_bluetooth", "Bluetooth"),
+    ("talk_bluetooth_device", "Device %1$s"),
     ("talk_headset", "Headset"),
     ("talk_hide_keypad", "Hide keypad"),
     ("talk_code", "Code"),
@@ -466,6 +467,7 @@ const WORDS: &[(&str, &str)] = &[
     // Settings › Permissions
     ("talk_perm_sms", "Texts"),
     ("talk_perm_sms_why", "To show, send and receive your texts and picture messages."),
+    ("talk_perm_nearby_why", "To show each Bluetooth headset, speaker or car by its name when you choose where a call's sound goes."),
     ("talk_perm_notifications_why", "To tell you about calls, texts, voicemail and scheduled texts."),
     // sounds for people and groups, muted conversations
     ("talk_texts", "Texts"),

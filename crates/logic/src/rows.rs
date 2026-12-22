@@ -676,6 +676,7 @@ pub fn calls_from_log(json_text: &str, day_of: impl Fn(i64) -> i64) -> Vec<talk:
             },
             kind: n(r, "type"),
             start: n(r, "start"),
+            duration: n(r, "duration").max(0),
             day: day_of(n(r, "start")),
             sim: s(r, "sim"),
             unknown: s(r, "name").trim().is_empty(),

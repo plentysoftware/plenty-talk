@@ -163,6 +163,8 @@ pub const PREVIEW_FIRST: &str = "first";
 pub const PREVIEW_WHOLE: &str = "whole";
 /// Quick replies offered at all (DA-04; on by default).
 pub const QUICK_REPLIES_ON: &str = "talk_quick_replies_on";
+/// Nearby devices was asked for once, when the sound chooser first had a Bluetooth device (0.24.2; this phone's own).
+pub const NEARBY_ASKED: &str = "talk_nearby_asked";
 
 /// Whether a key in a file stays on this phone (never in a settings file, Move or phone sync): 0.20.4's
 /// `phoneOnly` rules, plus the new scam checks' own lists.
@@ -172,6 +174,9 @@ pub fn stays_here(file: &str, key: &str) -> bool {
             key.starts_with("remember_sim_")
                 || key.starts_with("use_sim_id_")
                 || key == "talk_last_tab"
+                || key == NEARBY_ASKED
+                // TALK-05's mark of what this app handed to the family store
+                || key == "talk_extras_sent"
                 || key == "talk_scam_not_scam"
                 // App lock (Fossify's keys, as plenty_ui::lock keeps them)
                 || key.starts_with("app_password_")
