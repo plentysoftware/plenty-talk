@@ -1,15 +1,33 @@
-# screens-talk-0240-messages-large-text: failure
+# screens-talk-0240-messages-large-text: success
 
-- commit: 16dbf213e55dcb74053884edb0ec1f14c34364ef
+- commit: 976cd71a5797dd36df995ae6c9c17db87e2df8b6
 - ref: talk-0240
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50857587094
-- time: 2026-12-21T18:39:54Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51106138713
+- time: 2026-12-22T18:03:59Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
+walk: large-text: Settings › Messages
+walk: large-text: Settings › Messages › Show character count
+walk: large-text: Settings › Messages › Use simple characters
+walk: large-text: Settings › Messages › Enter key sends
+walk: large-text: Settings › Messages › Delivery reports
+walk: large-text: Settings › Messages › Send long texts as picture messages
+walk: large-text: Settings › Messages › Send group texts as picture messages
+walk: large-text: Settings › Messages › As big as my carrier allows
+walk: large-text: Settings › Messages › Message preview, None
+walk: large-text: Settings › Messages › On the lock screen, Everything (as the phone's own setting allows)
+walk: large-text: Settings › Messages › Copy button for codes
+walk: large-text: Settings › Messages › Tidy away codes after a day
+walk: large-text: Settings › Messages › Offer quick replies
+walk: large-text: Settings › Messages › Quick replies
+walk: large-text: Settings › Messages › Quick replies › Add
+walk: large-text: Settings › Messages › Quick replies › On my way,
+walk: large-text: Settings › Messages › Quick replies › Move down
+walk: large-text: Settings › Messages › Quick replies › Running late, be there soon,
 walk: large-text: Settings › Messages › Quick replies › Move up
 walk: large-text: Settings › Messages › Quick replies › Sounds good,
 walk: large-text: Settings › Messages › Quick replies › Thanks!,
@@ -82,16 +100,15 @@ walk: large-text: Settings › Accessibility › Phone's accessibility settings
 walk: large-text: Settings › Language and region
 walk: large-text: Settings › Language and region › Language, English
 walk: large-text: Settings › Language and region › Region, As the phone: Australia
-walk: large-text: Settings › Language and region › Format
-walk: large-text: Settings › Language and region › Format › Units, Region default: Metric
-walk: large-text: Settings › Language and region › Format › Temperature, Region default: Celsius (°C)
-walk: large-text: Settings › Language and region › Format › Currency, Region default: AUD
-walk: large-text: Settings › Language and region › Format › Thousands marks, $1,234.00
-walk: large-text: Settings › Language and region › Format › Energy, Region default: Kilojoules (kJ)
-walk: large-text: Settings › Language and region › Format › Date format, Region default: 21/12/2026
-walk: large-text: Settings › Language and region › Format › Time format, Region default: 12-hour
-walk: large-text: Settings › Language and region › Format › First day of the week, Region default: Monday
 walk: large-text: Settings › Format
+walk: large-text: Settings › Format › Units, Region default: Metric
+walk: large-text: Settings › Format › Temperature, Region default: Celsius (°C)
+walk: large-text: Settings › Format › Currency, Region default: AUD
+walk: large-text: Settings › Format › Thousands marks, $1,234.00
+walk: large-text: Settings › Format › Energy, Region default: Kilojoules (kJ)
+walk: large-text: Settings › Format › Date format, Region default: 22/12/2026
+walk: large-text: Settings › Format › Time format, Region default: 12-hour
+walk: large-text: Settings › Format › First day of the week, Region default: Monday
 walk: large-text: Settings › Privacy and security
 walk: large-text: Settings › Privacy and security › App lock, Off
 walk: large-text: Settings › Privacy and security › Hide from screenshots
@@ -101,33 +118,16 @@ walk: large-text: Settings › Help › Where are my calls, texts and contacts?
 walk: large-text: Settings › Help › How does the scam check work?
 walk: large-text: Settings › Help › Is it really free? What's the catch?
 walk: large-text: Settings › Help › Do I need a server or an account?
-walk: large-text: Settings › Help › How do I keep my things safe?
 walk: large-text: Settings › Help › How do I get updates?
+walk: large-text: Settings › Help › How do I keep my things safe?
 walk: large-text: Settings › Help › More help on the web
 walk: large-text: Settings › About
 walk: large-text: Settings › About › App version, 0.24.0
-walk: large-text: Settings › About › Core version, 0.34.0
+walk: large-text: Settings › About › Core version, 0.34.1
 walk: large-text: Settings › About › Made by, Plenty Software
 walk: large-text: Settings › About › What's new
 walk: large-text: Settings › About › Privacy
 walk: large-text: Settings › Plenty Software
-PROBLEM: large-text: Settings › Format › Units, Region default: Metric: seen, never walked (picture 136.png)
-PROBLEM: large-text: Settings › Format › Temperature, Region default: Celsius (°C): seen, never walked (picture 137.png)
-PROBLEM: large-text: Settings › Format › Currency, Region default: AUD: seen, never walked (picture 138.png)
-PROBLEM: large-text: Settings › Format › Thousands marks, $1,234.00: seen, never walked (picture 139.png)
-PROBLEM: large-text: Settings › Format › Energy, Region default: Kilojoules (kJ): seen, never walked (picture 140.png)
-PROBLEM: large-text: Settings › Format › Date format, Region default: 21/12/2026: seen, never walked (picture 141.png)
-PROBLEM: large-text: Settings › Format › Time format, Region default: 12-hour: seen, never walked (picture 142.png)
-PROBLEM: large-text: Settings › Format › First day of the week, Region default: Monday: seen, never walked (picture 143.png)
-looks at the screen: 1560; shard 1 of 1 walked 20 of the 20 top-level Settings rows it saw
-143 screenshots, 8 problems: out/report.md
-Every problem found (8, each printed as PROBLEM when found):
-  1. large-text: Settings › Format › Units, Region default: Metric: seen, never walked (picture 136.png)
-  2. large-text: Settings › Format › Temperature, Region default: Celsius (°C): seen, never walked (picture 137.png)
-  3. large-text: Settings › Format › Currency, Region default: AUD: seen, never walked (picture 138.png)
-  4. large-text: Settings › Format › Thousands marks, $1,234.00: seen, never walked (picture 139.png)
-  5. large-text: Settings › Format › Energy, Region default: Kilojoules (kJ): seen, never walked (picture 140.png)
-  6. large-text: Settings › Format › Date format, Region default: 21/12/2026: seen, never walked (picture 141.png)
-  7. large-text: Settings › Format › Time format, Region default: 12-hour: seen, never walked (picture 142.png)
-  8. large-text: Settings › Format › First day of the week, Region default: Monday: seen, never walked (picture 143.png)
+looks at the screen: 2006; shard 1 of 1 walked 20 of the 20 top-level Settings rows it saw
+134 screenshots, 0 problems: out/report.md
 ```
