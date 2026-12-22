@@ -2,6 +2,24 @@
 
 **Version 0.23.1 (beta), a fix update, released 21 Dec 2026** (tag `v0.23.1`, `main` dd054b2; Talk 28; Phone, Messages and Contacts 26), on Plenty Core 0.34.0. Release run 50786326728 green; every APK on the family key `1a5e1a45…d83b` (checked again on the arm64 downloads); F-Droid lists 0.23.1 for all four (plenty-fdroid repo.yml 50790301012). Before it: 0.23.0 (21 Dec 2026, tag `v0.23.0`, `main` 61df794; every APK on the family key `1a5e1a45…d83b`).
 
+## 0.24.1 (in progress, branch `talk-0241`): onto Plenty Core 0.34.2 (security and the app template)
+Cut from `talk-0240`'s head (f8a0f8b, 0.24.0 ready). Released straight after 0.24.0, and only once Plenty Core tags `v0.34.2`; until then Core is pinned by commit at `core-0342-e` 633ce0a (its Check and release dry run green). Nothing a person sees changes except one permission (below).
+
+- **rusqlite 0.41** in `crates/logic` (the takeover's reader of 0.20.4's databases), without its default features, as Plenty Core's plenty-store: two rusqlite versions can't both link SQLite. Talk calls none of Core's seal functions (`boxv1::seal`, `atrest::seal`, `atrest::seal_text`), so their new `Result` changes nothing here.
+- **Android's backup and device transfer off:** the shell sets `allowBackup`, `fullBackupContent` and `dataExtractionRules`; Talk's own `allowBackup` line is gone from its manifest.
+- **`android/permissions.txt`:** every permission the four apps' APKs ask for, each with why (the Build's `apk_check.py` fails on any other). Nothing a feature needs was removed. New: `BLUETOOTH` (Android 9 to 11, granted at install) and `BLUETOOTH_CONNECT` (Nearby devices) in Talk and Phone, so the sound chooser can show each Bluetooth device by its own name (DB-01; Core's call reader leaves the name empty without them).
+- **`deny.toml`** is the template's: advisories (vulnerabilities and yanked crates fail; unmaintained ones used directly fail) and the family's licence list. The Build runs `cargo deny check advisories licenses` on the engine and logic workspace and on the app.
+- **Every action pinned** to a full commit id with its version (`plenty-core/tools/pins.sh`, in the Build); the shared workflows pinned to the plenty-core submodule's commit (the Build checks the two are the same).
+- **Workflows on Plenty Core 0.34.2's template:**
+  - *Build:* Talk's own job held to the shared Build's shape (whisper.cpp for ARMv8.2 on arm64 and `android-bindgen.sh` on 32-bit, and four apps' APK folders, which the shared Build doesn't take): pins, the app lint (on `crates` and `android`: `docs/designs` has pictures of Settings pages that the lint would take for Settings icons), fmt, clippy and tests, cargo deny, the app's tests, Android clippy, the libraries and APKs, the C++ library check, and the permission and backup check. It runs on every push and pull request, and every step runs even after one fails, so one run shows every fault. The resolved `Cargo.lock` is kept in the run's downloads (the committed one is out of date).
+  - *Screens:* Plenty Core's shared Screens (`app-screens.yml`) on all four apps and the template's seven screens (small phone with large text is new), sharded, with `tools/screens_seed.sh` before each walk; plus Talk's own call step (Talk and Phone: a short walk, then `tools/screens_call.sh`) and speed check (Talk and Phone, `tools/screens_timing.sh` with 1,500 contacts and 2,000 calls), on the same APKs.
+  - *Household:* as before, every action pinned (the template is made from Talk's).
+  - *Release:* Talk's own four jobs held to the shared release's shape (`app-release.yml` names one app's APKs; Talk releases twelve): **build** unsigned (no secrets, `contents: read`), **sign** (`permissions: {}`, the `plenty-release` environment, nothing but download and upload, `zipalign` and `apksigner` from the runner's SDK, passwords through `env:`, every APK held to the family fingerprint `1a5e1a45…d83b`, twelve APKs), **publish** (`contents: write`), **tell-fdroid** (pinned). A dry run (Run workflow, dry run ticked) signs with a throwaway key and publishes nothing. Gradle's signing block is gone: Gradle builds the release unsigned. Plenty Core's `release_check.py` passes on it.
+- **What the release needs (for the coordinator):** the repo's `plenty-release` environment exists but has **no branch rule** yet: restrict it to `main` and `v*` tags (one `gh api` call). Its secrets: `PLENTY_KEYSTORE_B64`, `PLENTY_KEYSTORE_PASSWORD`, `PLENTY_KEY_ALIAS` (the organisation's reach it today; later moved into the environment by hand, with the tested command in the signing keys document), and `PLENTY_RELEASE_TOKEN` (organisation) for tell-fdroid.
+- Versions: 0.24.1; Talk 30; Phone, Messages and Contacts 28.
+
+Decisions: in "Decisions made for Declan" below (0.24.1).
+
 ## 0.24.0 (in progress, branch `talk-0240`): Declan's approved redesign
 Built from the inbox's `4-Apps/Talk/` design 1.0.0 with its approval (DA-01 to DA-06), part 2 1.1.0 with its approval (DB-01 to DB-07) and the feedback 1.2.0 (TF, TD, TH). Declan, 21 Dec 23:00: everything is approved; no approval pages.
 
@@ -63,6 +81,9 @@ Calls, texts and contacts in one app (Talk), or apart (Phone, Messages, Contacts
 - Allow contacts when the permission is missing; an unknown caller's number once; the call notification quiet over Talk's own call screen.
 
 ## Decisions made for Declan
+- **0.24.1 (Plenty Core 0.34.2's move, 22 Dec):**
+  - Bluetooth names in the sound chooser: `BLUETOOTH` (up to Android 11) and `BLUETOOTH_CONNECT` are declared in Talk and Phone, not asked for; asking for Nearby devices would be a new question on screen, so it waits for a design.
+  - Build and Release stay Talk's own jobs held to the shared shape (the template's guide allows it for an app that releases several apps); Screens uses Core's shared workflow with Talk's call step and speed check beside it; the app lint runs on `crates` and `android` (not `docs/designs`, whose pictures of Settings pages it would take for icons).
 - **0.24.0, from the documents (21 Dec, Declan: decide by the Standard):**
   - Quick replies' defaults stay the five the app has always had ("the defaults are the ones in today's app"); the approval note's list of six was a reading of the design picture.
   - Contacts' list shows the short name (DA-02) with the whole name under it when they differ, so two people with the same first name can be told apart; the letters still follow the whole name.

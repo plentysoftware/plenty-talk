@@ -1,11 +1,14 @@
 name: Screens
-# Plenty Core's screens check (plenty-core/tools/screens.py) on the four Rust apps (Talk, Phone, Messages, Contacts):
-# first open, the tabs, and every Settings page and button, the way a person would tap them, on the six screens of the family check: a phone, large text, a
-# small phone, a tablet, sideways and dark. The app is built once for the
-# emulator (x86_64), then checked on each screen. Screenshots and a report go to the
-# ci-results branch: "screens" and "screens-<variant>" for main, "screens-<branch>" and "screens-<branch>-<variant>"
-# for a work branch (rust). Before the first start, tools/screens_seed.sh has the made-up person allow screenshots
-# (a new install hides itself from them until asked), so the pictures show the app; a broken seed fails the check.
+# Plenty Core's screens check (app-screens.yml, Plenty Core 0.34.2's template) on the four Rust apps (Talk, Phone,
+# Messages, Contacts): first open, the tabs, and every Settings page and button, the way a person would tap them, on
+# the family's seven screens (a phone, large text, a small phone, a small phone with large text, a tablet, sideways
+# and dark), walked by several emulators side by side. The app is built once for the emulator (x86_64, whisper.cpp's
+# plain build). Before each walk, tools/screens_seed.sh has the made-up person allow screenshots (a new install hides
+# itself from them until asked), so the pictures show the app; a broken seed fails the check. Reports go to the
+# ci-results branch: "screens-<app>" and "screens-<app>-<screen>" for main, "screens-<branch>-<app>…" for a work
+# branch; the pictures are in the run's downloads.
+# Talk's own two jobs beside it, with the same APKs: the call screen (Talk and Phone) and the speed check.
+# Pin the shared workflow to the plenty-core submodule's commit (the Build fails if the two differ).
 on:
   workflow_dispatch:
   push:
@@ -13,89 +16,55 @@ on:
 concurrency:
   group: screens-${{ github.ref }}
   cancel-in-progress: true
+# the report job may write the ci-results branch; the build and walk jobs keep to read
 permissions:
   contents: write
 jobs:
-  build:
-    runs-on: ubuntu-latest
-    timeout-minutes: 180
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          submodules: recursive
-      - uses: Swatinem/rust-cache@v2
-        with:
-          key: emulator
-          workspaces: |
-            crates/app -> target
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: "17"
-      - name: Slint from Plenty Core's one pinned source, with the private keyboard (tools/slint.sh, beside the checkout)
-        run: bash plenty-core/tools/slint.sh
-      - name: Android's platform 36, Rust for Android
-        run: |
-          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" > /dev/null
-          rustup toolchain install stable --profile minimal
-          rustup target add x86_64-linux-android
-          cargo install cargo-ndk --locked
-          sudo apt-get install -y -q cmake libclang-dev > /dev/null
-      - name: The app's library (the emulator's x86_64, whisper.cpp's plain build)
-        working-directory: crates/app
-        env:
-          GGML_NATIVE: "OFF"
-        run: |
-          set -o pipefail
-          export ANDROID_JAR="$ANDROID_HOME/platforms/android-36/android.jar" ANDROID_NDK_HOME="$ANDROID_NDK_LATEST_HOME"
-          # whisper.cpp needs the NDK's C++ library (whisper-rs links libc++_shared on Android): cargo-ndk copies it beside
-          # the app's library, so every APK carries lib/<abi>/libc++_shared.so (without it all four apps crash at start)
-          cargo ndk --platform 26 -t x86_64 --link-libcxx-shared -o jniLibs build --release 2>&1 | tee "$GITHUB_WORKSPACE/build.log"
-      - uses: gradle/actions/setup-gradle@v4
-      - name: Package the app (debug)
-        run: |
-          set -o pipefail
-          ./gradlew --no-daemon -Dorg.gradle.jvmargs=-Xmx4g --max-workers=1 -p android assembleDebug 2>&1 | tee -a build.log
-          for f in talk phone messages contacts; do cp "$(ls android/app/build/outputs/apk/$f/debug/*x86_64*.apk | head -1)" "screens-$f.apk"; done
-      - uses: actions/upload-artifact@v4
-        with:
-          name: screens-apk
-          path: |
-            screens-*.apk
-            build.log
-          retention-days: 2
-      - name: Save the build report (only when the build failed)
-        if: failure()
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
-        run: |
-          touch build.log
-          kind='${{ github.ref_name == 'main' && 'screens' || format('screens-{0}', github.ref_name) }}'
-          bash plenty-apps/tools/publish_ci_result.sh "$kind" failure build.log
   screens:
-    name: screens (${{ matrix.app }}, ${{ matrix.variant }})
-    needs: build
+    uses: plentysoftware/plenty-core/.github/workflows/app-screens.yml@633ce0a87fd60189f8d31d70928ad7f477d39b87 # the app's plenty-core commit
+    with:
+      apps: '[{"name": "talk", "package": "org.plentysoftware.talk.debug"}, {"name": "phone", "package": "org.plentysoftware.phone.debug"}, {"name": "messages", "package": "org.plentysoftware.messages.debug"}, {"name": "contacts", "package": "org.plentysoftware.contacts.debug"}]'
+      variants: '["normal", "large-text", "small-phone", "small-phone+large-text", "tablet", "sideways", "dark"]'
+      rust-env: GGML_NATIVE=OFF
+      extra-apt: cmake libclang-dev
+      # whisper.cpp needs the NDK's C++ library beside the app's (without it all four apps crash at start)
+      build-lib: cd crates/app && cargo ndk --platform 26 -t x86_64 --link-libcxx-shared -o jniLibs build --release
+      build-apk: >-
+        ./gradlew --no-daemon -Dorg.gradle.jvmargs=-Xmx4g --max-workers=1 -p android assembleDebug &&
+        for f in talk phone messages contacts; do cp "$(ls android/app/build/outputs/apk/$f/debug/*x86_64*.apk | head -1)" "screens-$f.apk"; done
+      before: bash tools/screens_seed.sh "$PKG"
+      grant: POST_NOTIFICATIONS
+      result-name: ${{ github.ref_name == 'main' && 'screens' || format('screens-{0}', github.ref_name) }}
+
+  # The call step (TALK-09), on Talk and Phone: after a walk (first open, the tabs and a share of Settings, so the app
+  # is past first open as a person's would be), a made-up call from the emulator's own phone line brings up the call
+  # screen ringing, then on a call, then the call bar on the list while the call is up (tools/screens_call.sh).
+  call:
+    name: call (${{ matrix.app }})
+    needs: screens
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
-    timeout-minutes: 180
+    timeout-minutes: 90
+    permissions:
+      contents: read
     strategy:
       fail-fast: false
       matrix:
-        app: [talk, phone, messages, contacts]
-        variant: [normal, large-text, small-phone, tablet, sideways, dark]
+        app: [talk, phone]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       # only the check's tools (Plenty Core) and the report script (plenty-apps)
       - name: Plenty Core and plenty-apps
         run: git submodule update --init --depth 1 plenty-core plenty-apps
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           name: screens-apk
       - name: Let the emulator use KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
-      - name: Go through every screen
-        uses: reactivecircus/android-emulator-runner@v2
+      - name: A walk, then the call screen
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2
         with:
           api-level: 35
           target: google_apis
@@ -104,11 +73,11 @@ jobs:
           emulator-options: -no-snapshot -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front none
           script: |
             adb install -r screens-${{ matrix.app }}.apk
-            for p in POST_NOTIFICATIONS; do adb shell pm grant org.plentysoftware.${{ matrix.app }}.debug android.permission.$p || true; done
             bash -c 'set -o pipefail; bash tools/screens_seed.sh org.plentysoftware.${{ matrix.app }}.debug 2>&1 | tee -a build.log'
-            bash -c 'set -o pipefail; PLENTY_SCREEN_VARIANTS=${{ matrix.variant }} python3 plenty-core/tools/screens.py org.plentysoftware.${{ matrix.app }}.debug out 2>&1 | tee -a build.log || { echo "what was in front, and any crash:"; adb shell dumpsys activity activities | grep -m1 topResumedActivity; adb logcat -d -b crash | tail -80; exit 1; }'
-            if [ "${{ matrix.app }}" = talk ] || [ "${{ matrix.app }}" = phone ]; then bash -c 'set -o pipefail; bash tools/screens_call.sh org.plentysoftware.${{ matrix.app }}.debug out 2>&1 | tee -a build.log' || { echo "what was in front, and any crash:"; adb shell dumpsys activity activities | grep -m1 topResumedActivity; adb logcat -d -b crash | tail -80; exit 1; }; fi
-      - name: Save the screenshots and report
+            for p in POST_NOTIFICATIONS; do adb shell pm grant org.plentysoftware.${{ matrix.app }}.debug android.permission.$p || true; done
+            bash -c 'set -o pipefail; PLENTY_SCREEN_VARIANTS=normal PLENTY_SCREENS_SHARD=1/8 python3 plenty-core/tools/screens.py org.plentysoftware.${{ matrix.app }}.debug out 2>&1 | tee -a build.log || { echo "what was in front, and any crash:"; adb shell dumpsys activity activities | grep -m1 topResumedActivity; adb logcat -d -b crash | tail -80; exit 1; }'
+            bash -c 'set -o pipefail; bash tools/screens_call.sh org.plentysoftware.${{ matrix.app }}.debug out 2>&1 | tee -a build.log' || { echo "what was in front, and any crash:"; adb shell dumpsys activity activities | grep -m1 topResumedActivity; adb logcat -d -b crash | tail -80; exit 1; }
+      - name: Save the call step's pictures and report
         if: always()
         env:
           GITHUB_TOKEN: ${{ github.token }}
@@ -116,23 +85,26 @@ jobs:
           touch build.log
           [ -f out/report.md ] && cp out/report.md report.md
           base='${{ github.ref_name == 'main' && 'screens' || format('screens-{0}', github.ref_name) }}'
-          kind="$base-${{ matrix.app }}${{ matrix.variant != 'normal' && format('-{0}', matrix.variant) || '' }}"
-          bash plenty-apps/tools/publish_ci_result.sh "$kind" "${{ job.status }}" build.log report.md out/shots
-  # How fast the app is with a full phone (Declan's TF-02 and TF-03, 0.23.1; Plenty Standard 4.3.0 §0b): 1,500 made-up
+          bash plenty-apps/tools/publish_ci_result.sh "$base-${{ matrix.app }}-call" "${{ job.status }}" build.log report.md out/shots
+
+  # How fast the app is with a full phone (Declan's TF-02 and TF-03, 0.23.1; Plenty Standard §0b): 1,500 made-up
   # contacts and 2,000 made-up calls, then the first frame cold and coming back after Back, and each tab switch. The
   # times go to the job's summary; a warm first frame over 1 s or a tab switch over 300 ms fails the check.
   timing:
     name: timing (${{ matrix.app }})
-    needs: build
+    needs: screens
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 90
+    permissions:
+      contents: read
     strategy:
       fail-fast: false
       matrix:
         app: [talk, phone]
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           name: screens-apk
       - name: Let the emulator use KVM
@@ -140,7 +112,7 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
       - name: Time the first frame and the tabs
-        uses: reactivecircus/android-emulator-runner@v2
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2
         with:
           api-level: 35
           target: google_apis

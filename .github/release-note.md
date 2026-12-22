@@ -1,9 +1,8 @@
-**Plenty Talk, Phone, Messages and Contacts 0.23.1 (beta): fast to open, no more freezes**
+**Plenty Talk, Phone, Messages and Contacts 0.24.1 (beta): safer underneath**
 
-All four apps update together, in place. Your contacts, calls and texts stay where they always were, in Android's own lists.
+All four apps update together, in place. Nothing you see changes; your contacts, calls and texts stay where they always were, in Android's own lists.
 
-**Fixed**
-- **Pinning someone no longer makes the app stop responding.** With a full phone, pinning read every contact and call again while the screen waited, and Android could show "isn't responding". Pinning now shows at once.
-- **Opening is quick.** The lists show straight away from what the app saw last time, and your contacts, calls and texts are brought up to date in the background. Coming back to the app no longer reads everything twice.
-- **Switching between Calls, Messages and Contacts is instant,** and each tab keeps its place. Searching keeps up with your typing.
-- **The keyboard no longer covers the message box.** The box moves up above the keyboard, so you can see what you're writing.
+**Changed**
+- **Android's own cloud backup and phone-to-phone copy are off** for the apps' own files. Plenty's own Transfer between devices, Bring in and Plenty Connect work as before.
+- **Newer, safer libraries** underneath (the database and the encryption Plenty Connect uses), and every release is now signed in a step of its own that nothing else can reach.
+- **Bluetooth names on a call:** Talk and Phone can show each Bluetooth headset or car by its own name in the sound chooser, if you allow Nearby devices in Android's settings for the app. Without it, the row says Bluetooth, as before.
