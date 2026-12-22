@@ -1,9 +1,9 @@
 # screens-talk-0240-messages-large-text: success
 
-- commit: 976cd71a5797dd36df995ae6c9c17db87e2df8b6
+- commit: c0cf41af468d1bb17cc36b78ebf74b44af6f808b
 - ref: talk-0240
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51106138713
-- time: 2026-12-22T18:03:59Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51135640924
+- time: 2026-12-22T19:54:22Z
 
 ## Errors
 ```
@@ -128,6 +128,6 @@ walk: large-text: Settings › About › Made by, Plenty Software
 walk: large-text: Settings › About › What's new
 walk: large-text: Settings › About › Privacy
 walk: large-text: Settings › Plenty Software
-looks at the screen: 2006; shard 1 of 1 walked 20 of the 20 top-level Settings rows it saw
-134 screenshots, 0 problems: out/report.md
+looks at the screen: 2003; shard 1 of 1 walked 20 of the 20 top-level Settings rows it saw
+133 screenshots, 0 problems: out/report.md
 ```
