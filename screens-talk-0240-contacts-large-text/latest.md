@@ -1,9 +1,9 @@
 # screens-talk-0240-contacts-large-text: success
 
-- commit: 976cd71a5797dd36df995ae6c9c17db87e2df8b6
+- commit: c0cf41af468d1bb17cc36b78ebf74b44af6f808b
 - ref: talk-0240
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51106138713
-- time: 2026-12-22T17:59:52Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51135640924
+- time: 2026-12-22T19:39:19Z
 
 ## Errors
 ```
@@ -11,7 +11,7 @@
 ## End of the log
 ```
 
-BUILD SUCCESSFUL in 38s
+BUILD SUCCESSFUL in 46s
 172 actionable tasks: 172 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
 screenshots allowed (shared_prefs/Prefs.xml)
@@ -38,7 +38,6 @@ walk: large-text: Settings › Backups › How often, Off
 walk: large-text: Settings › Backups › Keep, The newest 7
 walk: large-text: Settings › Backups › Password for backups
 walk: large-text: Settings › Backups › OK
-walk: large-text: Settings › Backups › Cancel
 walk: large-text: Settings › Backups › Back up now, Never
 walk: large-text: Settings › Recycle bin
 walk: large-text: Settings › Recycle bin › Use the recycle bin
@@ -128,6 +127,7 @@ walk: large-text: Settings › About › Made by, Plenty Software
 walk: large-text: Settings › About › What's new
 walk: large-text: Settings › About › Privacy
 walk: large-text: Settings › Plenty Software
-looks at the screen: 1598; shard 1 of 1 walked 18 of the 18 top-level Settings rows it saw
-97 screenshots, 0 problems: out/report.md
+walk: large-text: Settings › Plenty Software
+looks at the screen: 1589; shard 1 of 1 walked 18 of the 18 top-level Settings rows it saw
+96 screenshots, 0 problems: out/report.md
 ```
