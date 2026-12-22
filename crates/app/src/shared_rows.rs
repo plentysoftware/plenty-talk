@@ -390,8 +390,15 @@ fn words_then_refresh() -> Box<dyn FnOnce(String) + Send> {
 /// The password typed.
 pub(crate) fn password_done(win: &TalkWindow, phone: &dyn AppPhone, text: &str) {
     if text.trim().is_empty() {
-        // OK with nothing typed says why, and the box stays open
-        win.set_pw_problem(w("talk_password_empty").into());
+        // OK with nothing typed closes the box as Cancel does, and says why (an open box left behind it the page's
+        // rows that couldn't be reached)
+        win.set_dialog(0);
+        win.set_pw_text(SharedString::new());
+        if asking(|a| std::mem::take(&mut a.password)) == "open_backup" {
+            phone.backup_password("open_backup", None, Box::new(|_| {}));
+        }
+        say(win, &w("talk_password_empty"));
+        later(|win, _phone, u| refresh(win, u));
         return;
     }
     win.set_dialog(0);
