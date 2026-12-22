@@ -2,14 +2,7 @@
 
 ## Problems
 
-- small-phone: Settings › Format › Units, Region default: Metric: seen, never walked (picture 099.png)
-- small-phone: Settings › Format › Temperature, Region default: Celsius (°C): seen, never walked (picture 100.png)
-- small-phone: Settings › Format › Currency, Region default: AUD: seen, never walked (picture 101.png)
-- small-phone: Settings › Format › Thousands marks, $1,234.00: seen, never walked (picture 102.png)
-- small-phone: Settings › Format › Energy, Region default: Kilojoules (kJ): seen, never walked (picture 103.png)
-- small-phone: Settings › Format › Date format, Region default: 21/12/2026: seen, never walked (picture 104.png)
-- small-phone: Settings › Format › Time format, Region default: 12-hour: seen, never walked (picture 105.png)
-- small-phone: Settings › Format › First day of the week, Region default: Monday: seen, never walked (picture 106.png)
+- small-phone: Settings › Backups › Back up now, Never: did nothing twice (tapped, then the list moved and tapped again: nothing changed on screen either time; Android's Button) (picture 024.png)
 
 The app's language: en-AU.
 
@@ -37,172 +30,172 @@ The app's language: en-AU.
 - `013.png` small-phone: Settings › Other ways to sync › Sync through a folder, Off
   - Sync through a folder, Off: opened Sync through a folder
   - Choose folder, None: opened another app or Android's own screen
-  - (Lock the sync files, With the backup password did nothing: the list scrolled up, and it's tapped again)
-  - Lock the sync files, With the backup password: did nothing on screen, twice
-- `014.png` small-phone: Settings › Your data
+- `014.png` small-phone: Settings › Other ways to sync › Sync through a folder, Off › Lock the sync files, With the backup password (over the page)
+  - Lock the sync files, With the backup password: opened a dialog
+- `015.png` small-phone: Settings › Your data
   - Your data: opened Your data
   - Choose what to export: opened another app or Android's own screen
   - Choose what to import: opened another app or Android's own screen
-- `015.png` small-phone: Settings › Your data › Transfer between devices
+- `016.png` small-phone: Settings › Your data › Transfer between devices
   - Transfer between devices: opened Move your data
   - Save to a folder: opened another app or Android's own screen
   - Share: opened another app or Android's own screen
-- `016.png` small-phone: Settings › Your data › Transfer between devices › Send to a device nearby (over the page)
+- `017.png` small-phone: Settings › Your data › Transfer between devices › Send to a device nearby (over the page)
   - Send to a device nearby: opened a dialog
   - From a file: opened another app or Android's own screen
-- `017.png` small-phone: Settings › Your data › What's stored (over the page)
+- `018.png` small-phone: Settings › Your data › What's stored (over the page)
   - What's stored: opened a dialog
-- `018.png` small-phone: Settings › Backups
+- `019.png` small-phone: Settings › Backups
   - Backups: opened Backups
   - Backup folder, Not chosen: opened another app or Android's own screen
-- `019.png` small-phone: Settings › Backups › How often, Off (over the page)
+- `020.png` small-phone: Settings › Backups › How often, Off (over the page)
   - How often, Off: opened a dialog
-- `020.png` small-phone: Settings › Backups › Keep, The newest 7 (a list of 9)
+- `021.png` small-phone: Settings › Backups › Keep, The newest 7 (a list of 9)
   - Keep, The newest 7: opened a list of 9 choices
-- `021.png` small-phone: Settings › Backups › Password for backups (switched)
-  - Password for backups: switched on, then back
-- `022.png` small-phone: Settings › Backups › Cancel (over the page)
+- `022.png` small-phone: Settings › Backups › Password for backups (switched)
+  - Password for backups: switched, then back
+- `023.png` small-phone: Settings › Backups › OK (over the page)
+  - OK: changed the page
+  - (Back up now, Never did nothing: the list scrolled up, and it's tapped again)
+  - Back up now, Never: did nothing on screen, twice
+  - PROBLEM: small-phone: Settings › Backups › Back up now, Never: did nothing twice (tapped, then the list moved and tapped again: nothing changed on screen either time; Android's Button) (picture 024.png)
+- `025.png` small-phone: Settings › Backups › Cancel (over the page)
   - Cancel: changed the page
-- `023.png` small-phone: Settings › Backups › Back up now, Never (over the page)
-  - Back up now, Never: changed the page
-- `024.png` small-phone: Settings › Recycle bin
+- `026.png` small-phone: Settings › Recycle bin
   - Recycle bin: opened Recycle bin
-- `025.png` small-phone: Settings › Recycle bin › Use the recycle bin (switched)
-  - Use the recycle bin: switched (no change shown), then back
-- `026.png` small-phone: Settings › Contacts
+  - Use the recycle bin: already the chosen one: tapped again, nothing to change
+- `027.png` small-phone: Settings › Contacts
   - Contacts: opened Contacts
-- `027.png` small-phone: Settings › Contacts › Tapping a contact, Opens their page (over the page)
+- `028.png` small-phone: Settings › Contacts › Tapping a contact, Opens their page (over the page)
   - Tapping a contact, Opens their page: opened a dialog
-- `028.png` small-phone: Settings › Contacts › Use nickname first (switched)
-  - Use nickname first: switched on, then back
-- `029.png` small-phone: Settings › Contacts › Name to show, First name (over the page)
+- `029.png` small-phone: Settings › Contacts › Use nickname first (switched)
+  - Use nickname first: switched, then back
+- `030.png` small-phone: Settings › Contacts › Name to show, First name (over the page)
   - Name to show, First name: opened a dialog
   - Import contacts from a file: opened another app or Android's own screen
-- `030.png` small-phone: Settings › Contacts › Merge duplicate contacts (switched)
-  - Merge duplicate contacts: switched on, then back
-- `031.png` small-phone: Settings › Contacts › Show private contacts (switched)
-  - Show private contacts: switched on, then back
-- `032.png` small-phone: Settings › Contacts › Start names with surname (switched)
-  - Start names with surname: switched on, then back
-- `033.png` small-phone: Settings › Contacts › Format phone numbers (switched)
-  - Format phone numbers: switched on, then back
-- `034.png` small-phone: Settings › Contacts › Only contacts with numbers (switched)
-  - Only contacts with numbers: switched on, then back
-- `035.png` small-phone: Settings › Contacts › Show contact photos (switched)
-  - Show contact photos: switched on, then back
-- `036.png` small-phone: Settings › Contacts › Show numbers in the list (switched)
-  - Show numbers in the list: switched on, then back
-- `037.png` small-phone: Settings › Contacts › Emergency contacts
+- `031.png` small-phone: Settings › Contacts › Merge duplicate contacts (switched)
+  - Merge duplicate contacts: switched, then back
+- `032.png` small-phone: Settings › Contacts › Show private contacts (switched)
+  - Show private contacts: switched, then back
+- `033.png` small-phone: Settings › Contacts › Start names with surname (switched)
+  - Start names with surname: switched, then back
+- `034.png` small-phone: Settings › Contacts › Format phone numbers (switched)
+  - Format phone numbers: switched, then back
+- `035.png` small-phone: Settings › Contacts › Only contacts with numbers (switched)
+  - Only contacts with numbers: switched, then back
+- `036.png` small-phone: Settings › Contacts › Show contact photos (switched)
+  - Show contact photos: switched, then back
+- `037.png` small-phone: Settings › Contacts › Show numbers in the list (switched)
+  - Show numbers in the list: switched, then back
+- `038.png` small-phone: Settings › Contacts › Emergency contacts
   - Emergency contacts: opened Emergency contacts
   - Your phone's emergency information: opened another app or Android's own screen
-- `038.png` small-phone: Settings › Contacts › Birthdays in Plenty Calendar (over the page)
+- `039.png` small-phone: Settings › Contacts › Birthdays in Plenty Calendar (over the page)
   - Birthdays in Plenty Calendar: opened a dialog
-- `039.png` small-phone: Settings › Contacts › Find duplicates
+- `040.png` small-phone: Settings › Contacts › Find duplicates
   - Find duplicates: opened Find duplicates
-- `040.png` small-phone: Settings › Blocking and scams
+- `041.png` small-phone: Settings › Blocking and scams
   - Blocking and scams: opened Blocking and scams
-- `041.png` small-phone: Settings › Blocking and scams › Blocked numbers
+- `042.png` small-phone: Settings › Blocking and scams › Blocked numbers
   - Blocked numbers: opened Blocked numbers
   - Import blocked numbers: opened another app or Android's own screen
-- `042.png` small-phone: Settings › Blocking and scams › Block numbers not in contacts (switched)
-  - Block numbers not in contacts: switched on, then back
-- `043.png` small-phone: Settings › Blocking and scams › Block hidden numbers (switched)
-  - Block hidden numbers: switched on, then back
-- `044.png` small-phone: Settings › Accounts
+- `043.png` small-phone: Settings › Blocking and scams › Block numbers not in contacts (switched)
+  - Block numbers not in contacts: switched, then back
+- `044.png` small-phone: Settings › Blocking and scams › Block hidden numbers (switched)
+  - Block hidden numbers: switched, then back
+- `045.png` small-phone: Settings › Accounts
   - Accounts: opened Accounts
-- `045.png` small-phone: Settings › Accounts › This phone, 0 shown (over the page)
+- `046.png` small-phone: Settings › Accounts › This phone, 0 shown (over the page)
   - This phone, 0 shown: changed the page
-- `046.png` small-phone: Settings › Accounts › This phone, Hidden (over the page)
+- `047.png` small-phone: Settings › Accounts › This phone, Hidden (over the page)
   - This phone, Hidden: changed the page
-- `047.png` small-phone: Settings › Accounts › New contacts go to, This phone (over the page)
+- `048.png` small-phone: Settings › Accounts › New contacts go to, This phone (over the page)
   - New contacts go to, This phone: opened a dialog
-- `048.png` small-phone: Settings › Notifications
+- `049.png` small-phone: Settings › Notifications
   - Notifications: opened Notifications
   - Notification settings: opened another app or Android's own screen
-- `049.png` small-phone: Settings › Permissions
+- `050.png` small-phone: Settings › Permissions
   - Permissions: opened Permissions
   - Contacts, Not allowed: opened another app or Android's own screen
   - Notifications, Allowed: opened another app or Android's own screen
   - App permissions: opened another app or Android's own screen
-- `050.png` small-phone: Settings › Make it yours
+- `051.png` small-phone: Settings › Make it yours
   - Make it yours: opened Make it yours
-- `051.png` small-phone: Settings › Make it yours › Theme, True black (over the page)
+- `052.png` small-phone: Settings › Make it yours › Theme, True black (over the page)
   - Theme, True black: opened a dialog
-- `052.png` small-phone: Settings › Make it yours › App colour (a list of 10)
+- `053.png` small-phone: Settings › Make it yours › App colour (a list of 10)
   - App colour: opened a list of 10 choices
-- `053.png` small-phone: Settings › Make it yours › Accent (a list of 10)
+- `054.png` small-phone: Settings › Make it yours › Accent (a list of 10)
   - Accent: opened a list of 10 choices
-- `054.png` small-phone: Settings › Make it yours › Same colours in every Plenty app (switched)
-  - Same colours in every Plenty app: switched on, then back
-- `055.png` small-phone: Settings › Make it yours › Style, Plenty (over the page)
+- `055.png` small-phone: Settings › Make it yours › Same colours in every Plenty app (switched)
+  - Same colours in every Plenty app: switched, then back
+- `056.png` small-phone: Settings › Make it yours › Style, Plenty (over the page)
   - Style, Plenty: opened a dialog
-- `056.png` small-phone: Settings › Make it yours › Corners, Round (over the page)
+- `057.png` small-phone: Settings › Make it yours › Corners, Round (over the page)
   - Corners, Round: opened a dialog
-- `057.png` small-phone: Settings › Make it yours › Spacing, Normal (over the page)
+- `058.png` small-phone: Settings › Make it yours › Spacing, Normal (over the page)
   - Spacing, Normal: opened a dialog
-- `058.png` small-phone: Settings › Accessibility
+- `059.png` small-phone: Settings › Accessibility
   - Accessibility: opened Accessibility
-- `059.png` small-phone: Settings › Accessibility › Text size, Normal (over the page)
+- `060.png` small-phone: Settings › Accessibility › Text size, Normal (over the page)
   - Text size, Normal: opened a dialog
-- `060.png` small-phone: Settings › Accessibility › Bold text. Heavier letters everywhere, easier to read. (switched)
-  - Bold text. Heavier letters everywhere, easier to read.: switched on, then back
-- `061.png` small-phone: Settings › Accessibility › Bold text (switched)
-  - Bold text: switched on, then back
-- `062.png` small-phone: Settings › Accessibility › High contrast (switched)
-  - High contrast: switched on, then back
-- `063.png` small-phone: Settings › Accessibility › Easier reading spacing. More space between letters and lines. Can help with dyslexia. (switched)
-  - Easier reading spacing. More space between letters and lines. Can help with dyslexia.: switched on, then back
-- `064.png` small-phone: Settings › Accessibility › Easier reading spacing (switched)
-  - Easier reading spacing: switched on, then back
-- `065.png` small-phone: Settings › Accessibility › Show ticks on switches (switched)
-  - Show ticks on switches: switched on, then back
-- `066.png` small-phone: Settings › Accessibility › Bigger buttons. Every button, tab and row at least finger-sized. (switched)
-  - Bigger buttons. Every button, tab and row at least finger-sized.: switched on, then back
-- `067.png` small-phone: Settings › Accessibility › Bigger buttons (switched)
-  - Bigger buttons: switched on, then back
-- `068.png` small-phone: Settings › Accessibility › No swiping. Nothing happens by swiping; use the buttons instead. (switched)
-  - No swiping. Nothing happens by swiping; use the buttons instead.: switched on, then back
-- `069.png` small-phone: Settings › Accessibility › No swiping (switched)
-  - No swiping: switched on, then back
-- `070.png` small-phone: Settings › Accessibility › Less motion (switched)
-  - Less motion: switched on, then back
-- `071.png` small-phone: Settings › Accessibility › Messages stay longer. Short messages at the bottom of the screen stay longer. (switched)
-  - Messages stay longer. Short messages at the bottom of the screen stay longer.: switched on, then back
-- `072.png` small-phone: Settings › Accessibility › Messages stay longer (switched)
-  - Messages stay longer: switched on, then back
+- `061.png` small-phone: Settings › Accessibility › Bold text. Heavier letters everywhere, easier to read. (switched)
+  - Bold text. Heavier letters everywhere, easier to read.: switched, then back
+- `062.png` small-phone: Settings › Accessibility › Bold text (switched)
+  - Bold text: switched, then back
+- `063.png` small-phone: Settings › Accessibility › High contrast (switched)
+  - High contrast: switched, then back
+- `064.png` small-phone: Settings › Accessibility › Easier reading spacing. More space between letters and lines. Can help with dyslexia. (switched)
+  - Easier reading spacing. More space between letters and lines. Can help with dyslexia.: switched, then back
+- `065.png` small-phone: Settings › Accessibility › Easier reading spacing (switched)
+  - Easier reading spacing: switched, then back
+- `066.png` small-phone: Settings › Accessibility › Show ticks on switches (switched)
+  - Show ticks on switches: switched, then back
+- `067.png` small-phone: Settings › Accessibility › Bigger buttons. Every button, tab and row at least finger-sized. (switched)
+  - Bigger buttons. Every button, tab and row at least finger-sized.: switched, then back
+- `068.png` small-phone: Settings › Accessibility › Bigger buttons (switched)
+  - Bigger buttons: switched, then back
+- `069.png` small-phone: Settings › Accessibility › No swiping. Nothing happens by swiping; use the buttons instead. (switched)
+  - No swiping. Nothing happens by swiping; use the buttons instead.: switched, then back
+- `070.png` small-phone: Settings › Accessibility › No swiping (switched)
+  - No swiping: switched, then back
+- `071.png` small-phone: Settings › Accessibility › Less motion (switched)
+  - Less motion: switched, then back
+- `072.png` small-phone: Settings › Accessibility › Messages stay longer. Short messages at the bottom of the screen stay longer. (switched)
+  - Messages stay longer. Short messages at the bottom of the screen stay longer.: switched, then back
+- `073.png` small-phone: Settings › Accessibility › Messages stay longer (switched)
+  - Messages stay longer: switched, then back
   - Phone's accessibility settings: opened another app or Android's own screen
-- `073.png` small-phone: Settings › Language and region
+- `074.png` small-phone: Settings › Language and region
   - Language and region: opened Language and region
-- `074.png` small-phone: Settings › Language and region › Language, English (over the page)
+- `075.png` small-phone: Settings › Language and region › Language, English (over the page)
   - Language, English: opened a dialog
-- `075.png` small-phone: Settings › Language and region › Region, As the phone: Australia (a list of 9)
+- `076.png` small-phone: Settings › Language and region › Region, As the phone: Australia (a list of 9)
   - Region, As the phone: Australia: opened a list of 9 choices
-- `076.png` small-phone: Settings › Language and region › Format
+- `077.png` small-phone: Settings › Format
   - Format: opened Format
-- `077.png` small-phone: Settings › Language and region › Format › Units, Region default: Metric (over the page)
+- `078.png` small-phone: Settings › Format › Units, Region default: Metric (over the page)
   - Units, Region default: Metric: opened a dialog
-- `078.png` small-phone: Settings › Language and region › Format › Temperature, Region default: Celsius (°C) (over the page)
+- `079.png` small-phone: Settings › Format › Temperature, Region default: Celsius (°C) (over the page)
   - Temperature, Region default: Celsius (°C): opened a dialog
-- `079.png` small-phone: Settings › Language and region › Format › Currency, Region default: AUD (a list of 9)
+- `080.png` small-phone: Settings › Format › Currency, Region default: AUD (a list of 9)
   - Currency, Region default: AUD: opened a list of 9 choices
-- `080.png` small-phone: Settings › Language and region › Format › Thousands marks, $1,234.00 (over the page)
+- `081.png` small-phone: Settings › Format › Thousands marks, $1,234.00 (over the page)
   - Thousands marks, $1,234.00: opened a dialog
-- `081.png` small-phone: Settings › Language and region › Format › Energy, Region default: Kilojoules (kJ) (over the page)
+- `082.png` small-phone: Settings › Format › Energy, Region default: Kilojoules (kJ) (over the page)
   - Energy, Region default: Kilojoules (kJ): opened a dialog
-- `082.png` small-phone: Settings › Language and region › Format › Date format, Region default: 21/12/2026 (a list of 9)
-  - Date format, Region default: 21/12/2026: opened a list of 9 choices
-- `083.png` small-phone: Settings › Language and region › Format › Time format, Region default: 12-hour (over the page)
+- `083.png` small-phone: Settings › Format › Date format, Region default: 22/12/2026 (a list of 9)
+  - Date format, Region default: 22/12/2026: opened a list of 9 choices
+- `084.png` small-phone: Settings › Format › Time format, Region default: 12-hour (over the page)
   - Time format, Region default: 12-hour: opened a dialog
-- `084.png` small-phone: Settings › Language and region › Format › First day of the week, Region default: Monday (over the page)
+- `085.png` small-phone: Settings › Format › First day of the week, Region default: Monday (over the page)
   - First day of the week, Region default: Monday: opened a dialog
-- `085.png` small-phone: Settings › Format
-  - Format: opened Format
 - `086.png` small-phone: Settings › Privacy and security
   - Privacy and security: opened Privacy and security
 - `087.png` small-phone: Settings › Privacy and security › App lock, Off (a list of 16)
   - App lock, Off: opened a list of 16 choices
 - `088.png` small-phone: Settings › Privacy and security › Hide from screenshots (switched)
-  - Hide from screenshots: switched on, then back
+  - Hide from screenshots: switched, then back
 - `089.png` small-phone: Settings › Help
   - Help: opened Help
 - `090.png` small-phone: Settings › Help › How do I make Talk my phone and texting app? (over the page)
@@ -222,21 +215,13 @@ The app's language: en-AU.
   - About: opened About
 - `097.png` small-phone: Settings › About › App version, 0.24.0 (over the page)
   - App version, 0.24.0: changed the page
-- `098.png` small-phone: Settings › About › Core version, 0.34.0 (over the page)
-  - Core version, 0.34.0: changed the page
+- `098.png` small-phone: Settings › About › Core version, 0.34.1 (over the page)
+  - Core version, 0.34.1: changed the page
   - Made by, Plenty Software: opened another app or Android's own screen
   - What's new: opened another app or Android's own screen
   - Privacy: opened another app or Android's own screen
   - Plenty Software: opened another app or Android's own screen
-  - PROBLEM: small-phone: Settings › Format › Units, Region default: Metric: seen, never walked (picture 099.png)
-  - PROBLEM: small-phone: Settings › Format › Temperature, Region default: Celsius (°C): seen, never walked (picture 100.png)
-  - PROBLEM: small-phone: Settings › Format › Currency, Region default: AUD: seen, never walked (picture 101.png)
-  - PROBLEM: small-phone: Settings › Format › Thousands marks, $1,234.00: seen, never walked (picture 102.png)
-  - PROBLEM: small-phone: Settings › Format › Energy, Region default: Kilojoules (kJ): seen, never walked (picture 103.png)
-  - PROBLEM: small-phone: Settings › Format › Date format, Region default: 21/12/2026: seen, never walked (picture 104.png)
-  - PROBLEM: small-phone: Settings › Format › Time format, Region default: 12-hour: seen, never walked (picture 105.png)
-  - PROBLEM: small-phone: Settings › Format › First day of the week, Region default: Monday: seen, never walked (picture 106.png)
 
-### small-phone: did nothing on screen, twice (1)
+### small-phone: choices already chosen, tapped again (1)
 
-- small-phone: Settings › Other ways to sync › Sync through a folder, Off › Lock the sync files, With the backup password
+- small-phone: Settings › Recycle bin › Use the recycle bin
