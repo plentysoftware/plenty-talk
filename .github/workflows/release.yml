@@ -59,6 +59,11 @@ jobs:
             echo "tag=v0.0.0-dry-run" >> "$GITHUB_OUTPUT"; echo "publish=false" >> "$GITHUB_OUTPUT"
           elif [[ "$GITHUB_REF" == refs/tags/* ]]; then
             echo "tag=$GITHUB_REF_NAME" >> "$GITHUB_OUTPUT"; echo "publish=true" >> "$GITHUB_OUTPUT"
+          elif [ "$GITHUB_REF" != refs/heads/main ]; then
+            # only main and v* tags publish: run by hand on a work branch, it builds and signs but publishes nothing
+            v=$(grep '^VERSION_NAME=' gradle.properties | cut -d= -f2)
+            echo "tag=v$v" >> "$GITHUB_OUTPUT"; echo "publish=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::$GITHUB_REF isn't main or a v* tag: nothing is published"
           else
             v=$(grep '^VERSION_NAME=' gradle.properties | cut -d= -f2)
             [ -n "$v" ] || { echo "::error::No VERSION_NAME in gradle.properties"; exit 1; }
