@@ -195,6 +195,24 @@ pub trait AppPhone {
     fn shared_choice(&self, _key: &str, _value: &plenty_ui::settings::Value) -> bool {
         false
     }
+    /// How Sync through a folder locks its files: `backup`, `own` or `none` (Plenty Core's `Lock`).
+    fn sync_lock(&self) -> String {
+        "backup".into()
+    }
+    /// Whether this phone has a backup password (Lock the sync files' With the backup password needs one).
+    fn has_backup_password(&self) -> bool {
+        false
+    }
+    /// Locks the sync files `lock` way (`own` with its `password`); `done` gets the words to show, on another
+    /// thread.
+    fn set_sync_lock(
+        &self,
+        _lock: &str,
+        _password: Option<String>,
+        done: Box<dyn FnOnce(String) + Send>,
+    ) {
+        done(String::new());
+    }
     /// The backup password: `what` is `set` (None forgets it) or `open_backup` (a locked backup being brought in).
     /// `done` gets the words to show, on another thread.
     fn backup_password(

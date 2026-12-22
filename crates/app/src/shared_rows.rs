@@ -27,7 +27,7 @@ struct Pairing {
 struct Asking {
     /// A choice: its key and its values, in order.
     choice: Option<(&'static str, Vec<plenty_ui::settings::Value>)>,
-    /// A password: `set` (the backup password) or `open_backup`.
+    /// A password: `set` (the backup password), `open_backup` or `folder` (the sync files' own).
     password: String,
     /// What a yes to a question does (the speech model's download).
     yes: Option<Then>,
@@ -101,6 +101,53 @@ pub(crate) fn action(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, id: &st
                 });
             }),
         ),
+        // Sync through a folder's Lock the sync files: the backup password, one of their own, or not locked
+        "folder_lock" => {
+            let at = match phone.sync_lock().as_str() {
+                "own" => 1,
+                "none" => 2,
+                _ => 0,
+            };
+            choose(
+                win,
+                &w("plenty_sync_lock"),
+                vec![
+                    w("plenty_sync_lock_backup"),
+                    w("plenty_sync_lock_own"),
+                    w("plenty_sync_lock_none"),
+                ],
+                |win, phone, _u, i| match i {
+                    0 if phone.has_backup_password() => {
+                        phone.set_sync_lock("backup", None, words_then_refresh());
+                    }
+                    0 => ask(
+                        win,
+                        &w("plenty_sync_lock"),
+                        &w("plenty_sync_no_backup_password"),
+                        &w("ok"),
+                        "",
+                        |_, _, _| {},
+                    ),
+                    1 => open_password(
+                        win,
+                        "folder",
+                        &w("plenty_sync_password_title"),
+                        &w("plenty_sync_password_body"),
+                        "",
+                    ),
+                    _ => ask(
+                        win,
+                        &w("plenty_sync_lock_none_title"),
+                        &w("plenty_sync_lock_none_body"),
+                        &w("plenty_sync_lock_none_yes"),
+                        &w("cancel"),
+                        |_, phone, _| phone.set_sync_lock("none", None, words_then_refresh()),
+                    ),
+                },
+            );
+            // the way it's locked now is the one ticked, so OK keeps it
+            win.set_choice_index(at);
+        }
         _ => return false,
     }
     true
@@ -343,6 +390,8 @@ fn words_then_refresh() -> Box<dyn FnOnce(String) + Send> {
 /// The password typed.
 pub(crate) fn password_done(win: &TalkWindow, phone: &dyn AppPhone, text: &str) {
     if text.trim().is_empty() {
+        // OK with nothing typed says why, and the box stays open
+        win.set_pw_problem(w("talk_password_empty").into());
         return;
     }
     win.set_dialog(0);
@@ -369,6 +418,8 @@ pub(crate) fn password_done(win: &TalkWindow, phone: &dyn AppPhone, text: &str) 
                 });
             }),
         );
+    } else if what == "folder" {
+        phone.set_sync_lock("own", Some(text.to_string()), words_then_refresh());
     } else {
         phone.backup_password("set", Some(text.to_string()), words_then_refresh());
     }

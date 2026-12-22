@@ -256,6 +256,38 @@ impl AppPhone for Android {
     fn shared_choice(&self, key: &str, value: &plenty_ui::settings::Value) -> bool {
         crate::backups::choose(self.0, key, value)
     }
+    fn sync_lock(&self) -> String {
+        sync_keep(self.0).map_or_else(|| "backup".into(), |k| k.lock().name().to_string())
+    }
+    fn has_backup_password(&self) -> bool {
+        plenty_shell::secret::backup_password(self.0).is_some()
+    }
+    fn set_sync_lock(
+        &self,
+        lock: &str,
+        password: Option<String>,
+        done: Box<dyn FnOnce(String) + Send>,
+    ) {
+        use plenty_sync::phone::keep::Lock;
+        let p: &'static ShellPhone = self.0;
+        let lock = Lock::from_name(lock);
+        // the password is sealed by the phone's keystore: never on the screen's thread
+        std::thread::spawn(move || {
+            let Some(keep) = sync_keep(p) else {
+                done(String::new());
+                return;
+            };
+            keep.set_lock(lock);
+            let said = match (lock, password) {
+                (Lock::Own, Some(pw)) => keep
+                    .set_folder_password(Some(&pw))
+                    .err()
+                    .unwrap_or_default(),
+                _ => String::new(),
+            };
+            done(said);
+        });
+    }
     fn backup_password(
         &self,
         what: &str,
