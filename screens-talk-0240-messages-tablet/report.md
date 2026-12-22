@@ -2,7 +2,7 @@
 
 ## Problems
 
-- tablet: Settings › Backups › Back up now, Never: did nothing twice (tapped, then the list moved and tapped again: nothing changed on screen either time; Android's Button) (picture 025.png)
+None.
 
 The app's language: en-AU.
 
@@ -57,239 +57,235 @@ The app's language: en-AU.
   - Password for backups: switched, then back
 - `024.png` tablet: Settings › Backups › OK (over the page)
   - OK: changed the page
-  - (Back up now, Never did nothing: the list scrolled up, and it's tapped again)
-  - Back up now, Never: did nothing on screen, twice
-  - PROBLEM: tablet: Settings › Backups › Back up now, Never: did nothing twice (tapped, then the list moved and tapped again: nothing changed on screen either time; Android's Button) (picture 025.png)
-- `026.png` tablet: Settings › Backups › Cancel (over the page)
-  - Cancel: changed the page
-- `027.png` tablet: Settings › Recycle bin
+  - Back up now, Never: opened another app or Android's own screen
+- `025.png` tablet: Settings › Recycle bin
   - Recycle bin: opened Recycle bin
   - Use the recycle bin: already the chosen one: tapped again, nothing to change
-- `028.png` tablet: Settings › Tabs
+- `026.png` tablet: Settings › Tabs
   - Tabs: opened Tabs
-- `029.png` tablet: Settings › Tabs › Show the Messages tab (switched)
+- `027.png` tablet: Settings › Tabs › Show the Messages tab (switched)
   - Show the Messages tab: switched, then back
-- `030.png` tablet: Settings › Tabs › Show the Contacts tab (switched)
+- `028.png` tablet: Settings › Tabs › Show the Contacts tab (switched)
   - Show the Contacts tab: switched, then back
-- `031.png` tablet: Settings › Tabs › Open on, The tab used last (over the page)
+- `029.png` tablet: Settings › Tabs › Open on, The tab used last (over the page)
   - Open on, The tab used last: opened a dialog
-- `032.png` tablet: Settings › Messages
+- `030.png` tablet: Settings › Messages
   - Messages: opened Messages
-- `033.png` tablet: Settings › Messages › Show character count (switched)
+- `031.png` tablet: Settings › Messages › Show character count (switched)
   - Show character count: switched, then back
-- `034.png` tablet: Settings › Messages › Use simple characters (switched)
+- `032.png` tablet: Settings › Messages › Use simple characters (switched)
   - Use simple characters: switched, then back
-- `035.png` tablet: Settings › Messages › Enter key sends (switched)
+- `033.png` tablet: Settings › Messages › Enter key sends (switched)
   - Enter key sends: switched, then back
-- `036.png` tablet: Settings › Messages › Delivery reports (switched)
+- `034.png` tablet: Settings › Messages › Delivery reports (switched)
   - Delivery reports: switched, then back
-- `037.png` tablet: Settings › Messages › Send long texts as picture messages (switched)
+- `035.png` tablet: Settings › Messages › Send long texts as picture messages (switched)
   - Send long texts as picture messages: switched, then back
-- `038.png` tablet: Settings › Messages › Send group texts as picture messages (switched)
+- `036.png` tablet: Settings › Messages › Send group texts as picture messages (switched)
   - Send group texts as picture messages: switched, then back
-- `039.png` tablet: Settings › Messages › As big as my carrier allows (switched)
+- `037.png` tablet: Settings › Messages › As big as my carrier allows (switched)
   - As big as my carrier allows: switched, then back
-- `040.png` tablet: Settings › Messages › Message preview, None (over the page)
+- `038.png` tablet: Settings › Messages › Message preview, None (over the page)
   - Message preview, None: opened a dialog
-- `041.png` tablet: Settings › Messages › On the lock screen, Everything (as the phone's own setting allows) (over the page)
+- `039.png` tablet: Settings › Messages › On the lock screen, Everything (as the phone's own setting allows) (over the page)
   - On the lock screen, Everything (as the phone's own setting allows): opened a dialog
-- `042.png` tablet: Settings › Messages › Copy button for codes (switched)
+- `040.png` tablet: Settings › Messages › Copy button for codes (switched)
   - Copy button for codes: switched, then back
-- `043.png` tablet: Settings › Messages › Tidy away codes after a day (switched)
+- `041.png` tablet: Settings › Messages › Tidy away codes after a day (switched)
   - Tidy away codes after a day: switched, then back
-- `044.png` tablet: Settings › Messages › Offer quick replies (switched)
+- `042.png` tablet: Settings › Messages › Offer quick replies (switched)
   - Offer quick replies: switched, then back
-- `045.png` tablet: Settings › Messages › Quick replies
+- `043.png` tablet: Settings › Messages › Quick replies
   - Quick replies: opened Quick replies
-- `046.png` tablet: Settings › Messages › Quick replies › Add (over the page)
+- `044.png` tablet: Settings › Messages › Quick replies › Add (over the page)
   - Add: changed the page
-- `047.png` tablet: Settings › Messages › Quick replies › On my way, (over the page)
+- `045.png` tablet: Settings › Messages › Quick replies › On my way, (over the page)
   - On my way,: opened a dialog
-- `048.png` tablet: Settings › Messages › Quick replies › Move down (over the page)
+- `046.png` tablet: Settings › Messages › Quick replies › Move down (over the page)
   - Move down: changed the page
-- `049.png` tablet: Settings › Messages › Quick replies › Running late, be there soon, (over the page)
+- `047.png` tablet: Settings › Messages › Quick replies › Running late, be there soon, (over the page)
   - Running late, be there soon,: opened a dialog
-- `050.png` tablet: Settings › Messages › Quick replies › Move up (over the page)
+- `048.png` tablet: Settings › Messages › Quick replies › Move up (over the page)
   - Move up: changed the page
-- `051.png` tablet: Settings › Messages › Quick replies › Sounds good, (over the page)
+- `049.png` tablet: Settings › Messages › Quick replies › Sounds good, (over the page)
   - Sounds good,: opened a dialog
-- `052.png` tablet: Settings › Messages › Quick replies › Thanks!, (over the page)
+- `050.png` tablet: Settings › Messages › Quick replies › Thanks!, (over the page)
   - Thanks!,: opened a dialog
-- `053.png` tablet: Settings › Messages › Archived conversations
+- `051.png` tablet: Settings › Messages › Archived conversations
   - Archived conversations: opened Archived conversations
-- `054.png` tablet: Settings › Messages › Keep chats archived (switched)
+- `052.png` tablet: Settings › Messages › Keep chats archived (switched)
   - Keep chats archived: switched, then back
-- `055.png` tablet: Settings › Messages › Use the recycle bin (switched)
+- `053.png` tablet: Settings › Messages › Use the recycle bin (switched)
   - Use the recycle bin: switched, then back
-- `056.png` tablet: Settings › Contacts
+- `054.png` tablet: Settings › Contacts
   - Contacts: opened Contacts
-- `057.png` tablet: Settings › Contacts › Tapping a contact, Opens their page (over the page)
+- `055.png` tablet: Settings › Contacts › Tapping a contact, Opens their page (over the page)
   - Tapping a contact, Opens their page: opened a dialog
-- `058.png` tablet: Settings › Contacts › Use nickname first (switched)
+- `056.png` tablet: Settings › Contacts › Use nickname first (switched)
   - Use nickname first: switched, then back
-- `059.png` tablet: Settings › Contacts › Name to show, First name (over the page)
+- `057.png` tablet: Settings › Contacts › Name to show, First name (over the page)
   - Name to show, First name: opened a dialog
   - Import contacts from a file: opened another app or Android's own screen
-- `060.png` tablet: Settings › Contacts › Merge duplicate contacts (switched)
+- `058.png` tablet: Settings › Contacts › Merge duplicate contacts (switched)
   - Merge duplicate contacts: switched, then back
-- `061.png` tablet: Settings › Contacts › Show private contacts (switched)
+- `059.png` tablet: Settings › Contacts › Show private contacts (switched)
   - Show private contacts: switched, then back
-- `062.png` tablet: Settings › Contacts › Start names with surname (switched)
+- `060.png` tablet: Settings › Contacts › Start names with surname (switched)
   - Start names with surname: switched, then back
-- `063.png` tablet: Settings › Contacts › Format phone numbers (switched)
+- `061.png` tablet: Settings › Contacts › Format phone numbers (switched)
   - Format phone numbers: switched, then back
-- `064.png` tablet: Settings › Contacts › Only contacts with numbers (switched)
+- `062.png` tablet: Settings › Contacts › Only contacts with numbers (switched)
   - Only contacts with numbers: switched, then back
-- `065.png` tablet: Settings › Contacts › Show contact photos (switched)
+- `063.png` tablet: Settings › Contacts › Show contact photos (switched)
   - Show contact photos: switched, then back
-- `066.png` tablet: Settings › Contacts › Show numbers in the list (switched)
+- `064.png` tablet: Settings › Contacts › Show numbers in the list (switched)
   - Show numbers in the list: switched, then back
-- `067.png` tablet: Settings › Contacts › Emergency contacts
+- `065.png` tablet: Settings › Contacts › Emergency contacts
   - Emergency contacts: opened Emergency contacts
   - Your phone's emergency information: opened another app or Android's own screen
-- `068.png` tablet: Settings › Contacts › Birthdays in Plenty Calendar (over the page)
+- `066.png` tablet: Settings › Contacts › Birthdays in Plenty Calendar (over the page)
   - Birthdays in Plenty Calendar: opened a dialog
-- `069.png` tablet: Settings › Contacts › Find duplicates
+- `067.png` tablet: Settings › Contacts › Find duplicates
   - Find duplicates: opened Find duplicates
-- `070.png` tablet: Settings › Blocking and scams
+- `068.png` tablet: Settings › Blocking and scams
   - Blocking and scams: opened Blocking and scams
-- `071.png` tablet: Settings › Blocking and scams › Blocked numbers
+- `069.png` tablet: Settings › Blocking and scams › Blocked numbers
   - Blocked numbers: opened Blocked numbers
   - Import blocked numbers: opened another app or Android's own screen
-- `072.png` tablet: Settings › Blocking and scams › Blocked words
+- `070.png` tablet: Settings › Blocking and scams › Blocked words
   - Blocked words: opened Blocked words
-- `073.png` tablet: Settings › Blocking and scams › Blocked words › Block (over the page)
+- `071.png` tablet: Settings › Blocking and scams › Blocked words › Block (over the page)
   - Block: changed the page
-- `074.png` tablet: Settings › Blocking and scams › Block numbers not in contacts (switched)
+- `072.png` tablet: Settings › Blocking and scams › Block numbers not in contacts (switched)
   - Block numbers not in contacts: switched, then back
-- `075.png` tablet: Settings › Blocking and scams › Block hidden numbers (switched)
+- `073.png` tablet: Settings › Blocking and scams › Block hidden numbers (switched)
   - Block hidden numbers: switched, then back
-- `076.png` tablet: Settings › Blocking and scams › Check calls and texts for scams (switched)
+- `074.png` tablet: Settings › Blocking and scams › Check calls and texts for scams (switched)
   - Check calls and texts for scams: switched, then back
-- `077.png` tablet: Settings › Blocking and scams › Send scam numbers to voicemail (switched)
+- `075.png` tablet: Settings › Blocking and scams › Send scam numbers to voicemail (switched)
   - Send scam numbers to voicemail: switched, then back
-- `078.png` tablet: Settings › Accounts
+- `076.png` tablet: Settings › Accounts
   - Accounts: opened Accounts
-- `079.png` tablet: Settings › Accounts › This phone, 0 shown (over the page)
+- `077.png` tablet: Settings › Accounts › This phone, 0 shown (over the page)
   - This phone, 0 shown: changed the page
-- `080.png` tablet: Settings › Accounts › This phone, Hidden (over the page)
+- `078.png` tablet: Settings › Accounts › This phone, Hidden (over the page)
   - This phone, Hidden: changed the page
-- `081.png` tablet: Settings › Accounts › New contacts go to, This phone (over the page)
+- `079.png` tablet: Settings › Accounts › New contacts go to, This phone (over the page)
   - New contacts go to, This phone: opened a dialog
-- `082.png` tablet: Settings › Notifications
+- `080.png` tablet: Settings › Notifications
   - Notifications: opened Notifications
-- `083.png` tablet: Settings › Notifications › Sounds for people and groups
+- `081.png` tablet: Settings › Notifications › Sounds for people and groups
   - Sounds for people and groups: opened Sounds for people and groups
-- `084.png` tablet: Settings › Notifications › Muted conversations
+- `082.png` tablet: Settings › Notifications › Muted conversations
   - Muted conversations: opened Muted conversations
   - Notification settings: opened another app or Android's own screen
-- `085.png` tablet: Settings › Permissions
+- `083.png` tablet: Settings › Permissions
   - Permissions: opened Permissions
   - Contacts, Not allowed: opened another app or Android's own screen
   - Texts, Not allowed: opened another app or Android's own screen
   - Notifications, Allowed: opened another app or Android's own screen
   - App permissions: opened another app or Android's own screen
-- `086.png` tablet: Settings › Make it yours
+- `084.png` tablet: Settings › Make it yours
   - Make it yours: opened Make it yours
-- `087.png` tablet: Settings › Make it yours › Theme, True black (over the page)
+- `085.png` tablet: Settings › Make it yours › Theme, True black (over the page)
   - Theme, True black: opened a dialog
-- `088.png` tablet: Settings › Make it yours › App colour (a list of 10)
+- `086.png` tablet: Settings › Make it yours › App colour (a list of 10)
   - App colour: opened a list of 10 choices
-- `089.png` tablet: Settings › Make it yours › Accent (a list of 10)
+- `087.png` tablet: Settings › Make it yours › Accent (a list of 10)
   - Accent: opened a list of 10 choices
-- `090.png` tablet: Settings › Make it yours › Same colours in every Plenty app (switched)
+- `088.png` tablet: Settings › Make it yours › Same colours in every Plenty app (switched)
   - Same colours in every Plenty app: switched, then back
-- `091.png` tablet: Settings › Make it yours › Style, Plenty (over the page)
+- `089.png` tablet: Settings › Make it yours › Style, Plenty (over the page)
   - Style, Plenty: opened a dialog
-- `092.png` tablet: Settings › Make it yours › Corners, Round (over the page)
+- `090.png` tablet: Settings › Make it yours › Corners, Round (over the page)
   - Corners, Round: opened a dialog
-- `093.png` tablet: Settings › Make it yours › Spacing, Normal (over the page)
+- `091.png` tablet: Settings › Make it yours › Spacing, Normal (over the page)
   - Spacing, Normal: opened a dialog
-- `094.png` tablet: Settings › Make it yours › Names under the tabs, Always (over the page)
+- `092.png` tablet: Settings › Make it yours › Names under the tabs, Always (over the page)
   - Names under the tabs, Always: opened a dialog
-- `095.png` tablet: Settings › Accessibility
+- `093.png` tablet: Settings › Accessibility
   - Accessibility: opened Accessibility
-- `096.png` tablet: Settings › Accessibility › Text size, Normal (over the page)
+- `094.png` tablet: Settings › Accessibility › Text size, Normal (over the page)
   - Text size, Normal: opened a dialog
-- `097.png` tablet: Settings › Accessibility › Bold text. Heavier letters everywhere, easier to read. (switched)
+- `095.png` tablet: Settings › Accessibility › Bold text. Heavier letters everywhere, easier to read. (switched)
   - Bold text. Heavier letters everywhere, easier to read.: switched, then back
-- `098.png` tablet: Settings › Accessibility › Bold text (switched)
+- `096.png` tablet: Settings › Accessibility › Bold text (switched)
   - Bold text: switched, then back
-- `099.png` tablet: Settings › Accessibility › High contrast (switched)
+- `097.png` tablet: Settings › Accessibility › High contrast (switched)
   - High contrast: switched, then back
-- `100.png` tablet: Settings › Accessibility › Easier reading spacing. More space between letters and lines. Can help with dyslexia. (switched)
+- `098.png` tablet: Settings › Accessibility › Easier reading spacing. More space between letters and lines. Can help with dyslexia. (switched)
   - Easier reading spacing. More space between letters and lines. Can help with dyslexia.: switched, then back
-- `101.png` tablet: Settings › Accessibility › Easier reading spacing (switched)
+- `099.png` tablet: Settings › Accessibility › Easier reading spacing (switched)
   - Easier reading spacing: switched, then back
-- `102.png` tablet: Settings › Accessibility › Show ticks on switches (switched)
+- `100.png` tablet: Settings › Accessibility › Show ticks on switches (switched)
   - Show ticks on switches: switched, then back
-- `103.png` tablet: Settings › Accessibility › Bigger buttons. Every button, tab and row at least finger-sized. (switched)
+- `101.png` tablet: Settings › Accessibility › Bigger buttons. Every button, tab and row at least finger-sized. (switched)
   - Bigger buttons. Every button, tab and row at least finger-sized.: switched, then back
-- `104.png` tablet: Settings › Accessibility › Bigger buttons (switched)
+- `102.png` tablet: Settings › Accessibility › Bigger buttons (switched)
   - Bigger buttons: switched, then back
-- `105.png` tablet: Settings › Accessibility › No swiping. Nothing happens by swiping; use the buttons instead. (switched)
+- `103.png` tablet: Settings › Accessibility › No swiping. Nothing happens by swiping; use the buttons instead. (switched)
   - No swiping. Nothing happens by swiping; use the buttons instead.: switched, then back
-- `106.png` tablet: Settings › Accessibility › No swiping (switched)
+- `104.png` tablet: Settings › Accessibility › No swiping (switched)
   - No swiping: switched, then back
-- `107.png` tablet: Settings › Accessibility › Less motion (switched)
+- `105.png` tablet: Settings › Accessibility › Less motion (switched)
   - Less motion: switched, then back
-- `108.png` tablet: Settings › Accessibility › Messages stay longer. Short messages at the bottom of the screen stay longer. (switched)
+- `106.png` tablet: Settings › Accessibility › Messages stay longer. Short messages at the bottom of the screen stay longer. (switched)
   - Messages stay longer. Short messages at the bottom of the screen stay longer.: switched, then back
-- `109.png` tablet: Settings › Accessibility › Messages stay longer (switched)
+- `107.png` tablet: Settings › Accessibility › Messages stay longer (switched)
   - Messages stay longer: switched, then back
   - Phone's accessibility settings: opened another app or Android's own screen
-- `110.png` tablet: Settings › Language and region
+- `108.png` tablet: Settings › Language and region
   - Language and region: opened Language and region
-- `111.png` tablet: Settings › Language and region › Language, English (over the page)
+- `109.png` tablet: Settings › Language and region › Language, English (over the page)
   - Language, English: opened a dialog
-- `112.png` tablet: Settings › Language and region › Region, As the phone: Australia (a list of 14)
+- `110.png` tablet: Settings › Language and region › Region, As the phone: Australia (a list of 14)
   - Region, As the phone: Australia: opened a list of 14 choices
-- `113.png` tablet: Settings › Format
+- `111.png` tablet: Settings › Format
   - Format: opened Format
-- `114.png` tablet: Settings › Format › Units, Region default: Metric (over the page)
+- `112.png` tablet: Settings › Format › Units, Region default: Metric (over the page)
   - Units, Region default: Metric: opened a dialog
-- `115.png` tablet: Settings › Format › Temperature, Region default: Celsius (°C) (over the page)
+- `113.png` tablet: Settings › Format › Temperature, Region default: Celsius (°C) (over the page)
   - Temperature, Region default: Celsius (°C): opened a dialog
-- `116.png` tablet: Settings › Format › Currency, Region default: AUD (a list of 14)
+- `114.png` tablet: Settings › Format › Currency, Region default: AUD (a list of 14)
   - Currency, Region default: AUD: opened a list of 14 choices
-- `117.png` tablet: Settings › Format › Thousands marks, $1,234.00 (over the page)
+- `115.png` tablet: Settings › Format › Thousands marks, $1,234.00 (over the page)
   - Thousands marks, $1,234.00: opened a dialog
-- `118.png` tablet: Settings › Format › Energy, Region default: Kilojoules (kJ) (over the page)
+- `116.png` tablet: Settings › Format › Energy, Region default: Kilojoules (kJ) (over the page)
   - Energy, Region default: Kilojoules (kJ): opened a dialog
-- `119.png` tablet: Settings › Format › Date format, Region default: 22/12/2026 (a list of 10)
+- `117.png` tablet: Settings › Format › Date format, Region default: 22/12/2026 (a list of 10)
   - Date format, Region default: 22/12/2026: opened a list of 10 choices
-- `120.png` tablet: Settings › Format › Time format, Region default: 12-hour (over the page)
+- `118.png` tablet: Settings › Format › Time format, Region default: 12-hour (over the page)
   - Time format, Region default: 12-hour: opened a dialog
-- `121.png` tablet: Settings › Format › First day of the week, Region default: Monday (over the page)
+- `119.png` tablet: Settings › Format › First day of the week, Region default: Monday (over the page)
   - First day of the week, Region default: Monday: opened a dialog
-- `122.png` tablet: Settings › Privacy and security
+- `120.png` tablet: Settings › Privacy and security
   - Privacy and security: opened Privacy and security
-- `123.png` tablet: Settings › Privacy and security › App lock, Off (a list of 16)
+- `121.png` tablet: Settings › Privacy and security › App lock, Off (a list of 16)
   - App lock, Off: opened a list of 16 choices
-- `124.png` tablet: Settings › Privacy and security › Hide from screenshots (switched)
+- `122.png` tablet: Settings › Privacy and security › Hide from screenshots (switched)
   - Hide from screenshots: switched, then back
-- `125.png` tablet: Settings › Help
+- `123.png` tablet: Settings › Help
   - Help: opened Help
-- `126.png` tablet: Settings › Help › How do I make Talk my phone and texting app? (over the page)
+- `124.png` tablet: Settings › Help › How do I make Talk my phone and texting app? (over the page)
   - How do I make Talk my phone and texting app?: changed the page
-- `127.png` tablet: Settings › Help › Where are my calls, texts and contacts? (over the page)
+- `125.png` tablet: Settings › Help › Where are my calls, texts and contacts? (over the page)
   - Where are my calls, texts and contacts?: changed the page
-- `128.png` tablet: Settings › Help › How does the scam check work? (over the page)
+- `126.png` tablet: Settings › Help › How does the scam check work? (over the page)
   - How does the scam check work?: changed the page
-- `129.png` tablet: Settings › Help › Is it really free? What's the catch? (over the page)
+- `127.png` tablet: Settings › Help › Is it really free? What's the catch? (over the page)
   - Is it really free? What's the catch?: changed the page
-- `130.png` tablet: Settings › Help › Do I need a server or an account? (over the page)
+- `128.png` tablet: Settings › Help › Do I need a server or an account? (over the page)
   - Do I need a server or an account?: changed the page
-- `131.png` tablet: Settings › Help › How do I keep my things safe? (over the page)
+- `129.png` tablet: Settings › Help › How do I keep my things safe? (over the page)
   - How do I keep my things safe?: changed the page
-- `132.png` tablet: Settings › Help › How do I get updates? (over the page)
+- `130.png` tablet: Settings › Help › How do I get updates? (over the page)
   - How do I get updates?: changed the page
   - More help on the web: opened another app or Android's own screen
-- `133.png` tablet: Settings › About
+- `131.png` tablet: Settings › About
   - About: opened About
-- `134.png` tablet: Settings › About › App version, 0.24.0 (over the page)
+- `132.png` tablet: Settings › About › App version, 0.24.0 (over the page)
   - App version, 0.24.0: changed the page
-- `135.png` tablet: Settings › About › Core version, 0.34.1 (over the page)
+- `133.png` tablet: Settings › About › Core version, 0.34.1 (over the page)
   - Core version, 0.34.1: changed the page
   - Made by, Plenty Software: opened another app or Android's own screen
   - What's new: opened another app or Android's own screen

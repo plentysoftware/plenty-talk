@@ -1,15 +1,17 @@
-# screens-talk-0240-messages-tablet: failure
+# screens-talk-0240-messages-tablet: success
 
-- commit: 976cd71a5797dd36df995ae6c9c17db87e2df8b6
+- commit: c0cf41af468d1bb17cc36b78ebf74b44af6f808b
 - ref: talk-0240
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51106138713
-- time: 2026-12-22T17:51:58Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51135640924
+- time: 2026-12-22T19:34:37Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
+walk: tablet: Settings › Messages
+walk: tablet: Settings › Messages › Show character count
 walk: tablet: Settings › Messages › Use simple characters
 walk: tablet: Settings › Messages › Enter key sends
 walk: tablet: Settings › Messages › Delivery reports
@@ -126,8 +128,6 @@ walk: tablet: Settings › About › Made by, Plenty Software
 walk: tablet: Settings › About › What's new
 walk: tablet: Settings › About › Privacy
 walk: tablet: Settings › Plenty Software
-looks at the screen: 1536; shard 1 of 1 walked 20 of the 20 top-level Settings rows it saw
-135 screenshots, 1 problems: out/report.md
-Every problem found (1, each printed as PROBLEM when found):
-  1. tablet: Settings › Backups › Back up now, Never: did nothing twice (tapped, then the list moved and tapped again: nothing changed on screen either time; Android's Button) (picture 025.png)
+looks at the screen: 1527; shard 1 of 1 walked 20 of the 20 top-level Settings rows it saw
+133 screenshots, 0 problems: out/report.md
 ```
