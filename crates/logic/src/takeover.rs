@@ -48,7 +48,7 @@ fn rows(db: &rusqlite::Connection, table: &str) -> Vec<Row> {
     let Ok(mut st) = db.prepare(&format!("SELECT * FROM `{table}`")) else {
         return Vec::new();
     };
-    let names: Vec<String> = st.column_names().iter().map(|s| s.to_string()).collect();
+    let names: Vec<String> = st.column_names().map(|s| s.to_string()).collect();
     let Ok(mut q) = st.query([]) else {
         return Vec::new();
     };
