@@ -1,15 +1,31 @@
 # screens-talk-0240-talk-small-phone: failure
 
-- commit: 16dbf213e55dcb74053884edb0ec1f14c34364ef
+- commit: 976cd71a5797dd36df995ae6c9c17db87e2df8b6
 - ref: talk-0240
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/50857587094
-- time: 2026-12-21T18:42:26Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51106138713
+- time: 2026-12-22T18:11:30Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
+walk: small-phone: Settings › Messages › Send long texts as picture messages
+walk: small-phone: Settings › Messages › Send group texts as picture messages
+walk: small-phone: Settings › Messages › As big as my carrier allows
+walk: small-phone: Settings › Messages › Message preview, None
+walk: small-phone: Settings › Messages › On the lock screen, Everything (as the phone's own setting allows)
+walk: small-phone: Settings › Messages › Copy button for codes
+walk: small-phone: Settings › Messages › Tidy away codes after a day
+walk: small-phone: Settings › Messages › Offer quick replies
+walk: small-phone: Settings › Messages › Quick replies
+walk: small-phone: Settings › Messages › Quick replies › Add
+walk: small-phone: Settings › Messages › Quick replies › On my way,
+walk: small-phone: Settings › Messages › Quick replies › Running late, be there soon,
+walk: small-phone: Settings › Messages › Quick replies › Move down
+walk: small-phone: Settings › Messages › Quick replies › Move up
+walk: small-phone: Settings › Messages › Quick replies › Sounds good,
+walk: small-phone: Settings › Messages › Quick replies › Thanks!,
 walk: small-phone: Settings › Messages › Archived conversations
 walk: small-phone: Settings › Messages › Keep chats archived
 walk: small-phone: Settings › Messages › Use the recycle bin
@@ -81,16 +97,15 @@ walk: small-phone: Settings › Accessibility › Phone's accessibility settings
 walk: small-phone: Settings › Language and region
 walk: small-phone: Settings › Language and region › Language, English
 walk: small-phone: Settings › Language and region › Region, As the phone: Australia
-walk: small-phone: Settings › Language and region › Format
-walk: small-phone: Settings › Language and region › Format › Units, Region default: Metric
-walk: small-phone: Settings › Language and region › Format › Temperature, Region default: Celsius (°C)
-walk: small-phone: Settings › Language and region › Format › Currency, Region default: AUD
-walk: small-phone: Settings › Language and region › Format › Thousands marks, $1,234.00
-walk: small-phone: Settings › Language and region › Format › Energy, Region default: Kilojoules (kJ)
-walk: small-phone: Settings › Language and region › Format › Date format, Region default: 21/12/2026
-walk: small-phone: Settings › Language and region › Format › Time format, Region default: 12-hour
-walk: small-phone: Settings › Language and region › Format › First day of the week, Region default: Monday
 walk: small-phone: Settings › Format
+walk: small-phone: Settings › Format › Units, Region default: Metric
+walk: small-phone: Settings › Format › Temperature, Region default: Celsius (°C)
+walk: small-phone: Settings › Format › Currency, Region default: AUD
+walk: small-phone: Settings › Format › Thousands marks, $1,234.00
+walk: small-phone: Settings › Format › Energy, Region default: Kilojoules (kJ)
+walk: small-phone: Settings › Format › Date format, Region default: 22/12/2026
+walk: small-phone: Settings › Format › Time format, Region default: 12-hour
+walk: small-phone: Settings › Format › First day of the week, Region default: Monday
 walk: small-phone: Settings › Privacy and security
 walk: small-phone: Settings › Privacy and security › App lock, Off
 walk: small-phone: Settings › Privacy and security › Hide from screenshots
@@ -106,28 +121,13 @@ walk: small-phone: Settings › Help › How do I get updates?
 walk: small-phone: Settings › Help › More help on the web
 walk: small-phone: Settings › About
 walk: small-phone: Settings › About › App version, 0.24.0
-walk: small-phone: Settings › About › Core version, 0.34.0
+walk: small-phone: Settings › About › Core version, 0.34.1
 walk: small-phone: Settings › About › Made by, Plenty Software
 walk: small-phone: Settings › About › What's new
 walk: small-phone: Settings › About › Privacy
 walk: small-phone: Settings › Plenty Software
-PROBLEM: small-phone: Settings › Format › Units, Region default: Metric: seen, never walked (picture 164.png)
-PROBLEM: small-phone: Settings › Format › Temperature, Region default: Celsius (°C): seen, never walked (picture 165.png)
-PROBLEM: small-phone: Settings › Format › Currency, Region default: AUD: seen, never walked (picture 166.png)
-PROBLEM: small-phone: Settings › Format › Thousands marks, $1,234.00: seen, never walked (picture 167.png)
-PROBLEM: small-phone: Settings › Format › Energy, Region default: Kilojoules (kJ): seen, never walked (picture 168.png)
-PROBLEM: small-phone: Settings › Format › Date format, Region default: 21/12/2026: seen, never walked (picture 169.png)
-PROBLEM: small-phone: Settings › Format › Time format, Region default: 12-hour: seen, never walked (picture 170.png)
-PROBLEM: small-phone: Settings › Format › First day of the week, Region default: Monday: seen, never walked (picture 171.png)
-looks at the screen: 1582; shard 1 of 1 walked 22 of the 22 top-level Settings rows it saw
-171 screenshots, 8 problems: out/report.md
-Every problem found (8, each printed as PROBLEM when found):
-  1. small-phone: Settings › Format › Units, Region default: Metric: seen, never walked (picture 164.png)
-  2. small-phone: Settings › Format › Temperature, Region default: Celsius (°C): seen, never walked (picture 165.png)
-  3. small-phone: Settings › Format › Currency, Region default: AUD: seen, never walked (picture 166.png)
-  4. small-phone: Settings › Format › Thousands marks, $1,234.00: seen, never walked (picture 167.png)
-  5. small-phone: Settings › Format › Energy, Region default: Kilojoules (kJ): seen, never walked (picture 168.png)
-  6. small-phone: Settings › Format › Date format, Region default: 21/12/2026: seen, never walked (picture 169.png)
-  7. small-phone: Settings › Format › Time format, Region default: 12-hour: seen, never walked (picture 170.png)
-  8. small-phone: Settings › Format › First day of the week, Region default: Monday: seen, never walked (picture 171.png)
+looks at the screen: 2034; shard 1 of 1 walked 22 of the 22 top-level Settings rows it saw
+163 screenshots, 1 problems: out/report.md
+Every problem found (1, each printed as PROBLEM when found):
+  1. small-phone: Settings › Backups › Back up now, Never: did nothing twice (tapped, then the list moved and tapped again: nothing changed on screen either time; Android's Button) (picture 027.png)
 ```
