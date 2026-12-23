@@ -1,28 +1,51 @@
 name: Release
-# Raising VERSION_NAME in gradle.properties on main releases Plenty Talk, Phone, Messages and Contacts together: the four
-# Rust apps built and signed with the Plenty Apps key (alias plenty-maps, as 0.20.4), one APK per processor for each, on
-# one GitHub release (Obtainium reads these). The Plenty F-Droid repo (plentysoftware/plenty-fdroid) picks it up straight away:
-# the last job (plentysoftware/.github's plenty-release-notify.yml, org secret PLENTY_RELEASE_TOKEN) starts its
-# build, and the website's when that's done.
+# Raising VERSION_NAME in gradle.properties on main releases Plenty Talk, Phone, Messages and Contacts together: one
+# APK per processor for each of the four Rust apps, on one GitHub release (Obtainium reads these). Plenty Core 0.34.2's
+# shared release (app-release.yml) held to the same shape in Talk's own jobs (it names one app's APKs, and Talk
+# releases four, with whisper.cpp built for ARMv8.2 on arm64 phones):
+#
+#   build        the release APKs, unsigned (no secrets; contents: read). Every action pinned by commit.
+#   sign         zipalign and apksigner from the runner's own Android SDK, with the Plenty Apps key (alias plenty-maps,
+#                as 0.20.4) from the plenty-release environment; no action but download and upload. Fails unless
+#                every APK carries the Plenty Apps key's SHA-256. The passwords reach apksigner through its
+#                environment, never a command line.
+#   publish      the GitHub release (contents: write; no signing secret).
+#   tell-fdroid  the Plenty F-Droid repo (plentysoftware/plenty-fdroid) picks it up straight away:
+#                plentysoftware/.github's plenty-release-notify.yml (organisation secret PLENTY_RELEASE_TOKEN) starts
+#                its build, and the website's when that's done.
+#
+# The plenty-release environment: open only to main and v* tags. A dry run (Run workflow with "dry run" ticked) builds
+# and signs with a key made in the job and thrown away, and publishes nothing.
 on:
   push:
     tags: ['v*']
     branches: [main]
     paths: ['gradle.properties']
   workflow_dispatch:
+    inputs:
+      dry-run:
+        description: Build and sign with a key made in the job, and publish nothing
+        type: boolean
+        default: false
+# the publish job writes the release; build and sign keep to less
 permissions:
   contents: write
 jobs:
-  release:
+  build:
     runs-on: ubuntu-latest
+    timeout-minutes: 120
+    permissions:
+      contents: read
     outputs:
-      published: ${{ steps.version.outputs.publish }}
+      tag: ${{ steps.version.outputs.tag }}
+      publish: ${{ steps.version.outputs.publish }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           submodules: recursive
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
+          key: release
           workspaces: |
             . -> target
             crates/app -> target
@@ -30,11 +53,20 @@ jobs:
         id: version
         env:
           GH_TOKEN: ${{ github.token }}
+          DRY_RUN: ${{ inputs.dry-run || false }}
         run: |
-          if [[ "$GITHUB_REF" == refs/tags/* ]]; then
+          if [ "$DRY_RUN" = true ]; then
+            echo "tag=v0.0.0-dry-run" >> "$GITHUB_OUTPUT"; echo "publish=false" >> "$GITHUB_OUTPUT"
+          elif [[ "$GITHUB_REF" == refs/tags/* ]]; then
             echo "tag=$GITHUB_REF_NAME" >> "$GITHUB_OUTPUT"; echo "publish=true" >> "$GITHUB_OUTPUT"
+          elif [ "$GITHUB_REF" != refs/heads/main ]; then
+            # only main and v* tags publish: run by hand on a work branch, it builds and signs but publishes nothing
+            v=$(grep '^VERSION_NAME=' gradle.properties | cut -d= -f2)
+            echo "tag=v$v" >> "$GITHUB_OUTPUT"; echo "publish=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::$GITHUB_REF isn't main or a v* tag: nothing is published"
           else
             v=$(grep '^VERSION_NAME=' gradle.properties | cut -d= -f2)
+            [ -n "$v" ] || { echo "::error::No VERSION_NAME in gradle.properties"; exit 1; }
             echo "tag=v$v" >> "$GITHUB_OUTPUT"
             if [ "$(gh release view "v$v" --repo "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft 2>/dev/null)" != false ]; then
               echo "publish=true" >> "$GITHUB_OUTPUT"
@@ -54,7 +86,7 @@ jobs:
           bad=0
           for k in VERSION_CODE PHONE_VERSION_CODE MESSAGES_VERSION_CODE CONTACTS_VERSION_CODE; do
             now=$(grep "^$k=" gradle.properties | cut -d= -f2)
-            was=$(git show "$prev:gradle.properties" | grep "^$k=" | cut -d= -f2)
+            was=$(git show "$prev:gradle.properties" | grep "^$k=" | cut -d= -f2 || true)
             if [ -n "$was" ] && [ "$now" -le "$was" ]; then echo "::error::$k is $now, but $prev had $was: raise it, or app stores won't offer this update"; bad=1; fi
           done
           exit $bad
@@ -89,42 +121,118 @@ jobs:
           export ANDROID_JAR="$ANDROID_HOME/platforms/android-36/android.jar" ANDROID_NDK_HOME="$ANDROID_NDK_LATEST_HOME"
           ../../plenty-core/tools/android-bindgen.sh cargo ndk --platform 26 -t armeabi-v7a -t x86_64 --link-libcxx-shared -o jniLibs build --release
       - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4
-      - name: Signing key
+      - name: The four release apps, unsigned
         env:
-          KEYSTORE_B64: ${{ secrets.PLENTY_KEYSTORE_B64 }}
-        run: |
-          if [ -z "$KEYSTORE_B64" ]; then
-            echo "::error::No signing key: set the PLENTY_KEYSTORE_B64, PLENTY_KEYSTORE_PASSWORD and PLENTY_KEY_ALIAS secrets, then run this again."
-            exit 1
-          fi
-          echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/plenty.jks"
-      - name: Build the four release apps
-        env:
-          SIGNING_STORE_FILE: ${{ runner.temp }}/plenty.jks
-          SIGNING_STORE_PASSWORD: ${{ secrets.PLENTY_KEYSTORE_PASSWORD }}
-          SIGNING_KEY_ALIAS: ${{ secrets.PLENTY_KEY_ALIAS }}
-          SIGNING_KEY_PASSWORD: ${{ secrets.PLENTY_KEYSTORE_PASSWORD }}
           TAG: ${{ steps.version.outputs.tag }}
         run: |
           ./gradlew --no-daemon -Dorg.gradle.jvmargs=-Xmx4g -p android assembleRelease
-          mkdir -p out
+          mkdir -p unsigned
+          v="${TAG#v}"
           for f in talk phone messages contacts; do
             d=android/app/build/outputs/apk/$f/release
-            cp "$d/app-$f-arm64-v8a-release.apk" "out/plenty-$f-${TAG#v}-arm64.apk"
-            cp "$d/app-$f-armeabi-v7a-release.apk" "out/plenty-$f-${TAG#v}-armv7.apk"
-            cp "$d/app-$f-x86_64-release.apk" "out/plenty-$f-${TAG#v}-x86_64.apk"
+            cp "$d/app-$f-arm64-v8a-release-unsigned.apk" "unsigned/plenty-$f-$v-arm64.apk"
+            cp "$d/app-$f-armeabi-v7a-release-unsigned.apk" "unsigned/plenty-$f-$v-armv7.apk"
+            cp "$d/app-$f-x86_64-release-unsigned.apk" "unsigned/plenty-$f-$v-x86_64.apk"
           done
-          APKSIGNER=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)apksigner
-          for apk in out/*.apk; do echo "$apk"; "$APKSIGNER" verify --print-certs "$apk" | grep -i "SHA-256"; done
+          ls -l unsigned
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: plenty-talk-unsigned
+          path: unsigned/*.apk
+          retention-days: 1
+
+  # the only job that ever holds the key: no cache, no setup action, nothing but the runner's own Android SDK
+  sign:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions: {}
+    environment: plenty-release
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: plenty-talk-unsigned
+          path: unsigned
+      - name: Sign with the Plenty Apps key, and check every APK carries it
+        env:
+          PLENTY_KS_B64: ${{ secrets.PLENTY_KEYSTORE_B64 }}
+          PLENTY_KS_PASS: ${{ secrets.PLENTY_KEYSTORE_PASSWORD }}
+          PLENTY_KEY_ALIAS: ${{ secrets.PLENTY_KEY_ALIAS }}
+          DRY_RUN: ${{ inputs.dry-run || false }}
+          # the Plenty Apps key's certificate (every family APK)
+          FAMILY: 1a5e1a45d5a311f2806e65d273ced968aea737f7d70c9c5c8eb4bfe62a45d83b
+        run: |
+          set -euo pipefail
+          bt=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)
+          ks="$RUNNER_TEMP/plenty.jks"
+          trap 'rm -f "$ks"' EXIT
+          if [ "$DRY_RUN" = true ]; then
+            # a key made here and gone with the runner: the shape is proved, never with the family key
+            PLENTY_KS_PASS=$(head -c 24 /dev/urandom | base64 | tr -d '/+=')
+            PLENTY_KEY_ALIAS=dry-run
+            export PLENTY_KS_PASS PLENTY_KEY_ALIAS
+            keytool -genkeypair -keystore "$ks" -storetype PKCS12 -alias dry-run -keyalg RSA -keysize 2048 \
+              -validity 1 -dname "CN=Plenty release dry run" -storepass:env PLENTY_KS_PASS -keypass:env PLENTY_KS_PASS
+            want=$(keytool -exportcert -keystore "$ks" -alias dry-run -storepass:env PLENTY_KS_PASS | sha256sum | cut -d' ' -f1)
+          else
+            if [ -z "$PLENTY_KS_B64" ] || [ -z "$PLENTY_KS_PASS" ] || [ -z "$PLENTY_KEY_ALIAS" ]; then
+              echo "::error::No signing key: the PLENTY_KEYSTORE_B64, PLENTY_KEYSTORE_PASSWORD and PLENTY_KEY_ALIAS secrets aren't there for the plenty-release environment."
+              exit 1
+            fi
+            printf '%s' "$PLENTY_KS_B64" | base64 -d > "$ks"
+            want=$FAMILY
+          fi
+          mkdir -p signed
+          n=0
+          for apk in unsigned/*.apk; do
+            out="signed/$(basename "$apk")"
+            "$bt/zipalign" -p -f 4 "$apk" "$out.aligned"
+            "$bt/apksigner" sign --ks "$ks" --ks-pass env:PLENTY_KS_PASS --key-pass env:PLENTY_KS_PASS \
+              --ks-key-alias "$PLENTY_KEY_ALIAS" --out "$out" "$out.aligned"
+            rm -f "$out.aligned" "$out.idsig"
+            # every certificate digest apksigner names (its wording differs between build-tools and signing schemes):
+            # there must be at least one, and each must be the expected key's
+            "$bt/apksigner" verify --print-certs "$out" > "$out.certs" 2>&1
+            got=$( (grep -ioE 'certificate SHA-256 digest: [0-9a-f]{64}' "$out.certs" || true) | awk '{print tolower($NF)}' | sort -u | tr '\n' ' ' | sed 's/ $//')
+            if [ "$got" != "$want" ]; then
+              grep -iv '^WARNING' "$out.certs" || true
+              echo "::error::$out is signed with '${got:-nothing apksigner could read}', not $want"
+              exit 1
+            fi
+            rm -f "$out.certs"
+            echo "$out: SHA-256 $got"
+            n=$((n + 1))
+          done
+          # four apps, three processors each
+          [ "$n" = 12 ] || { echo "::error::$n APKs signed, not 12"; exit 1; }
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: plenty-talk-release
-          path: out/*.apk
+          path: signed/*.apk
+
+  publish:
+    needs: [build, sign]
+    if: needs.build.outputs.publish == 'true' || inputs.dry-run
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          sparse-checkout: .github
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: plenty-talk-release
+          path: out
+      - name: What would be published (a dry run publishes nothing)
+        if: inputs.dry-run
+        run: ls -l out
       - name: GitHub release
-        if: steps.version.outputs.publish == 'true'
+        if: ${{ !inputs.dry-run }}
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ steps.version.outputs.tag }}
+          TAG: ${{ needs.build.outputs.tag }}
         run: |
           v="${TAG#v}"
           if [ "${v%%.*}" = "0" ]; then
@@ -138,7 +246,7 @@ jobs:
           fi
           if [ -f .github/release-note.md ]; then notes="$notes"$'\n\n'"$(cat .github/release-note.md)"; fi
           for try in 1 2 3; do
-            if gh release create "$TAG" out/*.apk $pre --target "$GITHUB_SHA" --title "$title" --notes "$notes" --generate-notes; then exit 0; fi
+            if gh release create "$TAG" out/*.apk $pre --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "$title" --notes "$notes" --generate-notes; then exit 0; fi
             echo "::warning::Publishing $TAG didn't work (try $try of 3)"
             gh api "repos/$GITHUB_REPOSITORY/releases" --jq ".[] | select(.draft and .tag_name == \"$TAG\") | .id" | while read -r id; do
               gh api -X DELETE "repos/$GITHUB_REPOSITORY/releases/$id"
@@ -146,11 +254,12 @@ jobs:
             sleep 30
           done
           exit 1
+
   # F-Droid and the website, straight away: the shared workflow starts plenty-fdroid's repo.yml, which starts
-  # plentysoftware.org's deploy.yml when it's done (org secret PLENTY_RELEASE_TOKEN).
+  # plentysoftware.org's deploy.yml when it's done (organisation secret PLENTY_RELEASE_TOKEN)
   tell-fdroid:
-    needs: release
-    if: needs.release.outputs.published == 'true'
+    needs: publish
+    if: ${{ !inputs.dry-run }}
     permissions: {}
     uses: plentysoftware/.github/.github/workflows/plenty-release-notify.yml@b901445698a66ff53301b0c7899943c4b9b8bb0a
     secrets:

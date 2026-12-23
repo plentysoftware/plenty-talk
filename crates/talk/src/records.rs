@@ -68,7 +68,8 @@ pub mod event_type {
 }
 
 /// A number, email or messaging account with its kind (Android's type and own label).
-#[derive(Debug, Clone, PartialEq, Eq, Default)]
+#[derive(Debug, Clone, PartialEq, Eq, Default, serde::Serialize, serde::Deserialize)]
+#[serde(default)]
 pub struct Labelled {
     /// The number, address or account.
     pub value: String,
@@ -79,7 +80,8 @@ pub struct Labelled {
 }
 
 /// A postal address.
-#[derive(Debug, Clone, PartialEq, Eq, Default)]
+#[derive(Debug, Clone, PartialEq, Eq, Default, serde::Serialize, serde::Deserialize)]
+#[serde(default)]
 pub struct Address {
     /// The whole address as one text (what the phone shows when the parts are empty).
     pub value: String,
@@ -104,7 +106,8 @@ pub struct Address {
 }
 
 /// A date (birthday, anniversary, other).
-#[derive(Debug, Clone, PartialEq, Eq, Default)]
+#[derive(Debug, Clone, PartialEq, Eq, Default, serde::Serialize, serde::Deserialize)]
+#[serde(default)]
 pub struct Date {
     /// As the contact has it (`1986-12-14`, `--12-14`).
     pub value: String,
@@ -115,7 +118,8 @@ pub struct Date {
 }
 
 /// A contact, as much as the four apps read, show, send and keep.
-#[derive(Debug, Clone, PartialEq, Eq, Default)]
+#[derive(Debug, Clone, PartialEq, Eq, Default, serde::Serialize, serde::Deserialize)]
+#[serde(default)]
 pub struct Contact {
     /// The phone's id for it (Android's contact id, or a private contact's id).
     pub id: String,

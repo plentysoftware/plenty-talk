@@ -1,59 +1,115 @@
 name: Build
-# Plenty Talk, Phone, Messages and Contacts in Rust: the engine's and the app logic's tests, the licences of every crate,
-# the app's own tests on the computer, and the four Android apps built for phones and the emulator (debug, one APK per
-# processor for each app).
+# Plenty Talk, Phone, Messages and Contacts in Rust: the engine's and the app logic's tests, cargo deny (advisories and
+# licences) for every crate, every action pinned, the app lint, the app's own tests on the computer, and the four
+# Android apps built for phones and the emulator (debug, one APK per processor for each app), whose permissions are
+# held to android/permissions.txt with Android's backup and transfer off.
+# Plenty Core 0.34.2's shared Build (app-build.yml), held to the same shape in Talk's own job: Talk builds whisper.cpp
+# for ARMv8.2 on arm64 phones and through android-bindgen.sh on 32-bit ones, and has four apps' APKs (one folder each),
+# which the shared Build doesn't take. Every step after the checkout runs even when one before it failed, so one run
+# shows every fault (the job still fails).
 on:
   push:
-    branches: [rust, main]
   pull_request:
   workflow_dispatch:
+permissions:
+  contents: read
 jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           submodules: recursive
-      - uses: Swatinem/rust-cache@v2
+      - name: The shared workflows are pinned to this app's Plenty Core
+        if: ${{ !cancelled() }}
+        run: |
+          core=$(git -C plenty-core rev-parse HEAD)
+          bad=0
+          while IFS= read -r line; do
+            sha=${line##*@}; sha=${sha%% *}
+            if [ "$sha" != "$core" ]; then
+              echo "::error::$line: pinned to $sha, but plenty-core is at $core (pin the same commit)"
+              bad=1
+            fi
+          done < <(grep -hoE 'uses: *plentysoftware/plenty-core/\.github/workflows/[^ ]+@[^ ]+' .github/workflows/*.y*ml || true)
+          [ "$bad" = 0 ] && echo "Every shared workflow is pinned to Plenty Core $core."
+          exit $bad
+      - name: Every action pinned to a full commit id, and the app lint (Plenty Core 0.34.2)
+        if: ${{ !cancelled() }}
+        # the lint looks at what's built into the apps (crates and android); docs/designs holds pictures of
+        # Settings pages, named for them, which it would take for Settings icons
+        run: |
+          bad=0
+          bash plenty-core/tools/pins.sh .github/workflows || bad=1
+          python3 plenty-core/tools/app-lint.py crates || bad=1
+          python3 plenty-core/tools/app-lint.py android || bad=1
+          exit $bad
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+        if: ${{ !cancelled() }}
         with:
           workspaces: |
             . -> target
             crates/app -> target
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
+        if: ${{ !cancelled() }}
         with:
           distribution: temurin
           java-version: "17"
       - name: The engine's and the app logic's tests (crates/talk, crates/logic), as Plenty Core asks
+        if: ${{ !cancelled() }}
         run: |
           rustup toolchain install stable --profile minimal --component clippy,rustfmt
-          cargo fmt --all --check
-          cargo clippy --workspace --all-targets -- -D warnings
-          cargo test --workspace
+          bad=0
+          cargo fmt --all --check || bad=1
+          cargo clippy --workspace --all-targets -- -D warnings || bad=1
+          cargo test --workspace --no-fail-fast || bad=1
+          exit $bad
+      - name: The engine and logic's Cargo.lock as resolved here (kept in the run's downloads)
+        if: ${{ !cancelled() }}
+        run: |
+          if git diff --quiet -- Cargo.lock; then echo "Cargo.lock is up to date."; else echo "::warning::Cargo.lock isn't up to date: the resolved one is in this run's downloads (cargo-lock)"; fi
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: ${{ !cancelled() }}
+        with:
+          name: cargo-lock
+          path: Cargo.lock
+          retention-days: 14
       - name: Slint from Plenty Core's one pinned source, with the private keyboard (tools/slint.sh, beside the checkout)
+        if: ${{ !cancelled() }}
         run: bash plenty-core/tools/slint.sh
-      - uses: taiki-e/install-action@v2
+      - uses: taiki-e/install-action@8ec25d6ca4de8cb6c8261af8377a9b9bab4fa112 # v2.91.5
+        if: ${{ !cancelled() }}
         with:
           tool: cargo-deny
-      - name: Licences of every crate in the app (deny.toml)
+      - name: Advisories and licences of every crate in the app (deny.toml)
+        if: ${{ !cancelled() }}
         run: |
-          cargo deny --manifest-path Cargo.toml check licenses
-          cargo deny --manifest-path crates/app/Cargo.toml check licenses
+          bad=0
+          cargo deny --manifest-path Cargo.toml check advisories licenses || bad=1
+          cargo deny --manifest-path crates/app/Cargo.toml check advisories licenses || bad=1
+          exit $bad
       - name: The app's own tests (crates/app on the computer; fontconfig for Slint's fonts)
+        if: ${{ !cancelled() }}
         working-directory: crates/app
         run: |
           sudo apt-get update -q > /dev/null
           sudo apt-get install -y -q libfontconfig1-dev libxkbcommon-dev > /dev/null
-          cargo fmt --check
-          cargo test --release
+          bad=0
+          cargo fmt --check || bad=1
+          cargo test --release --no-fail-fast || bad=1
+          exit $bad
       - name: Android's platform 36
+        if: ${{ !cancelled() }}
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" > /dev/null
       - name: Rust for Android, CMake and clang for whisper.cpp (voicemail's Turn into words)
+        if: ${{ !cancelled() }}
         run: |
           rustup target add aarch64-linux-android armv7-linux-androideabi x86_64-linux-android
           cargo install cargo-ndk --locked
           sudo apt-get install -y -q cmake libclang-dev > /dev/null
       - name: Clippy for Android (arm64, with whisper.cpp)
+        if: ${{ !cancelled() }}
         working-directory: crates/app
         env:
           GGML_NATIVE: "OFF"
@@ -63,6 +119,7 @@ jobs:
           rustup component add clippy
           cargo ndk -t arm64-v8a --platform 26 clippy -- -D warnings
       - name: The app's library for arm64 phones (whisper.cpp for ARMv8.2; one library for all four apps)
+        if: ${{ !cancelled() }}
         working-directory: crates/app
         env:
           GGML_NATIVE: "OFF"
@@ -73,6 +130,7 @@ jobs:
           # the app's library, so every APK carries lib/<abi>/libc++_shared.so (without it all four apps crash at start)
           cargo ndk --platform 26 -t arm64-v8a --link-libcxx-shared -o jniLibs build --release
       - name: The app's library for 32-bit phones and the emulator (whisper.cpp's plain build, NEON on 32-bit phones)
+        if: ${{ !cancelled() }}
         working-directory: crates/app
         env:
           GGML_NATIVE: "OFF"
@@ -80,10 +138,13 @@ jobs:
           export ANDROID_JAR="$ANDROID_HOME/platforms/android-36/android.jar" ANDROID_NDK_HOME="$ANDROID_NDK_LATEST_HOME"
           # 32-bit ARM through Plenty Core's android-bindgen.sh: whisper-rs's bindings made for it (the versioned target)
           ../../plenty-core/tools/android-bindgen.sh cargo ndk --platform 26 -t armeabi-v7a -t x86_64 --link-libcxx-shared -o jniLibs build --release
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4
+        if: ${{ !cancelled() }}
       - name: The four Android apps (debug)
+        if: ${{ !cancelled() }}
         run: ./gradlew --no-daemon -Dorg.gradle.jvmargs=-Xmx4g --stacktrace --max-workers=1 -p android assembleDebug
       - name: Every APK carries the C++ library the app's library needs
+        if: ${{ !cancelled() }}
         run: |
           n=0
           for apk in android/app/build/outputs/apk/*/debug/*.apk; do
@@ -93,7 +154,14 @@ jobs:
             done
           done
           test "$n" -eq 0
-      - uses: actions/upload-artifact@v4
+      - name: Their permissions are the apps' list, and Android's backup and transfer are off (Plenty Core 0.34.2)
+        if: ${{ !cancelled() }}
+        run: |
+          mapfile -t apks < <(find android/app/build/outputs/apk -name '*.apk' -path '*debug*' | sort)
+          [ "${#apks[@]}" -gt 0 ] || { echo "::error::No debug APK under android/app/build/outputs/apk"; exit 1; }
+          python3 plenty-core/tools/apk_check.py android/permissions.txt "${apks[@]}"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: ${{ !cancelled() }}
         with:
           name: plenty-talk-debug
           path: android/app/build/outputs/apk/*/debug/*.apk

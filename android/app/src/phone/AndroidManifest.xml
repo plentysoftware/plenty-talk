@@ -15,6 +15,11 @@
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
     <uses-permission android:name="com.android.voicemail.permission.READ_VOICEMAIL" />
     <uses-permission android:name="com.android.voicemail.permission.WRITE_VOICEMAIL" />
+    <!-- the sound chooser (DB-01): each Bluetooth headset or car by its own name. Android 12 and newer give the name
+         only with Nearby devices (never asked for yet: the row says Bluetooth without it); Android 9 to 11 with
+         BLUETOOTH, granted at install (Plenty Core 0.34.2's permission list) -->
+    <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
     <application>
         <!-- the default phone app: calls ring here (the call screen is the app's own, in PlentyActivity) -->
         <service android:name="org.plentysoftware.shell.PlentyInCall" android:exported="true"
