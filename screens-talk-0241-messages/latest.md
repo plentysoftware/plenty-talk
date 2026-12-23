@@ -1,15 +1,19 @@
-# screens-talk-0241-messages: failure
+# screens-talk-0241-messages: success
 
-- commit: 00aff6662235748270b82a52d20a3d783993dc4b
+- commit: 1de7619d8370717f8fe59398b9bc89fd172b2bcf
 - ref: talk-0241
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51075444676
-- time: 2026-12-22T15:32:09Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51208657938
+- time: 2026-12-23T02:21:45Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
+
+> Task :app:stripTalkDebugDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libc++_shared.so, libplenty_talk.so. Run with --info option to learn more.
+
 > Task :app:validateSigningTalkDebug
 > Task :app:writeTalkDebugAppMetadata
 > Task :app:writeTalkDebugSigningConfigVersions
@@ -34,7 +38,7 @@ There are no .so files available to package in the APK for arm64-v8a.
 > Task :shell:syncDebugLibJars
 > Task :shell:bundleDebugAar
 > Task :shell:assembleDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1797948058431.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1797986254314.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/plenty-talk/plenty-talk/android/build/reports/problems/problems-report.html
 
@@ -54,8 +58,6 @@ walk: normal: Settings › Other ways to sync › Sync with another device, Off 
 walk: normal: Settings › Other ways to sync › Sync through a folder, Off
 walk: normal: Settings › Other ways to sync › Sync through a folder, Off › Choose folder, None
 walk: normal: Settings › Other ways to sync › Sync through a folder, Off › Lock the sync files, With the backup password
-walk: normal: Settings › Other ways to sync › Sync through a folder, Off › Lock the sync files, With the backup password
-PROBLEM: normal: Settings › Other ways to sync › Sync through a folder, Off › Lock the sync files, With the backup password: did nothing twice (tapped, then the list moved and tapped again: nothing changed on screen either time; Android's Button) (picture 013.png)
 walk: normal: Settings › Backups
 walk: normal: Settings › Backups › Backup folder, Not chosen
 walk: normal: Settings › Backups › How often, Off
@@ -113,7 +115,7 @@ walk: normal: Settings › Format › Temperature, Region default: Celsius (°C)
 walk: normal: Settings › Format › Currency, Region default: AUD
 walk: normal: Settings › Format › Thousands marks, $1,234.00
 walk: normal: Settings › Format › Energy, Region default: Kilojoules (kJ)
-walk: normal: Settings › Format › Date format, Region default: 22/12/2026
+walk: normal: Settings › Format › Date format, Region default: 23/12/2026
 walk: normal: Settings › Format › Time format, Region default: 12-hour
 walk: normal: Settings › Format › First day of the week, Region default: Monday
 walk: normal: Settings › Help
@@ -126,8 +128,6 @@ walk: normal: Settings › Help › How do I keep my things safe?
 walk: normal: Settings › Help › How do I get updates?
 walk: normal: Settings › Help › More help on the web
 walk: normal: Settings › Plenty Software
-looks at the screen: 737; shard 2 of 2 walked 10 of the 20 top-level Settings rows it saw
-73 screenshots, 1 problems: out/report.md
-Every problem found (1, each printed as PROBLEM when found):
-  1. normal: Settings › Other ways to sync › Sync through a folder, Off › Lock the sync files, With the backup password: did nothing twice (tapped, then the list moved and tapped again: nothing changed on screen either time; Android's Button) (picture 013.png)
+looks at the screen: 943; shard 2 of 2 walked 10 of the 20 top-level Settings rows it saw
+72 screenshots, 0 problems: out/report.md
 ```
