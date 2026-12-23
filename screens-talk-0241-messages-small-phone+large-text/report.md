@@ -9,124 +9,128 @@ None.
 
 - `001.png` small-phone+large-text: first open 1
 - `002.png` small-phone+large-text: first open 2
-- `003.png` small-phone+large-text: first open 1
-- `004.png` small-phone+large-text: first open 2
-- `005.png` small-phone+large-text: main screen
-- `006.png` small-phone+large-text: Settings
+- `003.png` small-phone+large-text: first open 3
+- `004.png` small-phone+large-text: Join Plenty Connect
+- `005.png` small-phone+large-text: Join Plenty Connect › why the camera
+  - (Android asked for the camera: Don't allow)
+- `006.png` small-phone+large-text: Join Plenty Connect, the camera refused or none
+  - Join Plenty Connect: Scan and Paste together; backed out to Plenty Connect
+- `007.png` small-phone+large-text: main screen
+- `008.png` small-phone+large-text: Settings
   - (shard 1 of 3: walks Plenty Connect, Backups, Messages, Accounts, Make it yours, Format, About of Settings' 20 rows)
-- `007.png` small-phone+large-text: Settings › Plenty Connect
+- `009.png` small-phone+large-text: Settings › Plenty Connect
   - Plenty Connect: opened Plenty Connect
-- `008.png` small-phone+large-text: Settings › Plenty Connect › Join Plenty Connect
+- `010.png` small-phone+large-text: Settings › Plenty Connect › Join Plenty Connect
   - Join Plenty Connect: opened Join Plenty Connect (walked on its own above), then back
-- `009.png` small-phone+large-text: Settings › Backups
+- `011.png` small-phone+large-text: Settings › Backups
   - Backups: opened Backups
   - Backup folder, Not chosen: opened another app or Android's own screen
-- `010.png` small-phone+large-text: Settings › Backups › How often, Off (over the page)
+- `012.png` small-phone+large-text: Settings › Backups › How often, Off (over the page)
   - How often, Off: opened a dialog
-- `011.png` small-phone+large-text: Settings › Backups › Keep, The newest 7 (a list of 9)
+- `013.png` small-phone+large-text: Settings › Backups › Keep, The newest 7 (a list of 9)
   - Keep, The newest 7: opened a list of 9 choices
-- `012.png` small-phone+large-text: Settings › Backups › Password for backups (switched)
+- `014.png` small-phone+large-text: Settings › Backups › Password for backups (switched)
   - Password for backups: switched, then back
-- `013.png` small-phone+large-text: Settings › Backups › OK (over the page)
+- `015.png` small-phone+large-text: Settings › Backups › OK (over the page)
   - OK: changed the page
   - Back up now, Never: opened another app or Android's own screen
-- `014.png` small-phone+large-text: Settings › Messages
+- `016.png` small-phone+large-text: Settings › Messages
   - Messages: opened Messages
-- `015.png` small-phone+large-text: Settings › Messages › Show character count (switched)
+- `017.png` small-phone+large-text: Settings › Messages › Show character count (switched)
   - Show character count: switched, then back
-- `016.png` small-phone+large-text: Settings › Messages › Use simple characters (switched)
+- `018.png` small-phone+large-text: Settings › Messages › Use simple characters (switched)
   - Use simple characters: switched, then back
-- `017.png` small-phone+large-text: Settings › Messages › Enter key sends (switched)
+- `019.png` small-phone+large-text: Settings › Messages › Enter key sends (switched)
   - Enter key sends: switched, then back
-- `018.png` small-phone+large-text: Settings › Messages › Delivery reports (switched)
+- `020.png` small-phone+large-text: Settings › Messages › Delivery reports (switched)
   - Delivery reports: switched, then back
-- `019.png` small-phone+large-text: Settings › Messages › Send long texts as picture messages (switched)
+- `021.png` small-phone+large-text: Settings › Messages › Send long texts as picture messages (switched)
   - Send long texts as picture messages: switched, then back
-- `020.png` small-phone+large-text: Settings › Messages › Send group texts as picture messages (switched)
+- `022.png` small-phone+large-text: Settings › Messages › Send group texts as picture messages (switched)
   - Send group texts as picture messages: switched, then back
-- `021.png` small-phone+large-text: Settings › Messages › As big as my carrier allows (switched)
+- `023.png` small-phone+large-text: Settings › Messages › As big as my carrier allows (switched)
   - As big as my carrier allows: switched, then back
-- `022.png` small-phone+large-text: Settings › Messages › Message preview, None (over the page)
+- `024.png` small-phone+large-text: Settings › Messages › Message preview, None (over the page)
   - Message preview, None: opened a dialog
-- `023.png` small-phone+large-text: Settings › Messages › On the lock screen, Everything (as the phone's own setting allows) (over the page)
+- `025.png` small-phone+large-text: Settings › Messages › On the lock screen, Everything (as the phone's own setting allows) (over the page)
   - On the lock screen, Everything (as the phone's own setting allows): opened a dialog
-- `024.png` small-phone+large-text: Settings › Messages › Copy button for codes (switched)
+- `026.png` small-phone+large-text: Settings › Messages › Copy button for codes (switched)
   - Copy button for codes: switched, then back
-- `025.png` small-phone+large-text: Settings › Messages › Tidy away codes after a day (switched)
+- `027.png` small-phone+large-text: Settings › Messages › Tidy away codes after a day (switched)
   - Tidy away codes after a day: switched, then back
-- `026.png` small-phone+large-text: Settings › Messages › Offer quick replies (switched)
+- `028.png` small-phone+large-text: Settings › Messages › Offer quick replies (switched)
   - Offer quick replies: switched, then back
-- `027.png` small-phone+large-text: Settings › Messages › Quick replies
+- `029.png` small-phone+large-text: Settings › Messages › Quick replies
   - Quick replies: opened Quick replies
-- `028.png` small-phone+large-text: Settings › Messages › Quick replies › Add (over the page)
+- `030.png` small-phone+large-text: Settings › Messages › Quick replies › Add (over the page)
   - Add: changed the page
-- `029.png` small-phone+large-text: Settings › Messages › Quick replies › On my way, (over the page)
+- `031.png` small-phone+large-text: Settings › Messages › Quick replies › On my way, (over the page)
   - On my way,: opened a dialog
-- `030.png` small-phone+large-text: Settings › Messages › Quick replies › Move down (over the page)
+- `032.png` small-phone+large-text: Settings › Messages › Quick replies › Move down (over the page)
   - Move down: changed the page
-- `031.png` small-phone+large-text: Settings › Messages › Quick replies › Running late, be there soon, (over the page)
+- `033.png` small-phone+large-text: Settings › Messages › Quick replies › Running late, be there soon, (over the page)
   - Running late, be there soon,: opened a dialog
-- `032.png` small-phone+large-text: Settings › Messages › Quick replies › Move up (over the page)
+- `034.png` small-phone+large-text: Settings › Messages › Quick replies › Move up (over the page)
   - Move up: changed the page
-- `033.png` small-phone+large-text: Settings › Messages › Quick replies › Sounds good, (over the page)
+- `035.png` small-phone+large-text: Settings › Messages › Quick replies › Sounds good, (over the page)
   - Sounds good,: opened a dialog
-- `034.png` small-phone+large-text: Settings › Messages › Quick replies › Thanks!, (over the page)
+- `036.png` small-phone+large-text: Settings › Messages › Quick replies › Thanks!, (over the page)
   - Thanks!,: opened a dialog
-- `035.png` small-phone+large-text: Settings › Messages › Archived conversations
+- `037.png` small-phone+large-text: Settings › Messages › Archived conversations
   - Archived conversations: opened Archived conversations
-- `036.png` small-phone+large-text: Settings › Messages › Keep chats archived (switched)
+- `038.png` small-phone+large-text: Settings › Messages › Keep chats archived (switched)
   - Keep chats archived: switched, then back
-- `037.png` small-phone+large-text: Settings › Messages › Use the recycle bin (switched)
+- `039.png` small-phone+large-text: Settings › Messages › Use the recycle bin (switched)
   - Use the recycle bin: switched, then back
-- `038.png` small-phone+large-text: Settings › Accounts
+- `040.png` small-phone+large-text: Settings › Accounts
   - Accounts: opened Accounts
-- `039.png` small-phone+large-text: Settings › Accounts › This phone, 0 shown (over the page)
+- `041.png` small-phone+large-text: Settings › Accounts › This phone, 0 shown (over the page)
   - This phone, 0 shown: changed the page
-- `040.png` small-phone+large-text: Settings › Accounts › This phone, Hidden (over the page)
+- `042.png` small-phone+large-text: Settings › Accounts › This phone, Hidden (over the page)
   - This phone, Hidden: changed the page
-- `041.png` small-phone+large-text: Settings › Accounts › New contacts go to, This phone (over the page)
+- `043.png` small-phone+large-text: Settings › Accounts › New contacts go to, This phone (over the page)
   - New contacts go to, This phone: opened a dialog
-- `042.png` small-phone+large-text: Settings › Make it yours
+- `044.png` small-phone+large-text: Settings › Make it yours
   - Make it yours: opened Make it yours
-- `043.png` small-phone+large-text: Settings › Make it yours › Theme, True black (over the page)
+- `045.png` small-phone+large-text: Settings › Make it yours › Theme, True black (over the page)
   - Theme, True black: opened a dialog
-- `044.png` small-phone+large-text: Settings › Make it yours › App colour (a list of 10)
+- `046.png` small-phone+large-text: Settings › Make it yours › App colour (a list of 10)
   - App colour: opened a list of 10 choices
-- `045.png` small-phone+large-text: Settings › Make it yours › Accent (a list of 10)
+- `047.png` small-phone+large-text: Settings › Make it yours › Accent (a list of 10)
   - Accent: opened a list of 10 choices
-- `046.png` small-phone+large-text: Settings › Make it yours › Same colours in every Plenty app (switched)
+- `048.png` small-phone+large-text: Settings › Make it yours › Same colours in every Plenty app (switched)
   - Same colours in every Plenty app: switched, then back
-- `047.png` small-phone+large-text: Settings › Make it yours › Style, Plenty (over the page)
+- `049.png` small-phone+large-text: Settings › Make it yours › Style, Plenty (over the page)
   - Style, Plenty: opened a dialog
-- `048.png` small-phone+large-text: Settings › Make it yours › Corners, Round (over the page)
+- `050.png` small-phone+large-text: Settings › Make it yours › Corners, Round (over the page)
   - Corners, Round: opened a dialog
-- `049.png` small-phone+large-text: Settings › Make it yours › Spacing, Normal (over the page)
+- `051.png` small-phone+large-text: Settings › Make it yours › Spacing, Normal (over the page)
   - Spacing, Normal: opened a dialog
-- `050.png` small-phone+large-text: Settings › Make it yours › Names under the tabs, Always (over the page)
+- `052.png` small-phone+large-text: Settings › Make it yours › Names under the tabs, Always (over the page)
   - Names under the tabs, Always: opened a dialog
-- `051.png` small-phone+large-text: Settings › Format
+- `053.png` small-phone+large-text: Settings › Format
   - Format: opened Format
-- `052.png` small-phone+large-text: Settings › Format › Units, Region default: Metric (over the page)
+- `054.png` small-phone+large-text: Settings › Format › Units, Region default: Metric (over the page)
   - Units, Region default: Metric: opened a dialog
-- `053.png` small-phone+large-text: Settings › Format › Temperature, Region default: Celsius (°C) (over the page)
+- `055.png` small-phone+large-text: Settings › Format › Temperature, Region default: Celsius (°C) (over the page)
   - Temperature, Region default: Celsius (°C): opened a dialog
-- `054.png` small-phone+large-text: Settings › Format › Currency, Region default: AUD (a list of 9)
+- `056.png` small-phone+large-text: Settings › Format › Currency, Region default: AUD (a list of 9)
   - Currency, Region default: AUD: opened a list of 9 choices
-- `055.png` small-phone+large-text: Settings › Format › Thousands marks, $1,234.00 (over the page)
+- `057.png` small-phone+large-text: Settings › Format › Thousands marks, $1,234.00 (over the page)
   - Thousands marks, $1,234.00: opened a dialog
-- `056.png` small-phone+large-text: Settings › Format › Energy, Region default: Kilojoules (kJ) (over the page)
+- `058.png` small-phone+large-text: Settings › Format › Energy, Region default: Kilojoules (kJ) (over the page)
   - Energy, Region default: Kilojoules (kJ): opened a dialog
-- `057.png` small-phone+large-text: Settings › Format › Date format, Region default: 23/12/2026 (a list of 9)
+- `059.png` small-phone+large-text: Settings › Format › Date format, Region default: 23/12/2026 (a list of 9)
   - Date format, Region default: 23/12/2026: opened a list of 9 choices
-- `058.png` small-phone+large-text: Settings › Format › Time format, Region default: 12-hour (over the page)
+- `060.png` small-phone+large-text: Settings › Format › Time format, Region default: 12-hour (over the page)
   - Time format, Region default: 12-hour: opened a dialog
-- `059.png` small-phone+large-text: Settings › Format › First day of the week, Region default: Monday (over the page)
+- `061.png` small-phone+large-text: Settings › Format › First day of the week, Region default: Monday (over the page)
   - First day of the week, Region default: Monday: opened a dialog
-- `060.png` small-phone+large-text: Settings › About
+- `062.png` small-phone+large-text: Settings › About
   - About: opened About
-- `061.png` small-phone+large-text: Settings › About › App version, 0.24.1 (over the page)
+- `063.png` small-phone+large-text: Settings › About › App version, 0.24.1 (over the page)
   - App version, 0.24.1: changed the page
-- `062.png` small-phone+large-text: Settings › About › Core version, 0.34.2 (over the page)
+- `064.png` small-phone+large-text: Settings › About › Core version, 0.34.2 (over the page)
   - Core version, 0.34.2: changed the page
   - Made by, Plenty Software: opened another app or Android's own screen
   - What's new: opened another app or Android's own screen
