@@ -1,15 +1,26 @@
-# screens-talk-0241-talk-tablet: failure
+# screens-talk-0241-talk-tablet: success
 
-- commit: 00aff6662235748270b82a52d20a3d783993dc4b
+- commit: 1de7619d8370717f8fe59398b9bc89fd172b2bcf
 - ref: talk-0241
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51075444676
-- time: 2026-12-22T15:22:08Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51208657938
+- time: 2026-12-23T02:09:53Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
+> Task :app:writeTalkDebugSigningConfigVersions
+
+> Task :app:packageTalkDebug
+There are no .so files available to package in the APK for armeabi-v7a.
+There are no .so files available to package in the APK for arm64-v8a.
+
+> Task :app:createTalkDebugApkListingFileRedirect
+> Task :app:assembleTalkDebug
+> Task :app:assembleDebug
+> Task :shell:checkDebugAarMetadata
+> Task :shell:stripDebugDebugSymbols NO-SOURCE
 > Task :shell:copyDebugJniLibsProjectAndLocalJars
 > Task :shell:extractDebugAnnotations
 > Task :shell:extractDeepLinksForAarDebug
@@ -21,7 +32,7 @@
 > Task :shell:syncDebugLibJars
 > Task :shell:bundleDebugAar
 > Task :shell:assembleDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1797948058431.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1797986254314.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/plenty-talk/plenty-talk/android/build/reports/problems/problems-report.html
 
@@ -41,20 +52,13 @@ walk: tablet: Settings › Other ways to sync › Sync with another device, Off 
 walk: tablet: Settings › Other ways to sync › Sync through a folder, Off
 walk: tablet: Settings › Other ways to sync › Sync through a folder, Off › Choose folder, None
 walk: tablet: Settings › Other ways to sync › Sync through a folder, Off › Lock the sync files, With the backup password
-walk: tablet: Settings › Other ways to sync › Sync through a folder, Off › Lock the sync files, With the backup password
-PROBLEM: tablet: Settings › Other ways to sync › Sync through a folder, Off › Lock the sync files, With the backup password: did nothing twice (tapped, then the list moved and tapped again: nothing changed on screen either time; Android's Button) (picture 015.png)
 walk: tablet: Settings › Backups
 walk: tablet: Settings › Backups › Backup folder, Not chosen
 walk: tablet: Settings › Backups › How often, Off
 walk: tablet: Settings › Backups › Keep, The newest 7
 walk: tablet: Settings › Backups › Password for backups
-walk: tablet: Settings › Backups › Back up now, Never
 walk: tablet: Settings › Backups › OK
-walk: tablet: Settings › Backups › OK
-PROBLEM: tablet: Settings › Backups › OK: did nothing twice (tapped, then the list moved and tapped again: nothing changed on screen either time; Android's Button) (picture 020.png)
 walk: tablet: Settings › Backups › Back up now, Never
-PROBLEM: tablet: Settings › Backups › Back up now, Never: did nothing twice (tapped, then the list moved and tapped again: nothing changed on screen either time; Android's Button) (picture 021.png)
-walk: tablet: Settings › Backups › Cancel
 walk: tablet: Settings › Tabs
 walk: tablet: Settings › Tabs › Show the Calls tab
 walk: tablet: Settings › Tabs › Show the Messages tab
@@ -110,7 +114,7 @@ walk: tablet: Settings › Format › Temperature, Region default: Celsius (°C)
 walk: tablet: Settings › Format › Currency, Region default: AUD
 walk: tablet: Settings › Format › Thousands marks, $1,234.00
 walk: tablet: Settings › Format › Energy, Region default: Kilojoules (kJ)
-walk: tablet: Settings › Format › Date format, Region default: 22/12/2026
+walk: tablet: Settings › Format › Date format, Region default: 23/12/2026
 walk: tablet: Settings › Format › Time format, Region default: 12-hour
 walk: tablet: Settings › Format › First day of the week, Region default: Monday
 walk: tablet: Settings › Help
@@ -124,10 +128,6 @@ walk: tablet: Settings › Help › How do I keep my things safe?
 walk: tablet: Settings › Help › How do I get updates?
 walk: tablet: Settings › Help › More help on the web
 walk: tablet: Settings › Plenty Software
-looks at the screen: 730; shard 2 of 2 walked 11 of the 22 top-level Settings rows it saw
-81 screenshots, 3 problems: out/report.md
-Every problem found (3, each printed as PROBLEM when found):
-  1. tablet: Settings › Other ways to sync › Sync through a folder, Off › Lock the sync files, With the backup password: did nothing twice (tapped, then the list moved and tapped again: nothing changed on screen either time; Android's Button) (picture 015.png)
-  2. tablet: Settings › Backups › OK: did nothing twice (tapped, then the list moved and tapped again: nothing changed on screen either time; Android's Button) (picture 020.png)
-  3. tablet: Settings › Backups › Back up now, Never: did nothing twice (tapped, then the list moved and tapped again: nothing changed on screen either time; Android's Button) (picture 021.png)
+looks at the screen: 920; shard 2 of 2 walked 11 of the 22 top-level Settings rows it saw
+79 screenshots, 0 problems: out/report.md
 ```
