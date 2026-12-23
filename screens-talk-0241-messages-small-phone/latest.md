@@ -1,15 +1,26 @@
 # screens-talk-0241-messages-small-phone: failure
 
-- commit: 00aff6662235748270b82a52d20a3d783993dc4b
+- commit: 1de7619d8370717f8fe59398b9bc89fd172b2bcf
 - ref: talk-0241
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51075444676
-- time: 2026-12-22T15:34:03Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51208657938
+- time: 2026-12-23T02:24:18Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
+> Task :app:stripTalkDebugDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libc++_shared.so, libplenty_talk.so. Run with --info option to learn more.
+
+> Task :app:validateSigningTalkDebug
+> Task :app:writeTalkDebugAppMetadata
+> Task :app:writeTalkDebugSigningConfigVersions
+
+> Task :app:packageTalkDebug
+There are no .so files available to package in the APK for armeabi-v7a.
+There are no .so files available to package in the APK for arm64-v8a.
+
 > Task :app:createTalkDebugApkListingFileRedirect
 > Task :app:assembleTalkDebug
 > Task :app:assembleDebug
@@ -26,7 +37,7 @@
 > Task :shell:syncDebugLibJars
 > Task :shell:bundleDebugAar
 > Task :shell:assembleDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1797948058431.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1797986254314.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/plenty-talk/plenty-talk/android/build/reports/problems/problems-report.html
 
@@ -46,20 +57,13 @@ walk: small-phone: Settings › Other ways to sync › Sync with another device,
 walk: small-phone: Settings › Other ways to sync › Sync through a folder, Off
 walk: small-phone: Settings › Other ways to sync › Sync through a folder, Off › Choose folder, None
 walk: small-phone: Settings › Other ways to sync › Sync through a folder, Off › Lock the sync files, With the backup password
-walk: small-phone: Settings › Other ways to sync › Sync through a folder, Off › Lock the sync files, With the backup password
-PROBLEM: small-phone: Settings › Other ways to sync › Sync through a folder, Off › Lock the sync files, With the backup password: did nothing twice (tapped, then the list moved and tapped again: nothing changed on screen either time; Android's Button) (picture 013.png)
 walk: small-phone: Settings › Backups
 walk: small-phone: Settings › Backups › Backup folder, Not chosen
 walk: small-phone: Settings › Backups › How often, Off
 walk: small-phone: Settings › Backups › Keep, The newest 7
 walk: small-phone: Settings › Backups › Password for backups
 walk: small-phone: Settings › Backups › OK
-walk: small-phone: Settings › Backups › OK
-PROBLEM: small-phone: Settings › Backups › OK: did nothing twice (tapped, then the list moved and tapped again: nothing changed on screen either time; Android's Button) (picture 018.png)
 walk: small-phone: Settings › Backups › Back up now, Never
-walk: small-phone: Settings › Backups › Back up now, Never
-PROBLEM: small-phone: Settings › Backups › Back up now, Never: did nothing twice (tapped, then the list moved and tapped again: nothing changed on screen either time; Android's Button) (picture 019.png)
-walk: small-phone: Settings › Backups › Cancel
 walk: small-phone: Settings › Tabs
 walk: small-phone: Settings › Tabs › Show the Messages tab
 walk: small-phone: Settings › Tabs › Show the Contacts tab
@@ -111,7 +115,7 @@ walk: small-phone: Settings › Format › Temperature, Region default: Celsius 
 walk: small-phone: Settings › Format › Currency, Region default: AUD
 walk: small-phone: Settings › Format › Thousands marks, $1,234.00
 walk: small-phone: Settings › Format › Energy, Region default: Kilojoules (kJ)
-walk: small-phone: Settings › Format › Date format, Region default: 22/12/2026
+walk: small-phone: Settings › Format › Date format, Region default: 23/12/2026
 walk: small-phone: Settings › Format › Time format, Region default: 12-hour
 walk: small-phone: Settings › Format › First day of the week, Region default: Monday
 walk: small-phone: Settings › Help
@@ -124,10 +128,6 @@ walk: small-phone: Settings › Help › How do I keep my things safe?
 walk: small-phone: Settings › Help › How do I get updates?
 walk: small-phone: Settings › Help › More help on the web
 walk: small-phone: Settings › Plenty Software
-looks at the screen: 751; shard 2 of 2 walked 10 of the 20 top-level Settings rows it saw
-75 screenshots, 3 problems: out/report.md
-Every problem found (3, each printed as PROBLEM when found):
-  1. small-phone: Settings › Other ways to sync › Sync through a folder, Off › Lock the sync files, With the backup password: did nothing twice (tapped, then the list moved and tapped again: nothing changed on screen either time; Android's Button) (picture 013.png)
-  2. small-phone: Settings › Backups › OK: did nothing twice (tapped, then the list moved and tapped again: nothing changed on screen either time; Android's Button) (picture 018.png)
-  3. small-phone: Settings › Backups › Back up now, Never: did nothing twice (tapped, then the list moved and tapped again: nothing changed on screen either time; Android's Button) (picture 019.png)
+looks at the screen: 946; shard 2 of 2 walked 10 of the 20 top-level Settings rows it saw
+73 screenshots, 0 problems: out/report.md
 ```
