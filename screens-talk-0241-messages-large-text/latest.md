@@ -1,15 +1,56 @@
-# screens-talk-0241-messages-large-text: success
+# screens-talk-0241-messages-large-text: failure
 
-- commit: 6605349910c72b7b45df552592aa75d89b97ca7b
+- commit: d324ae20bfdc1646503e13723ab5d8b9e8332520
 - ref: talk-0241
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51244123982
-- time: 2026-12-23T06:32:31Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51276783112
+- time: 2026-12-23T08:09:09Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
+> Task :app:compilePhoneDebugNavigationResources
+> Task :app:mergePhoneDebugResources
+> Task :app:createPhoneDebugCompatibleScreenManifests
+> Task :app:extractDeepLinksPhoneDebug
+
+> Task :app:processPhoneDebugMainManifest
+/home/runner/work/plenty-talk/plenty-talk/android/app/src/main/AndroidManifest.xml:40:9-42 Warning:
+	android:extractNativeLibs should not be specified in this source AndroidManifest.xml file. See https://d.android.com/guide/topics/manifest/application-element#extractNativeLibs for more information.
+The AGP Upgrade Assistant can remove the attribute from the AndroidManifest.xml file and update the build file accordingly. See https://d.android.com/studio/build/agp-upgrade-assistant for more information.
+
+> Task :app:processPhoneDebugManifest
+> Task :app:processPhoneDebugManifestForPackage
+> Task :app:processPhoneDebugResources
+> Task :app:dexBuilderPhoneDebug
+> Task :app:mergeProjectDexPhoneDebug
+> Task :app:mergePhoneDebugJniLibFolders
+> Task :app:mergePhoneDebugNativeLibs
+
+> Task :app:stripPhoneDebugDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libc++_shared.so, libplenty_talk.so. Run with --info option to learn more.
+
+> Task :app:validateSigningPhoneDebug
+> Task :app:writePhoneDebugAppMetadata
+> Task :app:writePhoneDebugSigningConfigVersions
+
+> Task :app:packagePhoneDebug
+There are no .so files available to package in the APK for armeabi-v7a.
+There are no .so files available to package in the APK for arm64-v8a.
+
+> Task :app:createPhoneDebugApkListingFileRedirect
+> Task :app:assemblePhoneDebug
+> Task :app:preTalkDebugBuild UP-TO-DATE
+> Task :app:mergeTalkDebugNativeDebugMetadata NO-SOURCE
+> Task :app:generateTalkDebugResValues
+> Task :app:generateTalkDebugResources
+> Task :app:packageTalkDebugResources
+> Task :app:processTalkDebugNavigationResources
+> Task :app:parseTalkDebugLocalResources
+> Task :app:generateTalkDebugRFile
+> Task :app:compileTalkDebugKotlin NO-SOURCE
+> Task :app:javaPreCompileTalkDebug
 > Task :app:compileTalkDebugJavaWithJavac
 > Task :app:generateTalkDebugAssets UP-TO-DATE
 > Task :app:mergeTalkDebugAssets
@@ -75,7 +116,7 @@ There are no .so files available to package in the APK for arm64-v8a.
 > Task :shell:syncDebugLibJars
 > Task :shell:bundleDebugAar
 > Task :shell:assembleDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798000531031.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798011585613.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/plenty-talk/plenty-talk/android/build/reports/problems/problems-report.html
 
@@ -85,49 +126,8 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 49s
+BUILD SUCCESSFUL in 2m 22s
 172 actionable tasks: 172 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
 screenshots allowed (shared_prefs/Prefs.xml)
-walk: large-text: Settings › Your data
-walk: large-text: Settings › Your data › Choose what to export
-walk: large-text: Settings › Your data › Choose what to import
-walk: large-text: Settings › Your data › Transfer between devices
-walk: large-text: Settings › Your data › Transfer between devices › Save to a folder
-walk: large-text: Settings › Your data › Transfer between devices › Share
-walk: large-text: Settings › Your data › Transfer between devices › Send to a device nearby
-walk: large-text: Settings › Your data › Transfer between devices › From a file
-walk: large-text: Settings › Your data › What's stored
-walk: large-text: Settings › Tabs
-walk: large-text: Settings › Tabs › Show the Messages tab
-walk: large-text: Settings › Tabs › Show the Contacts tab
-walk: large-text: Settings › Tabs › Open on, The tab used last
-walk: large-text: Settings › Blocking and scams
-walk: large-text: Settings › Blocking and scams › Blocked numbers
-walk: large-text: Settings › Blocking and scams › Import blocked numbers
-walk: large-text: Settings › Blocking and scams › Blocked words
-walk: large-text: Settings › Blocking and scams › Blocked words › Block
-walk: large-text: Settings › Blocking and scams › Block numbers not in contacts
-walk: large-text: Settings › Blocking and scams › Block hidden numbers
-walk: large-text: Settings › Blocking and scams › Check calls and texts for scams
-walk: large-text: Settings › Blocking and scams › Send scam numbers to voicemail
-walk: large-text: Settings › Permissions
-walk: large-text: Settings › Permissions › Contacts, Not allowed
-walk: large-text: Settings › Permissions › Texts, Not allowed
-walk: large-text: Settings › Permissions › Notifications, Allowed
-walk: large-text: Settings › Permissions › App permissions
-walk: large-text: Settings › Language and region
-walk: large-text: Settings › Language and region › Language, English
-walk: large-text: Settings › Language and region › Region, As the phone: Australia
-walk: large-text: Settings › Help
-walk: large-text: Settings › Help › How do I make Talk my phone and texting app?
-walk: large-text: Settings › Help › Where are my calls, texts and contacts?
-walk: large-text: Settings › Help › How does the scam check work?
-walk: large-text: Settings › Help › Is it really free? What's the catch?
-walk: large-text: Settings › Help › Do I need a server or an account?
-walk: large-text: Settings › Help › How do I get updates?
-walk: large-text: Settings › Help › How do I keep my things safe?
-walk: large-text: Settings › Help › More help on the web
-looks at the screen: 783; shard 3 of 3 walked 6 of the 20 top-level Settings rows it saw
-36 screenshots, 0 problems: out/report.md
 ```
