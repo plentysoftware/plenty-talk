@@ -1,15 +1,26 @@
-# screens-talk-0241-phone-small-phone: failure
+# screens-talk-0241-phone-small-phone: success
 
-- commit: 00aff6662235748270b82a52d20a3d783993dc4b
+- commit: 1de7619d8370717f8fe59398b9bc89fd172b2bcf
 - ref: talk-0241
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51075444676
-- time: 2026-12-22T15:27:09Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51208657938
+- time: 2026-12-23T02:15:01Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
+> Task :app:compileTalkDebugNavigationResources
+> Task :app:mergeTalkDebugResources
+> Task :app:createTalkDebugCompatibleScreenManifests
+> Task :app:extractDeepLinksTalkDebug
+
+> Task :app:processTalkDebugMainManifest
+/home/runner/work/plenty-talk/plenty-talk/android/app/src/talk/AndroidManifest.xml:30:5-75 Warning:
+	Element uses-permission#android.permission.READ_PHONE_STATE at AndroidManifest.xml:30:5-75 duplicated with element declared at AndroidManifest.xml:6:5-75
+/home/runner/work/plenty-talk/plenty-talk/android/app/src/main/AndroidManifest.xml:40:9-42 Warning:
+	android:extractNativeLibs should not be specified in this source AndroidManifest.xml file. See https://d.android.com/guide/topics/manifest/application-element#extractNativeLibs for more information.
+The AGP Upgrade Assistant can remove the attribute from the AndroidManifest.xml file and update the build file accordingly. See https://d.android.com/studio/build/agp-upgrade-assistant for more information.
 
 > Task :app:processTalkDebugManifest
 /home/runner/work/plenty-talk/plenty-talk/android/app/build/intermediates/merged_manifest/talkDebug/processTalkDebugMainManifest/AndroidManifest.xml:17:5-75 Warning:
@@ -53,7 +64,7 @@ There are no .so files available to package in the APK for arm64-v8a.
 > Task :shell:syncDebugLibJars
 > Task :shell:bundleDebugAar
 > Task :shell:assembleDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1797948058431.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1797986254314.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/plenty-talk/plenty-talk/android/build/reports/problems/problems-report.html
 
@@ -73,20 +84,13 @@ walk: small-phone: Settings › Other ways to sync › Sync with another device,
 walk: small-phone: Settings › Other ways to sync › Sync through a folder, Off
 walk: small-phone: Settings › Other ways to sync › Sync through a folder, Off › Choose folder, None
 walk: small-phone: Settings › Other ways to sync › Sync through a folder, Off › Lock the sync files, With the backup password
-walk: small-phone: Settings › Other ways to sync › Sync through a folder, Off › Lock the sync files, With the backup password
-PROBLEM: small-phone: Settings › Other ways to sync › Sync through a folder, Off › Lock the sync files, With the backup password: did nothing twice (tapped, then the list moved and tapped again: nothing changed on screen either time; Android's Button) (picture 013.png)
 walk: small-phone: Settings › Backups
 walk: small-phone: Settings › Backups › Backup folder, Not chosen
 walk: small-phone: Settings › Backups › How often, Off
 walk: small-phone: Settings › Backups › Keep, The newest 7
 walk: small-phone: Settings › Backups › Password for backups
 walk: small-phone: Settings › Backups › OK
-walk: small-phone: Settings › Backups › OK
-PROBLEM: small-phone: Settings › Backups › OK: did nothing twice (tapped, then the list moved and tapped again: nothing changed on screen either time; Android's Button) (picture 018.png)
 walk: small-phone: Settings › Backups › Back up now, Never
-walk: small-phone: Settings › Backups › Back up now, Never
-PROBLEM: small-phone: Settings › Backups › Back up now, Never: did nothing twice (tapped, then the list moved and tapped again: nothing changed on screen either time; Android's Button) (picture 019.png)
-walk: small-phone: Settings › Backups › Cancel
 walk: small-phone: Settings › Tabs
 walk: small-phone: Settings › Tabs › Show the Calls tab
 walk: small-phone: Settings › Tabs › Show the Contacts tab
@@ -124,10 +128,6 @@ walk: small-phone: Settings › About › Core version, 0.34.2
 walk: small-phone: Settings › About › Made by, Plenty Software
 walk: small-phone: Settings › About › What's new
 walk: small-phone: Settings › About › Privacy
-looks at the screen: 660; shard 2 of 2 walked 10 of the 21 top-level Settings rows it saw
-52 screenshots, 3 problems: out/report.md
-Every problem found (3, each printed as PROBLEM when found):
-  1. small-phone: Settings › Other ways to sync › Sync through a folder, Off › Lock the sync files, With the backup password: did nothing twice (tapped, then the list moved and tapped again: nothing changed on screen either time; Android's Button) (picture 013.png)
-  2. small-phone: Settings › Backups › OK: did nothing twice (tapped, then the list moved and tapped again: nothing changed on screen either time; Android's Button) (picture 018.png)
-  3. small-phone: Settings › Backups › Back up now, Never: did nothing twice (tapped, then the list moved and tapped again: nothing changed on screen either time; Android's Button) (picture 019.png)
+looks at the screen: 856; shard 2 of 2 walked 10 of the 21 top-level Settings rows it saw
+50 screenshots, 0 problems: out/report.md
 ```
