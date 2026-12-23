@@ -308,7 +308,6 @@ None.
   - How do I keep my things safe?: changed the page
 - `073.png` sideways: Settings › Help › How do I get updates? (over the page)
   - How do I get updates?: changed the page
-  - (More help on the web did nothing: the list scrolled up, and it's tapped again)
   - More help on the web: opened another app or Android's own screen
   - Plenty Software: opened another app or Android's own screen
 
