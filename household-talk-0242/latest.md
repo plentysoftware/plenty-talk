@@ -1,9 +1,9 @@
 # household-talk-0242: success
 
-- commit: cc6d3ddd186d36884abc584c0f35c18b92fc6b3c
+- commit: e028d4cb4038dd6723868dfe383562de8240e3aa
 - ref: talk-0242
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51391044160
-- time: 2026-12-23T20:14:16Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51428352133
+- time: 2026-12-23T23:33:23Z
 
 ## Errors
 ```
@@ -128,6 +128,6 @@ walk: normal: Settings › About › Made by, Plenty Software
 walk: normal: Settings › About › What's new
 walk: normal: Settings › About › Privacy
 walk: normal: Settings › Plenty Software
-looks at the screen: 2220; shard 1 of 1 walked 22 of the 22 top-level Settings rows it saw
+looks at the screen: 2238; shard 1 of 1 walked 22 of the 22 top-level Settings rows it saw
 156 screenshots, 0 problems: out-reinstall/report.md
 ```
