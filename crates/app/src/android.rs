@@ -12,6 +12,7 @@ use plenty_shell::texting::{self, Outgoing};
 use plenty_sync::calendar_bridge::Zone as _;
 use serde_json::{json, Map};
 use talk::flavour::Flavour;
+use talk_logic::family_extras::FamilyStore;
 use talk_logic::kept::Kept;
 use talk_logic::{answers, fill, w};
 
@@ -556,6 +557,13 @@ impl AppPhone for Android {
     fn has_permission(&self, permission: &str) -> bool {
         plenty_shell::permission::has(self.0, permission)
     }
+    fn share_extras(&self, done: Box<dyn FnOnce(usize) + Send>) {
+        let p: &'static ShellPhone = self.0;
+        std::thread::spawn(move || {
+            let taken = talk_sync(p).map_or(0, |t| t.exchange_extras());
+            done(taken);
+        });
+    }
     fn need_state(&self, need: plenty_shell::permission::Need) -> plenty_shell::permission::State {
         plenty_shell::permission::state(self.0, need)
     }
@@ -1021,11 +1029,26 @@ const SYNC_FILE: &str = "talk_sync";
 /// Talk, Contacts, Phone and Messages.
 pub(crate) struct TalkSync {
     phone: ShellPhone,
+    /// The same phone, kept for good (the family door's asks need it).
+    fixed: &'static ShellPhone,
     client: std::sync::Arc<plenty_sync::Client>,
     store: plenty_store::Store,
+    /// The family store (TALK-05) in the same store, offered to the other three through the door.
+    extras: plenty_store::extras::OwnedExtras,
     dir: PathBuf,
     restored: std::sync::atomic::AtomicBool,
 }
+
+/// The apps that may use the family store held here (Plenty Core's door: a debug build's `.debug` is left off).
+const EXTRAS_MEMBERS: [&str; 4] = [
+    "org.plentysoftware.talk",
+    "org.plentysoftware.phone",
+    "org.plentysoftware.messages",
+    "org.plentysoftware.contacts",
+];
+
+/// One exchange of colours and call notes with the family store at a time.
+static EXCHANGING: std::sync::Mutex<()> = std::sync::Mutex::new(());
 
 /// How long the answer to "which of the four writes Android's stores" is kept before the others are asked again.
 const HOME_FOR_MS: i64 = 10 * 60 * 1000;
@@ -1034,12 +1057,61 @@ impl TalkSync {
     fn new(p: &ShellPhone) -> Option<TalkSync> {
         let client = client(p)?;
         let dir = p.files()?.join("talk");
+        let shared = std::sync::Arc::new(plenty_store::Store::open(&dir.join("store")).ok()?);
+        let person = client.person_id();
+        let extras = plenty_store::extras::OwnedExtras::new(shared, person.as_deref());
+        // made once (the round's data is kept for good), so the door's asks can hold it
+        let fixed: &'static ShellPhone = Box::leak(Box::new(p.without_screen().ok()?));
         Some(TalkSync {
             phone: p.without_screen().ok()?,
+            fixed,
             client,
             store: plenty_store::Store::open(&dir.join("store")).ok()?,
+            extras,
             dir,
             restored: std::sync::atomic::AtomicBool::new(false),
+        })
+    }
+
+    /// TALK-05: runs `f` with the family store for colours and call notes and the app holding it: the first of the
+    /// four here, in the family's order (Talk, Contacts, Phone, Messages), that holds one; this app's own when none
+    /// before it does. Off the screen's thread (each ask waits up to 5 seconds).
+    fn with_extras<R>(&self, f: impl FnOnce(&str, &dyn FamilyStore) -> R) -> R {
+        let me = flavour(&self.phone);
+        let debug = plenty_shell::phone::package(&self.phone)
+            .unwrap_or_default()
+            .ends_with(".debug");
+        for other in Flavour::HOME_ORDER {
+            if other == me {
+                break;
+            }
+            let pkg = other.package(debug);
+            if let Some(remote) = plenty_shell::family::family_store(self.fixed, &pkg) {
+                return f(&pkg, &remote);
+            }
+        }
+        f(&me.package(debug), &self.extras)
+    }
+
+    /// Whether this app holds the family store (it then syncs it as `talk-extras`).
+    fn holds_extras(&self) -> bool {
+        let me = flavour(&self.phone).package(false);
+        self.with_extras(|host, _| host.trim_end_matches(".debug") == me)
+    }
+
+    /// One exchange of colours and call notes with the family store; how many came here (TALK-05).
+    fn exchange_extras(&self) -> usize {
+        let _one = EXCHANGING.lock().unwrap_or_else(|e| e.into_inner());
+        let p = &self.phone;
+        let book = talk_logic::family_extras::book_from(&Hook(p));
+        self.with_extras(|host, family| {
+            let mut k = kept(p);
+            let (sent, taken) = talk_logic::family_extras::exchange(&mut k, &book, family, host);
+            let _ = k.save();
+            if sent + taken > 0 {
+                p.log(&format!("family store: sent {sent}, took {taken}"));
+            }
+            taken
         })
     }
 
@@ -1100,6 +1172,11 @@ impl TalkSync {
         // scam reports once the server keeps them (its last hello said so); until then they wait here
         if k.get(SYNC_FILE, "server_scam").and_then(|v| v.as_bool()) == Some(true) {
             out.push(talk_logic::kept::coll::SCAM);
+        }
+        // colours and call notes (TALK-05), from the app holding the family store, once the server keeps them
+        let extras = talk_logic::family_extras::COLLECTION;
+        if plenty_sync::extras::collection(&self.client, extras).is_some() && self.holds_extras() {
+            out.push(extras);
         }
         out
     }
@@ -1253,6 +1330,14 @@ impl plenty_sync::round::SyncApp for TalkSync {
         if let Some(st) = &k.store {
             talk_logic::sync::rekey_scam(st, &person);
         }
+        // colours and notes (TALK-05): under the person's id from now on, then the four apps' newest in step, and
+        // into the contacts and calls the scan sends
+        let joined_as = Some(person.as_str()).filter(|id| !id.is_empty());
+        self.extras.set_person(joined_as);
+        let _ = self.extras.rekey(talk_logic::family_extras::COLLECTION);
+        if self.exchange_extras() > 0 {
+            k = kept(p);
+        }
         talk_logic::sync::scan_all_for(&mut k, &Hook(p), self.home());
         Ok(())
     }
@@ -1265,6 +1350,10 @@ impl plenty_sync::round::SyncApp for TalkSync {
             let mut k = kept(p);
             let n = talk_logic::sync::write_back_all_for(&mut k, &Hook(p), self.home());
             p.log(&format!("sync: wrote {n} into the phone's stores"));
+            // what came down (another device's colours and notes, new calls their notes belong to) to the four apps
+            drop(k);
+            self.exchange_extras();
+            let mut k = kept(p);
             // too many deletes at once were held back: the status says so, in words
             let held = talk_logic::sync::held_deletes(&k);
             if let (true, Some(words)) = (held > 0, talk_logic::sync::held_words(&k)) {
@@ -1280,6 +1369,14 @@ impl plenty_sync::round::SyncApp for TalkSync {
     fn left(&self) {
         // shared contacts stay as ordinary private contacts; nothing is in step any more
         let _ = plenty_sync::shared_contacts::forget(&self.client);
+        // colours and notes stay here, on this phone only again
+        self.extras.set_person(None);
+    }
+    fn family_store(&self) -> Option<plenty_sync::family_store::Shared<'_>> {
+        Some(plenty_sync::family_store::Shared {
+            store: &self.extras,
+            members: &EXTRAS_MEMBERS,
+        })
     }
 }
 

@@ -343,6 +343,11 @@ pub trait AppPhone {
     fn need_state(&self, _need: Need) -> NeedState {
         NeedState::NotOnThisPhone
     }
+    /// Puts this app's colours and call notes in step with the other three's through the family store (TALK-05),
+    /// away from the screen; `done` gets how many came here, on any thread.
+    fn share_extras(&self, done: Box<dyn FnOnce(usize) + Send>) {
+        done(0);
+    }
     /// Asks for one need the family's way (Android's own question, or the closest switch, watched until it's back);
     /// `then` gets whether it's allowed, on any thread.
     fn fix_need(&self, _need: Need, then: Box<dyn FnOnce(bool) + Send>) {
@@ -2894,6 +2899,27 @@ fn save(phone: &dyn AppPhone, u: &mut Ui) {
     if u.k.save().is_err() {
         phone.log("kept: couldn't save");
     }
+    share_extras(phone);
+}
+
+/// TALK-05: colours and call notes in step with the other three apps (and, through the one holding the family store,
+/// every device); what came in is read again and drawn.
+fn share_extras(phone: &dyn AppPhone) {
+    phone.share_extras(Box::new(|taken| {
+        if taken == 0 {
+            return;
+        }
+        let _ = slint::invoke_from_event_loop(|| {
+            more::with_app(|w, p, s| {
+                let dir = p.files().unwrap_or_else(std::env::temp_dir).join("talk");
+                s.k = Kept::load(&dir);
+                s.colours = s.k.colours();
+                if w.get_screen() == screen::TABS {
+                    draw_tab(w, p, s);
+                }
+            });
+        });
+    }));
 }
 
 // ---------------------------------------------------------------- Plenty Connect's join screen
@@ -3201,6 +3227,8 @@ pub(crate) fn text_number(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, n:
 /// The app came back to the front: a new intent (a link, a notification, a share while it was open) is followed.
 pub(crate) fn resumed() {
     more::with_app(|win, phone, u| {
+        // another of the four may have changed a colour or a note meanwhile
+        share_extras(phone);
         if let Some(Some(place)) = phone.new_opening() {
             if u.k.opened {
                 go_to(win, phone, u, &place);

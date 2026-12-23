@@ -1198,7 +1198,9 @@ impl RestoreApp for Restore<'_> {
         self.inner.is_here(record, local_id)
     }
     fn restore(&self, record: &SyncRecord) -> Option<String> {
-        if self.is_from_this_phone(&record.id) || record.id.starts_with(&self.prefix) {
+        // the family store's colours and notes are the person's own, the same on every phone (TALK-05)
+        let own = plenty_model::extras::is_extras(&record.c);
+        if own || self.is_from_this_phone(&record.id) || record.id.starts_with(&self.prefix) {
             return self.inner.restore(record);
         }
         let local = from_elsewhere(&record.id)?;
