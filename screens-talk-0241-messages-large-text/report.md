@@ -2,8 +2,7 @@
 
 ## Problems
 
-- large-text: Settings › Backups › OK: did nothing twice (tapped, then the list moved and tapped again: nothing changed on screen either time; Android's Button) (picture 015.png) (shard 1)
-- large-text: Settings › Other ways to sync › Sync through a folder, Off › Lock the sync files, With the backup password: did nothing twice (tapped, then the list moved and tapped again: nothing changed on screen either time; Android's Button) (picture 013.png) (shard 2)
+None.
 
 # Shard 1 of 3
 ## large-text
@@ -32,110 +31,106 @@
   - Keep, The newest 7: opened a list of 9 choices
 - `014.png` large-text: Settings › Backups › Password for backups (switched)
   - Password for backups: switched, then back
-  - (OK did nothing: the list scrolled up, and it's tapped again)
-  - OK: did nothing on screen, twice
-  - PROBLEM: large-text: Settings › Backups › OK: did nothing twice (tapped, then the list moved and tapped again: nothing changed on screen either time; Android's Button) (picture 015.png)
-- `016.png` large-text: Settings › Backups › Cancel (over the page)
-  - Cancel: changed the page
-- `017.png` large-text: Settings › Backups › Back up now, Never (over the page)
-  - Back up now, Never: changed the page
-- `018.png` large-text: Settings › Messages
+- `015.png` large-text: Settings › Backups › OK (over the page)
+  - OK: changed the page
+  - Back up now, Never: opened another app or Android's own screen
+- `016.png` large-text: Settings › Messages
   - Messages: opened Messages
-- `019.png` large-text: Settings › Messages › Show character count (switched)
+- `017.png` large-text: Settings › Messages › Show character count (switched)
   - Show character count: switched, then back
-- `020.png` large-text: Settings › Messages › Use simple characters (switched)
+- `018.png` large-text: Settings › Messages › Use simple characters (switched)
   - Use simple characters: switched, then back
-- `021.png` large-text: Settings › Messages › Enter key sends (switched)
+- `019.png` large-text: Settings › Messages › Enter key sends (switched)
   - Enter key sends: switched, then back
-- `022.png` large-text: Settings › Messages › Delivery reports (switched)
+- `020.png` large-text: Settings › Messages › Delivery reports (switched)
   - Delivery reports: switched, then back
-- `023.png` large-text: Settings › Messages › Send long texts as picture messages (switched)
+- `021.png` large-text: Settings › Messages › Send long texts as picture messages (switched)
   - Send long texts as picture messages: switched, then back
-- `024.png` large-text: Settings › Messages › Send group texts as picture messages (switched)
+- `022.png` large-text: Settings › Messages › Send group texts as picture messages (switched)
   - Send group texts as picture messages: switched, then back
-- `025.png` large-text: Settings › Messages › As big as my carrier allows (switched)
+- `023.png` large-text: Settings › Messages › As big as my carrier allows (switched)
   - As big as my carrier allows: switched, then back
-- `026.png` large-text: Settings › Messages › Message preview, None (over the page)
+- `024.png` large-text: Settings › Messages › Message preview, None (over the page)
   - Message preview, None: opened a dialog
-- `027.png` large-text: Settings › Messages › On the lock screen, Everything (as the phone's own setting allows) (over the page)
+- `025.png` large-text: Settings › Messages › On the lock screen, Everything (as the phone's own setting allows) (over the page)
   - On the lock screen, Everything (as the phone's own setting allows): opened a dialog
-- `028.png` large-text: Settings › Messages › Copy button for codes (switched)
+- `026.png` large-text: Settings › Messages › Copy button for codes (switched)
   - Copy button for codes: switched, then back
-- `029.png` large-text: Settings › Messages › Tidy away codes after a day (switched)
+- `027.png` large-text: Settings › Messages › Tidy away codes after a day (switched)
   - Tidy away codes after a day: switched, then back
-- `030.png` large-text: Settings › Messages › Offer quick replies (switched)
+- `028.png` large-text: Settings › Messages › Offer quick replies (switched)
   - Offer quick replies: switched, then back
-- `031.png` large-text: Settings › Messages › Quick replies
+- `029.png` large-text: Settings › Messages › Quick replies
   - Quick replies: opened Quick replies
-- `032.png` large-text: Settings › Messages › Quick replies › Add (over the page)
+- `030.png` large-text: Settings › Messages › Quick replies › Add (over the page)
   - Add: changed the page
-- `033.png` large-text: Settings › Messages › Quick replies › On my way, (over the page)
+- `031.png` large-text: Settings › Messages › Quick replies › On my way, (over the page)
   - On my way,: opened a dialog
-- `034.png` large-text: Settings › Messages › Quick replies › Move down (over the page)
+- `032.png` large-text: Settings › Messages › Quick replies › Move down (over the page)
   - Move down: changed the page
-- `035.png` large-text: Settings › Messages › Quick replies › Running late, be there soon, (over the page)
+- `033.png` large-text: Settings › Messages › Quick replies › Running late, be there soon, (over the page)
   - Running late, be there soon,: opened a dialog
-- `036.png` large-text: Settings › Messages › Quick replies › Move up (over the page)
+- `034.png` large-text: Settings › Messages › Quick replies › Move up (over the page)
   - Move up: changed the page
-- `037.png` large-text: Settings › Messages › Quick replies › Sounds good, (over the page)
+- `035.png` large-text: Settings › Messages › Quick replies › Sounds good, (over the page)
   - Sounds good,: opened a dialog
-- `038.png` large-text: Settings › Messages › Quick replies › Thanks!, (over the page)
+- `036.png` large-text: Settings › Messages › Quick replies › Thanks!, (over the page)
   - Thanks!,: opened a dialog
-- `039.png` large-text: Settings › Messages › Archived conversations
+- `037.png` large-text: Settings › Messages › Archived conversations
   - Archived conversations: opened Archived conversations
-- `040.png` large-text: Settings › Messages › Keep chats archived (switched)
+- `038.png` large-text: Settings › Messages › Keep chats archived (switched)
   - Keep chats archived: switched, then back
-- `041.png` large-text: Settings › Messages › Use the recycle bin (switched)
+- `039.png` large-text: Settings › Messages › Use the recycle bin (switched)
   - Use the recycle bin: switched, then back
-- `042.png` large-text: Settings › Accounts
+- `040.png` large-text: Settings › Accounts
   - Accounts: opened Accounts
-- `043.png` large-text: Settings › Accounts › This phone, 0 shown (over the page)
+- `041.png` large-text: Settings › Accounts › This phone, 0 shown (over the page)
   - This phone, 0 shown: changed the page
-- `044.png` large-text: Settings › Accounts › This phone, Hidden (over the page)
+- `042.png` large-text: Settings › Accounts › This phone, Hidden (over the page)
   - This phone, Hidden: changed the page
-- `045.png` large-text: Settings › Accounts › New contacts go to, This phone (over the page)
+- `043.png` large-text: Settings › Accounts › New contacts go to, This phone (over the page)
   - New contacts go to, This phone: opened a dialog
-- `046.png` large-text: Settings › Make it yours
+- `044.png` large-text: Settings › Make it yours
   - Make it yours: opened Make it yours
-- `047.png` large-text: Settings › Make it yours › Theme, True black (over the page)
+- `045.png` large-text: Settings › Make it yours › Theme, True black (over the page)
   - Theme, True black: opened a dialog
-- `048.png` large-text: Settings › Make it yours › App colour (a list of 10)
+- `046.png` large-text: Settings › Make it yours › App colour (a list of 10)
   - App colour: opened a list of 10 choices
-- `049.png` large-text: Settings › Make it yours › Accent (a list of 10)
+- `047.png` large-text: Settings › Make it yours › Accent (a list of 10)
   - Accent: opened a list of 10 choices
-- `050.png` large-text: Settings › Make it yours › Same colours in every Plenty app (switched)
+- `048.png` large-text: Settings › Make it yours › Same colours in every Plenty app (switched)
   - Same colours in every Plenty app: switched, then back
-- `051.png` large-text: Settings › Make it yours › Style, Plenty (over the page)
+- `049.png` large-text: Settings › Make it yours › Style, Plenty (over the page)
   - Style, Plenty: opened a dialog
-- `052.png` large-text: Settings › Make it yours › Corners, Round (over the page)
+- `050.png` large-text: Settings › Make it yours › Corners, Round (over the page)
   - Corners, Round: opened a dialog
-- `053.png` large-text: Settings › Make it yours › Spacing, Normal (over the page)
+- `051.png` large-text: Settings › Make it yours › Spacing, Normal (over the page)
   - Spacing, Normal: opened a dialog
-- `054.png` large-text: Settings › Make it yours › Names under the tabs, Always (over the page)
+- `052.png` large-text: Settings › Make it yours › Names under the tabs, Always (over the page)
   - Names under the tabs, Always: opened a dialog
-- `055.png` large-text: Settings › Format
+- `053.png` large-text: Settings › Format
   - Format: opened Format
-- `056.png` large-text: Settings › Format › Units, Region default: Metric (over the page)
+- `054.png` large-text: Settings › Format › Units, Region default: Metric (over the page)
   - Units, Region default: Metric: opened a dialog
-- `057.png` large-text: Settings › Format › Temperature, Region default: Celsius (°C) (over the page)
+- `055.png` large-text: Settings › Format › Temperature, Region default: Celsius (°C) (over the page)
   - Temperature, Region default: Celsius (°C): opened a dialog
-- `058.png` large-text: Settings › Format › Currency, Region default: AUD (a list of 9)
+- `056.png` large-text: Settings › Format › Currency, Region default: AUD (a list of 9)
   - Currency, Region default: AUD: opened a list of 9 choices
-- `059.png` large-text: Settings › Format › Thousands marks, $1,234.00 (over the page)
+- `057.png` large-text: Settings › Format › Thousands marks, $1,234.00 (over the page)
   - Thousands marks, $1,234.00: opened a dialog
-- `060.png` large-text: Settings › Format › Energy, Region default: Kilojoules (kJ) (over the page)
+- `058.png` large-text: Settings › Format › Energy, Region default: Kilojoules (kJ) (over the page)
   - Energy, Region default: Kilojoules (kJ): opened a dialog
-- `061.png` large-text: Settings › Format › Date format, Region default: 22/12/2026 (a list of 9)
-  - Date format, Region default: 22/12/2026: opened a list of 9 choices
-- `062.png` large-text: Settings › Format › Time format, Region default: 12-hour (over the page)
+- `059.png` large-text: Settings › Format › Date format, Region default: 23/12/2026 (a list of 9)
+  - Date format, Region default: 23/12/2026: opened a list of 9 choices
+- `060.png` large-text: Settings › Format › Time format, Region default: 12-hour (over the page)
   - Time format, Region default: 12-hour: opened a dialog
-- `063.png` large-text: Settings › Format › First day of the week, Region default: Monday (over the page)
+- `061.png` large-text: Settings › Format › First day of the week, Region default: Monday (over the page)
   - First day of the week, Region default: Monday: opened a dialog
-- `064.png` large-text: Settings › About
+- `062.png` large-text: Settings › About
   - About: opened About
-- `065.png` large-text: Settings › About › App version, 0.24.1 (over the page)
+- `063.png` large-text: Settings › About › App version, 0.24.1 (over the page)
   - App version, 0.24.1: changed the page
-- `066.png` large-text: Settings › About › Core version, 0.34.2 (over the page)
+- `064.png` large-text: Settings › About › Core version, 0.34.2 (over the page)
   - Core version, 0.34.2: changed the page
   - Made by, Plenty Software: opened another app or Android's own screen
   - What's new: opened another app or Android's own screen
@@ -164,9 +159,8 @@
 - `012.png` large-text: Settings › Other ways to sync › Sync through a folder, Off
   - Sync through a folder, Off: opened Sync through a folder
   - Choose folder, None: opened another app or Android's own screen
-  - (Lock the sync files, With the backup password did nothing: the list scrolled up, and it's tapped again)
-  - Lock the sync files, With the backup password: did nothing on screen, twice
-  - PROBLEM: large-text: Settings › Other ways to sync › Sync through a folder, Off › Lock the sync files, With the backup password: did nothing twice (tapped, then the list moved and tapped again: nothing changed on screen either time; Android's Button) (picture 013.png)
+- `013.png` large-text: Settings › Other ways to sync › Sync through a folder, Off › Lock the sync files, With the backup password (over the page)
+  - Lock the sync files, With the backup password: opened a dialog
 - `014.png` large-text: Settings › Recycle bin
   - Recycle bin: opened Recycle bin
   - Use the recycle bin: already the chosen one: tapped again, nothing to change
@@ -326,10 +320,10 @@
   - Is it really free? What's the catch?: changed the page
 - `034.png` large-text: Settings › Help › Do I need a server or an account? (over the page)
   - Do I need a server or an account?: changed the page
-- `035.png` large-text: Settings › Help › How do I keep my things safe? (over the page)
-  - How do I keep my things safe?: changed the page
-- `036.png` large-text: Settings › Help › How do I get updates? (over the page)
+- `035.png` large-text: Settings › Help › How do I get updates? (over the page)
   - How do I get updates?: changed the page
+- `036.png` large-text: Settings › Help › How do I keep my things safe? (over the page)
+  - How do I keep my things safe?: changed the page
   - More help on the web: opened another app or Android's own screen
 
 # Coverage
@@ -361,7 +355,7 @@ Every page walked (31): rows seen, walked, left on purpose:
 
 - large-text: Settings: 22 seen, 20 walked, 2 left
 - large-text: Settings › Plenty Connect: 2 seen, 1 walked, 1 left
-- large-text: Settings › Backups: 15 seen, 7 walked, 10 left
+- large-text: Settings › Backups: 15 seen, 6 walked, 10 left
 - large-text: Settings › Messages: 17 seen, 16 walked, 1 left
 - large-text: Settings › Messages › Quick replies: 10 seen, 7 walked, 3 left
 - large-text: Settings › Messages › Archived conversations: 1 seen, 0 walked, 1 left
