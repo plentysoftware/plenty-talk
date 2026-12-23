@@ -1,14 +1,211 @@
-# Screens check: 
+# Screens check: org.plentysoftware.messages.debug
 
 ## Problems
 
-- shard 1 of 2 didn't finish (no exit.txt: its job was stopped or its emulator never started)
 - shard 2 of 2 didn't finish (no exit.txt: its job was stopped or its emulator never started)
+- Settings › Other ways to sync: walked by no shard (the shards saw different Settings rows)
+- Settings › Backups: walked by no shard (the shards saw different Settings rows)
+- Settings › Tabs: walked by no shard (the shards saw different Settings rows)
+- Settings › Contacts: walked by no shard (the shards saw different Settings rows)
+- Settings › Accounts: walked by no shard (the shards saw different Settings rows)
+- Settings › Permissions: walked by no shard (the shards saw different Settings rows)
+- Settings › Accessibility: walked by no shard (the shards saw different Settings rows)
+- Settings › Format: walked by no shard (the shards saw different Settings rows)
+- Settings › Help: walked by no shard (the shards saw different Settings rows)
+- Settings › Plenty Software: walked by no shard (the shards saw different Settings rows)
+
+# Shard 1 of 2
+## normal
+
+- `001.png` normal: first open 1
+- `002.png` normal: first open 2
+- `003.png` normal: first open 3
+- `004.png` normal: Join Plenty Connect
+- `005.png` normal: Join Plenty Connect › why the camera
+  - (Android asked for the camera: Don't allow)
+- `006.png` normal: Join Plenty Connect, the camera refused or none
+  - Join Plenty Connect: Scan and Paste together; backed out to Plenty Connect
+- `007.png` normal: main screen
+- `008.png` normal: Settings
+  - (shard 1 of 2: walks Plenty Connect, Your data, Recycle bin, Messages, Blocking and scams, Notifications, Make it yours, Language and region, Privacy and security, About of Settings' 20 rows)
+- `009.png` normal: Settings › Plenty Connect
+  - Plenty Connect: opened Plenty Connect
+- `010.png` normal: Settings › Plenty Connect › Join Plenty Connect
+  - Join Plenty Connect: opened Join Plenty Connect (walked on its own above), then back
+- `011.png` normal: Settings › Your data
+  - Your data: opened Your data
+  - Choose what to export: opened another app or Android's own screen
+  - Choose what to import: opened another app or Android's own screen
+- `012.png` normal: Settings › Your data › Transfer between devices
+  - Transfer between devices: opened Move your data
+  - Save to a folder: opened another app or Android's own screen
+  - Share: opened another app or Android's own screen
+- `013.png` normal: Settings › Your data › Transfer between devices › Send to a device nearby (over the page)
+  - Send to a device nearby: opened a dialog
+  - From a file: opened another app or Android's own screen
+- `014.png` normal: Settings › Your data › What's stored (over the page)
+  - What's stored: opened a dialog
+- `015.png` normal: Settings › Recycle bin
+  - Recycle bin: opened Recycle bin
+  - Use the recycle bin: already the chosen one: tapped again, nothing to change
+- `016.png` normal: Settings › Messages
+  - Messages: opened Messages
+- `017.png` normal: Settings › Messages › Show character count (switched)
+  - Show character count: switched, then back
+- `018.png` normal: Settings › Messages › Use simple characters (switched)
+  - Use simple characters: switched, then back
+- `019.png` normal: Settings › Messages › Enter key sends (switched)
+  - Enter key sends: switched, then back
+- `020.png` normal: Settings › Messages › Delivery reports (switched)
+  - Delivery reports: switched, then back
+- `021.png` normal: Settings › Messages › Send long texts as picture messages (switched)
+  - Send long texts as picture messages: switched, then back
+- `022.png` normal: Settings › Messages › Send group texts as picture messages (switched)
+  - Send group texts as picture messages: switched, then back
+- `023.png` normal: Settings › Messages › As big as my carrier allows (switched)
+  - As big as my carrier allows: switched, then back
+- `024.png` normal: Settings › Messages › Message preview, None (over the page)
+  - Message preview, None: opened a dialog
+- `025.png` normal: Settings › Messages › On the lock screen, Everything (as the phone's own setting allows) (over the page)
+  - On the lock screen, Everything (as the phone's own setting allows): opened a dialog
+- `026.png` normal: Settings › Messages › Copy button for codes (switched)
+  - Copy button for codes: switched, then back
+- `027.png` normal: Settings › Messages › Tidy away codes after a day (switched)
+  - Tidy away codes after a day: switched, then back
+- `028.png` normal: Settings › Messages › Offer quick replies (switched)
+  - Offer quick replies: switched, then back
+- `029.png` normal: Settings › Messages › Quick replies
+  - Quick replies: opened Quick replies
+- `030.png` normal: Settings › Messages › Quick replies › Add (over the page)
+  - Add: changed the page
+- `031.png` normal: Settings › Messages › Quick replies › On my way, (over the page)
+  - On my way,: changed the page
+- `032.png` normal: Settings › Messages › Quick replies › Running late, be there soon, (over the page)
+  - Running late, be there soon,: changed the page
+- `033.png` normal: Settings › Messages › Quick replies › Move down (over the page)
+  - Move down: changed the page
+- `034.png` normal: Settings › Messages › Quick replies › Move up (over the page)
+  - Move up: changed the page
+- `035.png` normal: Settings › Messages › Quick replies › Sounds good, (over the page)
+  - Sounds good,: changed the page
+- `036.png` normal: Settings › Messages › Quick replies › Thanks!, (over the page)
+  - Thanks!,: changed the page
+- `037.png` normal: Settings › Messages › Archived conversations
+  - Archived conversations: opened Archived conversations
+- `038.png` normal: Settings › Messages › Keep chats archived (switched)
+  - Keep chats archived: switched, then back
+- `039.png` normal: Settings › Messages › Use the recycle bin (switched)
+  - Use the recycle bin: switched, then back
+- `040.png` normal: Settings › Blocking and scams
+  - Blocking and scams: opened Blocking and scams
+- `041.png` normal: Settings › Blocking and scams › Blocked numbers
+  - Blocked numbers: opened Blocked numbers
+  - Import blocked numbers: opened another app or Android's own screen
+- `042.png` normal: Settings › Blocking and scams › Blocked words
+  - Blocked words: opened Blocked words
+- `043.png` normal: Settings › Blocking and scams › Blocked words › Block (over the page)
+  - Block: changed the page
+- `044.png` normal: Settings › Blocking and scams › Block numbers not in contacts (switched)
+  - Block numbers not in contacts: switched, then back
+- `045.png` normal: Settings › Blocking and scams › Block hidden numbers (switched)
+  - Block hidden numbers: switched, then back
+- `046.png` normal: Settings › Blocking and scams › Check calls and texts for scams (switched)
+  - Check calls and texts for scams: switched, then back
+- `047.png` normal: Settings › Blocking and scams › Send scam numbers to voicemail (switched)
+  - Send scam numbers to voicemail: switched, then back
+- `048.png` normal: Settings › Notifications
+  - Notifications: opened Notifications
+- `049.png` normal: Settings › Notifications › Sounds for people and groups
+  - Sounds for people and groups: opened Sounds for people and groups
+- `050.png` normal: Settings › Notifications › Muted conversations
+  - Muted conversations: opened Muted conversations
+  - Notification settings: opened another app or Android's own screen
+- `051.png` normal: Settings › Make it yours
+  - Make it yours: opened Make it yours
+- `052.png` normal: Settings › Make it yours › Theme, True black (over the page)
+  - Theme, True black: opened a dialog
+- `053.png` normal: Settings › Make it yours › App colour (a list of 10)
+  - App colour: opened a list of 10 choices
+- `054.png` normal: Settings › Make it yours › Accent (a list of 10)
+  - Accent: opened a list of 10 choices
+- `055.png` normal: Settings › Make it yours › Same colours in every Plenty app (switched)
+  - Same colours in every Plenty app: switched, then back
+- `056.png` normal: Settings › Make it yours › Style, Plenty (over the page)
+  - Style, Plenty: opened a dialog
+- `057.png` normal: Settings › Make it yours › Corners, Round (over the page)
+  - Corners, Round: opened a dialog
+- `058.png` normal: Settings › Make it yours › Spacing, Normal (over the page)
+  - Spacing, Normal: opened a dialog
+- `059.png` normal: Settings › Make it yours › Names under the tabs, Always (over the page)
+  - Names under the tabs, Always: opened a dialog
+- `060.png` normal: Settings › Language and region
+  - Language and region: opened Language and region
+- `061.png` normal: Settings › Language and region › Language, English (over the page)
+  - Language, English: opened a dialog
+- `062.png` normal: Settings › Language and region › Region, As the phone: Australia (a list of 9)
+  - Region, As the phone: Australia: opened a list of 9 choices
+- `063.png` normal: Settings › Privacy and security
+  - Privacy and security: opened Privacy and security
+- `064.png` normal: Settings › Privacy and security › App lock, Off (a list of 16)
+  - App lock, Off: opened a list of 16 choices
+- `065.png` normal: Settings › Privacy and security › Hide from screenshots (switched)
+  - Hide from screenshots: switched, then back
+- `066.png` normal: Settings › About
+  - About: opened About
+- `067.png` normal: Settings › About › App version, 0.24.1 (over the page)
+  - App version, 0.24.1: changed the page
+- `068.png` normal: Settings › About › Core version, 0.34.2 (over the page)
+  - Core version, 0.34.2: changed the page
+  - Made by, Plenty Software: opened another app or Android's own screen
+  - What's new: opened another app or Android's own screen
+  - Privacy: opened another app or Android's own screen
+
+### normal: choices already chosen, tapped again (1)
+
+- normal: Settings › Recycle bin › Use the recycle bin
 
 # Coverage
 
-0 top-level Settings rows, walked by 2 shards:
+20 top-level Settings rows, walked by 2 shards:
 
+- Plenty Connect: shard 1
+- Other ways to sync: shard none
+- Your data: shard 1
+- Backups: shard none
+- Recycle bin: shard 1
+- Tabs: shard none
+- Messages: shard 1
+- Contacts: shard none
+- Blocking and scams: shard 1
+- Accounts: shard none
+- Notifications: shard 1
+- Permissions: shard none
+- Make it yours: shard 1
+- Accessibility: shard none
+- Language and region: shard 1
+- Format: shard none
+- Privacy and security: shard 1
+- Help: shard none
+- About: shard 1
+- Plenty Software: shard none
 
-Every page walked (0): rows seen, walked, left on purpose:
+Every page walked (18): rows seen, walked, left on purpose:
 
+- normal: Settings: 12 seen, 10 walked, 2 left
+- normal: Settings › Plenty Connect: 2 seen, 1 walked, 1 left
+- normal: Settings › Your data: 6 seen, 4 walked, 2 left
+- normal: Settings › Your data › Transfer between devices: 6 seen, 4 walked, 2 left
+- normal: Settings › Recycle bin: 3 seen, 1 walked, 2 left
+- normal: Settings › Messages: 17 seen, 16 walked, 1 left
+- normal: Settings › Messages › Quick replies: 10 seen, 7 walked, 3 left
+- normal: Settings › Messages › Archived conversations: 1 seen, 0 walked, 1 left
+- normal: Settings › Blocking and scams: 8 seen, 7 walked, 1 left
+- normal: Settings › Blocking and scams › Blocked numbers: 1 seen, 0 walked, 1 left
+- normal: Settings › Blocking and scams › Blocked words: 2 seen, 1 walked, 1 left
+- normal: Settings › Notifications: 4 seen, 3 walked, 1 left
+- normal: Settings › Notifications › Sounds for people and groups: 1 seen, 0 walked, 1 left
+- normal: Settings › Notifications › Muted conversations: 1 seen, 0 walked, 1 left
+- normal: Settings › Make it yours: 19 seen, 8 walked, 11 left
+- normal: Settings › Language and region: 12 seen, 2 walked, 10 left
+- normal: Settings › Privacy and security: 19 seen, 2 walked, 17 left
+- normal: Settings › About: 8 seen, 5 walked, 3 left
