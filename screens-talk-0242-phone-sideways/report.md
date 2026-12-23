@@ -291,7 +291,6 @@ None.
 - `050.png` sideways: Settings › About › Core version, 0.34.3 (over the page)
   - Core version, 0.34.3: changed the page
   - Made by, Plenty Software: opened another app or Android's own screen
-  - (What's new did nothing: the list scrolled up, and it's tapped again)
   - What's new: opened another app or Android's own screen
   - Privacy: opened another app or Android's own screen
 
