@@ -576,6 +576,21 @@ impl AppPhone for Android {
     fn has_permission(&self, permission: &str) -> bool {
         plenty_shell::permission::has(self.0, permission)
     }
+    fn lookup_names(&self, numbers: Vec<String>, done: crate::NamesThen) {
+        let p: &'static ShellPhone = self.0;
+        // on its own thread, once the first frame is up
+        plenty_ui::first_frame::after_first_frame(move || {
+            let found = numbers
+                .into_iter()
+                .map(|n| {
+                    let name = rows::query(p, &talk_logic::rows::phone_lookup_query(&n))
+                        .and_then(|r| talk_logic::rows::name_from_lookup(&r));
+                    (n, name)
+                })
+                .collect();
+            done(found);
+        });
+    }
     fn share_extras(&self, done: Box<dyn FnOnce(usize) + Send>) {
         let p: &'static ShellPhone = self.0;
         // on its own thread, once the first frame is up (at once after that)

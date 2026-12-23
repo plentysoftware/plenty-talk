@@ -54,6 +54,9 @@ mod shared_rows;
 mod android;
 
 /// What the screens ask of the phone (the shell on Android).
+/// What [`AppPhone::lookup_names`] hands back: each number asked, with Android's name for it.
+pub type NamesThen = Box<dyn FnOnce(Vec<(String, Option<String>)>) + Send>;
+
 pub trait AppPhone {
     /// The package name (which of the four apps).
     fn package(&self) -> String;
@@ -355,6 +358,11 @@ pub trait AppPhone {
     fn share_extras(&self, done: Box<dyn FnOnce(usize) + Send>) {
         done(0);
     }
+    /// Android's own name for each number (its PhoneLookup, any form of the number), away from the screen; `done` gets
+    /// each number with the name found, on any thread.
+    fn lookup_names(&self, numbers: Vec<String>, done: NamesThen) {
+        done(numbers.into_iter().map(|n| (n, None)).collect());
+    }
     /// Asks for one need the family's way (Android's own question, or the closest switch, watched until it's back);
     /// `then` gets whether it's allowed, on any thread.
     fn fix_need(&self, _need: Need, then: Box<dyn FnOnce(bool) + Send>) {
@@ -547,9 +555,12 @@ fn seed(phone: &dyn AppPhone, u: &mut Ui, sizes: &str) {
     if !phone.package().ends_with(".debug") {
         return;
     }
-    let (c, l) = sizes.split_once(':').unwrap_or((sizes, "0"));
-    let contacts = c.trim().parse::<usize>().unwrap_or(0).min(5000);
-    let calls = l.trim().parse::<usize>().unwrap_or(0).min(5000);
+    let mut parts = sizes
+        .split(':')
+        .map(|x| x.trim().parse::<usize>().unwrap_or(0));
+    let contacts = parts.next().unwrap_or(0).min(5000);
+    let calls = parts.next().unwrap_or(0).min(5000);
+    let texts = parts.next().unwrap_or(0).min(2000);
     let groups = std::collections::BTreeMap::new();
     let mut added = 0;
     for i in 0..contacts {
@@ -593,13 +604,48 @@ fn seed(phone: &dyn AppPhone, u: &mut Ui, sizes: &str) {
         .collect();
     let logged = ops.chunks(500).all(|part| phone.batch("call_log", part));
     u.k.opened = true;
+    // texts (the names check, Talk being the texting app): from the made-up people, each in the +61 form their
+    // contact doesn't use, and from numbers nobody has
+    let text_ops: Vec<plenty_shell::rows::Op> = (0..texts)
+        .map(|i| {
+            let mut v = serde_json::Map::new();
+            let person = (i * 3) % contacts.max(1);
+            let who = if i % 4 == 3 {
+                format!("+614009{i:05}")
+            } else {
+                format!("+614007{person:05}")
+            };
+            v.insert("address".into(), serde_json::json!(who));
+            v.insert(
+                "body".into(),
+                serde_json::json!(format!("Made-up text {i}")),
+            );
+            v.insert("date".into(), serde_json::json!(now - (i as i64) * 600_000));
+            v.insert("read".into(), serde_json::json!(1));
+            v.insert("type".into(), serde_json::json!(1));
+            plenty_shell::rows::Op {
+                op: "insert".into(),
+                uri: "content://sms/inbox".into(),
+                values: v,
+                ..plenty_shell::rows::Op::default()
+            }
+        })
+        .collect();
+    let texted = text_ops.chunks(200).all(|part| phone.batch("sms", part));
     u.k.asked_default = true;
     save(phone, u);
     phone.log(&format!(
-        "seed: {added} contacts, {} calls",
-        if logged { calls } else { 0 }
+        "seed: {added} contacts, {} calls, {} texts",
+        if logged { calls } else { 0 },
+        if texted { texts } else { 0 }
     ));
 }
+
+/// A debug build opened here: the kept copy's contacts are left out and the first load's contacts read fails, so
+/// the contacts come after the messages (the names check's hard case; Android's lookup must name them meanwhile).
+pub const CONTACTS_LATE_PLACE: &str = "test:contacts_late";
+
+static CONTACTS_LATE: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 
 /// What's on screen and what it was built from.
 pub struct Ui {
@@ -631,6 +677,10 @@ pub struct Ui {
     /// Each number's contact (the last nine digits to a place in `contacts`), made once when the contacts are read:
     /// a call list no longer looks through every contact for every row (TF-02).
     by_number: std::collections::HashMap<String, usize>,
+    /// Numbers Android's PhoneLookup named when the contacts read didn't (the last nine digits to the name), kept
+    /// until a later lookup says otherwise; `asked`: those asked since the last good read.
+    looked_up: RefCell<std::collections::HashMap<String, String>>,
+    asked: RefCell<std::collections::HashSet<String>>,
     /// What each tab last drew (its search and chip) and how many rows, so going back to a tab keeps it (TF-03).
     /// Cleared whenever the lists change.
     built: RefCell<[Option<(String, usize)>; 3]>,
@@ -688,6 +738,8 @@ pub struct ListRows {
     pub stamps: std::collections::BTreeMap<String, i64>,
     /// The contacts kept from the last load, unchanged since; `contacts` then holds only the changed ones' rows.
     pub unchanged: Option<Vec<PhoneContact>>,
+    /// How many times Android's contacts couldn't be read in this load (each tried again a moment later).
+    pub failed: usize,
 }
 
 /// How long the screen took (0.23.1, TF-02 and TF-03): something marked (the start, a tab chosen) is logged once the
@@ -744,8 +796,18 @@ mod timing {
         });
     }
 
+    thread_local! {
+        static STARTED: std::cell::Cell<Option<Instant>> = const { std::cell::Cell::new(None) };
+    }
+
+    /// How long since the app started on its window (ms).
+    pub(crate) fn since_start() -> u128 {
+        STARTED.with(|s| s.get().map_or(0, |at| at.elapsed().as_millis()))
+    }
+
     /// The app starting on a window: timed to its first frame.
     pub(crate) fn start() {
+        STARTED.with(|s| s.set(Some(Instant::now())));
         WAITING.with(|w| {
             if let Ok(mut w) = w.try_borrow_mut() {
                 *w = Some(("first frame", Instant::now()));
@@ -782,22 +844,65 @@ pub fn read_rows(
         want,
         ..ListRows::default()
     };
+    // the names check's hard case (a debug build, once): this load's contacts read fails
+    let late = CONTACTS_LATE.swap(false, std::sync::atomic::Ordering::SeqCst);
+    let query = |q: &Query| {
+        if late && q.uri == talk_logic::rows::DATA {
+            None
+        } else {
+            query(q)
+        }
+    };
     if want.contacts {
         r.groups = query(&talk_logic::rows::groups_query()).unwrap_or_default();
         let stamps = query(&talk_logic::rows::contact_stamps_query())
             .map(|rows| talk_logic::rows::stamps_from_rows(&rows))
             .unwrap_or_default();
-        match before.and_then(|b| changed_since(b, &r.groups, &stamps)) {
-            Some((same, ids)) => {
-                if !ids.is_empty() {
-                    let q = talk_logic::rows::contacts_query_for(&ids);
-                    r.contacts = query(&q).unwrap_or_default();
+        // a read that failed (Android's store threw) is no read: it never empties the list (Declan, 24 Dec: names
+        // missing in Messages for a long time)
+        let mut failed = 0;
+        let mut tried = |q: &Query| {
+            for wait in CONTACTS_RETRY_MS {
+                if let Some(rows) = query(q) {
+                    return Some(rows);
                 }
-                r.unchanged = Some(same);
+                failed += 1;
+                std::thread::sleep(std::time::Duration::from_millis(wait));
             }
-            None => r.contacts = query(&talk_logic::rows::contacts_query()).unwrap_or_default(),
+            let rows = query(q);
+            failed += usize::from(rows.is_none());
+            rows
+        };
+        let read = match before.and_then(|b| changed_since(b, &r.groups, &stamps)) {
+            Some((same, ids)) if ids.is_empty() => Some((Vec::new(), Some(same))),
+            Some((same, ids)) => {
+                tried(&talk_logic::rows::contacts_query_for(&ids)).map(|rows| (rows, Some(same)))
+            }
+            None => tried(&talk_logic::rows::contacts_query()).map(|rows| (rows, None)),
+        };
+        r.failed = failed;
+        match read {
+            Some((rows, unchanged)) => {
+                // a stamp only for a contact this read has (or kept): one it missed is read again next time
+                let mut have = talk_logic::rows::contact_ids(&rows);
+                have.extend(unchanged.iter().flatten().map(|c| c.contact.id.clone()));
+                r.stamps = stamps
+                    .into_iter()
+                    .filter(|(id, _)| have.contains(id))
+                    .collect();
+                r.contacts = rows;
+                r.unchanged = unchanged;
+            }
+            None => match before.filter(|b| b.contacts.is_some()) {
+                // the last load's contacts stay, as they were
+                Some(b) => {
+                    r.groups = b.groups.clone();
+                    r.stamps = b.stamps.clone();
+                    r.unchanged = b.contacts.clone();
+                }
+                None => r.want.contacts = false,
+            },
         }
-        r.stamps = stamps;
     }
     if want.calls {
         r.calls = call_log(CALLS_SHOWN);
@@ -809,6 +914,9 @@ pub fn read_rows(
     }
     r
 }
+
+/// A read of Android's contacts that failed is tried again after these waits (ms), then the last list stays.
+const CONTACTS_RETRY_MS: [u64; 2] = [150, 500];
 
 /// More contacts changed than this since the last load: all are read again (one query, not a long list of ids).
 const READ_ONE_BY_ONE: usize = 300;
@@ -1054,6 +1162,13 @@ impl Ui {
     fn name_for(&self, number: &str) -> Option<String> {
         self.contact_for(number)
             .map(|c| c.contact.display(self.k.on("start_name_with_surname")))
+            .or_else(|| self.looked_up_name(number))
+    }
+
+    /// Android's own name for a number no contact here has (see [`ask_names`]).
+    fn looked_up_name(&self, number: &str) -> Option<String> {
+        let d = talk::numbers::digits(number);
+        self.looked_up.try_borrow().ok()?.get(&d).cloned()
     }
 
     /// The contacts changed: what each number leads to is made again, and every tab draws afresh.
@@ -1105,6 +1220,8 @@ impl Ui {
             call_main: String::new(),
             phone,
             by_number: std::collections::HashMap::new(),
+            looked_up: RefCell::default(),
+            asked: RefCell::default(),
             built: RefCell::new(Default::default()),
             loads: Loads::default(),
             first_page: std::cell::Cell::new(true),
@@ -1210,10 +1327,13 @@ fn lists_from_cache(phone: &dyn AppPhone, u: &mut Ui) {
     let Some(dir) = phone.files() else {
         return;
     };
-    let (_, allowed) = want(phone, u);
+    let (_, mut allowed) = want(phone, u);
     if !allowed.contacts && !allowed.calls && !allowed.texts {
         forget_rows(&dir);
         return;
+    }
+    if CONTACTS_LATE.load(std::sync::atomic::Ordering::SeqCst) {
+        allowed.contacts = false;
     }
     let clock = std::time::Instant::now();
     // still in this process (coming back after Back): the lists as they were; else the copy the last load kept
@@ -1272,7 +1392,8 @@ fn load_later(phone: &dyn AppPhone, u: &mut Ui) {
             if let Some(dir) = dir.as_ref().filter(|_| read_any && changed) {
                 keep_lists(dir, &fresh);
             }
-            let _ = slint::invoke_from_event_loop(move || arrived(fresh, clock, quiet));
+            let failed = rows.failed;
+            let _ = slint::invoke_from_event_loop(move || arrived(fresh, clock, quiet, failed));
         }),
     );
 }
@@ -1280,7 +1401,7 @@ fn load_later(phone: &dyn AppPhone, u: &mut Ui) {
 /// A load arrived: taken in and drawn when the tabs are in front (a person's page or a list holds places in the
 /// lists, so it waits until they're closed).
 /// `quiet`: the start's or coming back's load; when it found nothing changed, nothing is drawn again (no row moves).
-fn arrived(fresh: Fresh, clock: std::time::Instant, quiet: bool) {
+fn arrived(fresh: Fresh, clock: std::time::Instant, quiet: bool, failed: usize) {
     let mut slot = Some(fresh);
     more::with_app(|win, phone, u| {
         let s = win.get_screen();
@@ -1315,13 +1436,18 @@ fn arrived(fresh: Fresh, clock: std::time::Instant, quiet: bool) {
             counts.2,
             if same { ", unchanged" } else { "" }
         ));
+        if failed > 0 {
+            phone.log(&format!(
+                "lists: Android's contacts couldn't be read {failed} times in this load (the last list kept if every try failed)"
+            ));
+        }
         if std::mem::take(&mut u.loads.again) {
             load_later(phone, u);
         }
     });
     if let Some(fresh) = slot {
         slint::Timer::single_shot(std::time::Duration::from_millis(400), move || {
-            arrived(fresh, clock, quiet);
+            arrived(fresh, clock, quiet, failed);
         });
     }
 }
@@ -1330,6 +1456,8 @@ fn arrived(fresh: Fresh, clock: std::time::Instant, quiet: bool) {
 fn take_lists(u: &mut Ui, fresh: Fresh) {
     if let Some(list) = fresh.contacts {
         keep_contacts(u, list);
+        // a good read: a number still without a name is asked again
+        u.asked.borrow_mut().clear();
     }
     if let Some(lines) = fresh.lines {
         u.lines = lines;
@@ -1368,7 +1496,9 @@ pub(crate) fn short_name(u: &Ui, c: &PhoneContact) -> String {
 impl Ui {
     /// A number's contact as lists show them (DA-02), if it's someone's.
     fn short_for(&self, number: &str) -> Option<String> {
-        self.contact_for(number).map(|c| short_name(self, c))
+        self.contact_for(number)
+            .map(|c| short_name(self, c))
+            .or_else(|| self.looked_up_name(number))
     }
 }
 
@@ -1505,6 +1635,73 @@ fn build_others(win: &TalkWindow, phone: &dyn AppPhone, u: &Ui, page: usize) {
         };
         if page == usize::MAX {
             remember(u, i as usize, CHOSEN_KEY.into(), n);
+        }
+    }
+}
+
+/// The most numbers one lookup asks Android about.
+const LOOKUP_AT_MOST: usize = 300;
+
+/// A conversation's number that no contact here has is looked up with Android's PhoneLookup, away from the screen, so
+/// a contacts read that failed or missed someone never leaves a bare number where Android knows the name (Declan, 24
+/// Dec: Messages showed only numbers, sometimes for a long time). What it finds is drawn at once.
+fn ask_names(phone: &dyn AppPhone, u: &Ui) {
+    if !u.f.texting() {
+        return;
+    }
+    let Ok(mut asked) = u.asked.try_borrow_mut() else {
+        return;
+    };
+    let mut numbers: Vec<String> = Vec::new();
+    for n in u.convs.iter().flat_map(|c| c.numbers.iter()) {
+        let d = talk::numbers::digits(n);
+        if d.is_empty() || u.contact_for(n).is_some() || asked.contains(&d) {
+            continue;
+        }
+        asked.insert(d);
+        numbers.push(n.clone());
+        if numbers.len() >= LOOKUP_AT_MOST {
+            break;
+        }
+    }
+    if numbers.is_empty() {
+        return;
+    }
+    phone.lookup_names(
+        numbers,
+        Box::new(|found| {
+            let _ = slint::invoke_from_event_loop(move || {
+                more::with_app(|win, phone, u| took_names(win, phone, u, found));
+            });
+        }),
+    );
+}
+
+/// What Android's lookup found: kept, and the tabs drawn again if a name changed.
+fn took_names(
+    win: &TalkWindow,
+    phone: &dyn AppPhone,
+    u: &mut Ui,
+    found: Vec<(String, Option<String>)>,
+) {
+    let mut changed = 0;
+    if let Ok(mut names) = u.looked_up.try_borrow_mut() {
+        for (number, name) in found {
+            let d = talk::numbers::digits(&number);
+            let was = match &name {
+                Some(n) => names.insert(d, n.clone()),
+                None => names.remove(&d),
+            };
+            if was != name {
+                changed += 1;
+            }
+        }
+    }
+    phone.log(&format!("names: {changed} found by Android's lookup"));
+    if changed > 0 {
+        u.forget_built();
+        if win.get_screen() == screen::TABS {
+            draw_tab(win, phone, u);
         }
     }
 }
@@ -1740,6 +1937,43 @@ fn draw_tab(win: &TalkWindow, phone: &dyn AppPhone, u: &Ui) {
     if page == usize::MAX && u.tabs.len() > 1 {
         timing::others_after_frame();
     }
+    ask_names(phone, u);
+    if page == usize::MAX && tab == TalkTab::Messages {
+        check_names(phone, u);
+    }
+}
+
+/// The Screens and phone check (a debug build only): the Messages tab as drawn, its rows showing a bare number, and
+/// how many of those Android has a name for (it must be none). Logged as "check: names in Messages: …".
+fn check_names(phone: &dyn AppPhone, u: &Ui) {
+    if !phone.package().ends_with(".debug") {
+        return;
+    }
+    let rows = u.convs.len();
+    let bare: Vec<String> = u
+        .convs
+        .iter()
+        .flat_map(|c| c.numbers.iter())
+        .filter(|n| !talk::numbers::digits(n).is_empty() && u.short_for(n).is_none())
+        .take(LOOKUP_AT_MOST)
+        .cloned()
+        .collect();
+    let at = timing::since_start();
+    let count = bare.len();
+    phone.lookup_names(
+        bare,
+        Box::new(move |found| {
+            let known = found.iter().filter(|(_, name)| name.is_some()).count();
+            let _ = slint::invoke_from_event_loop(move || {
+                more::with_app(|_win, phone, _u| {
+                    phone.log(&format!(
+                        "check: names in Messages: {rows} conversations, {count} bare numbers, {known} of them \
+                         named by Android ({at} ms after the start)"
+                    ));
+                });
+            });
+        }),
+    );
 }
 
 /// The Messages tab's rows for a search and chip: `page` of them at most.
@@ -3658,6 +3892,10 @@ pub fn run(win: &TalkWindow, phone: Rc<dyn AppPhone>, opened: Option<String>) {
         if let Some(sizes) = opened.as_deref().and_then(|p| p.strip_prefix(SEED_PLACE)) {
             seed(phone.as_ref(), &mut s, sizes);
         }
+        if opened.as_deref() == Some(CONTACTS_LATE_PLACE) && phone.package().ends_with(".debug") {
+            CONTACTS_LATE.store(true, std::sync::atomic::Ordering::SeqCst);
+            phone.log("test: the contacts come after the messages");
+        }
         if !s.k.opened {
             first_open_words(win, f);
             win.set_screen(screen::FIRST);
@@ -4814,9 +5052,24 @@ mod tests {
         before: Option<&Fresh>,
         asked: &RefCell<Vec<(String, usize)>>,
     ) -> Fresh {
+        load_failing(rows, stamps, before, asked, &std::cell::Cell::new(0))
+    }
+
+    /// [`load`], with the next `fails` reads of the contacts' rows failing (Android's store threw).
+    fn load_failing(
+        rows: &ListRows,
+        stamps: &Stamps,
+        before: Option<&Fresh>,
+        asked: &RefCell<Vec<(String, usize)>>,
+        fails: &std::cell::Cell<usize>,
+    ) -> Fresh {
         use serde_json::json;
         let query = |q: &Query| {
             asked.borrow_mut().push((q.uri.clone(), q.args.len()));
+            if q.uri == talk_logic::rows::DATA && fails.get() > 0 {
+                fails.set(fails.get() - 1);
+                return None;
+            }
             Some(match q.uri.as_str() {
                 talk_logic::rows::CONTACTS => stamps
                     .iter()
@@ -4910,6 +5163,54 @@ mod tests {
         assert_eq!(by_id(&third).len(), 4999);
         assert!(by_id(&third).iter().any(|c| c.contact.given == "Jo"));
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// Declan, 24 Dec: Messages sometimes showed only numbers, the names coming in a long time later. A contacts read
+    /// that failed emptied the list (and the kept copy), and a contact a read missed was never read again.
+    #[test]
+    fn a_failed_contacts_read_never_empties_the_list() {
+        let rows = made_up(50, 5);
+        let mut stamps: Stamps = (1..=50).map(|i| (i.to_string(), 100)).collect();
+        let asked = RefCell::new(Vec::new());
+        let first = load(&rows, &stamps, None, &asked);
+        assert_eq!(first.contacts.as_ref().map(Vec::len), Some(50));
+        // one contact changed, and every try at reading it fails: the last list stays, stamps and all
+        stamps.insert("9".into(), 200);
+        let fails = std::cell::Cell::new(10);
+        let kept = load_failing(&rows, &stamps, Some(&first), &asked, &fails);
+        assert_eq!(kept.contacts, first.contacts);
+        assert_eq!(
+            kept.stamps, first.stamps,
+            "the changed one is read next time"
+        );
+        // nothing to fall back on: no list at all, rather than an empty one
+        let fails = std::cell::Cell::new(10);
+        let none = load_failing(&rows, &stamps, None, &asked, &fails);
+        assert_eq!(none.contacts, None);
+        // one failure: tried again a moment later, and read
+        let fails = std::cell::Cell::new(1);
+        let again = load_failing(&rows, &stamps, None, &asked, &fails);
+        assert_eq!(again.contacts.as_ref().map(Vec::len), Some(50));
+        assert_eq!(fails.get(), 0);
+    }
+
+    #[test]
+    fn a_contact_a_read_missed_is_read_again() {
+        let rows = made_up(50, 5);
+        let stamps: Stamps = (1..=50).map(|i| (i.to_string(), 100)).collect();
+        let asked = RefCell::new(Vec::new());
+        // Android's rows came without contact 7 (it changed while they were read)
+        let mut short = rows.clone();
+        short
+            .contacts
+            .retain(|r| r.get("contact_id") != Some(&serde_json::json!("7")));
+        let first = load(&short, &stamps, None, &asked);
+        assert_eq!(first.contacts.as_ref().map(Vec::len), Some(49));
+        assert!(!first.stamps.contains_key("7"), "no stamp for one not read");
+        let second = load(&rows, &stamps, Some(&first), &asked);
+        let contacts = second.contacts.unwrap_or_default();
+        assert_eq!(contacts.len(), 50);
+        assert!(contacts.iter().any(|c| c.contact.id == "7"));
     }
 
     #[test]

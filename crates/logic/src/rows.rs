@@ -104,6 +104,39 @@ pub fn stamps_from_rows(rows: &[Row]) -> BTreeMap<String, i64> {
         .collect()
 }
 
+/// Android's lookup of a number's contact (its own matching: any form of the number).
+pub const PHONE_LOOKUP: &str = "content://com.android.contacts/phone_lookup";
+
+/// The query for the contact a number belongs to, as Android matches it ([`name_from_lookup`] reads its rows).
+pub fn phone_lookup_query(number: &str) -> Query {
+    let mut encoded = String::new();
+    for b in number.trim().bytes() {
+        if b.is_ascii_alphanumeric() || b"-_.~".contains(&b) {
+            encoded.push(char::from(b));
+        } else {
+            encoded.push_str(&format!("%{b:02X}"));
+        }
+    }
+    Query::new(&format!("{PHONE_LOOKUP}/{encoded}"))
+        .columns(&["display_name"])
+        .max(1)
+}
+
+/// The name [`phone_lookup_query`] found, if any.
+pub fn name_from_lookup(rows: &[Row]) -> Option<String> {
+    rows.first()
+        .map(|r| s(r, "display_name"))
+        .filter(|n| !n.trim().is_empty())
+}
+
+/// The contacts [`contacts_query`]'s rows are about (their `contact_id`s).
+pub fn contact_ids(rows: &[Row]) -> std::collections::BTreeSet<String> {
+    rows.iter()
+        .map(|r| s(r, "contact_id"))
+        .filter(|id| !id.is_empty())
+        .collect()
+}
+
 /// The query for the groups.
 pub fn groups_query() -> Query {
     Query::new(GROUPS)
@@ -975,6 +1008,24 @@ pub fn birthdays(contacts: &[PhoneContact]) -> Vec<(String, String)> {
 
 #[cfg(test)]
 mod tests {
+
+    #[test]
+    fn a_number_is_looked_up_as_android_takes_it() {
+        let q = phone_lookup_query(" +61 400 700 001 ");
+        assert_eq!(
+            q.uri,
+            "content://com.android.contacts/phone_lookup/%2B61%20400%20700%20001"
+        );
+        assert_eq!(q.columns, vec!["display_name".to_string()]);
+        let mut r = Row::new();
+        r.insert("display_name".into(), json!("Sam Testperson1"));
+        assert_eq!(name_from_lookup(&[r]).as_deref(), Some("Sam Testperson1"));
+        assert_eq!(name_from_lookup(&[]), None);
+        let mut ids = Row::new();
+        ids.insert("contact_id".into(), json!(7));
+        assert!(contact_ids(&[ids]).contains("7"));
+    }
+
     use super::*;
 
     #[test]
