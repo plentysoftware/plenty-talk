@@ -6,7 +6,8 @@ use crate::numbers;
 use crate::records::call_type;
 
 /// One call in the list.
-#[derive(Debug, Clone, PartialEq, Eq, Default)]
+#[derive(Debug, Clone, PartialEq, Eq, Default, serde::Serialize, serde::Deserialize)]
+#[serde(default)]
 pub struct Row {
     /// The call log's id.
     pub id: String,
@@ -27,7 +28,8 @@ pub struct Row {
 }
 
 /// A line in Calls: the newest call and the ones grouped under it (itself first), newest first.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Default, serde::Serialize, serde::Deserialize)]
+#[serde(default)]
 pub struct Group {
     /// Every call in the line.
     pub calls: Vec<Row>,

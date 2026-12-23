@@ -24,6 +24,7 @@ plenty-model = { path = "../../plenty-core/crates/plenty-model" }
 plenty-sync = { path = "../../plenty-core/crates/plenty-sync", default-features = false }
 # Transfer between devices: Send to a device nearby and Scan another device's code (Plenty Core's lan)
 plenty-backup = { path = "../../plenty-core/crates/plenty-backup" }
+serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1", features = ["preserve_order"] }
 slint = { path = "../../../slint/api/rs/slint", default-features = false, features = ["std", "compat-1-2", "backend-android-activity-06", "accessibility", "renderer-femtovg"] }
 
@@ -46,7 +47,9 @@ panic = "deny"
 indexing_slicing = "deny"
 
 [profile.release]
-opt-level = "z"
+# Talk 0.24.2 (Declan: "still slow to load"): built for speed, not size ("z" before). The start reads the kept lists
+# (serde_json) and draws the first frame on one thread; size-built code took noticeably longer at both.
+opt-level = 3
 lto = true
 codegen-units = 1
 panic = "abort"
