@@ -1,15 +1,19 @@
-# screens-talk-0241-phone-dark: failure
+# screens-talk-0241-phone-dark: success
 
-- commit: 00aff6662235748270b82a52d20a3d783993dc4b
+- commit: 1de7619d8370717f8fe59398b9bc89fd172b2bcf
 - ref: talk-0241
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51075444676
-- time: 2026-12-22T15:31:12Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51208657938
+- time: 2026-12-23T02:20:26Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
+> Task :app:mapTalkDebugSourceSetPaths
+> Task :app:compileTalkDebugNavigationResources
+> Task :app:mergeTalkDebugResources
+> Task :app:createTalkDebugCompatibleScreenManifests
 > Task :app:extractDeepLinksTalkDebug
 
 > Task :app:processTalkDebugMainManifest
@@ -61,7 +65,7 @@ There are no .so files available to package in the APK for arm64-v8a.
 > Task :shell:syncDebugLibJars
 > Task :shell:bundleDebugAar
 > Task :shell:assembleDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1797948058431.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1797986254314.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/plenty-talk/plenty-talk/android/build/reports/problems/problems-report.html
 
@@ -81,8 +85,6 @@ walk: dark: Settings › Other ways to sync › Sync with another device, Off �
 walk: dark: Settings › Other ways to sync › Sync through a folder, Off
 walk: dark: Settings › Other ways to sync › Sync through a folder, Off › Choose folder, None
 walk: dark: Settings › Other ways to sync › Sync through a folder, Off › Lock the sync files, With the backup password
-walk: dark: Settings › Other ways to sync › Sync through a folder, Off › Lock the sync files, With the backup password
-PROBLEM: dark: Settings › Other ways to sync › Sync through a folder, Off › Lock the sync files, With the backup password: did nothing twice (tapped, then the list moved and tapped again: nothing changed on screen either time; Android's Button) (picture 013.png)
 walk: dark: Settings › Backups
 walk: dark: Settings › Backups › Backup folder, Not chosen
 walk: dark: Settings › Backups › How often, Off
@@ -126,8 +128,6 @@ walk: dark: Settings › About › Core version, 0.34.2
 walk: dark: Settings › About › Made by, Plenty Software
 walk: dark: Settings › About › What's new
 walk: dark: Settings › About › Privacy
-looks at the screen: 648; shard 2 of 2 walked 10 of the 21 top-level Settings rows it saw
-50 screenshots, 1 problems: out/report.md
-Every problem found (1, each printed as PROBLEM when found):
-  1. dark: Settings › Other ways to sync › Sync through a folder, Off › Lock the sync files, With the backup password: did nothing twice (tapped, then the list moved and tapped again: nothing changed on screen either time; Android's Button) (picture 013.png)
+looks at the screen: 853; shard 2 of 2 walked 10 of the 21 top-level Settings rows it saw
+49 screenshots, 0 problems: out/report.md
 ```
