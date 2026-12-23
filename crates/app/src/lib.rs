@@ -75,12 +75,19 @@ pub trait AppPhone {
     fn call_log(&self, max: i32) -> String;
     /// Reads the rows behind the three lists and hands them to `done`. On a phone this runs on a thread of its own,
     /// never the screen's (0.23.1, TF-01 to TF-03: 2,000 calls and 1,500 contacts read on the screen's thread froze it
-    /// for seconds, long enough for Android's "isn't responding"). Here, at once.
-    fn read_lists_later(&self, want: Want, done: Box<dyn FnOnce(ListRows) + Send>) {
+    /// for seconds, long enough for Android's "isn't responding"). Here, at once. `before`: what the last load made,
+    /// so only the contacts changed since are read again.
+    fn read_lists_later(
+        &self,
+        want: Want,
+        before: Option<Fresh>,
+        done: Box<dyn FnOnce(ListRows) + Send>,
+    ) {
         done(read_rows(
             &|q: &Query| self.query(q),
             &|max: i32| self.call_log(max),
             want,
+            before.as_ref(),
         ));
     }
     /// The calls now.
@@ -638,6 +645,8 @@ pub struct Ui {
 struct Loads {
     /// A load is on its way.
     busy: bool,
+    /// The next load is the start's or coming back's: when it finds nothing changed, nothing is drawn again.
+    quiet: bool,
     /// Another was asked for meanwhile: one more follows.
     again: bool,
     /// When the last one was asked for (ms), and the permissions it had (contacts, calls, texts).
@@ -675,6 +684,10 @@ pub struct ListRows {
     pub convs: Vec<Row>,
     /// The texts not read yet (their conversation only): the unread counts.
     pub unread: Vec<Row>,
+    /// Each contact's id and when it last changed (empty when Android didn't say).
+    pub stamps: std::collections::BTreeMap<String, i64>,
+    /// The contacts kept from the last load, unchanged since; `contacts` then holds only the changed ones' rows.
+    pub unchanged: Option<Vec<PhoneContact>>,
 }
 
 /// How long the screen took (0.23.1, TF-02 and TF-03): something marked (the start, a tab chosen) is logged once the
@@ -740,6 +753,7 @@ pub fn read_rows(
     query: &dyn Fn(&Query) -> Option<Vec<Row>>,
     call_log: &dyn Fn(i32) -> String,
     want: Want,
+    before: Option<&Fresh>,
 ) -> ListRows {
     let mut r = ListRows {
         want,
@@ -747,7 +761,20 @@ pub fn read_rows(
     };
     if want.contacts {
         r.groups = query(&talk_logic::rows::groups_query()).unwrap_or_default();
-        r.contacts = query(&talk_logic::rows::contacts_query()).unwrap_or_default();
+        let stamps = query(&talk_logic::rows::contact_stamps_query())
+            .map(|rows| talk_logic::rows::stamps_from_rows(&rows))
+            .unwrap_or_default();
+        match before.and_then(|b| changed_since(b, &r.groups, &stamps)) {
+            Some((same, ids)) => {
+                if !ids.is_empty() {
+                    let q = talk_logic::rows::contacts_query_for(&ids);
+                    r.contacts = query(&q).unwrap_or_default();
+                }
+                r.unchanged = Some(same);
+            }
+            None => r.contacts = query(&talk_logic::rows::contacts_query()).unwrap_or_default(),
+        }
+        r.stamps = stamps;
     }
     if want.calls {
         r.calls = call_log(CALLS_SHOWN);
@@ -760,12 +787,47 @@ pub fn read_rows(
     r
 }
 
-/// The lists made from the rows (on the loading thread too): `None` for one that wasn't read.
-#[derive(Clone)]
+/// More contacts changed than this since the last load: all are read again (one query, not a long list of ids).
+const READ_ONE_BY_ONE: usize = 300;
+
+/// The contacts a load keeps from the last one (`before`), and the ids of those to read again; `None`: read them all
+/// (nothing to start from, Android didn't say when each changed, the groups changed, or too many changed).
+fn changed_since(
+    before: &Fresh,
+    groups: &[Row],
+    now: &std::collections::BTreeMap<String, i64>,
+) -> Option<(Vec<PhoneContact>, Vec<String>)> {
+    let kept = before.contacts.as_ref()?;
+    if now.is_empty() || before.stamps.is_empty() || before.groups != groups {
+        return None;
+    }
+    let ids: std::collections::BTreeSet<&String> = now
+        .iter()
+        .filter(|(id, at)| before.stamps.get(*id) != Some(*at))
+        .map(|(id, _)| id)
+        .collect();
+    if ids.len() > READ_ONE_BY_ONE {
+        return None;
+    }
+    let same = kept
+        .iter()
+        .filter(|c| now.contains_key(&c.contact.id) && !ids.contains(&c.contact.id))
+        .cloned()
+        .collect();
+    Some((same, ids.into_iter().cloned().collect()))
+}
+
+/// The lists made from the rows (on the loading thread too): `None` for one that wasn't read. Kept whole for the next
+/// start (0.24.2: typed, so reading it back takes milliseconds; Android's raw rows took 2 s with 5,237 contacts).
+#[derive(Debug, Clone, Default, PartialEq, serde::Serialize, serde::Deserialize)]
+#[serde(default)]
 pub struct Fresh {
     contacts: Option<Vec<PhoneContact>>,
     lines: Option<Vec<talk::calls::Group>>,
     convs: Option<Vec<Conversation>>,
+    /// The groups' rows and each contact's last change, as read with `contacts`: the next load reads only what changed.
+    groups: Vec<Row>,
+    stamps: std::collections::BTreeMap<String, i64>,
 }
 
 /// Makes the lists from their rows. `offset`: the time zone's (ms); `group`: "Group calls in a row".
@@ -773,7 +835,9 @@ pub fn fresh_from(rows: &ListRows, offset: i64, group: bool) -> Fresh {
     Fresh {
         contacts: rows.want.contacts.then(|| {
             let groups = talk_logic::rows::groups_from_rows(&rows.groups);
-            talk_logic::rows::contacts_from_rows(&rows.contacts, &groups)
+            let mut list = rows.unchanged.clone().unwrap_or_default();
+            list.extend(talk_logic::rows::contacts_from_rows(&rows.contacts, &groups));
+            list
         }),
         lines: rows.want.calls.then(|| {
             let calls = talk_logic::rows::calls_from_log(&rows.calls, |ms| civil(ms + offset).0);
@@ -784,6 +848,8 @@ pub fn fresh_from(rows: &ListRows, offset: i64, group: bool) -> Fresh {
             talk_logic::rows::count_unread(&mut c, &rows.unread);
             c
         }),
+        groups: rows.groups.clone(),
+        stamps: rows.stamps.clone(),
     }
 }
 
@@ -791,108 +857,61 @@ pub fn fresh_from(rows: &ListRows, offset: i64, group: bool) -> Fresh {
 /// at once, without reading the kept copy again.
 static LAST_LISTS: std::sync::Mutex<Option<Fresh>> = std::sync::Mutex::new(None);
 
-/// The copy of the lists' rows kept for the next start's first frame (the app's own private folder).
+/// 0.24.1's copy of Android's raw rows (taken away once the typed copy is written).
 const LISTS_CACHE: &str = "lists-cache.json";
 
-/// The rows as kept: an empty column (null) is left out, as the lists read a missing one the same way (most of a
-/// contact's data columns are empty, so the copy is much smaller and quicker to read at the start).
-fn rows_value(rows: &[Row]) -> serde_json::Value {
-    let kept = |r: &Row| {
-        let r = r.iter().filter(|(_, v)| !v.is_null());
-        serde_json::Value::Object(r.map(|(k, v)| (k.clone(), v.clone())).collect())
+/// The lists kept for the next start's first frame (the app's own private folder): [`Fresh`] whole, typed.
+const LISTS_KEPT: &str = "lists-kept.json";
+
+#[derive(serde::Serialize, serde::Deserialize)]
+struct KeptLists {
+    v: u32,
+    lists: Fresh,
+}
+
+/// Keeps the lists for the next start (written whole, then moved into place, so a half-written copy is never read).
+pub fn keep_lists(dir: &std::path::Path, lists: &Fresh) {
+    let kept = KeptLists {
+        v: 2,
+        lists: lists.clone(),
     };
-    serde_json::Value::Array(rows.iter().map(kept).collect())
-}
-
-/// The rows under `key`, taken out of the kept copy (not copied: the start's first frame waits for them).
-fn value_rows(v: &mut serde_json::Value, key: &str) -> Vec<Row> {
-    match v.get_mut(key).map(serde_json::Value::take) {
-        Some(serde_json::Value::Array(a)) => a
-            .into_iter()
-            .filter_map(|x| match x {
-                serde_json::Value::Object(r) => Some(r),
-                _ => None,
-            })
-            .collect(),
-        _ => Vec::new(),
-    }
-}
-
-/// Keeps the rows for the next start (written whole, then moved into place, so a half-written copy is never read).
-pub fn keep_rows(dir: &std::path::Path, rows: &ListRows) {
-    let v = serde_json::json!({
-        "v": 1,
-        "contacts": rows.want.contacts,
-        "calls": rows.want.calls,
-        "texts": rows.want.texts,
-        "group_rows": rows_value(&rows.groups),
-        "contact_rows": rows_value(&rows.contacts),
-        "call_log": rows.calls,
-        "canonical_rows": rows_value(&rows.canonical),
-        "conversation_rows": rows_value(&rows.convs),
-        "unread_rows": rows_value(&rows.unread),
-    });
-    let path = dir.join(LISTS_CACHE);
-    let part = dir.join(format!("{LISTS_CACHE}.part"));
-    if std::fs::write(&part, v.to_string()).is_ok() {
-        let _ = std::fs::rename(&part, &path);
-    }
-}
-
-/// The rows kept by the last load, for what the app may still read (a permission taken away since leaves its part out).
-pub fn kept_rows(dir: &std::path::Path, allowed: Want) -> Option<ListRows> {
-    let text = std::fs::read_to_string(dir.join(LISTS_CACHE)).ok()?;
-    let mut v: serde_json::Value = serde_json::from_str(&text).ok()?;
-    if v.get("v").and_then(|x| x.as_i64()) != Some(1) {
-        return None;
-    }
-    let had = |k: &str| v.get(k).and_then(|x| x.as_bool()).unwrap_or(false);
-    let want = Want {
-        contacts: had("contacts") && allowed.contacts,
-        calls: had("calls") && allowed.calls,
-        texts: had("texts") && allowed.texts,
+    let Ok(text) = serde_json::to_vec(&kept) else {
+        return;
     };
-    Some(ListRows {
-        want,
-        groups: if want.contacts {
-            value_rows(&mut v, "group_rows")
-        } else {
-            Vec::new()
-        },
-        contacts: if want.contacts {
-            value_rows(&mut v, "contact_rows")
-        } else {
-            Vec::new()
-        },
-        calls: if want.calls {
-            v.get("call_log")
-                .and_then(|x| x.as_str())
-                .unwrap_or("[]")
-                .to_string()
-        } else {
-            String::new()
-        },
-        canonical: if want.texts {
-            value_rows(&mut v, "canonical_rows")
-        } else {
-            Vec::new()
-        },
-        convs: if want.texts {
-            value_rows(&mut v, "conversation_rows")
-        } else {
-            Vec::new()
-        },
-        unread: if want.texts {
-            value_rows(&mut v, "unread_rows")
-        } else {
-            Vec::new()
-        },
-    })
+    let part = dir.join(format!("{LISTS_KEPT}.part"));
+    if std::fs::write(&part, text).is_ok() {
+        let _ = std::fs::rename(&part, dir.join(LISTS_KEPT));
+        let _ = std::fs::remove_file(dir.join(LISTS_CACHE));
+    }
+}
+
+/// The lists kept by the last load, for what the app may still read (a permission taken away since leaves its part
+/// out).
+pub fn kept_lists(dir: &std::path::Path, allowed: Want) -> Option<Fresh> {
+    let text = std::fs::read(dir.join(LISTS_KEPT)).ok()?;
+    let kept: KeptLists = serde_json::from_slice(&text).ok()?;
+    (kept.v == 2).then(|| allowed_only(kept.lists, allowed))
+}
+
+/// The lists without what may no longer be read.
+fn allowed_only(mut f: Fresh, allowed: Want) -> Fresh {
+    if !allowed.contacts {
+        f.contacts = None;
+        f.stamps.clear();
+    }
+    if !allowed.calls {
+        f.lines = None;
+    }
+    if !allowed.texts {
+        f.convs = None;
+    }
+    f
 }
 
 /// Takes the kept copy away (a permission was taken away, or the app was reset).
 pub fn forget_rows(dir: &std::path::Path) {
     let _ = std::fs::remove_file(dir.join(LISTS_CACHE));
+    let _ = std::fs::remove_file(dir.join(LISTS_KEPT));
 }
 
 fn model<T: Clone + 'static>(v: Vec<T>) -> ModelRc<T> {
@@ -1123,25 +1142,15 @@ fn lists_from_cache(phone: &dyn AppPhone, u: &mut Ui) {
         return;
     }
     let clock = std::time::Instant::now();
-    // still in this process (coming back after Back): the lists as they were, for what may still be read
-    let last = LAST_LISTS.lock().ok().and_then(|l| l.clone()).map(|mut f| {
-        if !allowed.contacts {
-            f.contacts = None;
-        }
-        if !allowed.calls {
-            f.lines = None;
-        }
-        if !allowed.texts {
-            f.convs = None;
-        }
-        f
-    });
-    let fresh = last.or_else(|| {
-        let rows = kept_rows(&dir, allowed)?;
-        let offset = phone.offset(phone.now());
-        Some(fresh_from(&rows, offset, u.k.on("group_subsequent_calls")))
-    });
+    // still in this process (coming back after Back): the lists as they were; else the copy the last load kept
+    let last = LAST_LISTS.lock().ok().and_then(|l| l.clone());
+    let fresh = last
+        .map(|f| allowed_only(f, allowed))
+        .or_else(|| kept_lists(&dir, allowed));
     if let Some(fresh) = fresh {
+        if let Ok(mut l) = LAST_LISTS.lock() {
+            *l = Some(fresh.clone());
+        }
         take_lists(u, fresh);
         phone.log(&format!(
             "time: lists from the kept copy {} ms",
@@ -1153,6 +1162,7 @@ fn lists_from_cache(phone: &dyn AppPhone, u: &mut Ui) {
 /// The lists read again off the screen's thread; the tabs redraw when they arrive. One load at a time: asked for
 /// while one is on its way, one more follows it.
 fn load_later(phone: &dyn AppPhone, u: &mut Ui) {
+    let quiet = std::mem::take(&mut u.loads.quiet);
     if u.loads.busy {
         u.loads.again = true;
         return;
@@ -1166,21 +1176,25 @@ fn load_later(phone: &dyn AppPhone, u: &mut Ui) {
     let group = u.k.on("group_subsequent_calls");
     let dir = phone.files();
     let clock = std::time::Instant::now();
+    let before = LAST_LISTS.lock().ok().and_then(|l| l.clone());
     phone.read_lists_later(
         wanted,
+        before.clone(),
         Box::new(move |rows: ListRows| {
-            if let Some(dir) = &dir {
-                keep_rows(dir, &rows);
-            }
             let fresh = fresh_from(&rows, offset, group);
-            let _ = slint::invoke_from_event_loop(move || arrived(fresh, clock));
+            // nothing changed since the last load (most starts): nothing written again
+            if let Some(dir) = dir.as_ref().filter(|_| before.as_ref() != Some(&fresh)) {
+                keep_lists(dir, &fresh);
+            }
+            let _ = slint::invoke_from_event_loop(move || arrived(fresh, clock, quiet));
         }),
     );
 }
 
 /// A load arrived: taken in and drawn when the tabs are in front (a person's page or a list holds places in the
 /// lists, so it waits until they're closed).
-fn arrived(fresh: Fresh, clock: std::time::Instant) {
+/// `quiet`: the start's or coming back's load; when it found nothing changed, nothing is drawn again (no row moves).
+fn arrived(fresh: Fresh, clock: std::time::Instant, quiet: bool) {
     let mut slot = Some(fresh);
     more::with_app(|win, phone, u| {
         let s = win.get_screen();
@@ -1196,17 +1210,24 @@ fn arrived(fresh: Fresh, clock: std::time::Instant) {
             fresh.lines.as_ref().map_or(0, Vec::len),
             fresh.convs.as_ref().map_or(0, Vec::len),
         );
-        if let Ok(mut last) = LAST_LISTS.lock() {
-            *last = Some(fresh.clone());
+        let same = LAST_LISTS
+            .lock()
+            .ok()
+            .is_some_and(|l| l.as_ref() == Some(&fresh));
+        if !(quiet && same) {
+            if let Ok(mut last) = LAST_LISTS.lock() {
+                *last = Some(fresh.clone());
+            }
+            take_lists(u, fresh);
+            show_tab(win, phone, u);
         }
-        take_lists(u, fresh);
-        show_tab(win, phone, u);
         phone.log(&format!(
-            "time: lists filled in {} ms ({} contacts, {} call lines, {} conversations)",
+            "time: lists filled in {} ms ({} contacts, {} call lines, {} conversations{})",
             clock.elapsed().as_millis(),
             counts.0,
             counts.1,
-            counts.2
+            counts.2,
+            if same { ", unchanged" } else { "" }
         ));
         if std::mem::take(&mut u.loads.again) {
             load_later(phone, u);
@@ -1214,7 +1235,7 @@ fn arrived(fresh: Fresh, clock: std::time::Instant) {
     });
     if let Some(fresh) = slot {
         slint::Timer::single_shot(std::time::Duration::from_millis(400), move || {
-            arrived(fresh, clock);
+            arrived(fresh, clock, quiet);
         });
     }
 }
@@ -3253,6 +3274,7 @@ pub(crate) fn resumed() {
             let fresh_enough =
                 phone.now() - u.loads.at < 3_000 && u.loads.perms == list_perms(phone);
             if !fresh_enough {
+                u.loads.quiet = true;
                 load_later(phone, u);
             }
         }
@@ -3426,6 +3448,7 @@ pub fn run(win: &TalkWindow, phone: Rc<dyn AppPhone>, opened: Option<String>) {
         } else {
             // the first frame from what the last load kept, then the lists read again off the screen's thread
             lists_from_cache(phone.as_ref(), &mut s);
+            s.loads.quiet = true;
             reload(win, phone.as_ref(), &mut s);
             win.set_screen(screen::TABS);
             if s.k.on("open_dial_pad_at_launch") && f.calls() {
@@ -4495,53 +4518,126 @@ mod tests {
     #[test]
     fn the_kept_lists_leave_out_what_may_no_longer_be_read() {
         let dir = a_folder("cache");
-        let rows = made_up(20, 30);
-        keep_rows(&dir, &rows);
-        let all = kept_rows(
-            &dir,
-            Want {
-                contacts: true,
-                calls: true,
-                texts: true,
-            },
-        );
-        let all = all.expect("kept");
-        assert_eq!(all.contacts.len(), rows.contacts.len());
-        // empty columns aren't kept, and the lists read the same without them
-        let empty = |r: &Row| r.values().any(serde_json::Value::is_null);
-        assert!(!all.contacts.iter().any(empty));
-        assert_eq!(
-            fresh_from(&all, 0, false).contacts,
-            fresh_from(&rows, 0, false).contacts
-        );
-        assert_eq!(all.calls, rows.calls);
-        assert!(!all.want.texts, "texts weren't read, so none are kept");
-        let no_calls = kept_rows(
-            &dir,
-            Want {
-                contacts: true,
-                calls: false,
-                texts: true,
-            },
-        );
-        let no_calls = no_calls.expect("kept");
-        assert!(!no_calls.want.calls);
-        assert!(no_calls.calls.is_empty());
-        let f = fresh_from(&no_calls, 0, false);
+        let fresh = fresh_from(&made_up(20, 30), 0, false);
+        keep_lists(&dir, &fresh);
+        let every = Want {
+            contacts: true,
+            calls: true,
+            texts: true,
+        };
+        assert_eq!(kept_lists(&dir, every).as_ref(), Some(&fresh));
+        let no_calls = Want {
+            calls: false,
+            ..every
+        };
+        let no_calls = kept_lists(&dir, no_calls).expect("kept");
         assert!(
-            f.lines.is_none(),
+            no_calls.lines.is_none(),
             "the calls stay as they were until they may be read"
         );
+        assert_eq!(no_calls.contacts, fresh.contacts);
         forget_rows(&dir);
-        assert!(kept_rows(
-            &dir,
-            Want {
-                contacts: true,
-                calls: true,
-                texts: true
+        assert!(kept_lists(&dir, every).is_none());
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    type Stamps = std::collections::BTreeMap<String, i64>;
+
+    /// A load from made-up Android stores; `asked`: each query's store and how many ids it named.
+    fn load(
+        rows: &ListRows,
+        stamps: &Stamps,
+        before: Option<&Fresh>,
+        asked: &RefCell<Vec<(String, usize)>>,
+    ) -> Fresh {
+        use serde_json::json;
+        let query = |q: &Query| {
+            asked.borrow_mut().push((q.uri.clone(), q.args.len()));
+            Some(match q.uri.as_str() {
+                talk_logic::rows::CONTACTS => stamps
+                    .iter()
+                    .map(|(id, at)| {
+                        let mut r = Row::new();
+                        r.insert("_id".into(), json!(id));
+                        r.insert("contact_last_updated_timestamp".into(), json!(at));
+                        r
+                    })
+                    .collect(),
+                talk_logic::rows::DATA if q.filter.is_some() => rows
+                    .contacts
+                    .iter()
+                    .filter(|r| {
+                        r.get("contact_id")
+                            .and_then(|v| v.as_str())
+                            .is_some_and(|id| q.args.iter().any(|a| a == id))
+                    })
+                    .cloned()
+                    .collect(),
+                talk_logic::rows::DATA => rows.contacts.clone(),
+                _ => Vec::new(),
+            })
+        };
+        let calls = |_: i32| rows.calls.clone();
+        fresh_from(&read_rows(&query, &calls, rows.want, before), 0, false)
+    }
+
+    /// Declan's Pixel 6a (23 Dec): 5,237 contacts, read whole at every start, took most of a 5.7 s load, and the
+    /// kept copy of Android's rows 2 s before the first frame. A load now reads again only the contacts changed
+    /// since the last one (none, most starts), and the kept copy is the finished lists, read back at once.
+    #[test]
+    fn a_load_reads_only_the_contacts_that_changed() {
+        let dir = a_folder("changed");
+        let mut rows = made_up(5000, 50);
+        let mut stamps: Stamps = (1..=5000).map(|i| (i.to_string(), 100)).collect();
+        let asked = RefCell::new(Vec::new());
+        let data_asked = |asked: &RefCell<Vec<(String, usize)>>| {
+            let a = asked.take();
+            a.into_iter()
+                .filter(|(uri, _)| uri == talk_logic::rows::DATA)
+                .map(|(_, ids)| ids)
+                .collect::<Vec<_>>()
+        };
+        let first = load(&rows, &stamps, None, &asked);
+        assert_eq!(data_asked(&asked), vec![0], "the first load reads them all");
+        assert_eq!(first.contacts.as_ref().map(Vec::len), Some(5000));
+        keep_lists(&dir, &first);
+        let clock = std::time::Instant::now();
+        let every = Want {
+            contacts: true,
+            calls: true,
+            texts: true,
+        };
+        let kept = kept_lists(&dir, every).expect("kept");
+        let took = clock.elapsed();
+        assert_eq!(kept, first);
+        assert!(took.as_millis() < 300, "reading the kept lists took {took:?}");
+        // nothing changed: no contact read, and the lists come out the same (nothing drawn again)
+        let second = load(&rows, &stamps, Some(&kept), &asked);
+        assert!(data_asked(&asked).is_empty());
+        assert_eq!(second, kept);
+        // one contact renamed, one deleted
+        let (seven, nine) = (serde_json::json!("7"), serde_json::json!("9"));
+        let name = serde_json::json!(talk_logic::rows::mime::NAME);
+        for r in &mut rows.contacts {
+            if r.get("contact_id") == Some(&seven) && r.get("mimetype") == Some(&name) {
+                r.insert("data2".into(), serde_json::json!("Jo"));
             }
-        )
-        .is_none());
+        }
+        let kept_on = |r: &Row| r.get("contact_id") != Some(&nine);
+        rows.contacts.retain(kept_on);
+        stamps.insert("7".into(), 200);
+        stamps.remove("9");
+        let third = load(&rows, &stamps, Some(&second), &asked);
+        assert_eq!(data_asked(&asked), vec![1], "only the renamed one is read again");
+        let by_id = |f: &Fresh| {
+            let mut c = f.contacts.clone().unwrap_or_default();
+            c.sort_by(|a, b| a.contact.id.cmp(&b.contact.id));
+            c
+        };
+        let whole = load(&rows, &stamps, None, &asked);
+        assert_eq!(by_id(&third), by_id(&whole));
+        assert_eq!(by_id(&third).len(), 4999);
+        assert!(by_id(&third).iter().any(|c| c.contact.given == "Jo"));
         let _ = std::fs::remove_dir_all(&dir);
     }
 

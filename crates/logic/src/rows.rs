@@ -80,6 +80,30 @@ pub fn contacts_query() -> Query {
         .max(200_000)
 }
 
+/// The query for each contact's id and when it last changed (Android's `contact_last_updated_timestamp`): a load
+/// reads again only the contacts that changed since the last one (0.24.2: Declan's 5,237 contacts read whole each
+/// start took most of a 5.7 s load).
+pub fn contact_stamps_query() -> Query {
+    Query::new(CONTACTS)
+        .columns(&["_id", "contact_last_updated_timestamp"])
+        .max(200_000)
+}
+
+/// [`contacts_query`] for these contacts only.
+pub fn contacts_query_for(ids: &[String]) -> Query {
+    let marks = vec!["?"; ids.len()].join(",");
+    let args: Vec<&str> = ids.iter().map(String::as_str).collect();
+    contacts_query().filter(&format!("contact_id IN ({marks})"), &args)
+}
+
+/// [`contact_stamps_query`]'s rows: each contact's id and when it last changed.
+pub fn stamps_from_rows(rows: &[Row]) -> BTreeMap<String, i64> {
+    rows.iter()
+        .map(|r| (s(r, "_id"), n(r, "contact_last_updated_timestamp")))
+        .filter(|(id, _)| !id.is_empty())
+        .collect()
+}
+
 /// The query for the groups.
 pub fn groups_query() -> Query {
     Query::new(GROUPS)
@@ -104,7 +128,8 @@ fn n(r: &Row, k: &str) -> i64 {
 }
 
 /// A contact read from Android, with what else this app needs about it.
-#[derive(Debug, Clone, PartialEq, Eq, Default)]
+#[derive(Debug, Clone, PartialEq, Eq, Default, serde::Serialize, serde::Deserialize)]
+#[serde(default)]
 pub struct PhoneContact {
     /// The contact.
     pub contact: Contact,
@@ -707,7 +732,8 @@ pub fn canonical_query() -> Query {
 }
 
 /// A conversation in Messages.
-#[derive(Debug, Clone, PartialEq, Eq, Default)]
+#[derive(Debug, Clone, PartialEq, Eq, Default, serde::Serialize, serde::Deserialize)]
+#[serde(default)]
 pub struct Conversation {
     /// Android's thread id.
     pub thread: i64,

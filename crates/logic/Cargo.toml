@@ -7,6 +7,8 @@ license.workspace = true
 
 [dependencies]
 talk = { path = "../talk" }
+# the lists kept for the next start (0.24.2: typed, read in a few milliseconds)
+serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1", features = ["preserve_order"] }
 base64 = "0.22"
 # the backup .zip (the same crate and version as Plenty Core's backups)
