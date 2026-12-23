@@ -143,4 +143,5 @@ Calls, texts and contacts in one app (Talk), or apart (Phone, Messages, Contacts
 2. A call: the call screen and bar; the contact card's Call, Text, Email, More, Share. Pin someone with a full phone: no freeze.
 
 ## Next
-0.24.0's round 2 onto Core 0.34.1's pieces (above); TALK-05's shared home; Core 0.34.1's restore check and template workflows.
+- **0.24.3, on Plenty Core 0.34.4 (`core-0344`):** move everything the first screen doesn't need (the checks, scheduling, the background refresh of the lists, the family store's exchange) into `plenty_ui::first_frame::after_first_frame(|| ..)` (`first_frame_glue!(Window)` / `wire_first_frame(&w)`): about 80 ms off the 3a's cold start. Not in 0.24.2.
+- Earlier: 0.24.0's round 2 onto Core 0.34.1's pieces (above); TALK-05's shared home (done in 0.24.2); Core 0.34.1's restore check and template workflows.
