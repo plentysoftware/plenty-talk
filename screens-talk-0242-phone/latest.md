@@ -1,16 +1,49 @@
-# screens-talk-0242-phone: success
+# screens-talk-0242-phone: failure
 
-- commit: de4913fbc8f245f992e0f5f3e52527be52905c0a
+- commit: 789643cc87ca5811507d354dfc04b8e3352b9de8
 - ref: talk-0242
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51217812491
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51237360991
 - pictures: in the run's downloads (14 days)
-- time: 2026-12-23T03:09:18Z
+- time: 2026-12-23T04:01:23Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
+> Task :app:stripPhoneDebugDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libc++_shared.so, libplenty_talk.so. Run with --info option to learn more.
+
+> Task :app:validateSigningPhoneDebug
+> Task :app:writePhoneDebugAppMetadata
+> Task :app:writePhoneDebugSigningConfigVersions
+
+> Task :app:packagePhoneDebug
+There are no .so files available to package in the APK for armeabi-v7a.
+There are no .so files available to package in the APK for arm64-v8a.
+
+> Task :app:createPhoneDebugApkListingFileRedirect
+> Task :app:assemblePhoneDebug
+> Task :app:preTalkDebugBuild UP-TO-DATE
+> Task :app:mergeTalkDebugNativeDebugMetadata NO-SOURCE
+> Task :app:generateTalkDebugResValues
+> Task :app:generateTalkDebugResources
+> Task :app:packageTalkDebugResources
+> Task :app:processTalkDebugNavigationResources
+> Task :app:parseTalkDebugLocalResources
+> Task :app:generateTalkDebugRFile
+> Task :app:compileTalkDebugKotlin NO-SOURCE
+> Task :app:javaPreCompileTalkDebug
+> Task :app:compileTalkDebugJavaWithJavac
+> Task :app:generateTalkDebugAssets UP-TO-DATE
+> Task :app:mergeTalkDebugAssets
+> Task :app:compressTalkDebugAssets
+> Task :app:generateTalkDebugGlobalSynthetics
+> Task :app:checkTalkDebugDuplicateClasses
+> Task :app:desugarTalkDebugFileDependencies
+> Task :app:mergeExtDexTalkDebug
+> Task :app:mergeLibDexTalkDebug
+> Task :app:checkTalkDebugAarMetadata
 > Task :app:mapTalkDebugSourceSetPaths
 > Task :app:compileTalkDebugNavigationResources
 > Task :app:mergeTalkDebugResources
@@ -66,7 +99,7 @@ There are no .so files available to package in the APK for arm64-v8a.
 > Task :shell:syncDebugLibJars
 > Task :shell:bundleDebugAar
 > Task :shell:assembleDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1797989449945.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1797996844363.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/plenty-talk/plenty-talk/android/build/reports/problems/problems-report.html
 
@@ -76,7 +109,7 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 47s
+BUILD SUCCESSFUL in 35s
 172 actionable tasks: 172 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
 screenshots allowed (shared_prefs/Prefs.xml)
@@ -98,37 +131,4 @@ walk: normal: Settings › Tabs › Show the Contacts tab
 walk: normal: Settings › Tabs › Open on, The tab used last
 walk: normal: Settings › Voicemail
 walk: normal: Settings › Voicemail › Voicemail messages
-walk: normal: Settings › Blocking and scams
-walk: normal: Settings › Blocking and scams › Blocked numbers
-walk: normal: Settings › Blocking and scams › Import blocked numbers
-walk: normal: Settings › Blocking and scams › Block numbers not in contacts
-walk: normal: Settings › Blocking and scams › Block hidden numbers
-walk: normal: Settings › Blocking and scams › Silence unknown callers
-walk: normal: Settings › Blocking and scams › Check calls and texts for scams
-walk: normal: Settings › Blocking and scams › Send scam numbers to voicemail
-walk: normal: Settings › Notifications
-walk: normal: Settings › Notifications › Notification settings
-walk: normal: Settings › Make it yours
-walk: normal: Settings › Make it yours › Theme, True black
-walk: normal: Settings › Make it yours › App colour
-walk: normal: Settings › Make it yours › Accent
-walk: normal: Settings › Make it yours › Same colours in every Plenty app
-walk: normal: Settings › Make it yours › Style, Plenty
-walk: normal: Settings › Make it yours › Corners, Round
-walk: normal: Settings › Make it yours › Spacing, Normal
-walk: normal: Settings › Make it yours › Names under the tabs, Always
-walk: normal: Settings › Language and region
-walk: normal: Settings › Language and region › Language, English
-walk: normal: Settings › Language and region › Region, As the phone: Australia
-walk: normal: Settings › Privacy and security
-walk: normal: Settings › Privacy and security › App lock, Off
-walk: normal: Settings › Privacy and security › Hide from screenshots
-walk: normal: Settings › About
-walk: normal: Settings › About › App version, 0.24.2
-walk: normal: Settings › About › Core version, 0.34.3
-walk: normal: Settings › About › Made by, Plenty Software
-walk: normal: Settings › About › What's new
-walk: normal: Settings › About › Privacy
-looks at the screen: 849; shard 2 of 2 walked 10 of the 21 top-level Settings rows it saw
-49 screenshots, 0 problems: out/report.md
 ```
