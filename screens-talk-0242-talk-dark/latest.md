@@ -1,21 +1,16 @@
 # screens-talk-0242-talk-dark: failure
 
-- commit: f432f129a03f879537b837675a85f31e5e06236a
+- commit: 219d88fccd596b86cb30c9b4533c5a2518652a80
 - ref: talk-0242
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51275950633
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51360651833
 - pictures: in the run's downloads (14 days)
-- time: 2026-12-23T08:02:58Z
+- time: 2026-12-23T15:40:26Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
-> Task :app:processPhoneDebugResources
-> Task :app:dexBuilderPhoneDebug
-> Task :app:mergeProjectDexPhoneDebug
-> Task :app:mergePhoneDebugJniLibFolders
-> Task :app:mergePhoneDebugNativeLibs
 
 > Task :app:stripPhoneDebugDebugSymbols
 Unable to strip the following libraries, packaging them as they are: libc++_shared.so, libplenty_talk.so. Run with --info option to learn more.
@@ -105,7 +100,7 @@ There are no .so files available to package in the APK for arm64-v8a.
 > Task :shell:syncDebugLibJars
 > Task :shell:bundleDebugAar
 > Task :shell:assembleDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798011629080.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798037921445.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/plenty-talk/plenty-talk/android/build/reports/problems/problems-report.html
 
@@ -115,7 +110,7 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 36s
+BUILD SUCCESSFUL in 2m 13s
 172 actionable tasks: 172 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
 screenshots allowed (shared_prefs/Prefs.xml)
@@ -131,4 +126,9 @@ walk: dark: Settings › Backups › How often, Off
 walk: dark: Settings › Backups › Keep, The newest 7
 walk: dark: Settings › Backups › Password for backups
 walk: dark: Settings › Backups › Back up now, Never
+walk: dark: Settings › Tabs
+walk: dark: Settings › Tabs › Show the Calls tab
+walk: dark: Settings › Tabs › Show the Messages tab
+walk: dark: Settings › Tabs › Show the Contacts tab
+walk: dark: Settings › Tabs › Open on, The tab used last
 ```
