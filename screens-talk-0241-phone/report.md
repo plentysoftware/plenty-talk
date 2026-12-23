@@ -2,7 +2,7 @@
 
 ## Problems
 
-- normal: Settings › Other ways to sync › Sync through a folder, Off › Lock the sync files, With the backup password: did nothing twice (tapped, then the list moved and tapped again: nothing changed on screen either time; Android's Button) (picture 013.png) (shard 2)
+None.
 
 # Shard 1 of 2
 ## normal
@@ -167,8 +167,8 @@
   - Thousands marks, $1,234.00: opened a dialog
 - `076.png` normal: Settings › Format › Energy, Region default: Kilojoules (kJ) (over the page)
   - Energy, Region default: Kilojoules (kJ): opened a dialog
-- `077.png` normal: Settings › Format › Date format, Region default: 22/12/2026 (a list of 9)
-  - Date format, Region default: 22/12/2026: opened a list of 9 choices
+- `077.png` normal: Settings › Format › Date format, Region default: 23/12/2026 (a list of 9)
+  - Date format, Region default: 23/12/2026: opened a list of 9 choices
 - `078.png` normal: Settings › Format › Time format, Region default: 12-hour (over the page)
   - Time format, Region default: 12-hour: opened a dialog
 - `079.png` normal: Settings › Format › First day of the week, Region default: Monday (over the page)
@@ -183,6 +183,7 @@
   - How does the scam check work?: changed the page
 - `084.png` normal: Settings › Help › Why can't I play my voicemail here? (over the page)
   - Why can't I play my voicemail here?: changed the page
+  - More help on the web: opened another app or Android's own screen
 - `085.png` normal: Settings › Help › Is it really free? What's the catch? (over the page)
   - Is it really free? What's the catch?: changed the page
 - `086.png` normal: Settings › Help › Do I need a server or an account? (over the page)
@@ -191,7 +192,6 @@
   - How do I keep my things safe?: changed the page
 - `088.png` normal: Settings › Help › How do I get updates? (over the page)
   - How do I get updates?: changed the page
-  - More help on the web: opened another app or Android's own screen
   - Plenty Software: opened another app or Android's own screen
 
 ### normal: choices already chosen, tapped again (1)
@@ -221,9 +221,8 @@
 - `012.png` normal: Settings › Other ways to sync › Sync through a folder, Off
   - Sync through a folder, Off: opened Sync through a folder
   - Choose folder, None: opened another app or Android's own screen
-  - (Lock the sync files, With the backup password did nothing: the list scrolled up, and it's tapped again)
-  - Lock the sync files, With the backup password: did nothing on screen, twice
-  - PROBLEM: normal: Settings › Other ways to sync › Sync through a folder, Off › Lock the sync files, With the backup password: did nothing twice (tapped, then the list moved and tapped again: nothing changed on screen either time; Android's Button) (picture 013.png)
+- `013.png` normal: Settings › Other ways to sync › Sync through a folder, Off › Lock the sync files, With the backup password (over the page)
+  - Lock the sync files, With the backup password: opened a dialog
 - `014.png` normal: Settings › Backups
   - Backups: opened Backups
   - Backup folder, Not chosen: opened another app or Android's own screen
@@ -233,73 +232,72 @@
   - Keep, The newest 7: opened a list of 9 choices
 - `017.png` normal: Settings › Backups › Password for backups (switched)
   - Password for backups: switched, then back
-- `018.png` normal: Settings › Backups › Back up now, Never (over the page)
-  - Back up now, Never: changed the page
-- `019.png` normal: Settings › Tabs
+  - Back up now, Never: opened another app or Android's own screen
+- `018.png` normal: Settings › Tabs
   - Tabs: opened Tabs
-- `020.png` normal: Settings › Tabs › Show the Calls tab (switched)
+- `019.png` normal: Settings › Tabs › Show the Calls tab (switched)
   - Show the Calls tab: switched, then back
-- `021.png` normal: Settings › Tabs › Show the Contacts tab (switched)
+- `020.png` normal: Settings › Tabs › Show the Contacts tab (switched)
   - Show the Contacts tab: switched, then back
-- `022.png` normal: Settings › Tabs › Open on, The tab used last (over the page)
+- `021.png` normal: Settings › Tabs › Open on, The tab used last (over the page)
   - Open on, The tab used last: opened a dialog
-- `023.png` normal: Settings › Voicemail
+- `022.png` normal: Settings › Voicemail
   - Voicemail: opened Voicemail
-- `024.png` normal: Settings › Voicemail › Voicemail messages
+- `023.png` normal: Settings › Voicemail › Voicemail messages
   - Voicemail messages: opened Voicemail messages
-- `025.png` normal: Settings › Blocking and scams
+- `024.png` normal: Settings › Blocking and scams
   - Blocking and scams: opened Blocking and scams
-- `026.png` normal: Settings › Blocking and scams › Blocked numbers
+- `025.png` normal: Settings › Blocking and scams › Blocked numbers
   - Blocked numbers: opened Blocked numbers
   - Import blocked numbers: opened another app or Android's own screen
-- `027.png` normal: Settings › Blocking and scams › Block numbers not in contacts (switched)
+- `026.png` normal: Settings › Blocking and scams › Block numbers not in contacts (switched)
   - Block numbers not in contacts: switched, then back
-- `028.png` normal: Settings › Blocking and scams › Block hidden numbers (switched)
+- `027.png` normal: Settings › Blocking and scams › Block hidden numbers (switched)
   - Block hidden numbers: switched, then back
-- `029.png` normal: Settings › Blocking and scams › Silence unknown callers (switched)
+- `028.png` normal: Settings › Blocking and scams › Silence unknown callers (switched)
   - Silence unknown callers: switched, then back
-- `030.png` normal: Settings › Blocking and scams › Check calls and texts for scams (switched)
+- `029.png` normal: Settings › Blocking and scams › Check calls and texts for scams (switched)
   - Check calls and texts for scams: switched, then back
-- `031.png` normal: Settings › Blocking and scams › Send scam numbers to voicemail (switched)
+- `030.png` normal: Settings › Blocking and scams › Send scam numbers to voicemail (switched)
   - Send scam numbers to voicemail: switched, then back
-- `032.png` normal: Settings › Notifications
+- `031.png` normal: Settings › Notifications
   - Notifications: opened Notifications
   - Notification settings: opened another app or Android's own screen
-- `033.png` normal: Settings › Make it yours
+- `032.png` normal: Settings › Make it yours
   - Make it yours: opened Make it yours
-- `034.png` normal: Settings › Make it yours › Theme, True black (over the page)
+- `033.png` normal: Settings › Make it yours › Theme, True black (over the page)
   - Theme, True black: opened a dialog
-- `035.png` normal: Settings › Make it yours › App colour (a list of 10)
+- `034.png` normal: Settings › Make it yours › App colour (a list of 10)
   - App colour: opened a list of 10 choices
-- `036.png` normal: Settings › Make it yours › Accent (a list of 10)
+- `035.png` normal: Settings › Make it yours › Accent (a list of 10)
   - Accent: opened a list of 10 choices
-- `037.png` normal: Settings › Make it yours › Same colours in every Plenty app (switched)
+- `036.png` normal: Settings › Make it yours › Same colours in every Plenty app (switched)
   - Same colours in every Plenty app: switched, then back
-- `038.png` normal: Settings › Make it yours › Style, Plenty (over the page)
+- `037.png` normal: Settings › Make it yours › Style, Plenty (over the page)
   - Style, Plenty: opened a dialog
-- `039.png` normal: Settings › Make it yours › Corners, Round (over the page)
+- `038.png` normal: Settings › Make it yours › Corners, Round (over the page)
   - Corners, Round: opened a dialog
-- `040.png` normal: Settings › Make it yours › Spacing, Normal (over the page)
+- `039.png` normal: Settings › Make it yours › Spacing, Normal (over the page)
   - Spacing, Normal: opened a dialog
-- `041.png` normal: Settings › Make it yours › Names under the tabs, Always (over the page)
+- `040.png` normal: Settings › Make it yours › Names under the tabs, Always (over the page)
   - Names under the tabs, Always: opened a dialog
-- `042.png` normal: Settings › Language and region
+- `041.png` normal: Settings › Language and region
   - Language and region: opened Language and region
-- `043.png` normal: Settings › Language and region › Language, English (over the page)
+- `042.png` normal: Settings › Language and region › Language, English (over the page)
   - Language, English: opened a dialog
-- `044.png` normal: Settings › Language and region › Region, As the phone: Australia (a list of 9)
+- `043.png` normal: Settings › Language and region › Region, As the phone: Australia (a list of 9)
   - Region, As the phone: Australia: opened a list of 9 choices
-- `045.png` normal: Settings › Privacy and security
+- `044.png` normal: Settings › Privacy and security
   - Privacy and security: opened Privacy and security
-- `046.png` normal: Settings › Privacy and security › App lock, Off (a list of 16)
+- `045.png` normal: Settings › Privacy and security › App lock, Off (a list of 16)
   - App lock, Off: opened a list of 16 choices
-- `047.png` normal: Settings › Privacy and security › Hide from screenshots (switched)
+- `046.png` normal: Settings › Privacy and security › Hide from screenshots (switched)
   - Hide from screenshots: switched, then back
-- `048.png` normal: Settings › About
+- `047.png` normal: Settings › About
   - About: opened About
-- `049.png` normal: Settings › About › App version, 0.24.1 (over the page)
+- `048.png` normal: Settings › About › App version, 0.24.1 (over the page)
   - App version, 0.24.1: changed the page
-- `050.png` normal: Settings › About › Core version, 0.34.2 (over the page)
+- `049.png` normal: Settings › About › Core version, 0.34.2 (over the page)
   - Core version, 0.34.2: changed the page
   - Made by, Plenty Software: opened another app or Android's own screen
   - What's new: opened another app or Android's own screen
