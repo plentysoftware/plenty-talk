@@ -794,18 +794,28 @@ static LAST_LISTS: std::sync::Mutex<Option<Fresh>> = std::sync::Mutex::new(None)
 /// The copy of the lists' rows kept for the next start's first frame (the app's own private folder).
 const LISTS_CACHE: &str = "lists-cache.json";
 
+/// The rows as kept: an empty column (null) is left out, as the lists read a missing one the same way (most of a
+/// contact's data columns are empty, so the copy is much smaller and quicker to read at the start).
 fn rows_value(rows: &[Row]) -> serde_json::Value {
-    serde_json::Value::Array(
-        rows.iter()
-            .map(|r| serde_json::Value::Object(r.clone()))
-            .collect(),
-    )
+    let kept = |r: &Row| {
+        let r = r.iter().filter(|(_, v)| !v.is_null());
+        serde_json::Value::Object(r.map(|(k, v)| (k.clone(), v.clone())).collect())
+    };
+    serde_json::Value::Array(rows.iter().map(kept).collect())
 }
 
-fn value_rows(v: Option<&serde_json::Value>) -> Vec<Row> {
-    v.and_then(|v| v.as_array())
-        .map(|a| a.iter().filter_map(|x| x.as_object().cloned()).collect())
-        .unwrap_or_default()
+/// The rows under `key`, taken out of the kept copy (not copied: the start's first frame waits for them).
+fn value_rows(v: &mut serde_json::Value, key: &str) -> Vec<Row> {
+    match v.get_mut(key).map(serde_json::Value::take) {
+        Some(serde_json::Value::Array(a)) => a
+            .into_iter()
+            .filter_map(|x| match x {
+                serde_json::Value::Object(r) => Some(r),
+                _ => None,
+            })
+            .collect(),
+        _ => Vec::new(),
+    }
 }
 
 /// Keeps the rows for the next start (written whole, then moved into place, so a half-written copy is never read).
@@ -832,7 +842,7 @@ pub fn keep_rows(dir: &std::path::Path, rows: &ListRows) {
 /// The rows kept by the last load, for what the app may still read (a permission taken away since leaves its part out).
 pub fn kept_rows(dir: &std::path::Path, allowed: Want) -> Option<ListRows> {
     let text = std::fs::read_to_string(dir.join(LISTS_CACHE)).ok()?;
-    let v: serde_json::Value = serde_json::from_str(&text).ok()?;
+    let mut v: serde_json::Value = serde_json::from_str(&text).ok()?;
     if v.get("v").and_then(|x| x.as_i64()) != Some(1) {
         return None;
     }
@@ -845,12 +855,12 @@ pub fn kept_rows(dir: &std::path::Path, allowed: Want) -> Option<ListRows> {
     Some(ListRows {
         want,
         groups: if want.contacts {
-            value_rows(v.get("group_rows"))
+            value_rows(&mut v, "group_rows")
         } else {
             Vec::new()
         },
         contacts: if want.contacts {
-            value_rows(v.get("contact_rows"))
+            value_rows(&mut v, "contact_rows")
         } else {
             Vec::new()
         },
@@ -863,17 +873,17 @@ pub fn kept_rows(dir: &std::path::Path, allowed: Want) -> Option<ListRows> {
             String::new()
         },
         canonical: if want.texts {
-            value_rows(v.get("canonical_rows"))
+            value_rows(&mut v, "canonical_rows")
         } else {
             Vec::new()
         },
         convs: if want.texts {
-            value_rows(v.get("conversation_rows"))
+            value_rows(&mut v, "conversation_rows")
         } else {
             Vec::new()
         },
         unread: if want.texts {
-            value_rows(v.get("unread_rows"))
+            value_rows(&mut v, "unread_rows")
         } else {
             Vec::new()
         },
@@ -4384,6 +4394,7 @@ mod tests {
             let mut phone = base(talk_logic::rows::mime::PHONE);
             phone.insert("data1".into(), json!(format!("04007{i:05}")));
             phone.insert("data2".into(), json!(2));
+            phone.insert("data3".into(), serde_json::Value::Null);
             rows.push(phone);
         }
         let log: Vec<serde_json::Value> = (0..calls)
@@ -4496,6 +4507,13 @@ mod tests {
         );
         let all = all.expect("kept");
         assert_eq!(all.contacts.len(), rows.contacts.len());
+        // empty columns aren't kept, and the lists read the same without them
+        let empty = |r: &Row| r.values().any(serde_json::Value::is_null);
+        assert!(!all.contacts.iter().any(empty));
+        assert_eq!(
+            fresh_from(&all, 0, false).contacts,
+            fresh_from(&rows, 0, false).contacts
+        );
         assert_eq!(all.calls, rows.calls);
         assert!(!all.want.texts, "texts weren't read, so none are kept");
         let no_calls = kept_rows(
