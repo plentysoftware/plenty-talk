@@ -1,10 +1,10 @@
 # screens-talk-0242-contacts-small-phone: failure
 
-- commit: 789643cc87ca5811507d354dfc04b8e3352b9de8
+- commit: 660e0b4bdf7892ad12798f0bd18ab57e02e28377
 - ref: talk-0242
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51237360991
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51256698299
 - pictures: in the run's downloads (14 days)
-- time: 2026-12-23T04:18:56Z
+- time: 2026-12-23T06:18:35Z
 
 ## Errors
 ```
