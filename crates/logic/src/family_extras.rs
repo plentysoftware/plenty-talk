@@ -23,8 +23,14 @@ use crate::kept::Kept;
 
 /// The family store's collection for Talk's extras.
 pub const COLLECTION: &str = "talk-extras";
-/// The newest change this app has handed to the family store (ms; this phone's own, never synced or backed up).
+/// The start of the key for the newest change this app has handed to the family store, one per app holding it (ms;
+/// this phone's own, never synced or backed up). A new holder (the one before was removed) gets everything again.
 pub const SENT_MARK: &str = "talk_extras_sent";
+
+/// The key of [`SENT_MARK`] for the app holding the family store.
+pub fn sent_mark(host: &str) -> String {
+    format!("{SENT_MARK}:{host}")
+}
 
 /// One extra as the family store keeps it: its key, its value (`null` once taken away) and when it changed (ms).
 /// The same shape as Plenty Core 0.34.3's `plenty_model::extras::Extra`.
@@ -108,7 +114,7 @@ pub fn to_send(k: &Kept, since: i64) -> Vec<Extra> {
     out
 }
 
-/// The newest change among `sent` (for [`SENT_MARK`]), or `since` when there's none.
+/// The newest change among `sent` (for [`sent_mark`]), or `since` when there's none.
 pub fn mark_after(sent: &[Extra], since: i64) -> i64 {
     sent.iter().map(|e| e.changed).fold(since, i64::max)
 }
@@ -180,11 +186,13 @@ pub fn take(k: &mut Kept, from_family: &[Extra]) -> usize {
     changed
 }
 
-/// One whole exchange with the family store (off the screen's thread when it's across apps): what's newer here
-/// goes there, then what's newer there comes here. Returns (sent, taken). The caller saves `k`.
-pub fn exchange(k: &mut Kept, family: &dyn ExtrasStore) -> (usize, usize) {
+/// One whole exchange with the family store, held by the app `host` (off the screen's thread when it's another
+/// app): what's newer here goes there, then what's newer there comes here. Returns (sent, taken). The caller saves
+/// `k`.
+pub fn exchange(k: &mut Kept, family: &dyn ExtrasStore, host: &str) -> (usize, usize) {
+    let mark_key = sent_mark(host);
     let since = k
-        .get(talk::settings::MAIN, SENT_MARK)
+        .get(talk::settings::MAIN, &mark_key)
         .and_then(|v| v.as_i64())
         .unwrap_or(-1);
     let out = to_send(k, since);
@@ -195,7 +203,7 @@ pub fn exchange(k: &mut Kept, family: &dyn ExtrasStore) -> (usize, usize) {
         }
     }
     let mark = mark_after(&out, since);
-    k.set(talk::settings::MAIN, SENT_MARK, json!(mark));
+    k.set(talk::settings::MAIN, &mark_key, json!(mark));
     let all = family.all(COLLECTION);
     let taken = take(k, &all);
     (sent, taken)
@@ -207,6 +215,8 @@ mod tests {
     use std::collections::BTreeMap;
 
     use super::*;
+
+    const HOST: &str = "org.plentysoftware.talk";
 
     /// The family store as Plenty Core keeps it: newest change wins.
     #[derive(Default)]
@@ -257,19 +267,35 @@ mod tests {
         let (mut contacts, mut phone) = (Kept::load(a.path()), Kept::load(b.path()));
         let family = Family::default();
         assert!(contacts.set_colour("0r4-ABC", Some("#e8735a"), 10));
-        assert_eq!(exchange(&mut contacts, &family), (1, 0));
-        assert_eq!(exchange(&mut phone, &family), (0, 1));
+        assert_eq!(exchange(&mut contacts, &family, HOST), (1, 0));
+        assert_eq!(exchange(&mut phone, &family, HOST), (0, 1));
         assert_eq!(
             phone.colours().get("0r4-ABC").map(String::as_str),
             Some("#E8735A")
         );
         // taken away in Phone later: gone in Contacts too, and an older colour doesn't come back
         assert!(phone.set_colour("0r4-ABC", None, 20));
-        exchange(&mut phone, &family);
-        exchange(&mut contacts, &family);
+        exchange(&mut phone, &family, HOST);
+        exchange(&mut contacts, &family, HOST);
         assert!(contacts.colours().is_empty());
         let older = json!({"colour": "#000000"});
         assert!(!family.put(COLLECTION, &colour_key("0r4-ABC"), older, 15));
+    }
+
+    #[test]
+    fn an_edit_that_leaves_the_colour_alone_changes_nothing() {
+        let (a, b) = (tempfile::tempdir().unwrap(), tempfile::tempdir().unwrap());
+        let (mut contacts, mut phone) = (Kept::load(a.path()), Kept::load(b.path()));
+        let family = Family::default();
+        assert!(contacts.set_colour("0r4-ABC", Some("#e8735a"), 10));
+        exchange(&mut contacts, &family, HOST);
+        // Phone saves the contact later without knowing the colour (automatic): nothing to hand over
+        assert!(phone.set_colour("0r4-ABC", None, 20));
+        assert_eq!(exchange(&mut phone, &family, HOST), (0, 1));
+        assert_eq!(
+            phone.colours().get("0r4-ABC").map(String::as_str),
+            Some("#E8735A")
+        );
     }
 
     #[test]
@@ -278,26 +304,26 @@ mod tests {
         let (mut talk, mut phone) = (Kept::load(a.path()), Kept::load(b.path()));
         let family = Family::default();
         talk::notes::set(&mut phone.notes, "12", 1000, Some("Ring back"), 5);
-        exchange(&mut phone, &family);
-        exchange(&mut talk, &family);
+        exchange(&mut phone, &family, HOST);
+        exchange(&mut talk, &family, HOST);
         assert_eq!(
             talk::notes::note(&talk.notes, "12", 1000).as_deref(),
             Some("Ring back")
         );
         // changed in Talk, then an older change from Phone loses
         talk::notes::set(&mut talk.notes, "12", 1000, Some("Plumber"), 9);
-        exchange(&mut talk, &family);
+        exchange(&mut talk, &family, HOST);
         let older = json!({"text": "old"});
         assert!(!family.put(COLLECTION, &note_key("12", 1000), older, 7));
-        exchange(&mut phone, &family);
+        exchange(&mut phone, &family, HOST);
         assert_eq!(
             talk::notes::note(&phone.notes, "12", 1000).as_deref(),
             Some("Plumber")
         );
         // taken away: empty in both
         talk::notes::set(&mut phone.notes, "12", 1000, None, 12);
-        exchange(&mut phone, &family);
-        exchange(&mut talk, &family);
+        exchange(&mut phone, &family, HOST);
+        exchange(&mut talk, &family, HOST);
         assert_eq!(talk::notes::note(&talk.notes, "12", 1000), None);
     }
 
@@ -309,13 +335,17 @@ mod tests {
         // a colour from before 0.24.2 (no time) and a note
         let old = json!({"colour": "#4A90D9"});
         let st = k.store.as_ref().unwrap();
-        st.put(crate::kept::coll::COLOUR, "0r4-OLD", old, 1).unwrap();
+        st.put(crate::kept::coll::COLOUR, "0r4-OLD", old, 1)
+            .unwrap();
         talk::notes::set(&mut k.notes, "3", 500, Some("Dentist"), 4);
-        assert_eq!(exchange(&mut k, &family).0, 2);
+        assert_eq!(exchange(&mut k, &family, HOST).0, 2);
         // nothing new to send
         assert_eq!(to_send(&k, 4), Vec::new());
         assert!(k.set_colour("0r4-NEW", Some("#7BC47F"), 30));
-        assert_eq!(exchange(&mut k, &family).0, 1);
+        assert_eq!(exchange(&mut k, &family, HOST).0, 1);
         assert_eq!(family.all(COLLECTION).len(), 3);
+        // a new holder (the one before was removed) gets everything again
+        let fresh = Family::default();
+        assert_eq!(exchange(&mut k, &fresh, "org.plentysoftware.phone").0, 3);
     }
 }

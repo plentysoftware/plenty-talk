@@ -54,6 +54,12 @@ pub struct Kept {
     base: Value,
 }
 
+/// A colour record's colour (`None` once taken away).
+fn colour_in(data: &Value) -> Option<String> {
+    let colour = data.get("colour").and_then(Value::as_str)?;
+    talk::colour::parse_hex(colour).map(talk::colour::hex)
+}
+
 /// A kept-state problem in plain words.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Problem(pub String);
@@ -300,7 +306,8 @@ impl Kept {
     }
 
     /// Sets (or with `None` takes away: automatic) a contact's colour. A colour taken away is kept as taken away,
-    /// with when, so another of the four apps with an older colour doesn't bring it back.
+    /// with when, so another of the four apps with an older colour doesn't bring it back. The same colour again (an
+    /// edit that left it alone) changes nothing, so it can't win over a newer colour set in another of the four.
     pub fn set_colour(&self, lookup: &str, colour: Option<&str>, now: i64) -> bool {
         let Some(st) = &self.store else {
             return false;
@@ -308,6 +315,10 @@ impl Kept {
         let colour = colour
             .and_then(talk::colour::parse_hex)
             .map(talk::colour::hex);
+        let had = st.get(coll::COLOUR, lookup).ok().flatten();
+        if had.and_then(|r| colour_in(&r.data)) == colour {
+            return true;
+        }
         st.put(
             coll::COLOUR,
             lookup,
