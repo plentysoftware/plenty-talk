@@ -1,15 +1,59 @@
-# screens-talk-0241-phone-large-text: success
+# screens-talk-0241-phone-large-text: failure
 
-- commit: 6605349910c72b7b45df552592aa75d89b97ca7b
+- commit: d324ae20bfdc1646503e13723ab5d8b9e8332520
 - ref: talk-0241
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51244123982
-- time: 2026-12-23T06:25:35Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51276783112
+- time: 2026-12-23T08:04:19Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
+
+> Task :app:processPhoneDebugManifest
+> Task :app:processPhoneDebugManifestForPackage
+> Task :app:processPhoneDebugResources
+> Task :app:dexBuilderPhoneDebug
+> Task :app:mergeProjectDexPhoneDebug
+> Task :app:mergePhoneDebugJniLibFolders
+> Task :app:mergePhoneDebugNativeLibs
+
+> Task :app:stripPhoneDebugDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libc++_shared.so, libplenty_talk.so. Run with --info option to learn more.
+
+> Task :app:validateSigningPhoneDebug
+> Task :app:writePhoneDebugAppMetadata
+> Task :app:writePhoneDebugSigningConfigVersions
+
+> Task :app:packagePhoneDebug
+There are no .so files available to package in the APK for armeabi-v7a.
+There are no .so files available to package in the APK for arm64-v8a.
+
+> Task :app:createPhoneDebugApkListingFileRedirect
+> Task :app:assemblePhoneDebug
+> Task :app:preTalkDebugBuild UP-TO-DATE
+> Task :app:mergeTalkDebugNativeDebugMetadata NO-SOURCE
+> Task :app:generateTalkDebugResValues
+> Task :app:generateTalkDebugResources
+> Task :app:packageTalkDebugResources
+> Task :app:processTalkDebugNavigationResources
+> Task :app:parseTalkDebugLocalResources
+> Task :app:generateTalkDebugRFile
+> Task :app:compileTalkDebugKotlin NO-SOURCE
+> Task :app:javaPreCompileTalkDebug
+> Task :app:compileTalkDebugJavaWithJavac
+> Task :app:generateTalkDebugAssets UP-TO-DATE
+> Task :app:mergeTalkDebugAssets
+> Task :app:compressTalkDebugAssets
+> Task :app:generateTalkDebugGlobalSynthetics
+> Task :app:checkTalkDebugDuplicateClasses
+> Task :app:desugarTalkDebugFileDependencies
+> Task :app:mergeExtDexTalkDebug
+> Task :app:mergeLibDexTalkDebug
+> Task :app:checkTalkDebugAarMetadata
+> Task :app:mapTalkDebugSourceSetPaths
+> Task :app:compileTalkDebugNavigationResources
 > Task :app:mergeTalkDebugResources
 > Task :app:createTalkDebugCompatibleScreenManifests
 > Task :app:extractDeepLinksTalkDebug
@@ -63,7 +107,7 @@ There are no .so files available to package in the APK for arm64-v8a.
 > Task :shell:syncDebugLibJars
 > Task :shell:bundleDebugAar
 > Task :shell:assembleDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798000531031.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798011585613.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/plenty-talk/plenty-talk/android/build/reports/problems/problems-report.html
 
@@ -73,7 +117,7 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 49s
+BUILD SUCCESSFUL in 2m 22s
 172 actionable tasks: 172 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
 screenshots allowed (shared_prefs/Prefs.xml)
@@ -86,48 +130,4 @@ walk: large-text: Settings › Your data › Transfer between devices › Share
 walk: large-text: Settings › Your data › Transfer between devices › Send to a device nearby
 walk: large-text: Settings › Your data › Transfer between devices › From a file
 walk: large-text: Settings › Your data › What's stored
-walk: large-text: Settings › Tabs
-walk: large-text: Settings › Tabs › Show the Calls tab
-walk: large-text: Settings › Tabs › Show the Contacts tab
-walk: large-text: Settings › Tabs › Open on, The tab used last
-walk: large-text: Settings › Contacts
-walk: large-text: Settings › Contacts › Tapping a contact, Opens their page
-walk: large-text: Settings › Contacts › Use nickname first
-walk: large-text: Settings › Contacts › Name to show, First name
-walk: large-text: Settings › Contacts › Import contacts from a file
-walk: large-text: Settings › Contacts › Merge duplicate contacts
-walk: large-text: Settings › Contacts › Show private contacts
-walk: large-text: Settings › Contacts › Start names with surname
-walk: large-text: Settings › Contacts › Format phone numbers
-walk: large-text: Settings › Contacts › Only contacts with numbers
-walk: large-text: Settings › Contacts › Show contact photos
-walk: large-text: Settings › Contacts › Show numbers in the list
-walk: large-text: Settings › Contacts › Emergency contacts
-walk: large-text: Settings › Contacts › Emergency contacts › Your phone's emergency information
-walk: large-text: Settings › Contacts › Birthdays in Plenty Calendar
-walk: large-text: Settings › Contacts › Find duplicates
-walk: large-text: Settings › Notifications
-walk: large-text: Settings › Notifications › Notification settings
-walk: large-text: Settings › Accessibility
-walk: large-text: Settings › Accessibility › Text size, Normal
-walk: large-text: Settings › Accessibility › Bold text. Heavier letters everywhere, easier to read.
-walk: large-text: Settings › Accessibility › Bold text
-walk: large-text: Settings › Accessibility › High contrast
-walk: large-text: Settings › Accessibility › Easier reading spacing. More space between letters and lines. Can help with dyslexia.
-walk: large-text: Settings › Accessibility › Easier reading spacing
-walk: large-text: Settings › Accessibility › Show ticks on switches
-walk: large-text: Settings › Accessibility › Bigger buttons. Every button, tab and row at least finger-sized.
-walk: large-text: Settings › Accessibility › Bigger buttons
-walk: large-text: Settings › Accessibility › No swiping. Nothing happens by swiping; use the buttons instead.
-walk: large-text: Settings › Accessibility › No swiping
-walk: large-text: Settings › Accessibility › Less motion
-walk: large-text: Settings › Accessibility › Messages stay longer. Short messages at the bottom of the screen stay longer.
-walk: large-text: Settings › Accessibility › Messages stay longer
-walk: large-text: Settings › Accessibility › Phone's accessibility settings
-walk: large-text: Settings › Privacy and security
-walk: large-text: Settings › Privacy and security › App lock, Off
-walk: large-text: Settings › Privacy and security › Hide from screenshots
-walk: large-text: Settings › Plenty Software
-looks at the screen: 878; shard 3 of 3 walked 7 of the 21 top-level Settings rows it saw
-49 screenshots, 0 problems: out/report.md
 ```
