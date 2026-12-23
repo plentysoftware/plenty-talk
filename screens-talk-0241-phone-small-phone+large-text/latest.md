@@ -1,9 +1,9 @@
-# screens-talk-0241-phone-small-phone+large-text: failure
+# screens-talk-0241-phone-small-phone+large-text: success
 
-- commit: 00aff6662235748270b82a52d20a3d783993dc4b
+- commit: 1de7619d8370717f8fe59398b9bc89fd172b2bcf
 - ref: talk-0241
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51075444676
-- time: 2026-12-22T15:28:15Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51208657938
+- time: 2026-12-23T02:16:13Z
 
 ## Errors
 ```
@@ -63,7 +63,7 @@ There are no .so files available to package in the APK for arm64-v8a.
 > Task :shell:syncDebugLibJars
 > Task :shell:bundleDebugAar
 > Task :shell:assembleDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1797948058431.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1797986254314.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/plenty-talk/plenty-talk/android/build/reports/problems/problems-report.html
 
@@ -128,6 +128,6 @@ walk: small-phone+large-text: Settings › Privacy and security
 walk: small-phone+large-text: Settings › Privacy and security › App lock, Off
 walk: small-phone+large-text: Settings › Privacy and security › Hide from screenshots
 walk: small-phone+large-text: Settings › Plenty Software
-looks at the screen: 652; shard 3 of 3 walked 7 of the 21 top-level Settings rows it saw
+looks at the screen: 826; shard 3 of 3 walked 7 of the 21 top-level Settings rows it saw
 49 screenshots, 0 problems: out/report.md
 ```

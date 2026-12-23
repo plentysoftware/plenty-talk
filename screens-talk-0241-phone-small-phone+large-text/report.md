@@ -2,8 +2,7 @@
 
 ## Problems
 
-- small-phone+large-text: Settings › Backups › OK: did nothing twice (tapped, then the list moved and tapped again: nothing changed on screen either time; Android's Button) (picture 015.png) (shard 1)
-- small-phone+large-text: Settings › Other ways to sync › Sync through a folder, Off › Lock the sync files, With the backup password: did nothing twice (tapped, then the list moved and tapped again: nothing changed on screen either time; Android's Button) (picture 013.png) (shard 2)
+None.
 
 # Shard 1 of 3
 ## small-phone+large-text
@@ -32,99 +31,95 @@
   - Keep, The newest 7: opened a list of 9 choices
 - `014.png` small-phone+large-text: Settings › Backups › Password for backups (switched)
   - Password for backups: switched, then back
-  - (OK did nothing: the list scrolled up, and it's tapped again)
-  - OK: did nothing on screen, twice
-  - PROBLEM: small-phone+large-text: Settings › Backups › OK: did nothing twice (tapped, then the list moved and tapped again: nothing changed on screen either time; Android's Button) (picture 015.png)
-- `016.png` small-phone+large-text: Settings › Backups › Cancel (over the page)
-  - Cancel: changed the page
-- `017.png` small-phone+large-text: Settings › Backups › Back up now, Never (over the page)
-  - Back up now, Never: changed the page
-- `018.png` small-phone+large-text: Settings › Calls and dialpad
+- `015.png` small-phone+large-text: Settings › Backups › OK (over the page)
+  - OK: changed the page
+  - Back up now, Never: opened another app or Android's own screen
+- `016.png` small-phone+large-text: Settings › Calls and dialpad
   - Calls and dialpad: opened Calls and dialpad
-- `019.png` small-phone+large-text: Settings › Calls and dialpad › Show "Needs you" (switched)
+- `017.png` small-phone+large-text: Settings › Calls and dialpad › Show "Needs you" (switched)
   - Show "Needs you": switched, then back
-- `020.png` small-phone+large-text: Settings › Calls and dialpad › Group calls from the same person (switched)
+- `018.png` small-phone+large-text: Settings › Calls and dialpad › Group calls from the same person (switched)
   - Group calls from the same person: switched, then back
-- `021.png` small-phone+large-text: Settings › Calls and dialpad › Ask before calling (switched)
+- `019.png` small-phone+large-text: Settings › Calls and dialpad › Ask before calling (switched)
   - Ask before calling: switched, then back
-- `022.png` small-phone+large-text: Settings › Calls and dialpad › Turn the screen off at your ear (switched)
+- `020.png` small-phone+large-text: Settings › Calls and dialpad › Turn the screen off at your ear (switched)
   - Turn the screen off at your ear: switched, then back
-- `023.png` small-phone+large-text: Settings › Calls and dialpad › Tap to answer (switched)
+- `021.png` small-phone+large-text: Settings › Calls and dialpad › Tap to answer (switched)
   - Tap to answer: switched, then back
-- `024.png` small-phone+large-text: Settings › Calls and dialpad › Incoming calls full screen (switched)
+- `022.png` small-phone+large-text: Settings › Calls and dialpad › Incoming calls full screen (switched)
   - Incoming calls full screen: switched, then back
-- `025.png` small-phone+large-text: Settings › Calls and dialpad › Speed dial
+- `023.png` small-phone+large-text: Settings › Calls and dialpad › Speed dial
   - Speed dial: opened Speed dial
-- `026.png` small-phone+large-text: Settings › Calls and dialpad › Speed dial › Set (over the page)
+- `024.png` small-phone+large-text: Settings › Calls and dialpad › Speed dial › Set (over the page)
   - Set: changed the page
-- `027.png` small-phone+large-text: Settings › Calls and dialpad › Speed dial › 2, Not set
+- `025.png` small-phone+large-text: Settings › Calls and dialpad › Speed dial › 2, Not set
   - 2, Not set: opened Speed dial 2
-- `028.png` small-phone+large-text: Settings › Calls and dialpad › Speed dial › 3, Not set
+- `026.png` small-phone+large-text: Settings › Calls and dialpad › Speed dial › 3, Not set
   - 3, Not set: opened Speed dial 3
-- `029.png` small-phone+large-text: Settings › Calls and dialpad › Speed dial › 4, Not set
+- `027.png` small-phone+large-text: Settings › Calls and dialpad › Speed dial › 4, Not set
   - 4, Not set: opened Speed dial 4
-- `030.png` small-phone+large-text: Settings › Calls and dialpad › Speed dial › 5, Not set
+- `028.png` small-phone+large-text: Settings › Calls and dialpad › Speed dial › 5, Not set
   - 5, Not set: opened Speed dial 5
-- `031.png` small-phone+large-text: Settings › Calls and dialpad › Speed dial › 6, Not set
+- `029.png` small-phone+large-text: Settings › Calls and dialpad › Speed dial › 6, Not set
   - 6, Not set: opened Speed dial 6
-- `032.png` small-phone+large-text: Settings › Calls and dialpad › Speed dial › 7, Not set
+- `030.png` small-phone+large-text: Settings › Calls and dialpad › Speed dial › 7, Not set
   - 7, Not set: opened Speed dial 7
-- `033.png` small-phone+large-text: Settings › Calls and dialpad › Speed dial › 8, Not set
+- `031.png` small-phone+large-text: Settings › Calls and dialpad › Speed dial › 8, Not set
   - 8, Not set: opened Speed dial 8
-- `034.png` small-phone+large-text: Settings › Calls and dialpad › Speed dial › 9, Not set
+- `032.png` small-phone+large-text: Settings › Calls and dialpad › Speed dial › 9, Not set
   - 9, Not set: opened Speed dial 9
-- `035.png` small-phone+large-text: Settings › Calls and dialpad › Open the dialpad when the app opens (switched)
+- `033.png` small-phone+large-text: Settings › Calls and dialpad › Open the dialpad when the app opens (switched)
   - Open the dialpad when the app opens: switched, then back
-- `036.png` small-phone+large-text: Settings › Calls and dialpad › Hide dialpad numbers (switched)
+- `034.png` small-phone+large-text: Settings › Calls and dialpad › Hide dialpad numbers (switched)
   - Hide dialpad numbers: switched, then back
-- `037.png` small-phone+large-text: Settings › Calls and dialpad › Vibrate on key press (switched)
+- `035.png` small-phone+large-text: Settings › Calls and dialpad › Vibrate on key press (switched)
   - Vibrate on key press: switched, then back
-- `038.png` small-phone+large-text: Settings › Calls and dialpad › Key tones (switched)
+- `036.png` small-phone+large-text: Settings › Calls and dialpad › Key tones (switched)
   - Key tones: switched, then back
-- `039.png` small-phone+large-text: Settings › Blocking and scams
+- `037.png` small-phone+large-text: Settings › Blocking and scams
   - Blocking and scams: opened Blocking and scams
-- `040.png` small-phone+large-text: Settings › Blocking and scams › Blocked numbers
+- `038.png` small-phone+large-text: Settings › Blocking and scams › Blocked numbers
   - Blocked numbers: opened Blocked numbers
   - Import blocked numbers: opened another app or Android's own screen
-- `041.png` small-phone+large-text: Settings › Blocking and scams › Block numbers not in contacts (switched)
+- `039.png` small-phone+large-text: Settings › Blocking and scams › Block numbers not in contacts (switched)
   - Block numbers not in contacts: switched, then back
-- `042.png` small-phone+large-text: Settings › Blocking and scams › Block hidden numbers (switched)
+- `040.png` small-phone+large-text: Settings › Blocking and scams › Block hidden numbers (switched)
   - Block hidden numbers: switched, then back
-- `043.png` small-phone+large-text: Settings › Blocking and scams › Silence unknown callers (switched)
+- `041.png` small-phone+large-text: Settings › Blocking and scams › Silence unknown callers (switched)
   - Silence unknown callers: switched, then back
-- `044.png` small-phone+large-text: Settings › Blocking and scams › Check calls and texts for scams (switched)
+- `042.png` small-phone+large-text: Settings › Blocking and scams › Check calls and texts for scams (switched)
   - Check calls and texts for scams: switched, then back
-- `045.png` small-phone+large-text: Settings › Blocking and scams › Send scam numbers to voicemail (switched)
+- `043.png` small-phone+large-text: Settings › Blocking and scams › Send scam numbers to voicemail (switched)
   - Send scam numbers to voicemail: switched, then back
-- `046.png` small-phone+large-text: Settings › Permissions
+- `044.png` small-phone+large-text: Settings › Permissions
   - Permissions: opened Permissions
   - Contacts, Not allowed: opened another app or Android's own screen
   - Phone, Not allowed: opened another app or Android's own screen
   - Notifications, Allowed: opened another app or Android's own screen
   - App permissions: opened another app or Android's own screen
-- `047.png` small-phone+large-text: Settings › Language and region
+- `045.png` small-phone+large-text: Settings › Language and region
   - Language and region: opened Language and region
-- `048.png` small-phone+large-text: Settings › Language and region › Language, English (over the page)
+- `046.png` small-phone+large-text: Settings › Language and region › Language, English (over the page)
   - Language, English: opened a dialog
-- `049.png` small-phone+large-text: Settings › Language and region › Region, As the phone: Australia (a list of 9)
+- `047.png` small-phone+large-text: Settings › Language and region › Region, As the phone: Australia (a list of 9)
   - Region, As the phone: Australia: opened a list of 9 choices
-- `050.png` small-phone+large-text: Settings › Help
+- `048.png` small-phone+large-text: Settings › Help
   - Help: opened Help
-- `051.png` small-phone+large-text: Settings › Help › How do I make Talk my phone and texting app? (over the page)
+- `049.png` small-phone+large-text: Settings › Help › How do I make Talk my phone and texting app? (over the page)
   - How do I make Talk my phone and texting app?: changed the page
-- `052.png` small-phone+large-text: Settings › Help › Where are my calls, texts and contacts? (over the page)
+- `050.png` small-phone+large-text: Settings › Help › Where are my calls, texts and contacts? (over the page)
   - Where are my calls, texts and contacts?: changed the page
-- `053.png` small-phone+large-text: Settings › Help › How does the scam check work? (over the page)
+- `051.png` small-phone+large-text: Settings › Help › How does the scam check work? (over the page)
   - How does the scam check work?: changed the page
-- `054.png` small-phone+large-text: Settings › Help › Why can't I play my voicemail here? (over the page)
+- `052.png` small-phone+large-text: Settings › Help › Why can't I play my voicemail here? (over the page)
   - Why can't I play my voicemail here?: changed the page
-- `055.png` small-phone+large-text: Settings › Help › Is it really free? What's the catch? (over the page)
-  - Is it really free? What's the catch?: changed the page
-- `056.png` small-phone+large-text: Settings › Help › Do I need a server or an account? (over the page)
-  - Do I need a server or an account?: changed the page
-- `057.png` small-phone+large-text: Settings › Help › How do I keep my things safe? (over the page)
+- `053.png` small-phone+large-text: Settings › Help › How do I keep my things safe? (over the page)
   - How do I keep my things safe?: changed the page
-- `058.png` small-phone+large-text: Settings › Help › How do I get updates? (over the page)
+- `054.png` small-phone+large-text: Settings › Help › Is it really free? What's the catch? (over the page)
+  - Is it really free? What's the catch?: changed the page
+- `055.png` small-phone+large-text: Settings › Help › Do I need a server or an account? (over the page)
+  - Do I need a server or an account?: changed the page
+- `056.png` small-phone+large-text: Settings › Help › How do I get updates? (over the page)
   - How do I get updates?: changed the page
   - More help on the web: opened another app or Android's own screen
 
@@ -151,9 +146,8 @@
 - `012.png` small-phone+large-text: Settings › Other ways to sync › Sync through a folder, Off
   - Sync through a folder, Off: opened Sync through a folder
   - Choose folder, None: opened another app or Android's own screen
-  - (Lock the sync files, With the backup password did nothing: the list scrolled up, and it's tapped again)
-  - Lock the sync files, With the backup password: did nothing on screen, twice
-  - PROBLEM: small-phone+large-text: Settings › Other ways to sync › Sync through a folder, Off › Lock the sync files, With the backup password: did nothing twice (tapped, then the list moved and tapped again: nothing changed on screen either time; Android's Button) (picture 013.png)
+- `013.png` small-phone+large-text: Settings › Other ways to sync › Sync through a folder, Off › Lock the sync files, With the backup password (over the page)
+  - Lock the sync files, With the backup password: opened a dialog
 - `014.png` small-phone+large-text: Settings › Recycle bin
   - Recycle bin: opened Recycle bin
   - Use the recycle bin: already the chosen one: tapped again, nothing to change
@@ -199,8 +193,8 @@
   - Thousands marks, $1,234.00: opened a dialog
 - `035.png` small-phone+large-text: Settings › Format › Energy, Region default: Kilojoules (kJ) (over the page)
   - Energy, Region default: Kilojoules (kJ): opened a dialog
-- `036.png` small-phone+large-text: Settings › Format › Date format, Region default: 22/12/2026 (a list of 9)
-  - Date format, Region default: 22/12/2026: opened a list of 9 choices
+- `036.png` small-phone+large-text: Settings › Format › Date format, Region default: 23/12/2026 (a list of 9)
+  - Date format, Region default: 23/12/2026: opened a list of 9 choices
 - `037.png` small-phone+large-text: Settings › Format › Time format, Region default: 12-hour (over the page)
   - Time format, Region default: 12-hour: opened a dialog
 - `038.png` small-phone+large-text: Settings › Format › First day of the week, Region default: Monday (over the page)
@@ -356,7 +350,7 @@ Every page walked (29): rows seen, walked, left on purpose:
 
 - small-phone+large-text: Settings: 23 seen, 21 walked, 2 left
 - small-phone+large-text: Settings › Plenty Connect: 2 seen, 1 walked, 1 left
-- small-phone+large-text: Settings › Backups: 15 seen, 7 walked, 10 left
+- small-phone+large-text: Settings › Backups: 15 seen, 6 walked, 10 left
 - small-phone+large-text: Settings › Calls and dialpad: 14 seen, 11 walked, 3 left
 - small-phone+large-text: Settings › Calls and dialpad › Speed dial: 10 seen, 9 walked, 1 left
 - small-phone+large-text: Settings › Blocking and scams: 8 seen, 7 walked, 1 left
