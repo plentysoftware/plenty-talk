@@ -1,15 +1,16 @@
-# screens-talk-0241-talk-small-phone+large-text: failure
+# screens-talk-0241-talk-small-phone+large-text: success
 
-- commit: 00aff6662235748270b82a52d20a3d783993dc4b
+- commit: 1de7619d8370717f8fe59398b9bc89fd172b2bcf
 - ref: talk-0241
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51075444676
-- time: 2026-12-22T15:21:12Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51208657938
+- time: 2026-12-23T02:08:46Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
+	Element uses-permission#android.permission.READ_PHONE_STATE at AndroidManifest.xml:17:5-75 duplicated with element declared at AndroidManifest.xml:16:5-75
 
 > Task :app:processTalkDebugManifestForPackage
 > Task :app:processTalkDebugResources
@@ -47,7 +48,7 @@ There are no .so files available to package in the APK for arm64-v8a.
 > Task :shell:syncDebugLibJars
 > Task :shell:bundleDebugAar
 > Task :shell:assembleDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1797948058431.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1797986254314.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/plenty-talk/plenty-talk/android/build/reports/problems/problems-report.html
 
@@ -112,14 +113,13 @@ walk: small-phone+large-text: Settings › Make it yours › Style, Plenty
 walk: small-phone+large-text: Settings › Make it yours › Corners, Round
 walk: small-phone+large-text: Settings › Make it yours › Spacing, Normal
 walk: small-phone+large-text: Settings › Make it yours › Names under the tabs, Always
-walk: small-phone+large-text: Settings › Make it yours › Names under the tabs, Always
 walk: small-phone+large-text: Settings › Format
 walk: small-phone+large-text: Settings › Format › Units, Region default: Metric
 walk: small-phone+large-text: Settings › Format › Temperature, Region default: Celsius (°C)
 walk: small-phone+large-text: Settings › Format › Currency, Region default: AUD
 walk: small-phone+large-text: Settings › Format › Thousands marks, $1,234.00
 walk: small-phone+large-text: Settings › Format › Energy, Region default: Kilojoules (kJ)
-walk: small-phone+large-text: Settings › Format › Date format, Region default: 22/12/2026
+walk: small-phone+large-text: Settings › Format › Date format, Region default: 23/12/2026
 walk: small-phone+large-text: Settings › Format › Time format, Region default: 12-hour
 walk: small-phone+large-text: Settings › Format › First day of the week, Region default: Monday
 walk: small-phone+large-text: Settings › About
@@ -128,6 +128,6 @@ walk: small-phone+large-text: Settings › About › Core version, 0.34.2
 walk: small-phone+large-text: Settings › About › Made by, Plenty Software
 walk: small-phone+large-text: Settings › About › What's new
 walk: small-phone+large-text: Settings › About › Privacy
-looks at the screen: 809; shard 3 of 3 walked 7 of the 22 top-level Settings rows it saw
+looks at the screen: 1013; shard 3 of 3 walked 7 of the 22 top-level Settings rows it saw
 68 screenshots, 0 problems: out/report.md
 ```
