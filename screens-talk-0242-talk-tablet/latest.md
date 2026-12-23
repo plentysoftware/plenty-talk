@@ -2,15 +2,44 @@
 
 - commit: 219d88fccd596b86cb30c9b4533c5a2518652a80
 - ref: talk-0242
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51360651833
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51371109995
 - pictures: in the run's downloads (14 days)
-- time: 2026-12-23T15:39:08Z
+- time: 2026-12-23T16:40:43Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
+> Task :app:generateTalkDebugResources
+> Task :app:packageTalkDebugResources
+> Task :app:processTalkDebugNavigationResources
+> Task :app:parseTalkDebugLocalResources
+> Task :app:generateTalkDebugRFile
+> Task :app:compileTalkDebugKotlin NO-SOURCE
+> Task :app:javaPreCompileTalkDebug
+> Task :app:compileTalkDebugJavaWithJavac
+> Task :app:generateTalkDebugAssets UP-TO-DATE
+> Task :app:mergeTalkDebugAssets
+> Task :app:compressTalkDebugAssets
+> Task :app:generateTalkDebugGlobalSynthetics
+> Task :app:checkTalkDebugDuplicateClasses
+> Task :app:desugarTalkDebugFileDependencies
+> Task :app:mergeExtDexTalkDebug
+> Task :app:mergeLibDexTalkDebug
+> Task :app:checkTalkDebugAarMetadata
+> Task :app:mapTalkDebugSourceSetPaths
+> Task :app:compileTalkDebugNavigationResources
+> Task :app:mergeTalkDebugResources
+> Task :app:createTalkDebugCompatibleScreenManifests
+> Task :app:extractDeepLinksTalkDebug
+
+> Task :app:processTalkDebugMainManifest
+/home/runner/work/plenty-talk/plenty-talk/android/app/src/talk/AndroidManifest.xml:30:5-75 Warning:
+	Element uses-permission#android.permission.READ_PHONE_STATE at AndroidManifest.xml:30:5-75 duplicated with element declared at AndroidManifest.xml:6:5-75
+/home/runner/work/plenty-talk/plenty-talk/android/app/src/main/AndroidManifest.xml:40:9-42 Warning:
+	android:extractNativeLibs should not be specified in this source AndroidManifest.xml file. See https://d.android.com/guide/topics/manifest/application-element#extractNativeLibs for more information.
+The AGP Upgrade Assistant can remove the attribute from the AndroidManifest.xml file and update the build file accordingly. See https://d.android.com/studio/build/agp-upgrade-assistant for more information.
 
 > Task :app:processTalkDebugManifest
 /home/runner/work/plenty-talk/plenty-talk/android/app/build/intermediates/merged_manifest/talkDebug/processTalkDebugMainManifest/AndroidManifest.xml:17:5-75 Warning:
@@ -54,7 +83,7 @@ There are no .so files available to package in the APK for arm64-v8a.
 > Task :shell:syncDebugLibJars
 > Task :shell:bundleDebugAar
 > Task :shell:assembleDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798037921445.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798041546654.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/plenty-talk/plenty-talk/android/build/reports/problems/problems-report.html
 
@@ -64,7 +93,7 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 2m 13s
+BUILD SUCCESSFUL in 47s
 172 actionable tasks: 172 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
 screenshots allowed (shared_prefs/Prefs.xml)
@@ -102,33 +131,4 @@ walk: tablet: Settings › Contacts › Show contact photos
 walk: tablet: Settings › Contacts › Show numbers in the list
 walk: tablet: Settings › Contacts › Emergency contacts
 walk: tablet: Settings › Contacts › Emergency contacts › Your phone's emergency information
-walk: tablet: Settings › Contacts › Birthdays in Plenty Calendar
-walk: tablet: Settings › Contacts › Find duplicates
-walk: tablet: Settings › Accounts
-walk: tablet: Settings › Accounts › This phone, 0 shown
-walk: tablet: Settings › Accounts › This phone, Hidden
-walk: tablet: Settings › Accounts › New contacts go to, This phone
-walk: tablet: Settings › Permissions
-walk: tablet: Settings › Permissions › Contacts, Not allowed
-walk: tablet: Settings › Permissions › Phone, Not allowed
-walk: tablet: Settings › Permissions › Texts, Not allowed
-walk: tablet: Settings › Permissions › Notifications, Allowed
-walk: tablet: Settings › Permissions › Nearby devices, Not allowed
-walk: tablet: Settings › Permissions › App permissions
-walk: tablet: Settings › Accessibility
-walk: tablet: Settings › Accessibility › Text size, Normal
-walk: tablet: Settings › Accessibility › Bold text. Heavier letters everywhere, easier to read.
-walk: tablet: Settings › Accessibility › Bold text
-walk: tablet: Settings › Accessibility › High contrast
-walk: tablet: Settings › Accessibility › Easier reading spacing. More space between letters and lines. Can help with dyslexia.
-walk: tablet: Settings › Accessibility › Easier reading spacing
-walk: tablet: Settings › Accessibility › Show ticks on switches
-walk: tablet: Settings › Accessibility › Bigger buttons. Every button, tab and row at least finger-sized.
-walk: tablet: Settings › Accessibility › Bigger buttons
-walk: tablet: Settings › Accessibility › No swiping. Nothing happens by swiping; use the buttons instead.
-walk: tablet: Settings › Accessibility › No swiping
-walk: tablet: Settings › Accessibility › Less motion
-walk: tablet: Settings › Accessibility › Messages stay longer. Short messages at the bottom of the screen stay longer.
-walk: tablet: Settings › Accessibility › Messages stay longer
-walk: tablet: Settings › Accessibility › Phone's accessibility settings
 ```
