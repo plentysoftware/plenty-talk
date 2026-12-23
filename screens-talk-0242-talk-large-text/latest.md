@@ -2,19 +2,15 @@
 
 - commit: 219d88fccd596b86cb30c9b4533c5a2518652a80
 - ref: talk-0242
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51360651833
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51371109995
 - pictures: in the run's downloads (14 days)
-- time: 2026-12-23T15:36:52Z
+- time: 2026-12-23T16:37:54Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
-> Task :app:createTalkDebugCompatibleScreenManifests
-> Task :app:extractDeepLinksTalkDebug
-
-> Task :app:processTalkDebugMainManifest
 /home/runner/work/plenty-talk/plenty-talk/android/app/src/talk/AndroidManifest.xml:30:5-75 Warning:
 	Element uses-permission#android.permission.READ_PHONE_STATE at AndroidManifest.xml:30:5-75 duplicated with element declared at AndroidManifest.xml:6:5-75
 /home/runner/work/plenty-talk/plenty-talk/android/app/src/main/AndroidManifest.xml:40:9-42 Warning:
@@ -63,7 +59,7 @@ There are no .so files available to package in the APK for arm64-v8a.
 > Task :shell:syncDebugLibJars
 > Task :shell:bundleDebugAar
 > Task :shell:assembleDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798037921445.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798041546654.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/plenty-talk/plenty-talk/android/build/reports/problems/problems-report.html
 
@@ -73,7 +69,7 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 2m 13s
+BUILD SUCCESSFUL in 47s
 172 actionable tasks: 172 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
 screenshots allowed (shared_prefs/Prefs.xml)
@@ -131,4 +127,8 @@ walk: large-text: Settings › Make it yours › Names under the tabs, Always
 walk: large-text: Settings › Format
 walk: large-text: Settings › Format › Date format, Region default: 23/12/2026
 walk: large-text: Settings › Format › Time format, Region default: 12-hour
+walk: large-text: Settings › About
+walk: large-text: Settings › About › App version, 0.24.2
+walk: large-text: Settings › About › Core version, 0.34.3
+walk: large-text: Settings › About › Made by, Plenty Software
 ```
