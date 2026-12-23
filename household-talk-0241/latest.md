@@ -1,24 +1,15 @@
-# household-talk-0241: cancelled
+# household-talk-0241: success
 
-- commit: f970ff82fc81a36e5841b69c18dcb21dc8127be4
+- commit: ce9e2e5e338b6515dd1477fb43307ca7bcba086b
 - ref: talk-0241
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51300968204
-- time: 2026-12-23T12:30:21Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51332468223
+- time: 2026-12-23T15:41:05Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
-walk: normal: Settings › Calls and dialpad › Open the dialpad when the app opens
-walk: normal: Settings › Calls and dialpad › Hide dialpad numbers
-walk: normal: Settings › Calls and dialpad › Vibrate on key press
-walk: normal: Settings › Calls and dialpad › Key tones
-walk: normal: Settings › Voicemail
-walk: normal: Settings › Voicemail › Voicemail messages
-walk: normal: Settings › Messages
-walk: normal: Settings › Messages › Show character count
-walk: normal: Settings › Messages › Use simple characters
 walk: normal: Settings › Messages › Enter key sends
 walk: normal: Settings › Messages › Delivery reports
 walk: normal: Settings › Messages › Send long texts as picture messages
@@ -130,4 +121,13 @@ walk: normal: Settings › Help › Is it really free? What's the catch?
 walk: normal: Settings › Help › Do I need a server or an account?
 walk: normal: Settings › Help › How do I keep my things safe?
 walk: normal: Settings › Help › How do I get updates?
+walk: normal: Settings › About
+walk: normal: Settings › About › App version, 0.24.1
+walk: normal: Settings › About › Core version, 0.34.2
+walk: normal: Settings › About › Made by, Plenty Software
+walk: normal: Settings › About › What's new
+walk: normal: Settings › About › Privacy
+walk: normal: Settings › Plenty Software
+looks at the screen: 2239; shard 1 of 1 walked 22 of the 22 top-level Settings rows it saw
+162 screenshots, 0 problems: out-reinstall/report.md
 ```
