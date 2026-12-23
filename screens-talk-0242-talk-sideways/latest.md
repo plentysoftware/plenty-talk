@@ -2,20 +2,15 @@
 
 - commit: 219d88fccd596b86cb30c9b4533c5a2518652a80
 - ref: talk-0242
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51360651833
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51371109995
 - pictures: in the run's downloads (14 days)
-- time: 2026-12-23T15:39:31Z
+- time: 2026-12-23T16:41:36Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
-> Task :app:mergeTalkDebugAssets
-> Task :app:compressTalkDebugAssets
-> Task :app:generateTalkDebugGlobalSynthetics
-> Task :app:checkTalkDebugDuplicateClasses
-> Task :app:desugarTalkDebugFileDependencies
 > Task :app:mergeExtDexTalkDebug
 > Task :app:mergeLibDexTalkDebug
 > Task :app:checkTalkDebugAarMetadata
@@ -74,7 +69,7 @@ There are no .so files available to package in the APK for arm64-v8a.
 > Task :shell:syncDebugLibJars
 > Task :shell:bundleDebugAar
 > Task :shell:assembleDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798037921445.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798041546654.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/plenty-talk/plenty-talk/android/build/reports/problems/problems-report.html
 
@@ -84,7 +79,7 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 2m 13s
+BUILD SUCCESSFUL in 47s
 172 actionable tasks: 172 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
 screenshots allowed (shared_prefs/Prefs.xml)
@@ -131,4 +126,9 @@ walk: sideways: Settings › Accounts › This phone, Hidden
 walk: sideways: Settings › Accounts › New contacts go to, This phone
 walk: sideways: Settings › Permissions
 walk: sideways: Settings › Permissions › Contacts, Not allowed
+walk: sideways: Settings › Permissions › Phone, Not allowed
+walk: sideways: Settings › Permissions › Texts, Not allowed
+walk: sideways: Settings › Permissions › Notifications, Allowed
+walk: sideways: Settings › Permissions › Nearby devices, Not allowed
+walk: sideways: Settings › Permissions › App permissions
 ```
