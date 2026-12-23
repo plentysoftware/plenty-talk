@@ -1,38 +1,16 @@
-# screens-talk-0242-talk-small-phone+large-text: failure
+# screens-talk-0242-talk-small-phone+large-text: success
 
-- commit: 219d88fccd596b86cb30c9b4533c5a2518652a80
+- commit: cc6d3ddd186d36884abc584c0f35c18b92fc6b3c
 - ref: talk-0242
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51371109995
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51391033677
 - pictures: in the run's downloads (14 days)
-- time: 2026-12-23T16:39:51Z
+- time: 2026-12-23T19:10:11Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
-> Task :app:javaPreCompileTalkDebug
-> Task :app:compileTalkDebugJavaWithJavac
-> Task :app:generateTalkDebugAssets UP-TO-DATE
-> Task :app:mergeTalkDebugAssets
-> Task :app:compressTalkDebugAssets
-> Task :app:generateTalkDebugGlobalSynthetics
-> Task :app:checkTalkDebugDuplicateClasses
-> Task :app:desugarTalkDebugFileDependencies
-> Task :app:mergeExtDexTalkDebug
-> Task :app:mergeLibDexTalkDebug
-> Task :app:checkTalkDebugAarMetadata
-> Task :app:mapTalkDebugSourceSetPaths
-> Task :app:compileTalkDebugNavigationResources
-> Task :app:mergeTalkDebugResources
-> Task :app:createTalkDebugCompatibleScreenManifests
-> Task :app:extractDeepLinksTalkDebug
-
-> Task :app:processTalkDebugMainManifest
-/home/runner/work/plenty-talk/plenty-talk/android/app/src/talk/AndroidManifest.xml:30:5-75 Warning:
-	Element uses-permission#android.permission.READ_PHONE_STATE at AndroidManifest.xml:30:5-75 duplicated with element declared at AndroidManifest.xml:6:5-75
-/home/runner/work/plenty-talk/plenty-talk/android/app/src/main/AndroidManifest.xml:40:9-42 Warning:
-	android:extractNativeLibs should not be specified in this source AndroidManifest.xml file. See https://d.android.com/guide/topics/manifest/application-element#extractNativeLibs for more information.
 The AGP Upgrade Assistant can remove the attribute from the AndroidManifest.xml file and update the build file accordingly. See https://d.android.com/studio/build/agp-upgrade-assistant for more information.
 
 > Task :app:processTalkDebugManifest
@@ -77,7 +55,7 @@ There are no .so files available to package in the APK for arm64-v8a.
 > Task :shell:syncDebugLibJars
 > Task :shell:bundleDebugAar
 > Task :shell:assembleDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798041546654.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798046088847.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/plenty-talk/plenty-talk/android/build/reports/problems/problems-report.html
 
@@ -87,48 +65,70 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 47s
+BUILD SUCCESSFUL in 45s
 172 actionable tasks: 172 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
 screenshots allowed (shared_prefs/Prefs.xml)
-walk: small-phone+large-text: Settings › Other ways to sync
-walk: small-phone+large-text: Settings › Other ways to sync › Sync with another device, Off
-walk: small-phone+large-text: Settings › Other ways to sync › Sync with another device, Off › Pair a device
-walk: small-phone+large-text: Settings › Other ways to sync › Sync through a folder, Off
-walk: small-phone+large-text: Settings › Other ways to sync › Sync through a folder, Off › Choose folder, None
-walk: small-phone+large-text: Settings › Other ways to sync › Sync through a folder, Off › Lock the sync files, With the backup password
-walk: small-phone+large-text: Settings › Recycle bin
-walk: small-phone+large-text: Settings › Recycle bin › Use the recycle bin
-walk: small-phone+large-text: Settings › Voicemail
-walk: small-phone+large-text: Settings › Voicemail › Voicemail messages
-walk: small-phone+large-text: Settings › Blocking and scams
-walk: small-phone+large-text: Settings › Blocking and scams › Blocked numbers
-walk: small-phone+large-text: Settings › Blocking and scams › Import blocked numbers
-walk: small-phone+large-text: Settings › Blocking and scams › Blocked words
-walk: small-phone+large-text: Settings › Blocking and scams › Blocked words › Block
-walk: small-phone+large-text: Settings › Blocking and scams › Block numbers not in contacts
-walk: small-phone+large-text: Settings › Blocking and scams › Block hidden numbers
-walk: small-phone+large-text: Settings › Blocking and scams › Silence unknown callers
-walk: small-phone+large-text: Settings › Blocking and scams › Check calls and texts for scams
-walk: small-phone+large-text: Settings › Blocking and scams › Send scam numbers to voicemail
-walk: small-phone+large-text: Settings › Permissions
-walk: small-phone+large-text: Settings › Permissions › Contacts, Not allowed
-walk: small-phone+large-text: Settings › Permissions › Phone, Not allowed
-walk: small-phone+large-text: Settings › Permissions › Texts, Not allowed
-walk: small-phone+large-text: Settings › Permissions › Notifications, Allowed
-walk: small-phone+large-text: Settings › Permissions › Nearby devices, Not allowed
-walk: small-phone+large-text: Settings › Permissions › App permissions
-walk: small-phone+large-text: Settings › Language and region
-walk: small-phone+large-text: Settings › Language and region › Language, English
-walk: small-phone+large-text: Settings › Language and region › Region, As the phone: Australia
-walk: small-phone+large-text: Settings › Help
-walk: small-phone+large-text: Settings › Help › How do I make Talk my phone and texting app?
-walk: small-phone+large-text: Settings › Help › Where are my calls, texts and contacts?
-walk: small-phone+large-text: Settings › Help › How does the scam check work?
-walk: small-phone+large-text: Settings › Help › Why can't I play my voicemail here?
-walk: small-phone+large-text: Settings › Help › How do I keep my things safe?
-walk: small-phone+large-text: Settings › Help › Is it really free? What's the catch?
-walk: small-phone+large-text: Settings › Help › Do I need a server or an account?
-walk: small-phone+large-text: Settings › Help › How do I get updates?
-walk: small-phone+large-text: Settings › Help › More help on the web
+walk: small-phone+large-text: Settings › Your data
+walk: small-phone+large-text: Settings › Your data › Choose what to export
+walk: small-phone+large-text: Settings › Your data › Choose what to import
+walk: small-phone+large-text: Settings › Your data › Transfer between devices
+walk: small-phone+large-text: Settings › Your data › Transfer between devices › Save to a folder
+walk: small-phone+large-text: Settings › Your data › Transfer between devices › Share
+walk: small-phone+large-text: Settings › Your data › Transfer between devices › Send to a device nearby
+walk: small-phone+large-text: Settings › Your data › Transfer between devices › From a file
+walk: small-phone+large-text: Settings › Your data › What's stored
+walk: small-phone+large-text: Settings › Tabs
+walk: small-phone+large-text: Settings › Tabs › Show the Calls tab
+walk: small-phone+large-text: Settings › Tabs › Show the Messages tab
+walk: small-phone+large-text: Settings › Tabs › Show the Contacts tab
+walk: small-phone+large-text: Settings › Tabs › Open on, The tab used last
+walk: small-phone+large-text: Settings › Messages
+walk: small-phone+large-text: Settings › Messages › Show character count
+walk: small-phone+large-text: Settings › Messages › Use simple characters
+walk: small-phone+large-text: Settings › Messages › Enter key sends
+walk: small-phone+large-text: Settings › Messages › Delivery reports
+walk: small-phone+large-text: Settings › Messages › Send long texts as picture messages
+walk: small-phone+large-text: Settings › Messages › Send group texts as picture messages
+walk: small-phone+large-text: Settings › Messages › As big as my carrier allows
+walk: small-phone+large-text: Settings › Messages › Message preview, None
+walk: small-phone+large-text: Settings › Messages › On the lock screen, Everything (as the phone's own setting allows)
+walk: small-phone+large-text: Settings › Messages › Copy button for codes
+walk: small-phone+large-text: Settings › Messages › Tidy away codes after a day
+walk: small-phone+large-text: Settings › Messages › Offer quick replies
+walk: small-phone+large-text: Settings › Messages › Quick replies
+walk: small-phone+large-text: Settings › Messages › Quick replies › Add
+walk: small-phone+large-text: Settings › Messages › Quick replies › On my way,
+walk: small-phone+large-text: Settings › Messages › Quick replies › Move down
+walk: small-phone+large-text: Settings › Messages › Quick replies › Running late, be there soon,
+walk: small-phone+large-text: Settings › Messages › Quick replies › Move up
+walk: small-phone+large-text: Settings › Messages › Quick replies › Sounds good,
+walk: small-phone+large-text: Settings › Messages › Quick replies › Thanks!,
+walk: small-phone+large-text: Settings › Messages › Archived conversations
+walk: small-phone+large-text: Settings › Messages › Keep chats archived
+walk: small-phone+large-text: Settings › Messages › Use the recycle bin
+walk: small-phone+large-text: Settings › Accounts
+walk: small-phone+large-text: Settings › Accounts › This phone, 0 shown
+walk: small-phone+large-text: Settings › Accounts › This phone, Hidden
+walk: small-phone+large-text: Settings › Accounts › New contacts go to, This phone
+walk: small-phone+large-text: Settings › Make it yours
+walk: small-phone+large-text: Settings › Make it yours › Theme, True black
+walk: small-phone+large-text: Settings › Make it yours › App colour
+walk: small-phone+large-text: Settings › Make it yours › Accent
+walk: small-phone+large-text: Settings › Make it yours › Same colours in every Plenty app
+walk: small-phone+large-text: Settings › Make it yours › Style, Plenty
+walk: small-phone+large-text: Settings › Make it yours › Corners, Round
+walk: small-phone+large-text: Settings › Make it yours › Spacing, Normal
+walk: small-phone+large-text: Settings › Make it yours › Names under the tabs, Always
+walk: small-phone+large-text: Settings › Format
+walk: small-phone+large-text: Settings › Format › Date format, Region default: 23/12/2026
+walk: small-phone+large-text: Settings › Format › Time format, Region default: 12-hour
+walk: small-phone+large-text: Settings › About
+walk: small-phone+large-text: Settings › About › App version, 0.24.2
+walk: small-phone+large-text: Settings › About › Core version, 0.34.3
+walk: small-phone+large-text: Settings › About › Made by, Plenty Software
+walk: small-phone+large-text: Settings › About › What's new
+walk: small-phone+large-text: Settings › About › Privacy
+looks at the screen: 1014; shard 3 of 3 walked 7 of the 22 top-level Settings rows it saw
+62 screenshots, 0 problems: out/report.md
 ```
