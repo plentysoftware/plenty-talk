@@ -1,19 +1,15 @@
 # household-talk-0242: cancelled
 
-- commit: e421510ebe31cff4a4d32fe8613d4c3a18f94da2
+- commit: f432f129a03f879537b837675a85f31e5e06236a
 - ref: talk-0242
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51266190415
-- time: 2026-12-23T06:46:03Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51273053885
+- time: 2026-12-23T07:27:05Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
-The AGP Upgrade Assistant can remove the attribute from the AndroidManifest.xml file and update the build file accordingly. See https://d.android.com/studio/build/agp-upgrade-assistant for more information.
-
-> Task :app:processPhoneDebugManifest
-> Task :app:processPhoneDebugManifestForPackage
 > Task :app:processPhoneDebugResources
 > Task :app:dexBuilderPhoneDebug
 > Task :app:mergeProjectDexPhoneDebug
@@ -108,7 +104,7 @@ There are no .so files available to package in the APK for arm64-v8a.
 > Task :shell:syncDebugLibJars
 > Task :shell:bundleDebugAar
 > Task :shell:assembleDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_4-1798007866103.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_4-1798010186230.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/plenty-talk/plenty-talk/android/build/reports/problems/problems-report.html
 
@@ -118,7 +114,7 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 47s
+BUILD SUCCESSFUL in 34s
 172 actionable tasks: 172 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
 screenshots allowed (shared_prefs/Prefs.xml)
@@ -130,4 +126,8 @@ walk: normal: Settings › Plenty Connect › Contacts
 walk: normal: Settings › Plenty Connect › Texts
 walk: normal: Settings › Other ways to sync
 walk: normal: Settings › Other ways to sync › Sync with another device, Off
+walk: normal: Settings › Other ways to sync › Sync with another device, Off › Pair a device
+walk: normal: Settings › Other ways to sync › Sync through a folder, Off
+walk: normal: Settings › Other ways to sync › Sync through a folder, Off › Choose folder, None
+walk: normal: Settings › Other ways to sync › Sync through a folder, Off › Lock the sync files, With the backup password
 ```
