@@ -1,18 +1,15 @@
-# screens-talk-0241-messages-sideways: failure
+# screens-talk-0241-messages-sideways: success
 
-- commit: de8127cca9e16cb94a7c384471bbacbff7871bc7
+- commit: f970ff82fc81a36e5841b69c18dcb21dc8127be4
 - ref: talk-0241
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51281235529
-- time: 2026-12-23T10:01:04Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51300961494
+- time: 2026-12-23T12:10:29Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
-
-> Task :app:stripTalkDebugDebugSymbols
-Unable to strip the following libraries, packaging them as they are: libc++_shared.so, libplenty_talk.so. Run with --info option to learn more.
 
 > Task :app:validateSigningTalkDebug
 > Task :app:writeTalkDebugAppMetadata
@@ -38,7 +35,7 @@ There are no .so files available to package in the APK for arm64-v8a.
 > Task :shell:syncDebugLibJars
 > Task :shell:bundleDebugAar
 > Task :shell:assembleDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798014358140.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798020733318.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/plenty-talk/plenty-talk/android/build/reports/problems/problems-report.html
 
@@ -48,7 +45,7 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 46s
+BUILD SUCCESSFUL in 49s
 172 actionable tasks: 172 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
 screenshots allowed (shared_prefs/Prefs.xml)
@@ -129,5 +126,8 @@ walk: sideways: Settings › Help › Do I need a server or an account?
 walk: sideways: Settings › Help › How do I keep my things safe?
 walk: sideways: Settings › Help › How do I get updates?
 walk: sideways: Settings › Help › More help on the web
+walk: sideways: Settings › Help › More help on the web
 walk: sideways: Settings › Plenty Software
+looks at the screen: 1231; shard 2 of 2 walked 10 of the 20 top-level Settings rows it saw
+73 screenshots, 0 problems: out/report.md
 ```
