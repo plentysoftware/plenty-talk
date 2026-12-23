@@ -1,34 +1,15 @@
-# screens-talk-0241-talk: failure
+# screens-talk-0241-talk: success
 
-- commit: de8127cca9e16cb94a7c384471bbacbff7871bc7
+- commit: f970ff82fc81a36e5841b69c18dcb21dc8127be4
 - ref: talk-0241
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51281235529
-- time: 2026-12-23T09:44:31Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51300961494
+- time: 2026-12-23T11:48:48Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
-> Task :app:processTalkDebugManifest
-/home/runner/work/plenty-talk/plenty-talk/android/app/build/intermediates/merged_manifest/talkDebug/processTalkDebugMainManifest/AndroidManifest.xml:17:5-75 Warning:
-	Element uses-permission#android.permission.READ_PHONE_STATE at AndroidManifest.xml:17:5-75 duplicated with element declared at AndroidManifest.xml:16:5-75
-/home/runner/work/plenty-talk/plenty-talk/android/app/build/intermediates/merged_manifest/talkDebug/processTalkDebugMainManifest/AndroidManifest.xml:17:5-75 Warning:
-	Element uses-permission#android.permission.READ_PHONE_STATE at AndroidManifest.xml:17:5-75 duplicated with element declared at AndroidManifest.xml:16:5-75
-
-> Task :app:processTalkDebugManifestForPackage
-> Task :app:processTalkDebugResources
-> Task :app:dexBuilderTalkDebug
-> Task :app:mergeProjectDexTalkDebug
-> Task :app:compressTalkDebugJavaRes NO-SOURCE
-> Task :app:mergeTalkDebugJavaResource
-> Task :app:mergeTalkDebugJniLibFolders
-> Task :app:mergeTalkDebugNativeLibs
-
-> Task :app:stripTalkDebugDebugSymbols
-Unable to strip the following libraries, packaging them as they are: libc++_shared.so, libplenty_talk.so. Run with --info option to learn more.
-
-> Task :app:validateSigningTalkDebug
 > Task :app:writeTalkDebugAppMetadata
 > Task :app:writeTalkDebugSigningConfigVersions
 
@@ -52,7 +33,7 @@ There are no .so files available to package in the APK for arm64-v8a.
 > Task :shell:syncDebugLibJars
 > Task :shell:bundleDebugAar
 > Task :shell:assembleDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798014358140.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798020733318.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/plenty-talk/plenty-talk/android/build/reports/problems/problems-report.html
 
@@ -62,7 +43,7 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 46s
+BUILD SUCCESSFUL in 49s
 172 actionable tasks: 172 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
 screenshots allowed (shared_prefs/Prefs.xml)
@@ -130,4 +111,23 @@ walk: normal: Settings › Accessibility › Phone's accessibility settings
 walk: normal: Settings › Format
 walk: normal: Settings › Format › Units, Region default: Metric
 walk: normal: Settings › Format › Temperature, Region default: Celsius (°C)
+walk: normal: Settings › Format › Currency, Region default: AUD
+walk: normal: Settings › Format › Thousands marks, $1,234.00
+walk: normal: Settings › Format › Energy, Region default: Kilojoules (kJ)
+walk: normal: Settings › Format › Date format, Region default: 23/12/2026
+walk: normal: Settings › Format › Time format, Region default: 12-hour
+walk: normal: Settings › Format › First day of the week, Region default: Monday
+walk: normal: Settings › Help
+walk: normal: Settings › Help › How do I make Talk my phone and texting app?
+walk: normal: Settings › Help › Where are my calls, texts and contacts?
+walk: normal: Settings › Help › How does the scam check work?
+walk: normal: Settings › Help › Why can't I play my voicemail here?
+walk: normal: Settings › Help › More help on the web
+walk: normal: Settings › Help › Is it really free? What's the catch?
+walk: normal: Settings › Help › Do I need a server or an account?
+walk: normal: Settings › Help › How do I keep my things safe?
+walk: normal: Settings › Help › How do I get updates?
+walk: normal: Settings › Plenty Software
+looks at the screen: 1095; shard 2 of 2 walked 11 of the 22 top-level Settings rows it saw
+78 screenshots, 0 problems: out/report.md
 ```
