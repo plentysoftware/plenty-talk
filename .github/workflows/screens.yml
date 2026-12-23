@@ -123,3 +123,40 @@ jobs:
             adb install -r screens-${{ matrix.app }}.apk
             bash tools/screens_seed.sh org.plentysoftware.${{ matrix.app }}.debug
             bash tools/screens_timing.sh org.plentysoftware.${{ matrix.app }}.debug 1500 2000 || { echo "the app's log:"; adb logcat -d | grep -E " plenty |AndroidRuntime|am_anr" | tail -60; adb logcat -d -b crash | tail -40; exit 1; }
+
+  # Names in Messages (0.24.3; Declan, 24 Dec: "sometimes contact names don't load… it just has all of the phone
+  # numbers"): made-up people, calls and texts, then Messages cold, warm, and with the contacts coming after the
+  # messages; any bare number Android has a name for fails the check (tools/screens_names.sh).
+  names:
+    name: names (${{ matrix.app }})
+    needs: screens
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [talk, messages]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: screens-apk
+      - name: Let the emulator use KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Messages' names, cold, warm and with the contacts late
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          emulator-options: -no-snapshot -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front none
+          script: |
+            adb install -r screens-${{ matrix.app }}.apk
+            bash tools/screens_seed.sh org.plentysoftware.${{ matrix.app }}.debug
+            bash tools/screens_names.sh org.plentysoftware.${{ matrix.app }}.debug 300 100 80 || { echo "the app's log:"; adb logcat -d | grep -E " plenty |AndroidRuntime|am_anr" | tail -60; adb logcat -d -b crash | tail -40; exit 1; }

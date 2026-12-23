@@ -2049,7 +2049,7 @@ fn conv_lines(
                         .first()
                         .map(|n| {
                             talk_logic::answers::verdict_words(&scam.verdict(
-                                &cc,
+                                cc,
                                 n,
                                 u.name_for(n).is_some(),
                             ))
@@ -2215,8 +2215,8 @@ fn call_indexes_in(u: &Ui, v: &View) -> Vec<usize> {
                     || u.name_for(&c.number)
                         .unwrap_or_else(|| c.name.clone())
                         .to_lowercase()
-                        .contains(&search)
-                    || talk::numbers::dial_match(&search, "", &c.number).is_some())
+                        .contains(search)
+                    || talk::numbers::dial_match(search, "", &c.number).is_some())
         })
         .map(|(i, _)| i)
         .collect()
@@ -2246,11 +2246,11 @@ fn conv_indexes_in(u: &Ui, v: &View) -> Vec<usize> {
         })
         .filter(|(_, c)| {
             search.is_empty()
-                || c.snippet.to_lowercase().contains(&search)
+                || c.snippet.to_lowercase().contains(search)
                 || c.numbers.iter().any(|n| {
                     u.name_for(n)
-                        .is_some_and(|name| name.to_lowercase().contains(&search))
-                        || talk::numbers::dial_match(&search, "", n).is_some()
+                        .is_some_and(|name| name.to_lowercase().contains(search))
+                        || talk::numbers::dial_match(search, "", n).is_some()
                 })
         })
         .map(|(i, _)| i)
@@ -2310,12 +2310,12 @@ fn contact_indexes_in(u: &Ui, v: &View) -> Vec<usize> {
         .filter(|(_, c)| !only_numbers || !c.contact.phones.is_empty())
         .filter(|(_, c)| {
             search.is_empty()
-                || c.contact.display(surname).to_lowercase().contains(&search)
-                || c.contact.nickname.to_lowercase().contains(&search)
+                || c.contact.display(surname).to_lowercase().contains(search)
+                || c.contact.nickname.to_lowercase().contains(search)
                 || c.contact
                     .phones
                     .iter()
-                    .any(|p| talk::numbers::dial_match(&search, "", &p.value).is_some())
+                    .any(|p| talk::numbers::dial_match(search, "", &p.value).is_some())
         })
         .map(|(i, _)| i)
         .collect()
