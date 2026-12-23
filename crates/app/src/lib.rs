@@ -4635,7 +4635,10 @@ mod tests {
         let fresh = fresh_from(&read, 0, false);
         assert_eq!(fresh, fresh_from(&rows, 0, false));
         keep_lists(&dir, &fresh);
-        assert!(!dir.join(LISTS_CACHE).exists(), "the old copy is taken away");
+        assert!(
+            !dir.join(LISTS_CACHE).exists(),
+            "the old copy is taken away"
+        );
         assert_eq!(kept_lists(&dir, every), Some(fresh));
         let _ = std::fs::remove_dir_all(&dir);
     }
