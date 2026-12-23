@@ -836,7 +836,10 @@ pub fn fresh_from(rows: &ListRows, offset: i64, group: bool) -> Fresh {
         contacts: rows.want.contacts.then(|| {
             let groups = talk_logic::rows::groups_from_rows(&rows.groups);
             let mut list = rows.unchanged.clone().unwrap_or_default();
-            list.extend(talk_logic::rows::contacts_from_rows(&rows.contacts, &groups));
+            list.extend(talk_logic::rows::contacts_from_rows(
+                &rows.contacts,
+                &groups,
+            ));
             list
         }),
         lines: rows.want.calls.then(|| {
@@ -4610,7 +4613,10 @@ mod tests {
         let kept = kept_lists(&dir, every).expect("kept");
         let took = clock.elapsed();
         assert_eq!(kept, first);
-        assert!(took.as_millis() < 300, "reading the kept lists took {took:?}");
+        assert!(
+            took.as_millis() < 300,
+            "reading the kept lists took {took:?}"
+        );
         // nothing changed: no contact read, and the lists come out the same (nothing drawn again)
         let second = load(&rows, &stamps, Some(&kept), &asked);
         assert!(data_asked(&asked).is_empty());
@@ -4628,7 +4634,11 @@ mod tests {
         stamps.insert("7".into(), 200);
         stamps.remove("9");
         let third = load(&rows, &stamps, Some(&second), &asked);
-        assert_eq!(data_asked(&asked), vec![1], "only the renamed one is read again");
+        assert_eq!(
+            data_asked(&asked),
+            vec![1],
+            "only the renamed one is read again"
+        );
         let by_id = |f: &Fresh| {
             let mut c = f.contacts.clone().unwrap_or_default();
             c.sort_by(|a, b| a.contact.id.cmp(&b.contact.id));
