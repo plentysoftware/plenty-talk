@@ -1,13 +1,133 @@
 # screens-talk-0241-contacts-sideways: failure
 
-- commit: d324ae20bfdc1646503e13723ab5d8b9e8332520
+- commit: de8127cca9e16cb94a7c384471bbacbff7871bc7
 - ref: talk-0241
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51276783112
-- time: 2026-12-23T08:17:03Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51281235529
+- time: 2026-12-23T10:07:32Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
+> Task :app:processTalkDebugResources
+> Task :app:dexBuilderTalkDebug
+> Task :app:mergeProjectDexTalkDebug
+> Task :app:compressTalkDebugJavaRes NO-SOURCE
+> Task :app:mergeTalkDebugJavaResource
+> Task :app:mergeTalkDebugJniLibFolders
+> Task :app:mergeTalkDebugNativeLibs
+
+> Task :app:stripTalkDebugDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libc++_shared.so, libplenty_talk.so. Run with --info option to learn more.
+
+> Task :app:validateSigningTalkDebug
+> Task :app:writeTalkDebugAppMetadata
+> Task :app:writeTalkDebugSigningConfigVersions
+
+> Task :app:packageTalkDebug
+There are no .so files available to package in the APK for armeabi-v7a.
+There are no .so files available to package in the APK for arm64-v8a.
+
+> Task :app:createTalkDebugApkListingFileRedirect
+> Task :app:assembleTalkDebug
+> Task :app:assembleDebug
+> Task :shell:checkDebugAarMetadata
+> Task :shell:stripDebugDebugSymbols NO-SOURCE
+> Task :shell:copyDebugJniLibsProjectAndLocalJars
+> Task :shell:extractDebugAnnotations
+> Task :shell:extractDeepLinksForAarDebug
+> Task :shell:mergeDebugGeneratedProguardFiles
+> Task :shell:mergeDebugConsumerProguardFiles
+> Task :shell:prepareDebugArtProfile
+> Task :shell:prepareLintJarForPublish
+> Task :shell:mergeDebugJavaResource
+> Task :shell:syncDebugLibJars
+> Task :shell:bundleDebugAar
+> Task :shell:assembleDebug
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798014358140.json
+
+[Incubating] Problems report is available at: file:///home/runner/work/plenty-talk/plenty-talk/android/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 46s
+172 actionable tasks: 172 executed
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
+screenshots allowed (shared_prefs/Prefs.xml)
+walk: sideways: Settings › Other ways to sync
+walk: sideways: Settings › Other ways to sync › Sync with another device, Off
+walk: sideways: Settings › Other ways to sync › Sync with another device, Off › Pair a device
+walk: sideways: Settings › Other ways to sync › Sync through a folder, Off
+walk: sideways: Settings › Other ways to sync › Sync through a folder, Off › Choose folder, None
+walk: sideways: Settings › Other ways to sync › Sync through a folder, Off › Lock the sync files, With the backup password
+walk: sideways: Settings › Backups
+walk: sideways: Settings › Backups › Backup folder, Not chosen
+walk: sideways: Settings › Backups › How often, Off
+walk: sideways: Settings › Backups › Keep, The newest 7
+walk: sideways: Settings › Backups › Password for backups
+walk: sideways: Settings › Backups › OK
+walk: sideways: Settings › Backups › Back up now, Never
+(rows of Backups not walked: its last look kept as shots/017-end-Backups.xml)
+walk: sideways: Settings › Contacts
+walk: sideways: Settings › Contacts › Tapping a contact, Opens their page
+walk: sideways: Settings › Contacts › Use nickname first
+walk: sideways: Settings › Contacts › Name to show, First name
+walk: sideways: Settings › Contacts › Import contacts from a file
+walk: sideways: Settings › Contacts › Merge duplicate contacts
+walk: sideways: Settings › Contacts › Show private contacts
+walk: sideways: Settings › Contacts › Start names with surname
+walk: sideways: Settings › Contacts › Format phone numbers
+walk: sideways: Settings › Contacts › Only contacts with numbers
+walk: sideways: Settings › Contacts › Show contact photos
+walk: sideways: Settings › Contacts › Show numbers in the list
+walk: sideways: Settings › Contacts › Emergency contacts
+walk: sideways: Settings › Contacts › Emergency contacts › Your phone's emergency information
+walk: sideways: Settings › Contacts › Birthdays in Plenty Calendar
+walk: sideways: Settings › Contacts › Find duplicates
+walk: sideways: Settings › Accounts
+walk: sideways: Settings › Accounts › This phone, 0 shown
+walk: sideways: Settings › Accounts › This phone, Hidden
+walk: sideways: Settings › Accounts › New contacts go to, This phone
+walk: sideways: Settings › Permissions
+walk: sideways: Settings › Permissions › Contacts, Not allowed
+walk: sideways: Settings › Permissions › Notifications, Allowed
+walk: sideways: Settings › Permissions › App permissions
+walk: sideways: Settings › Accessibility
+walk: sideways: Settings › Accessibility › Text size, Normal
+walk: sideways: Settings › Accessibility › Bold text. Heavier letters everywhere, easier to read.
+walk: sideways: Settings › Accessibility › Bold text
+walk: sideways: Settings › Accessibility › High contrast
+walk: sideways: Settings › Accessibility › Easier reading spacing. More space between letters and lines. Can help with dyslexia.
+walk: sideways: Settings › Accessibility › Easier reading spacing
+walk: sideways: Settings › Accessibility › Show ticks on switches
+walk: sideways: Settings › Accessibility › Bigger buttons. Every button, tab and row at least finger-sized.
+walk: sideways: Settings › Accessibility › Bigger buttons
+walk: sideways: Settings › Accessibility › No swiping. Nothing happens by swiping; use the buttons instead.
+walk: sideways: Settings › Accessibility › No swiping
+walk: sideways: Settings › Accessibility › Less motion
+walk: sideways: Settings › Accessibility › Messages stay longer. Short messages at the bottom of the screen stay longer.
+walk: sideways: Settings › Accessibility › Messages stay longer
+walk: sideways: Settings › Accessibility › Phone's accessibility settings
+walk: sideways: Settings › Format
+walk: sideways: Settings › Format › Units, Region default: Metric
+walk: sideways: Settings › Format › Temperature, Region default: Celsius (°C)
+walk: sideways: Settings › Format › Currency, Region default: AUD
+walk: sideways: Settings › Format › Thousands marks, $1,234.00
+walk: sideways: Settings › Format › Energy, Region default: Kilojoules (kJ)
+walk: sideways: Settings › Format › Date format, Region default: 23/12/2026
+walk: sideways: Settings › Format › Time format, Region default: 12-hour
+walk: sideways: Settings › Format › First day of the week, Region default: Monday
+walk: sideways: Settings › Help
+walk: sideways: Settings › Help › How do I make Talk my phone and texting app?
+walk: sideways: Settings › Help › Where are my calls, texts and contacts?
+walk: sideways: Settings › Help › Is it really free? What's the catch?
+walk: sideways: Settings › Help › Do I need a server or an account?
+walk: sideways: Settings › Help › How do I keep my things safe?
+walk: sideways: Settings › Help › How do I get updates?
+walk: sideways: Settings › Help › More help on the web
 ```
