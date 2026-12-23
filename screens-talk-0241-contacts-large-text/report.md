@@ -248,6 +248,7 @@ None.
   - App lock, Off: opened a list of 16 choices
 - `044.png` large-text: Settings › Privacy and security › Hide from screenshots (switched)
   - Hide from screenshots: switched, then back
+  - (Plenty Software did nothing: the list scrolled up, and it's tapped again)
   - Plenty Software: opened another app or Android's own screen
 
 # Coverage
