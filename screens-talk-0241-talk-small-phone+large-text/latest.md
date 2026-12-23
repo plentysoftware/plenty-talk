@@ -1,15 +1,16 @@
 # screens-talk-0241-talk-small-phone+large-text: success
 
-- commit: de8127cca9e16cb94a7c384471bbacbff7871bc7
+- commit: f970ff82fc81a36e5841b69c18dcb21dc8127be4
 - ref: talk-0241
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51281235529
-- time: 2026-12-23T09:47:22Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51300961494
+- time: 2026-12-23T11:52:09Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
+	Element uses-permission#android.permission.READ_PHONE_STATE at AndroidManifest.xml:17:5-75 duplicated with element declared at AndroidManifest.xml:16:5-75
 
 > Task :app:processTalkDebugManifestForPackage
 > Task :app:processTalkDebugResources
@@ -47,7 +48,7 @@ There are no .so files available to package in the APK for arm64-v8a.
 > Task :shell:syncDebugLibJars
 > Task :shell:bundleDebugAar
 > Task :shell:assembleDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798014358140.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798020733318.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/plenty-talk/plenty-talk/android/build/reports/problems/problems-report.html
 
@@ -57,7 +58,7 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 46s
+BUILD SUCCESSFUL in 49s
 172 actionable tasks: 172 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
 screenshots allowed (shared_prefs/Prefs.xml)
@@ -112,7 +113,6 @@ walk: small-phone+large-text: Settings › Make it yours › Style, Plenty
 walk: small-phone+large-text: Settings › Make it yours › Corners, Round
 walk: small-phone+large-text: Settings › Make it yours › Spacing, Normal
 walk: small-phone+large-text: Settings › Make it yours › Names under the tabs, Always
-walk: small-phone+large-text: Settings › Make it yours › Names under the tabs, Always
 walk: small-phone+large-text: Settings › Format
 walk: small-phone+large-text: Settings › Format › Units, Region default: Metric
 walk: small-phone+large-text: Settings › Format › Temperature, Region default: Celsius (°C)
@@ -128,6 +128,6 @@ walk: small-phone+large-text: Settings › About › Core version, 0.34.2
 walk: small-phone+large-text: Settings › About › Made by, Plenty Software
 walk: small-phone+large-text: Settings › About › What's new
 walk: small-phone+large-text: Settings › About › Privacy
-looks at the screen: 1063; shard 3 of 3 walked 7 of the 22 top-level Settings rows it saw
+looks at the screen: 1057; shard 3 of 3 walked 7 of the 22 top-level Settings rows it saw
 68 screenshots, 0 problems: out/report.md
 ```

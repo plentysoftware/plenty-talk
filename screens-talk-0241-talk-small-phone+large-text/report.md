@@ -361,7 +361,6 @@ None.
   - Corners, Round: opened a dialog
 - `055.png` small-phone+large-text: Settings › Make it yours › Spacing, Normal (over the page)
   - Spacing, Normal: opened a dialog
-  - (Names under the tabs, Always did nothing: the list scrolled up, and it's tapped again)
 - `056.png` small-phone+large-text: Settings › Make it yours › Names under the tabs, Always (over the page)
   - Names under the tabs, Always: opened a dialog
 - `057.png` small-phone+large-text: Settings › Format
