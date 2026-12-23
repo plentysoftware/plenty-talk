@@ -2,9 +2,7 @@
 
 ## Problems
 
-- sideways: Settings › Other ways to sync › Sync through a folder, Off › Lock the sync files, With the backup password: did nothing twice (tapped, then the list moved and tapped again: nothing changed on screen either time; Android's Button) (picture 013.png) (shard 2)
-- sideways: Settings › Backups › OK: did nothing twice (tapped, then the list moved and tapped again: nothing changed on screen either time; Android's Button) (picture 018.png) (shard 2)
-- sideways: Settings › Backups › Back up now, Never: did nothing twice (tapped, then the list moved and tapped again: nothing changed on screen either time; Android's Button) (picture 019.png) (shard 2)
+None.
 
 # Shard 1 of 2
 ## sideways
@@ -169,8 +167,8 @@
   - Thousands marks, $1,234.00: opened a dialog
 - `076.png` sideways: Settings › Format › Energy, Region default: Kilojoules (kJ) (over the page)
   - Energy, Region default: Kilojoules (kJ): opened a dialog
-- `077.png` sideways: Settings › Format › Date format, Region default: 22/12/2026 (over the page)
-  - Date format, Region default: 22/12/2026: opened a dialog
+- `077.png` sideways: Settings › Format › Date format, Region default: 23/12/2026 (over the page)
+  - Date format, Region default: 23/12/2026: opened a dialog
 - `078.png` sideways: Settings › Format › Time format, Region default: 12-hour (over the page)
   - Time format, Region default: 12-hour: opened a dialog
 - `079.png` sideways: Settings › Format › First day of the week, Region default: Monday (over the page)
@@ -194,6 +192,7 @@
 - `088.png` sideways: Settings › Help › How do I get updates? (over the page)
   - How do I get updates?: changed the page
   - More help on the web: opened another app or Android's own screen
+  - (Plenty Software did nothing: the list scrolled up, and it's tapped again)
   - Plenty Software: opened another app or Android's own screen
 
 ### sideways: choices already chosen, tapped again (1)
@@ -223,9 +222,8 @@
 - `012.png` sideways: Settings › Other ways to sync › Sync through a folder, Off
   - Sync through a folder, Off: opened Sync through a folder
   - Choose folder, None: opened another app or Android's own screen
-  - (Lock the sync files, With the backup password did nothing: the list scrolled up, and it's tapped again)
-  - Lock the sync files, With the backup password: did nothing on screen, twice
-  - PROBLEM: sideways: Settings › Other ways to sync › Sync through a folder, Off › Lock the sync files, With the backup password: did nothing twice (tapped, then the list moved and tapped again: nothing changed on screen either time; Android's Button) (picture 013.png)
+- `013.png` sideways: Settings › Other ways to sync › Sync through a folder, Off › Lock the sync files, With the backup password (over the page)
+  - Lock the sync files, With the backup password: opened a dialog
 - `014.png` sideways: Settings › Backups
   - Backups: opened Backups
   - Backup folder, Not chosen: opened another app or Android's own screen
@@ -235,82 +233,76 @@
   - Keep, The newest 7: opened a dialog
 - `017.png` sideways: Settings › Backups › Password for backups (switched)
   - Password for backups: switched, then back
-  - (OK did nothing: the list scrolled up, and it's tapped again)
-  - OK: did nothing on screen, twice
-  - PROBLEM: sideways: Settings › Backups › OK: did nothing twice (tapped, then the list moved and tapped again: nothing changed on screen either time; Android's Button) (picture 018.png)
-  - (Back up now, Never did nothing: the list scrolled up, and it's tapped again)
-  - Back up now, Never: did nothing on screen, twice
-  - PROBLEM: sideways: Settings › Backups › Back up now, Never: did nothing twice (tapped, then the list moved and tapped again: nothing changed on screen either time; Android's Button) (picture 019.png)
-- `020.png` sideways: Settings › Backups › Cancel (over the page)
-  - Cancel: changed the page
-- `021.png` sideways: Settings › Tabs
+- `018.png` sideways: Settings › Backups › OK (over the page)
+  - OK: changed the page
+  - Back up now, Never: opened another app or Android's own screen
+- `019.png` sideways: Settings › Tabs
   - Tabs: opened Tabs
-- `022.png` sideways: Settings › Tabs › Show the Calls tab (switched)
+- `020.png` sideways: Settings › Tabs › Show the Calls tab (switched)
   - Show the Calls tab: switched, then back
-- `023.png` sideways: Settings › Tabs › Show the Contacts tab (switched)
+- `021.png` sideways: Settings › Tabs › Show the Contacts tab (switched)
   - Show the Contacts tab: switched, then back
-- `024.png` sideways: Settings › Tabs › Open on, The tab used last (over the page)
+- `022.png` sideways: Settings › Tabs › Open on, The tab used last (over the page)
   - Open on, The tab used last: opened a dialog
-- `025.png` sideways: Settings › Voicemail
+- `023.png` sideways: Settings › Voicemail
   - Voicemail: opened Voicemail
-- `026.png` sideways: Settings › Voicemail › Voicemail messages
+- `024.png` sideways: Settings › Voicemail › Voicemail messages
   - Voicemail messages: opened Voicemail messages
-- `027.png` sideways: Settings › Blocking and scams
+- `025.png` sideways: Settings › Blocking and scams
   - Blocking and scams: opened Blocking and scams
-- `028.png` sideways: Settings › Blocking and scams › Blocked numbers
+- `026.png` sideways: Settings › Blocking and scams › Blocked numbers
   - Blocked numbers: opened Blocked numbers
   - Import blocked numbers: opened another app or Android's own screen
-- `029.png` sideways: Settings › Blocking and scams › Block numbers not in contacts (switched)
+- `027.png` sideways: Settings › Blocking and scams › Block numbers not in contacts (switched)
   - Block numbers not in contacts: switched, then back
-- `030.png` sideways: Settings › Blocking and scams › Block hidden numbers (switched)
+- `028.png` sideways: Settings › Blocking and scams › Block hidden numbers (switched)
   - Block hidden numbers: switched, then back
-- `031.png` sideways: Settings › Blocking and scams › Silence unknown callers (switched)
+- `029.png` sideways: Settings › Blocking and scams › Silence unknown callers (switched)
   - Silence unknown callers: switched, then back
-- `032.png` sideways: Settings › Blocking and scams › Check calls and texts for scams (switched)
+- `030.png` sideways: Settings › Blocking and scams › Check calls and texts for scams (switched)
   - Check calls and texts for scams: switched, then back
-- `033.png` sideways: Settings › Blocking and scams › Send scam numbers to voicemail (switched)
+- `031.png` sideways: Settings › Blocking and scams › Send scam numbers to voicemail (switched)
   - Send scam numbers to voicemail: switched, then back
-- `034.png` sideways: Settings › Notifications
+- `032.png` sideways: Settings › Notifications
   - Notifications: opened Notifications
   - Notification settings: opened another app or Android's own screen
-- `035.png` sideways: Settings › Make it yours
+- `033.png` sideways: Settings › Make it yours
   - Make it yours: opened Make it yours
-- `036.png` sideways: Settings › Make it yours › Theme, True black (over the page)
+- `034.png` sideways: Settings › Make it yours › Theme, True black (over the page)
   - Theme, True black: opened a dialog
-- `037.png` sideways: Settings › Make it yours › App colour (a list of 10)
+- `035.png` sideways: Settings › Make it yours › App colour (a list of 10)
   - App colour: opened a list of 10 choices
-- `038.png` sideways: Settings › Make it yours › Accent (a list of 10)
+- `036.png` sideways: Settings › Make it yours › Accent (a list of 10)
   - Accent: opened a list of 10 choices
-- `039.png` sideways: Settings › Make it yours › Same colours in every Plenty app (switched)
+- `037.png` sideways: Settings › Make it yours › Same colours in every Plenty app (switched)
   - Same colours in every Plenty app: switched, then back
-- `040.png` sideways: Settings › Make it yours › Style, Plenty (over the page)
+- `038.png` sideways: Settings › Make it yours › Style, Plenty (over the page)
   - Style, Plenty: opened a dialog
-- `041.png` sideways: Settings › Make it yours › Corners, Round (over the page)
+- `039.png` sideways: Settings › Make it yours › Corners, Round (over the page)
   - Corners, Round: opened a dialog
-- `042.png` sideways: Settings › Make it yours › Spacing, Normal (over the page)
+- `040.png` sideways: Settings › Make it yours › Spacing, Normal (over the page)
   - Spacing, Normal: opened a dialog
-- `043.png` sideways: Settings › Make it yours › Names under the tabs, Always (over the page)
+- `041.png` sideways: Settings › Make it yours › Names under the tabs, Always (over the page)
   - Names under the tabs, Always: opened a dialog
-- `044.png` sideways: Settings › Language and region
+- `042.png` sideways: Settings › Language and region
   - Language and region: opened Language and region
-- `045.png` sideways: Settings › Language and region › Language, English (over the page)
+- `043.png` sideways: Settings › Language and region › Language, English (over the page)
   - Language, English: opened a dialog
-- `046.png` sideways: Settings › Language and region › Region, As the phone: Australia (over the page)
+- `044.png` sideways: Settings › Language and region › Region, As the phone: Australia (over the page)
   - Region, As the phone: Australia: opened a dialog
-- `047.png` sideways: Settings › Privacy and security
+- `045.png` sideways: Settings › Privacy and security
   - Privacy and security: opened Privacy and security
-- `048.png` sideways: Settings › Privacy and security › App lock, Off (a list of 12)
+- `046.png` sideways: Settings › Privacy and security › App lock, Off (a list of 12)
   - App lock, Off: opened a list of 12 choices
-- `049.png` sideways: Settings › Privacy and security › Hide from screenshots (switched)
+- `047.png` sideways: Settings › Privacy and security › Hide from screenshots (switched)
   - Hide from screenshots: switched, then back
-- `050.png` sideways: Settings › About
+- `048.png` sideways: Settings › About
   - About: opened About
-- `051.png` sideways: Settings › About › App version, 0.24.1 (over the page)
+- `049.png` sideways: Settings › About › App version, 0.24.1 (over the page)
   - App version, 0.24.1: changed the page
-- `052.png` sideways: Settings › About › Core version, 0.34.2 (over the page)
+- `050.png` sideways: Settings › About › Core version, 0.34.2 (over the page)
   - Core version, 0.34.2: changed the page
   - Made by, Plenty Software: opened another app or Android's own screen
-  - (What's new did nothing: the list scrolled up, and it's tapped again)
   - What's new: opened another app or Android's own screen
   - Privacy: opened another app or Android's own screen
 
@@ -360,7 +352,7 @@ Every page walked (29): rows seen, walked, left on purpose:
 - sideways: Settings › Other ways to sync: 3 seen, 2 walked, 1 left
 - sideways: Settings › Other ways to sync › Sync with another device, Off: 2 seen, 1 walked, 1 left
 - sideways: Settings › Other ways to sync › Sync through a folder, Off: 3 seen, 2 walked, 1 left
-- sideways: Settings › Backups: 8 seen, 7 walked, 1 left
+- sideways: Settings › Backups: 8 seen, 6 walked, 2 left
 - sideways: Settings › Tabs: 4 seen, 3 walked, 1 left
 - sideways: Settings › Voicemail: 3 seen, 1 walked, 2 left
 - sideways: Settings › Voicemail › Voicemail messages: 1 seen, 0 walked, 1 left
