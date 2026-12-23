@@ -2,6 +2,13 @@
 
 **Version 0.23.1 (beta), a fix update, released 21 Dec 2026** (tag `v0.23.1`, `main` dd054b2; Talk 28; Phone, Messages and Contacts 26), on Plenty Core 0.34.0. Release run 50786326728 green; every APK on the family key `1a5e1a45…d83b` (checked again on the arm64 downloads); F-Droid lists 0.23.1 for all four (plenty-fdroid repo.yml 50790301012). Before it: 0.23.0 (21 Dec 2026, tag `v0.23.0`, `main` 61df794; every APK on the family key `1a5e1a45…d83b`).
 
+## 0.24.3 (in progress, branch `talk-0243`): the start, and loading ahead
+Cut from `talk-0242` e028d4c (24 Dec) and released after 0.24.2. Plenty Core pinned by commit at `core-0344` 57a5156 (Core 0.34.4: 0.34.3 74ad050 plus the start-speed work), by tag once `v0.34.4` is out.
+- **Start work after the first frame** (Core 0.34.4's `plenty_ui::first_frame::after_first_frame`; Talk's own rendering notifier calls `first_frame_drawn()`, so no `first_frame_glue!`): Core's sync job (register, the old job cancelled, the repeat scheduled, a first round still due), the scheduled texts' alarms (the newest plan only), the family store's exchange on opening, and the start's read of the lists (its permission checks and its thread) all wait until the first frame is up (3 seconds at most). Only the kept lists, the look, App lock and Hide from screenshots come before it.
+- **Loading ahead** (Declan, 23 Dec: "load more than just what you can see, because what if someone scrolls or changes screens straight away"; rules doc §8): the first frame draws the first 60 rows of the tab in front (40 before); the frame after it, the rest of that tab and the first 60 rows of every other tab; the frame after that, all of every other tab, kept as choosing that tab shows it (no search, the first chip), so choosing a tab straight away draws nothing new. After any load that changed the lists, the other tabs are built again the same way. The row builders take a `View` (search and chip) in place of the window.
+- **Back's focus by the window** (Core 0.34.4's `PlentyWindow.page`): bound to the screen, Settings' page and a list's title, so every page change gives Back its focus back.
+- Versions 0.24.3: Talk 32; Phone, Messages and Contacts 30.
+
 ## 0.24.2 (in progress, branch `talk-0242`): what was held
 Cut from `talk-0241`'s head (bd13ec4, 0.24.1 ready, waiting on Plenty Core's tag `v0.34.2`); `talk-0241` is merged in again as it moves. Released straight after 0.24.1, once Plenty Core tags `v0.34.3`; until then Core is pinned by commit at `core-0343` f4ea648 (Back no longer closes the app after a password dialog such as Lock the sync files › own password; before that 2dae7cf: 0.34.3's code merged with `v0.34.2` 862de45: Slint's swipe patch, ammonia 4.2.7, the window-level Back focus taken out; then the sample's Backups page, and the walker counting rows under a page header as covered). talk-0241 ce9e2e5 merged in (23 Dec): its rounds 6 to 9, and coming back reads the lists once the frame back is drawn (the rest of its start work came from here).
 
@@ -150,5 +157,5 @@ Calls, texts and contacts in one app (Talk), or apart (Phone, Messages, Contacts
 2. A call: the call screen and bar; the contact card's Call, Text, Email, More, Share. Pin someone with a full phone: no freeze.
 
 ## Next
-- **0.24.3, on Plenty Core 0.34.4 (`core-0344`):** move everything the first screen doesn't need (the checks, scheduling, the background refresh of the lists, the family store's exchange) into `plenty_ui::first_frame::after_first_frame(|| ..)` (`first_frame_glue!(Window)` / `wire_first_frame(&w)`): about 80 ms off the 3a's cold start. Not in 0.24.2.
+- **0.24.3** (above, branch `talk-0243`): on the phones, the cold and warm start against the target (the first screen with content under 0.5 s warm, no visible wait cold), then re-pin to `v0.34.4`.
 - Earlier: 0.24.0's round 2 onto Core 0.34.1's pieces (above); TALK-05's shared home (done in 0.24.2); Core 0.34.1's restore check and template workflows.

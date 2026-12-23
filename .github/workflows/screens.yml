@@ -21,7 +21,7 @@ permissions:
   contents: write
 jobs:
   screens:
-    uses: plentysoftware/plenty-core/.github/workflows/app-screens.yml@f4ea64841b69b40b0b4b676f65e1570a0eae5852 # the app's plenty-core commit
+    uses: plentysoftware/plenty-core/.github/workflows/app-screens.yml@57a5156d8b9ce8c56c3a5bf0e3d3b383c09ba391 # the app's plenty-core commit
     with:
       apps: '[{"name": "talk", "package": "org.plentysoftware.talk.debug"}, {"name": "phone", "package": "org.plentysoftware.phone.debug"}, {"name": "messages", "package": "org.plentysoftware.messages.debug"}, {"name": "contacts", "package": "org.plentysoftware.contacts.debug"}]'
       variants: '["normal", "large-text", "small-phone", "small-phone+large-text", "tablet", "sideways", "dark"]'

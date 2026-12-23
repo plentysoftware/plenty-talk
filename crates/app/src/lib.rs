@@ -700,11 +700,22 @@ mod timing {
         static WAITING: RefCell<Option<(&'static str, Instant)>> = const { RefCell::new(None) };
         static WHOLE_LIST: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
         static LOAD_AFTER: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+        static OTHERS: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
     }
 
     /// Coming back: the lists are read again once the frame back is drawn, so the read doesn't slow that frame.
     pub(crate) fn load_after_frame() {
         LOAD_AFTER.with(|w| w.set(true));
+    }
+
+    /// The tabs not in front are built once the frame is drawn ([`crate::build_others`]).
+    pub(crate) fn others_after_frame() {
+        OTHERS.with(|w| w.set(true));
+    }
+
+    /// Whether the other tabs wait for the frame just drawn (taken).
+    pub(crate) fn take_others() -> bool {
+        OTHERS.with(|w| w.replace(false))
     }
 
     /// Whether a load waits for the frame just drawn (taken).
@@ -753,8 +764,9 @@ mod timing {
     }
 }
 
-/// The rows the start's first frame builds (a screenful and more); the rest follow once it's drawn.
-const FIRST_PAGE: usize = 40;
+/// The rows the start's first frame builds (a few screenfuls: a fling straight away still finds rows); the rest
+/// follow once it's drawn, with the other tabs' first screens, then all of theirs a frame later.
+const FIRST_PAGE: usize = 60;
 
 /// How many of the newest calls the Calls tab shows.
 const CALLS_SHOWN: i32 = 2000;
@@ -1391,20 +1403,108 @@ fn put_rows<T: Clone + PartialEq + 'static>(
 /// Whether a tab's rows are still the ones drawn for this search and chip (going back to a tab keeps it); else
 /// `None`, and what's drawn next is remembered with [`drew`].
 fn still_drawn(u: &Ui, win: &TalkWindow, i: usize) -> Option<usize> {
-    let key = format!("{}|{}", win.get_search(), win.get_chip());
+    built_for(u, i, &format!("{}|{}", win.get_search(), win.get_chip()))
+}
+
+/// How many rows tab `i` holds when they were built for `key` (its search and chip), else `None`.
+fn built_for(u: &Ui, i: usize, key: &str) -> Option<usize> {
     u.built
         .try_borrow()
         .ok()
         .and_then(|b| b.get(i).cloned().flatten())
-        .filter(|(k, _)| *k == key)
+        .filter(|(k, _)| k == key)
         .map(|(_, n)| n)
 }
 
 fn drew(u: &Ui, win: &TalkWindow, i: usize, rows: usize) {
-    let key = format!("{}|{}", win.get_search(), win.get_chip());
+    remember(
+        u,
+        i,
+        format!("{}|{}", win.get_search(), win.get_chip()),
+        rows,
+    );
+}
+
+fn remember(u: &Ui, i: usize, key: String, rows: usize) {
     if let Ok(mut b) = u.built.try_borrow_mut() {
         if let Some(slot) = b.get_mut(i) {
             *slot = Some((key, rows));
+        }
+    }
+}
+
+/// What a tab's rows are built for: its search and its chip (`kind`: the tab, 0 Calls, 1 Messages, 2 Contacts).
+struct View {
+    search: String,
+    chip: i32,
+}
+
+impl View {
+    /// The tab as the window shows it (a chip belongs to the tab in front only).
+    fn of(win: &TalkWindow, kind: i32) -> View {
+        View {
+            search: win.get_search().to_lowercase(),
+            chip: if win.get_tab_kind() == kind {
+                win.get_chip().max(0)
+            } else {
+                0
+            },
+        }
+    }
+
+    /// A tab as choosing it shows it: no search, the first chip.
+    fn chosen() -> View {
+        View {
+            search: String::new(),
+            chip: 0,
+        }
+    }
+}
+
+/// The key a tab chosen just now draws for (`on_tab_chosen` clears the search and the chip).
+const CHOSEN_KEY: &str = "|0";
+
+/// Loads ahead (Declan, 23 Dec: "load more than just what you can see, because what if someone scrolls or changes
+/// screens straight away"): the tabs not in front are built as choosing one shows it, `page` rows each or all of
+/// them; all of them are kept, so choosing that tab straight away draws nothing new.
+fn build_others(win: &TalkWindow, phone: &dyn AppPhone, u: &Ui, page: usize) {
+    let front = win.get_tab_kind();
+    let v = View::chosen();
+    let now = phone.now();
+    let offset = phone.offset(now);
+    let cc = phone.country_code();
+    let scam = talk_logic::answers::ScamCheck::new(&u.k);
+    for tab in u.tabs.iter().copied() {
+        let i = match tab {
+            TalkTab::Calls => 0,
+            TalkTab::Messages => 1,
+            TalkTab::Contacts => 2,
+        };
+        if i == front || built_for(u, i as usize, CHOSEN_KEY).is_some() {
+            continue;
+        }
+        let n = match tab {
+            TalkTab::Calls => {
+                let rows = call_rows(u, &v, &scam, &cc, now, offset, page);
+                let n = rows.len();
+                put_rows(win.get_calls(), rows, |m| win.set_calls(m));
+                n
+            }
+            TalkTab::Messages => {
+                let rows = conv_lines(u, &v, &scam, &cc, now, offset, page);
+                let n = rows.len();
+                put_rows(win.get_conversations(), rows, |m| win.set_conversations(m));
+                n
+            }
+            TalkTab::Contacts => {
+                let rows = contact_lines(u, &v, page);
+                let n = rows.len();
+                put_rows(win.get_contacts(), rows, |m| win.set_contacts(m));
+                n
+            }
+        };
+        if page == usize::MAX {
+            remember(u, i as usize, CHOSEN_KEY.into(), n);
         }
     }
 }
@@ -1498,7 +1598,7 @@ fn draw_tab(win: &TalkWindow, phone: &dyn AppPhone, u: &Ui) {
             }
             let scam = talk_logic::answers::ScamCheck::new(&u.k);
             let shown = still_drawn(u, win, 0).unwrap_or_else(|| {
-                let calls = call_rows(u, win, &scam, &cc, now, offset, page);
+                let calls = call_rows(u, &View::of(win, 0), &scam, &cc, now, offset, page);
                 let n = calls.len();
                 put_rows(win.get_calls(), calls, |m| win.set_calls(m));
                 if page == usize::MAX {
@@ -1575,82 +1675,7 @@ fn draw_tab(win: &TalkWindow, phone: &dyn AppPhone, u: &Ui) {
             let cc = phone.country_code();
             let scam = talk_logic::answers::ScamCheck::new(&u.k);
             let shown = still_drawn(u, win, 1).unwrap_or_else(|| {
-                let convs: Vec<ConvLine> = conv_indexes(u, win)
-                    .into_iter()
-                    .take(page)
-                    .filter_map(|i| u.convs.get(i))
-                    .map(|c| {
-                        let names: Vec<String> = c
-                            .numbers
-                            .iter()
-                            .map(|n| {
-                                u.short_for(n)
-                                    .unwrap_or_else(|| talk::numbers::format_au(n))
-                            })
-                            .collect();
-                        let title = names.join(", ");
-                        // TD-02: nothing, the first line or all of it, as Settings › Messages says
-                        let preview = talk_logic::people::preview(&u.k, &c.snippet);
-                        let (initial, colour, ink) = person_line(
-                            u,
-                            c.numbers.first().map(String::as_str).unwrap_or(""),
-                            &title,
-                        );
-                        let code = if u.k.on_in(talk::settings::MESSAGE_EXTRAS, "copy_codes") {
-                            talk::texts::code_in(&c.snippet)
-                                .map(|code| fill("talk_copy_code", &[&code]))
-                                .unwrap_or_default()
-                        } else {
-                            String::new()
-                        };
-                        ConvLine {
-                            spoken: if c.read {
-                                format!("{title}: {}", c.snippet)
-                            } else {
-                                format!("{title}, {}: {}", w("talk_unread_chip"), c.snippet)
-                            }
-                            .into(),
-                            title: title.into(),
-                            snippet: preview.into(),
-                            time: if day_label(c.date, now, offset) == w("talk_today") {
-                                time_label(c.date, offset)
-                            } else {
-                                day_label(c.date, now, offset)
-                            }
-                            .into(),
-                            count: if !c.read && c.unread > 0 {
-                                c.unread.to_string().into()
-                            } else {
-                                SharedString::new()
-                            },
-                            count_spoken: if !c.read && c.unread > 0 {
-                                fill("talk_new_count", &[&c.unread.to_string()]).into()
-                            } else {
-                                SharedString::new()
-                            },
-                            unread: !c.read,
-                            initial: initial.into(),
-                            colour,
-                            ink,
-                            code: code.into(),
-                            warning: if c.numbers.len() == 1 {
-                                c.numbers
-                                    .first()
-                                    .map(|n| {
-                                        talk_logic::answers::verdict_words(&scam.verdict(
-                                            &cc,
-                                            n,
-                                            u.name_for(n).is_some(),
-                                        ))
-                                    })
-                                    .unwrap_or_default()
-                                    .into()
-                            } else {
-                                SharedString::new()
-                            },
-                        }
-                    })
-                    .collect();
+                let convs = conv_lines(u, &View::of(win, 1), &scam, &cc, now, offset, page);
                 let n = convs.len();
                 put_rows(win.get_conversations(), convs, |m| win.set_conversations(m));
                 if page == usize::MAX {
@@ -1683,41 +1708,8 @@ fn draw_tab(win: &TalkWindow, phone: &dyn AppPhone, u: &Ui) {
                 .map(|(name, _)| name.into())
                 .collect();
             let search = win.get_search().to_lowercase();
-            let surname = u.k.on("start_name_with_surname");
             let shown = still_drawn(u, win, 2).unwrap_or_else(|| {
-                let mut last = String::new();
-                let lines: Vec<ContactLine> = contact_indexes(u, win)
-                    .into_iter()
-                    .take(page)
-                    .filter_map(|i| u.contacts.get(i))
-                    .map(|c| {
-                        let name = c.contact.display(surname);
-                        // DA-02: the short name, with the whole name under it when it says more
-                        let short = short_name(u, c);
-                        let letter = plenty_ui::people::letter(&name);
-                        let head = if letter != last {
-                            last = letter.clone();
-                            letter
-                        } else {
-                            String::new()
-                        };
-                        let colour = u.colour_of(c);
-                        ContactLine {
-                            line: if short != name {
-                                name.clone()
-                            } else {
-                                c.contact.groups.first().cloned().unwrap_or_default()
-                            }
-                            .into(),
-                            title: short.into(),
-                            initial: plenty_ui::people::initial(&name).into(),
-                            colour: col(colour),
-                            ink: col(plenty_ui::people::ink(colour)),
-                            head: head.into(),
-                            emergency: talk_logic::people::is_emergency(&c.contact),
-                        }
-                    })
-                    .collect();
+                let lines = contact_lines(u, &View::of(win, 2), page);
                 let n = lines.len();
                 put_rows(win.get_contacts(), lines, |m| win.set_contacts(m));
                 if page == usize::MAX {
@@ -1744,12 +1736,142 @@ fn draw_tab(win: &TalkWindow, phone: &dyn AppPhone, u: &Ui) {
         win.set_empty_line(SharedString::new());
         win.set_empty_button(SharedString::new());
     }
+    // the other tabs, built once this frame is up (only what isn't built for them already)
+    if page == usize::MAX && u.tabs.len() > 1 {
+        timing::others_after_frame();
+    }
+}
+
+/// The Messages tab's rows for a search and chip: `page` of them at most.
+fn conv_lines(
+    u: &Ui,
+    v: &View,
+    scam: &talk_logic::answers::ScamCheck,
+    cc: &str,
+    now: i64,
+    offset: i64,
+    page: usize,
+) -> Vec<ConvLine> {
+    conv_indexes_in(u, v)
+        .into_iter()
+        .take(page)
+        .filter_map(|i| u.convs.get(i))
+        .map(|c| {
+            let names: Vec<String> = c
+                .numbers
+                .iter()
+                .map(|n| {
+                    u.short_for(n)
+                        .unwrap_or_else(|| talk::numbers::format_au(n))
+                })
+                .collect();
+            let title = names.join(", ");
+            // TD-02: nothing, the first line or all of it, as Settings › Messages says
+            let preview = talk_logic::people::preview(&u.k, &c.snippet);
+            let (initial, colour, ink) = person_line(
+                u,
+                c.numbers.first().map(String::as_str).unwrap_or(""),
+                &title,
+            );
+            let code = if u.k.on_in(talk::settings::MESSAGE_EXTRAS, "copy_codes") {
+                talk::texts::code_in(&c.snippet)
+                    .map(|code| fill("talk_copy_code", &[&code]))
+                    .unwrap_or_default()
+            } else {
+                String::new()
+            };
+            ConvLine {
+                spoken: if c.read {
+                    format!("{title}: {}", c.snippet)
+                } else {
+                    format!("{title}, {}: {}", w("talk_unread_chip"), c.snippet)
+                }
+                .into(),
+                title: title.into(),
+                snippet: preview.into(),
+                time: if day_label(c.date, now, offset) == w("talk_today") {
+                    time_label(c.date, offset)
+                } else {
+                    day_label(c.date, now, offset)
+                }
+                .into(),
+                count: if !c.read && c.unread > 0 {
+                    c.unread.to_string().into()
+                } else {
+                    SharedString::new()
+                },
+                count_spoken: if !c.read && c.unread > 0 {
+                    fill("talk_new_count", &[&c.unread.to_string()]).into()
+                } else {
+                    SharedString::new()
+                },
+                unread: !c.read,
+                initial: initial.into(),
+                colour,
+                ink,
+                code: code.into(),
+                warning: if c.numbers.len() == 1 {
+                    c.numbers
+                        .first()
+                        .map(|n| {
+                            talk_logic::answers::verdict_words(&scam.verdict(
+                                &cc,
+                                n,
+                                u.name_for(n).is_some(),
+                            ))
+                        })
+                        .unwrap_or_default()
+                        .into()
+                } else {
+                    SharedString::new()
+                },
+            }
+        })
+        .collect()
+}
+
+/// The Contacts tab's rows for a search and chip: `page` of them at most.
+fn contact_lines(u: &Ui, v: &View, page: usize) -> Vec<ContactLine> {
+    let surname = u.k.on("start_name_with_surname");
+    let mut last = String::new();
+    contact_indexes_in(u, v)
+        .into_iter()
+        .take(page)
+        .filter_map(|i| u.contacts.get(i))
+        .map(|c| {
+            let name = c.contact.display(surname);
+            // DA-02: the short name, with the whole name under it when it says more
+            let short = short_name(u, c);
+            let letter = plenty_ui::people::letter(&name);
+            let head = if letter != last {
+                last = letter.clone();
+                letter
+            } else {
+                String::new()
+            };
+            let colour = u.colour_of(c);
+            ContactLine {
+                line: if short != name {
+                    name.clone()
+                } else {
+                    c.contact.groups.first().cloned().unwrap_or_default()
+                }
+                .into(),
+                title: short.into(),
+                initial: plenty_ui::people::initial(&name).into(),
+                colour: col(colour),
+                ink: col(plenty_ui::people::ink(colour)),
+                head: head.into(),
+                emergency: talk_logic::people::is_emergency(&c.contact),
+            }
+        })
+        .collect()
 }
 
 /// The Calls tab's rows for its chip and search (TF-02: each number's name from the index, the scam check made once).
 fn call_rows(
     u: &Ui,
-    win: &TalkWindow,
+    v: &View,
     scam: &talk_logic::answers::ScamCheck,
     cc: &str,
     now: i64,
@@ -1757,7 +1879,7 @@ fn call_rows(
     page: usize,
 ) -> Vec<CallLine> {
     let mut last_head = String::new();
-    call_indexes(u, win)
+    call_indexes_in(u, v)
         .into_iter()
         .take(page)
         .filter_map(|i| u.lines.get(i))
@@ -1835,13 +1957,12 @@ const MESSAGE_CHIPS: [&str; 3] = ["talk_all", "talk_unread_chip", "talk_read_chi
 
 /// The call lines the Calls tab shows now (its chip and the search), as places in `u.lines`.
 fn call_indexes(u: &Ui, win: &TalkWindow) -> Vec<usize> {
+    call_indexes_in(u, &View::of(win, 0))
+}
+
+fn call_indexes_in(u: &Ui, v: &View) -> Vec<usize> {
     use talk::records::call_type;
-    let search = win.get_search().to_lowercase();
-    let chip = if win.get_tab_kind() == 0 {
-        win.get_chip().max(0)
-    } else {
-        0
-    };
+    let (search, chip) = (v.search.as_str(), v.chip);
     u.lines
         .iter()
         .enumerate()
@@ -1869,17 +1990,16 @@ fn call_indexes(u: &Ui, win: &TalkWindow) -> Vec<usize> {
 
 /// The conversations the Messages tab shows now (not archived, and the search), as places in `u.convs`.
 fn conv_indexes(u: &Ui, win: &TalkWindow) -> Vec<usize> {
+    conv_indexes_in(u, &View::of(win, 1))
+}
+
+fn conv_indexes_in(u: &Ui, v: &View) -> Vec<usize> {
     let archived: Vec<i64> =
         u.k.get(talk_logic::takeover::TEXTS_FILE, "archived")
             .and_then(|v| serde_json::from_value(v).ok())
             .unwrap_or_default();
-    let search = win.get_search().to_lowercase();
+    let (search, chip) = (v.search.as_str(), v.chip);
     let pinned = talk_logic::pages::pinned_conversations(&u.k);
-    let chip = if win.get_tab_kind() == 1 {
-        win.get_chip().max(0)
-    } else {
-        0
-    };
     let mut out: Vec<usize> = u
         .convs
         .iter()
@@ -1934,12 +2054,14 @@ fn contact_chips(u: &Ui) -> Vec<(String, Option<String>)> {
 
 /// The contacts the Contacts tab shows now, in order (its chip, accounts shown, search, only with numbers).
 fn contact_indexes(u: &Ui, win: &TalkWindow) -> Vec<usize> {
-    let search = win.get_search().to_lowercase();
+    contact_indexes_in(u, &View::of(win, 2))
+}
+
+fn contact_indexes_in(u: &Ui, v: &View) -> Vec<usize> {
+    let search = v.search.as_str();
     let surname = u.k.on("start_name_with_surname");
     let chips = contact_chips(u);
-    let chip = chips
-        .get(win.get_chip().max(0) as usize)
-        .and_then(|c| c.1.clone());
+    let chip = chips.get(v.chip as usize).and_then(|c| c.1.clone());
     let only_numbers = u.k.on("show_only_contacts_with_numbers");
     let hidden = talk_logic::pages::hidden_accounts(&u.k);
     u.contacts
@@ -3374,9 +3496,20 @@ pub fn run(win: &TalkWindow, phone: Rc<dyn AppPhone>, opened: Option<String>) {
                 if let Some((what, ms)) = timing::drawn() {
                     p.log(&format!("time: {what} {ms} ms"));
                 }
+                // the first frame is up: Core's waiting start work goes (the sync job, the scheduled texts' alarms)
+                if !plenty_ui::first_frame::drawn() {
+                    plenty_ui::first_frame::first_frame_drawn();
+                }
                 if timing::take_whole_list() {
                     let _ = slint::invoke_from_event_loop(|| {
-                        more::with_app(|win, phone, u| draw_tab(win, phone, u));
+                        more::with_app(|win, phone, u| {
+                            draw_tab(win, phone, u);
+                            build_others(win, phone, u, FIRST_PAGE);
+                        });
+                    });
+                } else if timing::take_others() {
+                    let _ = slint::invoke_from_event_loop(|| {
+                        more::with_app(|win, phone, u| build_others(win, phone, u, usize::MAX));
                     });
                 }
                 if timing::take_load_after() {
@@ -3535,7 +3668,13 @@ pub fn run(win: &TalkWindow, phone: Rc<dyn AppPhone>, opened: Option<String>) {
             // the first frame from what the last load kept, then the lists read again off the screen's thread
             lists_from_cache(phone.as_ref(), &mut s);
             s.loads.quiet = true;
-            reload(win, phone.as_ref(), &mut s);
+            show_tab(win, phone.as_ref(), &s);
+            // the read (its permission checks, its thread) starts once the first frame is up (Core 0.34.4)
+            plenty_ui::first_frame::after_first_frame(|| {
+                let _ = slint::invoke_from_event_loop(|| {
+                    more::with_app(|_win, phone, u| load_later(phone, u));
+                });
+            });
             win.set_screen(screen::TABS);
             if s.k.on("open_dial_pad_at_launch") && f.calls() {
                 show_dialpad(win, &s);

@@ -33,6 +33,8 @@ export struct MatchLine { title: string, number: string, initial: string, colour
 
 export component TalkWindow inherits PlentyWindow {
     title: root.app-name;
+    // the page shown now (Plenty Core 0.34.4): when it changes, the window takes Back's focus back by itself
+    page: "" + root.screen + "/" + root.settings-title + "/" + root.list-title;
     // 0 first open, 1 the default-app step, 2 its help, 3 the tabs, 4 dialpad, 5 a conversation, 6 a contact,
     // 7 the call screen, 8 Settings, 9 Edit contact, 10 the recycle bin, 11 a list, 12 the join screen (a
     // plentyconnect://join link)

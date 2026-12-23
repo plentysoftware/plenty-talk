@@ -528,7 +528,20 @@ impl AppPhone for Android {
         let _ = plenty_shell::pickers::time(self.0, at, h24, then);
     }
     fn plan_texts(&self, plan: &[(String, i64)]) {
-        plan_texts(self.0, plan);
+        // Android's alarms are set off the screen's thread, after the first frame; the newest plan is the one set
+        static NEWEST: std::sync::Mutex<Option<Vec<(String, i64)>>> = std::sync::Mutex::new(None);
+        if let Ok(mut n) = NEWEST.lock() {
+            *n = Some(plan.to_vec());
+        }
+        let p: &'static ShellPhone = self.0;
+        plenty_ui::first_frame::after_first_frame(move || {
+            let Ok(mut n) = NEWEST.lock() else {
+                return;
+            };
+            if let Some(plan) = n.take() {
+                plan_texts(p, &plan);
+            }
+        });
     }
     fn pick_sound(&self, ringtone: bool, current: Option<String>, then: crate::SoundThen) {
         use plenty_shell::sound::SoundKind;
@@ -565,7 +578,8 @@ impl AppPhone for Android {
     }
     fn share_extras(&self, done: Box<dyn FnOnce(usize) + Send>) {
         let p: &'static ShellPhone = self.0;
-        std::thread::spawn(move || {
+        // on its own thread, once the first frame is up (at once after that)
+        plenty_ui::first_frame::after_first_frame(move || {
             let taken = talk_sync(p).map_or(0, |t| t.exchange_extras(false));
             done(taken);
         });
@@ -1827,16 +1841,22 @@ fn android_main(app: slint::android::AndroidApp) {
         return;
     };
     // Core's round gets Talk's data once; its repeat follows the kept choice (15 minutes). 0.22.0's own job stops.
-    if let Some(app) = sync_app(phone) {
-        plenty_shell::sync_job::register(app.clone());
-        let _ =
-            plenty_shell::background::cancel(phone, &format!("{}_every", talk_logic::sync::JOB));
-        let _ = plenty_shell::sync_job::ensure(phone);
-        // joined, but the first round never finished (swiped away while joining, no signal): it runs now
-        if plenty_sync::round::first_pull_due(app.as_ref()) {
-            let _ = plenty_shell::sync_job::run_now(phone, plenty_sync::round::Why::Opened);
+    // None of it is needed for the first screen, so it waits until that's drawn (Core 0.34.4's after_first_frame;
+    // Core makes the data from the sync hook if a round needs it sooner).
+    plenty_ui::first_frame::after_first_frame(move || {
+        if let Some(app) = sync_app(phone) {
+            plenty_shell::sync_job::register(app.clone());
+            let _ = plenty_shell::background::cancel(
+                phone,
+                &format!("{}_every", talk_logic::sync::JOB),
+            );
+            let _ = plenty_shell::sync_job::ensure(phone);
+            // joined, but the first round never finished (swiped away while joining, no signal): it runs now
+            if plenty_sync::round::first_pull_due(app.as_ref()) {
+                let _ = plenty_shell::sync_job::run_now(phone, plenty_sync::round::Why::Opened);
+            }
         }
-    }
+    });
     let opened = opening(phone);
     if let Ok(win) = TalkWindow::new() {
         crate::run(&win, Rc::new(Android(phone)), opened);
