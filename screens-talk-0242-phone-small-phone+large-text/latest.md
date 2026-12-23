@@ -1,16 +1,42 @@
-# screens-talk-0242-phone-small-phone+large-text: success
+# screens-talk-0242-phone-small-phone+large-text: failure
 
-- commit: de4913fbc8f245f992e0f5f3e52527be52905c0a
+- commit: 789643cc87ca5811507d354dfc04b8e3352b9de8
 - ref: talk-0242
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51217812491
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51237360991
 - pictures: in the run's downloads (14 days)
-- time: 2026-12-23T03:11:56Z
+- time: 2026-12-23T04:04:26Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
+There are no .so files available to package in the APK for arm64-v8a.
+
+> Task :app:createPhoneDebugApkListingFileRedirect
+> Task :app:assemblePhoneDebug
+> Task :app:preTalkDebugBuild UP-TO-DATE
+> Task :app:mergeTalkDebugNativeDebugMetadata NO-SOURCE
+> Task :app:generateTalkDebugResValues
+> Task :app:generateTalkDebugResources
+> Task :app:packageTalkDebugResources
+> Task :app:processTalkDebugNavigationResources
+> Task :app:parseTalkDebugLocalResources
+> Task :app:generateTalkDebugRFile
+> Task :app:compileTalkDebugKotlin NO-SOURCE
+> Task :app:javaPreCompileTalkDebug
+> Task :app:compileTalkDebugJavaWithJavac
+> Task :app:generateTalkDebugAssets UP-TO-DATE
+> Task :app:mergeTalkDebugAssets
+> Task :app:compressTalkDebugAssets
+> Task :app:generateTalkDebugGlobalSynthetics
+> Task :app:checkTalkDebugDuplicateClasses
+> Task :app:desugarTalkDebugFileDependencies
+> Task :app:mergeExtDexTalkDebug
+> Task :app:mergeLibDexTalkDebug
+> Task :app:checkTalkDebugAarMetadata
+> Task :app:mapTalkDebugSourceSetPaths
+> Task :app:compileTalkDebugNavigationResources
 > Task :app:mergeTalkDebugResources
 > Task :app:createTalkDebugCompatibleScreenManifests
 > Task :app:extractDeepLinksTalkDebug
@@ -64,7 +90,7 @@ There are no .so files available to package in the APK for arm64-v8a.
 > Task :shell:syncDebugLibJars
 > Task :shell:bundleDebugAar
 > Task :shell:assembleDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1797989449945.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1797996844363.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/plenty-talk/plenty-talk/android/build/reports/problems/problems-report.html
 
@@ -74,7 +100,7 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 47s
+BUILD SUCCESSFUL in 35s
 172 actionable tasks: 172 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
 screenshots allowed (shared_prefs/Prefs.xml)
@@ -105,30 +131,4 @@ walk: small-phone+large-text: Settings › Contacts › Show contact photos
 walk: small-phone+large-text: Settings › Contacts › Show numbers in the list
 walk: small-phone+large-text: Settings › Contacts › Emergency contacts
 walk: small-phone+large-text: Settings › Contacts › Emergency contacts › Your phone's emergency information
-walk: small-phone+large-text: Settings › Contacts › Birthdays in Plenty Calendar
-walk: small-phone+large-text: Settings › Contacts › Find duplicates
-walk: small-phone+large-text: Settings › Notifications
-walk: small-phone+large-text: Settings › Notifications › Notification settings
-walk: small-phone+large-text: Settings › Accessibility
-walk: small-phone+large-text: Settings › Accessibility › Text size, Normal
-walk: small-phone+large-text: Settings › Accessibility › Bold text. Heavier letters everywhere, easier to read.
-walk: small-phone+large-text: Settings › Accessibility › Bold text
-walk: small-phone+large-text: Settings › Accessibility › High contrast
-walk: small-phone+large-text: Settings › Accessibility › Easier reading spacing. More space between letters and lines. Can help with dyslexia.
-walk: small-phone+large-text: Settings › Accessibility › Easier reading spacing
-walk: small-phone+large-text: Settings › Accessibility › Show ticks on switches
-walk: small-phone+large-text: Settings › Accessibility › Bigger buttons. Every button, tab and row at least finger-sized.
-walk: small-phone+large-text: Settings › Accessibility › Bigger buttons
-walk: small-phone+large-text: Settings › Accessibility › No swiping. Nothing happens by swiping; use the buttons instead.
-walk: small-phone+large-text: Settings › Accessibility › No swiping
-walk: small-phone+large-text: Settings › Accessibility › Less motion
-walk: small-phone+large-text: Settings › Accessibility › Messages stay longer. Short messages at the bottom of the screen stay longer.
-walk: small-phone+large-text: Settings › Accessibility › Messages stay longer
-walk: small-phone+large-text: Settings › Accessibility › Phone's accessibility settings
-walk: small-phone+large-text: Settings › Privacy and security
-walk: small-phone+large-text: Settings › Privacy and security › App lock, Off
-walk: small-phone+large-text: Settings › Privacy and security › Hide from screenshots
-walk: small-phone+large-text: Settings › Plenty Software
-looks at the screen: 830; shard 3 of 3 walked 7 of the 21 top-level Settings rows it saw
-49 screenshots, 0 problems: out/report.md
 ```
