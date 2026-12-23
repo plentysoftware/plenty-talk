@@ -1,18 +1,16 @@
 # screens-talk-0242-talk-tablet: failure
 
-- commit: 660e0b4bdf7892ad12798f0bd18ab57e02e28377
+- commit: f432f129a03f879537b837675a85f31e5e06236a
 - ref: talk-0242
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51256698299
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51273047286
 - pictures: in the run's downloads (14 days)
-- time: 2026-12-23T05:58:39Z
+- time: 2026-12-23T07:31:48Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
-
-> Task :app:processPhoneDebugMainManifest
 /home/runner/work/plenty-talk/plenty-talk/android/app/src/main/AndroidManifest.xml:40:9-42 Warning:
 	android:extractNativeLibs should not be specified in this source AndroidManifest.xml file. See https://d.android.com/guide/topics/manifest/application-element#extractNativeLibs for more information.
 The AGP Upgrade Assistant can remove the attribute from the AndroidManifest.xml file and update the build file accordingly. See https://d.android.com/studio/build/agp-upgrade-assistant for more information.
@@ -113,7 +111,7 @@ There are no .so files available to package in the APK for arm64-v8a.
 > Task :shell:syncDebugLibJars
 > Task :shell:bundleDebugAar
 > Task :shell:assembleDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798004500904.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798010131751.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/plenty-talk/plenty-talk/android/build/reports/problems/problems-report.html
 
@@ -123,12 +121,14 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 40s
+BUILD SUCCESSFUL in 51s
 172 actionable tasks: 172 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
 screenshots allowed (shared_prefs/Prefs.xml)
-walk: tablet: Settings › Plenty Connect
-walk: tablet: Settings › Plenty Connect › Join Plenty Connect
-walk: tablet: Settings › Your data
-walk: tablet: Settings › Your data › Choose what to export
+walk: tablet: Settings › Other ways to sync
+walk: tablet: Settings › Other ways to sync › Sync with another device, Off
+walk: tablet: Settings › Other ways to sync › Sync with another device, Off › Pair a device
+walk: tablet: Settings › Other ways to sync › Sync through a folder, Off
+walk: tablet: Settings › Other ways to sync › Sync through a folder, Off › Choose folder, None
+walk: tablet: Settings › Other ways to sync › Sync through a folder, Off › Lock the sync files, With the backup password
 ```
