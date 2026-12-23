@@ -2,16 +2,15 @@
 
 - commit: f432f129a03f879537b837675a85f31e5e06236a
 - ref: talk-0242
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51273047286
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51275950633
 - pictures: in the run's downloads (14 days)
-- time: 2026-12-23T07:28:33Z
+- time: 2026-12-23T07:58:07Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
-The AGP Upgrade Assistant can remove the attribute from the AndroidManifest.xml file and update the build file accordingly. See https://d.android.com/studio/build/agp-upgrade-assistant for more information.
 
 > Task :app:processPhoneDebugManifest
 > Task :app:processPhoneDebugManifestForPackage
@@ -109,7 +108,7 @@ There are no .so files available to package in the APK for arm64-v8a.
 > Task :shell:syncDebugLibJars
 > Task :shell:bundleDebugAar
 > Task :shell:assembleDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798010131751.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798011629080.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/plenty-talk/plenty-talk/android/build/reports/problems/problems-report.html
 
@@ -119,7 +118,7 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 51s
+BUILD SUCCESSFUL in 36s
 172 actionable tasks: 172 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
 screenshots allowed (shared_prefs/Prefs.xml)
@@ -131,4 +130,5 @@ walk: large-text: Settings › Your data › Transfer between devices › Save t
 walk: large-text: Settings › Your data › Transfer between devices › Share
 walk: large-text: Settings › Your data › Transfer between devices › Send to a device nearby
 walk: large-text: Settings › Your data › Transfer between devices › From a file
+walk: large-text: Settings › Your data › What's stored
 ```
