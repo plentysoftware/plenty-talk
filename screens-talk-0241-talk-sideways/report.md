@@ -2,9 +2,7 @@
 
 ## Problems
 
-- sideways: Settings › Other ways to sync › Sync through a folder, Off › Lock the sync files, With the backup password: did nothing twice (tapped, then the list moved and tapped again: nothing changed on screen either time; Android's Button) (picture 013.png) (shard 2)
-- sideways: Settings › Backups › OK: did nothing twice (tapped, then the list moved and tapped again: nothing changed on screen either time; Android's Button) (picture 018.png) (shard 2)
-- sideways: Settings › Backups › Back up now, Never: did nothing twice (tapped, then the list moved and tapped again: nothing changed on screen either time; Android's Button) (picture 019.png) (shard 2)
+None.
 
 # Shard 1 of 2
 ## sideways
@@ -223,9 +221,8 @@
 - `012.png` sideways: Settings › Other ways to sync › Sync through a folder, Off
   - Sync through a folder, Off: opened Sync through a folder
   - Choose folder, None: opened another app or Android's own screen
-  - (Lock the sync files, With the backup password did nothing: the list scrolled up, and it's tapped again)
-  - Lock the sync files, With the backup password: did nothing on screen, twice
-  - PROBLEM: sideways: Settings › Other ways to sync › Sync through a folder, Off › Lock the sync files, With the backup password: did nothing twice (tapped, then the list moved and tapped again: nothing changed on screen either time; Android's Button) (picture 013.png)
+- `013.png` sideways: Settings › Other ways to sync › Sync through a folder, Off › Lock the sync files, With the backup password (over the page)
+  - Lock the sync files, With the backup password: opened a dialog
 - `014.png` sideways: Settings › Backups
   - Backups: opened Backups
   - Backup folder, Not chosen: opened another app or Android's own screen
@@ -235,139 +232,134 @@
   - Keep, The newest 7: opened a dialog
 - `017.png` sideways: Settings › Backups › Password for backups (switched)
   - Password for backups: switched, then back
-  - (OK did nothing: the list scrolled up, and it's tapped again)
-  - OK: did nothing on screen, twice
-  - PROBLEM: sideways: Settings › Backups › OK: did nothing twice (tapped, then the list moved and tapped again: nothing changed on screen either time; Android's Button) (picture 018.png)
-  - (Back up now, Never did nothing: the list scrolled up, and it's tapped again)
-  - Back up now, Never: did nothing on screen, twice
-  - PROBLEM: sideways: Settings › Backups › Back up now, Never: did nothing twice (tapped, then the list moved and tapped again: nothing changed on screen either time; Android's Button) (picture 019.png)
-- `020.png` sideways: Settings › Backups › Cancel (over the page)
-  - Cancel: changed the page
-- `021.png` sideways: Settings › Tabs
+- `018.png` sideways: Settings › Backups › OK (over the page)
+  - OK: changed the page
+  - Back up now, Never: opened another app or Android's own screen
+- `019.png` sideways: Settings › Tabs
   - Tabs: opened Tabs
-- `022.png` sideways: Settings › Tabs › Show the Calls tab (switched)
+- `020.png` sideways: Settings › Tabs › Show the Calls tab (switched)
   - Show the Calls tab: switched, then back
-- `023.png` sideways: Settings › Tabs › Show the Messages tab (switched)
+- `021.png` sideways: Settings › Tabs › Show the Messages tab (switched)
   - Show the Messages tab: switched, then back
-- `024.png` sideways: Settings › Tabs › Show the Contacts tab (switched)
+- `022.png` sideways: Settings › Tabs › Show the Contacts tab (switched)
   - Show the Contacts tab: switched, then back
-- `025.png` sideways: Settings › Tabs › Open on, The tab used last (over the page)
+- `023.png` sideways: Settings › Tabs › Open on, The tab used last (over the page)
   - Open on, The tab used last: opened a dialog
-- `026.png` sideways: Settings › Voicemail
+- `024.png` sideways: Settings › Voicemail
   - Voicemail: opened Voicemail
-- `027.png` sideways: Settings › Voicemail › Voicemail messages
+- `025.png` sideways: Settings › Voicemail › Voicemail messages
   - Voicemail messages: opened Voicemail messages
-- `028.png` sideways: Settings › Contacts
+- `026.png` sideways: Settings › Contacts
   - Contacts: opened Contacts
-- `029.png` sideways: Settings › Contacts › Tapping a contact, Opens their page (over the page)
+- `027.png` sideways: Settings › Contacts › Tapping a contact, Opens their page (over the page)
   - Tapping a contact, Opens their page: opened a dialog
-- `030.png` sideways: Settings › Contacts › Use nickname first (switched)
+- `028.png` sideways: Settings › Contacts › Use nickname first (switched)
   - Use nickname first: switched, then back
-- `031.png` sideways: Settings › Contacts › Name to show, First name (over the page)
+- `029.png` sideways: Settings › Contacts › Name to show, First name (over the page)
   - Name to show, First name: opened a dialog
   - Import contacts from a file: opened another app or Android's own screen
-- `032.png` sideways: Settings › Contacts › Merge duplicate contacts (switched)
+- `030.png` sideways: Settings › Contacts › Merge duplicate contacts (switched)
   - Merge duplicate contacts: switched, then back
-- `033.png` sideways: Settings › Contacts › Show private contacts (switched)
+- `031.png` sideways: Settings › Contacts › Show private contacts (switched)
   - Show private contacts: switched, then back
-- `034.png` sideways: Settings › Contacts › Start names with surname (switched)
+- `032.png` sideways: Settings › Contacts › Start names with surname (switched)
   - Start names with surname: switched, then back
-- `035.png` sideways: Settings › Contacts › Format phone numbers (switched)
+- `033.png` sideways: Settings › Contacts › Format phone numbers (switched)
   - Format phone numbers: switched, then back
-- `036.png` sideways: Settings › Contacts › Only contacts with numbers (switched)
+- `034.png` sideways: Settings › Contacts › Only contacts with numbers (switched)
   - Only contacts with numbers: switched, then back
-- `037.png` sideways: Settings › Contacts › Show contact photos (switched)
+- `035.png` sideways: Settings › Contacts › Show contact photos (switched)
   - Show contact photos: switched, then back
-- `038.png` sideways: Settings › Contacts › Show numbers in the list (switched)
+- `036.png` sideways: Settings › Contacts › Show numbers in the list (switched)
   - Show numbers in the list: switched, then back
-- `039.png` sideways: Settings › Contacts › Emergency contacts
+- `037.png` sideways: Settings › Contacts › Emergency contacts
   - Emergency contacts: opened Emergency contacts
   - Your phone's emergency information: opened another app or Android's own screen
-- `040.png` sideways: Settings › Contacts › Birthdays in Plenty Calendar (over the page)
+- `038.png` sideways: Settings › Contacts › Birthdays in Plenty Calendar (over the page)
   - Birthdays in Plenty Calendar: opened a dialog
-- `041.png` sideways: Settings › Contacts › Find duplicates
+- `039.png` sideways: Settings › Contacts › Find duplicates
   - Find duplicates: opened Find duplicates
-- `042.png` sideways: Settings › Accounts
+- `040.png` sideways: Settings › Accounts
   - Accounts: opened Accounts
-- `043.png` sideways: Settings › Accounts › This phone, 0 shown (over the page)
+- `041.png` sideways: Settings › Accounts › This phone, 0 shown (over the page)
   - This phone, 0 shown: changed the page
-- `044.png` sideways: Settings › Accounts › This phone, Hidden (over the page)
+- `042.png` sideways: Settings › Accounts › This phone, Hidden (over the page)
   - This phone, Hidden: changed the page
-- `045.png` sideways: Settings › Accounts › New contacts go to, This phone (over the page)
+- `043.png` sideways: Settings › Accounts › New contacts go to, This phone (over the page)
   - New contacts go to, This phone: opened a dialog
-- `046.png` sideways: Settings › Permissions
+- `044.png` sideways: Settings › Permissions
   - Permissions: opened Permissions
   - Contacts, Not allowed: opened another app or Android's own screen
   - Phone, Not allowed: opened another app or Android's own screen
   - Texts, Not allowed: opened another app or Android's own screen
   - Notifications, Allowed: opened another app or Android's own screen
   - App permissions: opened another app or Android's own screen
-- `047.png` sideways: Settings › Accessibility
+- `045.png` sideways: Settings › Accessibility
   - Accessibility: opened Accessibility
-- `048.png` sideways: Settings › Accessibility › Text size, Normal (over the page)
+- `046.png` sideways: Settings › Accessibility › Text size, Normal (over the page)
   - Text size, Normal: opened a dialog
-- `049.png` sideways: Settings › Accessibility › Bold text. Heavier letters everywhere, easier to read. (switched)
+- `047.png` sideways: Settings › Accessibility › Bold text. Heavier letters everywhere, easier to read. (switched)
   - Bold text. Heavier letters everywhere, easier to read.: switched, then back
-- `050.png` sideways: Settings › Accessibility › Bold text (switched)
+- `048.png` sideways: Settings › Accessibility › Bold text (switched)
   - Bold text: switched, then back
-- `051.png` sideways: Settings › Accessibility › High contrast (switched)
+- `049.png` sideways: Settings › Accessibility › High contrast (switched)
   - High contrast: switched, then back
-- `052.png` sideways: Settings › Accessibility › Easier reading spacing. More space between letters and lines. Can help with dyslexia. (switched)
+- `050.png` sideways: Settings › Accessibility › Easier reading spacing. More space between letters and lines. Can help with dyslexia. (switched)
   - Easier reading spacing. More space between letters and lines. Can help with dyslexia.: switched, then back
-- `053.png` sideways: Settings › Accessibility › Easier reading spacing (switched)
+- `051.png` sideways: Settings › Accessibility › Easier reading spacing (switched)
   - Easier reading spacing: switched, then back
-- `054.png` sideways: Settings › Accessibility › Show ticks on switches (switched)
+- `052.png` sideways: Settings › Accessibility › Show ticks on switches (switched)
   - Show ticks on switches: switched, then back
-- `055.png` sideways: Settings › Accessibility › Bigger buttons. Every button, tab and row at least finger-sized. (switched)
+- `053.png` sideways: Settings › Accessibility › Bigger buttons. Every button, tab and row at least finger-sized. (switched)
   - Bigger buttons. Every button, tab and row at least finger-sized.: switched, then back
-- `056.png` sideways: Settings › Accessibility › Bigger buttons (switched)
+- `054.png` sideways: Settings › Accessibility › Bigger buttons (switched)
   - Bigger buttons: switched, then back
-- `057.png` sideways: Settings › Accessibility › No swiping. Nothing happens by swiping; use the buttons instead. (switched)
+- `055.png` sideways: Settings › Accessibility › No swiping. Nothing happens by swiping; use the buttons instead. (switched)
   - No swiping. Nothing happens by swiping; use the buttons instead.: switched, then back
-- `058.png` sideways: Settings › Accessibility › No swiping (switched)
+- `056.png` sideways: Settings › Accessibility › No swiping (switched)
   - No swiping: switched, then back
-- `059.png` sideways: Settings › Accessibility › Less motion (switched)
+- `057.png` sideways: Settings › Accessibility › Less motion (switched)
   - Less motion: switched, then back
-- `060.png` sideways: Settings › Accessibility › Messages stay longer. Short messages at the bottom of the screen stay longer. (switched)
+- `058.png` sideways: Settings › Accessibility › Messages stay longer. Short messages at the bottom of the screen stay longer. (switched)
   - Messages stay longer. Short messages at the bottom of the screen stay longer.: switched, then back
-- `061.png` sideways: Settings › Accessibility › Messages stay longer (switched)
+- `059.png` sideways: Settings › Accessibility › Messages stay longer (switched)
   - Messages stay longer: switched, then back
   - Phone's accessibility settings: opened another app or Android's own screen
-- `062.png` sideways: Settings › Format
+- `060.png` sideways: Settings › Format
   - Format: opened Format
-- `063.png` sideways: Settings › Format › Units, Region default: Metric (over the page)
+- `061.png` sideways: Settings › Format › Units, Region default: Metric (over the page)
   - Units, Region default: Metric: opened a dialog
-- `064.png` sideways: Settings › Format › Temperature, Region default: Celsius (°C) (over the page)
+- `062.png` sideways: Settings › Format › Temperature, Region default: Celsius (°C) (over the page)
   - Temperature, Region default: Celsius (°C): opened a dialog
-- `065.png` sideways: Settings › Format › Currency, Region default: AUD (over the page)
+- `063.png` sideways: Settings › Format › Currency, Region default: AUD (over the page)
   - Currency, Region default: AUD: opened a dialog
-- `066.png` sideways: Settings › Format › Thousands marks, $1,234.00 (over the page)
+- `064.png` sideways: Settings › Format › Thousands marks, $1,234.00 (over the page)
   - Thousands marks, $1,234.00: opened a dialog
-- `067.png` sideways: Settings › Format › Energy, Region default: Kilojoules (kJ) (over the page)
+- `065.png` sideways: Settings › Format › Energy, Region default: Kilojoules (kJ) (over the page)
   - Energy, Region default: Kilojoules (kJ): opened a dialog
-- `068.png` sideways: Settings › Format › Date format, Region default: 22/12/2026 (over the page)
-  - Date format, Region default: 22/12/2026: opened a dialog
-- `069.png` sideways: Settings › Format › Time format, Region default: 12-hour (over the page)
+- `066.png` sideways: Settings › Format › Date format, Region default: 23/12/2026 (over the page)
+  - Date format, Region default: 23/12/2026: opened a dialog
+- `067.png` sideways: Settings › Format › Time format, Region default: 12-hour (over the page)
   - Time format, Region default: 12-hour: opened a dialog
-- `070.png` sideways: Settings › Format › First day of the week, Region default: Monday (over the page)
+- `068.png` sideways: Settings › Format › First day of the week, Region default: Monday (over the page)
   - First day of the week, Region default: Monday: opened a dialog
-- `071.png` sideways: Settings › Help
+- `069.png` sideways: Settings › Help
   - Help: opened Help
-- `072.png` sideways: Settings › Help › How do I make Talk my phone and texting app? (over the page)
+- `070.png` sideways: Settings › Help › How do I make Talk my phone and texting app? (over the page)
   - How do I make Talk my phone and texting app?: changed the page
-- `073.png` sideways: Settings › Help › Where are my calls, texts and contacts? (over the page)
+- `071.png` sideways: Settings › Help › Where are my calls, texts and contacts? (over the page)
   - Where are my calls, texts and contacts?: changed the page
-- `074.png` sideways: Settings › Help › How does the scam check work? (over the page)
+- `072.png` sideways: Settings › Help › How does the scam check work? (over the page)
   - How does the scam check work?: changed the page
-- `075.png` sideways: Settings › Help › Why can't I play my voicemail here? (over the page)
+- `073.png` sideways: Settings › Help › Why can't I play my voicemail here? (over the page)
   - Why can't I play my voicemail here?: changed the page
-- `076.png` sideways: Settings › Help › Is it really free? What's the catch? (over the page)
+- `074.png` sideways: Settings › Help › Is it really free? What's the catch? (over the page)
   - Is it really free? What's the catch?: changed the page
-- `077.png` sideways: Settings › Help › Do I need a server or an account? (over the page)
+- `075.png` sideways: Settings › Help › Do I need a server or an account? (over the page)
   - Do I need a server or an account?: changed the page
-- `078.png` sideways: Settings › Help › How do I keep my things safe? (over the page)
+- `076.png` sideways: Settings › Help › How do I keep my things safe? (over the page)
   - How do I keep my things safe?: changed the page
-- `079.png` sideways: Settings › Help › How do I get updates? (over the page)
+- `077.png` sideways: Settings › Help › How do I get updates? (over the page)
   - How do I get updates?: changed the page
   - More help on the web: opened another app or Android's own screen
   - Plenty Software: opened another app or Android's own screen
@@ -424,7 +416,7 @@ Every page walked (35): rows seen, walked, left on purpose:
 - sideways: Settings › Other ways to sync: 3 seen, 2 walked, 1 left
 - sideways: Settings › Other ways to sync › Sync with another device, Off: 2 seen, 1 walked, 1 left
 - sideways: Settings › Other ways to sync › Sync through a folder, Off: 3 seen, 2 walked, 1 left
-- sideways: Settings › Backups: 8 seen, 7 walked, 1 left
+- sideways: Settings › Backups: 8 seen, 6 walked, 2 left
 - sideways: Settings › Tabs: 5 seen, 4 walked, 1 left
 - sideways: Settings › Voicemail: 3 seen, 1 walked, 2 left
 - sideways: Settings › Voicemail › Voicemail messages: 1 seen, 0 walked, 1 left
