@@ -1,60 +1,16 @@
 # screens-talk-0242-talk: failure
 
-- commit: f432f129a03f879537b837675a85f31e5e06236a
+- commit: 219d88fccd596b86cb30c9b4533c5a2518652a80
 - ref: talk-0242
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51275950633
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51360651833
 - pictures: in the run's downloads (14 days)
-- time: 2026-12-23T07:57:11Z
+- time: 2026-12-23T15:35:51Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
-> Task :app:processPhoneDebugManifestForPackage
-> Task :app:processPhoneDebugResources
-> Task :app:dexBuilderPhoneDebug
-> Task :app:mergeProjectDexPhoneDebug
-> Task :app:mergePhoneDebugJniLibFolders
-> Task :app:mergePhoneDebugNativeLibs
-
-> Task :app:stripPhoneDebugDebugSymbols
-Unable to strip the following libraries, packaging them as they are: libc++_shared.so, libplenty_talk.so. Run with --info option to learn more.
-
-> Task :app:validateSigningPhoneDebug
-> Task :app:writePhoneDebugAppMetadata
-> Task :app:writePhoneDebugSigningConfigVersions
-
-> Task :app:packagePhoneDebug
-There are no .so files available to package in the APK for armeabi-v7a.
-There are no .so files available to package in the APK for arm64-v8a.
-
-> Task :app:createPhoneDebugApkListingFileRedirect
-> Task :app:assemblePhoneDebug
-> Task :app:preTalkDebugBuild UP-TO-DATE
-> Task :app:mergeTalkDebugNativeDebugMetadata NO-SOURCE
-> Task :app:generateTalkDebugResValues
-> Task :app:generateTalkDebugResources
-> Task :app:packageTalkDebugResources
-> Task :app:processTalkDebugNavigationResources
-> Task :app:parseTalkDebugLocalResources
-> Task :app:generateTalkDebugRFile
-> Task :app:compileTalkDebugKotlin NO-SOURCE
-> Task :app:javaPreCompileTalkDebug
-> Task :app:compileTalkDebugJavaWithJavac
-> Task :app:generateTalkDebugAssets UP-TO-DATE
-> Task :app:mergeTalkDebugAssets
-> Task :app:compressTalkDebugAssets
-> Task :app:generateTalkDebugGlobalSynthetics
-> Task :app:checkTalkDebugDuplicateClasses
-> Task :app:desugarTalkDebugFileDependencies
-> Task :app:mergeExtDexTalkDebug
-> Task :app:mergeLibDexTalkDebug
-> Task :app:checkTalkDebugAarMetadata
-> Task :app:mapTalkDebugSourceSetPaths
-> Task :app:compileTalkDebugNavigationResources
-> Task :app:mergeTalkDebugResources
-> Task :app:createTalkDebugCompatibleScreenManifests
 > Task :app:extractDeepLinksTalkDebug
 
 > Task :app:processTalkDebugMainManifest
@@ -106,7 +62,7 @@ There are no .so files available to package in the APK for arm64-v8a.
 > Task :shell:syncDebugLibJars
 > Task :shell:bundleDebugAar
 > Task :shell:assembleDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798011629080.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798037921445.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/plenty-talk/plenty-talk/android/build/reports/problems/problems-report.html
 
@@ -116,7 +72,7 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 36s
+BUILD SUCCESSFUL in 2m 13s
 172 actionable tasks: 172 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
 screenshots allowed (shared_prefs/Prefs.xml)
@@ -131,4 +87,48 @@ walk: normal: Settings › Backups › Backup folder, Not chosen
 walk: normal: Settings › Backups › How often, Off
 walk: normal: Settings › Backups › Keep, The newest 7
 walk: normal: Settings › Backups › Password for backups
+walk: normal: Settings › Backups › Back up now, Never
+walk: normal: Settings › Tabs
+walk: normal: Settings › Tabs › Show the Calls tab
+walk: normal: Settings › Tabs › Show the Messages tab
+walk: normal: Settings › Tabs › Show the Contacts tab
+walk: normal: Settings › Tabs › Open on, The tab used last
+walk: normal: Settings › Voicemail
+walk: normal: Settings › Voicemail › Voicemail messages
+walk: normal: Settings › Contacts
+walk: normal: Settings › Contacts › Tapping a contact, Opens their page
+walk: normal: Settings › Contacts › Use nickname first
+walk: normal: Settings › Contacts › Name to show, First name
+walk: normal: Settings › Contacts › Import contacts from a file
+walk: normal: Settings › Contacts › Merge duplicate contacts
+walk: normal: Settings › Contacts › Show private contacts
+walk: normal: Settings › Contacts › Start names with surname
+walk: normal: Settings › Contacts › Format phone numbers
+walk: normal: Settings › Contacts › Only contacts with numbers
+walk: normal: Settings › Contacts › Show contact photos
+walk: normal: Settings › Contacts › Show numbers in the list
+walk: normal: Settings › Contacts › Emergency contacts
+walk: normal: Settings › Contacts › Emergency contacts › Your phone's emergency information
+walk: normal: Settings › Contacts › Birthdays in Plenty Calendar
+walk: normal: Settings › Contacts › Find duplicates
+walk: normal: Settings › Accounts
+walk: normal: Settings › Accounts › This phone, 0 shown
+walk: normal: Settings › Accounts › This phone, Hidden
+walk: normal: Settings › Accounts › New contacts go to, This phone
+walk: normal: Settings › Permissions
+walk: normal: Settings › Permissions › Contacts, Not allowed
+walk: normal: Settings › Permissions › Phone, Not allowed
+walk: normal: Settings › Permissions › Texts, Not allowed
+walk: normal: Settings › Permissions › Notifications, Allowed
+walk: normal: Settings › Permissions › Nearby devices, Not allowed
+walk: normal: Settings › Permissions › App permissions
+walk: normal: Settings › Accessibility
+walk: normal: Settings › Accessibility › Text size, Normal
+walk: normal: Settings › Accessibility › Bold text. Heavier letters everywhere, easier to read.
+walk: normal: Settings › Accessibility › Bold text
+walk: normal: Settings › Accessibility › High contrast
+walk: normal: Settings › Accessibility › Easier reading spacing. More space between letters and lines. Can help with dyslexia.
+walk: normal: Settings › Accessibility › Easier reading spacing
+walk: normal: Settings › Accessibility › Show ticks on switches
+walk: normal: Settings › Accessibility › Bigger buttons. Every button, tab and row at least finger-sized.
 ```
