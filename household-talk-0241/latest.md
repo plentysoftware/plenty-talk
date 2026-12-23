@@ -1,34 +1,15 @@
-# household-talk-0241: failure
+# household-talk-0241: cancelled
 
-- commit: 00aff6662235748270b82a52d20a3d783993dc4b
+- commit: 1de7619d8370717f8fe59398b9bc89fd172b2bcf
 - ref: talk-0241
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51075453403
-- time: 2026-12-22T15:13:57Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51208662896
+- time: 2026-12-23T02:12:41Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
-walk: normal: Settings › Messages › Send group texts as picture messages
-walk: normal: Settings › Messages › As big as my carrier allows
-walk: normal: Settings › Messages › Message preview, None
-walk: normal: Settings › Messages › On the lock screen, Everything (as the phone's own setting allows)
-walk: normal: Settings › Messages › Copy button for codes
-walk: normal: Settings › Messages › Tidy away codes after a day
-walk: normal: Settings › Messages › Offer quick replies
-walk: normal: Settings › Messages › Quick replies
-walk: normal: Settings › Messages › Quick replies › Add
-walk: normal: Settings › Messages › Quick replies › On my way,
-walk: normal: Settings › Messages › Quick replies › Running late, be there soon,
-walk: normal: Settings › Messages › Quick replies › Move down
-walk: normal: Settings › Messages › Quick replies › Move up
-walk: normal: Settings › Messages › Quick replies › Sounds good,
-walk: normal: Settings › Messages › Quick replies › Thanks!,
-walk: normal: Settings › Messages › Archived conversations
-walk: normal: Settings › Messages › Keep chats archived
-walk: normal: Settings › Messages › Use the recycle bin
-walk: normal: Settings › Contacts
 walk: normal: Settings › Contacts › Tapping a contact, Opens their page
 walk: normal: Settings › Contacts › Use nickname first
 walk: normal: Settings › Contacts › Name to show, First name
@@ -102,7 +83,7 @@ walk: normal: Settings › Format › Temperature, Region default: Celsius (°C)
 walk: normal: Settings › Format › Currency, Region default: AUD
 walk: normal: Settings › Format › Thousands marks, $1,234.00
 walk: normal: Settings › Format › Energy, Region default: Kilojoules (kJ)
-walk: normal: Settings › Format › Date format, Region default: 22/12/2026
+walk: normal: Settings › Format › Date format, Region default: 23/12/2026
 walk: normal: Settings › Format › Time format, Region default: 12-hour
 walk: normal: Settings › Format › First day of the week, Region default: Monday
 walk: normal: Settings › Privacy and security
@@ -113,11 +94,11 @@ walk: normal: Settings › Help › How do I make Talk my phone and texting app?
 walk: normal: Settings › Help › Where are my calls, texts and contacts?
 walk: normal: Settings › Help › How does the scam check work?
 walk: normal: Settings › Help › Why can't I play my voicemail here?
+walk: normal: Settings › Help › More help on the web
 walk: normal: Settings › Help › Is it really free? What's the catch?
 walk: normal: Settings › Help › Do I need a server or an account?
 walk: normal: Settings › Help › How do I keep my things safe?
 walk: normal: Settings › Help › How do I get updates?
-walk: normal: Settings › Help › More help on the web
 walk: normal: Settings › About
 walk: normal: Settings › About › App version, 0.24.1
 walk: normal: Settings › About › Core version, 0.34.2
@@ -125,9 +106,28 @@ walk: normal: Settings › About › Made by, Plenty Software
 walk: normal: Settings › About › What's new
 walk: normal: Settings › About › Privacy
 walk: normal: Settings › Plenty Software
-looks at the screen: 1627; shard 1 of 1 walked 22 of the 22 top-level Settings rows it saw
-163 screenshots, 2 problems: out/report.md
-Every problem found (2, each printed as PROBLEM when found):
-  1. normal: Settings › Plenty Connect › Encrypted link, On: did nothing twice (tapped, then the list moved and tapped again: nothing changed on screen either time; Android's Button) (picture 012.png)
-  2. normal: Settings › Other ways to sync › Sync through a folder, Off › Lock the sync files, With the backup password: did nothing twice (tapped, then the list moved and tapped again: nothing changed on screen either time; Android's Button) (picture 019.png)
+looks at the screen: 2112; shard 1 of 1 walked 22 of the 22 top-level Settings rows it saw
+162 screenshots, 0 problems: out/report.md
+screenshots allowed (shared_prefs/Prefs.xml)
+walk: normal: Settings › Plenty Connect
+walk: normal: Settings › Plenty Connect › Sync now
+walk: normal: Settings › Plenty Connect › Sync in the background, Every 15 minutes
+walk: normal: Settings › Plenty Connect › Everything this phone sends to the server and gets back is encrypted with the server's own key, which came in the QR code. Each request is also signed with this phone's key, so no one else can pretend to be it.
+walk: normal: Settings › Plenty Connect › Contacts
+walk: normal: Settings › Plenty Connect › Texts
+walk: normal: Settings › Other ways to sync
+walk: normal: Settings › Other ways to sync › Sync with another device, Off
+walk: normal: Settings › Other ways to sync › Sync with another device, Off › Pair a device
+walk: normal: Settings › Other ways to sync › Sync through a folder, Off
+walk: normal: Settings › Other ways to sync › Sync through a folder, Off › Choose folder, None
+walk: normal: Settings › Other ways to sync › Sync through a folder, Off › Lock the sync files, With the backup password
+walk: normal: Settings › Your data
+walk: normal: Settings › Your data › Choose what to export
+walk: normal: Settings › Your data › Choose what to import
+walk: normal: Settings › Your data › Transfer between devices
+walk: normal: Settings › Your data › Transfer between devices › Save to a folder
+walk: normal: Settings › Your data › Transfer between devices › Share
+walk: normal: Settings › Your data › Transfer between devices › Send to a device nearby
+walk: normal: Settings › Your data › Transfer between devices › From a file
+walk: normal: Settings › Your data › What's stored
 ```
