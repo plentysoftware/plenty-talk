@@ -2,18 +2,7 @@
 
 ## Problems
 
-- dark: Join Plenty Connect › Scan the QR code with the camera refused (or none) didn't say so (picture 005.png) (shard 1)
-- dark: Join Plenty Connect › with the camera refused (or none), Paste and Join weren't there (picture 006.png) (shard 1)
-- dark: no Settings button on the main screen (picture 009.png) (shard 1)
-- Settings › Plenty Connect: walked by no shard (the shards saw different Settings rows)
-- Settings › Your data: walked by no shard (the shards saw different Settings rows)
-- Settings › Recycle bin: walked by no shard (the shards saw different Settings rows)
-- Settings › Blocking and scams: walked by no shard (the shards saw different Settings rows)
-- Settings › Notifications: walked by no shard (the shards saw different Settings rows)
-- Settings › Make it yours: walked by no shard (the shards saw different Settings rows)
-- Settings › Language and region: walked by no shard (the shards saw different Settings rows)
-- Settings › Privacy and security: walked by no shard (the shards saw different Settings rows)
-- Settings › About: walked by no shard (the shards saw different Settings rows)
+None.
 
 # Shard 1 of 2
 ## dark
@@ -23,21 +12,84 @@
 - `003.png` dark: Join Plenty Connect
 - `004.png` dark: Join Plenty Connect › why the camera
   - (Android asked for the camera: Don't allow)
-  - (Android asked for the camera: Don't allow)
-  - (Android asked for the camera: Don't allow)
-  - (Android asked for the camera: Don't allow)
-  - (Android asked for the camera: Don't allow)
-  - (Android asked for the camera: Don't allow)
-  - (Android asked for the camera: Don't allow)
-  - (Android asked for the camera: Don't allow)
-  - PROBLEM: dark: Join Plenty Connect › Scan the QR code with the camera refused (or none) didn't say so (picture 005.png)
-  - PROBLEM: dark: Join Plenty Connect › with the camera refused (or none), Paste and Join weren't there (picture 006.png)
-  - Join Plenty Connect: Scan and Paste together; backed out to 
-- `007.png` dark: first open 1
-- `008.png` dark: main screen
-  - PROBLEM: dark: no Settings button on the main screen (picture 009.png)
-- `010.png` dark: first open 1
-- `011.png` dark: first open 1
+- `005.png` dark: Join Plenty Connect, the camera refused or none
+  - Join Plenty Connect: Scan and Paste together; backed out to Plenty Connect
+- `006.png` dark: main screen
+- `007.png` dark: Settings
+  - (shard 1 of 2: walks Plenty Connect, Your data, Recycle bin, Blocking and scams, Notifications, Make it yours, Language and region, Privacy and security, About of Settings' 18 rows)
+- `008.png` dark: Settings › Plenty Connect
+  - Plenty Connect: opened Plenty Connect
+- `009.png` dark: Settings › Plenty Connect › Join Plenty Connect
+  - Join Plenty Connect: opened Join Plenty Connect (walked on its own above), then back
+- `010.png` dark: Settings › Your data
+  - Your data: opened Your data
+  - Choose what to export: opened another app or Android's own screen
+  - Choose what to import: opened another app or Android's own screen
+- `011.png` dark: Settings › Your data › Transfer between devices
+  - Transfer between devices: opened Move your data
+  - Save to a folder: opened another app or Android's own screen
+  - Share: opened another app or Android's own screen
+- `012.png` dark: Settings › Your data › Transfer between devices › Send to a device nearby (over the page)
+  - Send to a device nearby: opened a dialog
+  - From a file: opened another app or Android's own screen
+- `013.png` dark: Settings › Your data › What's stored (over the page)
+  - What's stored: opened a dialog
+- `014.png` dark: Settings › Recycle bin
+  - Recycle bin: opened Recycle bin
+  - Use the recycle bin: already the chosen one: tapped again, nothing to change
+- `015.png` dark: Settings › Blocking and scams
+  - Blocking and scams: opened Blocking and scams
+- `016.png` dark: Settings › Blocking and scams › Blocked numbers
+  - Blocked numbers: opened Blocked numbers
+  - Import blocked numbers: opened another app or Android's own screen
+- `017.png` dark: Settings › Blocking and scams › Block numbers not in contacts (switched)
+  - Block numbers not in contacts: switched, then back
+- `018.png` dark: Settings › Blocking and scams › Block hidden numbers (switched)
+  - Block hidden numbers: switched, then back
+- `019.png` dark: Settings › Notifications
+  - Notifications: opened Notifications
+  - Notification settings: opened another app or Android's own screen
+- `020.png` dark: Settings › Make it yours
+  - Make it yours: opened Make it yours
+- `021.png` dark: Settings › Make it yours › Theme, True black (over the page)
+  - Theme, True black: opened a dialog
+- `022.png` dark: Settings › Make it yours › App colour (a list of 10)
+  - App colour: opened a list of 10 choices
+- `023.png` dark: Settings › Make it yours › Accent (a list of 10)
+  - Accent: opened a list of 10 choices
+- `024.png` dark: Settings › Make it yours › Same colours in every Plenty app (switched)
+  - Same colours in every Plenty app: switched, then back
+- `025.png` dark: Settings › Make it yours › Style, Plenty (over the page)
+  - Style, Plenty: opened a dialog
+- `026.png` dark: Settings › Make it yours › Corners, Round (over the page)
+  - Corners, Round: opened a dialog
+- `027.png` dark: Settings › Make it yours › Spacing, Normal (over the page)
+  - Spacing, Normal: opened a dialog
+- `028.png` dark: Settings › Language and region
+  - Language and region: opened Language and region
+- `029.png` dark: Settings › Language and region › Language, English (over the page)
+  - Language, English: opened a dialog
+- `030.png` dark: Settings › Language and region › Region, As the phone: Australia (a list of 9)
+  - Region, As the phone: Australia: opened a list of 9 choices
+- `031.png` dark: Settings › Privacy and security
+  - Privacy and security: opened Privacy and security
+- `032.png` dark: Settings › Privacy and security › App lock, Off (a list of 16)
+  - App lock, Off: opened a list of 16 choices
+- `033.png` dark: Settings › Privacy and security › Hide from screenshots (switched)
+  - Hide from screenshots: switched, then back
+- `034.png` dark: Settings › About
+  - About: opened About
+- `035.png` dark: Settings › About › App version, 0.24.1 (over the page)
+  - App version, 0.24.1: changed the page
+- `036.png` dark: Settings › About › Core version, 0.34.2 (over the page)
+  - Core version, 0.34.2: changed the page
+  - Made by, Plenty Software: opened another app or Android's own screen
+  - What's new: opened another app or Android's own screen
+  - Privacy: opened another app or Android's own screen
+
+### dark: choices already chosen, tapped again (1)
+
+- dark: Settings › Recycle bin › Use the recycle bin
 
 # Shard 2 of 2
 ## dark
@@ -186,28 +238,39 @@
 
 18 top-level Settings rows, walked by 2 shards:
 
-- Plenty Connect: shard none
+- Plenty Connect: shard 1
 - Other ways to sync: shard 2
-- Your data: shard none
+- Your data: shard 1
 - Backups: shard 2
-- Recycle bin: shard none
+- Recycle bin: shard 1
 - Contacts: shard 2
-- Blocking and scams: shard none
+- Blocking and scams: shard 1
 - Accounts: shard 2
-- Notifications: shard none
+- Notifications: shard 1
 - Permissions: shard 2
-- Make it yours: shard none
+- Make it yours: shard 1
 - Accessibility: shard 2
-- Language and region: shard none
+- Language and region: shard 1
 - Format: shard 2
-- Privacy and security: shard none
+- Privacy and security: shard 1
 - Help: shard 2
-- About: shard none
+- About: shard 1
 - Plenty Software: shard 2
 
-Every page walked (13): rows seen, walked, left on purpose:
+Every page walked (24): rows seen, walked, left on purpose:
 
-- dark: Settings: 9 seen, 9 walked, 0 left
+- dark: Settings: 20 seen, 18 walked, 2 left
+- dark: Settings › Plenty Connect: 2 seen, 1 walked, 1 left
+- dark: Settings › Your data: 6 seen, 4 walked, 2 left
+- dark: Settings › Your data › Transfer between devices: 6 seen, 4 walked, 2 left
+- dark: Settings › Recycle bin: 3 seen, 1 walked, 2 left
+- dark: Settings › Blocking and scams: 5 seen, 4 walked, 1 left
+- dark: Settings › Blocking and scams › Blocked numbers: 1 seen, 0 walked, 1 left
+- dark: Settings › Notifications: 2 seen, 1 walked, 1 left
+- dark: Settings › Make it yours: 18 seen, 7 walked, 11 left
+- dark: Settings › Language and region: 12 seen, 2 walked, 10 left
+- dark: Settings › Privacy and security: 19 seen, 2 walked, 17 left
+- dark: Settings › About: 8 seen, 5 walked, 3 left
 - dark: Settings › Other ways to sync: 3 seen, 2 walked, 1 left
 - dark: Settings › Other ways to sync › Sync with another device, Off: 2 seen, 1 walked, 1 left
 - dark: Settings › Other ways to sync › Sync through a folder, Off: 3 seen, 2 walked, 1 left
