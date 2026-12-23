@@ -1,35 +1,16 @@
-# screens-talk-0242-phone-large-text: failure
+# screens-talk-0242-phone-large-text: success
 
-- commit: 219d88fccd596b86cb30c9b4533c5a2518652a80
+- commit: cc6d3ddd186d36884abc584c0f35c18b92fc6b3c
 - ref: talk-0242
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51371109995
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51391033677
 - pictures: in the run's downloads (14 days)
-- time: 2026-12-23T16:44:14Z
+- time: 2026-12-23T19:13:41Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
-> Task :app:generateTalkDebugResources
-> Task :app:packageTalkDebugResources
-> Task :app:processTalkDebugNavigationResources
-> Task :app:parseTalkDebugLocalResources
-> Task :app:generateTalkDebugRFile
-> Task :app:compileTalkDebugKotlin NO-SOURCE
-> Task :app:javaPreCompileTalkDebug
-> Task :app:compileTalkDebugJavaWithJavac
-> Task :app:generateTalkDebugAssets UP-TO-DATE
-> Task :app:mergeTalkDebugAssets
-> Task :app:compressTalkDebugAssets
-> Task :app:generateTalkDebugGlobalSynthetics
-> Task :app:checkTalkDebugDuplicateClasses
-> Task :app:desugarTalkDebugFileDependencies
-> Task :app:mergeExtDexTalkDebug
-> Task :app:mergeLibDexTalkDebug
-> Task :app:checkTalkDebugAarMetadata
-> Task :app:mapTalkDebugSourceSetPaths
-> Task :app:compileTalkDebugNavigationResources
 > Task :app:mergeTalkDebugResources
 > Task :app:createTalkDebugCompatibleScreenManifests
 > Task :app:extractDeepLinksTalkDebug
@@ -83,7 +64,7 @@ There are no .so files available to package in the APK for arm64-v8a.
 > Task :shell:syncDebugLibJars
 > Task :shell:bundleDebugAar
 > Task :shell:assembleDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798041546654.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798046088847.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/plenty-talk/plenty-talk/android/build/reports/problems/problems-report.html
 
@@ -93,42 +74,61 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 47s
+BUILD SUCCESSFUL in 45s
 172 actionable tasks: 172 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
 screenshots allowed (shared_prefs/Prefs.xml)
-walk: large-text: Settings › Other ways to sync
-walk: large-text: Settings › Other ways to sync › Sync with another device, Off
-walk: large-text: Settings › Other ways to sync › Sync with another device, Off › Pair a device
-walk: large-text: Settings › Other ways to sync › Sync through a folder, Off
-walk: large-text: Settings › Other ways to sync › Sync through a folder, Off › Choose folder, None
-walk: large-text: Settings › Other ways to sync › Sync through a folder, Off › Lock the sync files, With the backup password
-walk: large-text: Settings › Recycle bin
-walk: large-text: Settings › Recycle bin › Use the recycle bin
-walk: large-text: Settings › Voicemail
-walk: large-text: Settings › Voicemail › Voicemail messages
-walk: large-text: Settings › Accounts
-walk: large-text: Settings › Accounts › This phone, 0 shown
-walk: large-text: Settings › Accounts › This phone, Hidden
-walk: large-text: Settings › Accounts › New contacts go to, This phone
-walk: large-text: Settings › Make it yours
-walk: large-text: Settings › Make it yours › Theme, True black
-walk: large-text: Settings › Make it yours › App colour
-walk: large-text: Settings › Make it yours › Accent
-walk: large-text: Settings › Make it yours › Same colours in every Plenty app
-walk: large-text: Settings › Make it yours › Style, Plenty
-walk: large-text: Settings › Make it yours › Corners, Round
-walk: large-text: Settings › Make it yours › Spacing, Normal
-walk: large-text: Settings › Make it yours › Names under the tabs, Always
-walk: large-text: Settings › Format
-walk: large-text: Settings › Format › Date format, Region default: 23/12/2026
-walk: large-text: Settings › Format › Time format, Region default: 12-hour
-walk: large-text: Settings › About
-walk: large-text: Settings › About › App version, 0.24.2
-walk: large-text: Settings › About › Core version, 0.34.3
-walk: large-text: Settings › About › Made by, Plenty Software
-walk: large-text: Settings › About › What's new
-walk: large-text: Settings › About › Privacy
-looks at the screen: 795; shard 2 of 3 walked 7 of the 21 top-level Settings rows it saw
-35 screenshots, 0 problems: out/report.md
+walk: large-text: Settings › Your data
+walk: large-text: Settings › Your data › Choose what to export
+walk: large-text: Settings › Your data › Choose what to import
+walk: large-text: Settings › Your data › Transfer between devices
+walk: large-text: Settings › Your data › Transfer between devices › Save to a folder
+walk: large-text: Settings › Your data › Transfer between devices › Share
+walk: large-text: Settings › Your data › Transfer between devices › Send to a device nearby
+walk: large-text: Settings › Your data › Transfer between devices › From a file
+walk: large-text: Settings › Your data › What's stored
+walk: large-text: Settings › Tabs
+walk: large-text: Settings › Tabs › Show the Calls tab
+walk: large-text: Settings › Tabs › Show the Contacts tab
+walk: large-text: Settings › Tabs › Open on, The tab used last
+walk: large-text: Settings › Contacts
+walk: large-text: Settings › Contacts › Tapping a contact, Opens their page
+walk: large-text: Settings › Contacts › Use nickname first
+walk: large-text: Settings › Contacts › Name to show, First name
+walk: large-text: Settings › Contacts › Import contacts from a file
+walk: large-text: Settings › Contacts › Merge duplicate contacts
+walk: large-text: Settings › Contacts › Show private contacts
+walk: large-text: Settings › Contacts › Start names with surname
+walk: large-text: Settings › Contacts › Format phone numbers
+walk: large-text: Settings › Contacts › Only contacts with numbers
+walk: large-text: Settings › Contacts › Show contact photos
+walk: large-text: Settings › Contacts › Show numbers in the list
+walk: large-text: Settings › Contacts › Emergency contacts
+walk: large-text: Settings › Contacts › Emergency contacts › Your phone's emergency information
+walk: large-text: Settings › Contacts › Birthdays in Plenty Calendar
+walk: large-text: Settings › Contacts › Find duplicates
+walk: large-text: Settings › Notifications
+walk: large-text: Settings › Notifications › Notification settings
+walk: large-text: Settings › Accessibility
+walk: large-text: Settings › Accessibility › Text size, Normal
+walk: large-text: Settings › Accessibility › Bold text. Heavier letters everywhere, easier to read.
+walk: large-text: Settings › Accessibility › Bold text
+walk: large-text: Settings › Accessibility › High contrast
+walk: large-text: Settings › Accessibility › Easier reading spacing. More space between letters and lines. Can help with dyslexia.
+walk: large-text: Settings › Accessibility › Easier reading spacing
+walk: large-text: Settings › Accessibility › Show ticks on switches
+walk: large-text: Settings › Accessibility › Bigger buttons. Every button, tab and row at least finger-sized.
+walk: large-text: Settings › Accessibility › Bigger buttons
+walk: large-text: Settings › Accessibility › No swiping. Nothing happens by swiping; use the buttons instead.
+walk: large-text: Settings › Accessibility › No swiping
+walk: large-text: Settings › Accessibility › Less motion
+walk: large-text: Settings › Accessibility › Messages stay longer. Short messages at the bottom of the screen stay longer.
+walk: large-text: Settings › Accessibility › Messages stay longer
+walk: large-text: Settings › Accessibility › Phone's accessibility settings
+walk: large-text: Settings › Privacy and security
+walk: large-text: Settings › Privacy and security › App lock, Off
+walk: large-text: Settings › Privacy and security › Hide from screenshots
+walk: large-text: Settings › Plenty Software
+looks at the screen: 880; shard 3 of 3 walked 7 of the 21 top-level Settings rows it saw
+49 screenshots, 0 problems: out/report.md
 ```
