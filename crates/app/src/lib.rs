@@ -684,6 +684,17 @@ mod timing {
     thread_local! {
         static WAITING: RefCell<Option<(&'static str, Instant)>> = const { RefCell::new(None) };
         static WHOLE_LIST: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+        static LOAD_AFTER: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+    }
+
+    /// Coming back: the lists are read again once the frame back is drawn, so the read doesn't slow that frame.
+    pub(crate) fn load_after_frame() {
+        LOAD_AFTER.with(|w| w.set(true));
+    }
+
+    /// Whether a load waits for the frame just drawn (taken).
+    pub(crate) fn take_load_after() -> bool {
+        LOAD_AFTER.with(|w| w.replace(false))
     }
 
     /// The first frame showed only the list's first page: the rest is drawn once that frame is up.
@@ -3218,7 +3229,14 @@ pub(crate) fn resumed() {
                 phone.now() - u.loads.at < 3_000 && u.loads.perms == list_perms(phone);
             if !fresh_enough {
                 u.loads.quiet = true;
-                load_later(phone, u);
+                // read once the frame back is drawn (on the emulator the read slowed it past the 1 s limit), or in
+                // half a second if no frame comes
+                timing::load_after_frame();
+                slint::Timer::single_shot(std::time::Duration::from_millis(500), || {
+                    if timing::take_load_after() {
+                        more::with_app(|_win, phone, u| load_later(phone, u));
+                    }
+                });
             }
         }
     });
@@ -3239,6 +3257,11 @@ pub fn run(win: &TalkWindow, phone: Rc<dyn AppPhone>, opened: Option<String>) {
                 if timing::take_whole_list() {
                     let _ = slint::invoke_from_event_loop(|| {
                         more::with_app(|win, phone, u| draw_tab(win, phone, u));
+                    });
+                }
+                if timing::take_load_after() {
+                    let _ = slint::invoke_from_event_loop(|| {
+                        more::with_app(|_win, phone, u| load_later(phone, u));
                     });
                 }
             }
