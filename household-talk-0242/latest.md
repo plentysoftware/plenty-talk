@@ -1,21 +1,83 @@
 # household-talk-0242: cancelled
 
-- commit: de4913fbc8f245f992e0f5f3e52527be52905c0a
+- commit: 11fc8c71e56fa06c3bd9cea6c1fe6ac5b902b95a
 - ref: talk-0242
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51217817022
-- time: 2026-12-23T03:54:22Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51243467543
+- time: 2026-12-23T04:40:51Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
-walk: normal: Settings › About › Made by, Plenty Software
-walk: normal: Settings › About › What's new
-walk: normal: Settings › About › Privacy
-walk: normal: Settings › Plenty Software
-looks at the screen: 2124; shard 1 of 1 walked 22 of the 22 top-level Settings rows it saw
-162 screenshots, 0 problems: out/report.md
+> Task :app:mapTalkDebugSourceSetPaths
+> Task :app:compileTalkDebugNavigationResources
+> Task :app:mergeTalkDebugResources
+> Task :app:createTalkDebugCompatibleScreenManifests
+> Task :app:extractDeepLinksTalkDebug
+
+> Task :app:processTalkDebugMainManifest
+/home/runner/work/plenty-talk/plenty-talk/android/app/src/talk/AndroidManifest.xml:30:5-75 Warning:
+	Element uses-permission#android.permission.READ_PHONE_STATE at AndroidManifest.xml:30:5-75 duplicated with element declared at AndroidManifest.xml:6:5-75
+/home/runner/work/plenty-talk/plenty-talk/android/app/src/main/AndroidManifest.xml:40:9-42 Warning:
+	android:extractNativeLibs should not be specified in this source AndroidManifest.xml file. See https://d.android.com/guide/topics/manifest/application-element#extractNativeLibs for more information.
+The AGP Upgrade Assistant can remove the attribute from the AndroidManifest.xml file and update the build file accordingly. See https://d.android.com/studio/build/agp-upgrade-assistant for more information.
+
+> Task :app:processTalkDebugManifest
+/home/runner/work/plenty-talk/plenty-talk/android/app/build/intermediates/merged_manifest/talkDebug/processTalkDebugMainManifest/AndroidManifest.xml:17:5-75 Warning:
+	Element uses-permission#android.permission.READ_PHONE_STATE at AndroidManifest.xml:17:5-75 duplicated with element declared at AndroidManifest.xml:16:5-75
+/home/runner/work/plenty-talk/plenty-talk/android/app/build/intermediates/merged_manifest/talkDebug/processTalkDebugMainManifest/AndroidManifest.xml:17:5-75 Warning:
+	Element uses-permission#android.permission.READ_PHONE_STATE at AndroidManifest.xml:17:5-75 duplicated with element declared at AndroidManifest.xml:16:5-75
+
+> Task :app:processTalkDebugManifestForPackage
+> Task :app:processTalkDebugResources
+> Task :app:dexBuilderTalkDebug
+> Task :app:mergeProjectDexTalkDebug
+> Task :app:compressTalkDebugJavaRes NO-SOURCE
+> Task :app:mergeTalkDebugJavaResource
+> Task :app:mergeTalkDebugJniLibFolders
+> Task :app:mergeTalkDebugNativeLibs
+
+> Task :app:stripTalkDebugDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libc++_shared.so, libplenty_talk.so. Run with --info option to learn more.
+
+> Task :app:validateSigningTalkDebug
+> Task :app:writeTalkDebugAppMetadata
+> Task :app:writeTalkDebugSigningConfigVersions
+
+> Task :app:packageTalkDebug
+There are no .so files available to package in the APK for armeabi-v7a.
+There are no .so files available to package in the APK for arm64-v8a.
+
+> Task :app:createTalkDebugApkListingFileRedirect
+> Task :app:assembleTalkDebug
+> Task :app:assembleDebug
+> Task :shell:checkDebugAarMetadata
+> Task :shell:stripDebugDebugSymbols NO-SOURCE
+> Task :shell:copyDebugJniLibsProjectAndLocalJars
+> Task :shell:extractDebugAnnotations
+> Task :shell:extractDeepLinksForAarDebug
+> Task :shell:mergeDebugGeneratedProguardFiles
+> Task :shell:mergeDebugConsumerProguardFiles
+> Task :shell:prepareDebugArtProfile
+> Task :shell:prepareLintJarForPublish
+> Task :shell:mergeDebugJavaResource
+> Task :shell:syncDebugLibJars
+> Task :shell:bundleDebugAar
+> Task :shell:assembleDebug
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_4-1797999137616.json
+
+[Incubating] Problems report is available at: file:///home/runner/work/plenty-talk/plenty-talk/android/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 48s
+172 actionable tasks: 172 executed
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
 screenshots allowed (shared_prefs/Prefs.xml)
 walk: normal: Settings › Plenty Connect
 walk: normal: Settings › Plenty Connect › Sync now
@@ -68,66 +130,4 @@ walk: normal: Settings › Calls and dialpad › Speed dial › 6, Not set
 walk: normal: Settings › Calls and dialpad › Speed dial › 7, Not set
 walk: normal: Settings › Calls and dialpad › Speed dial › 8, Not set
 walk: normal: Settings › Calls and dialpad › Speed dial › 9, Not set
-walk: normal: Settings › Calls and dialpad › Open the dialpad when the app opens
-walk: normal: Settings › Calls and dialpad › Hide dialpad numbers
-walk: normal: Settings › Calls and dialpad › Vibrate on key press
-walk: normal: Settings › Calls and dialpad › Key tones
-walk: normal: Settings › Voicemail
-walk: normal: Settings › Voicemail › Voicemail messages
-walk: normal: Settings › Messages
-walk: normal: Settings › Messages › Show character count
-walk: normal: Settings › Messages › Use simple characters
-walk: normal: Settings › Messages › Enter key sends
-walk: normal: Settings › Messages › Delivery reports
-walk: normal: Settings › Messages › Send long texts as picture messages
-walk: normal: Settings › Messages › Send group texts as picture messages
-walk: normal: Settings › Messages › As big as my carrier allows
-walk: normal: Settings › Messages › Message preview, None
-walk: normal: Settings › Messages › On the lock screen, Everything (as the phone's own setting allows)
-walk: normal: Settings › Messages › Copy button for codes
-walk: normal: Settings › Messages › Tidy away codes after a day
-walk: normal: Settings › Messages › Offer quick replies
-walk: normal: Settings › Messages › Quick replies
-walk: normal: Settings › Messages › Quick replies › Add
-walk: normal: Settings › Messages › Quick replies › On my way,
-walk: normal: Settings › Messages › Quick replies › Running late, be there soon,
-walk: normal: Settings › Messages › Quick replies › Move down
-walk: normal: Settings › Messages › Quick replies › Move up
-walk: normal: Settings › Messages › Quick replies › Sounds good,
-walk: normal: Settings › Messages › Quick replies › Thanks!,
-walk: normal: Settings › Messages › Archived conversations
-walk: normal: Settings › Messages › Keep chats archived
-walk: normal: Settings › Messages › Use the recycle bin
-walk: normal: Settings › Contacts
-walk: normal: Settings › Contacts › Tapping a contact, Opens their page
-walk: normal: Settings › Contacts › Use nickname first
-walk: normal: Settings › Contacts › Name to show, First name
-walk: normal: Settings › Contacts › Import contacts from a file
-walk: normal: Settings › Contacts › Merge duplicate contacts
-walk: normal: Settings › Contacts › Show private contacts
-walk: normal: Settings › Contacts › Start names with surname
-walk: normal: Settings › Contacts › Format phone numbers
-walk: normal: Settings › Contacts › Only contacts with numbers
-walk: normal: Settings › Contacts › Show contact photos
-walk: normal: Settings › Contacts › Show numbers in the list
-walk: normal: Settings › Contacts › Emergency contacts
-walk: normal: Settings › Contacts › Emergency contacts › Your phone's emergency information
-walk: normal: Settings › Contacts › Birthdays in Plenty Calendar
-walk: normal: Settings › Contacts › Find duplicates
-walk: normal: Settings › Blocking and scams
-walk: normal: Settings › Blocking and scams › Blocked numbers
-walk: normal: Settings › Blocking and scams › Import blocked numbers
-walk: normal: Settings › Blocking and scams › Blocked words
-walk: normal: Settings › Blocking and scams › Blocked words › Block
-walk: normal: Settings › Blocking and scams › Block numbers not in contacts
-walk: normal: Settings › Blocking and scams › Block hidden numbers
-walk: normal: Settings › Blocking and scams › Silence unknown callers
-walk: normal: Settings › Blocking and scams › Check calls and texts for scams
-walk: normal: Settings › Blocking and scams › Send scam numbers to voicemail
-walk: normal: Settings › Accounts
-walk: normal: Settings › Accounts › This phone, 0 shown
-walk: normal: Settings › Accounts › This phone, Hidden
-walk: normal: Settings › Accounts › New contacts go to, This phone
-walk: normal: Settings › Notifications
-walk: normal: Settings › Notifications › Sounds for people and groups
 ```
