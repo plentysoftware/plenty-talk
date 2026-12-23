@@ -21,7 +21,8 @@ Cut from `talk-0240`'s head (f8a0f8b, 0.24.0 ready). Released straight after 0.2
 - **Release environment:** `plenty-release` in plenty-talk, open only to `main` and `v*` tags (set 23 Dec). Secrets it uses: `PLENTY_KEYSTORE_B64`, `PLENTY_KEYSTORE_PASSWORD`, `PLENTY_KEY_ALIAS` (organisation secrets reach it; later moved into the environment by hand) and `PLENTY_RELEASE_TOKEN` (organisation, tell-fdroid).
 - **0.24.0's round 6 taken in** (merged from `talk-0240`): Lock the sync files, the empty password box's OK, Back up now with no folder (the Screens findings above; Encrypted link was Core's, fixed in core-0341 da9edb4 and coming with `v0.34.2`). Core stays pinned at 633ce0a here.
 - **Round 4 (23 Dec):** 0.24.0 released (`v0.24.0`, `main` 9269db7, on Core `v0.34.1`); `talk-0240`'s rounds 7 and 8 and the release merged in. Core pinned at `core-0342` 90d4e1e (0.34.1 merged into 0.34.2's track, plus "Back always arrives" and the app lint skipping docs); Screens' shared workflow pinned to the same commit. 0.24.1's own release note and this STATUS kept.
-- **Next:** on `v0.34.2`, pin its commit here, one green round, release.
+- **Round 5 (23 Dec):** Core pinned at `core-0342` f60bac8 (the commit `v0.34.2` is to be tagged on: two walker fixes on top of 90d4e1e), the shared Screens workflow with it. Round 4's checks on 90d4e1e: Build 51208658103 green; Screens 51208657938 had 63 of 64 walks green before it was cancelled to free runners for Core, the one red walk (messages, small-phone, 1/2) an emulator flake ("bad color buffer handle", nothing drawn); Household 51208662896 cancelled with no problems found up to then.
+- **Next:** on `v0.34.2`, pin its commit here (if not already), one green round, release.
 
 Decisions: in "Decisions made for Declan" below (0.24.1).
 
