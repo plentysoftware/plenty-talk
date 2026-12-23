@@ -560,7 +560,7 @@ impl AppPhone for Android {
     fn share_extras(&self, done: Box<dyn FnOnce(usize) + Send>) {
         let p: &'static ShellPhone = self.0;
         std::thread::spawn(move || {
-            let taken = talk_sync(p).map_or(0, |t| t.exchange_extras());
+            let taken = talk_sync(p).map_or(0, |t| t.exchange_extras(false));
             done(taken);
         });
     }
@@ -1099,14 +1099,17 @@ impl TalkSync {
         self.with_extras(|host, _| host.trim_end_matches(".debug") == me)
     }
 
-    /// One exchange of colours and call notes with the family store; how many came here (TALK-05).
-    fn exchange_extras(&self) -> usize {
+    /// One exchange of colours and call notes with the family store; how many came here (TALK-05). `full`: look
+    /// at everything there again (each Plenty Connect round), not only what's new. The phone's contacts and call log
+    /// are read only when something needs them.
+    fn exchange_extras(&self, full: bool) -> usize {
         let _one = EXCHANGING.lock().unwrap_or_else(|e| e.into_inner());
         let p = &self.phone;
-        let book = talk_logic::family_extras::book_from(&Hook(p));
+        let mut book = || talk_logic::family_extras::book_from(&Hook(p));
         self.with_extras(|host, family| {
             let mut k = kept(p);
-            let (sent, taken) = talk_logic::family_extras::exchange(&mut k, &book, family, host);
+            let (sent, taken) =
+                talk_logic::family_extras::exchange_with(&mut k, &mut book, family, host, full);
             let _ = k.save();
             if sent + taken > 0 {
                 p.log(&format!("family store: sent {sent}, took {taken}"));
@@ -1335,7 +1338,7 @@ impl plenty_sync::round::SyncApp for TalkSync {
         let joined_as = Some(person.as_str()).filter(|id| !id.is_empty());
         self.extras.set_person(joined_as);
         let _ = self.extras.rekey(talk_logic::family_extras::COLLECTION);
-        if self.exchange_extras() > 0 {
+        if self.exchange_extras(true) > 0 {
             k = kept(p);
         }
         talk_logic::sync::scan_all_for(&mut k, &Hook(p), self.home());
@@ -1352,7 +1355,7 @@ impl plenty_sync::round::SyncApp for TalkSync {
             p.log(&format!("sync: wrote {n} into the phone's stores"));
             // what came down (another device's colours and notes, new calls their notes belong to) to the four apps
             drop(k);
-            self.exchange_extras();
+            self.exchange_extras(true);
             let mut k = kept(p);
             // too many deletes at once were held back: the status says so, in words
             let held = talk_logic::sync::held_deletes(&k);

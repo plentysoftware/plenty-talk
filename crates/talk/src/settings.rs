@@ -175,8 +175,9 @@ pub fn stays_here(file: &str, key: &str) -> bool {
                 || key.starts_with("use_sim_id_")
                 || key == "talk_last_tab"
                 || key == NEARBY_ASKED
-                // TALK-05's mark of what this app handed to the family store
+                // TALK-05's marks of what this app handed to and took from the family store
                 || key.starts_with("talk_extras_sent")
+                || key.starts_with("talk_extras_seen")
                 || key == "talk_scam_not_scam"
                 // App lock (Fossify's keys, as plenty_ui::lock keeps them)
                 || key.starts_with("app_password_")

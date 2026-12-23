@@ -256,16 +256,51 @@ pub fn take(k: &mut Kept, book: &Book, from_family: &[Extra]) -> usize {
     changed
 }
 
+/// The start of the key for the newest change this app has already looked at in the family store, one per holder
+/// (this phone's own). A quick exchange takes only what's newer; a full one (each Plenty Connect round) looks at
+/// everything again, so a note whose call wasn't in the log yet finds it.
+pub const SEEN_MARK: &str = "talk_extras_seen";
+
+/// The key of [`SEEN_MARK`] for the app holding the family store.
+pub fn seen_mark(host: &str) -> String {
+    format!("{SEEN_MARK}:{host}")
+}
+
 /// One whole exchange with the family store, held by the app `host` (off the screen's thread when it's another
 /// app): what's newer here goes there, then what's newer there comes here. Returns (sent, taken). The caller saves
 /// `k`.
 pub fn exchange(k: &mut Kept, book: &Book, family: &dyn FamilyStore, host: &str) -> (usize, usize) {
+    exchange_with(k, &mut || book.clone(), family, host, true)
+}
+
+/// [`exchange`], reading this phone's contacts and call log (`book`) only when something needs them: with nothing
+/// new on either side (most openings), nothing is read. `full`: look at everything in the family store, not only
+/// what's newer than last time.
+pub fn exchange_with(
+    k: &mut Kept,
+    book: &mut dyn FnMut() -> Book,
+    family: &dyn FamilyStore,
+    host: &str,
+    full: bool,
+) -> (usize, usize) {
     let mark_key = sent_mark(host);
-    let since = k
-        .get(talk::settings::MAIN, &mark_key)
-        .and_then(|v| v.as_i64())
-        .unwrap_or(-1);
-    let out = to_send(k, book, since);
+    let seen_key = seen_mark(host);
+    let mark_of = |k: &Kept, key: &str| {
+        k.get(talk::settings::MAIN, key)
+            .and_then(|v| v.as_i64())
+            .unwrap_or(-1)
+    };
+    let since = mark_of(k, &mark_key);
+    let seen = if full { -1 } else { mark_of(k, &seen_key) };
+    let colours_new = k.colour_entries().values().any(|(_, at)| *at > since);
+    let notes_new = k.notes.values().any(|e| e.changed > since);
+    let all = family.all(COLLECTION);
+    let fresh: Vec<Extra> = all.iter().filter(|e| e.changed > seen).cloned().collect();
+    if !colours_new && !notes_new && fresh.is_empty() {
+        return (0, 0);
+    }
+    let book = book();
+    let out = to_send(k, &book, since);
     let mut sent = 0;
     for e in &out {
         if family.put(COLLECTION, &e.key, e.value.clone(), e.changed) {
@@ -274,8 +309,10 @@ pub fn exchange(k: &mut Kept, book: &Book, family: &dyn FamilyStore, host: &str)
     }
     let mark = mark_after(&out, since);
     k.set(talk::settings::MAIN, &mark_key, json!(mark));
-    let all = family.all(COLLECTION);
-    let taken = take(k, book, &all);
+    let taken = take(k, &book, &fresh);
+    // what this app sent itself is seen too (a change made elsewhere meanwhile waits for the next full exchange)
+    let newest = mark_after(&all, mark_of(k, &seen_key)).max(mark);
+    k.set(talk::settings::MAIN, &seen_key, json!(newest));
     (sent, taken)
 }
 
@@ -321,6 +358,24 @@ mod tests {
         b.add_contact("0r4-NONE", &[], "Mum");
         b.add_call(call, "+61412345678", 1000);
         b
+    }
+
+    #[test]
+    fn nothing_new_reads_nothing() {
+        let a = tempfile::tempdir().unwrap();
+        let mut k = Kept::load(a.path());
+        let family = Family::default();
+        let mut reads = 0;
+        let mut make = || {
+            reads += 1;
+            book("0r4-ABC", "12")
+        };
+        let first = exchange_with(&mut k, &mut make, &family, HOST, false);
+        assert!(k.set_colour("0r4-ABC", Some("#e8735a"), 10));
+        let second = exchange_with(&mut k, &mut make, &family, HOST, false);
+        let third = exchange_with(&mut k, &mut make, &family, HOST, false);
+        assert_eq!((first, second, third), ((0, 0), (2, 0), (0, 0)));
+        assert_eq!(reads, 1);
     }
 
     #[test]
