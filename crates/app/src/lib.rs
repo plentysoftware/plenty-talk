@@ -896,6 +896,54 @@ pub fn kept_lists(dir: &std::path::Path, allowed: Want) -> Option<Fresh> {
     (kept.v == 2).then(|| allowed_only(kept.lists, allowed))
 }
 
+/// 0.24.1's copy of Android's raw rows, for the first start after the update only (it's then kept typed and this
+/// one taken away): with Declan's 5,237 contacts the first load takes about 5 s, so without it that start would show
+/// empty lists until then.
+pub fn old_kept_rows(dir: &std::path::Path, allowed: Want) -> Option<ListRows> {
+    let text = std::fs::read(dir.join(LISTS_CACHE)).ok()?;
+    let mut v: serde_json::Value = serde_json::from_slice(&text).ok()?;
+    if v.get("v").and_then(|x| x.as_i64()) != Some(1) {
+        return None;
+    }
+    let had = |k: &str| v.get(k).and_then(|x| x.as_bool()).unwrap_or(false);
+    let want = Want {
+        contacts: had("contacts") && allowed.contacts,
+        calls: had("calls") && allowed.calls,
+        texts: had("texts") && allowed.texts,
+    };
+    let mut rows = |key: &str, read: bool| -> Vec<Row> {
+        match v.get_mut(key).map(serde_json::Value::take) {
+            Some(serde_json::Value::Array(a)) if read => a
+                .into_iter()
+                .filter_map(|x| match x {
+                    serde_json::Value::Object(r) => Some(r),
+                    _ => None,
+                })
+                .collect(),
+            _ => Vec::new(),
+        }
+    };
+    let groups = rows("group_rows", want.contacts);
+    let contacts = rows("contact_rows", want.contacts);
+    let canonical = rows("canonical_rows", want.texts);
+    let convs = rows("conversation_rows", want.texts);
+    let unread = rows("unread_rows", want.texts);
+    let calls = match v.get("call_log").and_then(|x| x.as_str()) {
+        Some(log) if want.calls => log.to_string(),
+        _ => String::new(),
+    };
+    Some(ListRows {
+        want,
+        groups,
+        contacts,
+        calls,
+        canonical,
+        convs,
+        unread,
+        ..ListRows::default()
+    })
+}
+
 /// The lists without what may no longer be read.
 fn allowed_only(mut f: Fresh, allowed: Want) -> Fresh {
     if !allowed.contacts {
@@ -1149,7 +1197,15 @@ fn lists_from_cache(phone: &dyn AppPhone, u: &mut Ui) {
     let last = LAST_LISTS.lock().ok().and_then(|l| l.clone());
     let fresh = last
         .map(|f| allowed_only(f, allowed))
-        .or_else(|| kept_lists(&dir, allowed));
+        .or_else(|| kept_lists(&dir, allowed))
+        .or_else(|| {
+            // the first start after 0.24.1: its copy of the raw rows, kept typed from now on
+            let rows = old_kept_rows(&dir, allowed)?;
+            let offset = phone.offset(phone.now());
+            let fresh = fresh_from(&rows, offset, u.k.on("group_subsequent_calls"));
+            keep_lists(&dir, &fresh);
+            Some(fresh)
+        });
     if let Some(fresh) = fresh {
         if let Ok(mut l) = LAST_LISTS.lock() {
             *l = Some(fresh.clone());
@@ -1185,8 +1241,12 @@ fn load_later(phone: &dyn AppPhone, u: &mut Ui) {
         before.clone(),
         Box::new(move |rows: ListRows| {
             let fresh = fresh_from(&rows, offset, group);
-            // nothing changed since the last load (most starts): nothing written again
-            if let Some(dir) = dir.as_ref().filter(|_| before.as_ref() != Some(&fresh)) {
+            // nothing changed since the last load (most starts): nothing written again; a load that read no list
+            // (nothing it may read) leaves the kept copy as it was
+            let read_any =
+                fresh.contacts.is_some() || fresh.lines.is_some() || fresh.convs.is_some();
+            let changed = before.as_ref() != Some(&fresh);
+            if let Some(dir) = dir.as_ref().filter(|_| read_any && changed) {
                 keep_lists(dir, &fresh);
             }
             let _ = slint::invoke_from_event_loop(move || arrived(fresh, clock, quiet));
@@ -4541,6 +4601,42 @@ mod tests {
         assert_eq!(no_calls.contacts, fresh.contacts);
         forget_rows(&dir);
         assert!(kept_lists(&dir, every).is_none());
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// The first start after 0.24.1 draws from its copy of Android's raw rows (as 0.24.1 wrote it), keeps the lists
+    /// typed and takes the old copy away.
+    #[test]
+    fn the_old_kept_copy_is_read_once_and_kept_typed() {
+        let dir = a_folder("old-copy");
+        let rows = made_up(30, 40);
+        let value = |rows: &[Row]| serde_json::json!(rows);
+        let old = serde_json::json!({
+            "v": 1,
+            "contacts": true,
+            "calls": true,
+            "texts": false,
+            "group_rows": value(&rows.groups),
+            "contact_rows": value(&rows.contacts),
+            "call_log": rows.calls.clone(),
+            "canonical_rows": [],
+            "conversation_rows": [],
+            "unread_rows": [],
+        });
+        std::fs::write(dir.join(LISTS_CACHE), old.to_string()).expect("written");
+        let every = Want {
+            contacts: true,
+            calls: true,
+            texts: true,
+        };
+        assert!(kept_lists(&dir, every).is_none());
+        let read = old_kept_rows(&dir, every).expect("the old copy");
+        assert!(!read.want.texts, "texts weren't kept, so none are read");
+        let fresh = fresh_from(&read, 0, false);
+        assert_eq!(fresh, fresh_from(&rows, 0, false));
+        keep_lists(&dir, &fresh);
+        assert!(!dir.join(LISTS_CACHE).exists(), "the old copy is taken away");
+        assert_eq!(kept_lists(&dir, every), Some(fresh));
         let _ = std::fs::remove_dir_all(&dir);
     }
 
