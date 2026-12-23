@@ -1,15 +1,19 @@
-# screens-talk-0241-talk: failure
+# screens-talk-0241-talk: success
 
-- commit: 00aff6662235748270b82a52d20a3d783993dc4b
+- commit: 1de7619d8370717f8fe59398b9bc89fd172b2bcf
 - ref: talk-0241
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51075444676
-- time: 2026-12-22T15:18:07Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51208657938
+- time: 2026-12-23T02:05:42Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
+> Task :app:writeTalkDebugAppMetadata
+> Task :app:writeTalkDebugSigningConfigVersions
+
+> Task :app:packageTalkDebug
 There are no .so files available to package in the APK for armeabi-v7a.
 There are no .so files available to package in the APK for arm64-v8a.
 
@@ -29,7 +33,7 @@ There are no .so files available to package in the APK for arm64-v8a.
 > Task :shell:syncDebugLibJars
 > Task :shell:bundleDebugAar
 > Task :shell:assembleDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1797948058431.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1797986254314.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/plenty-talk/plenty-talk/android/build/reports/problems/problems-report.html
 
@@ -49,8 +53,6 @@ walk: normal: Settings › Other ways to sync › Sync with another device, Off 
 walk: normal: Settings › Other ways to sync › Sync through a folder, Off
 walk: normal: Settings › Other ways to sync › Sync through a folder, Off › Choose folder, None
 walk: normal: Settings › Other ways to sync › Sync through a folder, Off › Lock the sync files, With the backup password
-walk: normal: Settings › Other ways to sync › Sync through a folder, Off › Lock the sync files, With the backup password
-PROBLEM: normal: Settings › Other ways to sync › Sync through a folder, Off › Lock the sync files, With the backup password: did nothing twice (tapped, then the list moved and tapped again: nothing changed on screen either time; Android's Button) (picture 015.png)
 walk: normal: Settings › Backups
 walk: normal: Settings › Backups › Backup folder, Not chosen
 walk: normal: Settings › Backups › How often, Off
@@ -112,7 +114,7 @@ walk: normal: Settings › Format › Temperature, Region default: Celsius (°C)
 walk: normal: Settings › Format › Currency, Region default: AUD
 walk: normal: Settings › Format › Thousands marks, $1,234.00
 walk: normal: Settings › Format › Energy, Region default: Kilojoules (kJ)
-walk: normal: Settings › Format › Date format, Region default: 22/12/2026
+walk: normal: Settings › Format › Date format, Region default: 23/12/2026
 walk: normal: Settings › Format › Time format, Region default: 12-hour
 walk: normal: Settings › Format › First day of the week, Region default: Monday
 walk: normal: Settings › Help
@@ -120,14 +122,12 @@ walk: normal: Settings › Help › How do I make Talk my phone and texting app?
 walk: normal: Settings › Help › Where are my calls, texts and contacts?
 walk: normal: Settings › Help › How does the scam check work?
 walk: normal: Settings › Help › Why can't I play my voicemail here?
+walk: normal: Settings › Help › More help on the web
 walk: normal: Settings › Help › Is it really free? What's the catch?
 walk: normal: Settings › Help › Do I need a server or an account?
 walk: normal: Settings › Help › How do I keep my things safe?
 walk: normal: Settings › Help › How do I get updates?
-walk: normal: Settings › Help › More help on the web
 walk: normal: Settings › Plenty Software
-looks at the screen: 800; shard 2 of 2 walked 11 of the 22 top-level Settings rows it saw
-79 screenshots, 1 problems: out/report.md
-Every problem found (1, each printed as PROBLEM when found):
-  1. normal: Settings › Other ways to sync › Sync through a folder, Off › Lock the sync files, With the backup password: did nothing twice (tapped, then the list moved and tapped again: nothing changed on screen either time; Android's Button) (picture 015.png)
+looks at the screen: 1032; shard 2 of 2 walked 11 of the 22 top-level Settings rows it saw
+78 screenshots, 0 problems: out/report.md
 ```
