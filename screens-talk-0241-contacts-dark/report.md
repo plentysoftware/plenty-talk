@@ -2,7 +2,9 @@
 
 ## Problems
 
-- shard 1 of 2 didn't finish (no exit.txt: its job was stopped or its emulator never started)
+- dark: Join Plenty Connect › Scan the QR code with the camera refused (or none) didn't say so (picture 005.png) (shard 1)
+- dark: Join Plenty Connect › with the camera refused (or none), Paste and Join weren't there (picture 006.png) (shard 1)
+- dark: no Settings button on the main screen (picture 009.png) (shard 1)
 - Settings › Plenty Connect: walked by no shard (the shards saw different Settings rows)
 - Settings › Your data: walked by no shard (the shards saw different Settings rows)
 - Settings › Recycle bin: walked by no shard (the shards saw different Settings rows)
@@ -12,6 +14,30 @@
 - Settings › Language and region: walked by no shard (the shards saw different Settings rows)
 - Settings › Privacy and security: walked by no shard (the shards saw different Settings rows)
 - Settings › About: walked by no shard (the shards saw different Settings rows)
+
+# Shard 1 of 2
+## dark
+
+- `001.png` dark: first open 1
+- `002.png` dark: first open 2
+- `003.png` dark: Join Plenty Connect
+- `004.png` dark: Join Plenty Connect › why the camera
+  - (Android asked for the camera: Don't allow)
+  - (Android asked for the camera: Don't allow)
+  - (Android asked for the camera: Don't allow)
+  - (Android asked for the camera: Don't allow)
+  - (Android asked for the camera: Don't allow)
+  - (Android asked for the camera: Don't allow)
+  - (Android asked for the camera: Don't allow)
+  - (Android asked for the camera: Don't allow)
+  - PROBLEM: dark: Join Plenty Connect › Scan the QR code with the camera refused (or none) didn't say so (picture 005.png)
+  - PROBLEM: dark: Join Plenty Connect › with the camera refused (or none), Paste and Join weren't there (picture 006.png)
+  - Join Plenty Connect: Scan and Paste together; backed out to 
+- `007.png` dark: first open 1
+- `008.png` dark: main screen
+  - PROBLEM: dark: no Settings button on the main screen (picture 009.png)
+- `010.png` dark: first open 1
+- `011.png` dark: first open 1
 
 # Shard 2 of 2
 ## dark
