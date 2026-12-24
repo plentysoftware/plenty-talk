@@ -3501,6 +3501,24 @@ fn join_roles_next(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui) {
     open_join(win, phone, u);
 }
 
+/// The default-app step's roles one after another without a join: the phone role, then the texting role as the
+/// app comes back from the first (Android shows one role's question at a time). False when none is left to ask.
+fn roles_next(phone: &dyn AppPhone, u: &mut Ui) -> bool {
+    let f = u.f;
+    if u.more.roles_asking < 2 && f.calls() && !phone.holds(Role::Dialer) {
+        u.more.roles_asking = 2;
+        phone.ask_role(Role::Dialer);
+        return true;
+    }
+    if u.more.roles_asking < 3 && f.texting() && !phone.holds(Role::Sms) {
+        u.more.roles_asking = 3;
+        phone.ask_role(Role::Sms);
+        return true;
+    }
+    u.more.roles_asking = 0;
+    false
+}
+
 fn ask_next_role(phone: &dyn AppPhone, f: Flavour) -> bool {
     if f.calls() && !phone.holds(Role::Dialer) {
         phone.ask_role(Role::Dialer);
@@ -3902,6 +3920,10 @@ pub(crate) fn resumed() {
             join_roles_next(win, phone, u);
             return;
         }
+        // back from the step's first role: the second one, then the lists as usual
+        if u.more.roles_asking >= 2 && roles_next(phone, u) {
+            return;
+        }
         if let Some(Some(place)) = phone.new_opening() {
             if u.k.opened {
                 go_to(win, phone, u, &place);
@@ -4258,7 +4280,7 @@ fn wire(win: &TalkWindow, phone: Rc<dyn AppPhone>, u: Shared) {
                     join_roles_next(&w, p, &mut s);
                     return;
                 }
-                ask_next_role(p, s.f);
+                roles_next(p, &mut s);
                 reload(&w, p, &mut s);
                 w.set_screen(screen::TABS);
             }

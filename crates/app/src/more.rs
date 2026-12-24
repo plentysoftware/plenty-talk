@@ -32,6 +32,9 @@ pub(crate) struct More {
     /// Join Plenty Connect from first open waits for the default-app step (0.24.6, so what comes down can be written
     /// at once): 1 at the step, 2 the phone role asked, 3 the texting role asked; the join opens after.
     pub join_after_roles: u8,
+    /// The first-open default-app step without a join (25 Dec, Pixel 3a: only the phone role was asked; the texting
+    /// role never came): 2 the phone role asked, 3 the texting role asked, each as the app comes back.
+    pub roles_asking: u8,
     /// A text being forwarded: it goes in the box of the conversation chosen next.
     pub forward: Option<String>,
     /// A picture shared to the app: offered to send in the conversation chosen next.
