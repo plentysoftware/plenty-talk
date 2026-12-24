@@ -1395,7 +1395,10 @@ pub fn checkins(contacts: &[PhoneContact], k: &crate::kept::Kept, surname_first:
                 title: shown.clone(),
                 line: crate::fill(key, &[&n.to_string()]),
                 person: shown,
-                actions: vec![act("talk_checkin_turn_off", &format!("checkin_off:{digits}"))],
+                actions: vec![act(
+                    "talk_checkin_turn_off",
+                    &format!("checkin_off:{digits}"),
+                )],
                 danger_last: true,
                 ..Item::default()
             }
