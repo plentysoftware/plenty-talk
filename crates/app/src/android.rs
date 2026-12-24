@@ -676,6 +676,8 @@ fn telecom_hook(e: &Event, p: &ShellPhone) -> Option<String> {
             Some("{}".into())
         }
         "sms" if f.texting() => {
+            // how long a text takes from arriving to its notification (0.24.4: notifications that came late)
+            let started = std::time::Instant::now();
             let k = kept(p);
             let t: SmsIn = telecom::parse(&e.json);
             let name = name_of(p, &t.address);
@@ -694,34 +696,14 @@ fn telecom_hook(e: &Event, p: &ShellPhone) -> Option<String> {
             {
                 p.log("texts: one couldn't be kept");
             }
+            let kept_ms = started.elapsed().as_millis();
             if a.notify {
-                lock_words(p, &talk_logic::pages::lock_screen(&k));
-                let channel = text_channel(p, &k, &t.address);
-                let mut title = name.unwrap_or_else(|| talk::numbers::format_au(&t.address));
-                let warning = answers::verdict_words(&a.verdict);
-                if !warning.is_empty() {
-                    title = format!("{title} · {warning}");
-                }
-                // Reply in the notification (the quick replies offered), Copy the code, Mark as read: 0.20.4's
-                let b = answers::text_buttons(&k, &t.address, a.code.as_deref());
-                let note = plenty_shell::notify::Notice {
-                    id: text_note(&t.address),
-                    channel,
-                    title,
-                    text: t.body.clone(),
-                    actions: b.actions,
-                    open: format!("text:{}", t.address),
-                    ..plenty_shell::notify::Notice::default()
-                };
-                let _ = match b.reply {
-                    Some((id, label, choices)) => plenty_shell::notify::show_with_reply(
-                        p,
-                        &note,
-                        &plenty_shell::notify::Reply { id, label, choices },
-                    ),
-                    None => plenty_shell::notify::show_notice(p, &note),
-                };
+                show_text(p, &k, &t, name, &a);
             }
+            p.log(&format!(
+                "texts: one arrived, kept in {kept_ms} ms, shown in {} ms",
+                started.elapsed().as_millis()
+            ));
             None
         }
         "respond" if f.texting() => {
@@ -771,6 +753,7 @@ fn telecom_hook(e: &Event, p: &ShellPhone) -> Option<String> {
                     || !texting::download_mms(p, &n.location, sub, &n.transaction)
                 {
                     p.log("mms: a notice couldn't be fetched");
+                    picture_failed(p, &n.from);
                 }
             }
             None
@@ -784,7 +767,21 @@ fn telecom_hook(e: &Event, p: &ShellPhone) -> Option<String> {
                 .and_then(talk_logic::rows::unbase64)
                 .and_then(|b| talk::mms::read(&b));
             if let Some(m) = got.filter(|m| m.message_type == talk::mms::kind::RETRIEVE_CONF) {
-                keep_mms_in(p, &m);
+                // blocked, muted, scam-checked and shown with Reply as a text is (0.24.4)
+                let k = kept(p);
+                let t = answers::mms_as_text(&m, &w("talk_picture"));
+                let name = name_of(p, &t.address);
+                let thread = texting::thread(p, std::slice::from_ref(&t.address));
+                let muted = thread.is_some_and(|th| {
+                    talk::extras::muted(&extras_text(&k, "muted"), now()).contains_key(&th)
+                });
+                let a = answers::text_in(&k, &t, name.is_some(), muted, &cc);
+                if a.keep {
+                    keep_mms_in(p, &m, thread);
+                }
+                if a.notify {
+                    show_text(p, &k, &t, name, &a);
+                }
                 // "got it" to the carrier
                 let ack = talk::mms::notify_resp(&m.transaction);
                 let _ = texting::send_mms(p, &talk_logic::rows::base64_of(&ack), sub, "ack");
@@ -859,9 +856,10 @@ fn telecom_hook(e: &Event, p: &ShellPhone) -> Option<String> {
 }
 
 /// Keeps a fetched picture message in Android's store (the inbox) and shows it.
-fn keep_mms_in(p: &ShellPhone, m: &talk::mms::Pdu) {
+/// Keeps a picture message that arrived in Android's store (its notification is [`show_text`]'s).
+fn keep_mms_in(p: &ShellPhone, m: &talk::mms::Pdu, thread: Option<i64>) {
     let from = m.from.clone();
-    let Some(thread) = texting::thread(p, std::slice::from_ref(&from)) else {
+    let Some(thread) = thread else {
         p.log("mms: no conversation for it");
         return;
     };
@@ -893,31 +891,57 @@ fn keep_mms_in(p: &ShellPhone, m: &talk::mms::Pdu) {
             }
         }
     }
-    let channel = text_channel(p, &kept(p), &from);
-    let title = name_of(p, &from).unwrap_or_else(|| talk::numbers::format_au(&from));
-    let words: Vec<String> = m.parts.iter().filter_map(|x| x.text()).collect();
-    let text = if words.is_empty() {
-        w("talk_picture")
-    } else {
-        words.join(" ")
+}
+
+/// A text or picture message's notification: the person's name (or the number), the scam check's warning, the
+/// words, and Reply (the quick replies offered), Copy the code, Mark as read, as 0.20.4's.
+fn show_text(p: &ShellPhone, k: &Kept, t: &SmsIn, name: Option<String>, a: &answers::TextIn) {
+    lock_words(p, &talk_logic::pages::lock_screen(k));
+    let channel = text_channel(p, k, &t.address);
+    let mut title = name.unwrap_or_else(|| talk::numbers::format_au(&t.address));
+    let warning = answers::verdict_words(&a.verdict);
+    if !warning.is_empty() {
+        title = format!("{title} · {warning}");
+    }
+    let b = answers::text_buttons(k, &t.address, a.code.as_deref());
+    let note = plenty_shell::notify::Notice {
+        id: text_note(&t.address),
+        channel,
+        title,
+        text: t.body.clone(),
+        actions: b.actions,
+        open: format!("text:{}", t.address),
+        ..plenty_shell::notify::Notice::default()
     };
-    let k = kept(p);
-    let muted = talk::extras::muted(&extras_text(&k, "muted"), now()).contains_key(&thread);
-    if muted {
+    let shown = match b.reply {
+        Some((id, label, choices)) => plenty_shell::notify::show_with_reply(
+            p,
+            &note,
+            &plenty_shell::notify::Reply { id, label, choices },
+        ),
+        None => plenty_shell::notify::show_notice(p, &note),
+    };
+    if let Err(e) = shown {
+        p.log(&format!("texts: the notification couldn't be shown: {e}"));
+    }
+}
+
+/// A picture message the carrier offered but that couldn't be downloaded: said, so it's never missed silently.
+fn picture_failed(p: &ShellPhone, from: &str) {
+    if from.is_empty() {
         return;
     }
-    lock_words(p, &talk_logic::pages::lock_screen(&k));
-    let id = text_note(&from);
-    let _ = plenty_shell::notify::show(
-        p,
-        &plenty_shell::notify::Note {
-            id,
-            channel,
-            title,
-            text,
-            actions: Vec::new(),
-        },
-    );
+    let k = kept(p);
+    let title = name_of(p, from).unwrap_or_else(|| talk::numbers::format_au(from));
+    let note = plenty_shell::notify::Notice {
+        id: text_note(from),
+        channel: text_channel(p, &k, from),
+        title,
+        text: w("talk_picture_not_downloaded"),
+        open: format!("text:{from}"),
+        ..plenty_shell::notify::Notice::default()
+    };
+    let _ = plenty_shell::notify::show_notice(p, &note);
 }
 
 // ---------------------------------------------------------------- Plenty Connect and other sync (handover §9.2)
