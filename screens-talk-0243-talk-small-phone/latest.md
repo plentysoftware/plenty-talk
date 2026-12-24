@@ -1,18 +1,16 @@
-# screens-talk-0243-talk-small-phone: failure
+# screens-talk-0243-talk-small-phone: success
 
 - commit: 9f7ca8d60003718622cc72d99acb188b8e2e8750
 - ref: talk-0243
 - run: https://github.com/plentysoftware/plenty-talk/actions/runs/51474819885
 - pictures: in the run's downloads (14 days)
-- time: 2026-12-24T01:42:34Z
+- time: 2026-12-24T04:09:35Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
-> Task :app:mergeTalkDebugJniLibFolders
-> Task :app:mergeTalkDebugNativeLibs
 
 > Task :app:stripTalkDebugDebugSymbols
 Unable to strip the following libraries, packaging them as they are: libc++_shared.so, libplenty_talk.so. Run with --info option to learn more.
@@ -131,4 +129,6 @@ walk: small-phone: Settings › Help › How do I keep my things safe?
 walk: small-phone: Settings › Help › How do I get updates?
 walk: small-phone: Settings › Help › More help on the web
 walk: small-phone: Settings › Plenty Software
+looks at the screen: 1351; shard 2 of 2 walked 11 of the 22 top-level Settings rows it saw
+72 screenshots, 0 problems: out/report.md
 ```
