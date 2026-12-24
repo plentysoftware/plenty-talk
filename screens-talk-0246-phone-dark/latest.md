@@ -2,15 +2,30 @@
 
 - commit: 2156bb7637fa33e4e11febb5add6c2b8bdb895c6
 - ref: talk-0246
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51598442632
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51605211885
 - pictures: in the run's downloads (14 days)
-- time: 2026-12-24T14:34:11Z
+- time: 2026-12-24T15:04:11Z
 
 ## Errors
 ```
+PROBLEM: dark: Settings › Your data › Select all: did nothing twice (tapped, then the list moved and tapped again: nothing changed on screen either time; Android's Button) (picture 016.png)
+walk: dark: Settings › Your data › Select none
+walk: dark: Settings › Your data › Export
+=== shard 2 of 2
+    Building x86_64 (x86_64-linux-android)
 ```
 ## End of the log
 ```
+/home/runner/work/plenty-talk/plenty-talk/android/app/src/main/AndroidManifest.xml:40:9-42 Warning:
+	android:extractNativeLibs should not be specified in this source AndroidManifest.xml file. See https://d.android.com/guide/topics/manifest/application-element#extractNativeLibs for more information.
+The AGP Upgrade Assistant can remove the attribute from the AndroidManifest.xml file and update the build file accordingly. See https://d.android.com/studio/build/agp-upgrade-assistant for more information.
+
+> Task :app:processPhoneDebugManifest
+> Task :app:processPhoneDebugManifestForPackage
+> Task :app:processPhoneDebugResources
+> Task :app:dexBuilderPhoneDebug
+> Task :app:mergeProjectDexPhoneDebug
+> Task :app:mergePhoneDebugJniLibFolders
 > Task :app:mergePhoneDebugNativeLibs
 
 > Task :app:stripPhoneDebugDebugSymbols
@@ -101,7 +116,7 @@ There are no .so files available to package in the APK for arm64-v8a.
 > Task :shell:syncDebugLibJars
 > Task :shell:bundleDebugAar
 > Task :shell:assembleDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798120781558.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798123670334.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/plenty-talk/plenty-talk/android/build/reports/problems/problems-report.html
 
@@ -121,14 +136,4 @@ walk: dark: Settings › Other ways to sync › Sync with another device, Off �
 walk: dark: Settings › Other ways to sync › Sync through a folder, Off
 walk: dark: Settings › Other ways to sync › Sync through a folder, Off › Choose folder, None
 walk: dark: Settings › Other ways to sync › Sync through a folder, Off › Lock the sync files, With the backup password
-walk: dark: Settings › Backups
-walk: dark: Settings › Backups › Backup folder, Not chosen
-walk: dark: Settings › Backups › How often, Off
-walk: dark: Settings › Backups › Keep, The newest 7
-walk: dark: Settings › Backups › Password for backups
-walk: dark: Settings › Backups › Back up now, Never
-walk: dark: Settings › Tabs
-walk: dark: Settings › Tabs › Show the Calls tab
-walk: dark: Settings › Tabs › Show the Contacts tab
-walk: dark: Settings › Tabs › Open on, The tab used last
 ```
