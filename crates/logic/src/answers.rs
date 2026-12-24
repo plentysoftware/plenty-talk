@@ -259,6 +259,25 @@ pub fn text_in(k: &Kept, t: &SmsIn, known: bool, muted: bool, country_code: &str
     }
 }
 
+/// A picture message that arrived, as a text for [`text_in`] and its notification (0.24.4: a picture message is
+/// blocked, muted, scam-checked and shown with Reply exactly as a text is): from its sender, its words joined (or
+/// `picture`, "Picture", when it has none), sent when it says (milliseconds; 0 when it doesn't say).
+pub fn mms_as_text(m: &talk::mms::Pdu, picture: &str) -> SmsIn {
+    let words: Vec<String> = m.parts.iter().filter_map(talk::mms::Part::text).collect();
+    let at = m.date.max(0).saturating_mul(1000);
+    SmsIn {
+        address: m.from.clone(),
+        body: if words.is_empty() {
+            picture.to_string()
+        } else {
+            words.join(" ")
+        },
+        date: at,
+        sent: at,
+        ..SmsIn::default()
+    }
+}
+
 /// One button on the call screen, as 0.20.4's call screen had them.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct CallButton {
@@ -569,6 +588,46 @@ mod tests {
         assert_eq!(a.verdict, Verdict::Suspicious(scam::Why::TextPattern));
         assert!(a.keep);
         assert_eq!(verdict_words(&a.verdict), "Suspicious number");
+    }
+
+    #[test]
+    fn a_picture_message_goes_the_way_a_text_does() {
+        let (_d, mut k) = kept();
+        let part = |kind: &str, data: &[u8]| talk::mms::Part {
+            content_type: kind.into(),
+            data: data.to_vec(),
+            ..talk::mms::Part::default()
+        };
+        let m = talk::mms::Pdu {
+            message_type: talk::mms::kind::RETRIEVE_CONF,
+            from: "0400 111 222".into(),
+            date: 1_700_000_000,
+            parts: vec![
+                part("application/smil", b"<smil/>"),
+                part("image/jpeg", &[0xff, 0xd8]),
+                part("text/plain; charset=utf-8", b"Look at this"),
+            ],
+            ..talk::mms::Pdu::default()
+        };
+        let t = mms_as_text(&m, "Picture");
+        assert_eq!(t.address, "0400 111 222");
+        assert_eq!(t.body, "Look at this");
+        assert_eq!(t.date, 1_700_000_000_000);
+        let a = text_in(&k, &t, true, false, "61");
+        assert!(a.keep && a.notify);
+        assert!(!text_in(&k, &t, true, true, "61").notify);
+        let only = talk::mms::Pdu {
+            parts: vec![part("image/jpeg", &[0xff, 0xd8])],
+            ..m.clone()
+        };
+        assert_eq!(mms_as_text(&only, "Picture").body, "Picture");
+        assert_eq!(mms_as_text(&talk::mms::Pdu::default(), "Picture").date, 0);
+        k.set(MAIN, "blocked_keywords", json!(["look at"]));
+        let a = text_in(&k, &t, true, false, "61");
+        assert!(!a.keep && !a.notify);
+        k.set(MAIN, "blocked_keywords", json!([]));
+        k.set(MAIN, "block_unknown_numbers", json!(true));
+        assert!(!text_in(&k, &t, false, false, "61").keep);
     }
 
     #[test]

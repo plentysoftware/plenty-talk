@@ -374,6 +374,7 @@ const WORDS: &[(&str, &str)] = &[
     ("talk_picture_too_big", "That picture is too big for a picture message, even made smaller."),
     ("talk_add_picture", "Add a picture"),
     ("talk_picture", "Picture"),
+    ("talk_picture_not_downloaded", "Sent you a picture message that couldn't be downloaded. Ask them to send it again."),
     ("talk_picture_not_sent", "The picture message couldn't be sent. Check Talk is your texting app."),
     ("talk_backup_failed", "The backup couldn't be written. Check the folder is still there."),
     ("talk_backup_unreadable", "That file isn't a backup these apps can read."),
