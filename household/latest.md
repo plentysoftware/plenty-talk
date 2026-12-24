@@ -1,133 +1,133 @@
 # household: cancelled
 
-- commit: 9269db7f21cb21b3caf753aad4e7b74ea23d7782
+- commit: 4657c3453bab0141ea10beb57173d80f6c809926
 - ref: main
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51197251361
-- time: 2026-12-22T23:38:29Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51560958566
+- time: 2026-12-24T10:02:49Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
-
-> Task :app:processPhoneDebugManifest
-> Task :app:processPhoneDebugManifestForPackage
-> Task :app:processPhoneDebugResources
-> Task :app:dexBuilderPhoneDebug
-> Task :app:mergeProjectDexPhoneDebug
-> Task :app:mergePhoneDebugJniLibFolders
-> Task :app:mergePhoneDebugNativeLibs
-
-> Task :app:stripPhoneDebugDebugSymbols
-Unable to strip the following libraries, packaging them as they are: libc++_shared.so, libplenty_talk.so. Run with --info option to learn more.
-
-> Task :app:validateSigningPhoneDebug
-> Task :app:writePhoneDebugAppMetadata
-> Task :app:writePhoneDebugSigningConfigVersions
-
-> Task :app:packagePhoneDebug
-There are no .so files available to package in the APK for armeabi-v7a.
-There are no .so files available to package in the APK for arm64-v8a.
-
-> Task :app:createPhoneDebugApkListingFileRedirect
-> Task :app:assemblePhoneDebug
-> Task :app:preTalkDebugBuild UP-TO-DATE
-> Task :app:mergeTalkDebugNativeDebugMetadata NO-SOURCE
-> Task :app:generateTalkDebugResValues
-> Task :app:generateTalkDebugResources
-> Task :app:packageTalkDebugResources
-> Task :app:processTalkDebugNavigationResources
-> Task :app:parseTalkDebugLocalResources
-> Task :app:generateTalkDebugRFile
-> Task :app:compileTalkDebugKotlin NO-SOURCE
-> Task :app:javaPreCompileTalkDebug
-> Task :app:compileTalkDebugJavaWithJavac
-> Task :app:generateTalkDebugAssets UP-TO-DATE
-> Task :app:mergeTalkDebugAssets
-> Task :app:compressTalkDebugAssets
-> Task :app:generateTalkDebugGlobalSynthetics
-> Task :app:checkTalkDebugDuplicateClasses
-> Task :app:desugarTalkDebugFileDependencies
-> Task :app:mergeExtDexTalkDebug
-> Task :app:mergeLibDexTalkDebug
-> Task :app:checkTalkDebugAarMetadata
-> Task :app:mapTalkDebugSourceSetPaths
-> Task :app:compileTalkDebugNavigationResources
-> Task :app:mergeTalkDebugResources
-> Task :app:createTalkDebugCompatibleScreenManifests
-> Task :app:extractDeepLinksTalkDebug
-
-> Task :app:processTalkDebugMainManifest
-/home/runner/work/plenty-talk/plenty-talk/android/app/src/talk/AndroidManifest.xml:25:5-75 Warning:
-	Element uses-permission#android.permission.READ_PHONE_STATE at AndroidManifest.xml:25:5-75 duplicated with element declared at AndroidManifest.xml:6:5-75
-/home/runner/work/plenty-talk/plenty-talk/android/app/src/main/AndroidManifest.xml:38:37-70 Warning:
-	android:extractNativeLibs should not be specified in this source AndroidManifest.xml file. See https://d.android.com/guide/topics/manifest/application-element#extractNativeLibs for more information.
-The AGP Upgrade Assistant can remove the attribute from the AndroidManifest.xml file and update the build file accordingly. See https://d.android.com/studio/build/agp-upgrade-assistant for more information.
-
-> Task :app:processTalkDebugManifest
-/home/runner/work/plenty-talk/plenty-talk/android/app/build/intermediates/merged_manifest/talkDebug/processTalkDebugMainManifest/AndroidManifest.xml:17:5-75 Warning:
-	Element uses-permission#android.permission.READ_PHONE_STATE at AndroidManifest.xml:17:5-75 duplicated with element declared at AndroidManifest.xml:16:5-75
-/home/runner/work/plenty-talk/plenty-talk/android/app/build/intermediates/merged_manifest/talkDebug/processTalkDebugMainManifest/AndroidManifest.xml:17:5-75 Warning:
-	Element uses-permission#android.permission.READ_PHONE_STATE at AndroidManifest.xml:17:5-75 duplicated with element declared at AndroidManifest.xml:16:5-75
-
-> Task :app:processTalkDebugManifestForPackage
-> Task :app:processTalkDebugResources
-> Task :app:dexBuilderTalkDebug
-> Task :app:mergeProjectDexTalkDebug
-> Task :app:compressTalkDebugJavaRes NO-SOURCE
-> Task :app:mergeTalkDebugJavaResource
-> Task :app:mergeTalkDebugJniLibFolders
-> Task :app:mergeTalkDebugNativeLibs
-
-> Task :app:stripTalkDebugDebugSymbols
-Unable to strip the following libraries, packaging them as they are: libc++_shared.so, libplenty_talk.so. Run with --info option to learn more.
-
-> Task :app:validateSigningTalkDebug
-> Task :app:writeTalkDebugAppMetadata
-> Task :app:writeTalkDebugSigningConfigVersions
-
-> Task :app:packageTalkDebug
-There are no .so files available to package in the APK for armeabi-v7a.
-There are no .so files available to package in the APK for arm64-v8a.
-
-> Task :app:createTalkDebugApkListingFileRedirect
-> Task :app:assembleTalkDebug
-> Task :app:assembleDebug
-> Task :shell:checkDebugAarMetadata
-> Task :shell:stripDebugDebugSymbols NO-SOURCE
-> Task :shell:copyDebugJniLibsProjectAndLocalJars
-> Task :shell:extractDebugAnnotations
-> Task :shell:extractDeepLinksForAarDebug
-> Task :shell:mergeDebugGeneratedProguardFiles
-> Task :shell:mergeDebugConsumerProguardFiles
-> Task :shell:prepareDebugArtProfile
-> Task :shell:prepareLintJarForPublish
-> Task :shell:mergeDebugJavaResource
-> Task :shell:syncDebugLibJars
-> Task :shell:bundleDebugAar
-> Task :shell:assembleDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_4-1797982223593.json
-
-[Incubating] Problems report is available at: file:///home/runner/work/plenty-talk/plenty-talk/android/build/reports/problems/problems-report.html
-
-Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
-
-You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
-
-For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
-
-BUILD SUCCESSFUL in 44s
-172 actionable tasks: 172 executed
-Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
-screenshots allowed (shared_prefs/Prefs.xml)
-walk: normal: Settings › Plenty Connect
-walk: normal: Settings › Plenty Connect › Sync now
-walk: normal: Settings › Plenty Connect › Sync in the background, Every 15 minutes
-walk: normal: Settings › Plenty Connect › Everything this phone sends to the server and gets back is encrypted with the server's own key, which came in the QR code. Each request is also signed with this phone's key, so no one else can pretend to be it.
-walk: normal: Settings › Plenty Connect › Contacts
-walk: normal: Settings › Plenty Connect › Texts
-walk: normal: Settings › Other ways to sync
-walk: normal: Settings › Other ways to sync › Sync with another device, Off
-walk: normal: Settings › Other ways to sync › Sync with another device, Off › Pair a device
+   Compiling tiny-skia v0.12.0
+   Compiling fixed_decimal v0.7.3
+   Compiling rgb v0.8.53
+   Compiling inout v0.1.4
+   Compiling ring v0.17.14
+   Compiling keccak v0.2.4
+   Compiling sponge-cursor v0.1.0
+   Compiling memmap2 v0.9.12
+   Compiling android_system_properties v0.1.7
+   Compiling parlance v0.1.2
+   Compiling prettyplease v0.2.37
+   Compiling crossbeam-epoch v0.9.21
+   Compiling linebender_resource_handle v0.1.1
+   Compiling linux-raw-sys v0.12.1
+   Compiling mime v0.3.18
+   Compiling filetime v0.2.30
+   Compiling simdutf8 v0.1.5
+   Compiling khronos_api v3.1.0
+   Compiling cfg_aliases v0.2.2
+   Compiling fontique v0.13.0
+   Compiling cipher v0.4.4
+   Compiling resvg v0.50.0
+   Compiling icu_decimal v2.3.0
+   Compiling rust-embed-utils v8.14.0
+   Compiling derive_more v2.1.1
+   Compiling sha2 v0.10.9
+   Compiling curve25519-dalek v5.1.0
+   Compiling universal-hash v0.5.1
+   Compiling pin-project-internal v1.2.0
+   Compiling futures-core v0.3.34
+   Compiling bindgen v0.73.2
+   Compiling regex-lite v0.1.9
+   Compiling pxfm v0.2.3
+   Compiling htmlparser v0.2.1
+   Compiling futures-sink v0.3.34
+   Compiling opaque-debug v0.3.1
+   Compiling icu_segmenter_data v2.3.0
+   Compiling crossbeam-deque v0.8.8
+   Compiling polyval v0.6.2
+   Compiling futures-channel v0.3.34
+   Compiling moxcms v0.8.2
+   Compiling i-slint-common v1.20.0 (/home/runner/work/plenty-talk/slint/internal/common)
+   Compiling symphonia-metadata v0.6.1
+   Compiling pin-project v1.2.0
+   Compiling rust-embed-impl v8.14.0
+   Compiling icu_normalizer v2.3.0
+   Compiling icu_properties v2.3.0
+   Compiling xattr v1.7.0
+   Compiling hmac v0.12.1
+   Compiling jni-macros v0.22.5
+   Compiling type-map v0.5.1
+   Compiling basic-toml v0.1.10
+   Compiling toml v0.5.11
+   Compiling rustls-pki-types v1.16.0
+   Compiling futures-macro v0.3.34
+   Compiling curve25519-dalek-derive v0.1.1
+   Compiling serde_spanned v1.1.3
+   Compiling pin-project-lite v0.2.19
+   Compiling bindgen v0.72.1
+   Compiling base64 v0.22.1
+   Compiling httparse v1.10.1
+   Compiling xml-rs v0.8.29
+   Compiling raw-window-handle v0.6.2
+   Compiling untrusted v0.9.0
+   Compiling rayon-core v1.13.0
+   Compiling futures-task v0.3.34
+   Compiling futures-io v0.3.34
+   Compiling futures-util v0.3.34
+   Compiling gl_generator v0.14.0
+   Compiling simd_cesu8 v1.2.1
+   Compiling toml v1.2.3+spec-1.1.0
+   Compiling find-crate v0.6.3
+   Compiling i18n-config v0.4.8
+   Compiling intl-memoizer v0.5.3
+   Compiling idna_adapter v1.2.2
+   Compiling tar v0.4.47
+   Compiling image v0.25.10
+   Compiling ghash v0.5.1
+   Compiling lyon_geom v1.0.20
+   Compiling ctr v0.9.2
+   Compiling aes v0.8.4
+   Compiling sha3 v0.12.0
+   Compiling shake v0.1.0
+   Compiling intl_pluralrules v7.0.2
+   Compiling fluent-langneg v0.13.1
+   Compiling chacha20 v0.10.2
+   Compiling itertools v0.13.0
+   Compiling read-fonts v0.47.0
+   Compiling fluent-syntax v0.12.0
+   Compiling snafu-derive v0.8.9
+   Compiling aead v0.5.2
+   Compiling universal-hash v0.6.1
+   Compiling kem v0.3.0
+   Compiling module-lattice v0.2.7
+   Compiling jni v0.22.5
+   Compiling uuid v1.30.0
+   Compiling unicode-width v0.2.3
+   Compiling rspolib v0.1.2
+   Compiling self_cell v1.3.0
+   Compiling percent-encoding v2.3.2
+   Compiling shlex v1.3.0
+   Compiling rustls v0.23.49
+   Compiling form_urlencoded v1.2.3
+   Compiling fluent-bundle v0.16.0
+   Compiling accesskit v0.25.2
+   Compiling lock_api v0.4.14
+   Compiling skrifa v0.50.0
+   Compiling ml-kem v0.3.8
+   Compiling snafu v0.8.9
+   Compiling poly1305 v0.9.1
+   Compiling aes-gcm v0.10.3
+   Compiling lyon_path v1.0.19
+   Compiling skia-bindings v0.157.0
+   Compiling icu_segmenter v2.3.0
+   Compiling parley_data v0.13.0
+   Compiling field-offset v0.3.7
+   Compiling idna v1.1.0
+   Compiling i18n-embed-impl v0.8.4
+   Compiling x25519-dalek v3.0.0
+   Compiling rustls-webpki v0.103.17
 ```
