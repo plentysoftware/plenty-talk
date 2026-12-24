@@ -544,17 +544,16 @@ fn add_calls(p: &ShellPhone, calls: Vec<serde_json::Value>) -> usize {
             .iter()
             .filter_map(|r| r.get("start").and_then(|v| v.as_i64()))
             .collect();
-    let mut added = 0;
-    for c in calls {
-        let start = c.get("start").and_then(|v| v.as_i64()).unwrap_or(0);
-        if !known.insert(start) {
-            continue;
-        }
-        if !telecom::add_call(p, &c.to_string()).is_empty() {
-            added += 1;
-        }
+    let new: Vec<serde_json::Value> = calls
+        .into_iter()
+        .filter(|c| known.insert(c.get("start").and_then(|v| v.as_i64()).unwrap_or(0)))
+        .collect();
+    if new.is_empty() {
+        return 0;
     }
-    added
+    // one bulk insert (Plenty Core 0.34.6), 500 at a time
+    telecom::add_calls(p, &serde_json::Value::Array(new).to_string())
+        .map_or(0, |ids| ids.iter().filter(|id| id.is_some()).count())
 }
 
 /// Texts from a backup ([`backups::sms_rows`]) into Android's SMS store, each once (0.24.6: they were left out). How
@@ -569,25 +568,27 @@ fn add_texts(p: &ShellPhone, texts: Vec<serde_json::Map<String, serde_json::Valu
     let here = rows::query(p, &q)
         .map(|r| talk_logic::rows::texts_from_rows(&r))
         .unwrap_or_default();
-    let mut threads: std::collections::HashMap<String, Option<i64>> =
-        std::collections::HashMap::new();
-    let mut added = 0;
-    for mut t in backups::new_sms_rows(texts, &here) {
-        let address = t
-            .get("address")
-            .and_then(|v| v.as_str())
-            .unwrap_or("")
-            .to_string();
-        let thread = *threads
-            .entry(address.clone())
-            .or_insert_with(|| plenty_shell::texting::thread(p, &[address]));
-        if let Some(id) = thread {
-            t.insert("thread_id".into(), json!(id));
-        }
-        if rows::insert(p, plenty_shell::texting::address::SMS, &t).is_some() {
-            added += 1;
-        }
+    let rows: Vec<serde_json::Value> = backups::new_sms_rows(texts, &here)
+        .into_iter()
+        .map(|t| {
+            let n = |key: &str| t.get(key).and_then(|v| v.as_i64()).unwrap_or(0);
+            json!({
+                "address": t.get("address").and_then(|v| v.as_str()).unwrap_or(""),
+                "type": n("type"),
+                "date": n("date"),
+                "body": t.get("body").and_then(|v| v.as_str()).unwrap_or(""),
+                "read": n("read") != 0,
+                "seen": true,
+                "sub": t.get("sub_id").and_then(|v| v.as_i64()).unwrap_or(-1),
+            })
+        })
+        .collect();
+    if rows.is_empty() {
+        return 0;
     }
+    // one bulk insert (Plenty Core 0.34.6): each number's conversation looked up once, 500 at a time
+    let added = plenty_shell::texting::add_texts(p, &serde_json::Value::Array(rows).to_string())
+        .map_or(0, |ids| ids.iter().filter(|id| id.is_some()).count());
     p.log(&format!("backups: {added} texts brought in"));
     added
 }

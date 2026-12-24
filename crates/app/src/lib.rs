@@ -50,6 +50,7 @@ mod lists;
 mod menus;
 mod more;
 mod people;
+mod selecting;
 mod shared_rows;
 
 #[cfg(target_os = "android")]
@@ -732,6 +733,9 @@ pub struct Ui {
     loads: Loads,
     /// The start's first frame shows each list's first page only; the rest follows that frame (TF-02).
     first_page: std::cell::Cell<bool>,
+    /// The rows chosen on a tab (0.24.6: hold one, tap more; Plenty Core's `Selection`), and which tab.
+    sel: plenty_ui::select::Selection,
+    sel_tab: i32,
 }
 
 /// The lists' loading off the screen's thread (0.23.1).
@@ -1240,6 +1244,8 @@ impl Ui {
     /// The app's state at start: nothing read yet.
     fn new(f: Flavour, k: Kept, tabs: Vec<TalkTab>, phone: Rc<dyn AppPhone>) -> Ui {
         Ui {
+            sel: plenty_ui::select::Selection::default(),
+            sel_tab: -1,
             f,
             k,
             contacts: Vec::new(),
@@ -2035,8 +2041,8 @@ fn conv_lines(
     conv_indexes_in(u, v)
         .into_iter()
         .take(page)
-        .filter_map(|i| u.convs.get(i))
-        .map(|c| {
+        .filter_map(|i| u.convs.get(i).map(|c| (i, c)))
+        .map(|(at, c)| {
             let names: Vec<String> = c
                 .numbers
                 .iter()
@@ -2061,6 +2067,7 @@ fn conv_lines(
                 String::new()
             };
             ConvLine {
+                selected: selecting::is_chosen(u, 1, at),
                 spoken: if c.read {
                     format!("{title}: {}", c.snippet)
                 } else {
@@ -2117,8 +2124,8 @@ fn contact_lines(u: &Ui, v: &View, page: usize) -> Vec<ContactLine> {
     contact_indexes_in(u, v)
         .into_iter()
         .take(page)
-        .filter_map(|i| u.contacts.get(i))
-        .map(|c| {
+        .filter_map(|i| u.contacts.get(i).map(|c| (i, c)))
+        .map(|(at, c)| {
             let name = c.contact.display(surname);
             // DA-02: the short name, with the whole name under it when it says more
             let short = short_name(u, c);
@@ -2131,6 +2138,7 @@ fn contact_lines(u: &Ui, v: &View, page: usize) -> Vec<ContactLine> {
             };
             let colour = u.colour_of(c);
             ContactLine {
+                selected: selecting::is_chosen(u, 2, at),
                 line: if short != name {
                     name.clone()
                 } else {
@@ -2162,8 +2170,8 @@ fn call_rows(
     call_indexes_in(u, v)
         .into_iter()
         .take(page)
-        .filter_map(|i| u.lines.get(i))
-        .filter_map(|g| {
+        .filter_map(|i| u.lines.get(i).map(|g| (i, g)))
+        .filter_map(|(at, g)| {
             let c = g.first()?;
             let known = u.short_for(&c.number);
             let warning =
@@ -2193,6 +2201,7 @@ fn call_rows(
             };
             let note = talk::notes::note(&u.k.notes, &c.id, c.start).unwrap_or_default();
             Some(CallLine {
+                selected: selecting::is_chosen(u, 0, at),
                 title: format!("{title}{count}").into(),
                 line: format!(
                     "{} · {}",
@@ -3960,6 +3969,10 @@ pub fn run(win: &TalkWindow, phone: Rc<dyn AppPhone>, opened: Option<String>) {
             "settings",
         ),
         (TalkWindow::set_w_send, "talk_send"),
+        (TalkWindow::set_w_select_all, "talk_select_all"),
+        (TalkWindow::set_w_select_none, "talk_select_none"),
+        (TalkWindow::set_w_selected, "talk_selected"),
+        (TalkWindow::set_w_close, "talk_close"),
         (TalkWindow::set_w_call, "talk_call"),
         (TalkWindow::set_w_text, "talk_text"),
         (TalkWindow::set_w_dialpad, "talk_dialpad"),
@@ -4236,6 +4249,11 @@ fn wire(win: &TalkWindow, phone: Rc<dyn AppPhone>, u: Shared) {
     // the tabs
     win.on_tab_chosen(with1!(|w, p, s, i: i32| {
         timing::mark("tab");
+        // another tab: choosing ends
+        if s.sel.active() {
+            s.sel.end();
+            w.set_selecting(false);
+        }
         w.set_tab(i);
         w.set_search(SharedString::new());
         w.set_chip(0);
@@ -4292,6 +4310,10 @@ fn wire(win: &TalkWindow, phone: Rc<dyn AppPhone>, u: Shared) {
         }
     }));
     win.on_call_tapped(with1!(|w, p, s, i: i32| {
+        // choosing several: a tap adds or takes away the row
+        if selecting::tapped(&w, p, &mut s, 0, i as usize) {
+            return;
+        }
         // a line opens its details (each call and its note); the call button beside it calls back
         let Some(at) = call_indexes(&s, &w).get(i as usize).copied() else {
             return;
@@ -4327,6 +4349,10 @@ fn wire(win: &TalkWindow, phone: Rc<dyn AppPhone>, u: Shared) {
         }
     }));
     win.on_conversation_tapped(with1!(|w, p, s, i: i32| {
+        // choosing several: a tap adds or takes away the row
+        if selecting::tapped(&w, p, &mut s, 1, i as usize) {
+            return;
+        }
         let c = conv_indexes(&s, &w)
             .get(i as usize)
             .and_then(|at| s.convs.get(*at))
@@ -4336,41 +4362,36 @@ fn wire(win: &TalkWindow, phone: Rc<dyn AppPhone>, u: Shared) {
         }
     }));
     // a hold on a row: the same choices as its page, in Plenty Core's hold menu
+    // a hold on a tab's row starts choosing several (0.24.6, Fossify's way); the row's own menu is on the bar
     win.on_call_held(with1!(|w, p, s, i: i32| {
-        let at = call_indexes(&s, &w).get(i as usize).copied();
-        let title = w
-            .get_calls()
-            .iter()
-            .nth(i as usize)
-            .map(|c| c.title.to_string())
-            .unwrap_or_default();
-        if let Some(at) = at {
-            menus::call_row(&w, p, &s, at, &title);
-        }
+        selecting::held(&w, p, &mut s, 0, i as usize);
     }));
     win.on_conversation_held(with1!(|w, p, s, i: i32| {
-        let at = conv_indexes(&s, &w).get(i as usize).copied();
-        let title = w
-            .get_conversations()
-            .iter()
-            .nth(i as usize)
-            .map(|c| c.title.to_string())
-            .unwrap_or_default();
-        if let Some(at) = at {
-            menus::conversation_row(&w, p, &s, at, &title);
-        }
+        selecting::held(&w, p, &mut s, 1, i as usize);
     }));
     win.on_contact_held(with1!(|w, p, s, i: i32| {
-        let _ = p;
-        let idx = contact_indexes(&s, &w);
-        if let Some(c) = idx.get(i as usize).copied() {
-            menus::contact_row(&w, &s, c);
-        }
+        selecting::held(&w, p, &mut s, 2, i as usize);
+    }));
+    win.on_select_close(with!(|w, p, s| {
+        selecting::close(&w, p, &mut s);
+    }));
+    win.on_select_all(with!(|w, p, s| {
+        selecting::all(&w, p, &mut s, true);
+    }));
+    win.on_select_none(with!(|w, p, s| {
+        selecting::all(&w, p, &mut s, false);
+    }));
+    win.on_select_action(with1!(|w, p, s, id: SharedString| {
+        selecting::act(&w, p, &mut s, &id, false);
     }));
     win.on_open_archive(with!(|w, p, s| {
         lists::open(&w, p, &mut s, talk_logic::lists::kind::ARCHIVED, "");
     }));
     win.on_contact_tapped(with1!(|w, p, s, i: i32| {
+        // choosing several: a tap adds or takes away the row
+        if selecting::tapped(&w, p, &mut s, 2, i as usize) {
+            return;
+        }
         let _ = p;
         let idx = contact_indexes(&s, &w);
         s.shown_contacts = idx.clone();

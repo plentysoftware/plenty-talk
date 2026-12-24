@@ -188,7 +188,12 @@ fn keep_blocked_words(phone: &dyn AppPhone, u: &mut Ui, words: &[String]) {
 }
 
 /// Deletes call lines (every call in each) from the call log; the next sync takes them from the other devices.
-fn delete_lines(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, lines: &[usize]) -> bool {
+pub(crate) fn delete_lines(
+    win: &TalkWindow,
+    phone: &dyn AppPhone,
+    u: &mut Ui,
+    lines: &[usize],
+) -> bool {
     let ids: Vec<String> = lines
         .iter()
         .filter_map(|i| u.lines.get(*i))
@@ -517,7 +522,7 @@ pub(crate) fn text_numbers(
     crate::open_conversation(win, phone, u, c);
 }
 
-fn set_archived(phone: &dyn AppPhone, u: &mut Ui, thread: i64, on: bool) {
+pub(crate) fn set_archived(phone: &dyn AppPhone, u: &mut Ui, thread: i64, on: bool) {
     let mut a = archived(u);
     a.retain(|t| *t != thread);
     if on {

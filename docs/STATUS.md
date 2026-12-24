@@ -17,8 +17,10 @@ Cut from `talk-0245` c5e09e2, released after it. The fault (Declan, 24 Dec, the 
 - **Choose what to export, Choose what to import** (Plenty Core 0.34.6's page): Contacts, Texts (by conversation) and Calls (by month), each ticked to start, opened to leave out single ones. Export makes a backup of only what's ticked; an opened backup (Bring in, Transfer from a file) shows the same page first.
 - **What's waiting, in words** (Core's `SyncApp::waiting`): "12 contacts, 40 calls and 120 texts from Plenty Connect are waiting. Make Plenty Talk your phone and texting app to bring them in." on the Plenty Connect page and the join's Got it page, cleared once written. The pull's progress is logged.
 - New contacts (from Plenty Connect or a backup) go in the phone's default account (Core's `default_account`).
-- Plenty Core pinned at e11a37c (`core-0346`, 0.34.6 in progress).
-- Still to come in 0.24.6: the default-app step before the join, choosing several rows in the lists, the schedule clock always there, bulk inserts for backups, the fresh-install restore check.
+- **Choosing several rows** (Calls, Messages, Contacts; Fossify's way on Plenty Core 0.34.6's `Selection` and `SelectBar`): a hold starts with that row, a tap adds or takes one away, Back or ✕ ends it, another tab ends it. The bar shows "N selected", Select all or Select none, and what every chosen row can take: Calls Delete and Block; Messages Pin or Unpin, Mark as read or unread, Mute or Unmute, Archive, Block, Delete; Contacts Pin or Unpin (starred), Share (one vCard), Block, Delete. Deleting more than one asks first (the bin, when it's on). With one row chosen, the row's own menu is on the bar too (`crates/app/src/selecting.rs`, `crates/logic/src/select.rs`).
+- **Bulk inserts:** what Plenty Connect brings and what a backup brings goes in with one `add_calls` / `add_texts` (500 at a time), each new row linked to the id Android gave it (or the one already there); a phone that can't takes each on its own as before (`sync: <kind>: N of M added together`).
+- Plenty Core pinned at bad3e8c (`core-0346`, 0.34.6 in progress).
+- Still to come in 0.24.6: the default-app step before the join, the schedule clock always there, the fresh-install restore check.
 - Versions 0.24.6: Talk 35; Phone, Messages and Contacts 33.
 
 ## 0.24.5 (in progress, branch `talk-0245`): texts and calls the way Fossify does them

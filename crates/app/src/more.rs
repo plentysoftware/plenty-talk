@@ -477,8 +477,36 @@ fn save_edit(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui) {
 
 /// Deletes contact `i`: to the bin (as a vCard with its photo and colour), with Undo.
 pub(crate) fn delete_contact(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, i: usize) {
-    let Some(pc) = u.contacts.get(i).cloned() else {
+    let Ok(bin_id) = delete_contact_quiet(phone, u, i) else {
+        win.set_message(tw("talk_not_saved").into());
         return;
+    };
+    u.more.editing = None;
+    u.person = None;
+    crate::load_contacts(phone, u);
+    crate::show_tab(win, phone, u);
+    win.set_screen(screen::TABS);
+    u.more.undo = bin_id.clone();
+    win.set_undo_label(
+        if bin_id.is_some() {
+            tw("talk_undo")
+        } else {
+            String::new()
+        }
+        .into(),
+    );
+    win.set_message(tw("talk_moved_to_bin").into());
+}
+
+/// Deletes one contact (to the bin first when it's on), without drawing anything: its bin entry, or Err when
+/// Android refused (several chosen at once: each one, then the list drawn once).
+pub(crate) fn delete_contact_quiet(
+    phone: &dyn AppPhone,
+    u: &mut Ui,
+    i: usize,
+) -> Result<Option<String>, ()> {
+    let Some(pc) = u.contacts.get(i).cloned() else {
+        return Err(());
     };
     let mut c = pc.contact.clone();
     let private = talk_logic::shared::private_id(&c.id).map(str::to_string);
@@ -516,25 +544,10 @@ pub(crate) fn delete_contact(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui,
         if let Some(id) = &bin_id {
             bin::forget(&u.k, id);
         }
-        win.set_message(tw("talk_not_saved").into());
-        return;
+        return Err(());
     }
     let _ = u.k.set_colour(&pc.lookup, None, phone.now());
-    u.more.editing = None;
-    u.person = None;
-    crate::load_contacts(phone, u);
-    crate::show_tab(win, phone, u);
-    win.set_screen(screen::TABS);
-    u.more.undo = bin_id.clone();
-    win.set_undo_label(
-        if bin_id.is_some() {
-            tw("talk_undo")
-        } else {
-            String::new()
-        }
-        .into(),
-    );
-    win.set_message(tw("talk_moved_to_bin").into());
+    Ok(bin_id)
 }
 
 /// Brings a thing back from the bin into Android's store.
@@ -952,6 +965,23 @@ fn delete_text(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, id: i64) {
 
 /// Deletes a whole conversation (after the question): each text to the bin when it's on, then the conversation.
 pub(crate) fn delete_conversation(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, thread: i64) {
+    let ok = delete_conversation_quiet(phone, u, thread);
+    win.set_undo_label(SharedString::new());
+    win.set_message(
+        tw(if ok {
+            "talk_conversation_deleted"
+        } else {
+            "talk_not_deleted"
+        })
+        .into(),
+    );
+    crate::load_conversations(phone, u);
+    crate::show_tab(win, phone, u);
+    win.set_screen(screen::TABS);
+}
+
+/// Deletes one conversation (each text to the bin first when it's on), without drawing anything: whether it went.
+pub(crate) fn delete_conversation_quiet(phone: &dyn AppPhone, u: &mut Ui, thread: i64) -> bool {
     if u.k.on("use_recycle_bin") {
         let texts = phone
             .query(&talk_logic::rows::thread_texts_query(thread))
@@ -974,19 +1004,7 @@ pub(crate) fn delete_conversation(win: &TalkWindow, phone: &dyn AppPhone, u: &mu
             );
         }
     }
-    let ok = phone.delete_rows(&format!("content://sms/conversations/{thread}"), "", &[]);
-    win.set_undo_label(SharedString::new());
-    win.set_message(
-        tw(if ok {
-            "talk_conversation_deleted"
-        } else {
-            "talk_not_deleted"
-        })
-        .into(),
-    );
-    crate::load_conversations(phone, u);
-    crate::show_tab(win, phone, u);
-    win.set_screen(screen::TABS);
+    phone.delete_rows(&format!("content://sms/conversations/{thread}"), "", &[])
 }
 
 /// The shared pages' own actions (Plenty Core's `actions::action`): About's links and version numbers, Help, the
@@ -1490,6 +1508,9 @@ pub(crate) fn wire(win: &TalkWindow, phone: Rc<dyn AppPhone>, u: Shared) {
                 if let Some(t) = c.strip_prefix("delete_conv:").and_then(|t| t.parse().ok()) {
                     delete_conversation(&w, p, &mut s, t);
                 }
+            }
+            Some(c) if c.starts_with("select:") => {
+                crate::selecting::act(&w, p, &mut s, c.trim_start_matches("select:"), true);
             }
             Some(c) if c.starts_with("action:") => {
                 let then = c.trim_start_matches("action:").to_string();

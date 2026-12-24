@@ -113,6 +113,16 @@ pub trait Stores {
     fn holds_both(&self) -> bool;
     /// A line for the phone's log (counts only, never a number or a name).
     fn log(&self, _line: &str) {}
+    /// Adds many calls at once (Plenty Core 0.34.6's bulk insert, `telecom::add_calls`): each one's id in order
+    /// (an existing one's id for a call already there), None for one that isn't a call; None for all when the app
+    /// may not write the call log or the phone can't add them together (then each is added on its own).
+    fn add_calls(&self, _json: &str) -> Option<Vec<Option<String>>> {
+        None
+    }
+    /// Adds many texts at once (`texting::add_texts`), the same way as [`Stores::add_calls`].
+    fn add_texts(&self, _json: &str) -> Option<Vec<Option<String>>> {
+        None
+    }
     /// The account new contacts go in (name, type), the phone's default (Plenty Core 0.34.6); both "" for the
     /// phone itself. A contact put in no account where the default is Google may be refused or hidden (Android 16).
     fn contact_account(&self) -> (String, String) {
@@ -865,7 +875,30 @@ fn write_back_counting(
     let mut account: Option<(String, String)> = None;
     let mut threads: std::collections::HashMap<String, Option<i64>> =
         std::collections::HashMap::new();
+    // new calls and texts go in together (one bulk insert, linked by the ids it gives), each on its own only when
+    // the phone can't
+    let bulk = if both {
+        write_bulk(k, s, ids, collection, changes, waiting)
+    } else {
+        None
+    };
+    if let Some((n, _)) = &bulk {
+        done += n;
+    }
     for ch in changes {
+        if let (
+            Some((_, handled)),
+            Incoming::Write {
+                shared,
+                local: None,
+                ..
+            },
+        ) = (&bulk, ch)
+        {
+            if handled.contains(shared.as_str()) {
+                continue;
+            }
+        }
         match (collection, ch) {
             (
                 records::CONTACTS,
@@ -1083,6 +1116,94 @@ fn write_back_counting(
         }
     }
     done
+}
+
+/// A call record as Android's call log takes it.
+fn call_row(data: &Value) -> Value {
+    json!({
+        "number": data.get("number").and_then(Value::as_str).unwrap_or(""),
+        "type": records::call_type_of(data.get("type").and_then(Value::as_str).unwrap_or("")),
+        "start": data.get("start").and_then(Value::as_i64).unwrap_or(0),
+        "duration": data.get("duration").and_then(Value::as_i64).unwrap_or(0),
+    })
+}
+
+/// A text record as Plenty Core's bulk insert takes it (`texting::texts_json`), if it has a number.
+fn text_row(data: &Value) -> Option<Value> {
+    let address = first_address(data)?;
+    Some(json!({
+        "address": address,
+        "type": if data.get("type").and_then(Value::as_str) == Some("in") { 1 } else { 2 },
+        "date": data.get("date").and_then(Value::as_i64).unwrap_or(0),
+        "body": data.get("body").and_then(Value::as_str).unwrap_or(""),
+        "read": data.get("read").and_then(Value::as_bool).unwrap_or(true),
+        "seen": true,
+        "sub": -1,
+    }))
+}
+
+/// The new calls or texts of a write back in one bulk insert, each linked to the id it was given (or the one
+/// already there). How many went in and which shared ids were handled; None when the phone can't add them
+/// together (each is added on its own then).
+fn write_bulk<'a>(
+    k: &mut Kept,
+    s: &dyn Stores,
+    ids: &mut Ids,
+    collection: &str,
+    changes: &'a [Incoming],
+    waiting: &mut Waiting,
+) -> Option<(usize, std::collections::HashSet<&'a str>)> {
+    let new: Vec<(&'a str, &'a Value, Value)> = changes
+        .iter()
+        .filter_map(|ch| match ch {
+            Incoming::Write {
+                shared,
+                local: None,
+                data,
+            } => {
+                let row = match collection {
+                    records::CALLS => Some(call_row(data)),
+                    records::MESSAGES => text_row(data),
+                    _ => None,
+                }?;
+                Some((shared.as_str(), data, row))
+            }
+            _ => None,
+        })
+        .collect();
+    if new.is_empty() {
+        return None;
+    }
+    let list = Value::Array(new.iter().map(|(_, _, r)| r.clone()).collect()).to_string();
+    let got = match collection {
+        records::CALLS => s.add_calls(&list),
+        _ => s.add_texts(&list),
+    }?;
+    let mut done = 0;
+    let mut handled = std::collections::HashSet::new();
+    for (i, (shared, data, _)) in new.iter().enumerate() {
+        handled.insert(*shared);
+        match got.get(i).cloned().flatten().filter(|id| !id.is_empty()) {
+            Some(id) if collection == records::CALLS => {
+                ids.link(collection, &id, shared);
+                if let Some(note) = data.get("note").and_then(Value::as_str) {
+                    let start = data.get("start").and_then(Value::as_i64).unwrap_or(0);
+                    let _ = talk::notes::set(&mut k.notes, &id, start, Some(note), s.now());
+                }
+                done += 1;
+            }
+            Some(id) => {
+                ids.link(collection, &format!("sms{id}"), shared);
+                done += 1;
+            }
+            None => waiting.add(collection),
+        }
+    }
+    s.log(&format!(
+        "sync: {collection}: {done} of {} added together",
+        new.len()
+    ));
+    Some((done, handled))
 }
 
 /// What makes a record the same thing whatever phone or install sent it (TALK-04): a contact's name (without case or
@@ -1747,6 +1868,8 @@ mod tests {
         contacts_added: RefCell<usize>,
         /// Android refuses contacts (no permission to write them).
         no_contacts: bool,
+        /// The phone adds calls and texts together (Plenty Core 0.34.6).
+        bulk: bool,
         lines: RefCell<Vec<String>>,
     }
 
@@ -1824,6 +1947,37 @@ mod tests {
         }
         fn log(&self, line: &str) {
             self.lines.borrow_mut().push(line.to_string());
+        }
+        fn add_calls(&self, list: &str) -> Option<Vec<Option<String>>> {
+            if !self.bulk {
+                return None;
+            }
+            let all: Vec<Value> = serde_json::from_str(list).ok()?;
+            Some(
+                all.iter()
+                    .map(|c| Some(self.add_call(&c.to_string())))
+                    .collect(),
+            )
+        }
+        fn add_texts(&self, list: &str) -> Option<Vec<Option<String>>> {
+            if !self.bulk {
+                return None;
+            }
+            let all: Vec<Map<String, Value>> = serde_json::from_str(list).ok()?;
+            Some(
+                all.iter()
+                    .map(|t| {
+                        let mut row = t.clone();
+                        row.insert("thread_id".into(), json!(3));
+                        let read = row.get("read").and_then(Value::as_bool).unwrap_or(true);
+                        row.insert("read".into(), json!(i64::from(read)));
+                        row.remove("seen");
+                        row.remove("sub");
+                        self.insert(plenty_shell::texting::address::SMS, &row)
+                            .map(|uri| last_id(&uri))
+                    })
+                    .collect(),
+            )
         }
     }
 
@@ -2789,5 +2943,65 @@ mod tests {
             .as_deref(),
             Some("1 contact from Plenty Connect is waiting. Allow Plenty Contacts to change your contacts to bring it in.")
         );
+    }
+
+    #[test]
+    fn calls_and_texts_go_in_together_and_are_linked() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut k = Kept::load(dir.path());
+        pulled(&k);
+        k.store
+            .as_ref()
+            .unwrap()
+            .put(
+                records::CALLS,
+                "other-10",
+                json!({"number": "0400000001", "type": "missed", "start": 3000, "duration": 0, "note": "Dentist"}),
+                1,
+            )
+            .unwrap();
+        let fake = Fake {
+            both: true,
+            bulk: true,
+            ..Fake::default()
+        };
+        // the contact, two calls and a text
+        assert_eq!(write_back_all(&mut k, &fake), 4);
+        assert_eq!(fake.calls.borrow().len(), 2);
+        assert_eq!(fake.texts.borrow().len(), 1);
+        let ids = Ids::load(&k);
+        let call_ids: Vec<String> = fake
+            .calls
+            .borrow()
+            .iter()
+            .map(|c| c["id"].as_str().unwrap().to_string())
+            .collect();
+        let shared: Vec<String> = call_ids
+            .iter()
+            .map(|id| ids.shared(records::CALLS, id))
+            .collect();
+        assert!(shared.contains(&"other-9".to_string()));
+        assert!(shared.contains(&"other-10".to_string()));
+        assert_eq!(ids.shared(records::MESSAGES, "sms1"), "other-sms5");
+        let noted = fake
+            .calls
+            .borrow()
+            .iter()
+            .find(|c| c["number"] == "0400000001")
+            .map(|c| c["id"].as_str().unwrap().to_string())
+            .unwrap();
+        assert_eq!(
+            talk::notes::note(&k.notes, &noted, 3000).as_deref(),
+            Some("Dentist")
+        );
+        assert!(fake
+            .lines
+            .borrow()
+            .iter()
+            .any(|l| l.contains("calls: 2 of 2 added together")));
+        // and nothing goes in twice the round after
+        write_back_all(&mut k, &fake);
+        assert_eq!(fake.calls.borrow().len(), 2);
+        assert_eq!(fake.texts.borrow().len(), 1);
     }
 }

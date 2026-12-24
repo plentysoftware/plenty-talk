@@ -1276,6 +1276,12 @@ impl talk_logic::sync::Stores for Hook<'_> {
     fn log(&self, line: &str) {
         self.0.log(line);
     }
+    fn add_calls(&self, json: &str) -> Option<Vec<Option<String>>> {
+        telecom::add_calls(self.0, json)
+    }
+    fn add_texts(&self, json: &str) -> Option<Vec<Option<String>>> {
+        texting::add_texts(self.0, json)
+    }
     fn contact_account(&self) -> (String, String) {
         plenty_shell::contacts::default_account(self.0)
             .map(|a| (a.name, a.kind))
