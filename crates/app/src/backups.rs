@@ -426,7 +426,8 @@ pub fn action(p: &'static ShellPhone, id: &str, done: Box<dyn FnOnce(String) + S
 }
 
 /// Brings a backup's contacts in (each once: a contact already here by name and numbers is left). Calls and texts
-/// go in too while the app is the default phone and texting app. The backup's bin goes back in the bin.
+/// go in too while the app is the default phone and texting app; until it is they're kept, said, and brought in
+/// once it is ([`bring_in_waiting`]). The backup's bin goes back in the bin.
 fn bring_in(p: &ShellPhone, parts: &Parts) -> String {
     let groups = rows::query(p, &talk_logic::rows::groups_query())
         .map(|r| talk_logic::rows::groups_from_rows(&r))
@@ -456,18 +457,160 @@ fn bring_in(p: &ShellPhone, parts: &Parts) -> String {
             added += 1;
         }
     }
+    let calls: Vec<serde_json::Value> = parts
+        .calls
+        .iter()
+        .map(|c| json!({"number": c.phone_number, "type": c.kind, "start": c.start, "duration": c.duration}))
+        .collect();
+    let texts = backups::sms_rows(&parts.texts);
+    let mut later = read_waiting(p);
     if telecom::holds(p, telecom::Role::Dialer) {
-        let known: Vec<i64> = plenty_shell::rows::parse_rows(&telecom::call_log(p, 20_000))
+        added += add_calls(p, calls);
+    } else {
+        later.calls.extend(calls);
+    }
+    if telecom::holds(p, telecom::Role::Sms) {
+        added += add_texts(p, texts);
+    } else {
+        later.texts.extend(texts);
+    }
+    write_waiting(p, &later);
+    added += talk_logic::bin::bring_in(&kept(p), &parts.bin, now());
+    let mut said = vec![talk_logic::fill("talk_added", &[&added.to_string()])];
+    let app =
+        talk::flavour::Flavour::from_package(&plenty_shell::phone::package(p).unwrap_or_default())
+            .name();
+    if !later.calls.is_empty() {
+        said.push(talk_logic::fill(
+            "talk_calls_need_role",
+            &[&later.calls.len().to_string(), app],
+        ));
+    }
+    if !later.texts.is_empty() {
+        said.push(talk_logic::fill(
+            "talk_texts_need_role",
+            &[&later.texts.len().to_string(), app],
+        ));
+    }
+    said.join(" ")
+}
+
+/// Calls from a backup, each once (one already in the call log at the same moment is left). How many went in.
+fn add_calls(p: &ShellPhone, calls: Vec<serde_json::Value>) -> usize {
+    if calls.is_empty() {
+        return 0;
+    }
+    let mut known: std::collections::HashSet<i64> =
+        plenty_shell::rows::parse_rows(&telecom::call_log(p, 20_000))
             .iter()
             .filter_map(|r| r.get("start").and_then(|v| v.as_i64()))
             .collect();
-        for c in parts.calls.iter().filter(|c| !known.contains(&c.start)) {
-            let j = json!({"number": c.phone_number, "type": c.kind, "start": c.start, "duration": c.duration});
-            if !telecom::add_call(p, &j.to_string()).is_empty() {
-                added += 1;
-            }
+    let mut added = 0;
+    for c in calls {
+        let start = c.get("start").and_then(|v| v.as_i64()).unwrap_or(0);
+        if !known.insert(start) {
+            continue;
+        }
+        if !telecom::add_call(p, &c.to_string()).is_empty() {
+            added += 1;
         }
     }
-    added += talk_logic::bin::bring_in(&kept(p), &parts.bin, now());
-    talk_logic::fill("talk_added", &[&added.to_string()])
+    added
+}
+
+/// Texts from a backup ([`backups::sms_rows`]) into Android's SMS store, each once (0.24.6: they were left out). How
+/// many went in.
+fn add_texts(p: &ShellPhone, texts: Vec<serde_json::Map<String, serde_json::Value>>) -> usize {
+    if texts.is_empty() {
+        return 0;
+    }
+    let q = plenty_shell::rows::Query::new(plenty_shell::texting::address::SMS)
+        .columns(&["_id", "thread_id", "address", "type", "body", "date"])
+        .max(100_000);
+    let here = rows::query(p, &q)
+        .map(|r| talk_logic::rows::texts_from_rows(&r))
+        .unwrap_or_default();
+    let mut threads: std::collections::HashMap<String, Option<i64>> =
+        std::collections::HashMap::new();
+    let mut added = 0;
+    for mut t in backups::new_sms_rows(texts, &here) {
+        let address = t
+            .get("address")
+            .and_then(|v| v.as_str())
+            .unwrap_or("")
+            .to_string();
+        let thread = *threads
+            .entry(address.clone())
+            .or_insert_with(|| plenty_shell::texting::thread(p, &[address]));
+        if let Some(id) = thread {
+            t.insert("thread_id".into(), json!(id));
+        }
+        if rows::insert(p, plenty_shell::texting::address::SMS, &t).is_some() {
+            added += 1;
+        }
+    }
+    p.log(&format!("backups: {added} texts brought in"));
+    added
+}
+
+/// Calls and texts brought in from a backup before the app could write them, kept until it can.
+#[derive(Default)]
+struct Later {
+    calls: Vec<serde_json::Value>,
+    texts: Vec<serde_json::Map<String, serde_json::Value>>,
+}
+
+const LATER_FILE: &str = "brought-in-waiting.json";
+
+fn later_path(p: &ShellPhone) -> Option<std::path::PathBuf> {
+    p.files().map(|f| f.join("talk").join(LATER_FILE))
+}
+
+fn read_waiting(p: &ShellPhone) -> Later {
+    let v: serde_json::Value = later_path(p)
+        .and_then(|path| std::fs::read(path).ok())
+        .and_then(|b| serde_json::from_slice(&b).ok())
+        .unwrap_or_default();
+    Later {
+        calls: v
+            .get("calls")
+            .and_then(|c| c.as_array())
+            .cloned()
+            .unwrap_or_default(),
+        texts: v
+            .get("texts")
+            .and_then(|t| t.as_array())
+            .map(|a| a.iter().filter_map(|x| x.as_object().cloned()).collect())
+            .unwrap_or_default(),
+    }
+}
+
+fn write_waiting(p: &ShellPhone, later: &Later) {
+    let Some(path) = later_path(p) else {
+        return;
+    };
+    if later.calls.is_empty() && later.texts.is_empty() {
+        let _ = std::fs::remove_file(path);
+        return;
+    }
+    let v = json!({"calls": later.calls, "texts": later.texts});
+    let _ = std::fs::write(path, v.to_string());
+}
+
+/// A backup's calls and texts that waited for the app to be the default phone and texting app, brought in now that
+/// it is (each once). How many went in.
+pub fn bring_in_waiting(p: &ShellPhone) -> usize {
+    let mut later = read_waiting(p);
+    if later.calls.is_empty() && later.texts.is_empty() {
+        return 0;
+    }
+    let mut added = 0;
+    if !later.calls.is_empty() && telecom::holds(p, telecom::Role::Dialer) {
+        added += add_calls(p, std::mem::take(&mut later.calls));
+    }
+    if !later.texts.is_empty() && telecom::holds(p, telecom::Role::Sms) {
+        added += add_texts(p, std::mem::take(&mut later.texts));
+    }
+    write_waiting(p, &later);
+    added
 }

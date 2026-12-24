@@ -646,6 +646,11 @@ impl AppPhone for Android {
             done(found);
         });
     }
+    fn write_waiting(&self, done: Box<dyn FnOnce(usize) + Send>) {
+        let p: &'static ShellPhone = self.0;
+        // on its own thread, once the first frame is up (at once after that)
+        plenty_ui::first_frame::after_first_frame(move || done(write_waiting(p)));
+    }
     fn share_extras(&self, done: Box<dyn FnOnce(usize) + Send>) {
         let p: &'static ShellPhone = self.0;
         // on its own thread, once the first frame is up (at once after that)
@@ -1248,6 +1253,46 @@ impl talk_logic::sync::Stores for Hook<'_> {
     fn holds_both(&self) -> bool {
         telecom::holds(self.0, Role::Dialer) && telecom::holds(self.0, Role::Sms)
     }
+    fn log(&self, line: &str) {
+        self.0.log(line);
+    }
+}
+
+/// One write into Android's stores at a time (a round's, a waiting one's, another device's).
+static WRITING: std::sync::Mutex<()> = std::sync::Mutex::new(());
+
+/// What the phone lets the app write now: contacts, calls (the phone role), texts (the texting role).
+fn allowed(p: &ShellPhone) -> [bool; 3] {
+    [
+        plenty_shell::permission::has(p, "android.permission.WRITE_CONTACTS"),
+        telecom::holds(p, Role::Dialer),
+        telecom::holds(p, Role::Sms),
+    ]
+}
+
+/// 0.24.6: what Plenty Connect brought that couldn't be written into Android's stores yet (joined before the
+/// permissions and roles were given, as Talk 0.24.3 did on 24 Dec) is written as soon as the phone allows it, and
+/// 0.24.6's first start writes the mirror 0.24.3 pulled ([`talk_logic::sync::migrate_0246`]); then a backup's calls
+/// and texts that waited for the roles. Away from the screen. How many things went in.
+fn write_waiting(p: &ShellPhone) -> usize {
+    let joined = client(p).is_some_and(|c| c.is_joined());
+    let mut written = 0;
+    if let Ok(_one) = WRITING.lock() {
+        let mut k = kept(p);
+        if talk_logic::sync::migrate_0246(&mut k, joined) {
+            p.log("sync: 0.24.6 writes what Plenty Connect brought");
+        }
+        let can = allowed(p);
+        if joined && talk_logic::sync::should_write(&k, can, now()) {
+            let home = talk_sync(p).is_none_or(|a| a.home());
+            written = talk_logic::sync::write_back_all_for(&mut k, &Hook(p), home);
+            talk_logic::sync::wrote_with(&mut k, can, now());
+            p.log(&format!(
+                "sync: wrote {written} waiting things into the phone's stores"
+            ));
+        }
+    }
+    written + crate::backups::bring_in_waiting(p)
 }
 
 static CLIENT: std::sync::OnceLock<Option<std::sync::Arc<plenty_sync::Client>>> =
@@ -1676,12 +1721,21 @@ impl plenty_sync::round::SyncApp for TalkSync {
         let restored = self
             .restored
             .swap(false, std::sync::atomic::Ordering::Relaxed);
-        if report.received > 0 || restored {
-            let mut k = kept(p);
-            let n = talk_logic::sync::write_back_all_for(&mut k, &Hook(p), self.home());
+        let can = allowed(p);
+        // 0.24.6: also when something is still waiting to be written (a pull before the permissions and roles)
+        let waiting = talk_logic::sync::should_write(&kept(p), can, now());
+        if report.received > 0 || restored || waiting {
+            let n = match WRITING.lock() {
+                Ok(_one) => {
+                    let mut k = kept(p);
+                    let n = talk_logic::sync::write_back_all_for(&mut k, &Hook(p), self.home());
+                    talk_logic::sync::wrote_with(&mut k, can, now());
+                    n
+                }
+                Err(_) => 0,
+            };
             p.log(&format!("sync: wrote {n} into the phone's stores"));
             // what came down (another device's colours and notes, new calls their notes belong to) to the four apps
-            drop(k);
             self.exchange_extras(true);
             let mut k = kept(p);
             // too many deletes at once were held back: the status says so, in words
@@ -1802,7 +1856,10 @@ fn other_sync_here(
         &keep, &app, &wifi, &open, &password, listen_ms, manual, &now,
     );
     if ran.changed > 0 {
-        talk_logic::sync::write_back_all_for(&mut k, &hook, home);
+        if let Ok(_one) = WRITING.lock() {
+            talk_logic::sync::write_back_all_for(&mut k, &hook, home);
+            talk_logic::sync::wrote_with(&mut k, allowed(p), now());
+        }
     }
     ran
 }

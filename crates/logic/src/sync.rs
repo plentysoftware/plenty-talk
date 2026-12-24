@@ -111,7 +111,102 @@ pub trait Stores {
     fn thread_for(&self, number: &str) -> Option<i64>;
     /// The app is the default phone and texting app (it may write calls and texts).
     fn holds_both(&self) -> bool;
+    /// A line for the phone's log (counts only, never a number or a name).
+    fn log(&self, _line: &str) {}
 }
+
+/// What came from elsewhere (Plenty Connect, another phone, the folder) and isn't in Android's stores yet (0.24.6):
+/// counted each time the mirror is written back. Contacts wait while the app may not write contacts (or Android
+/// refused them), calls and texts until the app is the default phone and texting app.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct Waiting {
+    /// Contacts not written yet.
+    pub contacts: usize,
+    /// Calls not written yet.
+    pub calls: usize,
+    /// Texts not written yet.
+    pub texts: usize,
+}
+
+impl Waiting {
+    /// All of them.
+    pub fn total(&self) -> usize {
+        self.contacts + self.calls + self.texts
+    }
+    fn add(&mut self, collection: &str) {
+        match collection {
+            records::CONTACTS => self.contacts += 1,
+            records::CALLS => self.calls += 1,
+            records::MESSAGES => self.texts += 1,
+            _ => {}
+        }
+    }
+}
+
+/// What the last write back couldn't write (0.24.6's safety net): nothing until a write back has counted.
+pub fn waiting(k: &Kept) -> Waiting {
+    let n = |key: &str| {
+        k.get(IDS_FILE, "waiting")
+            .and_then(|v| v.get(key).and_then(Value::as_u64))
+            .unwrap_or(0) as usize
+    };
+    Waiting {
+        contacts: n("contacts"),
+        calls: n("calls"),
+        texts: n("texts"),
+    }
+}
+
+/// Whether the mirror holds things still to be written into Android's stores: set when a write back leaves
+/// something out (or by 0.24.6's start, [`migrate_0246`]), cleared only by a write back that leaves nothing out. A
+/// round with nothing new still writes while it's set, so a pull made before the permissions and roles were given
+/// (Talk 0.24.3's join, 24 Dec) is written once they are.
+pub fn pending_write(k: &Kept) -> bool {
+    k.get(IDS_FILE, "pending_write")
+        .and_then(|v| v.as_bool())
+        .unwrap_or(false)
+}
+
+/// Talk 0.24.6's first start, once: a phone joined to Plenty Connect writes the whole mirror into Android's stores
+/// at the next chance (the restore that 0.24.3 pulled but couldn't write, 24 Dec). What's already here (brought in
+/// by hand from a backup) is matched, never made again ([`link_same`]). Whether it was set now.
+pub fn migrate_0246(k: &mut Kept, joined: bool) -> bool {
+    if k.on_in(IDS_FILE, "migrated_0246") {
+        return false;
+    }
+    k.set(IDS_FILE, "migrated_0246", json!(true));
+    if joined {
+        k.set(IDS_FILE, "pending_write", json!(true));
+    }
+    let _ = k.save();
+    joined
+}
+
+/// What the phone allowed at the last write back (writing contacts, the phone role, the texting role), so a waiting
+/// write is tried again as soon as that changes, and otherwise at most once an hour.
+pub fn should_write(k: &Kept, allowed: [bool; 3], now: i64) -> bool {
+    if !pending_write(k) {
+        return false;
+    }
+    let before: Option<[bool; 3]> = k
+        .get(IDS_FILE, "wrote_with")
+        .and_then(|v| serde_json::from_value(v).ok());
+    let at = k
+        .get(IDS_FILE, "wrote_at")
+        .and_then(|v| v.as_i64())
+        .unwrap_or(0);
+    before != Some(allowed) || now - at >= WRITE_AGAIN_MS
+}
+
+/// Notes what the phone allowed for the write back that just ran ([`should_write`]).
+pub fn wrote_with(k: &mut Kept, allowed: [bool; 3], now: i64) {
+    k.set(IDS_FILE, "wrote_with", json!(allowed));
+    k.set(IDS_FILE, "wrote_at", json!(now));
+    let _ = k.save();
+}
+
+/// How long a waiting write rests when nothing the phone allows has changed.
+const WRITE_AGAIN_MS: i64 = 60 * 60 * 1000;
 
 /// Local ids (Android's, or a private contact's) and the ids other phones know the records by. A record made here
 /// is known by this install's prefix and its local id (`dev_abcdefgh.123`), as 0.20.4's `ConnectPush` named it, so
@@ -175,6 +270,39 @@ impl Ids {
             self.0
                 .insert(format!("{collection}:{local}"), shared.to_string());
         }
+    }
+    /// The links of one collection the other way round (shared id to local id), made once for a whole list so
+    /// [`Ids::local`] isn't a search of every link for each record (0.24.6: a first pull of thousands took minutes).
+    /// Where two local ids link to one shared id, the first (as [`Ids::local`] finds it) is kept.
+    pub fn reverse(&self, collection: &str) -> std::collections::HashMap<String, String> {
+        let prefix = format!("{collection}:");
+        let mut out = std::collections::HashMap::new();
+        for (k, v) in self.0.range(prefix.clone()..) {
+            let Some(local) = k.strip_prefix(&prefix) else {
+                break;
+            };
+            out.entry(v.clone()).or_insert_with(|| local.to_string());
+        }
+        out
+    }
+    /// [`Ids::local`] with the links made once ([`Ids::reverse`]).
+    pub fn local_in(
+        &self,
+        reverse: &std::collections::HashMap<String, String>,
+        shared: &str,
+        locals: &BTreeMap<String, Value>,
+    ) -> Option<String> {
+        reverse
+            .get(shared)
+            .cloned()
+            .or_else(|| {
+                shared
+                    .strip_prefix(self.2.as_str())
+                    .filter(|_| !self.2.is_empty())
+                    .filter(|l| locals.contains_key(*l))
+                    .map(str::to_string)
+            })
+            .or_else(|| locals.contains_key(shared).then(|| shared.to_string()))
     }
 }
 
@@ -489,8 +617,9 @@ pub fn incoming(
         .unwrap_or_default()
         .into_iter()
         .chain(st.bin(collection).unwrap_or_default());
+    let reverse = ids.reverse(collection);
     for r in all {
-        let local = ids.local(collection, &r.id, locals);
+        let local = ids.local_in(&reverse, &r.id, locals);
         let here = local.as_ref().and_then(|l| locals.get(l));
         if r.deleted {
             if let (Some(l), Some(_)) = (local, here) {
@@ -520,6 +649,15 @@ pub fn incoming(
         }
     }
     out
+}
+
+/// A text record's first number, if it has one.
+fn first_address(data: &Value) -> Option<&str> {
+    data.get("addresses")
+        .and_then(Value::as_array)
+        .and_then(|a| a.first())
+        .and_then(Value::as_str)
+        .filter(|a| !a.is_empty())
 }
 
 fn last_id(uri: &str) -> String {
@@ -597,8 +735,25 @@ pub fn write_back(
     collection: &str,
     changes: &[Incoming],
 ) -> usize {
+    write_back_counting(k, s, ids, collection, changes, &mut Waiting::default())
+}
+
+/// [`write_back`], counting in `waiting` each new thing that couldn't be written (no permission or role yet, or
+/// Android refused it), so it's never left out quietly.
+fn write_back_counting(
+    k: &mut Kept,
+    s: &dyn Stores,
+    ids: &mut Ids,
+    collection: &str,
+    changes: &[Incoming],
+    waiting: &mut Waiting,
+) -> usize {
     let mut done = 0;
     let both = s.holds_both();
+    // the groups (read once for every contact) and each number's conversation (once per number)
+    let mut groups: Option<BTreeMap<String, i64>> = None;
+    let mut threads: std::collections::HashMap<String, Option<i64>> =
+        std::collections::HashMap::new();
     for ch in changes {
         match (collection, ch) {
             (
@@ -627,13 +782,14 @@ pub fn write_back(
                     continue;
                 }
                 let c = records::contact_from_record(shared, data);
-                let groups: BTreeMap<String, i64> = s
-                    .query(&rows::groups_query())
-                    .map(|r| rows::groups_from_rows(&r))
-                    .unwrap_or_default()
-                    .into_iter()
-                    .map(|(id, name)| (name, id))
-                    .collect();
+                let groups = groups.get_or_insert_with(|| {
+                    s.query(&rows::groups_query())
+                        .map(|r| rows::groups_from_rows(&r))
+                        .unwrap_or_default()
+                        .into_iter()
+                        .map(|(id, name)| (name, id))
+                        .collect()
+                });
                 let raw = local.as_ref().and_then(|l| {
                     s.query(
                         &Query::new(rows::RAW)
@@ -646,14 +802,14 @@ pub fn write_back(
                 let ok = match raw {
                     Some(raw) => {
                         let ok = s
-                            .batch(&rows::update_ops(raw.trim_matches('"'), &c, &groups))
+                            .batch(&rows::update_ops(raw.trim_matches('"'), &c, groups))
                             .is_some();
                         if let (true, Some(l)) = (ok, local.as_ref()) {
                             set_colour(k, s, l, c.colour.as_deref());
                         }
                         ok
                     }
-                    None => match s.batch(&rows::insert_ops(&c, &groups)) {
+                    None => match s.batch(&rows::insert_ops(&c, groups)) {
                         Some(uris) => {
                             let raw_id = uris
                                 .first()
@@ -680,6 +836,9 @@ pub fn write_back(
                         None => false,
                     },
                 };
+                if !ok {
+                    waiting.add(collection);
+                }
                 done += usize::from(ok);
             }
             (records::CONTACTS, Incoming::Delete(local)) if is_private(k, local) => {
@@ -715,6 +874,20 @@ pub fn write_back(
                         let _ = talk::notes::set(&mut k.notes, &id, start, Some(note), s.now());
                     }
                     done += 1;
+                } else {
+                    waiting.add(collection);
+                }
+            }
+            (
+                records::CALLS | records::MESSAGES,
+                Incoming::Write {
+                    local: None, data, ..
+                },
+            ) if !both => {
+                // until the app is the default phone and texting app: kept in the mirror, counted, written on the
+                // grant (a text with no number can never be written, so it isn't waiting)
+                if collection == records::CALLS || first_address(data).is_some() {
+                    waiting.add(collection);
                 }
             }
             (
@@ -774,12 +947,17 @@ pub fn write_back(
                         data.get("read").and_then(Value::as_bool).unwrap_or(true)
                     )),
                 );
-                if let Some(t) = s.thread_for(&address) {
+                let thread = *threads
+                    .entry(address.clone())
+                    .or_insert_with(|| s.thread_for(&address));
+                if let Some(t) = thread {
                     v.insert("thread_id".into(), json!(t));
                 }
                 if let Some(uri) = s.insert(plenty_shell::texting::address::SMS, &v) {
                     ids.link(collection, &format!("sms{}", last_id(&uri)), shared);
                     done += 1;
+                } else {
+                    waiting.add(collection);
                 }
             }
             (records::MESSAGES, Incoming::Delete(local)) if both => {
@@ -898,14 +1076,17 @@ pub fn link_same(
         (Incoming::Write { shared: x, .. }, Incoming::Write { shared: y, .. }) => x.cmp(y),
         _ => std::cmp::Ordering::Equal,
     });
+    // what this round writes, so a second copy of one thing (two installs sent it) isn't written twice (0.24.6)
+    let mut coming: BTreeMap<String, Vec<Vec<String>>> = BTreeMap::new();
     for ch in new {
         let Incoming::Write { shared, data, .. } = &ch else {
             continue;
         };
-        let found = same_key(collection, data).and_then(|(key, numbers)| {
-            here.get(&key).and_then(|c| {
+        let key = same_key(collection, data);
+        let found = key.as_ref().and_then(|(key, numbers)| {
+            here.get(key).and_then(|c| {
                 c.iter()
-                    .find(|(_, n)| numbers_meet(n, &numbers))
+                    .find(|(_, n)| numbers_meet(n, numbers))
                     .map(|(l, _)| l.clone())
             })
         });
@@ -919,7 +1100,20 @@ pub fn link_same(
                     ids.link(collection, &local, shared);
                 }
             }
-            None => out.push(ch),
+            None => {
+                // only the first copy (the smallest id) is written; the others are linked to it at the next round,
+                // once it's here, as any record that's already here
+                if let Some((key, numbers)) = key {
+                    let twice = coming
+                        .get(&key)
+                        .is_some_and(|c| c.iter().any(|n| numbers_meet(n, &numbers)));
+                    if twice {
+                        continue;
+                    }
+                    coming.entry(key).or_default().push(numbers);
+                }
+                out.push(ch);
+            }
         }
     }
     out.retain(|c| !matches!(c, Incoming::Delete(l) if moved.contains(l)));
@@ -1016,6 +1210,8 @@ pub fn write_back_all(k: &mut Kept, s: &dyn Stores) -> usize {
 /// private contacts (one made private on another phone included), leaving Android's to it.
 pub fn write_back_all_for(k: &mut Kept, s: &dyn Stores, android: bool) -> usize {
     let mut ids = Ids::load(k);
+    let before = ids.clone();
+    let mut waiting = Waiting::default();
     let mut done = 0;
     let mut held = 0;
     let mut held_lists = Map::new();
@@ -1062,14 +1258,42 @@ pub fn write_back_all_for(k: &mut Kept, s: &dyn Stores, android: bool) -> usize 
         };
         held += held_here.len();
         held_lists.insert((*c).to_string(), json!(held_here));
-        done += write_back(k, s, &mut ids, c, &changes);
+        let writes = changes
+            .iter()
+            .filter(|ch| matches!(ch, Incoming::Write { .. }))
+            .count();
+        if !changes.is_empty() {
+            s.log(&format!(
+                "sync: {c}: {writes} to write, {} to delete, {} held, {} here",
+                changes.len() - writes,
+                held_here.len(),
+                here.len()
+            ));
+        }
+        done += write_back_counting(k, s, &mut ids, c, &changes, &mut waiting);
     }
+    let linked = ids != before;
     ids.save(k);
     k.set(IDS_FILE, "held_deletes", json!(held));
     k.set(IDS_FILE, "held", Value::Object(held_lists));
+    k.set(
+        IDS_FILE,
+        "waiting",
+        json!({"contacts": waiting.contacts, "calls": waiting.calls, "texts": waiting.texts}),
+    );
+    k.set(IDS_FILE, "pending_write", json!(waiting.total() > 0));
     let _ = k.save();
-    // what was written reads back as Android has it, so the mirror matches again
-    scan_all_for(k, s, android);
+    if waiting.total() > 0 {
+        s.log(&format!(
+            "sync: waiting {} contacts, {} calls, {} texts",
+            waiting.contacts, waiting.calls, waiting.texts
+        ));
+    }
+    // what was written reads back as Android has it, so the mirror matches again (nothing written and nothing
+    // linked: it already does)
+    if done > 0 || linked {
+        scan_all_for(k, s, android);
+    }
     done
 }
 
@@ -1322,6 +1546,9 @@ mod tests {
         texts: RefCell<Vec<Map<String, Value>>>,
         both: bool,
         contacts_added: RefCell<usize>,
+        /// Android refuses contacts (no permission to write them).
+        no_contacts: bool,
+        lines: RefCell<Vec<String>>,
     }
 
     impl Stores for Fake {
@@ -1381,6 +1608,9 @@ mod tests {
             Some(format!("content://sms/{}", self.texts.borrow().len()))
         }
         fn batch(&self, _ops: &[Op]) -> Option<Vec<String>> {
+            if self.no_contacts {
+                return None;
+            }
             *self.contacts_added.borrow_mut() += 1;
             Some(vec![format!("{}/40", rows::RAW)])
         }
@@ -1393,6 +1623,35 @@ mod tests {
         fn holds_both(&self) -> bool {
             self.both
         }
+        fn log(&self, line: &str) {
+            self.lines.borrow_mut().push(line.to_string());
+        }
+    }
+
+    /// A contact, a call and a text from another phone, in the mirror (a first pull).
+    fn pulled(k: &Kept) {
+        let st = k.store.as_ref().unwrap();
+        st.put(
+            records::CONTACTS,
+            "other-4",
+            json!({"name": {"display": "Jess Ng"}, "phones": [{"number": "0411111111"}]}),
+            1,
+        )
+        .unwrap();
+        st.put(
+            records::CALLS,
+            "other-9",
+            json!({"number": "0400000000", "type": "outgoing", "start": 2000, "duration": 60}),
+            1,
+        )
+        .unwrap();
+        st.put(
+            records::MESSAGES,
+            "other-sms5",
+            json!({"thread": "1", "addresses": ["0400000000"], "type": "in", "body": "Hi", "date": 10, "read": true, "sim": "0", "parts": []}),
+            1,
+        )
+        .unwrap();
     }
 
     fn call(id: &str, start: i64) -> Value {
@@ -2053,5 +2312,171 @@ mod tests {
         assert!(!syncs_android_stores(Contacts, &[Talk]));
         assert!(!syncs_android_stores(Messages, &[Phone]));
         assert!(syncs_android_stores(Talk, &[Contacts, Phone, Messages]));
+    }
+
+    #[test]
+    fn a_pull_without_permission_is_written_once_its_given() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut k = Kept::load(dir.path());
+        pulled(&k);
+        // joined before the permissions and roles (Talk 0.24.3 on a new phone): nothing can be written yet
+        let none = Fake {
+            no_contacts: true,
+            ..Fake::default()
+        };
+        assert_eq!(write_back_all(&mut k, &none), 0);
+        assert_eq!(
+            waiting(&k),
+            Waiting {
+                contacts: 1,
+                calls: 1,
+                texts: 1
+            }
+        );
+        assert!(pending_write(&k), "never left quietly");
+        assert!(none
+            .lines
+            .borrow()
+            .iter()
+            .any(|l| l.contains("waiting 1 contacts")));
+        // the round after, nothing new: it's still waiting, and written as soon as the phone allows it
+        let k2 = Kept::load(dir.path());
+        assert!(pending_write(&k2));
+        assert!(should_write(&k2, [false, false, false], 10));
+        wrote_with(&mut k, [false, false, false], 10);
+        assert!(
+            !should_write(&k, [false, false, false], 20),
+            "same as before: rests"
+        );
+        assert!(should_write(&k, [true, true, true], 20), "given: at once");
+        assert!(should_write(&k, [false, false, false], 10 + WRITE_AGAIN_MS));
+        let all = Fake {
+            both: true,
+            ..Fake::default()
+        };
+        assert_eq!(write_back_all(&mut k, &all), 3);
+        assert_eq!(*all.contacts_added.borrow(), 1);
+        assert_eq!(all.calls.borrow().len(), 1);
+        assert_eq!(all.texts.borrow().len(), 1);
+        assert_eq!(waiting(&k), Waiting::default());
+        assert!(!pending_write(&k));
+        assert!(!should_write(&k, [true, true, true], 30 + WRITE_AGAIN_MS));
+    }
+
+    #[test]
+    fn calls_and_texts_wait_until_both_roles() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut k = Kept::load(dir.path());
+        pulled(&k);
+        // contacts may be written, but the app isn't the default phone and texting app yet
+        let contacts_only = Fake::default();
+        assert_eq!(write_back_all(&mut k, &contacts_only), 1);
+        assert_eq!(
+            waiting(&k),
+            Waiting {
+                contacts: 0,
+                calls: 1,
+                texts: 1
+            }
+        );
+        assert!(pending_write(&k));
+    }
+
+    #[test]
+    fn a_hand_import_then_a_restore_makes_no_doubles() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut k = Kept::load(dir.path());
+        // brought in by hand from a backup first (24 Dec: the 6a's export on the 9a)
+        let fake = Fake {
+            both: true,
+            ..Fake::default()
+        };
+        fake.calls.borrow_mut().push(call("55", 1_700_000_000_123));
+        let mut row = Map::new();
+        for (key, v) in [
+            ("address", json!("0412345678")),
+            ("type", json!(1)),
+            ("body", json!("Hi")),
+            ("date", json!(1_700_000_000_000_i64)),
+            ("read", json!(1)),
+            ("thread_id", json!(3)),
+            ("sub_id", json!(0)),
+        ] {
+            row.insert(key.into(), v);
+        }
+        fake.texts.borrow_mut().push(row);
+        // then the restore's copies of the same things, from the old phone's install
+        let st = k.store.as_ref().unwrap();
+        st.put(
+            records::CALLS,
+            "dev_aaaaaaaa.17",
+            json!({"number": "+61412345678", "type": "missed", "start": 1_700_000_000_456_i64, "duration": 0}),
+            1,
+        )
+        .unwrap();
+        st.put(
+            records::MESSAGES,
+            "dev_aaaaaaaa.sms4",
+            json!({"thread": "8", "addresses": ["+61412345678"], "type": "in", "body": "Hi", "date": 1_700_000_000_400_i64, "read": true, "sim": "0", "parts": []}),
+            1,
+        )
+        .unwrap();
+        assert!(migrate_0246(&mut k, true));
+        assert!(pending_write(&k));
+        assert!(!migrate_0246(&mut k, true), "once");
+        assert_eq!(write_back_all(&mut k, &fake), 0);
+        assert_eq!(fake.calls.borrow().len(), 1, "no double call");
+        assert_eq!(fake.texts.borrow().len(), 1, "no double text");
+        assert_eq!(waiting(&k), Waiting::default());
+        assert!(!pending_write(&k));
+    }
+
+    #[test]
+    fn two_copies_of_one_thing_in_a_round_are_written_once() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut k = Kept::load(dir.path());
+        let fake = Fake {
+            both: true,
+            ..Fake::default()
+        };
+        let st = k.store.as_ref().unwrap();
+        for id in ["dev_aaaaaaaa.3", "dev_bbbbbbbb.8"] {
+            st.put(
+                records::CALLS,
+                id,
+                json!({"number": "0400000000", "type": "outgoing", "start": 2000, "duration": 60}),
+                1,
+            )
+            .unwrap();
+        }
+        assert_eq!(write_back_all(&mut k, &fake), 1);
+        assert_eq!(fake.calls.borrow().len(), 1);
+        assert_eq!(
+            Ids::load(&k).shared(records::CALLS, "100"),
+            "dev_aaaaaaaa.3"
+        );
+        // and the next round leaves the second copy linked to what's here, not written
+        assert_eq!(write_back_all(&mut k, &fake), 0);
+        assert_eq!(fake.calls.borrow().len(), 1);
+    }
+
+    #[test]
+    fn the_links_the_other_way_round_find_what_the_search_finds() {
+        let mut ids = Ids(BTreeMap::new(), Default::default(), "dev_bbbbbbbb.".into());
+        ids.link(records::CALLS, "5", "x");
+        ids.link(records::CALLS, "4", "x");
+        ids.link(records::CONTACTS, "9", "x");
+        ids.link(records::MESSAGES, "sms1", "y");
+        let mut locals = BTreeMap::new();
+        locals.insert("7".to_string(), json!({}));
+        let rev = ids.reverse(records::CALLS);
+        for shared in ["x", "y", "dev_bbbbbbbb.7", "7", "8"] {
+            assert_eq!(
+                ids.local_in(&rev, shared, &locals),
+                ids.local(records::CALLS, shared, &locals),
+                "{shared}"
+            );
+        }
+        assert_eq!(ids.local_in(&rev, "x", &locals).as_deref(), Some("4"));
     }
 }

@@ -4,7 +4,7 @@
 # Plenty Core's sample and the other released apps do.
 [package]
 name = "plenty-talk"
-version = "0.24.5"
+version = "0.24.6"
 edition = "2021"
 license = "GPL-3.0-or-later"
 publish = false

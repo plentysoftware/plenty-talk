@@ -2640,7 +2640,7 @@ dependencies = [
 
 [[package]]
 name = "talk"
-version = "0.24.5"
+version = "0.24.6"
 dependencies = [
  "base64 0.22.1",
  "serde",
@@ -2650,7 +2650,7 @@ dependencies = [
 
 [[package]]
 name = "talk-logic"
-version = "0.24.5"
+version = "0.24.6"
 dependencies = [
  "base64 0.22.1",
  "plenty-audio",

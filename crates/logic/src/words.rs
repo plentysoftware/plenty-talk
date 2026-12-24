@@ -366,6 +366,8 @@ const WORDS: &[(&str, &str)] = &[
     ("talk_blocked_import", "Import blocked numbers"),
     ("talk_blocked_export", "Export blocked numbers"),
     ("talk_added", "Added %1$s"),
+    ("talk_texts_need_role", "%1$s texts need %2$s set as your messaging app. They come in once it is."),
+    ("talk_calls_need_role", "%1$s calls need %2$s set as your phone app. They come in once it is."),
     ("talk_blocked_done", "Blocked"),
     ("talk_unblocked_done", "Unblocked"),
     ("talk_note_for_call", "Note for this call"),

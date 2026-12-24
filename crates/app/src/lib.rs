@@ -370,6 +370,11 @@ pub trait AppPhone {
     fn share_extras(&self, done: Box<dyn FnOnce(usize) + Send>) {
         done(0);
     }
+    /// Writes what Plenty Connect or a backup brought and that waited for a permission or role (0.24.6), away from
+    /// the screen; `done` gets how many things went in, on any thread.
+    fn write_waiting(&self, done: Box<dyn FnOnce(usize) + Send>) {
+        done(0);
+    }
     /// Android's own name for each number (its PhoneLookup, any form of the number), away from the screen; `done` gets
     /// each number with the name found, on any thread.
     fn lookup_names(&self, numbers: Vec<String>, done: NamesThen) {
@@ -3458,6 +3463,27 @@ fn share_extras(phone: &dyn AppPhone) {
     }));
 }
 
+/// 0.24.6: what came from Plenty Connect (or a backup) and couldn't be written into Android's stores yet is written
+/// once the phone allows it (at start, and each time the app comes back from Android's question or its settings);
+/// the lists are read again when anything went in.
+fn write_waiting(phone: &dyn AppPhone) {
+    phone.write_waiting(Box::new(|written| {
+        if written == 0 {
+            return;
+        }
+        let _ = slint::invoke_from_event_loop(|| {
+            more::with_app(|w, p, s| {
+                let dir = p.files().unwrap_or_else(std::env::temp_dir).join("talk");
+                s.k = Kept::load(&dir);
+                if w.get_screen() == screen::TABS {
+                    s.loads.quiet = true;
+                    load_later(p, s);
+                }
+            });
+        });
+    }));
+}
+
 // ---------------------------------------------------------------- Plenty Connect's join screen
 
 /// The join screen for a link, the person it was made for and where the join is.
@@ -3765,6 +3791,8 @@ pub(crate) fn resumed() {
     more::with_app(|win, phone, u| {
         // another of the four may have changed a colour or a note meanwhile
         share_extras(phone);
+        // a permission or role given meanwhile: what waited for it goes in
+        write_waiting(phone);
         if let Some(Some(place)) = phone.new_opening() {
             if u.k.opened {
                 go_to(win, phone, u, &place);
@@ -4038,6 +4066,8 @@ pub fn run(win: &TalkWindow, phone: Rc<dyn AppPhone>, opened: Option<String>) {
         }
     }
 
+    // 0.24.6: anything waiting to be written into Android's stores, once the first frame is up
+    write_waiting(phone.as_ref());
     more::wire(win, phone.clone(), u.clone());
     phone.log(&format!(
         "time: start built {} ms",

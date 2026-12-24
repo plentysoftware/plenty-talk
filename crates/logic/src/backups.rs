@@ -205,9 +205,130 @@ pub fn sms_of(t: &talk::records::Text) -> Backed {
     }
 }
 
+/// A backup's texts as rows for Android's SMS store (0.24.6: bringing a backup in left them out, 24 Dec): the SMS
+/// that came in, were sent or didn't go (never a draft, or one still waiting to send), each once. Picture messages
+/// stay in the backup.
+pub fn sms_rows(texts: &[Backed]) -> Vec<serde_json::Map<String, Value>> {
+    let mut out = Vec::new();
+    for t in texts {
+        let Backed::Sms {
+            sub_id,
+            address,
+            body,
+            date,
+            date_sent,
+            read,
+            kind,
+            ..
+        } = t
+        else {
+            continue;
+        };
+        if address.is_empty() || ![1, 2, 5].contains(kind) {
+            continue;
+        }
+        let mut m = serde_json::Map::new();
+        m.insert("address".into(), json!(address));
+        m.insert("body".into(), json!(body.clone().unwrap_or_default()));
+        m.insert("date".into(), json!(date));
+        m.insert("date_sent".into(), json!(date_sent));
+        m.insert("type".into(), json!(kind));
+        m.insert("read".into(), json!(i64::from(*read != 0)));
+        m.insert("seen".into(), json!(1));
+        if *sub_id >= 0 {
+            m.insert("sub_id".into(), json!(sub_id));
+        }
+        out.push(m);
+    }
+    out
+}
+
+/// What makes a text the same text, wherever it was kept: the number's last nine digits, its box, the second it was
+/// sent or got, and its words (as Plenty Connect matches them).
+fn text_key(address: &str, kind: i64, date: i64, body: &str) -> String {
+    format!(
+        "{}|{kind}|{}|{body}",
+        talk::numbers::digits(address),
+        date.div_euclid(1000)
+    )
+}
+
+/// The rows ([`sms_rows`]) not already in Android's store (`here`), each once: bringing the same backup in twice,
+/// or one with texts this phone already has, adds nothing twice.
+pub fn new_sms_rows(
+    rows: Vec<serde_json::Map<String, Value>>,
+    here: &[talk::records::Text],
+) -> Vec<serde_json::Map<String, Value>> {
+    let mut have: std::collections::HashSet<String> = here
+        .iter()
+        .map(|t| text_key(&t.address, t.kind, t.date, &t.body))
+        .collect();
+    let s = |m: &serde_json::Map<String, Value>, key: &str| {
+        m.get(key).and_then(Value::as_str).unwrap_or("").to_string()
+    };
+    let n = |m: &serde_json::Map<String, Value>, key: &str| {
+        m.get(key).and_then(Value::as_i64).unwrap_or(0)
+    };
+    rows.into_iter()
+        .filter(|m| {
+            have.insert(text_key(
+                &s(m, "address"),
+                n(m, "type"),
+                n(m, "date"),
+                &s(m, "body"),
+            ))
+        })
+        .collect()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_backups_texts_go_in_once() {
+        let sms = |address: &str, kind: i64, body: &str, date: i64| Backed::Sms {
+            sub_id: 1,
+            address: address.into(),
+            body: Some(body.into()),
+            date,
+            date_sent: date,
+            locked: 0,
+            protocol: None,
+            read: 1,
+            status: -1,
+            kind,
+            service_center: None,
+        };
+        let texts = vec![
+            sms("0412345678", 1, "Hi", 1_700_000_000_100),
+            sms("0412345678", 2, "Hello", 1_700_000_001_000),
+            sms("0412345678", 3, "a draft", 1_700_000_002_000),
+            sms("", 1, "no number", 1_700_000_003_000),
+            sms("0412345678", 1, "Hi", 1_700_000_000_100),
+            sms("0400000000", 5, "didn't go", 1_700_000_004_000),
+        ];
+        let rows = sms_rows(&texts);
+        assert_eq!(rows.len(), 4, "no draft, nothing without a number");
+        assert_eq!(rows[0]["type"], 1);
+        assert_eq!(rows[0]["sub_id"], 1);
+        assert_eq!(rows[0]["read"], 1);
+        // one already here (the same number in another form, the same second): left
+        let here = vec![talk::records::Text {
+            id: 9,
+            thread: 3,
+            address: "+61412345678".into(),
+            kind: 2,
+            body: "Hello".into(),
+            date: 1_700_000_001_900,
+            read: true,
+            sim: 1,
+        }];
+        let new = new_sms_rows(rows, &here);
+        assert_eq!(new.len(), 2, "the repeat and the one here are left");
+        assert_eq!(new[0]["body"], "Hi");
+        assert_eq!(new[1]["body"], "didn't go");
+    }
 
     #[test]
     fn a_backup_both_ways() {
