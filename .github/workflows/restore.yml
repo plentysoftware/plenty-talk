@@ -6,10 +6,12 @@ name: Restore
 # round, each once, the pin kept, and still each once after another round (tools/restore_check.py). The import half
 # (a backup out and back in with texts and pins) is crates/logic/tests/import_round_trip.rs, run by Build.
 # Screenshots and a report go to the ci-results branch: folder "restore", or "restore-<branch>" for a work branch.
+# Runs on every push to main and to a Talk work branch (talk-*): a new workflow can only be started by hand once it's on
+# main, and a release's sha must have it green first.
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, 'talk-*']
 concurrency:
   group: restore-${{ github.ref }}
   cancel-in-progress: true
