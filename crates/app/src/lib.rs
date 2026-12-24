@@ -685,6 +685,11 @@ fn seed(phone: &dyn AppPhone, u: &mut Ui, sizes: &str) {
 /// the contacts come after the messages (the names check's hard case; Android's lookup must name them meanwhile).
 pub const CONTACTS_LATE_PLACE: &str = "test:contacts_late";
 
+thread_local! {
+    /// The scheduled texts the open conversation shows, in order (their bubbles' keys are places in this).
+    static SCHEDULED_SHOWN: std::cell::RefCell<Vec<i64>> = const { std::cell::RefCell::new(Vec::new()) };
+}
+
 static CONTACTS_LATE: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 
 /// What's on screen and what it was built from.
@@ -2480,7 +2485,13 @@ fn open_conversation(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, c: Conv
         shown.retain(|x| x.2.to_lowercase().contains(find.trim()));
     }
     let mut last = String::new();
-    let bubbles: Vec<Bubble> = shown
+    // its scheduled texts after them, dimmed, each with its time (0.24.6: a tap changes the time, sends it now or
+    // cancels it)
+    let waiting: Vec<talk_logic::scheduled::Scheduled> = talk_logic::scheduled::all(&u.k)
+        .into_iter()
+        .filter(|x| x.thread == c.thread || (x.thread == 0 && x.numbers == c.numbers))
+        .collect();
+    let mut bubbles: Vec<Bubble> = shown
         .into_iter()
         .map(|(date, mine, body, picture, id)| {
             let t = talk::records::Text {
@@ -2511,9 +2522,26 @@ fn open_conversation(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, c: Conv
                     .unwrap_or_default()
                     .into(),
                 key: i32::try_from(t.id).unwrap_or(0),
+                scheduled: false,
             }
         })
         .collect();
+    SCHEDULED_SHOWN.with(|v| *v.borrow_mut() = waiting.iter().map(|x| x.id).collect());
+    for (i, x) in waiting.iter().enumerate() {
+        bubbles.push(Bubble {
+            text: x.body.clone().into(),
+            mine: true,
+            time: fill("talk_scheduled_for", &[&lists::when_words(phone, x.at)]).into(),
+            head: if i == 0 {
+                w("talk_scheduled").into()
+            } else {
+                SharedString::new()
+            },
+            key: i32::try_from(i).unwrap_or(0),
+            scheduled: true,
+            ..Bubble::default()
+        });
+    }
     let title: Vec<String> = c
         .numbers
         .iter()
@@ -3448,6 +3476,26 @@ fn needs_roles(phone: &dyn AppPhone, f: Flavour) -> bool {
     (f.calls() && !phone.holds(Role::Dialer)) || (f.texting() && !phone.holds(Role::Sms))
 }
 
+/// The default-app step before a join from first open: the phone role, then the texting role (each asked once, as
+/// the app comes back from the one before), then the join.
+fn join_roles_next(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui) {
+    let f = u.f;
+    if u.more.join_after_roles < 2 && f.calls() && !phone.holds(Role::Dialer) {
+        u.more.join_after_roles = 2;
+        phone.ask_role(Role::Dialer);
+        return;
+    }
+    if u.more.join_after_roles < 3 && f.texting() && !phone.holds(Role::Sms) {
+        u.more.join_after_roles = 3;
+        phone.ask_role(Role::Sms);
+        return;
+    }
+    u.more.join_after_roles = 0;
+    phone.log("first open: roles asked, the join next");
+    win.set_screen(screen::FIRST);
+    open_join(win, phone, u);
+}
+
 fn ask_next_role(phone: &dyn AppPhone, f: Flavour) -> bool {
     if f.calls() && !phone.holds(Role::Dialer) {
         phone.ask_role(Role::Dialer);
@@ -3708,7 +3756,8 @@ fn after_join(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui) {
     }
     u.k.opened = true;
     save(phone, u);
-    if needs_roles(phone, u.f) {
+    // the step came before the join already (0.24.6): not again
+    if !u.k.asked_default && needs_roles(phone, u.f) {
         default_step_words(win, u.f);
         win.set_screen(screen::DEFAULT);
     } else {
@@ -3824,6 +3873,11 @@ pub(crate) fn resumed() {
         share_extras(phone);
         // a permission or role given meanwhile: what waited for it goes in
         write_waiting(phone);
+        // back from a role's question asked before a join: the next one, or the join
+        if u.more.join_after_roles >= 2 {
+            join_roles_next(win, phone, u);
+            return;
+        }
         if let Some(Some(place)) = phone.new_opening() {
             if u.k.opened {
                 go_to(win, phone, u, &place);
@@ -4175,6 +4229,11 @@ fn wire(win: &TalkWindow, phone: Rc<dyn AppPhone>, u: Shared) {
             screen::DEFAULT => {
                 s.k.asked_default = true;
                 save(p, &mut s);
+                if s.more.join_after_roles != 0 {
+                    // the roles one after another (each answered as the app comes back), then the join
+                    join_roles_next(&w, p, &mut s);
+                    return;
+                }
                 ask_next_role(p, s.f);
                 reload(&w, p, &mut s);
                 w.set_screen(screen::TABS);
@@ -4196,11 +4255,25 @@ fn wire(win: &TalkWindow, phone: Rc<dyn AppPhone>, u: Shared) {
         }
         s.k.asked_default = true;
         save(p, &mut s);
+        // Not now at the step before a join: the join all the same (what comes down waits for the roles)
+        if s.more.join_after_roles != 0 {
+            s.more.join_after_roles = 0;
+            w.set_screen(screen::FIRST);
+            open_join(&w, p, &s);
+            return;
+        }
         reload(&w, p, &mut s);
         w.set_screen(screen::TABS);
     }));
     win.on_fo_third_pressed(with!(|w, p, s| {
-        // Join Plenty Connect: Plenty Core's one join flow, over first open (Back closes it, back here)
+        // Join Plenty Connect: the default-app step first when it's needed (24 Dec: a join without the roles brought
+        // everything down and wrote nothing), then Plenty Core's one join flow (Back closes it, back here)
+        if !s.k.asked_default && needs_roles(p, s.f) {
+            s.more.join_after_roles = 1;
+            default_step_words(&w, s.f);
+            w.set_screen(screen::DEFAULT);
+            return;
+        }
         open_join(&w, p, &s);
     }));
     win.on_fo_link_pressed(with!(|w, p, s| {
@@ -4501,6 +4574,31 @@ fn wire(win: &TalkWindow, phone: Rc<dyn AppPhone>, u: Shared) {
         let Some(b) = w.get_bubbles().row_data(i as usize) else {
             return;
         };
+        // a scheduled text: Change the time, Send now, Cancel
+        if b.scheduled {
+            let Some(id) = SCHEDULED_SHOWN.with(|v| v.borrow().get(b.key as usize).copied()) else {
+                return;
+            };
+            let rows = vec![
+                menus::MenuChoice::new(
+                    &talk_logic::w("talk_scheduled_change_time"),
+                    &format!("sched_time:{id}"),
+                    false,
+                ),
+                menus::MenuChoice::new(
+                    &talk_logic::w("talk_scheduled_send_now"),
+                    &format!("sched_now:{id}"),
+                    false,
+                ),
+                menus::MenuChoice::new(
+                    &talk_logic::w("talk_scheduled_cancel"),
+                    &format!("sched_cancel:{id}"),
+                    true,
+                ),
+            ];
+            menus::menu(&w, &b.text, rows);
+            return;
+        }
         // a picture message not fetched yet ("Tap to download")
         if let Some((location, transaction)) = s.mms_waiting.get(&b.key).cloned() {
             if p.fetch_mms(&location, &transaction) {

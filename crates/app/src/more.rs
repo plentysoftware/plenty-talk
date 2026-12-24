@@ -29,6 +29,9 @@ pub(crate) struct More {
     pub text_for: Option<String>,
     /// Settings was opened from first open (Join Plenty Connect, Bring in a backup): Back goes back there.
     pub from_first: bool,
+    /// Join Plenty Connect from first open waits for the default-app step (0.24.6, so what comes down can be written
+    /// at once): 1 at the step, 2 the phone role asked, 3 the texting role asked; the join opens after.
+    pub join_after_roles: u8,
     /// A text being forwarded: it goes in the box of the conversation chosen next.
     pub forward: Option<String>,
     /// A picture shared to the app: offered to send in the conversation chosen next.

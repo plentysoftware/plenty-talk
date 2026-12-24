@@ -78,6 +78,12 @@ fn refresh(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui) {
         let which = u.more.list_kind();
         crate::lists::refresh(win, phone, u, &which);
     }
+    // a scheduled text's bubble changed in the open conversation
+    if win.get_screen() == crate::screen::CONVERSATION {
+        if let Some(t) = u.thread.clone() {
+            crate::open_conversation(win, phone, u, t);
+        }
+    }
 }
 
 fn keep(phone: &dyn AppPhone, u: &mut Ui) {
@@ -150,26 +156,76 @@ pub(crate) fn add(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, typed: &st
     });
 }
 
-/// A conversation's clock beside Send (0.20.4: hold Send): the words typed, sent at the day and time picked next.
+/// A conversation's clock beside Send (0.20.4: hold Send; 0.24.6: always there): the words typed, sent at a quick
+/// time (later today, tonight, tomorrow morning) or the day and time picked. Nothing typed yet: it says to type
+/// first.
 pub(crate) fn schedule_draft(win: &TalkWindow, phone: &dyn AppPhone, _u: &mut Ui) {
     let body = win.get_draft().trim().to_string();
     if body.is_empty() {
+        say(win, &w("talk_schedule_type_first"));
         return;
     }
-    let start = (phone.now() / 3_600_000 + 2) * 3_600_000;
-    pick_when(phone, start, move |win, phone, u, at| {
-        u.k.reread(scheduled::FILE);
-        let (thread, numbers) = numbers_now(u);
-        match scheduled::add(&mut u.k, &numbers, thread, &body, at, phone.now()) {
-            Ok(_) => {
-                keep(phone, u);
-                win.set_draft(SharedString::new());
-                let when = crate::lists::when_words(phone, at);
-                say(win, &fill("talk_scheduled_done", &[&when]));
-            }
-            Err(e) => say(win, &e),
+    let quick = scheduled::quick_times(phone.now(), |x| phone.offset(x));
+    let mut items: Vec<crate::MenuItem> = quick
+        .iter()
+        .map(|(key, at)| crate::MenuItem {
+            title: fill(key, &[&hour_words(phone, *at)]).into(),
+            line: SharedString::new(),
+            ticked: false,
+            danger: false,
+        })
+        .collect();
+    items.push(crate::MenuItem {
+        title: w("talk_schedule_pick").into(),
+        line: SharedString::new(),
+        ticked: false,
+        danger: false,
+    });
+    let times: Vec<i64> = quick.iter().map(|(_, at)| *at).collect();
+    crate::open_centred(win, &w("talk_schedule_when"), items, move |picked| {
+        let Some(i) = picked else {
+            return;
+        };
+        match times.get(i).copied() {
+            Some(at) => with_app(move |win, phone, u| schedule_at(win, phone, u, body, at)),
+            None => with_app(move |_win, phone, _u| {
+                let start = (phone.now() / 3_600_000 + 2) * 3_600_000;
+                pick_when(phone, start, move |win, phone, u, at| {
+                    schedule_at(win, phone, u, body, at);
+                });
+            }),
         }
     });
+}
+
+/// "6 pm", "8:30 am": a quick time's hour.
+fn hour_words(phone: &dyn AppPhone, at: i64) -> String {
+    let (_, (h, m)) = scheduled::parts(at, phone.offset(at));
+    let (twelve, half) = (
+        if h % 12 == 0 { 12 } else { h % 12 },
+        if h < 12 { "am" } else { "pm" },
+    );
+    if m == 0 {
+        format!("{twelve} {half}")
+    } else {
+        format!("{twelve}:{m:02} {half}")
+    }
+}
+
+/// The draft kept to go at `at`; the box emptied.
+fn schedule_at(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, body: String, at: i64) {
+    u.k.reread(scheduled::FILE);
+    let (thread, numbers) = numbers_now(u);
+    match scheduled::add(&mut u.k, &numbers, thread, &body, at, phone.now()) {
+        Ok(_) => {
+            keep(phone, u);
+            win.set_draft(SharedString::new());
+            let when = crate::lists::when_words(phone, at);
+            refresh(win, phone, u);
+            say(win, &fill("talk_scheduled_done", &[&when]));
+        }
+        Err(e) => say(win, &e),
+    }
 }
 
 // ---------------------------------------------------------------- pinning from the Pin row's +

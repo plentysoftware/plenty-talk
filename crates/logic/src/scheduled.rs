@@ -236,8 +236,47 @@ pub fn parts(at: i64, offset: i64) -> ((i32, u32, u32), (u32, u32)) {
     )
 }
 
+/// The quick times the schedule sheet offers (0.24.6, Fossify's way): later today at 6 pm while it's before 5 pm,
+/// tonight at 8 pm while it's before 7 pm, and tomorrow at 8 am, each as (words' key, moment).
+pub fn quick_times(now: i64, offset: impl Fn(i64) -> i64) -> Vec<(&'static str, i64)> {
+    let (today, (hour, _)) = parts(now, offset(now));
+    let mut out = Vec::new();
+    if hour < 17 {
+        out.push(("talk_schedule_later_today", moment(today, (18, 0), &offset)));
+    }
+    if hour < 19 {
+        out.push(("talk_schedule_tonight", moment(today, (20, 0), &offset)));
+    }
+    // tomorrow: the day after today's noon (a day of 23 or 25 hours still lands on the next date)
+    let noon = moment(today, (12, 0), &offset);
+    let (tomorrow, _) = parts(noon + 86_400_000, offset(noon + 86_400_000));
+    out.push((
+        "talk_schedule_tomorrow_morning",
+        moment(tomorrow, (8, 0), &offset),
+    ));
+    out
+}
+
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn the_quick_times_are_today_tonight_and_tomorrow_morning() {
+        let aest = |_: i64| 10 * 3_600_000;
+        // 24 Dec 2026, 9:30 am in Sydney (AEST, no summer time here for the test)
+        let now = super::moment((2026, 12, 24), (9, 30), aest);
+        let t = super::quick_times(now, aest);
+        assert_eq!(t.len(), 3);
+        assert_eq!(super::parts(t[0].1, aest(0)), ((2026, 12, 24), (18, 0)));
+        assert_eq!(super::parts(t[1].1, aest(0)), ((2026, 12, 24), (20, 0)));
+        assert_eq!(super::parts(t[2].1, aest(0)), ((2026, 12, 25), (8, 0)));
+        // 7:30 pm: only tomorrow morning; 31 Dec rolls to the new year
+        let late = super::moment((2026, 12, 31), (19, 30), aest);
+        let t = super::quick_times(late, aest);
+        assert_eq!(t.len(), 1);
+        assert_eq!(t[0].0, "talk_schedule_tomorrow_morning");
+        assert_eq!(super::parts(t[0].1, aest(0)), ((2027, 1, 1), (8, 0)));
+    }
+
     use super::*;
 
     fn kept() -> Kept {

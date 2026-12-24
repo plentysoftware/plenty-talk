@@ -925,6 +925,27 @@ fn write_back_counting(
                     }
                     continue;
                 }
+                // only a pin to copy (link_same's [`starred_copy`]): Android's starred on each raw contact, nothing
+                // else touched
+                if let (Some(l), true) = (local, data.get(STAR_ONLY).is_some()) {
+                    let raws: Vec<String> = s
+                        .query(
+                            &Query::new(rows::RAW)
+                                .columns(&["_id"])
+                                .filter("contact_id = ?", &[l.as_str()]),
+                        )
+                        .unwrap_or_default()
+                        .iter()
+                        .filter_map(|r| {
+                            r.get("_id")
+                                .map(|v| v.to_string().trim_matches('"').to_string())
+                        })
+                        .collect();
+                    if !raws.is_empty() && s.batch(&rows::star_ops(&raws, true)).is_some() {
+                        done += 1;
+                    }
+                    continue;
+                }
                 let c = records::contact_from_record(shared, data);
                 let groups = groups.get_or_insert_with(|| {
                     s.query(&rows::groups_query())
@@ -1313,6 +1334,7 @@ pub fn link_same(
     });
     // what this round writes, so a second copy of one thing (two installs sent it) isn't written twice (0.24.6)
     let mut coming: BTreeMap<String, Vec<Vec<String>>> = BTreeMap::new();
+    let mut stars: Vec<Incoming> = Vec::new();
     for ch in new {
         let Incoming::Write { shared, data, .. } = &ch else {
             continue;
@@ -1325,6 +1347,18 @@ pub fn link_same(
                     .map(|(l, _)| l.clone())
             })
         });
+        // a copy found here: a pin (Android's starred) on the copy that came is kept here too (24 Dec: the 9a's
+        // contacts, matched to the 6a's, never took the 6a's pins; the pin wins, as an unpin can't be told from a
+        // phone that never had it)
+        if let Some(local) = &found {
+            if let Some(star) = starred_copy(collection, data, locals.get(local)) {
+                stars.push(Incoming::Write {
+                    shared: shared.clone(),
+                    local: Some(local.clone()),
+                    data: star,
+                });
+            }
+        }
         match found {
             Some(local) if deleting.contains(&local) && !moved.contains(&local) => {
                 ids.link(collection, &local, shared);
@@ -1352,8 +1386,51 @@ pub fn link_same(
         }
     }
     out.retain(|c| !matches!(c, Incoming::Delete(l) if moved.contains(l)));
+    // each local once (the record it goes by now), after anything else that writes it this round
+    for st in stars {
+        let Incoming::Write {
+            local: Some(l),
+            data,
+            ..
+        } = st
+        else {
+            continue;
+        };
+        if out
+            .iter()
+            .any(|c| matches!(c, Incoming::Write { local: Some(x), .. } if *x == l))
+        {
+            continue;
+        }
+        let shared = ids.shared(collection, &l);
+        out.push(Incoming::Write {
+            shared,
+            local: Some(l),
+            data,
+        });
+    }
     out
 }
+
+/// A contact here that isn't pinned, matched to a copy that is: the one here, pinned (what's written to Android).
+fn starred_copy(collection: &str, came: &Value, here: Option<&Value>) -> Option<Value> {
+    if collection != records::CONTACTS {
+        return None;
+    }
+    let here = here?;
+    let on = |v: &Value| v.get("starred").and_then(Value::as_bool).unwrap_or(false);
+    if !on(came) || on(here) {
+        return None;
+    }
+    let mut star = here.clone();
+    let o = star.as_object_mut()?;
+    o.insert("starred".into(), json!(true));
+    o.insert(STAR_ONLY.into(), json!(true));
+    Some(star)
+}
+
+/// Marks a write that only pins a contact here ([`starred_copy`]).
+const STAR_ONLY: &str = "_star_only";
 
 /// Which of the four apps here sends and writes Android's own stores (contacts, calls, texts): the first of
 /// [`talk::flavour::Flavour::HOME_ORDER`] among this app and the others here that are joined (TALK-04, TALK-05). The
@@ -3003,5 +3080,80 @@ mod tests {
         write_back_all(&mut k, &fake);
         assert_eq!(fake.calls.borrow().len(), 2);
         assert_eq!(fake.texts.borrow().len(), 1);
+    }
+
+    #[test]
+    fn a_pin_on_the_copy_that_came_is_kept_here() {
+        // 24 Dec: the 9a's contacts (brought in by hand, no pins) matched to the 6a's pinned ones
+        let mut ids = Ids(BTreeMap::new(), Default::default(), "dev_bbbbbbbb.".into());
+        let mut here = BTreeMap::new();
+        here.insert("7".to_string(), someone("Mum", &["0412 345 678"]));
+        here.insert("8".to_string(), someone("Alex", &["0400 000 001"]));
+        let mut pinned = someone("Mum", &["0412 345 678"]);
+        pinned["starred"] = json!(true);
+        let changes = vec![
+            Incoming::Write {
+                shared: "dev_aaaaaaaa.3".into(),
+                local: None,
+                data: pinned,
+            },
+            // not pinned there: nothing to do
+            Incoming::Write {
+                shared: "dev_aaaaaaaa.4".into(),
+                local: None,
+                data: someone("Alex", &["0400 000 001"]),
+            },
+        ];
+        let left = link_same(&mut ids, records::CONTACTS, &here, changes, &|_| false);
+        assert_eq!(left.len(), 1, "{left:?}");
+        let Incoming::Write { local, data, .. } = &left[0] else {
+            panic!("a write");
+        };
+        assert_eq!(local.as_deref(), Some("7"));
+        assert_eq!(data["starred"], json!(true));
+        assert!(data.get(STAR_ONLY).is_some());
+        // already pinned here: nothing
+        let mut here_pinned = here.clone();
+        here_pinned.insert("7".to_string(), {
+            let mut m = someone("Mum", &["0412 345 678"]);
+            m["starred"] = json!(true);
+            m
+        });
+        let mut again = someone("Mum", &["0412 345 678"]);
+        again["starred"] = json!(true);
+        let left = link_same(
+            &mut ids,
+            records::CONTACTS,
+            &here_pinned,
+            vec![Incoming::Write {
+                shared: "dev_aaaaaaaa.9".into(),
+                local: None,
+                data: again,
+            }],
+            &|_| false,
+        );
+        assert!(left.is_empty());
+    }
+
+    #[test]
+    fn a_pin_goes_up_and_comes_down_as_an_edit() {
+        // a contact pinned on one phone is the record with starred; the other phone writes it with Android's starred
+        let c = talk::records::Contact {
+            given: "Mum".into(),
+            starred: true,
+            ..talk::records::Contact::default()
+        };
+        let record = records::contact_record(&c, false, &[]);
+        assert_eq!(record["starred"], json!(true));
+        let back = records::contact_from_record("dev_aaaaaaaa.3", &record);
+        assert!(back.starred);
+        let ops = rows::update_ops("40", &back, &BTreeMap::new());
+        assert!(ops
+            .iter()
+            .any(|o| o.values.get("starred") == Some(&json!(1))));
+        let ops = rows::insert_ops(&back, &BTreeMap::new());
+        assert!(ops
+            .iter()
+            .any(|o| o.values.get("starred") == Some(&json!(1))));
     }
 }

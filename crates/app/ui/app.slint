@@ -18,7 +18,7 @@ export struct ConvLine { selected: bool, title: string, snippet: string, time: s
 // A contact in Contacts (head: the letter label above it when it starts a letter).
 export struct ContactLine { selected: bool, title: string, line: string, initial: string, colour: color, ink: color, head: string, emergency: bool }
 // A text in a conversation.
-export struct Bubble { text: string, mine: bool, time: string, head: string, reactions: string, picture: image, has-picture: bool, key: int }
+export struct Bubble { text: string, mine: bool, time: string, head: string, reactions: string, picture: image, has-picture: bool, key: int, scheduled: bool }
 // A row on a contact's page: a group label, or a value with its kind and an action. The rows of a group share one
 // card (first and last round its corners, a thin line between rows); `text` puts a round Text button at its end (a
 // number), `switch` draws it as a switch, `on` or off (Emergency contact), `opens` gives it › (it opens a page).
@@ -798,6 +798,8 @@ export component TalkWindow inherits PlentyWindow {
                         max-width: 300px;
                         border-radius: 18px;
                         background: b.mine ? PlentyTheme.bar : root.person-colour.darker(0.5);
+                        // a scheduled text: dimmed until it goes
+                        opacity: b.scheduled ? 0.55 : 1;
                         // a tap: Copy, Forward or Delete (0.20.4's message actions)
                         TouchArea { clicked => { root.bubble-tapped(i); } }
                         VerticalLayout {
@@ -834,8 +836,8 @@ export component TalkWindow inherits PlentyWindow {
             // the + in the light icon colour on the page, never white on white (TF-05); it asks what to add (DB-06)
             if root.can-text: IconButton { icon: @image-url("../../../plenty-core/crates/plenty-ui/ui/icons/plus.svg"); label: root.w-add-picture; tint: PlentyTheme.text; clicked => { root.attach-pressed(); } }
             TextBox { horizontal-stretch: 1; hint: root.draft-hint; text <=> root.draft; }
-            // 0.20.4's hold Send to schedule: a clock beside Send once there's something typed
-            if root.can-text && root.draft != "": IconButton { icon: @image-url("../../../plenty-core/crates/plenty-ui/ui/icons/clock.svg"); label: root.w-schedule; clicked => { root.schedule-pressed(); } }
+            // 0.20.4's hold Send to schedule; 0.24.6: the clock always there (nothing typed yet: it says to type first)
+            if root.can-text: IconButton { icon: @image-url("../../../plenty-core/crates/plenty-ui/ui/icons/clock.svg"); label: root.w-schedule; clicked => { root.schedule-pressed(); } }
             RoundCallButton { icon: @image-url("../../../plenty-core/crates/plenty-ui/ui/icons/send.svg"); label: root.w-send; size: 52px; clicked => { root.send-pressed(); } }
         }
     }

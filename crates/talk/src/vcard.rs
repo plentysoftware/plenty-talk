@@ -425,6 +425,10 @@ fn finish(mut c: Contact, lines: &[Line]) -> Contact {
                 }
             }
             "X-PLENTY-COLOUR" => c.colour = colour::parse_hex(t.trim()).map(colour::hex),
+            // pinned: ours, and the names other contacts apps write it under
+            "X-STARRED" | "X-ANDROID-STARRED" | "X-FAVORITE" => {
+                c.starred = matches!(t.trim().to_ascii_lowercase().as_str(), "1" | "true" | "yes")
+            }
             "RELATED" | "X-RELATION" => c.relation = unescape(&t),
             "IMPP" => {
                 let v = unescape(&t).trim().to_string();
@@ -583,7 +587,11 @@ pub fn write(contacts: &[Contact], surname_first: bool) -> String {
         if let Some(col) = &c.colour {
             lines.push(format!("X-PLENTY-COLOUR:{col}"));
         }
-        lines.extend(c.unknown.iter().cloned());
+        // pinned (Android's starred), so a backup or a shared card keeps it (24 Dec: the 9a's restore lost them)
+        if c.starred {
+            lines.push("X-STARRED:1".into());
+        }
+        lines.extend(c.unknown.iter().filter(|l| !is_star_line(l)).cloned());
         lines.push("END:VCARD".into());
         for l in lines {
             out.push_str(&fold(&l));
@@ -655,10 +663,43 @@ pub fn compact(c: &Contact) -> String {
     out
 }
 
+/// A line that says a contact is pinned, in any of the names [`read`] knows.
+fn is_star_line(line: &str) -> bool {
+    let name = line
+        .split([':', ';'])
+        .next()
+        .unwrap_or("")
+        .to_ascii_uppercase();
+    matches!(
+        name.as_str(),
+        "X-STARRED" | "X-ANDROID-STARRED" | "X-FAVORITE"
+    )
+}
+
 #[cfg(test)]
 #[allow(clippy::indexing_slicing)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_pinned_contact_stays_pinned_through_a_card() {
+        let c = Contact {
+            given: "Mum".into(),
+            starred: true,
+            ..Contact::default()
+        };
+        let card = write(&[c], false);
+        assert!(card.contains("X-STARRED:1"));
+        let back = read(&card);
+        assert!(back[0].starred);
+        assert_eq!(card.matches("X-STARRED").count(), 1);
+        // written again from what was read: still once
+        assert_eq!(write(&back, false).matches("X-STARRED").count(), 1);
+        let not = read("BEGIN:VCARD\nVERSION:3.0\nFN:Sam\nEND:VCARD\n");
+        assert!(!not[0].starred);
+        let other = read("BEGIN:VCARD\nVERSION:3.0\nFN:Sam\nX-ANDROID-STARRED:true\nEND:VCARD\n");
+        assert!(other[0].starred);
+    }
 
     #[test]
     fn compact_card_for_a_qr_code() {
