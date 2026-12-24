@@ -2,15 +2,32 @@
 
 - commit: 2156bb7637fa33e4e11febb5add6c2b8bdb895c6
 - ref: talk-0246
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51598442632
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51605211885
 - pictures: in the run's downloads (14 days)
-- time: 2026-12-24T14:38:29Z
+- time: 2026-12-24T15:08:18Z
 
 ## Errors
 ```
+PROBLEM: tablet: Settings › Your data › Select all: did nothing twice (tapped, then the list moved and tapped again: nothing changed on screen either time; Android's Button) (picture 015.png)
+walk: tablet: Settings › Your data › Select none
+walk: tablet: Settings › Your data › Choose what to import
+walk: tablet: Settings › Your data › Choose what to import
+PROBLEM: tablet: Settings › Your data › Choose what to import: did nothing twice (tapped, then the list moved and tapped again: nothing changed on screen either time; Android's Button) (picture 017.png)
+walk: tablet: Settings › Your data › Transfer between devices
+walk: tablet: Settings › Your data › Transfer between devices
+PROBLEM: tablet: Settings › Your data › Transfer between devices: did nothing twice (tapped, then the list moved and tapped again: nothing changed on screen either time; Android's Button) (picture 018.png)
+walk: tablet: Settings › Your data › What's stored
 ```
 ## End of the log
 ```
+> Task :app:stripPhoneDebugDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libc++_shared.so, libplenty_talk.so. Run with --info option to learn more.
+
+> Task :app:validateSigningPhoneDebug
+> Task :app:writePhoneDebugAppMetadata
+> Task :app:writePhoneDebugSigningConfigVersions
+
+> Task :app:packagePhoneDebug
 There are no .so files available to package in the APK for armeabi-v7a.
 There are no .so files available to package in the APK for arm64-v8a.
 
@@ -91,7 +108,7 @@ There are no .so files available to package in the APK for arm64-v8a.
 > Task :shell:syncDebugLibJars
 > Task :shell:bundleDebugAar
 > Task :shell:assembleDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798120781558.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798123670334.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/plenty-talk/plenty-talk/android/build/reports/problems/problems-report.html
 
@@ -105,30 +122,22 @@ BUILD SUCCESSFUL in 38s
 172 actionable tasks: 172 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
 screenshots allowed (shared_prefs/Prefs.xml)
-walk: tablet: Settings › Other ways to sync
-walk: tablet: Settings › Other ways to sync › Sync with another device, Off
-walk: tablet: Settings › Other ways to sync › Sync with another device, Off › Pair a device
-walk: tablet: Settings › Other ways to sync › Sync through a folder, Off
-walk: tablet: Settings › Other ways to sync › Sync through a folder, Off › Choose folder, None
-walk: tablet: Settings › Other ways to sync › Sync through a folder, Off › Lock the sync files, With the backup password
-walk: tablet: Settings › Backups
-walk: tablet: Settings › Backups › Backup folder, Not chosen
-walk: tablet: Settings › Backups › How often, Off
-walk: tablet: Settings › Backups › Keep, The newest 7
-walk: tablet: Settings › Backups › Password for backups
-walk: tablet: Settings › Backups › Back up now, Never
-walk: tablet: Settings › Contacts
-walk: tablet: Settings › Contacts › Tapping a contact, Opens their page
-walk: tablet: Settings › Contacts › Use nickname first
-walk: tablet: Settings › Contacts › Name to show, First name
-walk: tablet: Settings › Contacts › Import contacts from a file
-walk: tablet: Settings › Contacts › Merge duplicate contacts
-walk: tablet: Settings › Contacts › Show private contacts
-walk: tablet: Settings › Contacts › Start names with surname
-walk: tablet: Settings › Contacts › Format phone numbers
-walk: tablet: Settings › Contacts › Only contacts with numbers
-walk: tablet: Settings › Contacts › Show contact photos
-walk: tablet: Settings › Contacts › Show numbers in the list
-walk: tablet: Settings › Contacts › Emergency contacts
-walk: tablet: Settings › Contacts › Emergency contacts › Your phone's emergency information
+walk: tablet: Settings › Plenty Connect
+walk: tablet: Settings › Plenty Connect › Join Plenty Connect
+walk: tablet: Settings › Your data
+walk: tablet: Settings › Your data › Choose what to export
+walk: tablet: Settings › Your data › Contacts. All 0
+walk: tablet: Settings › Your data › Contacts. None
+walk: tablet: Settings › Your data › Open Contacts
+walk: tablet: Settings › Your data › Select all
+walk: tablet: Settings › Your data › Select all
+PROBLEM: tablet: Settings › Your data › Select all: did nothing twice (tapped, then the list moved and tapped again: nothing changed on screen either time; Android's Button) (picture 015.png)
+walk: tablet: Settings › Your data › Select none
+walk: tablet: Settings › Your data › Choose what to import
+walk: tablet: Settings › Your data › Choose what to import
+PROBLEM: tablet: Settings › Your data › Choose what to import: did nothing twice (tapped, then the list moved and tapped again: nothing changed on screen either time; Android's Button) (picture 017.png)
+walk: tablet: Settings › Your data › Transfer between devices
+walk: tablet: Settings › Your data › Transfer between devices
+PROBLEM: tablet: Settings › Your data › Transfer between devices: did nothing twice (tapped, then the list moved and tapped again: nothing changed on screen either time; Android's Button) (picture 018.png)
+walk: tablet: Settings › Your data › What's stored
 ```
