@@ -342,6 +342,7 @@ pub fn page(f: Flavour, k: &Kept, id: &str) -> Option<Page> {
                     Some("talk_people"),
                     vec![
                         open_row("talk_emergency_contacts", "emergency_contacts"),
+                        open_row("talk_checkin_people", "checkin_people"),
                         Row::Action {
                             title: w("talk_birthdays"),
                             info: Some(w("talk_birthdays_info")),

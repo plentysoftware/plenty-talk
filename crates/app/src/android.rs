@@ -2225,6 +2225,16 @@ fn mark_read(p: &ShellPhone, address: &str) {
 /// A notification's button: the missed-call notification's Call back and Text, and a new text's Reply (the words
 /// typed come after the id, on a new line), Copy the code and Mark as read.
 fn notification_hook(action: &str, note: i32, p: &ShellPhone) {
+    // It's been a while's Later: a day from now (0.24.7)
+    if let Some(digits) = action.strip_prefix("checkin_later:") {
+        let _ = plenty_shell::notify::cancel(p, note);
+        let mut k = kept(p);
+        if talk_logic::checkin::later(&mut k, digits, now()) {
+            let _ = k.save();
+        }
+        plan_texts(p, &talk_logic::scheduled::plan(&k));
+        return;
+    }
     if let Some(rest) = action.strip_prefix("reply:") {
         let (to, words) = rest.split_once('\n').unwrap_or((rest, ""));
         let words = words.trim();
@@ -2319,6 +2329,11 @@ fn android_main(app: slint::android::AndroidApp) {
 fn opening(p: &ShellPhone) -> Option<String> {
     use plenty_shell::widget::{opened_at, opened_link, opened_text};
     if let Some(at) = opened_at(p, &[]) {
+        // It's been a while's Call or Message: its notice goes, then the dialpad or the conversation
+        if let Some((digits, place)) = at.strip_prefix("checkin:").and_then(|r| r.split_once('|')) {
+            let _ = plenty_shell::notify::cancel(p, checkin_note(digits));
+            return Some(place.to_string());
+        }
         return Some(at);
     }
     if let Some(l) = opened_link(p, "plentyconnect") {
@@ -2341,9 +2356,10 @@ fn opening(p: &ShellPhone) -> Option<String> {
     opened_text(p).map(|t| format!("share:{t}"))
 }
 
-/// Sets every scheduled text as a quiet reminder (nothing shows; the hook below sends it).
+/// Sets every scheduled text as a quiet reminder (nothing shows; the hook below sends it), and every "It's been a
+/// while" this phone reminds of (0.24.7), in one plan (a plan replaces every reminder set before).
 fn plan_texts(p: &ShellPhone, plan: &[(String, i64)]) {
-    let list: Vec<plenty_shell::remind::Reminder> = plan
+    let mut list: Vec<plenty_shell::remind::Reminder> = plan
         .iter()
         .map(|(id, at)| {
             let mut r = plenty_shell::remind::Reminder::new(id, *at, 0);
@@ -2351,9 +2367,126 @@ fn plan_texts(p: &ShellPhone, plan: &[(String, i64)]) {
             r
         })
         .collect();
+    list.extend(checkin_reminders(p));
     if plenty_shell::remind::plan(p, &list).is_err() {
         p.log("scheduled texts: couldn't be set");
     }
+}
+
+/// The channel the check-in reminders show on.
+const CHECKIN_CHANNEL: &str = "talk_checkin";
+
+/// The newest call or text with someone by their last nine digits (0 for none): this phone's call log and texts.
+fn last_touch(p: &ShellPhone, digits: &str) -> i64 {
+    if digits.is_empty() {
+        return 0;
+    }
+    let like = format!("%{digits}");
+    let newest = |uri: &str, column: &str, when: &str| {
+        let q = Query::new(uri)
+            .columns(&[when])
+            .filter(&format!("{column} LIKE ?"), &[like.as_str()])
+            .order(&format!("{when} DESC"))
+            .max(1);
+        rows::query(p, &q)
+            .and_then(|r| {
+                r.first().and_then(|r| r.get(when)).and_then(|v| {
+                    v.as_i64()
+                        .or_else(|| v.as_str().and_then(|t| t.parse().ok()))
+                })
+            })
+            .unwrap_or(0)
+    };
+    newest("content://call_log/calls", "number", "date").max(newest(
+        plenty_shell::texting::address::SMS,
+        "address",
+        "date",
+    ))
+}
+
+/// "It's been a while. Check in on Mum", with Call, Message and Later, for each check-in this phone reminds of.
+fn checkin_reminders(p: &ShellPhone) -> Vec<plenty_shell::remind::Reminder> {
+    let mut k = kept(p);
+    let me = talk_logic::checkin::me(&mut k, now());
+    let zone = plenty_shell::zone::PhoneZone::new(p);
+    let offset = |x: i64| zone.offset(x);
+    let plan = talk_logic::checkin::plan(&k, &me, &|d| last_touch(p, d), &offset);
+    if plan.is_empty() {
+        return Vec::new();
+    }
+    let _ = plenty_shell::notify::channel(p, CHECKIN_CHANNEL, &w("talk_checkin_channel"), true);
+    let f = flavour(p);
+    plan.into_iter()
+        .filter_map(|(id, at, digits)| {
+            let c = talk_logic::checkin::of(&k, &digits)?;
+            let mut r = plenty_shell::remind::Reminder::new(&id, at, checkin_note(&digits));
+            r.channel = CHECKIN_CHANNEL.into();
+            r.title = w("talk_checkin");
+            r.text = fill("talk_checkin_text", &[&c.name]);
+            if f.calls() {
+                r.buttons.push(plenty_shell::remind::Button::opens(
+                    &format!("checkin_call:{digits}"),
+                    &w("talk_call"),
+                    &format!("checkin:{digits}|dial:{}", checkin_number(p, &digits)),
+                ));
+            }
+            if f.texting() {
+                r.buttons.push(plenty_shell::remind::Button::opens(
+                    &format!("checkin_text:{digits}"),
+                    &w("talk_message"),
+                    &format!("checkin:{digits}|text:{}", checkin_number(p, &digits)),
+                ));
+            }
+            r.buttons.push(plenty_shell::remind::Button::new(
+                &format!("checkin_later:{digits}"),
+                &w("talk_checkin_later"),
+            ));
+            Some(r)
+        })
+        .collect()
+}
+
+/// A check-in's notification number (one per person, apart from the app's others).
+fn checkin_note(digits: &str) -> i32 {
+    let n: i64 = digits.parse().unwrap_or(0);
+    7_000_000 + i32::try_from(n.rem_euclid(1_000_000)).unwrap_or(0)
+}
+
+/// The number to call or text for someone by their digits: the one in the contacts, else the digits.
+fn checkin_number(p: &ShellPhone, digits: &str) -> String {
+    let like = format!("%{digits}");
+    let q = Query::new("content://com.android.contacts/data/phones")
+        .columns(&["data1"])
+        .filter("data1 LIKE ?", &[like.as_str()])
+        .max(5);
+    rows::query(p, &q)
+        .unwrap_or_default()
+        .iter()
+        .filter_map(|r| r.get("data1").and_then(serde_json::Value::as_str))
+        .find(|n| talk::numbers::digits(n) == digits)
+        .map_or_else(|| digits.to_string(), str::to_string)
+}
+
+/// A check-in's reminder showed: the clock starts again, or, when they've been in touch since it was planned, it's
+/// taken away again. The next ones planned.
+fn checkin_shown(p: &ShellPhone, digits: &str) {
+    let mut k = kept(p);
+    let Some(c) = talk_logic::checkin::of(&k, digits) else {
+        let _ = plenty_shell::notify::cancel(p, checkin_note(digits));
+        return;
+    };
+    let zone = plenty_shell::zone::PhoneZone::new(p);
+    let offset = |x: i64| zone.offset(x);
+    let touch = last_touch(p, digits);
+    if !talk_logic::checkin::is_due(&c, touch, now(), &offset) {
+        let _ = plenty_shell::notify::cancel(p, checkin_note(digits));
+        p.log("checkin: in touch since, not shown");
+    } else {
+        talk_logic::checkin::reminded(&mut k, digits, now());
+        let _ = k.save();
+        p.log("checkin: reminded");
+    }
+    plan_texts(p, &talk_logic::scheduled::plan(&k));
 }
 
 /// A scheduled text came due (or came due while the phone was off): it's sent, as 0.20.4 sent it.
@@ -2363,6 +2496,10 @@ fn reminder_hook(e: &plenty_shell::remind::Event, p: &ShellPhone) {
         R::Shown { id } | R::Late { id, .. } | R::Missed { id, .. } => id,
         _ => return,
     };
+    if let Some(digits) = talk_logic::checkin::digits_of_reminder(id) {
+        checkin_shown(p, digits);
+        return;
+    }
     let Some(sid) = talk_logic::scheduled::id_of(id) else {
         return;
     };
