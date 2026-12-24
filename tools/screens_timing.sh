@@ -79,17 +79,26 @@ done
 cold_m="$(printf '%s\n' "${cold[@]}" | median)"
 warm_m="$(printf '%s\n' "${warm[@]}" | median)"
 
-# tab switches: each tab at the bottom, three rounds
-adb shell uiautomator dump /sdcard/tabs.xml >/dev/null
-dump="$(adb shell cat /sdcard/tabs.xml)"
+# tab switches: each tab at the bottom, three rounds. The tabs are found by their names in Android's accessibility
+# tree (uiautomator); a dump without them is taken again (3 at most, 2 s apart: an emulator's dump can come back
+# empty), and if none has them the check fails with what each dump and the top activity showed. The times and limits
+# don't change.
 tab_rows=""
-for tab in Calls Messages Contacts; do
-  b="$(tr '>' '\n' <<<"$dump" | grep -F "content-desc=\"$tab\"" | tail -1 | grep -o 'bounds="[^"]*"' | grep -o '[0-9]\+' | tr '\n' ' ' || true)"
-  [ -z "$b" ] && continue
-  read -r x1 y1 x2 y2 <<<"$b"
-  echo "$tab at $(( (x1 + x2) / 2 )),$(( (y1 + y2) / 2 ))"
-  eval "pos_$tab='$(( (x1 + x2) / 2 )) $(( (y1 + y2) / 2 ))'"
-  tab_rows="$tab_rows $tab"
+for look in 1 2 3; do
+  adb shell uiautomator dump /sdcard/tabs.xml >/dev/null 2>&1 || true
+  dump="$(adb shell cat /sdcard/tabs.xml 2>/dev/null || true)"
+  for tab in Calls Messages Contacts; do
+    b="$(tr '>' '\n' <<<"$dump" | grep -F "content-desc=\"$tab\"" | tail -1 | grep -o 'bounds="[^"]*"' | grep -o '[0-9]\+' | tr '\n' ' ' || true)"
+    [ -z "$b" ] && continue
+    read -r x1 y1 x2 y2 <<<"$b"
+    echo "$tab at $(( (x1 + x2) / 2 )),$(( (y1 + y2) / 2 ))"
+    eval "pos_$tab='$(( (x1 + x2) / 2 )) $(( (y1 + y2) / 2 ))'"
+    tab_rows="$tab_rows $tab"
+  done
+  [ -n "$tab_rows" ] && break
+  echo "look $look: no tabs in the dump ($(wc -c <<<"$dump") bytes); in front: $(adb shell dumpsys activity activities | grep -m1 topResumedActivity | tr -s ' ')"
+  grep -o 'content-desc="[^"]*"\|text="[^"]*"' <<<"$dump" | grep -v '=""' | head -25 | sed 's/^/  /' || true
+  sleep 2
 done
 [ -z "$tab_rows" ] && { echo "no tabs found at the bottom"; exit 1; }
 # the app opens on its first tab: start from the next one, so every tap changes the tab
