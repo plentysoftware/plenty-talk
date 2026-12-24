@@ -1,27 +1,26 @@
 # screens-talk-0246-phone-tablet: failure
 
-- commit: 8552c1ed6f630ae60e966c4ea2e40bf7aeb3f267
+- commit: 4a1662c0f5c35a2ecd4bed68453e37a3504ffce9
 - ref: talk-0246
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51616309650
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51654796709
 - pictures: in the run's downloads (14 days)
-- time: 2026-12-24T18:00:48Z
+- time: 2026-12-24T20:21:37Z
 
 ## Errors
 ```
-PROBLEM: tablet: Settings › Your data › Select all: did nothing twice (tapped, then the list moved and tapped again: nothing changed on screen either time; Android's Button) (picture 016.png)
-walk: tablet: Settings › Your data › Select none
-walk: tablet: Settings › Your data › Export
-walk: tablet: Settings › Your data › Choose what to import
-walk: tablet: Settings › Your data › Transfer between devices
---
-Every problem found (1, each printed as PROBLEM when found):
-  1. tablet: Settings › Your data › Select all: did nothing twice (tapped, then the list moved and tapped again: nothing changed on screen either time; Android's Button) (picture 016.png)
-=== shard 2 of 2
-    Building x86_64 (x86_64-linux-android)
-    Updating crates.io index
 ```
 ## End of the log
 ```
+> Task :app:compileTalkDebugJavaWithJavac
+> Task :app:generateTalkDebugAssets UP-TO-DATE
+> Task :app:mergeTalkDebugAssets
+> Task :app:compressTalkDebugAssets
+> Task :app:generateTalkDebugGlobalSynthetics
+> Task :app:checkTalkDebugDuplicateClasses
+> Task :app:desugarTalkDebugFileDependencies
+> Task :app:mergeExtDexTalkDebug
+> Task :app:mergeLibDexTalkDebug
+> Task :app:checkTalkDebugAarMetadata
 > Task :app:mapTalkDebugSourceSetPaths
 > Task :app:compileTalkDebugNavigationResources
 > Task :app:mergeTalkDebugResources
@@ -77,7 +76,7 @@ There are no .so files available to package in the APK for arm64-v8a.
 > Task :shell:syncDebugLibJars
 > Task :shell:bundleDebugAar
 > Task :shell:assembleDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798127026408.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798141492903.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/plenty-talk/plenty-talk/android/build/reports/problems/problems-report.html
 
@@ -87,7 +86,7 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 48s
+BUILD SUCCESSFUL in 37s
 172 actionable tasks: 172 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
 screenshots allowed (shared_prefs/Prefs.xml)
@@ -132,14 +131,4 @@ walk: tablet: Settings › Language and region
 walk: tablet: Settings › Language and region › Language, English
 walk: tablet: Settings › Language and region › Region, As the phone: Australia
 walk: tablet: Settings › Privacy and security
-walk: tablet: Settings › Privacy and security › App lock, Off
-walk: tablet: Settings › Privacy and security › Hide from screenshots
-walk: tablet: Settings › About
-walk: tablet: Settings › About › App version, 0.24.6
-walk: tablet: Settings › About › Core version, 0.34.6
-walk: tablet: Settings › About › Made by, Plenty Software
-walk: tablet: Settings › About › What's new
-walk: tablet: Settings › About › Privacy
-looks at the screen: 987; shard 2 of 2 walked 10 of the 21 top-level Settings rows it saw
-49 screenshots, 0 problems: out/report.md
 ```
