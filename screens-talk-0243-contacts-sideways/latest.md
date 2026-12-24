@@ -1,50 +1,16 @@
-# screens-talk-0243-contacts-sideways: failure
+# screens-talk-0243-contacts-sideways: success
 
 - commit: 9f7ca8d60003718622cc72d99acb188b8e2e8750
 - ref: talk-0243
 - run: https://github.com/plentysoftware/plenty-talk/actions/runs/51474819885
 - pictures: in the run's downloads (14 days)
-- time: 2026-12-24T02:09:22Z
+- time: 2026-12-24T04:36:11Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
-> Task :app:mergeTalkDebugNativeDebugMetadata NO-SOURCE
-> Task :app:generateTalkDebugResValues
-> Task :app:generateTalkDebugResources
-> Task :app:packageTalkDebugResources
-> Task :app:processTalkDebugNavigationResources
-> Task :app:parseTalkDebugLocalResources
-> Task :app:generateTalkDebugRFile
-> Task :app:compileTalkDebugKotlin NO-SOURCE
-> Task :app:javaPreCompileTalkDebug
-> Task :app:compileTalkDebugJavaWithJavac
-> Task :app:generateTalkDebugAssets UP-TO-DATE
-> Task :app:mergeTalkDebugAssets
-> Task :app:compressTalkDebugAssets
-> Task :app:generateTalkDebugGlobalSynthetics
-> Task :app:checkTalkDebugDuplicateClasses
-> Task :app:desugarTalkDebugFileDependencies
-> Task :app:mergeExtDexTalkDebug
-> Task :app:mergeLibDexTalkDebug
-> Task :app:checkTalkDebugAarMetadata
-> Task :app:mapTalkDebugSourceSetPaths
-> Task :app:compileTalkDebugNavigationResources
-> Task :app:mergeTalkDebugResources
-> Task :app:createTalkDebugCompatibleScreenManifests
-> Task :app:extractDeepLinksTalkDebug
-
-> Task :app:processTalkDebugMainManifest
-/home/runner/work/plenty-talk/plenty-talk/android/app/src/talk/AndroidManifest.xml:30:5-75 Warning:
-	Element uses-permission#android.permission.READ_PHONE_STATE at AndroidManifest.xml:30:5-75 duplicated with element declared at AndroidManifest.xml:6:5-75
-/home/runner/work/plenty-talk/plenty-talk/android/app/src/main/AndroidManifest.xml:40:9-42 Warning:
-	android:extractNativeLibs should not be specified in this source AndroidManifest.xml file. See https://d.android.com/guide/topics/manifest/application-element#extractNativeLibs for more information.
-The AGP Upgrade Assistant can remove the attribute from the AndroidManifest.xml file and update the build file accordingly. See https://d.android.com/studio/build/agp-upgrade-assistant for more information.
-
-> Task :app:processTalkDebugManifest
-/home/runner/work/plenty-talk/plenty-talk/android/app/build/intermediates/merged_manifest/talkDebug/processTalkDebugMainManifest/AndroidManifest.xml:17:5-75 Warning:
 	Element uses-permission#android.permission.READ_PHONE_STATE at AndroidManifest.xml:17:5-75 duplicated with element declared at AndroidManifest.xml:16:5-75
 /home/runner/work/plenty-talk/plenty-talk/android/app/build/intermediates/merged_manifest/talkDebug/processTalkDebugMainManifest/AndroidManifest.xml:17:5-75 Warning:
 	Element uses-permission#android.permission.READ_PHONE_STATE at AndroidManifest.xml:17:5-75 duplicated with element declared at AndroidManifest.xml:16:5-75
@@ -131,4 +97,38 @@ walk: sideways: Settings › Accounts
 walk: sideways: Settings › Accounts › This phone, 0 shown
 walk: sideways: Settings › Accounts › This phone, Hidden
 walk: sideways: Settings › Accounts › New contacts go to, This phone
+walk: sideways: Settings › Permissions
+walk: sideways: Settings › Permissions › Contacts, Not allowed
+walk: sideways: Settings › Permissions › Notifications, Allowed
+walk: sideways: Settings › Permissions › App permissions
+walk: sideways: Settings › Accessibility
+walk: sideways: Settings › Accessibility › Text size, Normal
+walk: sideways: Settings › Accessibility › Bold text. Heavier letters everywhere, easier to read.
+walk: sideways: Settings › Accessibility › Bold text
+walk: sideways: Settings › Accessibility › High contrast
+walk: sideways: Settings › Accessibility › Easier reading spacing. More space between letters and lines. Can help with dyslexia.
+walk: sideways: Settings › Accessibility › Easier reading spacing
+walk: sideways: Settings › Accessibility › Show ticks on switches
+walk: sideways: Settings › Accessibility › Bigger buttons. Every button, tab and row at least finger-sized.
+walk: sideways: Settings › Accessibility › Bigger buttons
+walk: sideways: Settings › Accessibility › No swiping. Nothing happens by swiping; use the buttons instead.
+walk: sideways: Settings › Accessibility › No swiping
+walk: sideways: Settings › Accessibility › Less motion
+walk: sideways: Settings › Accessibility › Messages stay longer. Short messages at the bottom of the screen stay longer.
+walk: sideways: Settings › Accessibility › Messages stay longer
+walk: sideways: Settings › Accessibility › Phone's accessibility settings
+walk: sideways: Settings › Format
+walk: sideways: Settings › Format › Date format, Region default: 24/12/2026
+walk: sideways: Settings › Format › Time format, Region default: 12-hour
+walk: sideways: Settings › Help
+walk: sideways: Settings › Help › How do I make Talk my phone and texting app?
+walk: sideways: Settings › Help › Where are my calls, texts and contacts?
+walk: sideways: Settings › Help › Is it really free? What's the catch?
+walk: sideways: Settings › Help › Do I need a server or an account?
+walk: sideways: Settings › Help › How do I keep my things safe?
+walk: sideways: Settings › Help › How do I get updates?
+walk: sideways: Settings › Help › More help on the web
+walk: sideways: Settings › Plenty Software
+looks at the screen: 1399; shard 2 of 2 walked 9 of the 18 top-level Settings rows it saw
+60 screenshots, 0 problems: out/report.md
 ```
