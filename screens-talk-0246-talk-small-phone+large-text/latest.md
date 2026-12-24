@@ -1,78 +1,16 @@
-# screens-talk-0246-talk-small-phone+large-text: failure
+# screens-talk-0246-talk-small-phone+large-text: success
 
-- commit: 57a586de38716b1b003e1ecb14c4b12c3c2cd6cb
+- commit: 93f5f72cf14908912a6cda034a8c6e31d6915c8b
 - ref: talk-0246
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51659933680
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51663101941
 - pictures: in the run's downloads (14 days)
-- time: 2026-12-24T20:40:13Z
+- time: 2026-12-24T22:53:14Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
-> Task :app:compilePhoneDebugNavigationResources
-> Task :app:mergePhoneDebugResources
-> Task :app:createPhoneDebugCompatibleScreenManifests
-> Task :app:extractDeepLinksPhoneDebug
-
-> Task :app:processPhoneDebugMainManifest
-/home/runner/work/plenty-talk/plenty-talk/android/app/src/main/AndroidManifest.xml:40:9-42 Warning:
-	android:extractNativeLibs should not be specified in this source AndroidManifest.xml file. See https://d.android.com/guide/topics/manifest/application-element#extractNativeLibs for more information.
-The AGP Upgrade Assistant can remove the attribute from the AndroidManifest.xml file and update the build file accordingly. See https://d.android.com/studio/build/agp-upgrade-assistant for more information.
-
-> Task :app:processPhoneDebugManifest
-> Task :app:processPhoneDebugManifestForPackage
-> Task :app:processPhoneDebugResources
-> Task :app:dexBuilderPhoneDebug
-> Task :app:mergeProjectDexPhoneDebug
-> Task :app:mergePhoneDebugJniLibFolders
-> Task :app:mergePhoneDebugNativeLibs
-
-> Task :app:stripPhoneDebugDebugSymbols
-Unable to strip the following libraries, packaging them as they are: libc++_shared.so, libplenty_talk.so. Run with --info option to learn more.
-
-> Task :app:validateSigningPhoneDebug
-> Task :app:writePhoneDebugAppMetadata
-> Task :app:writePhoneDebugSigningConfigVersions
-
-> Task :app:packagePhoneDebug
-There are no .so files available to package in the APK for armeabi-v7a.
-There are no .so files available to package in the APK for arm64-v8a.
-
-> Task :app:createPhoneDebugApkListingFileRedirect
-> Task :app:assemblePhoneDebug
-> Task :app:preTalkDebugBuild UP-TO-DATE
-> Task :app:mergeTalkDebugNativeDebugMetadata NO-SOURCE
-> Task :app:generateTalkDebugResValues
-> Task :app:generateTalkDebugResources
-> Task :app:packageTalkDebugResources
-> Task :app:processTalkDebugNavigationResources
-> Task :app:parseTalkDebugLocalResources
-> Task :app:generateTalkDebugRFile
-> Task :app:compileTalkDebugKotlin NO-SOURCE
-> Task :app:javaPreCompileTalkDebug
-> Task :app:compileTalkDebugJavaWithJavac
-> Task :app:generateTalkDebugAssets UP-TO-DATE
-> Task :app:mergeTalkDebugAssets
-> Task :app:compressTalkDebugAssets
-> Task :app:generateTalkDebugGlobalSynthetics
-> Task :app:checkTalkDebugDuplicateClasses
-> Task :app:desugarTalkDebugFileDependencies
-> Task :app:mergeExtDexTalkDebug
-> Task :app:mergeLibDexTalkDebug
-> Task :app:checkTalkDebugAarMetadata
-> Task :app:mapTalkDebugSourceSetPaths
-> Task :app:compileTalkDebugNavigationResources
-> Task :app:mergeTalkDebugResources
-> Task :app:createTalkDebugCompatibleScreenManifests
-> Task :app:extractDeepLinksTalkDebug
-
-> Task :app:processTalkDebugMainManifest
-/home/runner/work/plenty-talk/plenty-talk/android/app/src/talk/AndroidManifest.xml:30:5-75 Warning:
-	Element uses-permission#android.permission.READ_PHONE_STATE at AndroidManifest.xml:30:5-75 duplicated with element declared at AndroidManifest.xml:6:5-75
-/home/runner/work/plenty-talk/plenty-talk/android/app/src/main/AndroidManifest.xml:40:9-42 Warning:
-	android:extractNativeLibs should not be specified in this source AndroidManifest.xml file. See https://d.android.com/guide/topics/manifest/application-element#extractNativeLibs for more information.
 The AGP Upgrade Assistant can remove the attribute from the AndroidManifest.xml file and update the build file accordingly. See https://d.android.com/studio/build/agp-upgrade-assistant for more information.
 
 > Task :app:processTalkDebugManifest
@@ -117,7 +55,7 @@ There are no .so files available to package in the APK for arm64-v8a.
 > Task :shell:syncDebugLibJars
 > Task :shell:bundleDebugAar
 > Task :shell:assembleDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798144402188.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798145364946.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/plenty-talk/plenty-talk/android/build/reports/problems/problems-report.html
 
@@ -127,8 +65,70 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 34s
+BUILD SUCCESSFUL in 31s
 172 actionable tasks: 172 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
 screenshots allowed (shared_prefs/Prefs.xml)
+walk: small-phone+large-text: Settings › Your data
+walk: small-phone+large-text: Settings › Your data › Choose what to export
+walk: small-phone+large-text: Settings › Your data › Choose what to import
+walk: small-phone+large-text: Settings › Your data › Transfer between devices
+walk: small-phone+large-text: Settings › Your data › Transfer between devices › Save to a folder
+walk: small-phone+large-text: Settings › Your data › Transfer between devices › Share
+walk: small-phone+large-text: Settings › Your data › Transfer between devices › Send to a device nearby
+walk: small-phone+large-text: Settings › Your data › Transfer between devices › From a file
+walk: small-phone+large-text: Settings › Your data › What's stored
+walk: small-phone+large-text: Settings › Tabs
+walk: small-phone+large-text: Settings › Tabs › Show the Calls tab
+walk: small-phone+large-text: Settings › Tabs › Show the Messages tab
+walk: small-phone+large-text: Settings › Tabs › Show the Contacts tab
+walk: small-phone+large-text: Settings › Tabs › Open on, The tab used last
+walk: small-phone+large-text: Settings › Messages
+walk: small-phone+large-text: Settings › Messages › Show character count
+walk: small-phone+large-text: Settings › Messages › Use simple characters
+walk: small-phone+large-text: Settings › Messages › Enter key sends
+walk: small-phone+large-text: Settings › Messages › Delivery reports
+walk: small-phone+large-text: Settings › Messages › Send long texts as picture messages
+walk: small-phone+large-text: Settings › Messages › Send group texts as picture messages
+walk: small-phone+large-text: Settings › Messages › As big as my carrier allows
+walk: small-phone+large-text: Settings › Messages › Message preview, None
+walk: small-phone+large-text: Settings › Messages › On the lock screen, Everything (as the phone's own setting allows)
+walk: small-phone+large-text: Settings › Messages › Copy button for codes
+walk: small-phone+large-text: Settings › Messages › Tidy away codes after a day
+walk: small-phone+large-text: Settings › Messages › Offer quick replies
+walk: small-phone+large-text: Settings › Messages › Quick replies
+walk: small-phone+large-text: Settings › Messages › Quick replies › Add
+walk: small-phone+large-text: Settings › Messages › Quick replies › On my way,
+walk: small-phone+large-text: Settings › Messages › Quick replies › Move down
+walk: small-phone+large-text: Settings › Messages › Quick replies › Running late, be there soon,
+walk: small-phone+large-text: Settings › Messages › Quick replies › Move up
+walk: small-phone+large-text: Settings › Messages › Quick replies › Sounds good,
+walk: small-phone+large-text: Settings › Messages › Quick replies › Thanks!,
+walk: small-phone+large-text: Settings › Messages › Archived conversations
+walk: small-phone+large-text: Settings › Messages › Keep chats archived
+walk: small-phone+large-text: Settings › Messages › Use the recycle bin
+walk: small-phone+large-text: Settings › Accounts
+walk: small-phone+large-text: Settings › Accounts › This phone, 0 shown
+walk: small-phone+large-text: Settings › Accounts › This phone, Hidden
+walk: small-phone+large-text: Settings › Accounts › New contacts go to, This phone
+walk: small-phone+large-text: Settings › Make it yours
+walk: small-phone+large-text: Settings › Make it yours › Theme, True black
+walk: small-phone+large-text: Settings › Make it yours › App colour
+walk: small-phone+large-text: Settings › Make it yours › Accent
+walk: small-phone+large-text: Settings › Make it yours › Same colours in every Plenty app
+walk: small-phone+large-text: Settings › Make it yours › Style, Plenty
+walk: small-phone+large-text: Settings › Make it yours › Corners, Round
+walk: small-phone+large-text: Settings › Make it yours › Spacing, Normal
+walk: small-phone+large-text: Settings › Make it yours › Names under the tabs, Always
+walk: small-phone+large-text: Settings › Format
+walk: small-phone+large-text: Settings › Format › Date format, Region default: 24/12/2026
+walk: small-phone+large-text: Settings › Format › Time format, Region default: 12-hour
+walk: small-phone+large-text: Settings › About
+walk: small-phone+large-text: Settings › About › App version, 0.24.6
+walk: small-phone+large-text: Settings › About › Core version, 0.34.6
+walk: small-phone+large-text: Settings › About › Made by, Plenty Software
+walk: small-phone+large-text: Settings › About › What's new
+walk: small-phone+large-text: Settings › About › Privacy
+looks at the screen: 1297; shard 3 of 3 walked 7 of the 22 top-level Settings rows it saw
+63 screenshots, 0 problems: out/report.md
 ```
