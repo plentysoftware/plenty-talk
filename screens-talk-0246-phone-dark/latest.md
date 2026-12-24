@@ -2,17 +2,12 @@
 
 - commit: 2156bb7637fa33e4e11febb5add6c2b8bdb895c6
 - ref: talk-0246
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51605211885
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51610711563
 - pictures: in the run's downloads (14 days)
-- time: 2026-12-24T15:04:11Z
+- time: 2026-12-24T15:27:47Z
 
 ## Errors
 ```
-PROBLEM: dark: Settings › Your data › Select all: did nothing twice (tapped, then the list moved and tapped again: nothing changed on screen either time; Android's Button) (picture 016.png)
-walk: dark: Settings › Your data › Select none
-walk: dark: Settings › Your data › Export
-=== shard 2 of 2
-    Building x86_64 (x86_64-linux-android)
 ```
 ## End of the log
 ```
@@ -116,7 +111,7 @@ There are no .so files available to package in the APK for arm64-v8a.
 > Task :shell:syncDebugLibJars
 > Task :shell:bundleDebugAar
 > Task :shell:assembleDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798123670334.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798125186807.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/plenty-talk/plenty-talk/android/build/reports/problems/problems-report.html
 
@@ -126,14 +121,14 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 38s
+BUILD SUCCESSFUL in 46s
 172 actionable tasks: 172 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
 screenshots allowed (shared_prefs/Prefs.xml)
-walk: dark: Settings › Other ways to sync
-walk: dark: Settings › Other ways to sync › Sync with another device, Off
-walk: dark: Settings › Other ways to sync › Sync with another device, Off › Pair a device
-walk: dark: Settings › Other ways to sync › Sync through a folder, Off
-walk: dark: Settings › Other ways to sync › Sync through a folder, Off › Choose folder, None
-walk: dark: Settings › Other ways to sync › Sync through a folder, Off › Lock the sync files, With the backup password
+walk: dark: Settings › Plenty Connect
+walk: dark: Settings › Plenty Connect › Join Plenty Connect
+walk: dark: Settings › Your data
+walk: dark: Settings › Your data › Choose what to export
+walk: dark: Settings › Your data › Contacts. All 0
+walk: dark: Settings › Your data › Contacts. None
 ```
