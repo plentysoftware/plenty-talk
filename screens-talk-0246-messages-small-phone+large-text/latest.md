@@ -1,16 +1,55 @@
 # screens-talk-0246-messages-small-phone+large-text: failure
 
-- commit: 4a1662c0f5c35a2ecd4bed68453e37a3504ffce9
+- commit: 57a586de38716b1b003e1ecb14c4b12c3c2cd6cb
 - ref: talk-0246
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51654796709
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51659933680
 - pictures: in the run's downloads (14 days)
-- time: 2026-12-24T20:24:52Z
+- time: 2026-12-24T20:45:19Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
+> Task :app:compilePhoneDebugNavigationResources
+> Task :app:mergePhoneDebugResources
+> Task :app:createPhoneDebugCompatibleScreenManifests
+> Task :app:extractDeepLinksPhoneDebug
+
+> Task :app:processPhoneDebugMainManifest
+/home/runner/work/plenty-talk/plenty-talk/android/app/src/main/AndroidManifest.xml:40:9-42 Warning:
+	android:extractNativeLibs should not be specified in this source AndroidManifest.xml file. See https://d.android.com/guide/topics/manifest/application-element#extractNativeLibs for more information.
+The AGP Upgrade Assistant can remove the attribute from the AndroidManifest.xml file and update the build file accordingly. See https://d.android.com/studio/build/agp-upgrade-assistant for more information.
+
+> Task :app:processPhoneDebugManifest
+> Task :app:processPhoneDebugManifestForPackage
+> Task :app:processPhoneDebugResources
+> Task :app:dexBuilderPhoneDebug
+> Task :app:mergeProjectDexPhoneDebug
+> Task :app:mergePhoneDebugJniLibFolders
+> Task :app:mergePhoneDebugNativeLibs
+
+> Task :app:stripPhoneDebugDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libc++_shared.so, libplenty_talk.so. Run with --info option to learn more.
+
+> Task :app:validateSigningPhoneDebug
+> Task :app:writePhoneDebugAppMetadata
+> Task :app:writePhoneDebugSigningConfigVersions
+
+> Task :app:packagePhoneDebug
+There are no .so files available to package in the APK for armeabi-v7a.
+There are no .so files available to package in the APK for arm64-v8a.
+
+> Task :app:createPhoneDebugApkListingFileRedirect
+> Task :app:assemblePhoneDebug
+> Task :app:preTalkDebugBuild UP-TO-DATE
+> Task :app:mergeTalkDebugNativeDebugMetadata NO-SOURCE
+> Task :app:generateTalkDebugResValues
+> Task :app:generateTalkDebugResources
+> Task :app:packageTalkDebugResources
+> Task :app:processTalkDebugNavigationResources
+> Task :app:parseTalkDebugLocalResources
+> Task :app:generateTalkDebugRFile
 > Task :app:compileTalkDebugKotlin NO-SOURCE
 > Task :app:javaPreCompileTalkDebug
 > Task :app:compileTalkDebugJavaWithJavac
@@ -78,7 +117,7 @@ There are no .so files available to package in the APK for arm64-v8a.
 > Task :shell:syncDebugLibJars
 > Task :shell:bundleDebugAar
 > Task :shell:assembleDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798141492903.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798144402188.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/plenty-talk/plenty-talk/android/build/reports/problems/problems-report.html
 
@@ -88,47 +127,8 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 37s
+BUILD SUCCESSFUL in 34s
 172 actionable tasks: 172 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
 screenshots allowed (shared_prefs/Prefs.xml)
-walk: small-phone+large-text: Settings › Your data
-walk: small-phone+large-text: Settings › Your data › Choose what to export
-walk: small-phone+large-text: Settings › Your data › Choose what to import
-walk: small-phone+large-text: Settings › Your data › Transfer between devices
-walk: small-phone+large-text: Settings › Your data › Transfer between devices › Save to a folder
-walk: small-phone+large-text: Settings › Your data › Transfer between devices › Share
-walk: small-phone+large-text: Settings › Your data › Transfer between devices › Send to a device nearby
-walk: small-phone+large-text: Settings › Your data › Transfer between devices › From a file
-walk: small-phone+large-text: Settings › Your data › What's stored
-walk: small-phone+large-text: Settings › Tabs
-walk: small-phone+large-text: Settings › Tabs › Show the Messages tab
-walk: small-phone+large-text: Settings › Tabs › Show the Contacts tab
-walk: small-phone+large-text: Settings › Tabs › Open on, The tab used last
-walk: small-phone+large-text: Settings › Blocking and scams
-walk: small-phone+large-text: Settings › Blocking and scams › Blocked numbers
-walk: small-phone+large-text: Settings › Blocking and scams › Import blocked numbers
-walk: small-phone+large-text: Settings › Blocking and scams › Blocked words
-walk: small-phone+large-text: Settings › Blocking and scams › Blocked words › Block
-walk: small-phone+large-text: Settings › Blocking and scams › Block numbers not in contacts
-walk: small-phone+large-text: Settings › Blocking and scams › Block hidden numbers
-walk: small-phone+large-text: Settings › Blocking and scams › Check calls and texts for scams
-walk: small-phone+large-text: Settings › Blocking and scams › Send scam numbers to voicemail
-walk: small-phone+large-text: Settings › Permissions
-walk: small-phone+large-text: Settings › Permissions › Contacts, Not allowed
-walk: small-phone+large-text: Settings › Permissions › Texts, Not allowed
-walk: small-phone+large-text: Settings › Permissions › Notifications, Allowed
-walk: small-phone+large-text: Settings › Permissions › App permissions
-walk: small-phone+large-text: Settings › Language and region
-walk: small-phone+large-text: Settings › Language and region › Language, English
-walk: small-phone+large-text: Settings › Language and region › Region, As the phone: Australia
-walk: small-phone+large-text: Settings › Help
-walk: small-phone+large-text: Settings › Help › How do I make Talk my phone and texting app?
-walk: small-phone+large-text: Settings › Help › Where are my calls, texts and contacts?
-walk: small-phone+large-text: Settings › Help › How does the scam check work?
-walk: small-phone+large-text: Settings › Help › Is it really free? What's the catch?
-walk: small-phone+large-text: Settings › Help › How do I get updates?
-walk: small-phone+large-text: Settings › Help › Do I need a server or an account?
-walk: small-phone+large-text: Settings › Help › How do I keep my things safe?
-walk: small-phone+large-text: Settings › Help › More help on the web
 ```
