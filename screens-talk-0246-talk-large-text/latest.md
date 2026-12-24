@@ -2,15 +2,46 @@
 
 - commit: 2156bb7637fa33e4e11febb5add6c2b8bdb895c6
 - ref: talk-0246
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51598442632
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51605211885
 - pictures: in the run's downloads (14 days)
-- time: 2026-12-24T14:29:55Z
+- time: 2026-12-24T14:59:54Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
+	android:extractNativeLibs should not be specified in this source AndroidManifest.xml file. See https://d.android.com/guide/topics/manifest/application-element#extractNativeLibs for more information.
+The AGP Upgrade Assistant can remove the attribute from the AndroidManifest.xml file and update the build file accordingly. See https://d.android.com/studio/build/agp-upgrade-assistant for more information.
+
+> Task :app:processPhoneDebugManifest
+> Task :app:processPhoneDebugManifestForPackage
+> Task :app:processPhoneDebugResources
+> Task :app:dexBuilderPhoneDebug
+> Task :app:mergeProjectDexPhoneDebug
+> Task :app:mergePhoneDebugJniLibFolders
+> Task :app:mergePhoneDebugNativeLibs
+
+> Task :app:stripPhoneDebugDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libc++_shared.so, libplenty_talk.so. Run with --info option to learn more.
+
+> Task :app:validateSigningPhoneDebug
+> Task :app:writePhoneDebugAppMetadata
+> Task :app:writePhoneDebugSigningConfigVersions
+
+> Task :app:packagePhoneDebug
+There are no .so files available to package in the APK for armeabi-v7a.
+There are no .so files available to package in the APK for arm64-v8a.
+
+> Task :app:createPhoneDebugApkListingFileRedirect
+> Task :app:assemblePhoneDebug
+> Task :app:preTalkDebugBuild UP-TO-DATE
+> Task :app:mergeTalkDebugNativeDebugMetadata NO-SOURCE
+> Task :app:generateTalkDebugResValues
+> Task :app:generateTalkDebugResources
+> Task :app:packageTalkDebugResources
+> Task :app:processTalkDebugNavigationResources
+> Task :app:parseTalkDebugLocalResources
 > Task :app:generateTalkDebugRFile
 > Task :app:compileTalkDebugKotlin NO-SOURCE
 > Task :app:javaPreCompileTalkDebug
@@ -79,7 +110,7 @@ There are no .so files available to package in the APK for arm64-v8a.
 > Task :shell:syncDebugLibJars
 > Task :shell:bundleDebugAar
 > Task :shell:assembleDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798120781558.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798123670334.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/plenty-talk/plenty-talk/android/build/reports/problems/problems-report.html
 
@@ -100,35 +131,4 @@ walk: large-text: Settings › Your data › Transfer between devices
 walk: large-text: Settings › Your data › Transfer between devices › Save to a folder
 walk: large-text: Settings › Your data › Transfer between devices › Share
 walk: large-text: Settings › Your data › Transfer between devices › Send to a device nearby
-walk: large-text: Settings › Your data › Transfer between devices › From a file
-walk: large-text: Settings › Your data › What's stored
-walk: large-text: Settings › Tabs
-walk: large-text: Settings › Tabs › Show the Calls tab
-walk: large-text: Settings › Tabs › Show the Messages tab
-walk: large-text: Settings › Tabs › Show the Contacts tab
-walk: large-text: Settings › Tabs › Open on, The tab used last
-walk: large-text: Settings › Messages
-walk: large-text: Settings › Messages › Show character count
-walk: large-text: Settings › Messages › Use simple characters
-walk: large-text: Settings › Messages › Enter key sends
-walk: large-text: Settings › Messages › Delivery reports
-walk: large-text: Settings › Messages › Send long texts as picture messages
-walk: large-text: Settings › Messages › Send group texts as picture messages
-walk: large-text: Settings › Messages › As big as my carrier allows
-walk: large-text: Settings › Messages › Message preview, None
-walk: large-text: Settings › Messages › On the lock screen, Everything (as the phone's own setting allows)
-walk: large-text: Settings › Messages › Copy button for codes
-walk: large-text: Settings › Messages › Tidy away codes after a day
-walk: large-text: Settings › Messages › Offer quick replies
-walk: large-text: Settings › Messages › Quick replies
-walk: large-text: Settings › Messages › Quick replies › Add
-walk: large-text: Settings › Messages › Quick replies › On my way,
-walk: large-text: Settings › Messages › Quick replies › Move down
-walk: large-text: Settings › Messages › Quick replies › Running late, be there soon,
-walk: large-text: Settings › Messages › Quick replies › Move up
-walk: large-text: Settings › Messages › Quick replies › Sounds good,
-walk: large-text: Settings › Messages › Quick replies › Thanks!,
-walk: large-text: Settings › Messages › Archived conversations
-walk: large-text: Settings › Messages › Keep chats archived
-walk: large-text: Settings › Messages › Use the recycle bin
 ```
