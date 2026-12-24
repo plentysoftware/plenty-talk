@@ -1,68 +1,16 @@
-# screens-talk-0246-phone-sideways: failure
+# screens-talk-0246-phone-sideways: success
 
-- commit: 57a586de38716b1b003e1ecb14c4b12c3c2cd6cb
+- commit: 93f5f72cf14908912a6cda034a8c6e31d6915c8b
 - ref: talk-0246
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51659933680
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51663101941
 - pictures: in the run's downloads (14 days)
-- time: 2026-12-24T20:43:37Z
+- time: 2026-12-24T22:56:05Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
-> Task :app:compilePhoneDebugNavigationResources
-> Task :app:mergePhoneDebugResources
-> Task :app:createPhoneDebugCompatibleScreenManifests
-> Task :app:extractDeepLinksPhoneDebug
-
-> Task :app:processPhoneDebugMainManifest
-/home/runner/work/plenty-talk/plenty-talk/android/app/src/main/AndroidManifest.xml:40:9-42 Warning:
-	android:extractNativeLibs should not be specified in this source AndroidManifest.xml file. See https://d.android.com/guide/topics/manifest/application-element#extractNativeLibs for more information.
-The AGP Upgrade Assistant can remove the attribute from the AndroidManifest.xml file and update the build file accordingly. See https://d.android.com/studio/build/agp-upgrade-assistant for more information.
-
-> Task :app:processPhoneDebugManifest
-> Task :app:processPhoneDebugManifestForPackage
-> Task :app:processPhoneDebugResources
-> Task :app:dexBuilderPhoneDebug
-> Task :app:mergeProjectDexPhoneDebug
-> Task :app:mergePhoneDebugJniLibFolders
-> Task :app:mergePhoneDebugNativeLibs
-
-> Task :app:stripPhoneDebugDebugSymbols
-Unable to strip the following libraries, packaging them as they are: libc++_shared.so, libplenty_talk.so. Run with --info option to learn more.
-
-> Task :app:validateSigningPhoneDebug
-> Task :app:writePhoneDebugAppMetadata
-> Task :app:writePhoneDebugSigningConfigVersions
-
-> Task :app:packagePhoneDebug
-There are no .so files available to package in the APK for armeabi-v7a.
-There are no .so files available to package in the APK for arm64-v8a.
-
-> Task :app:createPhoneDebugApkListingFileRedirect
-> Task :app:assemblePhoneDebug
-> Task :app:preTalkDebugBuild UP-TO-DATE
-> Task :app:mergeTalkDebugNativeDebugMetadata NO-SOURCE
-> Task :app:generateTalkDebugResValues
-> Task :app:generateTalkDebugResources
-> Task :app:packageTalkDebugResources
-> Task :app:processTalkDebugNavigationResources
-> Task :app:parseTalkDebugLocalResources
-> Task :app:generateTalkDebugRFile
-> Task :app:compileTalkDebugKotlin NO-SOURCE
-> Task :app:javaPreCompileTalkDebug
-> Task :app:compileTalkDebugJavaWithJavac
-> Task :app:generateTalkDebugAssets UP-TO-DATE
-> Task :app:mergeTalkDebugAssets
-> Task :app:compressTalkDebugAssets
-> Task :app:generateTalkDebugGlobalSynthetics
-> Task :app:checkTalkDebugDuplicateClasses
-> Task :app:desugarTalkDebugFileDependencies
-> Task :app:mergeExtDexTalkDebug
-> Task :app:mergeLibDexTalkDebug
-> Task :app:checkTalkDebugAarMetadata
-> Task :app:mapTalkDebugSourceSetPaths
 > Task :app:compileTalkDebugNavigationResources
 > Task :app:mergeTalkDebugResources
 > Task :app:createTalkDebugCompatibleScreenManifests
@@ -117,7 +65,7 @@ There are no .so files available to package in the APK for arm64-v8a.
 > Task :shell:syncDebugLibJars
 > Task :shell:bundleDebugAar
 > Task :shell:assembleDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798144402188.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798145364946.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/plenty-talk/plenty-talk/android/build/reports/problems/problems-report.html
 
@@ -127,8 +75,60 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 34s
+BUILD SUCCESSFUL in 31s
 172 actionable tasks: 172 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
 screenshots allowed (shared_prefs/Prefs.xml)
+walk: sideways: Settings › Other ways to sync
+walk: sideways: Settings › Other ways to sync › Sync with another device, Off
+walk: sideways: Settings › Other ways to sync › Sync with another device, Off › Pair a device
+walk: sideways: Settings › Other ways to sync › Sync through a folder, Off
+walk: sideways: Settings › Other ways to sync › Sync through a folder, Off › Choose folder, None
+walk: sideways: Settings › Other ways to sync › Sync through a folder, Off › Lock the sync files, With the backup password
+walk: sideways: Settings › Backups
+walk: sideways: Settings › Backups › Backup folder, Not chosen
+walk: sideways: Settings › Backups › How often, Off
+walk: sideways: Settings › Backups › Keep, The newest 7
+walk: sideways: Settings › Backups › Password for backups
+walk: sideways: Settings › Backups › Back up now, Never
+walk: sideways: Settings › Tabs
+walk: sideways: Settings › Tabs › Show the Calls tab
+walk: sideways: Settings › Tabs › Show the Contacts tab
+walk: sideways: Settings › Tabs › Open on, The tab used last
+walk: sideways: Settings › Voicemail
+walk: sideways: Settings › Voicemail › Voicemail messages
+walk: sideways: Settings › Blocking and scams
+walk: sideways: Settings › Blocking and scams › Blocked numbers
+walk: sideways: Settings › Blocking and scams › Import blocked numbers
+walk: sideways: Settings › Blocking and scams › Block numbers not in contacts
+walk: sideways: Settings › Blocking and scams › Block hidden numbers
+walk: sideways: Settings › Blocking and scams › Silence unknown callers
+walk: sideways: Settings › Blocking and scams › Check calls and texts for scams
+walk: sideways: Settings › Blocking and scams › Send scam numbers to voicemail
+walk: sideways: Settings › Notifications
+walk: sideways: Settings › Notifications › Notification settings
+walk: sideways: Settings › Make it yours
+walk: sideways: Settings › Make it yours › Theme, True black
+walk: sideways: Settings › Make it yours › App colour
+walk: sideways: Settings › Make it yours › Accent
+walk: sideways: Settings › Make it yours › Same colours in every Plenty app
+walk: sideways: Settings › Make it yours › Style, Plenty
+walk: sideways: Settings › Make it yours › Corners, Round
+walk: sideways: Settings › Make it yours › Spacing, Normal
+walk: sideways: Settings › Make it yours › Names under the tabs, Always
+walk: sideways: Settings › Language and region
+walk: sideways: Settings › Language and region › Language, English
+walk: sideways: Settings › Language and region › Region, As the phone: Australia
+walk: sideways: Settings › Privacy and security
+walk: sideways: Settings › Privacy and security › App lock, Off
+walk: sideways: Settings › Privacy and security › Hide from screenshots
+walk: sideways: Settings › About
+walk: sideways: Settings › About › App version, 0.24.6
+walk: sideways: Settings › About › Core version, 0.34.6
+walk: sideways: Settings › About › Made by, Plenty Software
+walk: sideways: Settings › About › What's new
+walk: sideways: Settings › About › What's new
+walk: sideways: Settings › About › Privacy
+looks at the screen: 1406; shard 2 of 2 walked 10 of the 21 top-level Settings rows it saw
+49 screenshots, 0 problems: out/report.md
 ```
