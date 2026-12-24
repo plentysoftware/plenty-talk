@@ -1,33 +1,16 @@
-# screens-talk-0246-contacts-large-text: failure
+# screens-talk-0246-contacts-large-text: success
 
-- commit: 4a1662c0f5c35a2ecd4bed68453e37a3504ffce9
+- commit: 93f5f72cf14908912a6cda034a8c6e31d6915c8b
 - ref: talk-0246
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51654796709
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51663101941
 - pictures: in the run's downloads (14 days)
-- time: 2026-12-24T20:27:17Z
+- time: 2026-12-24T22:59:16Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
-> Task :app:mergeTalkDebugNativeDebugMetadata NO-SOURCE
-> Task :app:generateTalkDebugResValues
-> Task :app:generateTalkDebugResources
-> Task :app:packageTalkDebugResources
-> Task :app:processTalkDebugNavigationResources
-> Task :app:parseTalkDebugLocalResources
-> Task :app:generateTalkDebugRFile
-> Task :app:compileTalkDebugKotlin NO-SOURCE
-> Task :app:javaPreCompileTalkDebug
-> Task :app:compileTalkDebugJavaWithJavac
-> Task :app:generateTalkDebugAssets UP-TO-DATE
-> Task :app:mergeTalkDebugAssets
-> Task :app:compressTalkDebugAssets
-> Task :app:generateTalkDebugGlobalSynthetics
-> Task :app:checkTalkDebugDuplicateClasses
-> Task :app:desugarTalkDebugFileDependencies
-> Task :app:mergeExtDexTalkDebug
 > Task :app:mergeLibDexTalkDebug
 > Task :app:checkTalkDebugAarMetadata
 > Task :app:mapTalkDebugSourceSetPaths
@@ -85,7 +68,7 @@ There are no .so files available to package in the APK for arm64-v8a.
 > Task :shell:syncDebugLibJars
 > Task :shell:bundleDebugAar
 > Task :shell:assembleDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798141492903.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798145364946.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/plenty-talk/plenty-talk/android/build/reports/problems/problems-report.html
 
@@ -95,7 +78,7 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 37s
+BUILD SUCCESSFUL in 31s
 172 actionable tasks: 172 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
 screenshots allowed (shared_prefs/Prefs.xml)
@@ -131,4 +114,21 @@ walk: large-text: Settings › Accessibility › Text size, Normal
 walk: large-text: Settings › Accessibility › Bold text. Heavier letters everywhere, easier to read.
 walk: large-text: Settings › Accessibility › Bold text
 walk: large-text: Settings › Accessibility › High contrast
+walk: large-text: Settings › Accessibility › Easier reading spacing. More space between letters and lines. Can help with dyslexia.
+walk: large-text: Settings › Accessibility › Easier reading spacing
+walk: large-text: Settings › Accessibility › Show ticks on switches
+walk: large-text: Settings › Accessibility › Bigger buttons. Every button, tab and row at least finger-sized.
+walk: large-text: Settings › Accessibility › Bigger buttons
+walk: large-text: Settings › Accessibility › No swiping. Nothing happens by swiping; use the buttons instead.
+walk: large-text: Settings › Accessibility › No swiping
+walk: large-text: Settings › Accessibility › Less motion
+walk: large-text: Settings › Accessibility › Messages stay longer. Short messages at the bottom of the screen stay longer.
+walk: large-text: Settings › Accessibility › Messages stay longer
+walk: large-text: Settings › Accessibility › Phone's accessibility settings
+walk: large-text: Settings › Privacy and security
+walk: large-text: Settings › Privacy and security › App lock, Off
+walk: large-text: Settings › Privacy and security › Hide from screenshots
+walk: large-text: Settings › Plenty Software
+looks at the screen: 1029; shard 3 of 3 walked 6 of the 18 top-level Settings rows it saw
+45 screenshots, 0 problems: out/report.md
 ```
