@@ -2,9 +2,9 @@
 
 - commit: 2156bb7637fa33e4e11febb5add6c2b8bdb895c6
 - ref: talk-0246
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51598442632
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51605211885
 - pictures: in the run's downloads (14 days)
-- time: 2026-12-24T14:39:10Z
+- time: 2026-12-24T15:09:00Z
 
 ## Errors
 ```
@@ -14,18 +14,41 @@ walk: dark: Settings › Your data › Choose what to import
 walk: dark: Settings › Your data › Choose what to import
 PROBLEM: dark: Settings › Your data › Choose what to import: did nothing twice (tapped, then the list moved and tapped again: nothing changed on screen either time; Android's Button) (picture 017.png)
 walk: dark: Settings › Your data › Transfer between devices
-walk: dark: Settings › Your data › Transfer between devices
-PROBLEM: dark: Settings › Your data › Transfer between devices: did nothing twice (tapped, then the list moved and tapped again: nothing changed on screen either time; Android's Button) (picture 018.png)
-walk: dark: Settings › Your data › What's stored
-walk: dark: Settings › Your data › What's stored
-PROBLEM: dark: Settings › Your data › What's stored: did nothing twice (tapped, then the list moved and tapped again: nothing changed on screen either time; Android's Button) (picture 019.png)
-(rows of Your data not walked: its last look kept as shots/019-end-Your-data.xml)
-walk: dark: Settings › Recycle bin
-walk: dark: Settings › Recycle bin › Use the recycle bin
-walk: dark: Settings › Blocking and scams
+=== shard 2 of 2
+    Building x86_64 (x86_64-linux-android)
+    Updating crates.io index
 ```
 ## End of the log
 ```
+/home/runner/work/plenty-talk/plenty-talk/android/app/src/main/AndroidManifest.xml:40:9-42 Warning:
+	android:extractNativeLibs should not be specified in this source AndroidManifest.xml file. See https://d.android.com/guide/topics/manifest/application-element#extractNativeLibs for more information.
+The AGP Upgrade Assistant can remove the attribute from the AndroidManifest.xml file and update the build file accordingly. See https://d.android.com/studio/build/agp-upgrade-assistant for more information.
+
+> Task :app:processPhoneDebugManifest
+> Task :app:processPhoneDebugManifestForPackage
+> Task :app:processPhoneDebugResources
+> Task :app:dexBuilderPhoneDebug
+> Task :app:mergeProjectDexPhoneDebug
+> Task :app:mergePhoneDebugJniLibFolders
+> Task :app:mergePhoneDebugNativeLibs
+
+> Task :app:stripPhoneDebugDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libc++_shared.so, libplenty_talk.so. Run with --info option to learn more.
+
+> Task :app:validateSigningPhoneDebug
+> Task :app:writePhoneDebugAppMetadata
+> Task :app:writePhoneDebugSigningConfigVersions
+
+> Task :app:packagePhoneDebug
+There are no .so files available to package in the APK for armeabi-v7a.
+There are no .so files available to package in the APK for arm64-v8a.
+
+> Task :app:createPhoneDebugApkListingFileRedirect
+> Task :app:assemblePhoneDebug
+> Task :app:preTalkDebugBuild UP-TO-DATE
+> Task :app:mergeTalkDebugNativeDebugMetadata NO-SOURCE
+> Task :app:generateTalkDebugResValues
+> Task :app:generateTalkDebugResources
 > Task :app:packageTalkDebugResources
 > Task :app:processTalkDebugNavigationResources
 > Task :app:parseTalkDebugLocalResources
@@ -97,7 +120,7 @@ There are no .so files available to package in the APK for arm64-v8a.
 > Task :shell:syncDebugLibJars
 > Task :shell:bundleDebugAar
 > Task :shell:assembleDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798120781558.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798123670334.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/plenty-talk/plenty-talk/android/build/reports/problems/problems-report.html
 
@@ -117,33 +140,4 @@ walk: dark: Settings › Other ways to sync › Sync with another device, Off �
 walk: dark: Settings › Other ways to sync › Sync through a folder, Off
 walk: dark: Settings › Other ways to sync › Sync through a folder, Off › Choose folder, None
 walk: dark: Settings › Other ways to sync › Sync through a folder, Off › Lock the sync files, With the backup password
-walk: dark: Settings › Backups
-walk: dark: Settings › Backups › Backup folder, Not chosen
-walk: dark: Settings › Backups › How often, Off
-walk: dark: Settings › Backups › Keep, The newest 7
-walk: dark: Settings › Backups › Password for backups
-walk: dark: Settings › Backups › Back up now, Never
-walk: dark: Settings › Contacts
-walk: dark: Settings › Contacts › Tapping a contact, Opens their page
-walk: dark: Settings › Contacts › Use nickname first
-walk: dark: Settings › Contacts › Name to show, First name
-walk: dark: Settings › Contacts › Import contacts from a file
-walk: dark: Settings › Contacts › Merge duplicate contacts
-walk: dark: Settings › Contacts › Show private contacts
-walk: dark: Settings › Contacts › Start names with surname
-walk: dark: Settings › Contacts › Format phone numbers
-walk: dark: Settings › Contacts › Only contacts with numbers
-walk: dark: Settings › Contacts › Show contact photos
-walk: dark: Settings › Contacts › Show numbers in the list
-walk: dark: Settings › Contacts › Emergency contacts
-walk: dark: Settings › Contacts › Emergency contacts › Your phone's emergency information
-walk: dark: Settings › Contacts › Birthdays in Plenty Calendar
-walk: dark: Settings › Contacts › Find duplicates
-walk: dark: Settings › Accounts
-walk: dark: Settings › Accounts › This phone, 0 shown
-walk: dark: Settings › Accounts › This phone, Hidden
-walk: dark: Settings › Accounts › New contacts go to, This phone
-walk: dark: Settings › Permissions
-walk: dark: Settings › Permissions › Contacts, Not allowed
-walk: dark: Settings › Permissions › Notifications, Allowed
 ```

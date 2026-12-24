@@ -5,8 +5,6 @@
 - shard 1 of 2 didn't finish (no exit.txt: its job was stopped or its emulator never started)
 - dark: Settings › Your data › Select all: did nothing twice (tapped, then the list moved and tapped again: nothing changed on screen either time; Android's Button) (picture 015.png) (shard 1)
 - dark: Settings › Your data › Choose what to import: did nothing twice (tapped, then the list moved and tapped again: nothing changed on screen either time; Android's Button) (picture 017.png) (shard 1)
-- dark: Settings › Your data › Transfer between devices: did nothing twice (tapped, then the list moved and tapped again: nothing changed on screen either time; Android's Button) (picture 018.png) (shard 1)
-- dark: Settings › Your data › What's stored: did nothing twice (tapped, then the list moved and tapped again: nothing changed on screen either time; Android's Button) (picture 019.png) (shard 1)
 - shard 2 of 2 didn't finish (no exit.txt: its job was stopped or its emulator never started)
 
 # Shard 1 of 2
@@ -44,12 +42,6 @@
   - (Choose what to import did nothing: the list scrolled up, and it's tapped again)
   - Choose what to import: did nothing on screen, twice
   - PROBLEM: dark: Settings › Your data › Choose what to import: did nothing twice (tapped, then the list moved and tapped again: nothing changed on screen either time; Android's Button) (picture 017.png)
-  - (Transfer between devices did nothing: the list scrolled up, and it's tapped again)
-  - Transfer between devices: did nothing on screen, twice
-  - PROBLEM: dark: Settings › Your data › Transfer between devices: did nothing twice (tapped, then the list moved and tapped again: nothing changed on screen either time; Android's Button) (picture 018.png)
-  - (What's stored did nothing: the list scrolled up, and it's tapped again)
-  - What's stored: did nothing on screen, twice
-  - PROBLEM: dark: Settings › Your data › What's stored: did nothing twice (tapped, then the list moved and tapped again: nothing changed on screen either time; Android's Button) (picture 019.png)
 
 # Coverage
 
