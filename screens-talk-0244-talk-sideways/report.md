@@ -156,6 +156,7 @@ None.
   - Notification settings: opened another app or Android's own screen
 - `073.png` sideways: Settings › Make it yours
   - Make it yours: opened Make it yours
+  - (Theme, True black did nothing: the list scrolled up, and it's tapped again)
 - `074.png` sideways: Settings › Make it yours › Theme, True black (over the page)
   - Theme, True black: opened a dialog
 - `075.png` sideways: Settings › Make it yours › App colour (a list of 10)
@@ -191,6 +192,7 @@ None.
 - `090.png` sideways: Settings › About › Core version, 0.34.4 (over the page)
   - Core version, 0.34.4: changed the page
   - Made by, Plenty Software: opened another app or Android's own screen
+  - (What's new did nothing: the list scrolled up, and it's tapped again)
   - What's new: opened another app or Android's own screen
   - Privacy: opened another app or Android's own screen
 
