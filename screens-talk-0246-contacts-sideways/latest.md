@@ -1,26 +1,16 @@
 # screens-talk-0246-contacts-sideways: failure
 
-- commit: 4a1662c0f5c35a2ecd4bed68453e37a3504ffce9
+- commit: 93f5f72cf14908912a6cda034a8c6e31d6915c8b
 - ref: talk-0246
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51654796709
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51663101941
 - pictures: in the run's downloads (14 days)
-- time: 2026-12-24T20:28:51Z
+- time: 2026-12-24T23:00:29Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
-> Task :app:mergeTalkDebugNativeDebugMetadata NO-SOURCE
-> Task :app:generateTalkDebugResValues
-> Task :app:generateTalkDebugResources
-> Task :app:packageTalkDebugResources
-> Task :app:processTalkDebugNavigationResources
-> Task :app:parseTalkDebugLocalResources
-> Task :app:generateTalkDebugRFile
-> Task :app:compileTalkDebugKotlin NO-SOURCE
-> Task :app:javaPreCompileTalkDebug
-> Task :app:compileTalkDebugJavaWithJavac
 > Task :app:generateTalkDebugAssets UP-TO-DATE
 > Task :app:mergeTalkDebugAssets
 > Task :app:compressTalkDebugAssets
@@ -85,7 +75,7 @@ There are no .so files available to package in the APK for arm64-v8a.
 > Task :shell:syncDebugLibJars
 > Task :shell:bundleDebugAar
 > Task :shell:assembleDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798141492903.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798145364946.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/plenty-talk/plenty-talk/android/build/reports/problems/problems-report.html
 
@@ -95,40 +85,50 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 37s
+BUILD SUCCESSFUL in 31s
 172 actionable tasks: 172 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
 screenshots allowed (shared_prefs/Prefs.xml)
-walk: sideways: Settings › Other ways to sync
-walk: sideways: Settings › Other ways to sync › Sync with another device, Off
-walk: sideways: Settings › Other ways to sync › Sync with another device, Off › Pair a device
-walk: sideways: Settings › Other ways to sync › Sync through a folder, Off
-walk: sideways: Settings › Other ways to sync › Sync through a folder, Off › Choose folder, None
-walk: sideways: Settings › Other ways to sync › Sync through a folder, Off › Lock the sync files, With the backup password
-walk: sideways: Settings › Backups
-walk: sideways: Settings › Backups › Backup folder, Not chosen
-walk: sideways: Settings › Backups › How often, Off
-walk: sideways: Settings › Backups › Keep, The newest 7
-walk: sideways: Settings › Backups › Password for backups
-walk: sideways: Settings › Backups › Back up now, Never
-walk: sideways: Settings › Contacts
-walk: sideways: Settings › Contacts › Tapping a contact, Opens their page
-walk: sideways: Settings › Contacts › Use nickname first
-walk: sideways: Settings › Contacts › Name to show, First name
-walk: sideways: Settings › Contacts › Import contacts from a file
-walk: sideways: Settings › Contacts › Merge duplicate contacts
-walk: sideways: Settings › Contacts › Show private contacts
-walk: sideways: Settings › Contacts › Start names with surname
-walk: sideways: Settings › Contacts › Format phone numbers
-walk: sideways: Settings › Contacts › Only contacts with numbers
-walk: sideways: Settings › Contacts › Show contact photos
-walk: sideways: Settings › Contacts › Show numbers in the list
-walk: sideways: Settings › Contacts › Emergency contacts
-walk: sideways: Settings › Contacts › Emergency contacts › Your phone's emergency information
-walk: sideways: Settings › Contacts › Birthdays in Plenty Calendar
-walk: sideways: Settings › Contacts › Find duplicates
-walk: sideways: Settings › Accounts
-walk: sideways: Settings › Accounts › This phone, 0 shown
-walk: sideways: Settings › Accounts › This phone, Hidden
-walk: sideways: Settings › Accounts › New contacts go to, This phone
+walk: sideways: Settings › Plenty Connect
+walk: sideways: Settings › Plenty Connect › Join Plenty Connect
+walk: sideways: Settings › Your data
+walk: sideways: Settings › Your data › Choose what to export
+walk: sideways: Settings › Your data › Choose what to import
+walk: sideways: Settings › Your data › Transfer between devices
+walk: sideways: Settings › Your data › Transfer between devices › Save to a folder
+walk: sideways: Settings › Your data › Transfer between devices › Share
+walk: sideways: Settings › Your data › Transfer between devices › Send to a device nearby
+walk: sideways: Settings › Your data › Transfer between devices › From a file
+walk: sideways: Settings › Your data › What's stored
+walk: sideways: Settings › Recycle bin
+walk: sideways: Settings › Recycle bin › Use the recycle bin
+walk: sideways: Settings › Blocking and scams
+walk: sideways: Settings › Blocking and scams › Blocked numbers
+walk: sideways: Settings › Blocking and scams › Import blocked numbers
+walk: sideways: Settings › Blocking and scams › Block numbers not in contacts
+walk: sideways: Settings › Blocking and scams › Block hidden numbers
+walk: sideways: Settings › Notifications
+walk: sideways: Settings › Notifications › Notification settings
+walk: sideways: Settings › Make it yours
+walk: sideways: Settings › Make it yours › Theme, True black
+walk: sideways: Settings › Make it yours › App colour
+walk: sideways: Settings › Make it yours › Accent
+walk: sideways: Settings › Make it yours › Same colours in every Plenty app
+walk: sideways: Settings › Make it yours › Style, Plenty
+walk: sideways: Settings › Make it yours › Corners, Round
+walk: sideways: Settings › Make it yours › Spacing, Normal
+walk: sideways: Settings › Language and region
+walk: sideways: Settings › Language and region › Language, English
+walk: sideways: Settings › Language and region › Region, As the phone: Australia
+walk: sideways: Settings › Privacy and security
+walk: sideways: Settings › Privacy and security › App lock, Off
+walk: sideways: Settings › Privacy and security › Hide from screenshots
+walk: sideways: Settings › About
+walk: sideways: Settings › About › App version, 0.24.6
+walk: sideways: Settings › About › Core version, 0.34.6
+walk: sideways: Settings › About › Made by, Plenty Software
+walk: sideways: Settings › About › What's new
+walk: sideways: Settings › About › Privacy
+looks at the screen: 1184; shard 1 of 2 walked 9 of the 18 top-level Settings rows it saw
+37 screenshots, 0 problems: out/report.md
 ```
