@@ -42,17 +42,34 @@ wait_line() {
   return 1
 }
 
-# the Messages tab in front (Talk opens on Calls; Messages opens on it)
+# the Messages tab in front (Talk opens on Calls; Messages opens on it). The screen dump can come back without the
+# tabs while the app redraws (a load arriving; 0.24.4's late case: the dump ran across both list fills and found no
+# Messages tab, so nothing was tapped): looked for up to 3 times, 1 s apart. A tap is seen as the app's own
+# "time: tab" line (one is drawn for every tab chosen); without it the tap is tried again. Fails, saying what the
+# screen showed, if the tab never comes or never takes the tap.
 to_messages() {
-  $A shell uiautomator dump /sdcard/names.xml >/dev/null
-  local b
-  b="$($A shell cat /sdcard/names.xml | tr '>' '\n' | grep -F 'content-desc="Messages"' | tail -1 | grep -o 'bounds="[^"]*"' | grep -o '[0-9]\+' | tr '\n' ' ' || true)"
-  if [ -n "$b" ]; then
-    read -r x1 y1 x2 y2 <<<"$b"
-    $A shell input tap $(( (x1 + x2) / 2 )) $(( (y1 + y2) / 2 ))
-  fi
+  local b="" size=0 tries
+  # Messages opens on its conversations: nothing to choose
+  case "$pkg" in *.messages | *.messages.debug) return 0 ;; esac
+  for tries in 1 2 3; do
+    $A shell uiautomator dump /sdcard/names.xml >/dev/null 2>&1 || true
+    size="$($A shell cat /sdcard/names.xml 2>/dev/null | wc -c | tr -d ' ')"
+    b="$($A shell cat /sdcard/names.xml 2>/dev/null | tr '>' '\n' | grep -F 'content-desc="Messages"' | tail -1 | grep -o 'bounds="[^"]*"' | grep -o '[0-9]\+' | tr '\n' ' ' || true)"
+    if [ -n "$b" ]; then
+      read -r x1 y1 x2 y2 <<<"$b"
+      $A shell input tap $(( (x1 + x2) / 2 )) $(( (y1 + y2) / 2 ))
+      if wait_line 'time: tab [0-9]+ ms' 5 >/dev/null; then
+        return 0
+      fi
+      echo "  (look $tries: Messages tapped at $(( (x1 + x2) / 2 )),$(( (y1 + y2) / 2 )), but the app drew no tab change)"
+    else
+      echo "  (look $tries: no Messages tab in the screen dump, $size bytes)"
+    fi
+    sleep 1
+  done
+  echo "  in front: $($A shell dumpsys activity activities | grep -m1 topResumedActivity | tr -d '\r')"
+  return 1
 }
-
 # the check lines since the log was cleared: "<epoch> <B> <K>"
 checks() {
   $A logcat -d -v epoch | grep -E 'check: names in Messages' |
@@ -87,7 +104,7 @@ run_case() {
   fi
   wait_line 'time: (first frame|back) [0-9]+ ms' 30 >/dev/null || { echo "$name: no first frame"; fail=1; return; }
   sleep 0.5
-  to_messages
+  to_messages || { echo "$name: the Messages tab couldn't be chosen"; fail=1; return; }
   wait_line 'check: names in Messages' 15 >/dev/null || { echo "$name: no names check line"; fail=1; return; }
   sleep 4
   local lines first_at good_at bad_after=0 worst=0 last_b="" last_k=""
