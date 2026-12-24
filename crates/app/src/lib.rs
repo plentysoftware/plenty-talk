@@ -2953,7 +2953,7 @@ fn sim_chooser(win: &TalkWindow, phone: &dyn AppPhone, call: &str) {
     let icons: Vec<slint::Image> = sims.iter().map(|_| icon("call")).collect();
     let ids: Vec<String> = sims.into_iter().map(|(id, _)| id).collect();
     let call = call.to_string();
-    open_quick(win, w("talk_choose_sim"), items, icons, move |picked| {
+    open_quick(win, &w("talk_choose_sim"), items, icons, move |picked| {
         more::with_app(|_w, p, _s| match picked.and_then(|i| ids.get(i)) {
             Some(sim) => {
                 if !p.act(&call, "sim", sim) {
