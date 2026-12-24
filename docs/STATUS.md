@@ -26,7 +26,7 @@ Cut from `talk-0245` c5e09e2, released after it. The fault (Declan, 24 Dec, the 
 - **The default-app step comes before a join from first open:** Join Plenty Connect asks for the phone and texting roles first (each in turn), then opens the join, so what comes down is written at once; Not now still joins (what comes down waits, and goes in the moment the roles are given).
 - Plenty Core pinned at 2609132 (`core-0346`, 0.34.6 in progress; 0f6b647 plus lint and format only: SelectBar shows two icons at most, the count never shortens, text actions as wide as their words).
 - The select bar: the list's main action (Block on Calls, Archive on Messages, Share on Contacts) and Delete are icons; Pin, Read, Mute and the rest are rows of the ⋮, and one chosen row adds "More for this one" (it ran over its own words on the Pixel 3a, 25 Dec).
-- Still to come in 0.24.6: the fresh-install restore check.
+- **The fresh-install restore check** (Restore, `.github/workflows/restore.yml`): Alex's other phone puts two contacts (one pinned), two calls and three texts on a test household; the app, just installed with no roles, joins with its link, says what's waiting, is given the roles, and has everything in Android's stores within one round, each once, the pin kept, still once after another round (`tools/restore-seed.mjs`, `tools/restore_check.py`). The import half, a locked backup out and back in through Choose what to import with texts and pins, is `crates/logic/tests/import_round_trip.rs`.
 - Versions 0.24.6: Talk 35; Phone, Messages and Contacts 33.
 
 ## 0.24.5 (in progress, branch `talk-0245`): texts and calls the way Fossify does them
