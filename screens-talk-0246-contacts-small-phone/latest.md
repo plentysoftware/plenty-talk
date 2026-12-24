@@ -2,9 +2,9 @@
 
 - commit: 2156bb7637fa33e4e11febb5add6c2b8bdb895c6
 - ref: talk-0246
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51598442632
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51605211885
 - pictures: in the run's downloads (14 days)
-- time: 2026-12-24T14:37:42Z
+- time: 2026-12-24T15:07:37Z
 
 ## Errors
 ```
@@ -14,18 +14,47 @@ walk: small-phone: Settings › Your data › Choose what to import
 walk: small-phone: Settings › Your data › Choose what to import
 PROBLEM: small-phone: Settings › Your data › Choose what to import: did nothing twice (tapped, then the list moved and tapped again: nothing changed on screen either time; Android's Button) (picture 017.png)
 walk: small-phone: Settings › Your data › Transfer between devices
-walk: small-phone: Settings › Your data › Transfer between devices
-PROBLEM: small-phone: Settings › Your data › Transfer between devices: did nothing twice (tapped, then the list moved and tapped again: nothing changed on screen either time; Android's Button) (picture 018.png)
-walk: small-phone: Settings › Your data › What's stored
-walk: small-phone: Settings › Your data › What's stored
-PROBLEM: small-phone: Settings › Your data › What's stored: did nothing twice (tapped, then the list moved and tapped again: nothing changed on screen either time; Android's Button) (picture 019.png)
-(rows of Your data not walked: its last look kept as shots/019-end-Your-data.xml)
-walk: small-phone: Settings › Recycle bin
-walk: small-phone: Settings › Recycle bin › Use the recycle bin
-walk: small-phone: Settings › Blocking and scams
+=== shard 2 of 2
+    Building x86_64 (x86_64-linux-android)
+    Updating crates.io index
 ```
 ## End of the log
 ```
+/home/runner/work/plenty-talk/plenty-talk/android/app/src/main/AndroidManifest.xml:40:9-42 Warning:
+	android:extractNativeLibs should not be specified in this source AndroidManifest.xml file. See https://d.android.com/guide/topics/manifest/application-element#extractNativeLibs for more information.
+The AGP Upgrade Assistant can remove the attribute from the AndroidManifest.xml file and update the build file accordingly. See https://d.android.com/studio/build/agp-upgrade-assistant for more information.
+
+> Task :app:processPhoneDebugManifest
+> Task :app:processPhoneDebugManifestForPackage
+> Task :app:processPhoneDebugResources
+> Task :app:dexBuilderPhoneDebug
+> Task :app:mergeProjectDexPhoneDebug
+> Task :app:mergePhoneDebugJniLibFolders
+> Task :app:mergePhoneDebugNativeLibs
+
+> Task :app:stripPhoneDebugDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libc++_shared.so, libplenty_talk.so. Run with --info option to learn more.
+
+> Task :app:validateSigningPhoneDebug
+> Task :app:writePhoneDebugAppMetadata
+> Task :app:writePhoneDebugSigningConfigVersions
+
+> Task :app:packagePhoneDebug
+There are no .so files available to package in the APK for armeabi-v7a.
+There are no .so files available to package in the APK for arm64-v8a.
+
+> Task :app:createPhoneDebugApkListingFileRedirect
+> Task :app:assemblePhoneDebug
+> Task :app:preTalkDebugBuild UP-TO-DATE
+> Task :app:mergeTalkDebugNativeDebugMetadata NO-SOURCE
+> Task :app:generateTalkDebugResValues
+> Task :app:generateTalkDebugResources
+> Task :app:packageTalkDebugResources
+> Task :app:processTalkDebugNavigationResources
+> Task :app:parseTalkDebugLocalResources
+> Task :app:generateTalkDebugRFile
+> Task :app:compileTalkDebugKotlin NO-SOURCE
+> Task :app:javaPreCompileTalkDebug
 > Task :app:compileTalkDebugJavaWithJavac
 > Task :app:generateTalkDebugAssets UP-TO-DATE
 > Task :app:mergeTalkDebugAssets
@@ -91,7 +120,7 @@ There are no .so files available to package in the APK for arm64-v8a.
 > Task :shell:syncDebugLibJars
 > Task :shell:bundleDebugAar
 > Task :shell:assembleDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798120781558.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798123670334.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/plenty-talk/plenty-talk/android/build/reports/problems/problems-report.html
 
@@ -105,45 +134,10 @@ BUILD SUCCESSFUL in 38s
 172 actionable tasks: 172 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
 screenshots allowed (shared_prefs/Prefs.xml)
-walk: small-phone: Settings › Plenty Connect
-walk: small-phone: Settings › Plenty Connect › Join Plenty Connect
-walk: small-phone: Settings › Your data
-walk: small-phone: Settings › Your data › Choose what to export
-walk: small-phone: Settings › Your data › Contacts. All 0
-walk: small-phone: Settings › Your data › Contacts. None
-walk: small-phone: Settings › Your data › Open Contacts
-walk: small-phone: Settings › Your data › Select all
-walk: small-phone: Settings › Your data › Select all
-PROBLEM: small-phone: Settings › Your data › Select all: did nothing twice (tapped, then the list moved and tapped again: nothing changed on screen either time; Android's Button) (picture 015.png)
-walk: small-phone: Settings › Your data › Select none
-walk: small-phone: Settings › Your data › Choose what to import
-walk: small-phone: Settings › Your data › Choose what to import
-PROBLEM: small-phone: Settings › Your data › Choose what to import: did nothing twice (tapped, then the list moved and tapped again: nothing changed on screen either time; Android's Button) (picture 017.png)
-walk: small-phone: Settings › Your data › Transfer between devices
-walk: small-phone: Settings › Your data › Transfer between devices
-PROBLEM: small-phone: Settings › Your data › Transfer between devices: did nothing twice (tapped, then the list moved and tapped again: nothing changed on screen either time; Android's Button) (picture 018.png)
-walk: small-phone: Settings › Your data › What's stored
-walk: small-phone: Settings › Your data › What's stored
-PROBLEM: small-phone: Settings › Your data › What's stored: did nothing twice (tapped, then the list moved and tapped again: nothing changed on screen either time; Android's Button) (picture 019.png)
-(rows of Your data not walked: its last look kept as shots/019-end-Your-data.xml)
-walk: small-phone: Settings › Recycle bin
-walk: small-phone: Settings › Recycle bin › Use the recycle bin
-walk: small-phone: Settings › Blocking and scams
-walk: small-phone: Settings › Blocking and scams › Blocked numbers
-walk: small-phone: Settings › Blocking and scams › Import blocked numbers
-walk: small-phone: Settings › Blocking and scams › Block numbers not in contacts
-walk: small-phone: Settings › Blocking and scams › Block hidden numbers
-walk: small-phone: Settings › Notifications
-walk: small-phone: Settings › Notifications › Notification settings
-walk: small-phone: Settings › Make it yours
-walk: small-phone: Settings › Make it yours › Theme, True black
-walk: small-phone: Settings › Make it yours › App colour
-walk: small-phone: Settings › Make it yours › Accent
-walk: small-phone: Settings › Make it yours › Same colours in every Plenty app
-walk: small-phone: Settings › Make it yours › Style, Plenty
-walk: small-phone: Settings › Make it yours › Corners, Round
-walk: small-phone: Settings › Make it yours › Spacing, Normal
-walk: small-phone: Settings › Language and region
-walk: small-phone: Settings › Language and region › Language, English
-walk: small-phone: Settings › Language and region › Region, As the phone: Australia
+walk: small-phone: Settings › Other ways to sync
+walk: small-phone: Settings › Other ways to sync › Sync with another device, Off
+walk: small-phone: Settings › Other ways to sync › Sync with another device, Off › Pair a device
+walk: small-phone: Settings › Other ways to sync › Sync through a folder, Off
+walk: small-phone: Settings › Other ways to sync › Sync through a folder, Off › Choose folder, None
+walk: small-phone: Settings › Other ways to sync › Sync through a folder, Off › Lock the sync files, With the backup password
 ```
