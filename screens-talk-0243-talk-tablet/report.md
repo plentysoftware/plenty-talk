@@ -2,18 +2,205 @@
 
 ## Problems
 
-- shard 1 of 2 didn't finish (no exit.txt: its job was stopped or its emulator never started)
-- Settings › Plenty Connect: walked by no shard (the shards saw different Settings rows)
-- Settings › Your data: walked by no shard (the shards saw different Settings rows)
-- Settings › Recycle bin: walked by no shard (the shards saw different Settings rows)
-- Settings › Calls and dialpad: walked by no shard (the shards saw different Settings rows)
-- Settings › Messages: walked by no shard (the shards saw different Settings rows)
-- Settings › Blocking and scams: walked by no shard (the shards saw different Settings rows)
-- Settings › Notifications: walked by no shard (the shards saw different Settings rows)
-- Settings › Make it yours: walked by no shard (the shards saw different Settings rows)
-- Settings › Language and region: walked by no shard (the shards saw different Settings rows)
-- Settings › Privacy and security: walked by no shard (the shards saw different Settings rows)
-- Settings › About: walked by no shard (the shards saw different Settings rows)
+None.
+
+# Shard 1 of 2
+## tablet
+
+- `001.png` tablet: first open 1
+- `002.png` tablet: first open 2
+- `003.png` tablet: first open 3
+- `004.png` tablet: Join Plenty Connect
+- `005.png` tablet: Join Plenty Connect › why the camera
+  - (Android asked for the camera: Don't allow)
+- `006.png` tablet: Join Plenty Connect, the camera refused or none
+  - Join Plenty Connect: Scan and Paste together; backed out to Plenty Connect
+- `007.png` tablet: main screen
+- `008.png` tablet: the Messages tab
+  - Messages tab: pictured
+- `009.png` tablet: the Contacts tab
+  - Contacts tab: pictured
+- `010.png` tablet: Settings
+  - (shard 1 of 2: walks Plenty Connect, Your data, Recycle bin, Calls and dialpad, Messages, Blocking and scams, Notifications, Make it yours, Language and region, Privacy and security, About of Settings' 22 rows)
+- `011.png` tablet: Settings › Plenty Connect
+  - Plenty Connect: opened Plenty Connect
+- `012.png` tablet: Settings › Plenty Connect › Join Plenty Connect
+  - Join Plenty Connect: opened Join Plenty Connect (walked on its own above), then back
+- `013.png` tablet: Settings › Your data
+  - Your data: opened Your data
+  - Choose what to export: opened another app or Android's own screen
+  - Choose what to import: opened another app or Android's own screen
+- `014.png` tablet: Settings › Your data › Transfer between devices
+  - Transfer between devices: opened Move your data
+  - Save to a folder: opened another app or Android's own screen
+  - Share: opened another app or Android's own screen
+- `015.png` tablet: Settings › Your data › Transfer between devices › Send to a device nearby (over the page)
+  - Send to a device nearby: opened a dialog
+  - From a file: opened another app or Android's own screen
+- `016.png` tablet: Settings › Your data › What's stored (over the page)
+  - What's stored: opened a dialog
+- `017.png` tablet: Settings › Recycle bin
+  - Recycle bin: opened Recycle bin
+  - Use the recycle bin: already the chosen one: tapped again, nothing to change
+- `018.png` tablet: Settings › Calls and dialpad
+  - Calls and dialpad: opened Calls and dialpad
+- `019.png` tablet: Settings › Calls and dialpad › Show "Needs you" (switched)
+  - Show "Needs you": switched, then back
+- `020.png` tablet: Settings › Calls and dialpad › Group calls from the same person (switched)
+  - Group calls from the same person: switched, then back
+- `021.png` tablet: Settings › Calls and dialpad › Ask before calling (switched)
+  - Ask before calling: switched, then back
+- `022.png` tablet: Settings › Calls and dialpad › Turn the screen off at your ear (switched)
+  - Turn the screen off at your ear: switched, then back
+- `023.png` tablet: Settings › Calls and dialpad › Tap to answer (switched)
+  - Tap to answer: switched, then back
+- `024.png` tablet: Settings › Calls and dialpad › Incoming calls full screen (switched)
+  - Incoming calls full screen: switched, then back
+- `025.png` tablet: Settings › Calls and dialpad › Speed dial
+  - Speed dial: opened Speed dial
+- `026.png` tablet: Settings › Calls and dialpad › Speed dial › Set (over the page)
+  - Set: changed the page
+- `027.png` tablet: Settings › Calls and dialpad › Speed dial › 2, Not set
+  - 2, Not set: opened Speed dial 2
+- `028.png` tablet: Settings › Calls and dialpad › Speed dial › 3, Not set
+  - 3, Not set: opened Speed dial 3
+- `029.png` tablet: Settings › Calls and dialpad › Speed dial › 4, Not set
+  - 4, Not set: opened Speed dial 4
+- `030.png` tablet: Settings › Calls and dialpad › Speed dial › 5, Not set
+  - 5, Not set: opened Speed dial 5
+- `031.png` tablet: Settings › Calls and dialpad › Speed dial › 6, Not set
+  - 6, Not set: opened Speed dial 6
+- `032.png` tablet: Settings › Calls and dialpad › Speed dial › 7, Not set
+  - 7, Not set: opened Speed dial 7
+- `033.png` tablet: Settings › Calls and dialpad › Speed dial › 8, Not set
+  - 8, Not set: opened Speed dial 8
+- `034.png` tablet: Settings › Calls and dialpad › Speed dial › 9, Not set
+  - 9, Not set: opened Speed dial 9
+- `035.png` tablet: Settings › Calls and dialpad › Open the dialpad when the app opens (switched)
+  - Open the dialpad when the app opens: switched, then back
+- `036.png` tablet: Settings › Calls and dialpad › Hide dialpad numbers (switched)
+  - Hide dialpad numbers: switched, then back
+- `037.png` tablet: Settings › Calls and dialpad › Vibrate on key press (switched)
+  - Vibrate on key press: switched, then back
+- `038.png` tablet: Settings › Calls and dialpad › Key tones (switched)
+  - Key tones: switched, then back
+- `039.png` tablet: Settings › Messages
+  - Messages: opened Messages
+- `040.png` tablet: Settings › Messages › Show character count (switched)
+  - Show character count: switched, then back
+- `041.png` tablet: Settings › Messages › Use simple characters (switched)
+  - Use simple characters: switched, then back
+- `042.png` tablet: Settings › Messages › Enter key sends (switched)
+  - Enter key sends: switched, then back
+- `043.png` tablet: Settings › Messages › Delivery reports (switched)
+  - Delivery reports: switched, then back
+- `044.png` tablet: Settings › Messages › Send long texts as picture messages (switched)
+  - Send long texts as picture messages: switched, then back
+- `045.png` tablet: Settings › Messages › Send group texts as picture messages (switched)
+  - Send group texts as picture messages: switched, then back
+- `046.png` tablet: Settings › Messages › As big as my carrier allows (switched)
+  - As big as my carrier allows: switched, then back
+- `047.png` tablet: Settings › Messages › Message preview, None (over the page)
+  - Message preview, None: opened a dialog
+- `048.png` tablet: Settings › Messages › On the lock screen, Everything (as the phone's own setting allows) (over the page)
+  - On the lock screen, Everything (as the phone's own setting allows): opened a dialog
+- `049.png` tablet: Settings › Messages › Copy button for codes (switched)
+  - Copy button for codes: switched, then back
+- `050.png` tablet: Settings › Messages › Tidy away codes after a day (switched)
+  - Tidy away codes after a day: switched, then back
+- `051.png` tablet: Settings › Messages › Offer quick replies (switched)
+  - Offer quick replies: switched, then back
+- `052.png` tablet: Settings › Messages › Quick replies
+  - Quick replies: opened Quick replies
+- `053.png` tablet: Settings › Messages › Quick replies › Add (over the page)
+  - Add: changed the page
+- `054.png` tablet: Settings › Messages › Quick replies › On my way, (over the page)
+  - On my way,: opened a dialog
+- `055.png` tablet: Settings › Messages › Quick replies › Move down (over the page)
+  - Move down: changed the page
+- `056.png` tablet: Settings › Messages › Quick replies › Running late, be there soon, (over the page)
+  - Running late, be there soon,: opened a dialog
+- `057.png` tablet: Settings › Messages › Quick replies › Move up (over the page)
+  - Move up: changed the page
+- `058.png` tablet: Settings › Messages › Quick replies › Sounds good, (over the page)
+  - Sounds good,: opened a dialog
+- `059.png` tablet: Settings › Messages › Quick replies › Thanks!, (over the page)
+  - Thanks!,: opened a dialog
+- `060.png` tablet: Settings › Messages › Archived conversations
+  - Archived conversations: opened Archived conversations
+- `061.png` tablet: Settings › Messages › Keep chats archived (switched)
+  - Keep chats archived: switched, then back
+- `062.png` tablet: Settings › Messages › Use the recycle bin (switched)
+  - Use the recycle bin: switched, then back
+- `063.png` tablet: Settings › Blocking and scams
+  - Blocking and scams: opened Blocking and scams
+- `064.png` tablet: Settings › Blocking and scams › Blocked numbers
+  - Blocked numbers: opened Blocked numbers
+  - Import blocked numbers: opened another app or Android's own screen
+- `065.png` tablet: Settings › Blocking and scams › Blocked words
+  - Blocked words: opened Blocked words
+- `066.png` tablet: Settings › Blocking and scams › Blocked words › Block (over the page)
+  - Block: changed the page
+- `067.png` tablet: Settings › Blocking and scams › Block numbers not in contacts (switched)
+  - Block numbers not in contacts: switched, then back
+- `068.png` tablet: Settings › Blocking and scams › Block hidden numbers (switched)
+  - Block hidden numbers: switched, then back
+- `069.png` tablet: Settings › Blocking and scams › Silence unknown callers (switched)
+  - Silence unknown callers: switched, then back
+- `070.png` tablet: Settings › Blocking and scams › Check calls and texts for scams (switched)
+  - Check calls and texts for scams: switched, then back
+- `071.png` tablet: Settings › Blocking and scams › Send scam numbers to voicemail (switched)
+  - Send scam numbers to voicemail: switched, then back
+- `072.png` tablet: Settings › Notifications
+  - Notifications: opened Notifications
+- `073.png` tablet: Settings › Notifications › Sounds for people and groups
+  - Sounds for people and groups: opened Sounds for people and groups
+- `074.png` tablet: Settings › Notifications › Muted conversations
+  - Muted conversations: opened Muted conversations
+  - Notification settings: opened another app or Android's own screen
+- `075.png` tablet: Settings › Make it yours
+  - Make it yours: opened Make it yours
+- `076.png` tablet: Settings › Make it yours › Theme, True black (over the page)
+  - Theme, True black: opened a dialog
+- `077.png` tablet: Settings › Make it yours › App colour (a list of 10)
+  - App colour: opened a list of 10 choices
+- `078.png` tablet: Settings › Make it yours › Accent (a list of 10)
+  - Accent: opened a list of 10 choices
+- `079.png` tablet: Settings › Make it yours › Same colours in every Plenty app (switched)
+  - Same colours in every Plenty app: switched, then back
+- `080.png` tablet: Settings › Make it yours › Style, Plenty (over the page)
+  - Style, Plenty: opened a dialog
+- `081.png` tablet: Settings › Make it yours › Corners, Round (over the page)
+  - Corners, Round: opened a dialog
+- `082.png` tablet: Settings › Make it yours › Spacing, Normal (over the page)
+  - Spacing, Normal: opened a dialog
+- `083.png` tablet: Settings › Make it yours › Names under the tabs, Always (over the page)
+  - Names under the tabs, Always: opened a dialog
+- `084.png` tablet: Settings › Language and region
+  - Language and region: opened Language and region
+- `085.png` tablet: Settings › Language and region › Language, English (over the page)
+  - Language, English: opened a dialog
+- `086.png` tablet: Settings › Language and region › Region, As the phone: Australia (a list of 14)
+  - Region, As the phone: Australia: opened a list of 14 choices
+- `087.png` tablet: Settings › Privacy and security
+  - Privacy and security: opened Privacy and security
+- `088.png` tablet: Settings › Privacy and security › App lock, Off (a list of 16)
+  - App lock, Off: opened a list of 16 choices
+- `089.png` tablet: Settings › Privacy and security › Hide from screenshots (switched)
+  - Hide from screenshots: switched, then back
+- `090.png` tablet: Settings › About
+  - About: opened About
+- `091.png` tablet: Settings › About › App version, 0.24.3 (over the page)
+  - App version, 0.24.3: changed the page
+- `092.png` tablet: Settings › About › Core version, 0.34.4 (over the page)
+  - Core version, 0.34.4: changed the page
+  - Made by, Plenty Software: opened another app or Android's own screen
+  - What's new: opened another app or Android's own screen
+  - Privacy: opened another app or Android's own screen
+
+### tablet: choices already chosen, tapped again (1)
+
+- tablet: Settings › Recycle bin › Use the recycle bin
 
 # Shard 2 of 2
 ## tablet
@@ -176,32 +363,51 @@
 
 22 top-level Settings rows, walked by 2 shards:
 
-- Plenty Connect: shard none
+- Plenty Connect: shard 1
 - Other ways to sync: shard 2
-- Your data: shard none
+- Your data: shard 1
 - Backups: shard 2
-- Recycle bin: shard none
+- Recycle bin: shard 1
 - Tabs: shard 2
-- Calls and dialpad: shard none
+- Calls and dialpad: shard 1
 - Voicemail: shard 2
-- Messages: shard none
+- Messages: shard 1
 - Contacts: shard 2
-- Blocking and scams: shard none
+- Blocking and scams: shard 1
 - Accounts: shard 2
-- Notifications: shard none
+- Notifications: shard 1
 - Permissions: shard 2
-- Make it yours: shard none
+- Make it yours: shard 1
 - Accessibility: shard 2
-- Language and region: shard none
+- Language and region: shard 1
 - Format: shard 2
-- Privacy and security: shard none
+- Privacy and security: shard 1
 - Help: shard 2
-- About: shard none
+- About: shard 1
 - Plenty Software: shard 2
 
-Every page walked (16): rows seen, walked, left on purpose:
+Every page walked (35): rows seen, walked, left on purpose:
 
-- tablet: Settings: 11 seen, 11 walked, 0 left
+- tablet: Settings: 24 seen, 22 walked, 2 left
+- tablet: Settings › Plenty Connect: 2 seen, 1 walked, 1 left
+- tablet: Settings › Your data: 6 seen, 4 walked, 2 left
+- tablet: Settings › Your data › Transfer between devices: 6 seen, 4 walked, 2 left
+- tablet: Settings › Recycle bin: 3 seen, 1 walked, 2 left
+- tablet: Settings › Calls and dialpad: 14 seen, 11 walked, 3 left
+- tablet: Settings › Calls and dialpad › Speed dial: 10 seen, 9 walked, 1 left
+- tablet: Settings › Messages: 17 seen, 16 walked, 1 left
+- tablet: Settings › Messages › Quick replies: 10 seen, 7 walked, 3 left
+- tablet: Settings › Messages › Archived conversations: 1 seen, 0 walked, 1 left
+- tablet: Settings › Blocking and scams: 9 seen, 8 walked, 1 left
+- tablet: Settings › Blocking and scams › Blocked numbers: 1 seen, 0 walked, 1 left
+- tablet: Settings › Blocking and scams › Blocked words: 2 seen, 1 walked, 1 left
+- tablet: Settings › Notifications: 4 seen, 3 walked, 1 left
+- tablet: Settings › Notifications › Sounds for people and groups: 1 seen, 0 walked, 1 left
+- tablet: Settings › Notifications › Muted conversations: 1 seen, 0 walked, 1 left
+- tablet: Settings › Make it yours: 19 seen, 8 walked, 11 left
+- tablet: Settings › Language and region: 17 seen, 2 walked, 15 left
+- tablet: Settings › Privacy and security: 19 seen, 2 walked, 17 left
+- tablet: Settings › About: 8 seen, 5 walked, 3 left
 - tablet: Settings › Other ways to sync: 3 seen, 2 walked, 1 left
 - tablet: Settings › Other ways to sync › Sync with another device, Off: 2 seen, 1 walked, 1 left
 - tablet: Settings › Other ways to sync › Sync through a folder, Off: 3 seen, 2 walked, 1 left
