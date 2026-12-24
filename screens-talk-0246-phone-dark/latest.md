@@ -1,61 +1,27 @@
 # screens-talk-0246-phone-dark: failure
 
-- commit: 2156bb7637fa33e4e11febb5add6c2b8bdb895c6
+- commit: 8552c1ed6f630ae60e966c4ea2e40bf7aeb3f267
 - ref: talk-0246
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51610711563
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51616309650
 - pictures: in the run's downloads (14 days)
-- time: 2026-12-24T15:27:47Z
+- time: 2026-12-24T18:01:36Z
 
 ## Errors
 ```
+PROBLEM: dark: Settings › Your data › Select all: did nothing twice (tapped, then the list moved and tapped again: nothing changed on screen either time; Android's Button) (picture 016.png)
+walk: dark: Settings › Your data › Select none
+walk: dark: Settings › Your data › Export
+walk: dark: Settings › Your data › Choose what to import
+walk: dark: Settings › Your data › Transfer between devices
+--
+Every problem found (1, each printed as PROBLEM when found):
+  1. dark: Settings › Your data › Select all: did nothing twice (tapped, then the list moved and tapped again: nothing changed on screen either time; Android's Button) (picture 016.png)
+=== shard 2 of 2
+    Building x86_64 (x86_64-linux-android)
+    Updating crates.io index
 ```
 ## End of the log
 ```
-/home/runner/work/plenty-talk/plenty-talk/android/app/src/main/AndroidManifest.xml:40:9-42 Warning:
-	android:extractNativeLibs should not be specified in this source AndroidManifest.xml file. See https://d.android.com/guide/topics/manifest/application-element#extractNativeLibs for more information.
-The AGP Upgrade Assistant can remove the attribute from the AndroidManifest.xml file and update the build file accordingly. See https://d.android.com/studio/build/agp-upgrade-assistant for more information.
-
-> Task :app:processPhoneDebugManifest
-> Task :app:processPhoneDebugManifestForPackage
-> Task :app:processPhoneDebugResources
-> Task :app:dexBuilderPhoneDebug
-> Task :app:mergeProjectDexPhoneDebug
-> Task :app:mergePhoneDebugJniLibFolders
-> Task :app:mergePhoneDebugNativeLibs
-
-> Task :app:stripPhoneDebugDebugSymbols
-Unable to strip the following libraries, packaging them as they are: libc++_shared.so, libplenty_talk.so. Run with --info option to learn more.
-
-> Task :app:validateSigningPhoneDebug
-> Task :app:writePhoneDebugAppMetadata
-> Task :app:writePhoneDebugSigningConfigVersions
-
-> Task :app:packagePhoneDebug
-There are no .so files available to package in the APK for armeabi-v7a.
-There are no .so files available to package in the APK for arm64-v8a.
-
-> Task :app:createPhoneDebugApkListingFileRedirect
-> Task :app:assemblePhoneDebug
-> Task :app:preTalkDebugBuild UP-TO-DATE
-> Task :app:mergeTalkDebugNativeDebugMetadata NO-SOURCE
-> Task :app:generateTalkDebugResValues
-> Task :app:generateTalkDebugResources
-> Task :app:packageTalkDebugResources
-> Task :app:processTalkDebugNavigationResources
-> Task :app:parseTalkDebugLocalResources
-> Task :app:generateTalkDebugRFile
-> Task :app:compileTalkDebugKotlin NO-SOURCE
-> Task :app:javaPreCompileTalkDebug
-> Task :app:compileTalkDebugJavaWithJavac
-> Task :app:generateTalkDebugAssets UP-TO-DATE
-> Task :app:mergeTalkDebugAssets
-> Task :app:compressTalkDebugAssets
-> Task :app:generateTalkDebugGlobalSynthetics
-> Task :app:checkTalkDebugDuplicateClasses
-> Task :app:desugarTalkDebugFileDependencies
-> Task :app:mergeExtDexTalkDebug
-> Task :app:mergeLibDexTalkDebug
-> Task :app:checkTalkDebugAarMetadata
 > Task :app:mapTalkDebugSourceSetPaths
 > Task :app:compileTalkDebugNavigationResources
 > Task :app:mergeTalkDebugResources
@@ -111,7 +77,7 @@ There are no .so files available to package in the APK for arm64-v8a.
 > Task :shell:syncDebugLibJars
 > Task :shell:bundleDebugAar
 > Task :shell:assembleDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798125186807.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798127026408.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/plenty-talk/plenty-talk/android/build/reports/problems/problems-report.html
 
@@ -121,14 +87,59 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 46s
+BUILD SUCCESSFUL in 48s
 172 actionable tasks: 172 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
 screenshots allowed (shared_prefs/Prefs.xml)
-walk: dark: Settings › Plenty Connect
-walk: dark: Settings › Plenty Connect › Join Plenty Connect
-walk: dark: Settings › Your data
-walk: dark: Settings › Your data › Choose what to export
-walk: dark: Settings › Your data › Contacts. All 0
-walk: dark: Settings › Your data › Contacts. None
+walk: dark: Settings › Other ways to sync
+walk: dark: Settings › Other ways to sync › Sync with another device, Off
+walk: dark: Settings › Other ways to sync › Sync with another device, Off › Pair a device
+walk: dark: Settings › Other ways to sync › Sync through a folder, Off
+walk: dark: Settings › Other ways to sync › Sync through a folder, Off › Choose folder, None
+walk: dark: Settings › Other ways to sync › Sync through a folder, Off › Lock the sync files, With the backup password
+walk: dark: Settings › Backups
+walk: dark: Settings › Backups › Backup folder, Not chosen
+walk: dark: Settings › Backups › How often, Off
+walk: dark: Settings › Backups › Keep, The newest 7
+walk: dark: Settings › Backups › Password for backups
+walk: dark: Settings › Backups › Back up now, Never
+walk: dark: Settings › Tabs
+walk: dark: Settings › Tabs › Show the Calls tab
+walk: dark: Settings › Tabs › Show the Contacts tab
+walk: dark: Settings › Tabs › Open on, The tab used last
+walk: dark: Settings › Voicemail
+walk: dark: Settings › Voicemail › Voicemail messages
+walk: dark: Settings › Blocking and scams
+walk: dark: Settings › Blocking and scams › Blocked numbers
+walk: dark: Settings › Blocking and scams › Import blocked numbers
+walk: dark: Settings › Blocking and scams › Block numbers not in contacts
+walk: dark: Settings › Blocking and scams › Block hidden numbers
+walk: dark: Settings › Blocking and scams › Silence unknown callers
+walk: dark: Settings › Blocking and scams › Check calls and texts for scams
+walk: dark: Settings › Blocking and scams › Send scam numbers to voicemail
+walk: dark: Settings › Notifications
+walk: dark: Settings › Notifications › Notification settings
+walk: dark: Settings › Make it yours
+walk: dark: Settings › Make it yours › Theme, True black
+walk: dark: Settings › Make it yours › App colour
+walk: dark: Settings › Make it yours › Accent
+walk: dark: Settings › Make it yours › Same colours in every Plenty app
+walk: dark: Settings › Make it yours › Style, Plenty
+walk: dark: Settings › Make it yours › Corners, Round
+walk: dark: Settings › Make it yours › Spacing, Normal
+walk: dark: Settings › Make it yours › Names under the tabs, Always
+walk: dark: Settings › Language and region
+walk: dark: Settings › Language and region › Language, English
+walk: dark: Settings › Language and region › Region, As the phone: Australia
+walk: dark: Settings › Privacy and security
+walk: dark: Settings › Privacy and security › App lock, Off
+walk: dark: Settings › Privacy and security › Hide from screenshots
+walk: dark: Settings › About
+walk: dark: Settings › About › App version, 0.24.6
+walk: dark: Settings › About › Core version, 0.34.6
+walk: dark: Settings › About › Made by, Plenty Software
+walk: dark: Settings › About › What's new
+walk: dark: Settings › About › Privacy
+looks at the screen: 1133; shard 2 of 2 walked 10 of the 21 top-level Settings rows it saw
+49 screenshots, 0 problems: out/report.md
 ```
