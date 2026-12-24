@@ -1,17 +1,16 @@
-# screens-talk-0243-talk-small-phone+large-text: failure
+# screens-talk-0243-talk-small-phone+large-text: success
 
 - commit: 9f7ca8d60003718622cc72d99acb188b8e2e8750
 - ref: talk-0243
 - run: https://github.com/plentysoftware/plenty-talk/actions/runs/51474819885
 - pictures: in the run's downloads (14 days)
-- time: 2026-12-24T01:43:34Z
+- time: 2026-12-24T04:10:52Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
-	android:extractNativeLibs should not be specified in this source AndroidManifest.xml file. See https://d.android.com/guide/topics/manifest/application-element#extractNativeLibs for more information.
 The AGP Upgrade Assistant can remove the attribute from the AndroidManifest.xml file and update the build file accordingly. See https://d.android.com/studio/build/agp-upgrade-assistant for more information.
 
 > Task :app:processTalkDebugManifest
@@ -121,7 +120,6 @@ walk: small-phone+large-text: Settings › Make it yours › Style, Plenty
 walk: small-phone+large-text: Settings › Make it yours › Corners, Round
 walk: small-phone+large-text: Settings › Make it yours › Spacing, Normal
 walk: small-phone+large-text: Settings › Make it yours › Names under the tabs, Always
-walk: small-phone+large-text: Settings › Make it yours › Names under the tabs, Always
 walk: small-phone+large-text: Settings › Format
 walk: small-phone+large-text: Settings › Format › Date format, Region default: 24/12/2026
 walk: small-phone+large-text: Settings › Format › Time format, Region default: 12-hour
@@ -131,4 +129,6 @@ walk: small-phone+large-text: Settings › About › Core version, 0.34.4
 walk: small-phone+large-text: Settings › About › Made by, Plenty Software
 walk: small-phone+large-text: Settings › About › What's new
 walk: small-phone+large-text: Settings › About › Privacy
+looks at the screen: 1303; shard 3 of 3 walked 7 of the 22 top-level Settings rows it saw
+62 screenshots, 0 problems: out/report.md
 ```
