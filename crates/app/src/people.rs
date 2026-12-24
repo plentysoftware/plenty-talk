@@ -817,6 +817,7 @@ pub(crate) fn settings_action(
         "sounds" => crate::lists::open(win, phone, u, kind::SOUNDS, ""),
         "muted" => crate::lists::open(win, phone, u, kind::MUTED, ""),
         "android_notifications" => phone.open_system("notifications"),
+        "full_screen" => phone.open_full_screen_page(),
         "birthdays" => {
             // Calendar reads birthdays straight from the contacts: there's nothing to copy (0.20.4)
             match people::CALENDARS.iter().find(|p| phone.has_app(p)) {

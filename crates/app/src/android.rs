@@ -5,9 +5,12 @@
 use std::path::PathBuf;
 use std::rc::Rc;
 
+use plenty_shell::conversation::{Line, Message, Person};
 use plenty_shell::phone::Phone as ShellPhone;
 use plenty_shell::rows::{self, Query};
-use plenty_shell::telecom::{self, CallsNow, Event, Role, Screen, Sent, SmsIn};
+use plenty_shell::telecom::{
+    self, CallsNow, Delivered, Delivery, Event, Role, Screen, Sent, SmsIn,
+};
 use plenty_shell::texting::{self, Outgoing};
 use plenty_sync::calendar_bridge::Zone as _;
 use serde_json::{json, Map};
@@ -51,23 +54,63 @@ fn calling_code(p: &ShellPhone) -> String {
     .into()
 }
 
-/// A contact's name for a number (Android's own phone lookup), if it's a contact.
-fn name_of(p: &ShellPhone, number: &str) -> Option<String> {
-    let n = talk::numbers::dialable(number)
-        .replace('+', "%2B")
-        .replace('#', "%23");
+/// The contact a number belongs to, as a notice's person (their name, lookup address, number and whether they're
+/// starred): one `phone_lookup` query, as Android matches numbers (Fossify reference, rule 10). `None` when it's no
+/// contact's.
+fn contact_of(p: &ShellPhone, number: &str) -> Option<Person> {
+    let n = talk::numbers::dialable(number);
     if n.is_empty() {
         return None;
     }
-    let q = Query::new(&format!("content://com.android.contacts/phone_lookup/{n}"))
-        .columns(&["display_name"])
-        .max(1);
-    rows::query(p, &q)?
-        .first()
-        .and_then(|r| r.get("display_name"))
-        .and_then(|v| v.as_str())
-        .map(str::to_string)
+    let found = rows::query(p, &talk_logic::rows::phone_lookup_query(&n))?;
+    talk_logic::rows::person_from_lookup(&found, number)
 }
+
+/// A contact's name for a number (Android's own phone lookup), if it's a contact.
+fn name_of(p: &ShellPhone, number: &str) -> Option<String> {
+    contact_of(p, number).map(|c| c.name)
+}
+
+/// Reads rows; a failed read logs why (Plenty Core 0.34.5's `query_why`: the failure's kind and Android's words,
+/// digits hidden), with only the store's place, never a number from the address.
+fn query_logged(p: &ShellPhone, q: &Query) -> Option<Vec<rows::Row>> {
+    match rows::query_why(p, q) {
+        Ok(found) => Some(found),
+        Err(why) => {
+            let place: String = q
+                .uri
+                .split('/')
+                .take(4)
+                .collect::<Vec<_>>()
+                .join("/")
+                .chars()
+                .filter(|c| !c.is_ascii_digit())
+                .collect();
+            p.log(&format!("rows: {place} couldn't be read: {why}"));
+            None
+        }
+    }
+}
+
+/// The person a notice is about: the contact, else the number as Talk writes numbers.
+fn person_for(contact: Option<Person>, number: &str) -> Person {
+    contact.unwrap_or_else(|| Person {
+        name: talk::numbers::format_au(number),
+        number: number.to_string(),
+        ..Person::default()
+    })
+}
+
+/// The conversation's shortcut, one per thread (by the number when the thread isn't known).
+fn text_shortcut(thread: Option<i64>, address: &str) -> String {
+    match thread {
+        Some(t) if t > 0 => format!("thread:{t}"),
+        _ => format!("text:{}", talk::numbers::dialable(address)),
+    }
+}
+
+/// The call the call screen was last about, to bring the screen back for the call left when it ends.
+static LAST_MAIN: std::sync::Mutex<String> = std::sync::Mutex::new(String::new());
 
 fn send(p: &ShellPhone, to: &str, body: &str) -> bool {
     let thread = texting::thread(p, &[to.to_string()]).unwrap_or(0);
@@ -109,7 +152,7 @@ impl AppPhone for Android {
         calling_code(self.0)
     }
     fn query(&self, q: &Query) -> Option<Vec<rows::Row>> {
-        rows::query(self.0, q)
+        query_logged(self.0, q)
     }
     fn call_log(&self, max: i32) -> String {
         telecom::call_log(self.0, max)
@@ -124,7 +167,7 @@ impl AppPhone for Android {
         // Android's stores are read on a thread of their own, never the screen's (TF-01 to TF-03)
         std::thread::spawn(move || {
             done(crate::read_rows(
-                &|q: &Query| rows::query(p, q),
+                &|q: &Query| query_logged(p, q),
                 &|max: i32| telecom::call_log(p, max),
                 want,
                 before.as_ref(),
@@ -564,6 +607,18 @@ impl AppPhone for Android {
     fn place_call_on(&self, number: &str, sim: &str) -> bool {
         telecom::place_call(self.0, number, sim)
     }
+    fn full_screen_allowed(&self) -> bool {
+        telecom::full_screen_allowed(self.0)
+    }
+    fn open_full_screen_page(&self) {
+        if telecom::open_full_screen_page(self.0).is_err() {
+            self.0
+                .log("settings: Android's full-screen page couldn't be opened");
+        }
+    }
+    fn fetch_mms(&self, location: &str, transaction: &str) -> bool {
+        texting::download_mms(self.0, location, -1, transaction)
+    }
     fn has_app(&self, package: &str) -> bool {
         plenty_shell::family::app_label(self.0, package).is_some()
     }
@@ -642,7 +697,23 @@ fn telecom_hook(e: &Event, p: &ShellPhone) -> Option<String> {
                 })
                 .unwrap_or_default();
             let names = |n: &str| name_of(p, n);
-            Some(answers::calls(f, &k, &now, &names, &warning).to_json())
+            let mut a = answers::calls(f, &k, &now, &names, &warning);
+            let main = answers::main_call(&now);
+            // the caller as the notice's person (their contact's address; "" the call's own tel:), so Do Not
+            // Disturb lets a starred caller's call screen through (Plenty Core 0.34.5)
+            a.person = main
+                .filter(|c| !talk::numbers::hidden(&c.number))
+                .and_then(|c| contact_of(p, &c.number))
+                .map(|c| c.lookup)
+                .unwrap_or_default();
+            // the call it was about ended and another is left: the call screen comes back for it (Fossify's)
+            if let Ok(mut last) = LAST_MAIN.lock() {
+                if answers::reopen(&last, &now) {
+                    a.open = true;
+                }
+                *last = main.map(|c| c.id.clone()).unwrap_or_default();
+            }
+            Some(a.to_json())
         }
         "screen" if f.calls() => {
             let k = kept(p);
@@ -680,25 +751,29 @@ fn telecom_hook(e: &Event, p: &ShellPhone) -> Option<String> {
             let started = std::time::Instant::now();
             let k = kept(p);
             let t: SmsIn = telecom::parse(&e.json);
-            let name = name_of(p, &t.address);
+            let contact = contact_of(p, &t.address);
             // a muted conversation keeps the text and stays quiet (Mute 1 to 24 hours or until unmuted)
-            let muted = texting::thread(p, std::slice::from_ref(&t.address)).is_some_and(|th| {
+            let thread = texting::thread(p, std::slice::from_ref(&t.address));
+            let muted = thread.is_some_and(|th| {
                 talk::extras::muted(&extras_text(&k, "muted"), now()).contains_key(&th)
             });
-            let a = answers::text_in(&k, &t, name.is_some(), muted, &cc);
-            if a.keep
-                && rows::insert(
+            let a = answers::text_in(&k, &t, contact.is_some(), muted, &cc);
+            let row = if a.keep {
+                let row = rows::insert(
                     p,
                     texting::address::SMS_INBOX,
                     &talk_logic::rows::inbox_values(&t),
-                )
-                .is_none()
-            {
-                p.log("texts: one couldn't be kept");
-            }
+                );
+                if row.is_none() {
+                    p.log("texts: one couldn't be kept");
+                }
+                row
+            } else {
+                None
+            };
             let kept_ms = started.elapsed().as_millis();
             if a.notify {
-                show_text(p, &k, &t, name, &a);
+                show_text(p, &k, &t, contact, &a, thread, row.as_deref());
             }
             p.log(&format!(
                 "texts: one arrived, kept in {kept_ms} ms, shown in {} ms",
@@ -728,15 +803,25 @@ fn telecom_hook(e: &Event, p: &ShellPhone) -> Option<String> {
                     }),
                 );
                 let _ = rows::update(p, &s.id, &v, "", &[]);
+                // a text that didn't go is said, never silent (Fossify's "Message not sent")
+                if !s.ok {
+                    not_sent(p, &s.id);
+                }
             }
             None
         }
         "sms_delivered" => {
-            let s: Sent = telecom::parse(&e.json);
-            if s.id.starts_with("content://") {
+            // what the report itself says (Plenty Core 0.34.5), not the result code, which is nearly always OK
+            let d: Delivery = telecom::parse(&e.json);
+            if d.id.starts_with("content://") {
                 let mut v = Map::new();
-                v.insert("status".into(), json!(if s.ok { 0 } else { 64 }));
-                let _ = rows::update(p, &s.id, &v, "", &[]);
+                let status = match d.delivered() {
+                    Delivered::Yes => texting_status::DONE,
+                    Delivered::Pending => texting_status::PENDING,
+                    Delivered::Failed => texting_status::FAILED,
+                };
+                v.insert("status".into(), json!(status));
+                let _ = rows::update(p, &d.id, &v, "", &[]);
             }
             None
         }
@@ -749,6 +834,24 @@ fn telecom_hook(e: &Event, p: &ShellPhone) -> Option<String> {
                 .and_then(talk_logic::rows::unbase64)
                 .and_then(|b| talk::mms::read(&b));
             if let Some(n) = pdu.filter(|n| n.message_type == talk::mms::kind::NOTIFICATION_IND) {
+                // kept first, so a failed download still leaves "Tap to download" in the conversation (0.24.5)
+                if !n.from.is_empty() && !n.location.is_empty() {
+                    let kept = telecom::keep_mms_notice(
+                        p,
+                        &telecom::MmsNotice {
+                            from: n.from.clone(),
+                            location: n.location.clone(),
+                            transaction: n.transaction.clone(),
+                            size: n.size,
+                            expiry: 0,
+                            date_ms: now(),
+                            sub,
+                        },
+                    );
+                    if kept.is_none() {
+                        p.log("mms: its notice couldn't be kept");
+                    }
+                }
                 if n.location.is_empty()
                     || !texting::download_mms(p, &n.location, sub, &n.transaction)
                 {
@@ -761,6 +864,12 @@ fn telecom_hook(e: &Event, p: &ShellPhone) -> Option<String> {
         "mms_downloaded" if f.texting() => {
             let v: serde_json::Value = serde_json::from_str(&e.json).unwrap_or_default();
             let sub = v.get("sub").and_then(|x| x.as_i64()).unwrap_or(-1);
+            // the download's id is the notice's transaction id (see "wap")
+            let download_id = v
+                .get("id")
+                .and_then(|x| x.as_str())
+                .unwrap_or("")
+                .to_string();
             let got = v
                 .get("pdu")
                 .and_then(|x| x.as_str())
@@ -770,23 +879,31 @@ fn telecom_hook(e: &Event, p: &ShellPhone) -> Option<String> {
                 // blocked, muted, scam-checked and shown with Reply as a text is (0.24.4)
                 let k = kept(p);
                 let t = answers::mms_as_text(&m, &w("talk_picture"));
-                let name = name_of(p, &t.address);
+                let contact = contact_of(p, &t.address);
                 let thread = texting::thread(p, std::slice::from_ref(&t.address));
                 let muted = thread.is_some_and(|th| {
                     talk::extras::muted(&extras_text(&k, "muted"), now()).contains_key(&th)
                 });
-                let a = answers::text_in(&k, &t, name.is_some(), muted, &cc);
-                if a.keep {
-                    keep_mms_in(p, &m, thread);
-                }
+                let a = answers::text_in(&k, &t, contact.is_some(), muted, &cc);
+                let row = if a.keep {
+                    keep_mms_in(p, &m, thread)
+                } else {
+                    None
+                };
+                // the message (or nothing, blocked) in its notice's place
+                forget_mms_notice(p, &download_id);
                 if a.notify {
-                    show_text(p, &k, &t, name, &a);
+                    show_text(p, &k, &t, contact, &a, thread, row.as_deref());
                 }
                 // "got it" to the carrier
                 let ack = talk::mms::notify_resp(&m.transaction);
                 let _ = texting::send_mms(p, &talk_logic::rows::base64_of(&ack), sub, "ack");
             } else {
                 p.log("mms: a picture message couldn't be fetched");
+                // its notice stays as "Tap to download"; the sender is told it didn't come
+                if let Some(from) = mms_notice_sender(p, &download_id) {
+                    picture_failed(p, &from);
+                }
             }
             None
         }
@@ -855,13 +972,12 @@ fn telecom_hook(e: &Event, p: &ShellPhone) -> Option<String> {
     }
 }
 
-/// Keeps a fetched picture message in Android's store (the inbox) and shows it.
 /// Keeps a picture message that arrived in Android's store (its notification is [`show_text`]'s).
-fn keep_mms_in(p: &ShellPhone, m: &talk::mms::Pdu, thread: Option<i64>) {
+fn keep_mms_in(p: &ShellPhone, m: &talk::mms::Pdu, thread: Option<i64>) -> Option<String> {
     let from = m.from.clone();
     let Some(thread) = thread else {
         p.log("mms: no conversation for it");
-        return;
+        return None;
     };
     let at = if m.date > 0 { m.date * 1000 } else { now() };
     let Some(row) = rows::insert(
@@ -870,7 +986,7 @@ fn keep_mms_in(p: &ShellPhone, m: &talk::mms::Pdu, thread: Option<i64>) {
         &talk_logic::rows::mms_values(thread, at, 1, false, &m.transaction),
     ) else {
         p.log("mms: it couldn't be kept");
-        return;
+        return None;
     };
     let _ = rows::insert(
         p,
@@ -891,19 +1007,33 @@ fn keep_mms_in(p: &ShellPhone, m: &talk::mms::Pdu, thread: Option<i64>) {
             }
         }
     }
+    Some(row)
 }
 
-/// A text or picture message's notification: the person's name (or the number), the scam check's warning, the
-/// words, and Reply (the quick replies offered), Copy the code, Mark as read, as 0.20.4's.
-fn show_text(p: &ShellPhone, k: &Kept, t: &SmsIn, name: Option<String>, a: &answers::TextIn) {
+/// A text or picture message's notification, as a message (Plenty Core 0.34.5's `show_message`, Fossify's way):
+/// Android's conversation style with the sender as a person (their contact's address, else `tel:`, and whether
+/// they're starred), so Do Not Disturb's "messages from contacts" and "starred contacts" let it through; one notice
+/// and one conversation shortcut per thread, a second text adding to it; the scam check's warning in its title; Reply
+/// (the quick replies offered), Copy the code and Mark as read, as 0.20.4's; Delete in Reply's place for a sender
+/// that can't be answered.
+fn show_text(
+    p: &ShellPhone,
+    k: &Kept,
+    t: &SmsIn,
+    contact: Option<Person>,
+    a: &answers::TextIn,
+    thread: Option<i64>,
+    row: Option<&str>,
+) {
     lock_words(p, &talk_logic::pages::lock_screen(k));
     let channel = text_channel(p, k, &t.address);
-    let mut title = name.unwrap_or_else(|| talk::numbers::format_au(&t.address));
+    let person = person_for(contact, &t.address);
+    let mut title = person.name.clone();
     let warning = answers::verdict_words(&a.verdict);
     if !warning.is_empty() {
         title = format!("{title} · {warning}");
     }
-    let b = answers::text_buttons(k, &t.address, a.code.as_deref());
+    let b = answers::text_buttons(k, &t.address, a.code.as_deref(), row);
     let note = plenty_shell::notify::Notice {
         id: text_note(&t.address),
         channel,
@@ -913,17 +1043,155 @@ fn show_text(p: &ShellPhone, k: &Kept, t: &SmsIn, name: Option<String>, a: &answ
         open: format!("text:{}", t.address),
         ..plenty_shell::notify::Notice::default()
     };
-    let shown = match b.reply {
-        Some((id, label, choices)) => plenty_shell::notify::show_with_reply(
-            p,
-            &note,
-            &plenty_shell::notify::Reply { id, label, choices },
-        ),
-        None => plenty_shell::notify::show_notice(p, &note),
+    let message = Message {
+        lines: vec![Line {
+            text: t.body.clone(),
+            at_ms: if t.date > 0 { t.date } else { now() },
+            from: Some(person.clone()),
+        }],
+        shortcut: text_shortcut(thread, &t.address),
+        shortcut_label: person.name.clone(),
+        keep_earlier: true,
+        ..Message::one(person)
     };
-    if let Err(e) = shown {
+    let reply = b
+        .reply
+        .map(|(id, label, choices)| plenty_shell::notify::Reply { id, label, choices });
+    if let Err(e) = plenty_shell::notify::show_message(p, &note, &message, reply.as_ref()) {
         p.log(&format!("texts: the notification couldn't be shown: {e}"));
     }
+}
+
+/// After a reply from the notification: the notice again, quietly, with the reply as a line from this phone, so it
+/// shows the reply went (Fossify's way; Android shows a spinner until the notice comes back).
+fn replied(p: &ShellPhone, note: i32, to: &str, words: &str) {
+    let k = kept(p);
+    let person = person_for(contact_of(p, to), to);
+    let thread = texting::thread(p, &[to.to_string()]);
+    let b = answers::text_buttons(&k, to, None, None);
+    let notice = plenty_shell::notify::Notice {
+        id: note,
+        channel: text_channel(p, &k, to),
+        title: person.name.clone(),
+        text: words.to_string(),
+        actions: b.actions,
+        open: format!("text:{to}"),
+        silent: true,
+        ..plenty_shell::notify::Notice::default()
+    };
+    let message = Message {
+        lines: vec![Line {
+            text: words.to_string(),
+            at_ms: now(),
+            from: None,
+        }],
+        shortcut: text_shortcut(thread, to),
+        shortcut_label: person.name.clone(),
+        keep_earlier: true,
+        ..Message::one(person)
+    };
+    let reply = b
+        .reply
+        .map(|(id, label, choices)| plenty_shell::notify::Reply { id, label, choices });
+    if plenty_shell::notify::show_message(p, &notice, &message, reply.as_ref()).is_err() {
+        let _ = plenty_shell::notify::cancel(p, note);
+    }
+}
+
+/// A text that didn't send (Fossify's "Message not sent"): a message notice that opens the conversation, its words
+/// as a line from this phone. `row` is the text's row in Android's store.
+fn not_sent(p: &ShellPhone, row: &str) {
+    let q = Query::new(row)
+        .columns(&["address", "body", "thread_id"])
+        .max(1);
+    let Some(r) = rows::query(p, &q).and_then(|r| r.into_iter().next()) else {
+        p.log("texts: one didn't send (its row couldn't be read)");
+        return;
+    };
+    let text = |k: &str| match r.get(k) {
+        Some(serde_json::Value::String(x)) => x.clone(),
+        Some(serde_json::Value::Number(n)) => n.to_string(),
+        _ => String::new(),
+    };
+    let (to, body) = (text("address"), text("body"));
+    if to.is_empty() {
+        return;
+    }
+    let thread = text("thread_id").parse::<i64>().ok();
+    let k = kept(p);
+    let person = person_for(contact_of(p, &to), &to);
+    let line = fill("talk_not_sent_line", &[body.as_str()]);
+    let notice = plenty_shell::notify::Notice {
+        id: not_sent_note(&to),
+        channel: text_channel(p, &k, &to),
+        title: w("talk_message_not_sent"),
+        text: line.clone(),
+        open: format!("text:{to}"),
+        ..plenty_shell::notify::Notice::default()
+    };
+    let message = Message {
+        lines: vec![Line {
+            text: line,
+            at_ms: now(),
+            from: None,
+        }],
+        shortcut: text_shortcut(thread, &to),
+        shortcut_label: person.name.clone(),
+        ..Message::one(person)
+    };
+    if let Err(e) = plenty_shell::notify::show_message(p, &notice, &message, None) {
+        p.log(&format!(
+            "texts: the not-sent notice couldn't be shown: {e}"
+        ));
+    }
+}
+
+/// The not-sent notice's number for a person (one per person, apart from their texts' notice).
+fn not_sent_note(address: &str) -> i32 {
+    text_note(&format!("not sent {address}"))
+}
+
+/// The picture message notice rows ("Tap to download", `m_type` 130) for a download, by its transaction id.
+const MMS_NOTICE_ROWS: &str = "m_type = 130 AND tr_id = ?";
+
+/// Takes away a picture message's notice row once the message came (or was blocked).
+fn forget_mms_notice(p: &ShellPhone, transaction: &str) {
+    if transaction.is_empty() {
+        return;
+    }
+    let _ = rows::delete(p, texting::address::MMS, MMS_NOTICE_ROWS, &[transaction]);
+}
+
+/// Who sent the picture message a notice row is waiting for.
+fn mms_notice_sender(p: &ShellPhone, transaction: &str) -> Option<String> {
+    if transaction.is_empty() {
+        return None;
+    }
+    let q = Query::new(texting::address::MMS)
+        .columns(&["_id"])
+        .filter(MMS_NOTICE_ROWS, &[transaction])
+        .max(1);
+    let id = rows::query(p, &q)?
+        .first()
+        .and_then(|r| r.get("_id"))
+        .map(|v| v.to_string().trim_matches('"').to_string())?;
+    let addr = Query::new(&format!("{}/{id}/addr", texting::address::MMS))
+        .columns(&["address"])
+        .filter("type = 137", &[])
+        .max(1);
+    rows::query(p, &addr)?
+        .first()
+        .and_then(|r| r.get("address"))
+        .and_then(|v| v.as_str())
+        .map(str::to_string)
+        .filter(|a| !a.is_empty())
+}
+
+/// A text's delivery status in Android's store (`Telephony.Sms.STATUS`): done, still trying, failed.
+mod texting_status {
+    pub const DONE: i64 = 0;
+    pub const PENDING: i64 = 32;
+    pub const FAILED: i64 = 64;
 }
 
 /// A picture message the carrier offered but that couldn't be downloaded: said, so it's never missed silently.
@@ -1831,11 +2099,24 @@ fn mark_read(p: &ShellPhone, address: &str) {
 fn notification_hook(action: &str, note: i32, p: &ShellPhone) {
     if let Some(rest) = action.strip_prefix("reply:") {
         let (to, words) = rest.split_once('\n').unwrap_or((rest, ""));
-        if !words.trim().is_empty() && !send(p, to, words.trim()) {
-            p.log("reply: the text couldn't be sent");
-        }
+        let words = words.trim();
         mark_read(p, to);
+        if words.is_empty() {
+            let _ = plenty_shell::notify::cancel(p, note);
+        } else if send(p, to, words) {
+            replied(p, note, to, words);
+        } else {
+            p.log("reply: the text couldn't be sent");
+            let _ = plenty_shell::notify::cancel(p, note);
+        }
+        return;
+    }
+    if let Some(row) = action.strip_prefix("delete:") {
+        // a sender that can't be answered: the text goes (Fossify's Delete)
         let _ = plenty_shell::notify::cancel(p, note);
+        if row.starts_with("content://") && rows::delete(p, row, "", &[]).is_none() {
+            p.log("texts: one couldn't be deleted");
+        }
         return;
     }
     if let Some(code) = action.strip_prefix("code:") {
@@ -1843,8 +2124,9 @@ fn notification_hook(action: &str, note: i32, p: &ShellPhone) {
         return;
     }
     if let Some(from) = action.strip_prefix("read:") {
-        mark_read(p, from);
+        // the notice goes at once, then the conversation is marked read (Fossify's order)
         let _ = plenty_shell::notify::cancel(p, note);
+        mark_read(p, from);
         return;
     }
     if let Some(n) = action.strip_prefix("callback:") {

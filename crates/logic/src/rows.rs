@@ -118,8 +118,51 @@ pub fn phone_lookup_query(number: &str) -> Query {
         }
     }
     Query::new(&format!("{PHONE_LOOKUP}/{encoded}"))
-        .columns(&["display_name"])
+        .columns(&["display_name", "lookup", "_id", "starred"])
         .max(1)
+}
+
+/// The contact [`phone_lookup_query`] found, as a message or call notice's person (Plenty Core 0.34.5): their name,
+/// their lookup address (`content://com.android.contacts/contacts/lookup/<key>/<id>`), the number and whether
+/// they're starred (Talk's Pinned). One query gives the name and the person (Fossify reference, rule 10). `None`
+/// when the number is no contact's.
+pub fn person_from_lookup(
+    rows: &[Row],
+    number: &str,
+) -> Option<plenty_shell::conversation::Person> {
+    let r = rows.first()?;
+    let name = s(r, "display_name");
+    if name.trim().is_empty() {
+        return None;
+    }
+    let (key, id) = (s(r, "lookup"), s(r, "_id"));
+    let lookup = if key.trim().is_empty() || id.trim().is_empty() {
+        String::new()
+    } else {
+        let mut k = String::new();
+        for b in key.trim().bytes() {
+            if b.is_ascii_alphanumeric() || b"-_.~".contains(&b) {
+                k.push(char::from(b));
+            } else {
+                k.push_str(&format!("%{b:02X}"));
+            }
+        }
+        format!(
+            "content://com.android.contacts/contacts/lookup/{k}/{}",
+            id.trim()
+        )
+    };
+    let starred = match r.get("starred") {
+        Some(Value::Bool(b)) => *b,
+        Some(v) => matches!(s(r, "starred").trim(), "1" | "true") || v.as_i64() == Some(1),
+        None => false,
+    };
+    Some(plenty_shell::conversation::Person {
+        name,
+        lookup,
+        number: number.trim().to_string(),
+        starred,
+    })
 }
 
 /// The name [`phone_lookup_query`] found, if any.
@@ -540,9 +583,12 @@ pub struct MmsRow {
     pub mine: bool,
     /// Read.
     pub read: bool,
+    /// Not fetched yet (its notice, `m_type` 130, kept before the download; Plenty Core 0.34.5): the carrier's
+    /// address and the transaction id, for "Tap to download".
+    pub waiting: Option<(String, String)>,
 }
 
-/// A part of a picture message as Android keeps it (`content://mms/part`).
+/// A picture message as Android keeps it (`content://mms/part`).
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct MmsPartRow {
     /// Its id (its bytes are at `content://mms/part/<id>`).
@@ -557,7 +603,7 @@ pub struct MmsPartRow {
 pub fn mms_thread_query(thread: i64) -> Query {
     let t = thread.to_string();
     Query::new(plenty_shell::texting::address::MMS)
-        .columns(&["_id", "date", "msg_box", "read"])
+        .columns(&["_id", "date", "msg_box", "read", "m_type", "ct_l", "tr_id"])
         .filter("thread_id = ?", &[t.as_str()])
         .order("date ASC")
         .max(5000)
@@ -571,6 +617,8 @@ pub fn mms_from_rows(rows: &[Row]) -> Vec<MmsRow> {
             date: n(r, "date").saturating_mul(1000),
             mine: n(r, "msg_box") != 1,
             read: n(r, "read") != 0,
+            waiting: (n(r, "m_type") == 130 && !s(r, "ct_l").is_empty())
+                .then(|| (s(r, "ct_l"), s(r, "tr_id"))),
         })
         .collect()
 }
@@ -1016,11 +1064,34 @@ mod tests {
             q.uri,
             "content://com.android.contacts/phone_lookup/%2B61%20400%20700%20001"
         );
-        assert_eq!(q.columns, vec!["display_name".to_string()]);
+        assert_eq!(
+            q.columns,
+            ["display_name", "lookup", "_id", "starred"].map(String::from)
+        );
         let mut r = Row::new();
         r.insert("display_name".into(), json!("Sam Testperson1"));
-        assert_eq!(name_from_lookup(&[r]).as_deref(), Some("Sam Testperson1"));
+        assert_eq!(
+            name_from_lookup(&[r.clone()]).as_deref(),
+            Some("Sam Testperson1")
+        );
         assert_eq!(name_from_lookup(&[]), None);
+        // the person for a notice, from the same row
+        let bare = person_from_lookup(&[r.clone()], "0400 700 001").unwrap();
+        assert_eq!(bare.lookup, "");
+        assert_eq!(bare.uri().as_deref(), Some("tel:0400700001"));
+        r.insert("lookup".into(), json!("0r7-ABC 1"));
+        r.insert("_id".into(), json!(7));
+        r.insert("starred".into(), json!(1));
+        let p = person_from_lookup(&[r.clone()], "0400 700 001").unwrap();
+        assert_eq!(p.name, "Sam Testperson1");
+        assert_eq!(
+            p.lookup,
+            "content://com.android.contacts/contacts/lookup/0r7-ABC%201/7"
+        );
+        assert!(p.starred);
+        r.insert("starred".into(), json!("0"));
+        assert!(!person_from_lookup(&[r], "0400").unwrap().starred);
+        assert_eq!(person_from_lookup(&[], "0400"), None);
         let mut ids = Row::new();
         ids.insert("contact_id".into(), json!(7));
         assert!(contact_ids(&[ids]).contains("7"));
@@ -1262,9 +1333,18 @@ mod tests {
         r.insert("date".into(), json!(1_797_377_400));
         r.insert("msg_box".into(), json!(1));
         r.insert("read".into(), json!(0));
-        let m = mms_from_rows(&[r]);
+        let m = mms_from_rows(&[r.clone()]);
         assert_eq!(m[0].date, 1_797_377_400_000);
         assert!(!m[0].mine && !m[0].read);
+        assert_eq!(m[0].waiting, None);
+        // a notice kept before its download: "Tap to download"
+        r.insert("m_type".into(), json!(130));
+        r.insert("ct_l".into(), json!("http://mms.example/1"));
+        r.insert("tr_id".into(), json!("T9"));
+        assert_eq!(
+            mms_from_rows(&[r])[0].waiting,
+            Some(("http://mms.example/1".to_string(), "T9".to_string()))
+        );
         let v = mms_values(9, 1_797_377_400_123, 4, true, "T1");
         assert_eq!(v["date"], 1_797_377_400);
         assert_eq!(v["m_type"], 128);

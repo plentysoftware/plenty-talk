@@ -333,6 +333,18 @@ pub trait AppPhone {
     fn sims(&self) -> Vec<(String, String)> {
         Vec::new()
     }
+    /// Whether Android lets the call screen show over the lock screen as a full-screen notice (Android 14 and later
+    /// ask; Plenty Core 0.34.5).
+    fn full_screen_allowed(&self) -> bool {
+        true
+    }
+    /// Android's page to let calls show over the lock screen.
+    fn open_full_screen_page(&self) {}
+    /// Fetches a picture message its notice is waiting for ("Tap to download"): its carrier address and
+    /// transaction id. False when it couldn't start.
+    fn fetch_mms(&self, _location: &str, _transaction: &str) -> bool {
+        false
+    }
     /// Places a call with a SIM ("" for the phone's own choice).
     fn place_call_on(&self, number: &str, _sim: &str) -> bool {
         self.place_call(number)
@@ -666,6 +678,11 @@ pub struct Ui {
     settings_rows: Vec<Vec<plenty_ui::settings::Row>>,
     tabs: Vec<TalkTab>,
     ringing_shown: Option<String>,
+    /// The open conversation's picture messages not fetched yet, by their bubble's key: (carrier address,
+    /// transaction id), for "Tap to download".
+    mms_waiting: std::collections::HashMap<i32, (String, String)>,
+    /// The call whose SIM was asked for (a call in `choose_sim`), so it's asked once.
+    sim_asked: Option<String>,
     over_lock: bool,
     more: more::More,
     /// The join link on the join screen.
@@ -1213,6 +1230,8 @@ impl Ui {
             settings_rows: Vec::new(),
             tabs,
             ringing_shown: None,
+            sim_asked: None,
+            mms_waiting: std::collections::HashMap::new(),
             over_lock: false,
             more: more::More::default(),
             join_link: None,
@@ -2391,7 +2410,15 @@ fn open_conversation(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, c: Conv
         .filter(|t| !found.hidden.contains(&t.id))
         .map(|t| (t.date, t.kind != 1, t.body.clone(), None, t.id))
         .collect();
+    u.mms_waiting.clear();
     for m in mms.iter().skip(skip) {
+        if let Some(w8) = &m.waiting {
+            // not fetched yet: a tap fetches it
+            u.mms_waiting
+                .insert(i32::try_from(-m.id).unwrap_or(0), w8.clone());
+            shown.push((m.date, false, w("talk_mms_waiting"), None, -m.id));
+            continue;
+        }
         let parts = phone
             .query(&talk_logic::rows::mms_parts_query(m.id))
             .map(|r| talk_logic::rows::mms_parts_from_rows(&r))
@@ -2907,9 +2934,51 @@ fn sound_chooser(win: &TalkWindow, phone: &dyn AppPhone) {
     );
 }
 
+/// The SIM chooser for a call waiting for its SIM (Fossify's): each SIM by its name; a tap places the call with it,
+/// and closing the chooser without one ends the call, which would otherwise wait at "Calling…".
+fn sim_chooser(win: &TalkWindow, phone: &dyn AppPhone, call: &str) {
+    let sims = phone.sims();
+    if sims.is_empty() {
+        return;
+    }
+    let items: Vec<MenuItem> = sims
+        .iter()
+        .map(|(_, label)| MenuItem {
+            title: label.clone().into(),
+            line: SharedString::new(),
+            ticked: false,
+            danger: false,
+        })
+        .collect();
+    let icons: Vec<slint::Image> = sims.iter().map(|_| icon("call")).collect();
+    let ids: Vec<String> = sims.into_iter().map(|(id, _)| id).collect();
+    let call = call.to_string();
+    open_quick(win, w("talk_choose_sim"), items, icons, move |picked| {
+        more::with_app(|_w, p, _s| match picked.and_then(|i| ids.get(i)) {
+            Some(sim) => {
+                if !p.act(&call, "sim", sim) {
+                    p.log("calls: the SIM couldn't be chosen");
+                }
+            }
+            None => {
+                let _ = p.act(&call, "end", "");
+            }
+        });
+    });
+}
+
 fn refresh_call_state(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui) {
     let now = phone.calls_now();
     let calls = talk_logic::answers::bar_calls(&now, &|n: &str| u.name_for(n));
+    // a call waiting for its SIM ("ask every time" with two SIMs; Plenty Core 0.34.5): the SIMs, once a call
+    match now.calls.iter().find(|c| c.state == "choose_sim") {
+        Some(c) if u.sim_asked.as_deref() != Some(c.id.as_str()) => {
+            u.sim_asked = Some(c.id.clone());
+            sim_chooser(win, phone, &c.id);
+        }
+        Some(_) => {}
+        None => u.sim_asked = None,
+    }
     match callbar::show(&calls, phone.now()) {
         Show::Nothing => {
             win.set_call_pad(false);
@@ -3033,6 +3102,12 @@ fn show_settings(win: &TalkWindow, u: &mut Ui) {
     let Some(p) = page else {
         u.settings_stack.pop();
         return;
+    };
+    // calls over the lock screen, when Android has it off (Plenty Core 0.34.5)
+    let p = if p.id == plenty_ui::settings::ids::NOTIFICATIONS {
+        talk_logic::pages::with_full_screen_row(p, u.f, u.phone.full_screen_allowed())
+    } else {
+        p
     };
     win.set_settings_title(
         if u.settings_stack.is_empty() {
@@ -4350,10 +4425,17 @@ fn wire(win: &TalkWindow, phone: Rc<dyn AppPhone>, u: Shared) {
 
     // a conversation
     win.on_bubble_tapped(with1!(|w, p, s, i: i32| {
-        let _ = p;
         let Some(b) = w.get_bubbles().row_data(i as usize) else {
             return;
         };
+        // a picture message not fetched yet ("Tap to download")
+        if let Some((location, transaction)) = s.mms_waiting.get(&b.key).cloned() {
+            if p.fetch_mms(&location, &transaction) {
+                w.set_undo_label(SharedString::new());
+                w.set_message(talk_logic::w("talk_mms_fetching").into());
+            }
+            return;
+        }
         more::message_actions(&w, &mut s, b.key, b.text.to_string());
     }));
     win.on_schedule_pressed(with!(|w, p, s| {

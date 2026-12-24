@@ -73,24 +73,28 @@ pub fn screen(
         return ScreenAnswer {
             block: true,
             silence: false,
+            skip_log: true,
         };
     }
     if !known && !hidden && k.on("block_unknown_numbers") {
         return ScreenAnswer {
             block: true,
             silence: false,
+            skip_log: true,
         };
     }
     if scam::block(verdict, k.on(talk::settings::SCAM_BLOCK)) {
         return ScreenAnswer {
             block: true,
             silence: false,
+            skip_log: true,
         };
     }
     if !known && k.on("plenty_silence_unknown") {
         return ScreenAnswer {
             block: false,
             silence: true,
+            skip_log: false,
         };
     }
     ScreenAnswer::default()
@@ -137,21 +141,18 @@ pub fn bar_calls(now: &CallsNow, names: &dyn Names) -> Vec<callbar::Call> {
 /// it when the phone isn't in use), and whether to turn the screen off at the ear.
 pub fn calls(f: Flavour, k: &Kept, now: &CallsNow, names: &dyn Names, warning: &str) -> CallAnswer {
     let _ = f;
-    let live: Vec<&LiveCall> = now.calls.iter().filter(|c| c.state != "ended").collect();
-    let Some(main) = live
-        .iter()
-        .find(|c| c.state == "ringing")
-        .or_else(|| live.iter().find(|c| c.state == "active"))
-        .or_else(|| live.first())
-    else {
+    let Some(main) = main_call(now) else {
         return CallAnswer::default();
     };
     let ringing = main.state == "ringing";
+    // waiting for its SIM ("ask every time" with two SIMs, Plenty Core 0.34.5): the call screen opens with the SIMs
+    let choosing = main.state == "choose_sim";
     let title = title_of(main, names);
     let mut text = match main.state.as_str() {
         "ringing" => w("talk_incoming_call"),
         "holding" => w("talk_on_hold"),
         "active" => w("talk_channel_call"),
+        "choose_sim" => w("talk_choose_sim"),
         _ => w("talk_calling"),
     };
     if !warning.is_empty() {
@@ -199,11 +200,37 @@ pub fn calls(f: Flavour, k: &Kept, now: &CallsNow, names: &dyn Names, warning: &
         text,
         ringing,
         buttons,
-        open: ringing && k.on("always_show_fullscreen"),
-        ear: main.state == "active"
+        open: (ringing && k.on("always_show_fullscreen")) || choosing,
+        // at the ear while it's dialling too, as Fossify's (the screen goes dark once the phone is held up)
+        ear: matches!(main.state.as_str(), "active" | "dialling")
             && !k.on("disable_proximity_sensor")
             && (now.route.is_empty() || now.route == "earpiece"),
+        // the caller as the notice's person is the app's (it knows the contact): see `person`
+        person: String::new(),
     }
+}
+
+/// The call the notice and the screen are about: the ringing one, else the active one, else the first not ended.
+pub fn main_call(now: &CallsNow) -> Option<&LiveCall> {
+    let live: Vec<&LiveCall> = now.calls.iter().filter(|c| c.state != "ended").collect();
+    live.iter()
+        .find(|c| c.state == "ringing")
+        .or_else(|| live.iter().find(|c| c.state == "active"))
+        .or_else(|| live.first())
+        .copied()
+}
+
+/// Whether the call screen opens again (Fossify's way): the call it was about (`before`, its id) has ended or gone
+/// and another call is still there (the other of two, on hold), so the person never loses it.
+pub fn reopen(before: &str, now: &CallsNow) -> bool {
+    if before.is_empty() {
+        return false;
+    }
+    let still = now
+        .calls
+        .iter()
+        .any(|c| c.id == before && c.state != "ended");
+    !still && main_call(now).is_some()
 }
 
 /// What the call bar's spoken words say.
@@ -393,7 +420,7 @@ pub struct TextButtons {
 }
 
 /// The buttons on a new text's notification from `address` (`code`: the one-time code in it, from [`text_in`]).
-pub fn text_buttons(k: &Kept, address: &str, code: Option<&str>) -> TextButtons {
+pub fn text_buttons(k: &Kept, address: &str, code: Option<&str>, row: Option<&str>) -> TextButtons {
     let answerable = address.chars().any(|c| c.is_ascii_digit())
         && !address.chars().any(char::is_alphabetic)
         && !talk::numbers::hidden(address);
@@ -407,6 +434,12 @@ pub fn text_buttons(k: &Kept, address: &str, code: Option<&str>) -> TextButtons 
     let mut actions = Vec::new();
     if let Some(c) = code.filter(|c| !c.is_empty()) {
         actions.push((format!("code:{c}"), fill("talk_copy_code", &[c])));
+    }
+    // a sender that can't be answered ("MyBank", Fossify's way): Delete in Reply's place, for that text's row
+    if reply.is_none() {
+        if let Some(r) = row.filter(|r| r.starts_with("content://")) {
+            actions.push((format!("delete:{r}"), w("talk_delete")));
+        }
     }
     actions.push((format!("read:{address}"), w("talk_mark_read")));
     TextButtons { reply, actions }
@@ -505,7 +538,8 @@ mod tests {
             screen(&k, "0400", false, false, &clear),
             ScreenAnswer {
                 block: false,
-                silence: true
+                silence: true,
+                skip_log: false
             }
         );
         assert_eq!(
@@ -514,10 +548,41 @@ mod tests {
         );
         k.set(MAIN, "block_hidden_numbers", json!(true));
         assert!(screen(&k, "", true, false, &clear).block);
+        // a blocked call is left out of the call log (Fossify's way, Plenty Core 0.34.5)
+        assert!(screen(&k, "", true, false, &clear).skip_log);
         let scam = Verdict::Scam(scam::Why::Reported);
         assert!(!screen(&k, "0400", false, true, &scam).block);
         k.set(MAIN, talk::settings::SCAM_BLOCK, json!(true));
         assert!(screen(&k, "0400", false, true, &scam).block);
+    }
+
+    #[test]
+    fn the_call_screen_comes_back_for_the_call_left() {
+        let two = CallsNow {
+            calls: vec![call("a", "0400", "active"), call("b", "0411", "holding")],
+            ..CallsNow::default()
+        };
+        assert_eq!(main_call(&two).map(|c| c.id.as_str()), Some("a"));
+        assert!(!reopen("a", &two), "still on it");
+        assert!(!reopen("", &two));
+        let ended = CallsNow {
+            calls: vec![call("a", "0400", "ended"), call("b", "0411", "holding")],
+            ..CallsNow::default()
+        };
+        assert!(reopen("a", &ended));
+        let gone = CallsNow {
+            calls: vec![call("b", "0411", "holding")],
+            ..CallsNow::default()
+        };
+        assert!(reopen("a", &gone));
+        assert!(!reopen("a", &CallsNow::default()), "no call left");
+        // a second call ringing while on the first: the first is still there
+        let waiting = CallsNow {
+            calls: vec![call("a", "0400", "active"), call("c", "0422", "ringing")],
+            ..CallsNow::default()
+        };
+        assert_eq!(main_call(&waiting).map(|c| c.id.as_str()), Some("c"));
+        assert!(!reopen("a", &waiting));
     }
 
     #[test]
@@ -557,6 +622,20 @@ mod tests {
             ..on.clone()
         };
         assert!(!calls(Flavour::Phone, &k, &speaker, &names, "").ear);
+        // dialling: at the ear already (Fossify's); waiting for its SIM: the call screen opens to choose
+        let dialling = CallsNow {
+            calls: vec![call("c3", "0400", "dialling")],
+            route: "earpiece".into(),
+            ..CallsNow::default()
+        };
+        assert!(calls(Flavour::Phone, &k, &dialling, &names, "").ear);
+        let sim = CallsNow {
+            calls: vec![call("c4", "0400", "choose_sim")],
+            ..CallsNow::default()
+        };
+        let a = calls(Flavour::Phone, &k, &sim, &names, "");
+        assert!(a.open && !a.ringing);
+        assert_eq!(a.text, w("talk_choose_sim"));
         assert_eq!(
             calls(Flavour::Talk, &k, &CallsNow::default(), &names, ""),
             CallAnswer::default()
@@ -684,7 +763,7 @@ mod tests {
     #[test]
     fn a_new_texts_buttons() {
         let (_d, mut k) = kept();
-        let b = text_buttons(&k, "+61412345678", Some("123456"));
+        let b = text_buttons(&k, "+61412345678", Some("123456"), Some("content://sms/7"));
         let (id, words, choices) = b.reply.unwrap();
         assert_eq!(id, "reply:+61412345678");
         assert_eq!(words, "Reply");
@@ -695,16 +774,30 @@ mod tests {
         );
         assert_eq!(b.actions[1].0, "read:+61412345678");
         // a bank's name can't be answered; no code, no Copy
-        let b = text_buttons(&k, "MyBank", None);
+        let b = text_buttons(&k, "MyBank", None, None);
         assert!(b.reply.is_none());
         assert_eq!(b.actions.len(), 1);
+        // with its row: Delete in Reply's place
+        let b = text_buttons(&k, "MyBank", None, Some("content://sms/9"));
+        assert_eq!(
+            b.actions[0],
+            ("delete:content://sms/9".to_string(), "Delete".to_string())
+        );
+        assert_eq!(b.actions[1].0, "read:MyBank");
+        // one that can be answered gets no Delete
+        assert!(
+            !text_buttons(&k, "0412345678", None, Some("content://sms/9"))
+                .actions
+                .iter()
+                .any(|a| a.0.starts_with("delete:"))
+        );
         k.set(
             talk::settings::MESSAGE_EXTRAS,
             "quick_replies",
             json!(r#"["Yes"]"#),
         );
         assert_eq!(
-            text_buttons(&k, "0412345678", None).reply.unwrap().2,
+            text_buttons(&k, "0412345678", None, None).reply.unwrap().2,
             vec!["Yes".to_string()]
         );
     }

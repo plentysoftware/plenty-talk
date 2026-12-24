@@ -803,7 +803,48 @@ pub fn notifications(f: Flavour) -> Page {
             }],
         ));
     }
+    // Pinned is Android's starred (Fossify reference §2): Do Not Disturb's "starred contacts" reads it
+    if f.calls() || f.texting() {
+        own.push(section(
+            Some("talk_dnd"),
+            vec![Row::Note {
+                text: w(if f.calls() {
+                    "talk_pinned_dnd"
+                } else {
+                    "talk_pinned_dnd_texts"
+                }),
+            }],
+        ));
+    }
     plenty_ui::settings::notifications(own, true)
+}
+
+/// Notifications with the row for calls over the lock screen when Android doesn't allow it (Android 14 and later
+/// ask; Plenty Core 0.34.5's `telecom::full_screen_allowed`): first in the Calls section, opening Android's page.
+/// The shell still opens the call screen itself for a ringing call when it's off.
+pub fn with_full_screen_row(mut page: Page, f: Flavour, allowed: bool) -> Page {
+    if allowed || !f.calls() {
+        return page;
+    }
+    let calls = w("talk_calls");
+    if let Some(sec) = page
+        .sections
+        .iter_mut()
+        .find(|s| s.label.as_deref() == Some(calls.as_str()))
+    {
+        sec.rows.insert(
+            0,
+            Row::Action {
+                title: w("talk_full_screen_off"),
+                info: Some(w("talk_full_screen_off_line")),
+                id: "full_screen",
+                value: None,
+                danger: false,
+                icon: None,
+            },
+        );
+    }
+    page
 }
 
 /// A choice on one of the apps' pages (App lock's Lock after); false when it isn't one.
@@ -969,6 +1010,41 @@ mod tests {
             .iter()
             .flat_map(|s| s.rows.iter().map(|r| r.title().to_string()))
             .collect()
+    }
+
+    #[test]
+    fn notifications_say_pinned_is_starred_and_offer_the_full_screen_switch() {
+        let notes = |p: &Page| -> Vec<String> {
+            p.sections
+                .iter()
+                .flat_map(|s| s.rows.iter())
+                .filter_map(|r| match r {
+                    Row::Note { text } => Some(text.clone()),
+                    _ => None,
+                })
+                .collect()
+        };
+        for f in [Flavour::Talk, Flavour::Phone] {
+            let p = notifications(f);
+            assert!(notes(&p).contains(&w("talk_pinned_dnd")), "{f:?}");
+            let off = with_full_screen_row(p.clone(), f, false);
+            let calls = off
+                .sections
+                .iter()
+                .find(|s| s.label.as_deref() == Some(w("talk_calls").as_str()))
+                .unwrap();
+            assert!(matches!(
+                &calls.rows[0],
+                Row::Action {
+                    id: "full_screen",
+                    ..
+                }
+            ));
+            assert_eq!(with_full_screen_row(p.clone(), f, true), p);
+        }
+        let m = notifications(Flavour::Messages);
+        assert!(notes(&m).contains(&w("talk_pinned_dnd_texts")));
+        assert_eq!(with_full_screen_row(m.clone(), Flavour::Messages, false), m);
     }
 
     #[test]
