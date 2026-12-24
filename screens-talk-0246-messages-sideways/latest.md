@@ -1,16 +1,47 @@
 # screens-talk-0246-messages-sideways: failure
 
-- commit: 4a1662c0f5c35a2ecd4bed68453e37a3504ffce9
+- commit: 57a586de38716b1b003e1ecb14c4b12c3c2cd6cb
 - ref: talk-0246
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51654796709
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51659933680
 - pictures: in the run's downloads (14 days)
-- time: 2026-12-24T20:25:55Z
+- time: 2026-12-24T20:45:59Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
+> Task :app:compilePhoneDebugNavigationResources
+> Task :app:mergePhoneDebugResources
+> Task :app:createPhoneDebugCompatibleScreenManifests
+> Task :app:extractDeepLinksPhoneDebug
+
+> Task :app:processPhoneDebugMainManifest
+/home/runner/work/plenty-talk/plenty-talk/android/app/src/main/AndroidManifest.xml:40:9-42 Warning:
+	android:extractNativeLibs should not be specified in this source AndroidManifest.xml file. See https://d.android.com/guide/topics/manifest/application-element#extractNativeLibs for more information.
+The AGP Upgrade Assistant can remove the attribute from the AndroidManifest.xml file and update the build file accordingly. See https://d.android.com/studio/build/agp-upgrade-assistant for more information.
+
+> Task :app:processPhoneDebugManifest
+> Task :app:processPhoneDebugManifestForPackage
+> Task :app:processPhoneDebugResources
+> Task :app:dexBuilderPhoneDebug
+> Task :app:mergeProjectDexPhoneDebug
+> Task :app:mergePhoneDebugJniLibFolders
+> Task :app:mergePhoneDebugNativeLibs
+
+> Task :app:stripPhoneDebugDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libc++_shared.so, libplenty_talk.so. Run with --info option to learn more.
+
+> Task :app:validateSigningPhoneDebug
+> Task :app:writePhoneDebugAppMetadata
+> Task :app:writePhoneDebugSigningConfigVersions
+
+> Task :app:packagePhoneDebug
+There are no .so files available to package in the APK for armeabi-v7a.
+There are no .so files available to package in the APK for arm64-v8a.
+
+> Task :app:createPhoneDebugApkListingFileRedirect
+> Task :app:assemblePhoneDebug
 > Task :app:preTalkDebugBuild UP-TO-DATE
 > Task :app:mergeTalkDebugNativeDebugMetadata NO-SOURCE
 > Task :app:generateTalkDebugResValues
@@ -86,7 +117,7 @@ There are no .so files available to package in the APK for arm64-v8a.
 > Task :shell:syncDebugLibJars
 > Task :shell:bundleDebugAar
 > Task :shell:assembleDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798141492903.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798144402188.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/plenty-talk/plenty-talk/android/build/reports/problems/problems-report.html
 
@@ -96,39 +127,8 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 37s
+BUILD SUCCESSFUL in 34s
 172 actionable tasks: 172 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
 screenshots allowed (shared_prefs/Prefs.xml)
-walk: sideways: Settings › Other ways to sync
-walk: sideways: Settings › Other ways to sync › Sync with another device, Off
-walk: sideways: Settings › Other ways to sync › Sync with another device, Off › Pair a device
-walk: sideways: Settings › Other ways to sync › Sync through a folder, Off
-walk: sideways: Settings › Other ways to sync › Sync through a folder, Off › Choose folder, None
-walk: sideways: Settings › Other ways to sync › Sync through a folder, Off › Lock the sync files, With the backup password
-walk: sideways: Settings › Backups
-walk: sideways: Settings › Backups › Backup folder, Not chosen
-walk: sideways: Settings › Backups › How often, Off
-walk: sideways: Settings › Backups › Keep, The newest 7
-walk: sideways: Settings › Backups › Password for backups
-walk: sideways: Settings › Backups › Back up now, Never
-walk: sideways: Settings › Tabs
-walk: sideways: Settings › Tabs › Show the Messages tab
-walk: sideways: Settings › Tabs › Show the Contacts tab
-walk: sideways: Settings › Tabs › Open on, The tab used last
-walk: sideways: Settings › Contacts
-walk: sideways: Settings › Contacts › Tapping a contact, Opens their page
-walk: sideways: Settings › Contacts › Use nickname first
-walk: sideways: Settings › Contacts › Name to show, First name
-walk: sideways: Settings › Contacts › Import contacts from a file
-walk: sideways: Settings › Contacts › Merge duplicate contacts
-walk: sideways: Settings › Contacts › Show private contacts
-walk: sideways: Settings › Contacts › Start names with surname
-walk: sideways: Settings › Contacts › Format phone numbers
-walk: sideways: Settings › Contacts › Only contacts with numbers
-walk: sideways: Settings › Contacts › Show contact photos
-walk: sideways: Settings › Contacts › Show numbers in the list
-walk: sideways: Settings › Contacts › Emergency contacts
-walk: sideways: Settings › Contacts › Emergency contacts › Your phone's emergency information
-walk: sideways: Settings › Contacts › Birthdays in Plenty Calendar
 ```
