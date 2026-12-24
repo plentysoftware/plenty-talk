@@ -1,40 +1,30 @@
 # screens-talk-0246-contacts-tablet: failure
 
-- commit: 8552c1ed6f630ae60e966c4ea2e40bf7aeb3f267
+- commit: 4a1662c0f5c35a2ecd4bed68453e37a3504ffce9
 - ref: talk-0246
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51616309650
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51654796709
 - pictures: in the run's downloads (14 days)
-- time: 2026-12-24T18:06:08Z
+- time: 2026-12-24T20:28:30Z
 
 ## Errors
 ```
-PROBLEM: tablet: Settings › Your data › Select all: did nothing twice (tapped, then the list moved and tapped again: nothing changed on screen either time; Android's Button) (picture 015.png)
-walk: tablet: Settings › Your data › Select none
-walk: tablet: Settings › Your data › Choose what to import
-walk: tablet: Settings › Your data › Choose what to import
-PROBLEM: tablet: Settings › Your data › Choose what to import: did nothing twice (tapped, then the list moved and tapped again: nothing changed on screen either time; Android's Button) (picture 017.png)
-walk: tablet: Settings › Your data › Transfer between devices
-walk: tablet: Settings › Your data › Transfer between devices
-PROBLEM: tablet: Settings › Your data › Transfer between devices: did nothing twice (tapped, then the list moved and tapped again: nothing changed on screen either time; Android's Button) (picture 018.png)
-walk: tablet: Settings › Your data › What's stored
-walk: tablet: Settings › Your data › What's stored
-PROBLEM: tablet: Settings › Your data › What's stored: did nothing twice (tapped, then the list moved and tapped again: nothing changed on screen either time; Android's Button) (picture 019.png)
-(rows of Your data not walked: its last look kept as shots/019-end-Your-data.xml)
-walk: tablet: Settings › Recycle bin
-walk: tablet: Settings › Recycle bin › Use the recycle bin
-walk: tablet: Settings › Blocking and scams
---
-PROBLEM: tablet: Settings › Your data › Export: seen, never walked (picture 043.png)
-looks at the screen: 812; shard 1 of 2 walked 9 of the 18 top-level Settings rows it saw
-43 screenshots, 5 problems: out/report.md
-Every problem found (5, each printed as PROBLEM when found):
-  1. tablet: Settings › Your data › Select all: did nothing twice (tapped, then the list moved and tapped again: nothing changed on screen either time; Android's Button) (picture 015.png)
-  2. tablet: Settings › Your data › Choose what to import: did nothing twice (tapped, then the list moved and tapped again: nothing changed on screen either time; Android's Button) (picture 017.png)
-  3. tablet: Settings › Your data › Transfer between devices: did nothing twice (tapped, then the list moved and tapped again: nothing changed on screen either time; Android's Button) (picture 018.png)
-  4. tablet: Settings › Your data › What's stored: did nothing twice (tapped, then the list moved and tapped again: nothing changed on screen either time; Android's Button) (picture 019.png)
 ```
 ## End of the log
 ```
+> Task :app:compileTalkDebugNavigationResources
+> Task :app:mergeTalkDebugResources
+> Task :app:createTalkDebugCompatibleScreenManifests
+> Task :app:extractDeepLinksTalkDebug
+
+> Task :app:processTalkDebugMainManifest
+/home/runner/work/plenty-talk/plenty-talk/android/app/src/talk/AndroidManifest.xml:30:5-75 Warning:
+	Element uses-permission#android.permission.READ_PHONE_STATE at AndroidManifest.xml:30:5-75 duplicated with element declared at AndroidManifest.xml:6:5-75
+/home/runner/work/plenty-talk/plenty-talk/android/app/src/main/AndroidManifest.xml:40:9-42 Warning:
+	android:extractNativeLibs should not be specified in this source AndroidManifest.xml file. See https://d.android.com/guide/topics/manifest/application-element#extractNativeLibs for more information.
+The AGP Upgrade Assistant can remove the attribute from the AndroidManifest.xml file and update the build file accordingly. See https://d.android.com/studio/build/agp-upgrade-assistant for more information.
+
+> Task :app:processTalkDebugManifest
+/home/runner/work/plenty-talk/plenty-talk/android/app/build/intermediates/merged_manifest/talkDebug/processTalkDebugMainManifest/AndroidManifest.xml:17:5-75 Warning:
 	Element uses-permission#android.permission.READ_PHONE_STATE at AndroidManifest.xml:17:5-75 duplicated with element declared at AndroidManifest.xml:16:5-75
 /home/runner/work/plenty-talk/plenty-talk/android/app/build/intermediates/merged_manifest/talkDebug/processTalkDebugMainManifest/AndroidManifest.xml:17:5-75 Warning:
 	Element uses-permission#android.permission.READ_PHONE_STATE at AndroidManifest.xml:17:5-75 duplicated with element declared at AndroidManifest.xml:16:5-75
@@ -75,7 +65,7 @@ There are no .so files available to package in the APK for arm64-v8a.
 > Task :shell:syncDebugLibJars
 > Task :shell:bundleDebugAar
 > Task :shell:assembleDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798127026408.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798141492903.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/plenty-talk/plenty-talk/android/build/reports/problems/problems-report.html
 
@@ -85,7 +75,7 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 48s
+BUILD SUCCESSFUL in 37s
 172 actionable tasks: 172 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
 screenshots allowed (shared_prefs/Prefs.xml)
@@ -141,18 +131,4 @@ walk: tablet: Settings › Accessibility › Less motion
 walk: tablet: Settings › Accessibility › Messages stay longer. Short messages at the bottom of the screen stay longer.
 walk: tablet: Settings › Accessibility › Messages stay longer
 walk: tablet: Settings › Accessibility › Phone's accessibility settings
-walk: tablet: Settings › Format
-walk: tablet: Settings › Format › Date format, Region default: 24/12/2026
-walk: tablet: Settings › Format › Time format, Region default: 12-hour
-walk: tablet: Settings › Help
-walk: tablet: Settings › Help › How do I make Talk my phone and texting app?
-walk: tablet: Settings › Help › Where are my calls, texts and contacts?
-walk: tablet: Settings › Help › Is it really free? What's the catch?
-walk: tablet: Settings › Help › Do I need a server or an account?
-walk: tablet: Settings › Help › How do I keep my things safe?
-walk: tablet: Settings › Help › How do I get updates?
-walk: tablet: Settings › Help › More help on the web
-walk: tablet: Settings › Plenty Software
-looks at the screen: 982; shard 2 of 2 walked 9 of the 18 top-level Settings rows it saw
-60 screenshots, 0 problems: out/report.md
 ```
