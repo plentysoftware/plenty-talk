@@ -2,9 +2,9 @@
 
 - commit: 2156bb7637fa33e4e11febb5add6c2b8bdb895c6
 - ref: talk-0246
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51598442632
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51605211885
 - pictures: in the run's downloads (14 days)
-- time: 2026-12-24T14:35:54Z
+- time: 2026-12-24T15:05:56Z
 
 ## Errors
 ```
@@ -16,6 +16,12 @@ walk: tablet: Settings › Your data › Transfer between devices
 ```
 ## End of the log
 ```
+/home/runner/work/plenty-talk/plenty-talk/android/app/src/main/AndroidManifest.xml:40:9-42 Warning:
+	android:extractNativeLibs should not be specified in this source AndroidManifest.xml file. See https://d.android.com/guide/topics/manifest/application-element#extractNativeLibs for more information.
+The AGP Upgrade Assistant can remove the attribute from the AndroidManifest.xml file and update the build file accordingly. See https://d.android.com/studio/build/agp-upgrade-assistant for more information.
+
+> Task :app:processPhoneDebugManifest
+> Task :app:processPhoneDebugManifestForPackage
 > Task :app:processPhoneDebugResources
 > Task :app:dexBuilderPhoneDebug
 > Task :app:mergeProjectDexPhoneDebug
@@ -110,7 +116,7 @@ There are no .so files available to package in the APK for arm64-v8a.
 > Task :shell:syncDebugLibJars
 > Task :shell:bundleDebugAar
 > Task :shell:assembleDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798120781558.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798123670334.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/plenty-talk/plenty-talk/android/build/reports/problems/problems-report.html
 
@@ -130,10 +136,4 @@ walk: tablet: Settings › Other ways to sync › Sync with another device, Off 
 walk: tablet: Settings › Other ways to sync › Sync through a folder, Off
 walk: tablet: Settings › Other ways to sync › Sync through a folder, Off › Choose folder, None
 walk: tablet: Settings › Other ways to sync › Sync through a folder, Off › Lock the sync files, With the backup password
-walk: tablet: Settings › Backups
-walk: tablet: Settings › Backups › Backup folder, Not chosen
-walk: tablet: Settings › Backups › How often, Off
-walk: tablet: Settings › Backups › Keep, The newest 7
-walk: tablet: Settings › Backups › Password for backups
-walk: tablet: Settings › Backups › Back up now, Never
 ```
