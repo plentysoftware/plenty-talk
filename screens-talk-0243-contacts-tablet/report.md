@@ -79,9 +79,8 @@ None.
   - Hide from screenshots: switched, then back
 - `034.png` tablet: Settings › About
   - About: opened About
-- `035.png` tablet: Settings › About › App version, 0.24.3 (over the page)
-  - App version, 0.24.3: changed the page
-- `036.png` tablet: Settings › About › Core version, 0.34.4 (over the page)
+  - App version, 0.24.3: answered with 'Version copied', gone before the screen was still
+- `035.png` tablet: Settings › About › Core version, 0.34.4 (over the page)
   - Core version, 0.34.4: changed the page
   - Made by, Plenty Software: opened another app or Android's own screen
   - What's new: opened another app or Android's own screen
