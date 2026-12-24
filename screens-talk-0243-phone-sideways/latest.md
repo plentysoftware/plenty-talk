@@ -1,17 +1,16 @@
-# screens-talk-0243-phone-sideways: failure
+# screens-talk-0243-phone-sideways: success
 
 - commit: 9f7ca8d60003718622cc72d99acb188b8e2e8750
 - ref: talk-0243
 - run: https://github.com/plentysoftware/plenty-talk/actions/runs/51474819885
 - pictures: in the run's downloads (14 days)
-- time: 2026-12-24T01:53:28Z
+- time: 2026-12-24T04:20:19Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
-> Task :app:checkTalkDebugAarMetadata
 > Task :app:mapTalkDebugSourceSetPaths
 > Task :app:compileTalkDebugNavigationResources
 > Task :app:mergeTalkDebugResources
@@ -129,6 +128,7 @@ walk: sideways: Settings › About › App version, 0.24.3
 walk: sideways: Settings › About › Core version, 0.34.4
 walk: sideways: Settings › About › Made by, Plenty Software
 walk: sideways: Settings › About › What's new
-walk: sideways: Settings › About › What's new
 walk: sideways: Settings › About › Privacy
+looks at the screen: 1408; shard 2 of 2 walked 10 of the 21 top-level Settings rows it saw
+49 screenshots, 0 problems: out/report.md
 ```
