@@ -1,18 +1,16 @@
-# screens-talk-0243-contacts-small-phone+large-text: failure
+# screens-talk-0243-contacts-small-phone+large-text: success
 
 - commit: 9f7ca8d60003718622cc72d99acb188b8e2e8750
 - ref: talk-0243
 - run: https://github.com/plentysoftware/plenty-talk/actions/runs/51474819885
 - pictures: in the run's downloads (14 days)
-- time: 2026-12-24T02:07:10Z
+- time: 2026-12-24T04:34:00Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
-> Task :app:desugarTalkDebugFileDependencies
-> Task :app:mergeExtDexTalkDebug
 > Task :app:mergeLibDexTalkDebug
 > Task :app:checkTalkDebugAarMetadata
 > Task :app:mapTalkDebugSourceSetPaths
@@ -131,4 +129,6 @@ walk: small-phone+large-text: Settings › Privacy and security
 walk: small-phone+large-text: Settings › Privacy and security › App lock, Off
 walk: small-phone+large-text: Settings › Privacy and security › Hide from screenshots
 walk: small-phone+large-text: Settings › Plenty Software
+looks at the screen: 1019; shard 3 of 3 walked 6 of the 18 top-level Settings rows it saw
+44 screenshots, 0 problems: out/report.md
 ```
