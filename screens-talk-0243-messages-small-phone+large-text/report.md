@@ -104,7 +104,6 @@ None.
   - Corners, Round: opened a dialog
 - `050.png` small-phone+large-text: Settings › Make it yours › Spacing, Normal (over the page)
   - Spacing, Normal: opened a dialog
-  - (Names under the tabs, Always did nothing: the list scrolled up, and it's tapped again)
 - `051.png` small-phone+large-text: Settings › Make it yours › Names under the tabs, Always (over the page)
   - Names under the tabs, Always: opened a dialog
 - `052.png` small-phone+large-text: Settings › Format
@@ -121,6 +120,7 @@ None.
   - Core version, 0.34.4: changed the page
   - Made by, Plenty Software: opened another app or Android's own screen
   - What's new: opened another app or Android's own screen
+  - (Privacy did nothing: the list scrolled up, and it's tapped again)
   - Privacy: opened another app or Android's own screen
 
 # Shard 2 of 3
@@ -225,6 +225,7 @@ None.
   - App lock, Off: opened a list of 16 choices
 - `049.png` small-phone+large-text: Settings › Privacy and security › Hide from screenshots (switched)
   - Hide from screenshots: switched, then back
+  - (Plenty Software did nothing: the list scrolled up, and it's tapped again)
   - Plenty Software: opened another app or Android's own screen
 
 ### small-phone+large-text: choices already chosen, tapped again (1)
