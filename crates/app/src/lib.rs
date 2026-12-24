@@ -60,6 +60,10 @@ mod android;
 /// What [`AppPhone::lookup_names`] hands back: each number asked, with Android's name for it.
 pub type NamesThen = Box<dyn FnOnce(Vec<(String, Option<String>)>) + Send>;
 
+/// What a join answers, on another thread: the household's name and what's waiting in words, or the problem in
+/// words.
+pub type JoinAnswer = Box<dyn FnOnce(Result<(String, Option<String>), String>) + Send>;
+
 pub trait AppPhone {
     /// The package name (which of the four apps).
     fn package(&self) -> String;
@@ -279,12 +283,7 @@ pub trait AppPhone {
     /// sync runs; `then` gets the household's name and what came down but is waiting to go into the phone, in words
     /// (0.24.6: "2 contacts, 2 calls and 3 texts from Plenty Connect are waiting…"), or the problem in words, on
     /// another thread.
-    fn join(
-        &self,
-        _link: plenty_sync::link::JoinLink,
-        _name: Option<String>,
-        then: Box<dyn FnOnce(Result<(String, Option<String>), String>) + Send>,
-    ) {
+    fn join(&self, _link: plenty_sync::link::JoinLink, _name: Option<String>, then: JoinAnswer) {
         then(Err(String::new()));
     }
     /// Join Plenty Connect's phone side (Plenty Core 0.34.0's `ShellJoin` and join runner: join, hello, the first

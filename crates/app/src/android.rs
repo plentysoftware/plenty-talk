@@ -460,7 +460,7 @@ impl AppPhone for Android {
         &self,
         link: plenty_sync::link::JoinLink,
         name: Option<String>,
-        then: Box<dyn FnOnce(Result<(String, Option<String>), String>) + Send>,
+        then: crate::JoinAnswer,
     ) {
         let p: &'static ShellPhone = self.0;
         std::thread::spawn(move || {
