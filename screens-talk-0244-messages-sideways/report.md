@@ -147,6 +147,7 @@ None.
 - `068.png` sideways: Settings › About › Core version, 0.34.4 (over the page)
   - Core version, 0.34.4: changed the page
   - Made by, Plenty Software: opened another app or Android's own screen
+  - (What's new did nothing: the list scrolled up, and it's tapped again)
   - What's new: opened another app or Android's own screen
   - Privacy: opened another app or Android's own screen
 
@@ -294,7 +295,6 @@ None.
   - How do I keep my things safe?: changed the page
 - `066.png` sideways: Settings › Help › How do I get updates? (over the page)
   - How do I get updates?: changed the page
-  - (More help on the web did nothing: the list scrolled up, and it's tapped again)
   - More help on the web: opened another app or Android's own screen
   - Plenty Software: opened another app or Android's own screen
 
