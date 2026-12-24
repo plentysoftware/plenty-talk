@@ -2,9 +2,9 @@
 
 - commit: 2156bb7637fa33e4e11febb5add6c2b8bdb895c6
 - ref: talk-0246
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51598442632
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51605211885
 - pictures: in the run's downloads (14 days)
-- time: 2026-12-24T14:33:27Z
+- time: 2026-12-24T15:03:27Z
 
 ## Errors
 ```
@@ -16,6 +16,40 @@ walk: tablet: Settings › Your data › Transfer between devices
 ```
 ## End of the log
 ```
+/home/runner/work/plenty-talk/plenty-talk/android/app/src/main/AndroidManifest.xml:40:9-42 Warning:
+	android:extractNativeLibs should not be specified in this source AndroidManifest.xml file. See https://d.android.com/guide/topics/manifest/application-element#extractNativeLibs for more information.
+The AGP Upgrade Assistant can remove the attribute from the AndroidManifest.xml file and update the build file accordingly. See https://d.android.com/studio/build/agp-upgrade-assistant for more information.
+
+> Task :app:processPhoneDebugManifest
+> Task :app:processPhoneDebugManifestForPackage
+> Task :app:processPhoneDebugResources
+> Task :app:dexBuilderPhoneDebug
+> Task :app:mergeProjectDexPhoneDebug
+> Task :app:mergePhoneDebugJniLibFolders
+> Task :app:mergePhoneDebugNativeLibs
+
+> Task :app:stripPhoneDebugDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libc++_shared.so, libplenty_talk.so. Run with --info option to learn more.
+
+> Task :app:validateSigningPhoneDebug
+> Task :app:writePhoneDebugAppMetadata
+> Task :app:writePhoneDebugSigningConfigVersions
+
+> Task :app:packagePhoneDebug
+There are no .so files available to package in the APK for armeabi-v7a.
+There are no .so files available to package in the APK for arm64-v8a.
+
+> Task :app:createPhoneDebugApkListingFileRedirect
+> Task :app:assemblePhoneDebug
+> Task :app:preTalkDebugBuild UP-TO-DATE
+> Task :app:mergeTalkDebugNativeDebugMetadata NO-SOURCE
+> Task :app:generateTalkDebugResValues
+> Task :app:generateTalkDebugResources
+> Task :app:packageTalkDebugResources
+> Task :app:processTalkDebugNavigationResources
+> Task :app:parseTalkDebugLocalResources
+> Task :app:generateTalkDebugRFile
+> Task :app:compileTalkDebugKotlin NO-SOURCE
 > Task :app:javaPreCompileTalkDebug
 > Task :app:compileTalkDebugJavaWithJavac
 > Task :app:generateTalkDebugAssets UP-TO-DATE
@@ -82,7 +116,7 @@ There are no .so files available to package in the APK for arm64-v8a.
 > Task :shell:syncDebugLibJars
 > Task :shell:bundleDebugAar
 > Task :shell:assembleDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798120781558.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798123670334.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/plenty-talk/plenty-talk/android/build/reports/problems/problems-report.html
 
@@ -102,38 +136,4 @@ walk: tablet: Settings › Other ways to sync › Sync with another device, Off 
 walk: tablet: Settings › Other ways to sync › Sync through a folder, Off
 walk: tablet: Settings › Other ways to sync › Sync through a folder, Off › Choose folder, None
 walk: tablet: Settings › Other ways to sync › Sync through a folder, Off › Lock the sync files, With the backup password
-walk: tablet: Settings › Backups
-walk: tablet: Settings › Backups › Backup folder, Not chosen
-walk: tablet: Settings › Backups › How often, Off
-walk: tablet: Settings › Backups › Keep, The newest 7
-walk: tablet: Settings › Backups › Password for backups
-walk: tablet: Settings › Backups › Back up now, Never
-walk: tablet: Settings › Tabs
-walk: tablet: Settings › Tabs › Show the Calls tab
-walk: tablet: Settings › Tabs › Show the Contacts tab
-walk: tablet: Settings › Tabs › Open on, The tab used last
-walk: tablet: Settings › Voicemail
-walk: tablet: Settings › Voicemail › Voicemail messages
-walk: tablet: Settings › Blocking and scams
-walk: tablet: Settings › Blocking and scams › Blocked numbers
-walk: tablet: Settings › Blocking and scams › Import blocked numbers
-walk: tablet: Settings › Blocking and scams › Block numbers not in contacts
-walk: tablet: Settings › Blocking and scams › Block hidden numbers
-walk: tablet: Settings › Blocking and scams › Silence unknown callers
-walk: tablet: Settings › Blocking and scams › Check calls and texts for scams
-walk: tablet: Settings › Blocking and scams › Send scam numbers to voicemail
-walk: tablet: Settings › Notifications
-walk: tablet: Settings › Notifications › Notification settings
-walk: tablet: Settings › Make it yours
-walk: tablet: Settings › Make it yours › Theme, True black
-walk: tablet: Settings › Make it yours › App colour
-walk: tablet: Settings › Make it yours › Accent
-walk: tablet: Settings › Make it yours › Same colours in every Plenty app
-walk: tablet: Settings › Make it yours › Style, Plenty
-walk: tablet: Settings › Make it yours › Corners, Round
-walk: tablet: Settings › Make it yours › Spacing, Normal
-walk: tablet: Settings › Make it yours › Names under the tabs, Always
-walk: tablet: Settings › Language and region
-walk: tablet: Settings › Language and region › Language, English
-walk: tablet: Settings › Language and region › Region, As the phone: Australia
 ```
