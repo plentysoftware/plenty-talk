@@ -2,15 +2,32 @@
 
 - commit: 2156bb7637fa33e4e11febb5add6c2b8bdb895c6
 - ref: talk-0246
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51598442632
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51605211885
 - pictures: in the run's downloads (14 days)
-- time: 2026-12-24T14:37:19Z
+- time: 2026-12-24T15:07:17Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
+/home/runner/work/plenty-talk/plenty-talk/android/app/src/main/AndroidManifest.xml:40:9-42 Warning:
+	android:extractNativeLibs should not be specified in this source AndroidManifest.xml file. See https://d.android.com/guide/topics/manifest/application-element#extractNativeLibs for more information.
+The AGP Upgrade Assistant can remove the attribute from the AndroidManifest.xml file and update the build file accordingly. See https://d.android.com/studio/build/agp-upgrade-assistant for more information.
+
+> Task :app:processPhoneDebugManifest
+> Task :app:processPhoneDebugManifestForPackage
+> Task :app:processPhoneDebugResources
+> Task :app:dexBuilderPhoneDebug
+> Task :app:mergeProjectDexPhoneDebug
+> Task :app:mergePhoneDebugJniLibFolders
+> Task :app:mergePhoneDebugNativeLibs
+
+> Task :app:stripPhoneDebugDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libc++_shared.so, libplenty_talk.so. Run with --info option to learn more.
+
+> Task :app:validateSigningPhoneDebug
+> Task :app:writePhoneDebugAppMetadata
 > Task :app:writePhoneDebugSigningConfigVersions
 
 > Task :app:packagePhoneDebug
@@ -94,7 +111,7 @@ There are no .so files available to package in the APK for arm64-v8a.
 > Task :shell:syncDebugLibJars
 > Task :shell:bundleDebugAar
 > Task :shell:assembleDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798120781558.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798123670334.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/plenty-talk/plenty-talk/android/build/reports/problems/problems-report.html
 
@@ -108,27 +125,10 @@ BUILD SUCCESSFUL in 38s
 172 actionable tasks: 172 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
 screenshots allowed (shared_prefs/Prefs.xml)
-walk: large-text: Settings › Your data
-walk: large-text: Settings › Your data › Choose what to export
-walk: large-text: Settings › Your data › Choose what to import
-walk: large-text: Settings › Your data › Transfer between devices
-walk: large-text: Settings › Your data › Transfer between devices › Save to a folder
-walk: large-text: Settings › Your data › Transfer between devices › Share
-walk: large-text: Settings › Your data › Transfer between devices › Send to a device nearby
-walk: large-text: Settings › Your data › Transfer between devices › From a file
-walk: large-text: Settings › Your data › What's stored
-walk: large-text: Settings › Contacts
-walk: large-text: Settings › Contacts › Tapping a contact, Opens their page
-walk: large-text: Settings › Contacts › Use nickname first
-walk: large-text: Settings › Contacts › Name to show, First name
-walk: large-text: Settings › Contacts › Import contacts from a file
-walk: large-text: Settings › Contacts › Merge duplicate contacts
-walk: large-text: Settings › Contacts › Show private contacts
-walk: large-text: Settings › Contacts › Start names with surname
-walk: large-text: Settings › Contacts › Format phone numbers
-walk: large-text: Settings › Contacts › Only contacts with numbers
-walk: large-text: Settings › Contacts › Show contact photos
-walk: large-text: Settings › Contacts › Show numbers in the list
-walk: large-text: Settings › Contacts › Emergency contacts
-walk: large-text: Settings › Contacts › Emergency contacts › Your phone's emergency information
+walk: large-text: Settings › Other ways to sync
+walk: large-text: Settings › Other ways to sync › Sync with another device, Off
+walk: large-text: Settings › Other ways to sync › Sync with another device, Off › Pair a device
+walk: large-text: Settings › Other ways to sync › Sync through a folder, Off
+walk: large-text: Settings › Other ways to sync › Sync through a folder, Off › Choose folder, None
+walk: large-text: Settings › Other ways to sync › Sync through a folder, Off › Lock the sync files, With the backup password
 ```
