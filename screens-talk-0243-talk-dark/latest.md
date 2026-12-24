@@ -1,18 +1,16 @@
-# screens-talk-0243-talk-dark: failure
+# screens-talk-0243-talk-dark: success
 
 - commit: 9f7ca8d60003718622cc72d99acb188b8e2e8750
 - ref: talk-0243
 - run: https://github.com/plentysoftware/plenty-talk/actions/runs/51474819885
 - pictures: in the run's downloads (14 days)
-- time: 2026-12-24T01:47:02Z
+- time: 2026-12-24T04:14:09Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
-> Task :app:mergeTalkDebugJniLibFolders
-> Task :app:mergeTalkDebugNativeLibs
 
 > Task :app:stripTalkDebugDebugSymbols
 Unable to strip the following libraries, packaging them as they are: libc++_shared.so, libplenty_talk.so. Run with --info option to learn more.
@@ -131,4 +129,6 @@ walk: dark: Settings › Help › Do I need a server or an account?
 walk: dark: Settings › Help › How do I keep my things safe?
 walk: dark: Settings › Help › How do I get updates?
 walk: dark: Settings › Plenty Software
+looks at the screen: 1351; shard 2 of 2 walked 11 of the 22 top-level Settings rows it saw
+72 screenshots, 0 problems: out/report.md
 ```
