@@ -194,7 +194,6 @@ None.
   - Core version, 0.34.4: changed the page
   - Made by, Plenty Software: opened another app or Android's own screen
   - What's new: opened another app or Android's own screen
-  - (Privacy did nothing: the list scrolled up, and it's tapped again)
   - Privacy: opened another app or Android's own screen
 
 ### large-text: choices already chosen, tapped again (1)
