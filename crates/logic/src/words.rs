@@ -376,7 +376,6 @@ const WORDS: &[(&str, &str)] = &[
     ("talk_select_none", "Select none"),
     ("talk_selected", "Selected"),
     ("talk_selected_count", "%1$s selected"),
-    ("talk_close", "Close"),
     ("talk_muted_done", "Muted"),
     ("talk_delete_several", "Delete %1$s?"),
     ("talk_delete_several_bin", "They go to the recycle bin, where you can bring them back for 30 days."),

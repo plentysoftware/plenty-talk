@@ -427,7 +427,7 @@ pub fn choose_lists(
                 (date, Item::new(&key, &title).line(&line))
             })
             .collect();
-        items.sort_by(|a, b| b.0.cmp(&a.0));
+        items.sort_by_key(|x| std::cmp::Reverse(x.0));
         lists = lists.kind(
             Kind::new(kinds::TEXTS, &crate::w("talk_texts_kind"), "message"),
             items.into_iter().map(|(_, i)| i).collect(),
@@ -435,7 +435,7 @@ pub fn choose_lists(
     }
     if kinds_here.contains(&kinds::CALLS) {
         let mut calls: Vec<(usize, &RecentCall)> = parts.calls.iter().enumerate().collect();
-        calls.sort_by(|a, b| b.1.start.cmp(&a.1.start));
+        calls.sort_by_key(|c| std::cmp::Reverse(c.1.start));
         let items = calls
             .into_iter()
             .map(|(i, c)| {

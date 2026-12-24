@@ -4026,7 +4026,6 @@ pub fn run(win: &TalkWindow, phone: Rc<dyn AppPhone>, opened: Option<String>) {
         (TalkWindow::set_w_select_all, "talk_select_all"),
         (TalkWindow::set_w_select_none, "talk_select_none"),
         (TalkWindow::set_w_selected, "talk_selected"),
-        (TalkWindow::set_w_close, "talk_close"),
         (TalkWindow::set_w_call, "talk_call"),
         (TalkWindow::set_w_text, "talk_text"),
         (TalkWindow::set_w_dialpad, "talk_dialpad"),
@@ -4576,7 +4575,11 @@ fn wire(win: &TalkWindow, phone: Rc<dyn AppPhone>, u: Shared) {
         };
         // a scheduled text: Change the time, Send now, Cancel
         if b.scheduled {
-            let Some(id) = SCHEDULED_SHOWN.with(|v| v.borrow().get(b.key as usize).copied()) else {
+            let Some(id) = SCHEDULED_SHOWN.with(|v| {
+                usize::try_from(b.key)
+                    .ok()
+                    .and_then(|i| v.borrow().get(i).copied())
+            }) else {
                 return;
             };
             let rows = vec![

@@ -3106,12 +3106,11 @@ mod tests {
         ];
         let left = link_same(&mut ids, records::CONTACTS, &here, changes, &|_| false);
         assert_eq!(left.len(), 1, "{left:?}");
-        let Incoming::Write { local, data, .. } = &left[0] else {
-            panic!("a write");
-        };
-        assert_eq!(local.as_deref(), Some("7"));
-        assert_eq!(data["starred"], json!(true));
-        assert!(data.get(STAR_ONLY).is_some());
+        assert!(matches!(
+            &left[0],
+            Incoming::Write { local: Some(l), data, .. }
+                if l == "7" && data["starred"] == json!(true) && data.get(STAR_ONLY).is_some()
+        ));
         // already pinned here: nothing
         let mut here_pinned = here.clone();
         here_pinned.insert("7".to_string(), {
