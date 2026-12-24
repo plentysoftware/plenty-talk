@@ -37,6 +37,7 @@ pub mod pages;
 pub mod people;
 pub mod rows;
 pub mod scheduled;
+pub mod select;
 pub mod shared;
 pub mod speech;
 pub mod sync;

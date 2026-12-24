@@ -41,6 +41,8 @@ plenty_ui::colour_glue!(TalkWindow, 1);
 plenty_ui::join_glue!(TalkWindow);
 // the one centred menu, opened from Rust (0.24.0: every ⋮ and hold): `open_centred`
 plenty_ui::menu_glue!(TalkWindow);
+// Choose what to export or import (Plenty Core 0.34.6): `open_choose`, `close_choose`
+plenty_ui::choose_glue!(TalkWindow);
 
 #[cfg(target_os = "android")]
 mod backups;
@@ -369,6 +371,26 @@ pub trait AppPhone {
     /// away from the screen; `done` gets how many came here, on any thread.
     fn share_extras(&self, done: Box<dyn FnOnce(usize) + Send>) {
         done(0);
+    }
+    /// Everything a backup would hold, read from Android's stores away from the screen (Choose what to export).
+    fn backup_parts(&self, then: Box<dyn FnOnce(Option<talk_logic::backups::Parts>) + Send>) {
+        then(None);
+    }
+    /// A backup of what was chosen, to the share sheet; `done` gets the words to show.
+    fn export_parts(
+        &self,
+        _parts: talk_logic::backups::Parts,
+        done: Box<dyn FnOnce(String) + Send>,
+    ) {
+        done(String::new());
+    }
+    /// What was chosen of an opened backup, brought in; `done` gets the words to show.
+    fn bring_in_parts(
+        &self,
+        _parts: talk_logic::backups::Parts,
+        done: Box<dyn FnOnce(String) + Send>,
+    ) {
+        done(String::new());
     }
     /// Writes what Plenty Connect or a backup brought and that waited for a permission or role (0.24.6), away from
     /// the screen; `done` gets how many things went in, on any thread.

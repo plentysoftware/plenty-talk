@@ -113,6 +113,11 @@ pub trait Stores {
     fn holds_both(&self) -> bool;
     /// A line for the phone's log (counts only, never a number or a name).
     fn log(&self, _line: &str) {}
+    /// The account new contacts go in (name, type), the phone's default (Plenty Core 0.34.6); both "" for the
+    /// phone itself. A contact put in no account where the default is Google may be refused or hidden (Android 16).
+    fn contact_account(&self) -> (String, String) {
+        (String::new(), String::new())
+    }
 }
 
 /// What came from elsewhere (Plenty Connect, another phone, the folder) and isn't in Android's stores yet (0.24.6):
@@ -155,6 +160,41 @@ pub fn waiting(k: &Kept) -> Waiting {
         calls: n("calls"),
         texts: n("texts"),
     }
+}
+
+/// What's waiting, in words for Plenty Connect's pages and the join's Got it page (Plenty Core 0.34.6's
+/// `SyncApp::waiting`): "12 contacts, 40 calls and 120 texts from Plenty Connect are waiting." and what brings them
+/// in. None when nothing is.
+pub fn waiting_words(w: Waiting, app: &str) -> Option<String> {
+    let mut parts = Vec::new();
+    for (n, one, many) in [
+        (w.contacts, "talk_waiting_contact", "talk_waiting_contacts"),
+        (w.calls, "talk_waiting_call", "talk_waiting_calls"),
+        (w.texts, "talk_waiting_text", "talk_waiting_texts"),
+    ] {
+        if n == 1 {
+            parts.push(crate::w(one));
+        } else if n > 1 {
+            parts.push(crate::fill(many, &[&n.to_string()]));
+        }
+    }
+    let list = match parts.as_slice() {
+        [] => return None,
+        [a] => a.clone(),
+        [rest @ .., last] => crate::fill("talk_waiting_and", &[&rest.join(", "), last]),
+    };
+    let one = w.total() == 1;
+    let how = match (w.calls + w.texts > 0, one) {
+        (true, _) => crate::fill("talk_waiting_roles", &[app]),
+        (false, true) => crate::fill("talk_waiting_allow_one", &[app]),
+        (false, false) => crate::fill("talk_waiting_allow", &[app]),
+    };
+    let line = if one {
+        "talk_waiting_line_one"
+    } else {
+        "talk_waiting_line"
+    };
+    Some(format!("{} {how}", crate::fill(line, &[&list])))
 }
 
 /// Whether the mirror holds things still to be written into Android's stores: set when a write back leaves
@@ -543,11 +583,28 @@ pub fn scan(
     locals: &BTreeMap<String, Value>,
     now: i64,
 ) -> usize {
-    scan_some(st, ids, collection, locals, now, &|_| true)
+    scan_some(
+        st,
+        ids,
+        collection,
+        locals,
+        now,
+        &|_| true,
+        &mut Removed::Sent,
+    )
+}
+
+/// What a scan does with a record this phone no longer has.
+enum Removed<'a> {
+    /// Deleted in the mirror, so Plenty Connect and the other phones delete it too.
+    Sent,
+    /// Kept in the mirror (the server and the other phones keep it), its shared id noted as removed here, so no
+    /// round writes it back ([`deletes_sync`] off, the default from 0.24.6).
+    Here(&'a mut std::collections::BTreeSet<String>),
 }
 
 /// [`scan`], deleting only the records `may_delete` allows (an app that leaves Android's stores to another of the
-/// four never deletes those: it only stops looking at them).
+/// four never deletes those: it only stops looking at them), the way `removed` says.
 fn scan_some(
     st: &Store,
     ids: &mut Ids,
@@ -555,9 +612,10 @@ fn scan_some(
     locals: &BTreeMap<String, Value>,
     now: i64,
     may_delete: &dyn Fn(&Value) -> bool,
+    removed: &mut Removed,
 ) -> usize {
     let mut changed = 0;
-    let mut seen: Vec<String> = Vec::new();
+    let mut seen: std::collections::HashSet<String> = std::collections::HashSet::new();
     for (local, data) in locals {
         let shared = ids.shared(collection, local);
         let same = st
@@ -568,23 +626,75 @@ fn scan_some(
         if !same && st.put(collection, &shared, data.clone(), now).is_ok() {
             changed += 1;
         }
-        seen.push(shared);
+        seen.insert(shared);
     }
     let prefix = format!("{collection}:");
     for r in st.list(collection).unwrap_or_default() {
         let was_here = ids.1.contains(&format!("{prefix}{}", r.id));
-        if !r.deleted
-            && was_here
-            && !seen.contains(&r.id)
-            && may_delete(&r.data)
-            && st.delete(collection, &r.id, now).is_ok()
-        {
-            changed += 1;
+        if r.deleted || !was_here || seen.contains(&r.id) || !may_delete(&r.data) {
+            continue;
         }
+        match removed {
+            Removed::Sent => {
+                if st.delete(collection, &r.id, now).is_ok() {
+                    changed += 1;
+                }
+            }
+            Removed::Here(set) => {
+                set.insert(r.id.clone());
+            }
+        }
+    }
+    // a record here again (brought back) isn't removed any more
+    if let Removed::Here(set) = removed {
+        set.retain(|id| !seen.contains(id));
     }
     ids.1.retain(|x| !x.starts_with(&prefix));
     ids.1.extend(seen.iter().map(|x| format!("{prefix}{x}")));
     changed
+}
+
+/// Whether deleting a thing of this kind on this phone (in Talk, or in another app, in Android's own stores) also
+/// deletes it on Plenty Connect and the other phones. Off unless the person turns it on (Declan, 24 Dec: a contact
+/// deleted in the phone app was gone from Plenty Connect too): off, the delete stays on this phone and no round
+/// brings the thing back here ([`removed_here`]).
+pub fn deletes_sync(k: &Kept, collection: &str) -> bool {
+    k.on_in(IDS_FILE, &format!("deletes_{collection}"))
+}
+
+/// Turns [`deletes_sync`] on or off for a kind. What was removed here while it was off stays removed here only.
+pub fn set_deletes_sync(k: &mut Kept, collection: &str, on: bool) {
+    k.set(IDS_FILE, &format!("deletes_{collection}"), json!(on));
+}
+
+fn removed_set(k: &Kept, collection: &str) -> std::collections::BTreeSet<String> {
+    k.get(IDS_FILE, "removed")
+        .and_then(|v| v.get(collection).cloned())
+        .and_then(|v| serde_json::from_value(v).ok())
+        .unwrap_or_default()
+}
+
+fn keep_removed(k: &mut Kept, collection: &str, set: &std::collections::BTreeSet<String>) {
+    let mut all = k
+        .get(IDS_FILE, "removed")
+        .and_then(|v| v.as_object().cloned())
+        .unwrap_or_default();
+    all.insert(collection.to_string(), json!(set));
+    k.set(IDS_FILE, "removed", Value::Object(all));
+}
+
+/// How many things of a kind were deleted on this phone only (kept on Plenty Connect, never written back here).
+pub fn removed_here(k: &Kept, collection: &str) -> usize {
+    removed_set(k, collection).len()
+}
+
+/// Brings back the things of a kind deleted on this phone only: the next write back puts them in Android's stores
+/// again. How many.
+pub fn bring_back(k: &mut Kept, collection: &str) -> usize {
+    let n = removed_here(k, collection);
+    keep_removed(k, collection, &std::collections::BTreeSet::new());
+    let _ = k.save();
+    n
 }
 
 /// What a round brought, for Android's stores.
@@ -752,6 +862,7 @@ fn write_back_counting(
     let both = s.holds_both();
     // the groups (read once for every contact) and each number's conversation (once per number)
     let mut groups: Option<BTreeMap<String, i64>> = None;
+    let mut account: Option<(String, String)> = None;
     let mut threads: std::collections::HashMap<String, Option<i64>> =
         std::collections::HashMap::new();
     for ch in changes {
@@ -809,7 +920,10 @@ fn write_back_counting(
                         }
                         ok
                     }
-                    None => match s.batch(&rows::insert_ops(&c, groups)) {
+                    None => match s.batch(&rows::insert_ops_in(&c, groups, {
+                        let a = account.get_or_insert_with(|| s.contact_account());
+                        (a.0.as_str(), a.1.as_str())
+                    })) {
                         Some(uris) => {
                             let raw_id = uris
                                 .first()
@@ -1163,6 +1277,45 @@ fn locals_for(
     here
 }
 
+/// Before a scan: a thing here that's new to the mirror and the same thing ([`same_key`]) as one removed here only is
+/// linked to that one's id again and isn't removed any more.
+fn relink_removed(
+    st: &Store,
+    ids: &mut Ids,
+    collection: &str,
+    here: &BTreeMap<String, Value>,
+    gone: &mut std::collections::BTreeSet<String>,
+) {
+    if gone.is_empty() {
+        return;
+    }
+    let mut keys: BTreeMap<String, Vec<(String, Vec<String>)>> = BTreeMap::new();
+    for id in gone.iter() {
+        if let Some(r) = st.get(collection, id).ok().flatten().filter(|r| !r.deleted) {
+            if let Some((key, numbers)) = same_key(collection, &r.data) {
+                keys.entry(key).or_default().push((id.clone(), numbers));
+            }
+        }
+    }
+    for (local, data) in here {
+        let shared = ids.shared(collection, local);
+        if gone.contains(&shared) || st.get(collection, &shared).ok().flatten().is_some() {
+            continue;
+        }
+        let Some((key, numbers)) = same_key(collection, data) else {
+            continue;
+        };
+        let found = keys.get_mut(&key).and_then(|c| {
+            let at = c.iter().position(|(_, n)| numbers_meet(n, &numbers))?;
+            Some(c.remove(at).0)
+        });
+        if let Some(old) = found {
+            ids.link(collection, local, &old);
+            gone.remove(&old);
+        }
+    }
+}
+
 /// Step 1 for every collection that lives in Android's stores.
 pub fn scan_all(k: &mut Kept, s: &dyn Stores) -> usize {
     scan_all_for(k, s, true)
@@ -1177,8 +1330,44 @@ pub fn scan_all_for(k: &mut Kept, s: &dyn Stores, android: bool) -> usize {
     let may_delete = |data: &Value| android || is_private_record(data);
     for c in kinds_for(android) {
         let here = locals_for(k, s, c, android);
+        let mut gone = removed_set(k, c);
+        let had = gone.clone();
         if let Some(st) = &k.store {
-            changed += scan_some(st, &mut ids, c, &here, s.now(), &may_delete);
+            // deleted on Plenty Connect meanwhile: nothing left to keep away
+            gone.retain(|id| st.get(c, id).ok().flatten().is_some_and(|r| !r.deleted));
+            if deletes_sync(k, c) {
+                changed += scan_some(
+                    st,
+                    &mut ids,
+                    c,
+                    &here,
+                    s.now(),
+                    &may_delete,
+                    &mut Removed::Sent,
+                );
+            } else {
+                // a thing removed here and made again (back from the bin, typed in again) takes its old id back,
+                // so Plenty Connect never gets it twice
+                relink_removed(st, &mut ids, c, &here, &mut gone);
+                changed += scan_some(
+                    st,
+                    &mut ids,
+                    c,
+                    &here,
+                    s.now(),
+                    &may_delete,
+                    &mut Removed::Here(&mut gone),
+                );
+            }
+        }
+        if gone != had {
+            if gone.len() > had.len() {
+                s.log(&format!(
+                    "sync: {c}: {} removed here only",
+                    gone.len() - had.len()
+                ));
+            }
+            keep_removed(k, c, &gone);
         }
     }
     // each contact shared as its groups are, each group as itself (0.20.4's `shareFor`)
@@ -1233,6 +1422,16 @@ pub fn write_back_all_for(k: &mut Kept, s: &dyn Stores, android: bool) -> usize 
                     },
                     Incoming::Delete(l) => is_private(k, l),
                 })
+                .collect()
+        };
+        // what was deleted here only stays deleted here
+        let gone = removed_set(k, c);
+        let changes: Vec<Incoming> = if gone.is_empty() {
+            changes
+        } else {
+            changes
+                .into_iter()
+                .filter(|ch| !matches!(ch, Incoming::Write { shared, local: None, .. } if gone.contains(shared)))
                 .collect()
         };
         let mut changes = link_same(&mut ids, c, &here, changes, &|l| is_private(k, l));
@@ -1692,7 +1891,9 @@ mod tests {
         );
         // and doesn't come back as a second record
         assert_eq!(scan_all(&mut k, &fake), 0);
-        // a call deleted on this phone is a delete to send
+        // a call deleted on this phone is a delete to send, when the person has turned that on
+        assert!(!deletes_sync(&k, records::CALLS), "off by default");
+        set_deletes_sync(&mut k, records::CALLS, true);
         fake.calls.borrow_mut().remove(0);
         assert_eq!(scan_all(&mut k, &fake), 1);
         assert!(
@@ -2478,5 +2679,115 @@ mod tests {
             );
         }
         assert_eq!(ids.local_in(&rev, "x", &locals).as_deref(), Some("4"));
+    }
+
+    #[test]
+    fn a_delete_here_stays_here_and_never_comes_back() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut k = Kept::load(dir.path());
+        let fake = Fake {
+            both: true,
+            ..Fake::default()
+        };
+        fake.calls.borrow_mut().push(call("7", 1000));
+        fake.calls.borrow_mut().push(call("8", 9000));
+        assert_eq!(scan_all(&mut k, &fake), 2);
+        // deleted in the phone app (or in Talk): off by default, so Plenty Connect keeps it
+        fake.calls.borrow_mut().remove(0);
+        assert_eq!(scan_all(&mut k, &fake), 0, "nothing to send");
+        let r = k
+            .store
+            .as_ref()
+            .unwrap()
+            .get(records::CALLS, "7")
+            .unwrap()
+            .unwrap();
+        assert!(!r.deleted, "the server and the other phones keep it");
+        assert_eq!(removed_here(&k, records::CALLS), 1);
+        assert!(fake
+            .lines
+            .borrow()
+            .iter()
+            .any(|l| l.contains("1 removed here only")));
+        // the rounds after never write it back here, even when another phone changes it
+        assert_eq!(write_back_all(&mut k, &fake), 0);
+        k.store
+            .as_ref()
+            .unwrap()
+            .put(
+                records::CALLS,
+                "7",
+                json!({"number": "0412345678", "type": "missed", "start": 1000, "duration": 0, "note": "Plumber"}),
+                6000,
+            )
+            .unwrap();
+        assert_eq!(write_back_all(&mut k, &fake), 0);
+        assert_eq!(scan_all(&mut k, &fake), 0);
+        assert_eq!(fake.calls.borrow().len(), 1);
+        assert_eq!(removed_here(&k, records::CALLS), 1);
+        // and it comes back when the person asks
+        assert_eq!(bring_back(&mut k, records::CALLS), 1);
+        assert_eq!(write_back_all(&mut k, &fake), 1);
+        assert_eq!(fake.calls.borrow().len(), 2);
+        assert_eq!(removed_here(&k, records::CALLS), 0);
+    }
+
+    #[test]
+    fn a_thing_removed_here_and_made_again_takes_its_old_id() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut k = Kept::load(dir.path());
+        let fake = Fake {
+            both: true,
+            ..Fake::default()
+        };
+        fake.calls.borrow_mut().push(call("7", 1000));
+        scan_all(&mut k, &fake);
+        fake.calls.borrow_mut().clear();
+        scan_all(&mut k, &fake);
+        assert_eq!(removed_here(&k, records::CALLS), 1);
+        // back from the bin, under a new id
+        fake.calls.borrow_mut().push(call("31", 1000));
+        assert_eq!(
+            scan_all(&mut k, &fake),
+            0,
+            "the same record, nothing new sent"
+        );
+        assert_eq!(removed_here(&k, records::CALLS), 0);
+        assert_eq!(Ids::load(&k).shared(records::CALLS, "31"), "7");
+        assert!(k
+            .store
+            .as_ref()
+            .unwrap()
+            .get(records::CALLS, "31")
+            .unwrap()
+            .is_none());
+    }
+
+    #[test]
+    fn what_waits_is_said_in_words() {
+        assert_eq!(waiting_words(Waiting::default(), "Plenty Talk"), None);
+        assert_eq!(
+            waiting_words(
+                Waiting {
+                    contacts: 12,
+                    calls: 1,
+                    texts: 120
+                },
+                "Plenty Talk"
+            )
+            .as_deref(),
+            Some("12 contacts, 1 call and 120 texts from Plenty Connect are waiting. Make Plenty Talk your phone and texting app to bring them in.")
+        );
+        assert_eq!(
+            waiting_words(
+                Waiting {
+                    contacts: 1,
+                    ..Waiting::default()
+                },
+                "Plenty Contacts"
+            )
+            .as_deref(),
+            Some("1 contact from Plenty Connect is waiting. Allow Plenty Contacts to change your contacts to bring it in.")
+        );
     }
 }

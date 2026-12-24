@@ -39,7 +39,7 @@ fn text(k: &Kept, key: &str) -> String {
 }
 
 /// Everything for a backup, from Android's stores.
-fn parts(p: &ShellPhone, k: &Kept) -> Parts {
+pub(crate) fn parts(p: &ShellPhone, k: &Kept) -> Parts {
     let groups = rows::query(p, &talk_logic::rows::groups_query())
         .map(|r| talk_logic::rows::groups_from_rows(&r))
         .unwrap_or_default();
@@ -262,7 +262,7 @@ pub fn password(p: &'static ShellPhone, what: &str, typed: Option<&str>) -> Stri
             let bytes = WAITING.lock().ok().and_then(|mut w| w.take());
             match (bytes, typed) {
                 (Some(bytes), Some(pw)) => match backups::read_locked(&bytes, pw) {
-                    Ok(parts) => bring_in(p, &parts),
+                    Ok(parts) => opened(parts),
                     Err(e) => {
                         if let Ok(mut w) = WAITING.lock() {
                             *w = Some(bytes);
@@ -307,6 +307,41 @@ pub fn everything(p: &ShellPhone) -> Result<(String, Vec<u8>), String> {
     Ok((name, zip))
 }
 
+/// An opened backup: Plenty Core's choose page shows what's in it (all ticked), and only what's ticked is brought
+/// in ([`bring_in_chosen`]). Nothing to say yet.
+fn opened(parts: Parts) -> String {
+    let _ = slint::invoke_from_event_loop(move || {
+        crate::more::with_app(|w, p, u| crate::more::choose_import(w, p, u, parts));
+    });
+    String::new()
+}
+
+/// What was chosen of an opened backup, brought in: the words to show.
+pub fn bring_in_chosen(p: &ShellPhone, parts: &Parts) -> String {
+    bring_in(p, parts)
+}
+
+/// What was chosen to export, as one backup file to the share sheet: the words to show.
+pub fn export_chosen(p: &ShellPhone, parts: &Parts) -> String {
+    let zip = match backups::write(parts) {
+        Ok(z) => z,
+        Err(e) => return e,
+    };
+    let name = talk::backup::file_name(
+        talk::flavour::Flavour::from_package(&plenty_shell::phone::package(p).unwrap_or_default())
+            .id(),
+        &stamp(now()),
+    );
+    let ok = files::shared_file(p, &name)
+        .filter(|path| std::fs::write(path, &zip).is_ok())
+        .is_some_and(|path| files::share_file(p, &path, "application/zip", &name).is_ok());
+    if ok {
+        String::new()
+    } else {
+        w("talk_backup_failed")
+    }
+}
+
 /// A whole file brought in (a backup picked, or what another device sent): a locked one opens with the backup
 /// password kept here, else it waits and its password is asked for. Gives the words to show.
 pub fn bring_in_bytes(p: &ShellPhone, bytes: Vec<u8>) -> String {
@@ -314,7 +349,7 @@ pub fn bring_in_bytes(p: &ShellPhone, bytes: Vec<u8>) -> String {
         let opened = plenty_shell::secret::backup_password(p)
             .and_then(|pw| backups::read_locked(&bytes, &pw).ok());
         return match opened {
-            Some(parts) => bring_in(p, &parts),
+            Some(parts) => opened(parts),
             None => {
                 if let Ok(mut w) = WAITING.lock() {
                     *w = Some(bytes);
@@ -324,7 +359,7 @@ pub fn bring_in_bytes(p: &ShellPhone, bytes: Vec<u8>) -> String {
         };
     }
     match backups::read(&bytes) {
-        Ok(parts) => bring_in(p, &parts),
+        Ok(parts) => opened(parts),
         Err(e) => e,
     }
 }
@@ -447,11 +482,15 @@ fn bring_in(p: &ShellPhone, parts: &Parts) -> String {
     let by_name: std::collections::BTreeMap<String, i64> =
         groups.into_iter().map(|(id, n)| (n, id)).collect();
     let mut added = 0;
+    // in the phone's default account for new contacts (Android 16 may hide one in none where that's Google)
+    let account = plenty_shell::contacts::default_account(p)
+        .map(|a| (a.name, a.kind))
+        .unwrap_or_default();
     for c in &parts.contacts {
         if have.contains(&key(c)) {
             continue;
         }
-        let mut ops = talk_logic::rows::insert_ops(c, &by_name);
+        let mut ops = talk_logic::rows::insert_ops_in(c, &by_name, (&account.0, &account.1));
         ops.extend(talk_logic::rows::photo_ops(None, c.photo.as_deref()));
         if rows::batch(p, talk_logic::rows::CONTACTS_AUTHORITY, &ops).is_some() {
             added += 1;

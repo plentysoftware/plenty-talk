@@ -13,7 +13,12 @@ Cut from `talk-0245` c5e09e2, released after it. The fault (Declan, 24 Dec, the 
 - **Two copies in one round** (two installs sent the same thing) are written once; the other is linked at the next round.
 - **Faster writing:** the links are looked up through a map made once per list (it was a search of every link per record), the groups read once per write and each number's conversation once; the second scan is skipped when nothing was written or linked.
 - **Bringing a backup in brings its texts** (SMS that came in, were sent or didn't go; each once). Without the texting role (or the phone role, for calls) they're kept, said ("N texts need Plenty Talk set as your messaging app. They come in once it is."), and brought in when it is.
-- Still to come in 0.24.6, with Core 0.34.6: the default-app step before the join, the waiting card, bulk inserts, the choose-what-to-export-or-import page, the fresh-install restore check.
+- **Deletes stay on this phone** (Declan, 24 Dec: a contact deleted in the phone app went from Plenty Connect too): Settings › Plenty Connect › "Deleting here also deletes on Plenty Connect", one switch per kind, off to start (and on upgrade). Off, a thing deleted here (in Talk or another app) stays on the server and the other devices, its id is kept as removed here and no round writes it back; "Bring back N deleted here" undoes it. A thing removed here and made again (from the bin) takes its old id, so the server never gets it twice. On is the old way.
+- **Choose what to export, Choose what to import** (Plenty Core 0.34.6's page): Contacts, Texts (by conversation) and Calls (by month), each ticked to start, opened to leave out single ones. Export makes a backup of only what's ticked; an opened backup (Bring in, Transfer from a file) shows the same page first.
+- **What's waiting, in words** (Core's `SyncApp::waiting`): "12 contacts, 40 calls and 120 texts from Plenty Connect are waiting. Make Plenty Talk your phone and texting app to bring them in." on the Plenty Connect page and the join's Got it page, cleared once written. The pull's progress is logged.
+- New contacts (from Plenty Connect or a backup) go in the phone's default account (Core's `default_account`).
+- Plenty Core pinned at e11a37c (`core-0346`, 0.34.6 in progress).
+- Still to come in 0.24.6: the default-app step before the join, choosing several rows in the lists, the schedule clock always there, bulk inserts for backups, the fresh-install restore check.
 - Versions 0.24.6: Talk 35; Phone, Messages and Contacts 33.
 
 ## 0.24.5 (in progress, branch `talk-0245`): texts and calls the way Fossify does them

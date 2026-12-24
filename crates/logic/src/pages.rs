@@ -964,7 +964,78 @@ fn open_row(title: &str, id: &'static str) -> Row {
 }
 
 /// A switch on one of the apps' pages was turned. Returns whether it was one of theirs.
+/// Plenty Connect's "Deleting here also deletes on Plenty Connect" switches (0.24.6, Declan 24 Dec), one per kind:
+/// the switch's key, the kind, its words, and the bring-back row's id.
+pub const DELETES: [(&str, &str, &str, &str); 3] = [
+    (
+        "deletes_contacts",
+        talk::records::CONTACTS,
+        "talk_contacts",
+        "bring_back_contacts",
+    ),
+    (
+        "deletes_calls",
+        talk::records::CALLS,
+        "talk_call_history",
+        "bring_back_calls",
+    ),
+    (
+        "deletes_messages",
+        talk::records::MESSAGES,
+        "talk_texts_kind",
+        "bring_back_messages",
+    ),
+];
+
+/// The section on Settings › Plenty Connect for deletes, for the kinds this app has: each kind's switch (off to
+/// start: a delete here stays here) and, when some were deleted here only, a row to bring them back.
+pub fn deletes_section(k: &Kept, kinds: &[&str]) -> Section {
+    let mut rows = vec![Row::Note {
+        text: w("talk_deletes_line"),
+    }];
+    for (key, kind, words, back) in DELETES {
+        if !kinds.contains(&kind) {
+            continue;
+        }
+        rows.push(Row::Toggle {
+            title: w(words),
+            info: None,
+            key,
+            on: crate::sync::deletes_sync(k, kind),
+            summary: None,
+        });
+        let n = crate::sync::removed_here(k, kind);
+        if n > 0 {
+            rows.push(Row::Action {
+                title: crate::fill("talk_bring_back", &[&n.to_string()]),
+                info: Some(w("talk_bring_back_line")),
+                id: back,
+                value: None,
+                danger: false,
+                icon: None,
+            });
+        }
+    }
+    Section {
+        label: Some(w("talk_deletes_title")),
+        rows,
+    }
+}
+
+/// The kind a bring-back row's id is for.
+pub fn bring_back_kind(id: &str) -> Option<&'static str> {
+    DELETES
+        .iter()
+        .find(|(_, _, _, back)| *back == id)
+        .map(|(_, kind, _, _)| *kind)
+}
+
+/// A settings switch turned on or off; whether it was this app's.
 pub fn toggled(f: Flavour, k: &mut Kept, key: &str, on: bool) -> bool {
+    if let Some((_, kind, _, _)) = DELETES.iter().find(|(x, _, _, _)| *x == key) {
+        crate::sync::set_deletes_sync(k, kind, on);
+        return true;
+    }
     match key {
         "talk_tab_calls" | "talk_tab_messages" | "talk_tab_contacts" => {
             let t = match key {
@@ -998,6 +1069,37 @@ pub fn toggled(f: Flavour, k: &mut Kept, key: &str, on: bool) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn deleting_here_stays_here_until_a_switch_says_otherwise() {
+        let (_d, mut k) = kept();
+        let kinds = [talk::records::CONTACTS, talk::records::CALLS];
+        let sec = deletes_section(&k, &kinds);
+        let switches: Vec<(&str, bool)> = sec
+            .rows
+            .iter()
+            .filter_map(|r| match r {
+                Row::Toggle { key, on, .. } => Some((*key, *on)),
+                _ => None,
+            })
+            .collect();
+        assert_eq!(
+            switches,
+            [("deletes_contacts", false), ("deletes_calls", false)],
+            "off to start, no texts in an app without them"
+        );
+        assert!(toggled(Flavour::Talk, &mut k, "deletes_calls", true));
+        assert!(crate::sync::deletes_sync(&k, talk::records::CALLS));
+        assert!(!crate::sync::deletes_sync(&k, talk::records::CONTACTS));
+        assert_eq!(
+            bring_back_kind("bring_back_messages"),
+            Some(talk::records::MESSAGES)
+        );
+        assert_eq!(bring_back_kind("held_keep"), None);
+        for (_, _, words, _) in DELETES {
+            assert!(crate::words::has(words), "{words}");
+        }
+    }
 
     fn kept() -> (tempfile::TempDir, Kept) {
         let d = tempfile::tempdir().unwrap();

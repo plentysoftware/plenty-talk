@@ -541,6 +541,26 @@ impl AppPhone for Android {
     fn everything(&self) -> Option<(String, Vec<u8>)> {
         crate::backups::everything(self.0).ok()
     }
+    fn backup_parts(&self, then: Box<dyn FnOnce(Option<talk_logic::backups::Parts>) + Send>) {
+        let p: &'static ShellPhone = self.0;
+        std::thread::spawn(move || then(Some(crate::backups::parts(p, &kept(p)))));
+    }
+    fn export_parts(
+        &self,
+        parts: talk_logic::backups::Parts,
+        done: Box<dyn FnOnce(String) + Send>,
+    ) {
+        let p: &'static ShellPhone = self.0;
+        std::thread::spawn(move || done(crate::backups::export_chosen(p, &parts)));
+    }
+    fn bring_in_parts(
+        &self,
+        parts: talk_logic::backups::Parts,
+        done: Box<dyn FnOnce(String) + Send>,
+    ) {
+        let p: &'static ShellPhone = self.0;
+        std::thread::spawn(move || done(crate::backups::bring_in_chosen(p, &parts)));
+    }
     fn bring_in(&self, bytes: Vec<u8>, done: Box<dyn FnOnce(String) + Send>) {
         let p: &'static ShellPhone = self.0;
         std::thread::spawn(move || done(crate::backups::bring_in_bytes(p, bytes)));
@@ -1256,6 +1276,11 @@ impl talk_logic::sync::Stores for Hook<'_> {
     fn log(&self, line: &str) {
         self.0.log(line);
     }
+    fn contact_account(&self) -> (String, String) {
+        plenty_shell::contacts::default_account(self.0)
+            .map(|a| (a.name, a.kind))
+            .unwrap_or_default()
+    }
 }
 
 /// One write into Android's stores at a time (a round's, a waiting one's, another device's).
@@ -1290,6 +1315,10 @@ fn write_waiting(p: &ShellPhone) -> usize {
             p.log(&format!(
                 "sync: wrote {written} waiting things into the phone's stores"
             ));
+            // the Plenty Connect page and the join's Got it page stop saying so at once
+            if let Some(app) = talk_sync(p) {
+                plenty_sync::round::refresh_waiting(app.as_ref());
+            }
         }
     }
     written + crate::backups::bring_in_waiting(p)
@@ -1756,6 +1785,17 @@ impl plenty_sync::round::SyncApp for TalkSync {
         // colours and notes stay here, on this phone only again
         self.extras.set_person(None);
     }
+    fn waiting(&self) -> Option<String> {
+        // 0.24.6: what came down and can't go into the phone yet, said until it's in
+        talk_logic::sync::waiting_words(
+            talk_logic::sync::waiting(&kept(&self.phone)),
+            flavour(&self.phone).name(),
+        )
+    }
+    fn progress(&self, brought_down: usize) {
+        self.phone
+            .log(&format!("sync: {brought_down} brought down so far"));
+    }
     fn family_store(&self) -> Option<plenty_sync::family_store::Shared<'_>> {
         Some(plenty_sync::family_store::Shared {
             store: &self.extras,
@@ -1966,6 +2006,13 @@ fn sync_page(p: &ShellPhone, id: &str) -> Option<plenty_ui::settings::Page> {
                 },
             );
         }
+        // 0.24.6: whether a delete here goes to Plenty Connect too, per kind (off to start), and bringing back
+        if connect.joined {
+            let kinds: Vec<&str> = connect.kinds.iter().map(|(c, _, _)| c.as_str()).collect();
+            let at = page.sections.len().saturating_sub(1);
+            page.sections
+                .insert(at, talk_logic::pages::deletes_section(&k, &kinds));
+        }
         // joining is by the server's code (scan) or a join link pasted (the page says both)
         return Some(page);
     }
@@ -2059,6 +2106,24 @@ fn sync_action(
                 ));
                 // kept ones go up again now; either way the status is put right by a round
                 let _ = plenty_shell::sync_job::run_now(p, plenty_sync::round::Why::SyncNow);
+                done(String::new());
+            });
+        }
+        id if talk_logic::pages::bring_back_kind(id).is_some() => {
+            let kind = talk_logic::pages::bring_back_kind(id).unwrap_or_default();
+            std::thread::spawn(move || {
+                let n = {
+                    let mut k = kept(p);
+                    talk_logic::sync::bring_back(&mut k, kind)
+                };
+                p.log(&format!("sync: {kind}: {n} brought back"));
+                // written from the mirror now, or by the next round if the phone doesn't allow it yet
+                if let Ok(_one) = WRITING.lock() {
+                    let mut k = kept(p);
+                    let home = talk_sync(p).is_none_or(|a| a.home());
+                    talk_logic::sync::write_back_all_for(&mut k, &Hook(p), home);
+                    talk_logic::sync::wrote_with(&mut k, allowed(p), now());
+                }
                 done(String::new());
             });
         }

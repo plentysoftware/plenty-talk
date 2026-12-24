@@ -10,6 +10,8 @@ use talk::records::Contact;
 
 use plenty_backup::schedule;
 pub use plenty_backup::schedule::Every;
+use std::collections::BTreeMap;
+
 use serde_json::{json, Value};
 
 use crate::kept::Kept;
@@ -281,9 +283,318 @@ pub fn new_sms_rows(
         .collect()
 }
 
+/// "Choose what to export" and "Choose what to import" (Declan, 24 Dec; Plenty Core 0.34.6's page): the kinds' ids.
+pub mod kinds {
+    /// The contacts.
+    pub const CONTACTS: &str = "contacts";
+    /// The conversations (each one's texts together).
+    pub const TEXTS: &str = "texts";
+    /// The call history.
+    pub const CALLS: &str = "calls";
+}
+
+const MONTHS: [&str; 12] = [
+    "January",
+    "February",
+    "March",
+    "April",
+    "May",
+    "June",
+    "July",
+    "August",
+    "September",
+    "October",
+    "November",
+    "December",
+];
+
+/// Which conversation a backed-up text is in: its other numbers' digits (a number with no digits, as "MyBank", as
+/// written).
+fn conversation_of(t: &Backed) -> String {
+    let key = |a: &str| {
+        let d = talk::numbers::digits(a);
+        if d.is_empty() {
+            a.to_lowercase()
+        } else {
+            d
+        }
+    };
+    match t {
+        Backed::Sms { address, .. } => key(address),
+        Backed::Mms(m) => {
+            let mut all: Vec<String> = m
+                .addresses
+                .iter()
+                .filter(|a| !a.address.is_empty() && a.address != "insert-address-token")
+                .map(|a| key(&a.address))
+                .collect();
+            all.sort();
+            all.dedup();
+            all.join(",")
+        }
+    }
+}
+
+/// A backup's contacts, conversations and calls for the choose page: every one ticked to start. Ids are places in
+/// this backup (contacts and calls) or the conversation's numbers, so the [`Choice`](plenty_ui::choose::Choice) is
+/// read back by [`keep_chosen`] on the same `Parts`. `offset`: the phone's offset from UTC (ms) at a moment, for
+/// the calls' months and days.
+pub fn choose_lists(
+    parts: &Parts,
+    kinds_here: &[&str],
+    surname_first: bool,
+    offset: impl Fn(i64) -> i64,
+) -> plenty_ui::choose::Lists {
+    use plenty_ui::choose::{Item, Kind, Lists};
+    // the names the backup knows, for its texts' and calls' numbers
+    let mut names: std::collections::HashMap<String, String> = std::collections::HashMap::new();
+    for c in &parts.contacts {
+        let name = c.display(surname_first);
+        for ph in &c.phones {
+            let d = talk::numbers::digits(&ph.value);
+            if !d.is_empty() && !name.is_empty() {
+                names.entry(d).or_insert_with(|| name.clone());
+            }
+        }
+    }
+    let name_of = |number: &str| {
+        names
+            .get(&talk::numbers::digits(number))
+            .cloned()
+            .unwrap_or_else(|| talk::numbers::format_au(number))
+    };
+    let mut lists = Lists::new();
+    if kinds_here.contains(&kinds::CONTACTS) {
+        let mut items: Vec<(String, Item)> = parts
+            .contacts
+            .iter()
+            .enumerate()
+            .map(|(i, c)| {
+                let name = c.display(surname_first);
+                let title = if name.is_empty() {
+                    c.phones
+                        .first()
+                        .map(|p| talk::numbers::format_au(&p.value))
+                        .unwrap_or_default()
+                } else {
+                    name
+                };
+                let line = c
+                    .phones
+                    .first()
+                    .map(|p| talk::numbers::format_au(&p.value))
+                    .unwrap_or_default();
+                let letter = title
+                    .chars()
+                    .next()
+                    .filter(|c| c.is_alphabetic())
+                    .map_or_else(|| "#".to_string(), |c| c.to_uppercase().to_string());
+                let item = Item::new(&i.to_string(), &title).line(&line).group(&letter);
+                (title.to_lowercase(), item)
+            })
+            .collect();
+        items.sort_by(|a, b| a.0.cmp(&b.0));
+        lists = lists.kind(
+            Kind::new(kinds::CONTACTS, &crate::w("talk_contacts"), "people"),
+            items.into_iter().map(|(_, i)| i).collect(),
+        );
+    }
+    if kinds_here.contains(&kinds::TEXTS) {
+        // each conversation once, the newest first, with how many texts it has
+        let mut convs: BTreeMap<String, (i64, usize, String)> = BTreeMap::new();
+        for t in &parts.texts {
+            let key = conversation_of(t);
+            let (date, title) = match t {
+                Backed::Sms { address, date, .. } => (*date, name_of(address)),
+                Backed::Mms(m) => (
+                    m.date * 1000,
+                    m.addresses
+                        .iter()
+                        .filter(|a| !a.address.is_empty() && a.address != "insert-address-token")
+                        .map(|a| name_of(&a.address))
+                        .collect::<Vec<_>>()
+                        .join(", "),
+                ),
+            };
+            let e = convs.entry(key).or_insert((date, 0, title));
+            e.0 = e.0.max(date);
+            e.1 += 1;
+        }
+        let mut items: Vec<(i64, Item)> = convs
+            .into_iter()
+            .map(|(key, (date, n, title))| {
+                let line = crate::fill("talk_choose_texts_count", &[&n.to_string()]);
+                (date, Item::new(&key, &title).line(&line))
+            })
+            .collect();
+        items.sort_by(|a, b| b.0.cmp(&a.0));
+        lists = lists.kind(
+            Kind::new(kinds::TEXTS, &crate::w("talk_texts_kind"), "message"),
+            items.into_iter().map(|(_, i)| i).collect(),
+        );
+    }
+    if kinds_here.contains(&kinds::CALLS) {
+        let mut calls: Vec<(usize, &RecentCall)> = parts.calls.iter().enumerate().collect();
+        calls.sort_by(|a, b| b.1.start.cmp(&a.1.start));
+        let items = calls
+            .into_iter()
+            .map(|(i, c)| {
+                let ((y, m, d), (h, mi)) = crate::scheduled::parts(c.start, offset(c.start));
+                let month = MONTHS
+                    .get((m as usize).saturating_sub(1))
+                    .copied()
+                    .unwrap_or("");
+                let title = name_of(&c.phone_number);
+                let line = format!(
+                    "{d} {} · {}:{mi:02} {}",
+                    month.get(..3).unwrap_or(month),
+                    if h % 12 == 0 { 12 } else { h % 12 },
+                    if h < 12 { "am" } else { "pm" }
+                );
+                Item::new(&i.to_string(), &title)
+                    .line(&line)
+                    .group(&format!("{month} {y}"))
+            })
+            .collect();
+        lists = lists.kind(
+            Kind::new(kinds::CALLS, &crate::w("talk_call_history"), "call"),
+            items,
+        );
+    }
+    lists
+}
+
+/// What's left of a backup once the person chose ([`choose_lists`]'s ids, on the same `Parts`): a kind not ticked
+/// goes, and in a kind part-ticked only the ticked contacts, conversations and calls stay. The bin goes along only
+/// with everything.
+pub fn keep_chosen(parts: Parts, choice: &plenty_ui::choose::Choice) -> Parts {
+    let everything = choice.is_everything();
+    Parts {
+        contacts: parts
+            .contacts
+            .into_iter()
+            .enumerate()
+            .filter(|(i, _)| choice.includes(kinds::CONTACTS, &i.to_string()))
+            .map(|(_, c)| c)
+            .collect(),
+        calls: parts
+            .calls
+            .into_iter()
+            .enumerate()
+            .filter(|(i, _)| choice.includes(kinds::CALLS, &i.to_string()))
+            .map(|(_, c)| c)
+            .collect(),
+        texts: parts
+            .texts
+            .into_iter()
+            .filter(|t| choice.includes(kinds::TEXTS, &conversation_of(t)))
+            .collect(),
+        bin: if everything { parts.bin } else { Vec::new() },
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn choose_what_goes_kind_by_kind_and_item_by_item() {
+        use plenty_ui::choose::{Choice, Source};
+        let sms = |address: &str, body: &str, date: i64| Backed::Sms {
+            sub_id: 1,
+            address: address.into(),
+            body: Some(body.into()),
+            date,
+            date_sent: date,
+            locked: 0,
+            protocol: None,
+            read: 1,
+            status: -1,
+            kind: 1,
+            service_center: None,
+        };
+        let parts = Parts {
+            contacts: vec![
+                Contact {
+                    given: "Mum".into(),
+                    phones: vec![talk::records::Labelled {
+                        value: "0412345678".into(),
+                        ..talk::records::Labelled::default()
+                    }],
+                    ..Contact::default()
+                },
+                Contact {
+                    given: "Bob".into(),
+                    ..Contact::default()
+                },
+            ],
+            calls: vec![
+                RecentCall {
+                    phone_number: "+61412345678".into(),
+                    start: 1_700_000_000_000,
+                    ..RecentCall::default()
+                },
+                RecentCall {
+                    phone_number: "0400000000".into(),
+                    start: 1_702_000_000_000,
+                    ..RecentCall::default()
+                },
+            ],
+            texts: vec![
+                sms("0412345678", "Hi", 1_700_000_000_000),
+                sms("+61 412 345 678", "Hi again", 1_700_000_100_000),
+                sms("0400000000", "Hello", 1_690_000_000_000),
+            ],
+            bin: Vec::new(),
+        };
+        let lists = choose_lists(
+            &parts,
+            &[kinds::CONTACTS, kinds::TEXTS, kinds::CALLS],
+            false,
+            |_| 0,
+        );
+        let kinds: Vec<(String, usize)> =
+            lists.kinds().into_iter().map(|k| (k.id, k.count)).collect();
+        assert_eq!(
+            kinds,
+            [
+                ("contacts".to_string(), 2),
+                ("texts".to_string(), 2),
+                ("calls".to_string(), 2)
+            ]
+        );
+        let contacts = lists.items(kinds::CONTACTS, "", 0, 10);
+        assert_eq!(contacts[0].title, "Bob", "by name");
+        assert_eq!(contacts[1].group, "M");
+        let texts = lists.items(kinds::TEXTS, "", 0, 10);
+        assert_eq!(
+            texts[0].title, "Mum",
+            "one conversation for both forms of the number, by the backup's names"
+        );
+        assert_eq!(texts[0].line, "2 texts");
+        let calls = lists.items(kinds::CALLS, "", 0, 10);
+        assert_eq!(
+            calls[0].group, "December 2023",
+            "the newest first, by month"
+        );
+        assert_eq!(calls[1].title, "Mum");
+        // everything ticked: everything goes
+        let all = Choice::new(&lists.kinds());
+        assert_eq!(keep_chosen(parts.clone(), &all), parts);
+        // no calls, Bob left out, Mum's texts only
+        let mut some = all.clone();
+        some.none(kinds::CALLS);
+        some.tick_item(kinds::CONTACTS, &contacts[0].id);
+        some.tick_item(kinds::TEXTS, &texts[1].id);
+        let kept = keep_chosen(parts.clone(), &some);
+        assert!(kept.calls.is_empty());
+        assert_eq!(kept.contacts.len(), 1);
+        assert_eq!(kept.contacts[0].given, "Mum");
+        assert_eq!(kept.texts.len(), 2);
+        // an app without calls doesn't list them
+        let no_calls = choose_lists(&parts, &[kinds::CONTACTS, kinds::TEXTS], false, |_| 0);
+        assert_eq!(no_calls.kinds().len(), 2);
+    }
 
     #[test]
     fn a_backups_texts_go_in_once() {

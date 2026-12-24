@@ -68,6 +68,92 @@ pub(crate) fn with_app(f: impl FnOnce(&TalkWindow, &dyn AppPhone, &mut Ui)) {
     }
 }
 
+/// Words from the phone's side (a backup made, a file brought in), shown when they arrive.
+fn say_later(said: String) {
+    let _ = slint::invoke_from_event_loop(move || {
+        with_app(|w, _p, s| {
+            if !said.is_empty() {
+                w.set_undo_label(SharedString::new());
+                w.set_message(said.into());
+            }
+            if w.get_screen() == screen::SETTINGS {
+                crate::show_settings(w, s);
+            }
+        });
+    });
+}
+
+/// The kinds this app has, for the choose page.
+fn choose_kinds(f: talk::flavour::Flavour) -> Vec<&'static str> {
+    use talk_logic::backups::kinds;
+    let mut out = vec![kinds::CONTACTS];
+    if f.texting() {
+        out.push(kinds::TEXTS);
+    }
+    if f.calls() {
+        out.push(kinds::CALLS);
+    }
+    out
+}
+
+/// Choose what to export: everything read off the screen's thread, the kinds and their items on Plenty Core's
+/// choose page (all ticked to start), then a backup of only what's ticked to the share sheet.
+fn choose_export(phone: &dyn AppPhone, u: &Ui) {
+    let kinds = choose_kinds(u.f);
+    let surname = u.k.on("start_name_with_surname");
+    phone.backup_parts(Box::new(move |parts| {
+        let _ = slint::invoke_from_event_loop(move || {
+            with_app(|w, p, _s| {
+                let Some(parts) = parts else {
+                    w.set_message(talk_logic::w("talk_backup_failed").into());
+                    return;
+                };
+                let lists =
+                    talk_logic::backups::choose_lists(&parts, &kinds, surname, |x| p.offset(x));
+                crate::open_choose(w, plenty_ui::choose::For::Export, lists, move |chose| {
+                    let Some(c) = chose else {
+                        return;
+                    };
+                    let _ = slint::invoke_from_event_loop(move || {
+                        with_app(|_w, p, _s| {
+                            p.export_parts(
+                                talk_logic::backups::keep_chosen(parts, &c),
+                                Box::new(say_later),
+                            );
+                        });
+                    });
+                });
+            });
+        });
+    }));
+}
+
+/// Choose what to import: an opened backup's kinds and items on Plenty Core's choose page (all ticked to start),
+/// then only what's ticked brought in.
+pub(crate) fn choose_import(
+    win: &TalkWindow,
+    phone: &dyn AppPhone,
+    u: &Ui,
+    parts: talk_logic::backups::Parts,
+) {
+    let kinds = choose_kinds(u.f);
+    let surname = u.k.on("start_name_with_surname");
+    let lists = talk_logic::backups::choose_lists(&parts, &kinds, surname, |x| phone.offset(x));
+    crate::open_choose(win, plenty_ui::choose::For::Import, lists, move |chose| {
+        let Some(c) = chose else {
+            return;
+        };
+        let _ = slint::invoke_from_event_loop(move || {
+            with_app(|_w, p, _s| {
+                p.bring_in_parts(
+                    talk_logic::backups::keep_chosen(parts, &c),
+                    Box::new(say_later),
+                );
+            });
+        });
+    });
+}
+
 /// A picture's bytes as a Slint image (nothing when it can't be read).
 pub(crate) fn image_of(bytes: &[u8], side: u32) -> Option<slint::Image> {
     let p = plenty_ui::picture::decode(
@@ -552,6 +638,11 @@ pub(crate) fn settings_action(
         return;
     }
     if transfer_action(win, phone, u, id, row) {
+        return;
+    }
+    // Your data's Choose what to export (Declan, 24 Dec: it exported everything): Plenty Core's choose page first
+    if id == "choose_export" {
+        choose_export(phone, u);
         return;
     }
     if crate::people::settings_action(win, phone, u, id) {
