@@ -1,22 +1,16 @@
-# screens-talk-0243-messages-sideways: failure
+# screens-talk-0243-messages-sideways: success
 
 - commit: 9f7ca8d60003718622cc72d99acb188b8e2e8750
 - ref: talk-0243
 - run: https://github.com/plentysoftware/plenty-talk/actions/runs/51474819885
 - pictures: in the run's downloads (14 days)
-- time: 2026-12-24T02:01:12Z
+- time: 2026-12-24T04:28:15Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
-/home/runner/work/plenty-talk/plenty-talk/android/app/build/intermediates/merged_manifest/talkDebug/processTalkDebugMainManifest/AndroidManifest.xml:17:5-75 Warning:
-	Element uses-permission#android.permission.READ_PHONE_STATE at AndroidManifest.xml:17:5-75 duplicated with element declared at AndroidManifest.xml:16:5-75
-
-> Task :app:processTalkDebugManifestForPackage
-> Task :app:processTalkDebugResources
-> Task :app:dexBuilderTalkDebug
 > Task :app:mergeProjectDexTalkDebug
 > Task :app:compressTalkDebugJavaRes NO-SOURCE
 > Task :app:mergeTalkDebugJavaResource
@@ -131,4 +125,10 @@ walk: sideways: Settings › Help › How does the scam check work?
 walk: sideways: Settings › Help › Is it really free? What's the catch?
 walk: sideways: Settings › Help › Do I need a server or an account?
 walk: sideways: Settings › Help › How do I keep my things safe?
+walk: sideways: Settings › Help › How do I get updates?
+walk: sideways: Settings › Help › More help on the web
+walk: sideways: Settings › Help › More help on the web
+walk: sideways: Settings › Plenty Software
+looks at the screen: 1524; shard 2 of 2 walked 10 of the 20 top-level Settings rows it saw
+66 screenshots, 0 problems: out/report.md
 ```
