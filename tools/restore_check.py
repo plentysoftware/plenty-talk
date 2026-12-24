@@ -6,7 +6,9 @@
 2. the waiting words ("… from Plenty Connect are waiting.") show, and nothing is in Android's stores yet;
 3. the phone and texting roles are given (cmd role add-role-holder) with the permissions they bring;
 4. within one round every contact, call and text is in Android's stores, each once, and the pin is kept;
-5. after another round, still each once.
+5. after another round, still each once;
+6. first open again (data cleared, roles back with the old apps): Start fresh's default-app step asks Android for the
+   phone role and then the texting role, and both are held once each question is answered yes.
 
 Usage: restore_check.py <package> <join link> <sent.json> <out folder>. Screenshots and report.md go to the folder.
 Exits 1 with every problem listed.
@@ -138,8 +140,9 @@ adb("wait-for-device")
 for role in ("android.app.role.DIALER", "android.app.role.SMS"):
     if PKG in shell(f"cmd role get-role-holders {role}"):
         problem(f"{role} is held before the check starts")
-note(f"roles before: dialer {shell('cmd role get-role-holders android.app.role.DIALER').strip()!r}, "
-     f"sms {shell('cmd role get-role-holders android.app.role.SMS').strip()!r}")
+OLD_DIALER = shell("cmd role get-role-holders android.app.role.DIALER").strip()
+OLD_SMS = shell("cmd role get-role-holders android.app.role.SMS").strip()
+note(f"roles before: dialer {OLD_DIALER!r}, sms {OLD_SMS!r}")
 
 # 1. join with the link
 shell(f"am start -a android.intent.action.VIEW -d '{JOIN}' {PKG} >/dev/null 2>&1")
@@ -269,6 +272,60 @@ shot("after another round")
 crash = adb("logcat", "-d", "-b", "crash")
 if PKG in crash:
     problem("the app crashed:\n" + crash[-3000:])
+
+# 5. first open, Start fresh: "Make it my phone and texting app" asks Android for each role in turn (Talk 0.24.6 on
+# the Pixel 3a asked the phone role only; the texting role's question never came). Every role is answered yes.
+shell(f"pm clear {PKG}")
+for role, old in (("android.app.role.DIALER", OLD_DIALER), ("android.app.role.SMS", OLD_SMS)):
+    if old:
+        shell(f"cmd role add-role-holder --user 0 {role} {old} 2>/dev/null || cmd role add-role-holder {role} {old} 0")
+    if PKG in shell(f"cmd role get-role-holders {role}"):
+        shell(f"cmd role remove-role-holder --user 0 {role} {PKG} 2>/dev/null || cmd role remove-role-holder {role} {PKG} 0")
+note(f"first open again: data cleared, roles back with {OLD_DIALER!r} and {OLD_SMS!r}")
+shell(f"am start -n {ACTIVITY} >/dev/null 2>&1")
+root = wait_for(lambda r: find(r, lambda w: w == "Start fresh") is not None, 60)
+asked = []
+if root is None:
+    problem("first open didn't show Start fresh")
+else:
+    tap(find(root, lambda w: w == "Start fresh"))
+    root = wait_for(lambda r: find(r, lambda w: w.startswith("Make it my")) is not None, 30)
+    if root is None:
+        shot("no default-app step")
+        problem("Start fresh didn't show the default-app step")
+    else:
+        step = find(root, lambda w: w.startswith("Make it my"))
+        note(f"default-app step: tapped {(step.get('content-desc') or step.get('text'))!r}")
+        tap(step)
+        for _ in range(2):
+            root = wait_for(lambda r: find(r, lambda w: w.lower() == "set as default") is not None, 30)
+            if root is None:
+                break
+            title = find(root, lambda w: w.startswith("Set ") and " as your default" in w)
+            words = (title.get("text") or title.get("content-desc")) if title is not None else "?"
+            asked.append(words)
+            shot(f"android asks {len(asked)}")
+            m = re.match(r"Set (.+?) as your default", words)
+            if m:
+                rows_named = [n for w, n in named(root) if w == m.group(1)]
+                if rows_named:
+                    tap(rows_named[-1])
+                    time.sleep(1)
+                    root = dump()
+            ok = find(root, lambda w: w.lower() == "set as default")
+            if ok is not None:
+                tap(ok)
+            time.sleep(3)
+note(f"Android's questions on first open: {asked}")
+time.sleep(5)
+held = {r: PKG in shell(f"cmd role get-role-holders android.app.role.{r}") for r in ("DIALER", "SMS")}
+note(f"after the default-app step: phone role {'held' if held['DIALER'] else 'not held'}, "
+     f"texting role {'held' if held['SMS'] else 'not held'}")
+if len(asked) < 2:
+    problem(f"first open asked Android {len(asked)} of the 2 roles' questions: {asked}")
+if not all(held.values()):
+    problem(f"after answering yes to every question, roles held: {held}")
+shot("after the default-app step")
 
 with open(os.path.join(OUT, "report.md"), "w") as f:
     f.write("# Fresh-install restore check\n\n")
