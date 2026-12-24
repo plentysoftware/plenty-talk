@@ -113,6 +113,11 @@ fn choose_export(phone: &dyn AppPhone, u: &Ui) {
                 };
                 let lists =
                     talk_logic::backups::choose_lists(&parts, &kinds, surname, |x| p.offset(x));
+                // nothing of any kind here: said, not an empty page (Screens, 25 Dec)
+                if plenty_ui::choose::Source::kinds(&lists).is_empty() {
+                    w.set_message(talk_logic::w("talk_export_nothing").into());
+                    return;
+                }
                 crate::open_choose(w, plenty_ui::choose::For::Export, lists, move |chose| {
                     let Some(c) = chose else {
                         return;
@@ -142,6 +147,10 @@ pub(crate) fn choose_import(
     let kinds = choose_kinds(u.f);
     let surname = u.k.on("start_name_with_surname");
     let lists = talk_logic::backups::choose_lists(&parts, &kinds, surname, |x| phone.offset(x));
+    if plenty_ui::choose::Source::kinds(&lists).is_empty() {
+        win.set_message(talk_logic::w("talk_import_nothing").into());
+        return;
+    }
     crate::open_choose(win, plenty_ui::choose::For::Import, lists, move |chose| {
         let Some(c) = chose else {
             return;

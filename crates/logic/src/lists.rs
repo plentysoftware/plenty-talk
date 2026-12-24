@@ -815,7 +815,11 @@ pub fn group(
     ListPage {
         kind: kind::GROUP.into(),
         title: name.to_string(),
-        header: fill("talk_group_count", &[&members.len().to_string()]),
+        header: if members.len() == 1 {
+            crate::w("talk_group_count_one")
+        } else {
+            fill("talk_group_count", &[&members.len().to_string()])
+        },
         header_action,
         empty: w("talk_group_empty"),
         items: members

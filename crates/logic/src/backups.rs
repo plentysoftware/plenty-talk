@@ -364,7 +364,8 @@ pub fn choose_lists(
             .unwrap_or_else(|| talk::numbers::format_au(number))
     };
     let mut lists = Lists::new();
-    if kinds_here.contains(&kinds::CONTACTS) {
+    // a kind with nothing in it isn't listed: "All 0" opened onto nothing (Screens, 25 Dec)
+    if kinds_here.contains(&kinds::CONTACTS) && !parts.contacts.is_empty() {
         let mut items: Vec<(String, Item)> = parts
             .contacts
             .iter()
@@ -399,7 +400,8 @@ pub fn choose_lists(
             items.into_iter().map(|(_, i)| i).collect(),
         );
     }
-    if kinds_here.contains(&kinds::TEXTS) {
+    // a kind with nothing in it isn't listed: "All 0" opened onto nothing (Screens, 25 Dec)
+    if kinds_here.contains(&kinds::TEXTS) && !parts.texts.is_empty() {
         // each conversation once, the newest first, with how many texts it has
         let mut convs: BTreeMap<String, (i64, usize, String)> = BTreeMap::new();
         for t in &parts.texts {
@@ -423,7 +425,12 @@ pub fn choose_lists(
         let mut items: Vec<(i64, Item)> = convs
             .into_iter()
             .map(|(key, (date, n, title))| {
-                let line = crate::fill("talk_choose_texts_count", &[&n.to_string()]);
+                // "1 text", "2 texts" (it said "1 texts" on the Pixel 3a, 25 Dec)
+                let line = if n == 1 {
+                    crate::w("talk_choose_text_one")
+                } else {
+                    crate::fill("talk_choose_texts_count", &[&n.to_string()])
+                };
                 (date, Item::new(&key, &title).line(&line))
             })
             .collect();
@@ -433,7 +440,8 @@ pub fn choose_lists(
             items.into_iter().map(|(_, i)| i).collect(),
         );
     }
-    if kinds_here.contains(&kinds::CALLS) {
+    // a kind with nothing in it isn't listed: "All 0" opened onto nothing (Screens, 25 Dec)
+    if kinds_here.contains(&kinds::CALLS) && !parts.calls.is_empty() {
         let mut calls: Vec<(usize, &RecentCall)> = parts.calls.iter().enumerate().collect();
         calls.sort_by_key(|c| std::cmp::Reverse(c.1.start));
         let items = calls
@@ -572,6 +580,7 @@ mod tests {
             "one conversation for both forms of the number, by the backup's names"
         );
         assert_eq!(texts[0].line, "2 texts");
+        assert_eq!(texts[1].line, "1 text", "one is said as one");
         let calls = lists.items(kinds::CALLS, "", 0, 10);
         assert_eq!(
             calls[0].group, "December 2023",
@@ -594,6 +603,19 @@ mod tests {
         // an app without calls doesn't list them
         let no_calls = choose_lists(&parts, &[kinds::CONTACTS, kinds::TEXTS], false, |_| 0);
         assert_eq!(no_calls.kinds().len(), 2);
+        // a kind with nothing in it isn't listed
+        let no_texts = Parts {
+            texts: Vec::new(),
+            ..parts.clone()
+        };
+        let lists = choose_lists(
+            &no_texts,
+            &[kinds::CONTACTS, kinds::TEXTS, kinds::CALLS],
+            false,
+            |_| 0,
+        );
+        let ids: Vec<String> = lists.kinds().into_iter().map(|k| k.id).collect();
+        assert_eq!(ids, ["contacts", "calls"]);
     }
 
     #[test]

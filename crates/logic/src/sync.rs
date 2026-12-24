@@ -1714,13 +1714,18 @@ pub fn held_words(k: &Kept) -> Option<String> {
         .into_iter()
         .filter(|(_, l)| !l.is_empty())
         .filter_map(|(c, l)| {
-            let key = match c.as_str() {
-                records::CONTACTS => "talk_held_contacts",
-                records::CALLS => "talk_held_calls",
-                records::MESSAGES => "talk_held_texts",
+            // "a contact", "40 contacts": a count of one is said as one
+            let (one, many) = match c.as_str() {
+                records::CONTACTS => ("talk_held_contact", "talk_held_contacts"),
+                records::CALLS => ("talk_held_call", "talk_held_calls"),
+                records::MESSAGES => ("talk_held_text", "talk_held_texts"),
                 _ => return None,
             };
-            Some(crate::fill(key, &[&l.len().to_string()]))
+            Some(if l.len() == 1 {
+                crate::w(one)
+            } else {
+                crate::fill(many, &[&l.len().to_string()])
+            })
         })
         .collect();
     (!lines.is_empty()).then(|| lines.join(" "))

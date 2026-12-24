@@ -143,62 +143,84 @@ note(f"roles before: dialer {shell('cmd role get-role-holders android.app.role.D
 
 # 1. join with the link
 shell(f"am start -a android.intent.action.VIEW -d '{JOIN}' {PKG} >/dev/null 2>&1")
-joined_at = None
-waiting = None
-looked_in_settings = False
-start = time.time()
-while time.time() - start < 240 and waiting is None:
-    root = dump()
-    words = [w for w, _ in named(root)]
-    hit = next((w for w in words if "from Plenty Connect" in w and "waiting" in w), None)
-    if hit:
-        waiting = hit
-        shot("waiting words")
-        break
-    if joined_at is None:
-        j = find(root, lambda w: w == "Join")
-        if j is not None:
-            shot("joining")
-            tap(j)
-            joined_at = time.time()
-            note("tapped Join")
-            time.sleep(4)
-            continue
-    else:
-        later = find(root, lambda w: w == "Not now")
-        if later is not None:
-            shot("the roles step after the join")
-            tap(later)
-            note("tapped Not now on the roles step")
-            time.sleep(2)
-            continue
-        # on the tabs a while after the join: the words are on Settings › Plenty Connect
-        if time.time() - joined_at > 20 and not looked_in_settings:
-            s = find(root, lambda w: w == "Settings")
-            if s is not None:
-                tap(s)
-                time.sleep(2)
-                r2 = dump()
-                row = find(r2, lambda w: w.startswith("Plenty Connect"))
-                if row is not None:
-                    tap(row)
-                    looked_in_settings = True
-                    note("opened Settings › Plenty Connect")
-                    time.sleep(2)
-                    continue
-    time.sleep(3)
 
-if joined_at is None:
+
+def waiting_in(root):
+    return next((w for w, _ in named(root) if "from Plenty Connect" in w and "waiting" in w), None)
+
+
+def wait_for(test, seconds):
+    """The screen, once `test(root)` holds, within `seconds`; None if it never did."""
+    end = time.time() + seconds
+    while time.time() < end:
+        root = dump()
+        if test(root):
+            return root
+        time.sleep(2)
+    return None
+
+
+joined = False
+root = wait_for(lambda r: find(r, lambda w: w == "Join") is not None, 60)
+if root is None:
     problem("the join link didn't show a Join button")
-if waiting is None:
-    shot("no waiting words")
-    problem("no waiting words within 4 minutes of the join (no roles held)")
 else:
-    note(f"waiting words: {waiting!r}")
-    if "calls" not in waiting and "call" not in waiting:
-        problem(f"the waiting words don't count the calls: {waiting!r}")
-    if "texts" not in waiting and "text" not in waiting:
-        problem(f"the waiting words don't count the texts: {waiting!r}")
+    shot("joining")
+    tap(find(root, lambda w: w == "Join"))
+    note("tapped Join")
+    joined = True
+
+# 2. the joined screen itself says what's waiting (Declan sees it straight after joining), with Got it
+waiting = None
+if joined:
+    root = wait_for(lambda r: find(r, lambda w: w == "Got it") is not None and waiting_in(r) is not None, 180)
+    if root is None:
+        shot("joined screen without the waiting words")
+        problem("the joined screen didn't say what's waiting within 3 minutes of the join (no roles held)")
+        root = dump()
+    else:
+        waiting = waiting_in(root)
+        shot("joined, with the waiting words")
+        note(f"joined screen: {waiting!r}")
+        for word, what in (("call", "calls"), ("text", "texts")):
+            if word not in waiting:
+                problem(f"the joined screen's waiting words don't count the {what}: {waiting!r}")
+    got = find(root, lambda w: w == "Got it")
+    if got is not None:
+        tap(got)
+        note("tapped Got it")
+        time.sleep(3)
+
+# 3. after Got it (and Not now on the roles step), Settings › Plenty Connect says it too
+if joined:
+    r = wait_for(lambda r: find(r, lambda w: w in ("Not now", "Settings")) is not None, 30)
+    if r is not None and find(r, lambda w: w == "Not now") is not None:
+        shot("the roles step after the join")
+        tap(find(r, lambda w: w == "Not now"))
+        note("tapped Not now on the roles step")
+        time.sleep(2)
+    r = wait_for(lambda r: find(r, lambda w: w == "Settings") is not None, 20)
+    page = None
+    if r is not None:
+        tap(find(r, lambda w: w == "Settings"))
+        r2 = wait_for(lambda r: find(r, lambda w: w.startswith("Plenty Connect")) is not None, 10)
+        if r2 is not None:
+            tap(find(r2, lambda w: w.startswith("Plenty Connect")))
+            page = wait_for(lambda r: waiting_in(r) is not None, 10)
+            for _ in range(4):
+                if page is not None:
+                    break
+                # further down the page
+                size = re.findall(r"\d+", shell("wm size"))
+                w_, h_ = (int(size[-2]), int(size[-1])) if len(size) >= 2 else (320, 640)
+                shell(f"input swipe {w_ // 2} {h_ * 3 // 4} {w_ // 2} {h_ // 4} 300")
+                page = wait_for(lambda r: waiting_in(r) is not None, 4)
+    if page is None:
+        shot("Plenty Connect without the waiting words")
+        problem("Settings › Plenty Connect didn't say what's waiting after Got it")
+    else:
+        shot("Plenty Connect, with the waiting words")
+        note(f"Settings › Plenty Connect: {waiting_in(page)!r}")
 
 c, k, t, _ = counts()
 note(f"before the roles: contacts {c}, calls {k}, texts {t}")

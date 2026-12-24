@@ -276,12 +276,14 @@ pub trait AppPhone {
         then(None, None);
     }
     /// Joins the household with a join link, with the name typed (None when the code was made for a person), then
-    /// sync runs; `then` gets the household's name, or the problem in words, on another thread.
+    /// sync runs; `then` gets the household's name and what came down but is waiting to go into the phone, in words
+    /// (0.24.6: "2 contacts, 2 calls and 3 texts from Plenty Connect are waiting…"), or the problem in words, on
+    /// another thread.
     fn join(
         &self,
         _link: plenty_sync::link::JoinLink,
         _name: Option<String>,
-        then: Box<dyn FnOnce(Result<String, String>) + Send>,
+        then: Box<dyn FnOnce(Result<(String, Option<String>), String>) + Send>,
     ) {
         then(Err(String::new()));
     }
@@ -2487,6 +2489,9 @@ fn open_conversation(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, c: Conv
     let mut last = String::new();
     // its scheduled texts after them, dimmed, each with its time (0.24.6: a tap changes the time, sends it now or
     // cancels it)
+    // read from the disk again: one sent in the background since (the alarm) is gone, not left showing "Sends …"
+    // (Pixel 3a, 25 Dec)
+    u.k.reread(talk_logic::scheduled::FILE);
     let waiting: Vec<talk_logic::scheduled::Scheduled> = talk_logic::scheduled::all(&u.k)
         .into_iter()
         .filter(|x| x.thread == c.thread || (x.thread == 0 && x.numbers == c.numbers))
@@ -3572,6 +3577,18 @@ fn show_join(
     person: Option<&str>,
     state: &plenty_ui::join::State,
 ) {
+    show_join_waiting(win, link, person, state, None);
+}
+
+/// The join screen, and once joined what's waiting to go into the phone (the Restore check found the join's words
+/// never said so, 25 Dec: the link's join used this screen, not the join runner's Got it page).
+fn show_join_waiting(
+    win: &TalkWindow,
+    link: &plenty_sync::link::JoinLink,
+    person: Option<&str>,
+    state: &plenty_ui::join::State,
+    waiting: Option<&str>,
+) {
     let v = plenty_ui::join::view(
         link.home.as_deref(),
         link.away.as_deref(),
@@ -3601,7 +3618,13 @@ fn show_join(
         state,
         plenty_ui::join::State::Joining | plenty_ui::join::State::Checking
     ));
-    win.set_j_status(v.status.into());
+    let status = match waiting.filter(|t| !t.trim().is_empty()) {
+        Some(t) if matches!(state, plenty_ui::join::State::Joined { .. }) => {
+            format!("{}\n\n{t}", v.status)
+        }
+        _ => v.status,
+    };
+    win.set_j_status(status.into());
 }
 
 /// A join link the app was opened with: the join screen, with the household's name asked of the server away from
@@ -3730,14 +3753,15 @@ fn press_join(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui) {
         Box::new(move |result| {
             let _ = slint::invoke_from_event_loop(move || {
                 if let Some(win) = weak.upgrade() {
-                    let state = match result {
-                        Ok(house) => plenty_ui::join::State::Joined { house },
-                        Err(e) if e.is_empty() => {
-                            plenty_ui::join::State::Failed(w("plenty_connect_failed"))
-                        }
-                        Err(e) => plenty_ui::join::State::Failed(e),
+                    let (state, waiting) = match result {
+                        Ok((house, waiting)) => (plenty_ui::join::State::Joined { house }, waiting),
+                        Err(e) if e.is_empty() => (
+                            plenty_ui::join::State::Failed(w("plenty_connect_failed")),
+                            None,
+                        ),
+                        Err(e) => (plenty_ui::join::State::Failed(e), None),
                     };
-                    show_join(&win, &shown, None, &state);
+                    show_join_waiting(&win, &shown, None, &state, waiting.as_deref());
                 }
             });
         }),

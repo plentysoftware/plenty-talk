@@ -460,10 +460,19 @@ impl AppPhone for Android {
         &self,
         link: plenty_sync::link::JoinLink,
         name: Option<String>,
-        then: Box<dyn FnOnce(Result<String, String>) + Send>,
+        then: Box<dyn FnOnce(Result<(String, Option<String>), String>) + Send>,
     ) {
         let p: &'static ShellPhone = self.0;
-        std::thread::spawn(move || then(join_with(p, &link, name.as_deref())));
+        std::thread::spawn(move || {
+            // the first round ran in the join: what it brought that the phone doesn't allow yet, said at once
+            then(join_with(p, &link, name.as_deref()).map(|house| {
+                let waiting = talk_logic::sync::waiting_words(
+                    talk_logic::sync::waiting(&kept(p)),
+                    flavour(p).name(),
+                );
+                (house, waiting)
+            }))
+        });
     }
     fn join_host(
         &self,
