@@ -2,9 +2,9 @@
 
 - commit: 2156bb7637fa33e4e11febb5add6c2b8bdb895c6
 - ref: talk-0246
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51598442632
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51605211885
 - pictures: in the run's downloads (14 days)
-- time: 2026-12-24T14:36:35Z
+- time: 2026-12-24T15:06:37Z
 
 ## Errors
 ```
@@ -12,7 +12,7 @@ PROBLEM: dark: Settings › Your data › Select all: did nothing twice (tapped,
 walk: dark: Settings › Your data › Select none
 walk: dark: Settings › Your data › Export
 walk: dark: Settings › Your data › Choose what to import
-walk: dark: Settings › Your data › Transfer between devices
+=== shard 2 of 2
 ```
 ## End of the log
 ```
@@ -116,7 +116,7 @@ There are no .so files available to package in the APK for arm64-v8a.
 > Task :shell:syncDebugLibJars
 > Task :shell:bundleDebugAar
 > Task :shell:assembleDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798120781558.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798123670334.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/plenty-talk/plenty-talk/android/build/reports/problems/problems-report.html
 
