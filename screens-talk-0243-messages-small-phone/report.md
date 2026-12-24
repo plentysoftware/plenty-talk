@@ -1,0 +1,200 @@
+# Screens check: org.plentysoftware.messages.debug
+
+## Problems
+
+- shard 1 of 2 didn't finish (no exit.txt: its job was stopped or its emulator never started)
+- Settings › Plenty Connect: walked by no shard (the shards saw different Settings rows)
+- Settings › Your data: walked by no shard (the shards saw different Settings rows)
+- Settings › Recycle bin: walked by no shard (the shards saw different Settings rows)
+- Settings › Messages: walked by no shard (the shards saw different Settings rows)
+- Settings › Blocking and scams: walked by no shard (the shards saw different Settings rows)
+- Settings › Notifications: walked by no shard (the shards saw different Settings rows)
+- Settings › Make it yours: walked by no shard (the shards saw different Settings rows)
+- Settings › Language and region: walked by no shard (the shards saw different Settings rows)
+- Settings › Privacy and security: walked by no shard (the shards saw different Settings rows)
+- Settings › About: walked by no shard (the shards saw different Settings rows)
+
+# Shard 2 of 2
+## small-phone
+
+- `001.png` small-phone: first open 1
+- `002.png` small-phone: first open 2
+- `003.png` small-phone: first open 3
+- `004.png` small-phone: Join Plenty Connect
+- `005.png` small-phone: Join Plenty Connect › why the camera
+  - (Android asked for the camera: Don't allow)
+- `006.png` small-phone: Join Plenty Connect, the camera refused or none
+  - Join Plenty Connect: Scan and Paste together; backed out to Plenty Connect
+- `007.png` small-phone: main screen
+- `008.png` small-phone: Settings
+  - (shard 2 of 2: walks Other ways to sync, Backups, Tabs, Contacts, Accounts, Permissions, Accessibility, Format, Help, Plenty Software of Settings' 20 rows)
+- `009.png` small-phone: Settings › Other ways to sync
+  - Other ways to sync: opened Other ways to sync
+- `010.png` small-phone: Settings › Other ways to sync › Sync with another device, Off
+  - Sync with another device, Off: opened Sync with another device
+- `011.png` small-phone: Settings › Other ways to sync › Sync with another device, Off › Pair a device
+  - Pair a device: opened Pair a device
+- `012.png` small-phone: Settings › Other ways to sync › Sync through a folder, Off
+  - Sync through a folder, Off: opened Sync through a folder
+  - Choose folder, None: opened another app or Android's own screen
+- `013.png` small-phone: Settings › Other ways to sync › Sync through a folder, Off › Lock the sync files, With the backup password (over the page)
+  - Lock the sync files, With the backup password: opened a dialog
+- `014.png` small-phone: Settings › Backups
+  - Backups: opened Backups
+  - Backup folder, Not chosen: opened another app or Android's own screen
+- `015.png` small-phone: Settings › Backups › How often, Off (over the page)
+  - How often, Off: opened a dialog
+- `016.png` small-phone: Settings › Backups › Keep, The newest 7 (a list of 9)
+  - Keep, The newest 7: opened a list of 9 choices
+- `017.png` small-phone: Settings › Backups › Password for backups (over the page)
+  - Password for backups: opened a dialog
+  - Back up now, Never: opened another app or Android's own screen
+- `018.png` small-phone: Settings › Tabs
+  - Tabs: opened Tabs
+- `019.png` small-phone: Settings › Tabs › Show the Messages tab (switched)
+  - Show the Messages tab: switched, then back
+- `020.png` small-phone: Settings › Tabs › Show the Contacts tab (switched)
+  - Show the Contacts tab: switched, then back
+- `021.png` small-phone: Settings › Tabs › Open on, The tab used last (over the page)
+  - Open on, The tab used last: opened a dialog
+- `022.png` small-phone: Settings › Contacts
+  - Contacts: opened Contacts
+- `023.png` small-phone: Settings › Contacts › Tapping a contact, Opens their page (over the page)
+  - Tapping a contact, Opens their page: opened a dialog
+- `024.png` small-phone: Settings › Contacts › Use nickname first (switched)
+  - Use nickname first: switched, then back
+- `025.png` small-phone: Settings › Contacts › Name to show, First name (over the page)
+  - Name to show, First name: opened a dialog
+  - Import contacts from a file: opened another app or Android's own screen
+- `026.png` small-phone: Settings › Contacts › Merge duplicate contacts (switched)
+  - Merge duplicate contacts: switched, then back
+- `027.png` small-phone: Settings › Contacts › Show private contacts (switched)
+  - Show private contacts: switched, then back
+- `028.png` small-phone: Settings › Contacts › Start names with surname (switched)
+  - Start names with surname: switched, then back
+- `029.png` small-phone: Settings › Contacts › Format phone numbers (switched)
+  - Format phone numbers: switched, then back
+- `030.png` small-phone: Settings › Contacts › Only contacts with numbers (switched)
+  - Only contacts with numbers: switched, then back
+- `031.png` small-phone: Settings › Contacts › Show contact photos (switched)
+  - Show contact photos: switched, then back
+- `032.png` small-phone: Settings › Contacts › Show numbers in the list (switched)
+  - Show numbers in the list: switched, then back
+- `033.png` small-phone: Settings › Contacts › Emergency contacts
+  - Emergency contacts: opened Emergency contacts
+  - Your phone's emergency information: opened another app or Android's own screen
+- `034.png` small-phone: Settings › Contacts › Birthdays in Plenty Calendar (over the page)
+  - Birthdays in Plenty Calendar: opened a dialog
+- `035.png` small-phone: Settings › Contacts › Find duplicates
+  - Find duplicates: opened Find duplicates
+- `036.png` small-phone: Settings › Accounts
+  - Accounts: opened Accounts
+- `037.png` small-phone: Settings › Accounts › This phone, 0 shown (over the page)
+  - This phone, 0 shown: changed the page
+- `038.png` small-phone: Settings › Accounts › This phone, Hidden (over the page)
+  - This phone, Hidden: changed the page
+- `039.png` small-phone: Settings › Accounts › New contacts go to, This phone (over the page)
+  - New contacts go to, This phone: opened a dialog
+- `040.png` small-phone: Settings › Permissions
+  - Permissions: opened Permissions
+  - Contacts, Not allowed: opened another app or Android's own screen
+  - Texts, Not allowed: opened another app or Android's own screen
+  - Notifications, Allowed: opened another app or Android's own screen
+  - App permissions: opened another app or Android's own screen
+- `041.png` small-phone: Settings › Accessibility
+  - Accessibility: opened Accessibility
+- `042.png` small-phone: Settings › Accessibility › Text size, Normal (over the page)
+  - Text size, Normal: opened a dialog
+- `043.png` small-phone: Settings › Accessibility › Bold text. Heavier letters everywhere, easier to read. (switched)
+  - Bold text. Heavier letters everywhere, easier to read.: switched, then back
+- `044.png` small-phone: Settings › Accessibility › Bold text (switched)
+  - Bold text: switched, then back
+- `045.png` small-phone: Settings › Accessibility › High contrast (switched)
+  - High contrast: switched, then back
+- `046.png` small-phone: Settings › Accessibility › Easier reading spacing. More space between letters and lines. Can help with dyslexia. (switched)
+  - Easier reading spacing. More space between letters and lines. Can help with dyslexia.: switched, then back
+- `047.png` small-phone: Settings › Accessibility › Easier reading spacing (switched)
+  - Easier reading spacing: switched, then back
+- `048.png` small-phone: Settings › Accessibility › Show ticks on switches (switched)
+  - Show ticks on switches: switched, then back
+- `049.png` small-phone: Settings › Accessibility › Bigger buttons. Every button, tab and row at least finger-sized. (switched)
+  - Bigger buttons. Every button, tab and row at least finger-sized.: switched, then back
+- `050.png` small-phone: Settings › Accessibility › Bigger buttons (switched)
+  - Bigger buttons: switched, then back
+- `051.png` small-phone: Settings › Accessibility › No swiping. Nothing happens by swiping; use the buttons instead. (switched)
+  - No swiping. Nothing happens by swiping; use the buttons instead.: switched, then back
+- `052.png` small-phone: Settings › Accessibility › No swiping (switched)
+  - No swiping: switched, then back
+- `053.png` small-phone: Settings › Accessibility › Less motion (switched)
+  - Less motion: switched, then back
+- `054.png` small-phone: Settings › Accessibility › Messages stay longer. Short messages at the bottom of the screen stay longer. (switched)
+  - Messages stay longer. Short messages at the bottom of the screen stay longer.: switched, then back
+- `055.png` small-phone: Settings › Accessibility › Messages stay longer (switched)
+  - Messages stay longer: switched, then back
+  - Phone's accessibility settings: opened another app or Android's own screen
+- `056.png` small-phone: Settings › Format
+  - Format: opened Format
+- `057.png` small-phone: Settings › Format › Date format, Region default: 24/12/2026 (a list of 9)
+  - Date format, Region default: 24/12/2026: opened a list of 9 choices
+- `058.png` small-phone: Settings › Format › Time format, Region default: 12-hour (over the page)
+  - Time format, Region default: 12-hour: opened a dialog
+- `059.png` small-phone: Settings › Help
+  - Help: opened Help
+- `060.png` small-phone: Settings › Help › How do I make Talk my phone and texting app? (over the page)
+  - How do I make Talk my phone and texting app?: changed the page
+- `061.png` small-phone: Settings › Help › Where are my calls, texts and contacts? (over the page)
+  - Where are my calls, texts and contacts?: changed the page
+- `062.png` small-phone: Settings › Help › How does the scam check work? (over the page)
+  - How does the scam check work?: changed the page
+- `063.png` small-phone: Settings › Help › Is it really free? What's the catch? (over the page)
+  - Is it really free? What's the catch?: changed the page
+- `064.png` small-phone: Settings › Help › Do I need a server or an account? (over the page)
+  - Do I need a server or an account?: changed the page
+- `065.png` small-phone: Settings › Help › How do I keep my things safe? (over the page)
+  - How do I keep my things safe?: changed the page
+- `066.png` small-phone: Settings › Help › How do I get updates? (over the page)
+  - How do I get updates?: changed the page
+  - More help on the web: opened another app or Android's own screen
+  - Plenty Software: opened another app or Android's own screen
+
+# Coverage
+
+20 top-level Settings rows, walked by 2 shards:
+
+- Plenty Connect: shard none
+- Other ways to sync: shard 2
+- Your data: shard none
+- Backups: shard 2
+- Recycle bin: shard none
+- Tabs: shard 2
+- Messages: shard none
+- Contacts: shard 2
+- Blocking and scams: shard none
+- Accounts: shard 2
+- Notifications: shard none
+- Permissions: shard 2
+- Make it yours: shard none
+- Accessibility: shard 2
+- Language and region: shard none
+- Format: shard 2
+- Privacy and security: shard none
+- Help: shard 2
+- About: shard none
+- Plenty Software: shard 2
+
+Every page walked (14): rows seen, walked, left on purpose:
+
+- small-phone: Settings: 10 seen, 10 walked, 0 left
+- small-phone: Settings › Other ways to sync: 3 seen, 2 walked, 1 left
+- small-phone: Settings › Other ways to sync › Sync with another device, Off: 2 seen, 1 walked, 1 left
+- small-phone: Settings › Other ways to sync › Sync through a folder, Off: 3 seen, 2 walked, 1 left
+- small-phone: Settings › Backups: 15 seen, 5 walked, 10 left
+- small-phone: Settings › Tabs: 4 seen, 3 walked, 1 left
+- small-phone: Settings › Contacts: 15 seen, 14 walked, 1 left
+- small-phone: Settings › Contacts › Emergency contacts: 2 seen, 1 walked, 1 left
+- small-phone: Settings › Contacts › Find duplicates: 1 seen, 0 walked, 1 left
+- small-phone: Settings › Accounts: 4 seen, 3 walked, 1 left
+- small-phone: Settings › Permissions: 5 seen, 4 walked, 1 left
+- small-phone: Settings › Accessibility: 16 seen, 15 walked, 1 left
+- small-phone: Settings › Format: 12 seen, 2 walked, 10 left
+- small-phone: Settings › Help: 10 seen, 8 walked, 2 left
