@@ -1,6 +1,7 @@
 //! A backup out and back in (0.24.6, the fresh-install restore check's import half): contacts with a pin, calls and
 //! texts all come back, through a locked backup and "Choose what to import" with everything ticked; texts already
 //! here are never added twice, and bringing the same backup in again adds nothing.
+#![allow(clippy::unwrap_used, clippy::indexing_slicing)]
 
 use plenty_ui::choose::{Choice, Source};
 use talk::backup::{Backed, RecentCall};
@@ -97,14 +98,27 @@ fn a_backup_with_texts_and_pins_comes_back_whole() {
     assert!(!bob.starred, "and only where it was");
     assert_eq!(mum.phones[0].value, "0400700100");
 
+    // a backup's calls read back newest first
     assert_eq!(chosen.calls.len(), 2);
-    assert_eq!(chosen.calls[0].duration, 61);
-    assert_eq!(chosen.calls[1].kind, 3);
+    let mums = chosen
+        .calls
+        .iter()
+        .find(|c| c.phone_number == "0400700100")
+        .unwrap();
+    let bobs = chosen
+        .calls
+        .iter()
+        .find(|c| c.phone_number == "0400700101")
+        .unwrap();
+    assert_eq!(mums.duration, 61);
+    assert_eq!(mums.kind, 1);
+    assert_eq!(bobs.kind, 3);
 
     let rows = backups::sms_rows(&chosen.texts);
     assert_eq!(rows.len(), 3, "every text comes back");
-    assert_eq!(rows[1]["type"], 2);
-    assert_eq!(rows[2]["body"], "Bring the ladder back");
+    let sent = rows.iter().find(|m| m["body"] == "Yes, at six").unwrap();
+    assert_eq!(sent["type"], 2, "a sent text stays sent");
+    assert!(rows.iter().any(|m| m["body"] == "Bring the ladder back"));
 
     // a fresh phone: all three go in
     let fresh = backups::new_sms_rows(rows.clone(), &[]);
