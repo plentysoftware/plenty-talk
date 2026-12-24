@@ -9,7 +9,7 @@ use slint::{Image, SharedString};
 use talk_logic::select::{actions, asks_first, Facts, List};
 use talk_logic::{fill, w};
 
-use crate::{model, screen, AppPhone, TalkWindow, TopAction, Ui};
+use crate::{model, screen, AppPhone, MenuItem, TalkWindow, TopAction, Ui};
 
 /// The tabs, as the window numbers them.
 const CALLS: i32 = 0;
@@ -187,27 +187,57 @@ pub(crate) fn draw_bar(win: &TalkWindow, phone: &dyn AppPhone, u: &Ui) {
     let rows = chosen(u, win);
     win.set_select_count(fill("talk_selected_count", &[&rows.len().to_string()]).into());
     win.set_select_all_chosen(total > 0 && rows.len() == total);
-    let mut acts: Vec<TopAction> = actions(list_of(u.sel_tab), rows.len(), facts(phone, u, &rows))
-        .into_iter()
-        .map(|a| TopAction {
-            id: a.id.into(),
-            icon: icon(a.id),
-            label: w(a.words).into(),
-            kind: crate::BarKind::Own,
-            ..TopAction::default()
-        })
-        .collect();
-    // one row chosen: its own menu too (Call, Text, Copy number…), as a hold opened before
-    if rows.len() == 1 {
-        acts.push(TopAction {
-            id: "sel_row_menu".into(),
-            icon: icon(""),
-            label: w("talk_more_options").into(),
-            kind: crate::BarKind::Own,
-            ..TopAction::default()
-        });
+    let (icons, more) = split(u, phone, &rows);
+    win.set_select_actions(model(icons));
+    win.set_select_more(model(
+        more.iter()
+            .map(|(_, label)| MenuItem {
+                title: label.into(),
+                ..MenuItem::default()
+            })
+            .collect(),
+    ));
+}
+
+/// The ids shown as icons on the select bar: at most two, so the count and Select all always fit on a phone (a bar
+/// with six icons ran over its own words on the Pixel 3a, 25 Dec): the list's main one and Delete.
+const ICONS: [&str; 5] = [
+    "sel_block",
+    "sel_archive",
+    "sel_unarchive",
+    "sel_share",
+    "sel_delete",
+];
+
+/// The bar's actions for these rows: the icons, and the rest (id, words) behind the ⋮, in the list's order; one row
+/// chosen adds its own menu (Call, Text, Copy number…) last.
+fn split(u: &Ui, phone: &dyn AppPhone, rows: &[usize]) -> (Vec<TopAction>, Vec<(String, String)>) {
+    let all = actions(list_of(u.sel_tab), rows.len(), facts(phone, u, rows));
+    let calls = u.sel_tab == CALLS;
+    let mut icons = Vec::new();
+    let mut more = Vec::new();
+    for a in all {
+        // Block is the main one only on Calls; on Messages and Contacts it goes behind the ⋮
+        let main = ICONS.contains(&a.id) && (a.id != "sel_block" || calls);
+        if main {
+            icons.push(TopAction {
+                id: a.id.into(),
+                icon: icon(a.id),
+                label: w(a.words).into(),
+                kind: crate::BarKind::Own,
+                ..TopAction::default()
+            });
+        } else {
+            more.push((a.id.to_string(), w(a.words).to_string()));
+        }
     }
-    win.set_select_actions(model(acts));
+    if rows.len() == 1 {
+        more.push((
+            "sel_row_menu".to_string(),
+            w("talk_sel_this_one").to_string(),
+        ));
+    }
+    (icons, more)
 }
 
 /// An action from the select bar; `sure`: the person already said yes to deleting several.
@@ -218,6 +248,25 @@ pub(crate) fn act(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, id: &str, 
         return;
     }
     let tab = u.sel_tab;
+    // a row of the ⋮: "more:<i>"
+    let picked;
+    let id = match id
+        .strip_prefix("more:")
+        .and_then(|i| i.parse::<usize>().ok())
+    {
+        Some(i) => {
+            picked = split(u, phone, &rows)
+                .1
+                .get(i)
+                .map(|(id, _)| id.clone())
+                .unwrap_or_default();
+            picked.as_str()
+        }
+        None => id,
+    };
+    if id.is_empty() {
+        return;
+    }
     if id == "sel_row_menu" {
         let at = rows.first().copied().unwrap_or(0);
         let title = title_of(u, tab, at);

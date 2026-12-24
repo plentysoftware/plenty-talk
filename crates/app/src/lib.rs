@@ -4025,6 +4025,7 @@ pub fn run(win: &TalkWindow, phone: Rc<dyn AppPhone>, opened: Option<String>) {
         (TalkWindow::set_w_send, "talk_send"),
         (TalkWindow::set_w_select_all, "talk_select_all"),
         (TalkWindow::set_w_select_none, "talk_select_none"),
+        (TalkWindow::set_w_more_options, "talk_more_options"),
         (TalkWindow::set_w_selected, "talk_selected"),
         (TalkWindow::set_w_call, "talk_call"),
         (TalkWindow::set_w_text, "talk_text"),

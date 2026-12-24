@@ -374,6 +374,7 @@ const WORDS: &[(&str, &str)] = &[
     ("talk_schedule_when", "Send it when?"),
     ("talk_schedule_type_first", "Type the text first, then tap the clock to choose when it goes."),
     ("talk_select_none", "Select none"),
+    ("talk_sel_this_one", "More for this one"),
     ("talk_selected", "Selected"),
     ("talk_selected_count", "%1$s selected"),
     ("talk_muted_done", "Muted"),

@@ -403,8 +403,10 @@ export component TalkWindow inherits PlentyWindow {
     in property <string> select-count;
     in property <bool> select-all-chosen;
     in property <[TopAction]> select-actions;
+    in property <[MenuItem]> select-more;
     in property <string> w-select-all;
     in property <string> w-select-none;
+    in property <string> w-more-options;
     in property <string> w-selected;
     in property <string> w-close;
     callback select-close();
@@ -551,6 +553,8 @@ export component TalkWindow inherits PlentyWindow {
             all-label: root.w-select-all;
             none-label: root.w-select-none;
             actions: root.select-actions;
+            more: root.select-more;
+            more-label: root.w-more-options;
             close => { root.select-close(); }
             select-all => { root.select-all(); }
             select-none => { root.select-none(); }
