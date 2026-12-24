@@ -2,9 +2,9 @@
 
 - commit: 2156bb7637fa33e4e11febb5add6c2b8bdb895c6
 - ref: talk-0246
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51598442632
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51605211885
 - pictures: in the run's downloads (14 days)
-- time: 2026-12-24T14:31:01Z
+- time: 2026-12-24T15:00:58Z
 
 ## Errors
 ```
@@ -12,10 +12,37 @@ PROBLEM: tablet: Settings › Your data › Select all: did nothing twice (tappe
 walk: tablet: Settings › Your data › Select none
 walk: tablet: Settings › Your data › Export
 walk: tablet: Settings › Your data › Choose what to import
-walk: tablet: Settings › Your data › Transfer between devices
+=== shard 2 of 2
 ```
 ## End of the log
 ```
+/home/runner/work/plenty-talk/plenty-talk/android/app/src/main/AndroidManifest.xml:40:9-42 Warning:
+	android:extractNativeLibs should not be specified in this source AndroidManifest.xml file. See https://d.android.com/guide/topics/manifest/application-element#extractNativeLibs for more information.
+The AGP Upgrade Assistant can remove the attribute from the AndroidManifest.xml file and update the build file accordingly. See https://d.android.com/studio/build/agp-upgrade-assistant for more information.
+
+> Task :app:processPhoneDebugManifest
+> Task :app:processPhoneDebugManifestForPackage
+> Task :app:processPhoneDebugResources
+> Task :app:dexBuilderPhoneDebug
+> Task :app:mergeProjectDexPhoneDebug
+> Task :app:mergePhoneDebugJniLibFolders
+> Task :app:mergePhoneDebugNativeLibs
+
+> Task :app:stripPhoneDebugDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libc++_shared.so, libplenty_talk.so. Run with --info option to learn more.
+
+> Task :app:validateSigningPhoneDebug
+> Task :app:writePhoneDebugAppMetadata
+> Task :app:writePhoneDebugSigningConfigVersions
+
+> Task :app:packagePhoneDebug
+There are no .so files available to package in the APK for armeabi-v7a.
+There are no .so files available to package in the APK for arm64-v8a.
+
+> Task :app:createPhoneDebugApkListingFileRedirect
+> Task :app:assemblePhoneDebug
+> Task :app:preTalkDebugBuild UP-TO-DATE
+> Task :app:mergeTalkDebugNativeDebugMetadata NO-SOURCE
 > Task :app:generateTalkDebugResValues
 > Task :app:generateTalkDebugResources
 > Task :app:packageTalkDebugResources
@@ -89,7 +116,7 @@ There are no .so files available to package in the APK for arm64-v8a.
 > Task :shell:syncDebugLibJars
 > Task :shell:bundleDebugAar
 > Task :shell:assembleDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798120781558.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798123670334.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/plenty-talk/plenty-talk/android/build/reports/problems/problems-report.html
 
@@ -109,31 +136,4 @@ walk: tablet: Settings › Other ways to sync › Sync with another device, Off 
 walk: tablet: Settings › Other ways to sync › Sync through a folder, Off
 walk: tablet: Settings › Other ways to sync › Sync through a folder, Off › Choose folder, None
 walk: tablet: Settings › Other ways to sync › Sync through a folder, Off › Lock the sync files, With the backup password
-walk: tablet: Settings › Backups
-walk: tablet: Settings › Backups › Backup folder, Not chosen
-walk: tablet: Settings › Backups › How often, Off
-walk: tablet: Settings › Backups › Keep, The newest 7
-walk: tablet: Settings › Backups › Password for backups
-walk: tablet: Settings › Backups › Back up now, Never
-walk: tablet: Settings › Tabs
-walk: tablet: Settings › Tabs › Show the Calls tab
-walk: tablet: Settings › Tabs › Show the Messages tab
-walk: tablet: Settings › Tabs › Show the Contacts tab
-walk: tablet: Settings › Tabs › Open on, The tab used last
-walk: tablet: Settings › Voicemail
-walk: tablet: Settings › Voicemail › Voicemail messages
-walk: tablet: Settings › Contacts
-walk: tablet: Settings › Contacts › Tapping a contact, Opens their page
-walk: tablet: Settings › Contacts › Use nickname first
-walk: tablet: Settings › Contacts › Name to show, First name
-walk: tablet: Settings › Contacts › Import contacts from a file
-walk: tablet: Settings › Contacts › Merge duplicate contacts
-walk: tablet: Settings › Contacts › Show private contacts
-walk: tablet: Settings › Contacts › Start names with surname
-walk: tablet: Settings › Contacts › Format phone numbers
-walk: tablet: Settings › Contacts › Only contacts with numbers
-walk: tablet: Settings › Contacts › Show contact photos
-walk: tablet: Settings › Contacts › Show numbers in the list
-walk: tablet: Settings › Contacts › Emergency contacts
-walk: tablet: Settings › Contacts › Emergency contacts › Your phone's emergency information
 ```
