@@ -1,52 +1,15 @@
-# household-talk-0246: cancelled
+# household-talk-0246: failure
 
-- commit: 2156bb7637fa33e4e11febb5add6c2b8bdb895c6
+- commit: 8552c1ed6f630ae60e966c4ea2e40bf7aeb3f267
 - ref: talk-0246
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51598447176
-- time: 2026-12-24T15:26:20Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51616316898
+- time: 2026-12-24T17:29:20Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
-walk: normal: Settings › Backups › Keep, The newest 7
-walk: normal: Settings › Backups › Password for backups
-walk: normal: Settings › Backups › Back up now, Never
-walk: normal: Settings › Recycle bin
-walk: normal: Settings › Recycle bin › Use the recycle bin
-walk: normal: Settings › Tabs
-walk: normal: Settings › Tabs › Show the Calls tab
-walk: normal: Settings › Tabs › Show the Messages tab
-walk: normal: Settings › Tabs › Show the Contacts tab
-walk: normal: Settings › Tabs › Open on, The tab used last
-walk: normal: Settings › Calls and dialpad
-walk: normal: Settings › Calls and dialpad › Show "Needs you"
-walk: normal: Settings › Calls and dialpad › Group calls from the same person
-walk: normal: Settings › Calls and dialpad › Ask before calling
-walk: normal: Settings › Calls and dialpad › Turn the screen off at your ear
-walk: normal: Settings › Calls and dialpad › Tap to answer
-walk: normal: Settings › Calls and dialpad › Incoming calls full screen
-walk: normal: Settings › Calls and dialpad › Speed dial
-walk: normal: Settings › Calls and dialpad › Speed dial › Set
-walk: normal: Settings › Calls and dialpad › Speed dial › 2, Not set
-walk: normal: Settings › Calls and dialpad › Speed dial › 3, Not set
-walk: normal: Settings › Calls and dialpad › Speed dial › 4, Not set
-walk: normal: Settings › Calls and dialpad › Speed dial › 5, Not set
-walk: normal: Settings › Calls and dialpad › Speed dial › 6, Not set
-walk: normal: Settings › Calls and dialpad › Speed dial › 7, Not set
-walk: normal: Settings › Calls and dialpad › Speed dial › 8, Not set
-walk: normal: Settings › Calls and dialpad › Speed dial › 9, Not set
-walk: normal: Settings › Calls and dialpad › Open the dialpad when the app opens
-walk: normal: Settings › Calls and dialpad › Hide dialpad numbers
-walk: normal: Settings › Calls and dialpad › Vibrate on key press
-walk: normal: Settings › Calls and dialpad › Key tones
-walk: normal: Settings › Voicemail
-walk: normal: Settings › Voicemail › Voicemail messages
-walk: normal: Settings › Messages
-walk: normal: Settings › Messages › Show character count
-walk: normal: Settings › Messages › Use simple characters
-walk: normal: Settings › Messages › Enter key sends
 walk: normal: Settings › Messages › Delivery reports
 walk: normal: Settings › Messages › Send long texts as picture messages
 walk: normal: Settings › Messages › Send group texts as picture messages
@@ -130,4 +93,41 @@ walk: normal: Settings › Accessibility › Bigger buttons
 walk: normal: Settings › Accessibility › No swiping. Nothing happens by swiping; use the buttons instead.
 walk: normal: Settings › Accessibility › No swiping
 walk: normal: Settings › Accessibility › Less motion
+walk: normal: Settings › Accessibility › Messages stay longer. Short messages at the bottom of the screen stay longer.
+walk: normal: Settings › Accessibility › Messages stay longer
+walk: normal: Settings › Accessibility › Phone's accessibility settings
+walk: normal: Settings › Language and region
+walk: normal: Settings › Language and region › Language, English
+walk: normal: Settings › Language and region › Region, As the phone: Australia
+walk: normal: Settings › Format
+walk: normal: Settings › Format › Date format, Region default: 24/12/2026
+walk: normal: Settings › Format › Time format, Region default: 12-hour
+walk: normal: Settings › Privacy and security
+walk: normal: Settings › Privacy and security › App lock, Off
+walk: normal: Settings › Privacy and security › Hide from screenshots
+walk: normal: Settings › Help
+walk: normal: Settings › Help › How do I make Talk my phone and texting app?
+walk: normal: Settings › Help › Where are my calls, texts and contacts?
+walk: normal: Settings › Help › How does the scam check work?
+walk: normal: Settings › Help › Why can't I play my voicemail here?
+walk: normal: Settings › Help › More help on the web
+walk: normal: Settings › Help › Is it really free? What's the catch?
+walk: normal: Settings › Help › Do I need a server or an account?
+walk: normal: Settings › Help › How do I keep my things safe?
+walk: normal: Settings › Help › How do I get updates?
+walk: normal: Settings › About
+walk: normal: Settings › About › App version, 0.24.6
+walk: normal: Settings › About › Core version, 0.34.6
+walk: normal: Settings › About › Made by, Plenty Software
+walk: normal: Settings › About › What's new
+walk: normal: Settings › About › Privacy
+walk: normal: Settings › Plenty Software
+PROBLEM: normal: Settings › Your data › Texts. All 0: seen, never walked (picture 163.png)
+PROBLEM: normal: Settings › Your data › Open Texts: seen, never walked (picture 164.png)
+looks at the screen: 2863; shard 1 of 1 walked 22 of the 22 top-level Settings rows it saw
+164 screenshots, 3 problems: out/report.md
+Every problem found (3, each printed as PROBLEM when found):
+  1. normal: Settings › Your data › Select all: did nothing twice (tapped, then the list moved and tapped again: nothing changed on screen either time; Android's Button) (picture 025.png)
+  2. normal: Settings › Your data › Texts. All 0: seen, never walked (picture 163.png)
+  3. normal: Settings › Your data › Open Texts: seen, never walked (picture 164.png)
 ```
