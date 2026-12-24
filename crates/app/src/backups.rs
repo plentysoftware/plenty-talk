@@ -346,9 +346,9 @@ pub fn export_chosen(p: &ShellPhone, parts: &Parts) -> String {
 /// password kept here, else it waits and its password is asked for. Gives the words to show.
 pub fn bring_in_bytes(p: &ShellPhone, bytes: Vec<u8>) -> String {
     if backups::is_locked(&bytes) {
-        let opened = plenty_shell::secret::backup_password(p)
+        let unlocked = plenty_shell::secret::backup_password(p)
             .and_then(|pw| backups::read_locked(&bytes, &pw).ok());
-        return match opened {
+        return match unlocked {
             Some(parts) => opened(parts),
             None => {
                 if let Ok(mut w) = WAITING.lock() {
