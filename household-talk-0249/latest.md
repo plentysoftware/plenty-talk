@@ -1,45 +1,33 @@
 # household-talk-0249: failure
 
-- commit: daf3661873235f58e69b363d3901b09e7ec74464
+- commit: 7d44ee88605f99aeb8ea3d40c9e81e30c97153e7
 - ref: talk-0249
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51843731834
-- time: 2026-12-25T22:12:56Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51856352461
+- time: 2026-12-25T23:58:33Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
-walk: normal: Settings › Your data › Transfer between devices › From a file
-walk: normal: Settings › Your data › What's stored
-walk: normal: Settings › Voicemail
-walk: normal: Settings › Voicemail › Voicemail messages
-walk: normal: Settings › Accounts
-walk: normal: Settings › Accounts › This phone, 0 shown
-walk: normal: Settings › Accounts › This phone, Hidden
-walk: normal: Settings › Accounts › New contacts go to, This phone
-walk: normal: Settings › Permissions
-walk: normal: Settings › Permissions › Contacts, Not allowed
-walk: normal: Settings › Permissions › Phone, Not allowed
-walk: normal: Settings › Permissions › Texts, Not allowed
-walk: normal: Settings › Permissions › Notifications, Allowed
-walk: normal: Settings › Permissions › Nearby devices, Not allowed
-PROBLEM: normal: Settings › Permissions › Nearby devices, Not allowed: opened another app or Android's own screen, and the app came back on nothing, not Permissions (picture 029.png)
-PROBLEM: normal: Settings › Permissions › Nearby devices, Not allowed: the app couldn't be brought back to Settings › Permissions to carry on (picture 032.png)
-PROBLEM: normal: Settings › Permissions: the walk lost its place: it was on , not Settings (picture 033.png)
-PROBLEM: normal: Settings › Permissions: the app couldn't be brought back to Settings to carry on (picture 036.png)
-PROBLEM: normal: the walk didn't come back to Settings (it ended on another app) (picture 037.png)
-looks at the screen: 818; shard 2 of 4 walked 5 of the 14 top-level Settings rows it saw
-41 screenshots, 7 problems: out/report.md
-Every problem found (7, each printed as PROBLEM when found):
-  1. normal: normal: Settings › Plenty Connect › Sync in the background, Every 15 minutes (over the page): Sync in the background: its last line is one word alone ('background'); keep the last two words together (plenty_ui::words::no_lone_word) or reword it (picture 012.png)
-  2. normal: normal: Settings › Your data › Transfer between devices › Send to a device nearby (over the page): Send to a device nearby: its last line is one word alone ('nearby'); keep the last two words together (plenty_ui::words::no_lone_word) or reword it (picture 020.png)
-  3. normal: Settings › Permissions › Nearby devices, Not allowed: opened another app or Android's own screen, and the app came back on nothing, not Permissions (picture 029.png)
-  4. normal: Settings › Permissions › Nearby devices, Not allowed: the app couldn't be brought back to Settings › Permissions to carry on (picture 032.png)
-  5. normal: Settings › Permissions: the walk lost its place: it was on , not Settings (picture 033.png)
-  6. normal: Settings › Permissions: the app couldn't be brought back to Settings to carry on (picture 036.png)
-  7. normal: the walk didn't come back to Settings (it ended on another app) (picture 037.png)
-=== shard 3 of 4
+walk: normal: Settings › Help
+walk: normal: Settings › Help › How do I make Talk my phone and texting app?
+walk: normal: Settings › Help › Where are my calls, texts and contacts?
+walk: normal: Settings › Help › How does the scam check work?
+walk: normal: Settings › Help › Why can't I play my voicemail here?
+walk: normal: Settings › Help › More help on the web
+walk: normal: Settings › Help › Is it really free? What's the catch?
+walk: normal: Settings › Help › Do I need a server or an account?
+walk: normal: Settings › Help › How do I keep my things safe?
+walk: normal: Settings › Help › How do I get updates?
+walk: normal: Settings › About
+walk: normal: Settings › About › App version, 0.24.9
+walk: normal: Settings › About › Core version, 0.34.8
+walk: normal: Settings › About › Made by, Plenty Software
+walk: normal: Settings › About › What's new
+walk: normal: Settings › About › Privacy
+looks at the screen: 1255; shard 3 of 4 walked 7 of the 22 top-level Settings rows it saw
+72 screenshots, 0 problems: out/report.md
 screenshots allowed (shared_prefs/Prefs.xml)
 walk: normal: Settings › Other ways to sync
 walk: normal: Settings › Other ways to sync › Sync with another device, Off
@@ -96,6 +84,22 @@ walk: normal: Settings › Accessibility › Less motion
 walk: normal: Settings › Accessibility › Messages stay longer. Short messages at the bottom of the screen stay longer.
 walk: normal: Settings › Accessibility › Messages stay longer
 walk: normal: Settings › Accessibility › Phone's accessibility settings
+walk: normal: Settings › Help
+walk: normal: Settings › Help › How do I make Talk my phone and texting app?
+walk: normal: Settings › Help › Where are my calls, texts and contacts?
+walk: normal: Settings › Help › How does the scam check work?
+walk: normal: Settings › Help › Why can't I play my voicemail here?
+walk: normal: Settings › Help › More help on the web
+walk: normal: Settings › Help › Is it really free? What's the catch?
+walk: normal: Settings › Help › Do I need a server or an account?
+walk: normal: Settings › Help › How do I keep my things safe?
+walk: normal: Settings › Help › How do I get updates?
+walk: normal: Settings › About
+walk: normal: Settings › About › App version, 0.24.9
+walk: normal: Settings › About › Core version, 0.34.8
+walk: normal: Settings › About › Made by, Plenty Software
+walk: normal: Settings › About › What's new
+walk: normal: Settings › About › Privacy
 === shard 4 of 4
 screenshots allowed (shared_prefs/Prefs.xml)
 walk: normal: Settings › Recycle bin
@@ -117,17 +121,13 @@ PROBLEM: normal: normal: Settings › Contacts › Emergency contacts: Your phon
 walk: normal: Settings › Contacts › Emergency contacts › Your phone's emergency information
 walk: normal: Settings › Contacts › People to check in on
 walk: normal: Settings › Contacts › Birthdays in Plenty Calendar
-PROBLEM: normal: normal: Settings › Contacts › Birthdays in Plenty Calendar (over the page): Birthdays in Plenty Calendar: its last line is one word alone ('Calendar'); keep the last two words together (plenty_ui::words::no_lone_word) or reword it (picture 025.png)
-PROBLEM: normal: normal: Settings › Contacts › Birthdays in Plenty Calendar (over the page): Get Plenty Calendar: its last line is one word alone ('Calendar'); keep the last two words together (plenty_ui::words::no_lone_word) or reword it (picture 026.png)
 walk: normal: Settings › Contacts › Find duplicates
 walk: normal: Settings › Privacy and security
 walk: normal: Settings › Privacy and security › App lock, Off
 walk: normal: Settings › Privacy and security › Hide from screenshots
 walk: normal: Settings › Plenty Software
-looks at the screen: 709; shard 4 of 4 walked 4 of the 22 top-level Settings rows it saw
-30 screenshots, 3 problems: out/report.md
-Every problem found (3, each printed as PROBLEM when found):
+looks at the screen: 701; shard 4 of 4 walked 4 of the 22 top-level Settings rows it saw
+28 screenshots, 1 problems: out/report.md
+Every problem found (1, each printed as PROBLEM when found):
   1. normal: normal: Settings › Contacts › Emergency contacts: Your phone's emergency information: its last line is one word alone ('information'); keep the last two words together (plenty_ui::words::no_lone_word) or reword it (picture 022.png)
-  2. normal: normal: Settings › Contacts › Birthdays in Plenty Calendar (over the page): Birthdays in Plenty Calendar: its last line is one word alone ('Calendar'); keep the last two words together (plenty_ui::words::no_lone_word) or reword it (picture 025.png)
-  3. normal: normal: Settings › Contacts › Birthdays in Plenty Calendar (over the page): Get Plenty Calendar: its last line is one word alone ('Calendar'); keep the last two words together (plenty_ui::words::no_lone_word) or reword it (picture 026.png)
 ```
