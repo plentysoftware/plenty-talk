@@ -1,19 +1,13 @@
-**Plenty Talk, Phone, Messages and Contacts 0.24.7 (beta): it's been a while**
+**Plenty Talk, Phone, Messages and Contacts 0.24.8 (beta): thousands at once, voicemail texts**
 
 All four apps update together, in place. Your contacts, calls and texts stay where they always were, in Android's own lists.
 
-**New**
-- **It's been a while:** on a contact's page, under For this person, choose how often you'd like a reminder to get in touch: weekly, fortnightly, monthly, every 3 months, or something else. You'll get a notification saying "It's been a while. Check in on Mum" at 10 am on the day, with Call, Message and Later.
-  - The clock starts again whenever you call or text them, either way, so you're only reminded when you really haven't been in touch.
-  - Later reminds you again a day later.
-  - It syncs through Plenty Connect, so all your phones show the same setting and only one of them reminds you.
-  - It goes in your backups too.
-  - Its notifications have their own channel, "Check-in reminders", which follows Do Not Disturb.
-  - Everyone you've set it for is listed in Settings › Contacts › People to check in on.
-
 **Fixed**
-- **"Android needs Talk set as your phone app" goes away straight away** once you've made Talk your phone app, and comes back as soon as you change it in Android's settings.
-- **Back always goes back.** Going from a conversation to its details and back to the conversation no longer traps you in a loop. Back now takes you back through the pages you opened, then to Messages, Calls or Contacts, then out of the app.
-- **Birthdays and anniversaries read as dates,** like "29 August" or "4 May 2001", labelled Birthday, Anniversary and so on, instead of "--08-29".
-- **No empty page after a call.** When a call ends, Talk goes back to where you were. If it opened just for the call, for example on the lock screen, it closes by itself.
-- **Messages shows a new text straight away.** Its conversation moves to the top, marked unread, without you having to reopen the app.
+- **Deleting or adding thousands at once no longer closes Talk.** Select all › Delete for contacts and conversations, Add all from a contacts file, Block, Pin, Mark read and deleting many calls now work in the background, a few hundred at a time. The screen shows how far it's got, like "Deleting 400 of 2,500…", then "Deleted 2,500".
+- **Your carrier's voicemail and missed-call texts show up on the Voicemail page,** newest first, with who called, when, Call voicemail and Call back. In the conversation, the text is marked "Voicemail" or "Missed call".
+
+**Changed**
+- **Messages shows the first line** of the last text under each name. Unread conversations are in bold, with the time in colour, so you can see them at a glance.
+- **Conversation details look like a contact card:** the name and number, Call and Contact (or Add a contact) at the top, then this conversation's settings, then Block or delete at the bottom.
+- **Tidier pages everywhere:** a call's page, Voicemail, Archived and Blocked show their rows in rounded cards; missed calls are red; call lengths read "2 min 5 s".
+- **Smaller things:** the pinned strip only shows when someone is pinned; quick replies fit in two rows, with the rest under More; Send later is in the + menu; the warning cards sit inside the margins; "1 call deleted" instead of "1 calls deleted".
