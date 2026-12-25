@@ -28,7 +28,7 @@ Bundle 2 of the work plan after the redesign. Step 1 is everything Core 0.34.7's
 - **Sideways strips:** quick replies scroll sideways; long texts elide at large text (never a message bubble).
 - Not relevant to Talk: `plenty-clip` (Talk has no scrolling popup of its own; its dialogs are Core's `Dialog`).
 
-Step 2, onto Core 0.34.8 (`8973384`, core-0348), the new look: Core's "What each app must do" for 0.34.8, and the first of the handover's pages.
+Step 2, onto Core 0.34.8 (`d605f0d`, core-0348), the new look: Core's "What each app must do" for 0.34.8, and the first of the handover's pages.
 - **Allow screenshot once:** the notice's answer with `once` calls `plenty_shell::files::screenshot_once` with the app's name and changes nothing else. Talk's own guard against a second notice is gone (Core 0.34.8 gives a replaced dialog its safe choice).
 - **The QR code's logo:** `set_qr_logo` with each face's own launcher picture (`crates/app/ui/logos/`) at start.
 - **Lines and corners:** Talk's own row lines and the two-column line are `PlentyTheme.line`; bubbles `bubble-corner`; Talk's own cards already used `card-corner`.
