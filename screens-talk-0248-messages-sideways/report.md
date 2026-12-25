@@ -78,7 +78,7 @@ None.
 - `035.png` sideways: Settings › Messages › Quick replies › Move up (over the page)
   - Move up: changed the page
 - `036.png` sideways: Settings › Messages › Quick replies › Sounds good, (over the page)
-  - Sounds good,: opened a dialog
+  - Sounds good,: changed the page
 - `037.png` sideways: Settings › Messages › Quick replies › Thanks!, (over the page)
   - Thanks!,: opened a dialog
 - `038.png` sideways: Settings › Messages › Archived conversations
@@ -113,7 +113,6 @@ None.
   - Notification settings: opened another app or Android's own screen
 - `052.png` sideways: Settings › Make it yours
   - Make it yours: opened Make it yours
-  - (Theme, True black did nothing: the list scrolled up, and it's tapped again)
 - `053.png` sideways: Settings › Make it yours › Theme, True black (over the page)
   - Theme, True black: opened a dialog
 - `054.png` sideways: Settings › Make it yours › App colour (a list of 10)
