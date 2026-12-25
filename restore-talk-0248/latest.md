@@ -1,17 +1,15 @@
-# restore-talk-0248: failure
+# restore-talk-0248: success
 
-- commit: c628be9a268d0873db9e28dab87c5bd3c9b4f5fd
+- commit: a17cd4fdb4d28787e4d0aff76064fea0e6ebe91e
 - ref: talk-0248
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51768803654
-- time: 2026-12-25T10:29:01Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51773381757
+- time: 2026-12-25T11:04:02Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
-> Task :app:stripPhoneDebugDebugSymbols
-Unable to strip the following libraries, packaging them as they are: libc++_shared.so, libplenty_talk.so. Run with --info option to learn more.
 
 > Task :app:validateSigningPhoneDebug
 > Task :app:writePhoneDebugAppMetadata
@@ -98,7 +96,7 @@ There are no .so files available to package in the APK for arm64-v8a.
 > Task :shell:syncDebugLibJars
 > Task :shell:bundleDebugAar
 > Task :shell:assembleDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_4-1798194230705.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_4-1798196354283.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/plenty-talk/plenty-talk/android/build/reports/problems/problems-report.html
 
@@ -108,7 +106,7 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 47s
+BUILD SUCCESSFUL in 37s
 172 actionable tasks: 172 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
 screenshots allowed (shared_prefs/Prefs.xml)
@@ -128,6 +126,8 @@ Android's questions on first open: ['Set Plenty Talk as your default phone app?'
 after the default-app step: phone role held, texting role held
 Messages before the new text: ['Kit, Unread: Restore check: ladder please', 'Mo: Restore check: back at six']
 the emulator's phone line sent 'Restore check: a new text' from 0400700201
-PROBLEM: the new text's conversation didn't come to the top of Messages within 30 s while the list was open (kept in Android's store: 0): ['Kit, Unread: Restore check: ladder please', 'Mo: Restore check: back at six']
-restore check: failed
+Messages after the new text: ['Mo, Unread: Restore check: a new text', 'Kit, Unread: Restore check: ladder please']
+after tapping the row: the conversation, ['Back', 'Mo Restoreby', 'Call', 'Details', 'More options', '0400 700 201', '20 Dec', 'Restore check: are you home?', '9:01 am', 'Restore check: back at six', '9:02 am', 'Today']
+after opening it: ['Kit, Unread: Restore check: ladder please', 'Mo: Restore check: a new text']
+restore check: passed
 ```

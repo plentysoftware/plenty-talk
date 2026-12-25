@@ -16,10 +16,13 @@
 - after the default-app step: phone role held, texting role held
 - Messages before the new text: ['Kit, Unread: Restore check: ladder please', 'Mo: Restore check: back at six']
 - the emulator's phone line sent 'Restore check: a new text' from 0400700201
+- Messages after the new text: ['Mo, Unread: Restore check: a new text', 'Kit, Unread: Restore check: ladder please']
+- after tapping the row: the conversation, ['Back', 'Mo Restoreby', 'Call', 'Details', 'More options', '0400 700 201', '20 Dec', 'Restore check: are you home?', '9:01 am', 'Restore check: back at six', '9:02 am', 'Today']
+- after opening it: ['Kit, Unread: Restore check: ladder please', 'Mo: Restore check: a new text']
 
 ## Problems
 
-- the new text's conversation didn't come to the top of Messages within 30 s while the list was open (kept in Android's store: 0): ['Kit, Unread: Restore check: ladder please', 'Mo: Restore check: back at six']
+None.
 
 ## Server log
 ```
