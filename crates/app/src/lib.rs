@@ -3893,7 +3893,11 @@ fn back_from_call(u: &Ui) -> i32 {
         screen::DIALPAD | screen::SETTINGS | screen::LIST => true,
         _ => false,
     };
-    if shown { s } else { screen::TABS }
+    if shown {
+        s
+    } else {
+        screen::TABS
+    }
 }
 
 /// Where the app was asked to open, on start or while it was open (Android's new intent): `call` (the call
