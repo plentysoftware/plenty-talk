@@ -1,19 +1,15 @@
-# restore-talk-0247b: success
+# restore-talk-0247b: failure
 
-- commit: 220b11b52e161affd87a058c73a5cb7b053700b4
+- commit: b18af921525c8717149f272abdd173cbc6490fb6
 - ref: talk-0247b
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51736513796
-- time: 2026-12-25T06:12:17Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51746292812
+- time: 2026-12-25T07:27:39Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
-> Task :app:mergePhoneDebugJniLibFolders
-> Task :app:mergePhoneDebugNativeLibs
-
-> Task :app:stripPhoneDebugDebugSymbols
 Unable to strip the following libraries, packaging them as they are: libc++_shared.so, libplenty_talk.so. Run with --info option to learn more.
 
 > Task :app:validateSigningPhoneDebug
@@ -101,7 +97,7 @@ There are no .so files available to package in the APK for arm64-v8a.
 > Task :shell:syncDebugLibJars
 > Task :shell:bundleDebugAar
 > Task :shell:assembleDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_4-1798178899881.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_4-1798183382182.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/plenty-talk/plenty-talk/android/build/reports/problems/problems-report.html
 
@@ -111,7 +107,7 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 33s
+BUILD SUCCESSFUL in 37s
 172 actionable tasks: 172 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
 screenshots allowed (shared_prefs/Prefs.xml)
@@ -123,11 +119,15 @@ tapped Not now on the roles step
 Settings › Plenty Connect: 'Waiting for you. The Testers · as Alex\nThis phone: Google sdk_gphone64_x86_64\nLast sync: just now\n2 contacts, 2 calls and 3 texts from Plenty Connect are waiting. Make Plenty Talk your phone and texting app to bring them in.'
 before the roles: contacts {'Mo Restoreby': 0, 'Kit Restoreby': 0}, calls {'0400700201@1797757200000': 0, '0400700202@1797760800000': 0}, texts {'Restore check: are you home?': 0, 'Restore check: back at six': 0, 'Restore check: ladder please': 0}
 gave the phone and texting roles
-after the roles (3 s): contacts {'Mo Restoreby': 1, 'Kit Restoreby': 1}, calls {'0400700201@1797757200000': 1, '0400700202@1797760800000': 1}, texts {'Restore check: are you home?': 1, 'Restore check: back at six': 1, 'Restore check: ladder please': 1}, pins {'Mo Restoreby': ['1'], 'Kit Restoreby': ['0']}
+after the roles (4 s): contacts {'Mo Restoreby': 1, 'Kit Restoreby': 1}, calls {'0400700201@1797757200000': 1, '0400700202@1797760800000': 1}, texts {'Restore check: are you home?': 1, 'Restore check: back at six': 1, 'Restore check: ladder please': 1}, pins {'Mo Restoreby': ['1'], 'Kit Restoreby': ['0']}
 after another round: contacts {'Mo Restoreby': 1, 'Kit Restoreby': 1}, calls {'0400700201@1797757200000': 1, '0400700202@1797760800000': 1}, texts {'Restore check: are you home?': 1, 'Restore check: back at six': 1, 'Restore check: ladder please': 1}, pins {'Mo Restoreby': ['1'], 'Kit Restoreby': ['0']}
 first open again: data cleared, roles back with 'com.google.android.dialer' and 'com.google.android.apps.messaging'
 default-app step: tapped 'Make it my phone and texting app'
 Android's questions on first open: ['Set Plenty Talk as your default phone app?', 'Set Plenty Talk as your default SMS app?']
 after the default-app step: phone role held, texting role held
-restore check: passed
+Messages before the new text: ['Kit, Unread: Restore check: ladder please', 'Mo: Restore check: back at six']
+the emulator's phone line sent 'Restore check: a new text' from 0400700201
+Messages after the new text: ['Mo, Unread: Restore check: a new text', 'Kit, Unread: Restore check: ladder please']
+PROBLEM: after opening the new text's conversation and going back, it wasn't on top
+restore check: failed
 ```
