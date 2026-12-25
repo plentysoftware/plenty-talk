@@ -3,7 +3,7 @@
 // the call screen (ringing and on a call) and the call bar pinned on top while a call is on (Declan, 16 December
 // 2026); Settings. One window for all four apps: Phone, Messages and Contacts are Talk's screens without the parts
 // they don't have. Made only of plenty-ui pieces (plenty.slint and people.slint).
-import { PlentyTheme, PlentyWindow, FirstOpen, Point, TopBar, BottomBar, Tab, Card, Row, Button, MainAction, IconButton, Chip, EmptyScreen, SectionTitle, SettingsPage, SettingsList, SettingsSectionData, SettingsRowData, Dialog, Message, NeedsYou, NeedRow, TextBox } from "@plenty/plenty.slint";
+import { PlentyTheme, PlentyWindow, FirstOpen, Point, TopBar, BottomBar, Tab, Card, Row, Button, MainAction, IconButton, Chip, EmptyScreen, SectionTitle, SettingsPage, SettingsList, SettingsSectionData, SettingsRowData, Dialog, Message, NeedsYou, NeedRow, TextBox, WarningCard } from "@plenty/plenty.slint";
 import { FormScreen, RecycleBin, BinItem, SwatchPicker, SwitchRow, ColourPicker, Choice, QrCode, LockScreen, JoinScreen } from "@plenty/plenty.slint";
 import { PlentyJoin, JoinStart, HelpScreen, HelpItem, FeedbackScreen } from "@plenty/plenty.slint";
 import { BarKind, TopAction, SelectBar, MenuItem, GroupedItem, MenuPlace, PlentyMenuHost, PlentyBackdrop, PlentyChooseHost, PlentyChooseKind, PlentyChooseRow } from "@plenty/plenty.slint";
@@ -27,7 +27,7 @@ export struct DetailLine { label: string, value: string, kind: string, action: s
 // A dialpad match.
 export struct EditLine { key: string, label: string, value: string, kind: string, on: bool }
 
-export struct ItemLine { title: string, line: string, note: string, initial: string, colour: color, ink: color, person: bool, head: string, unread: bool, a1: string, a2: string, a3: string, a4: string, danger-last: bool }
+export struct ItemLine { title: string, line: string, note: string, initial: string, colour: color, ink: color, person: bool, head: string, unread: bool, a1: string, a2: string, a3: string, a4: string, danger-last: bool, danger: bool, first: bool, last: bool }
 
 export struct MatchLine { title: string, number: string, initial: string, colour: color, ink: color }
 
@@ -136,6 +136,8 @@ export component TalkWindow inherits PlentyWindow {
     in property <[ContactLine]> contacts;
     callback contact-tapped(int);
     in property <string> off-card;
+    // the warning card's title (0.24.8: the Standard's §6.8 card inside the margins)
+    in property <string> off-title;
     in property <string> off-button;
     callback off-pressed();
     in property <string> empty-line;
@@ -146,6 +148,7 @@ export component TalkWindow inherits PlentyWindow {
     // the dialpad
     in property <string> dial-number;
     in property <bool> dial-hidden;
+    in property <string> dial-dots;
     in property <[MatchLine]> dial-matches;
     in property <string> dial-more;
     callback dial-key(string);
@@ -159,9 +162,21 @@ export component TalkWindow inherits PlentyWindow {
     in property <string> conv-line;
     in property <[Bubble]> bubbles;
     in property <[string]> quick-replies;
+    // 0.24.8 (the look audit: the last chip was cut by the screen's edge): the replies in at most two rows that fit,
+    // by their place in quick-replies, and More (all of them in a menu) when some didn't
+    in property <[int]> replies-one;
+    in property <[int]> replies-two;
+    in property <bool> replies-more;
+    in property <string> w-more-replies;
+    callback replies-more-pressed();
+    // the room a conversation has across, inside its margins (beside the tabs when the window's wide)
+    out property <length> conv-room: (root.wide ? root.width - root.list-width - 1px : root.width) - 2 * PlentyTheme.page-pad;
     in-out property <string> draft;
     in property <string> draft-hint;
     in property <string> conv-warning;
+    in property <string> w-scam-line;
+    in property <string> w-not-a-scam;
+    callback conv-not-scam();
     in property <bool> can-call;
     callback send-pressed();
     callback schedule-pressed();
@@ -375,6 +390,9 @@ export component TalkWindow inherits PlentyWindow {
     in-out property <string> list-add-text;
     in property <string> list-note;
     in property <string> list-empty;
+    // a list's search with no hits (Standard §6.2): "Nothing matches" and Clear search, the search kept
+    in property <string> w-nothing-matches;
+    in property <string> w-clear-search;
     in property <[ItemLine]> list-items;
     callback list-searched(string);
     callback list-tapped(int);
@@ -586,23 +604,35 @@ export component TalkWindow inherits PlentyWindow {
         Rectangle {
             vertical-stretch: 1;
             VerticalLayout {
-                if root.off-card != "": Card {
-                    VerticalLayout {
-                        padding: 16px;
-                        spacing: 12px;
-                        Text { text: root.off-card; color: PlentyTheme.text; wrap: word-wrap; font-size: 1rem; }
-                        Button { label: root.off-button; main: true; clicked => { root.off-pressed(); } }
+                // the Standard's §6.8 warning card inside the page's margins (0.24.8, the look audit: it ran edge to edge)
+                if root.off-card != "": HorizontalLayout {
+                    padding-left: PlentyTheme.page-pad;
+                    padding-right: PlentyTheme.page-pad;
+                    padding-top: PlentyTheme.gap-small;
+                    padding-bottom: PlentyTheme.gap-small;
+                    WarningCard {
+                        horizontal-stretch: 1;
+                        title: root.off-title; line: root.off-card; action-label: root.off-button;
+                        acted => { root.off-pressed(); }
                     }
                 }
-                if root.pinned.length > 0 || root.can-pin: PinnedPeople {
+                // only when someone's pinned (0.24.8, the look audit: a lone "+ Pin" circle sat above the list); pin
+                // from a row's hold or a contact's ⋮
+                if root.pinned.length > 0: PinnedPeople {
                     people: root.pinned; can-add: root.can-pin; add-label: root.w-pin;
                     tapped(i) => { root.pinned-tapped(i); } held(i) => { root.pinned-held(i); } add => { root.pin-add(); }
                 }
                 if root.tab-kind == 0: NeedsYou { title: root.w-needs-you; rows: root.needs; acted(i) => { root.need-acted(i); } }
+                // a row in a card, "Archived conversations · 3 ›" (0.24.8, the look audit: a lone button at the right)
                 if root.tab-kind == 1 && root.archive-label != "": HorizontalLayout {
-                    alignment: end;
-                    padding-right: 12px;
-                    Button { label: root.archive-label; clicked => { root.open-archive(); } }
+                    padding-left: PlentyTheme.page-pad;
+                    padding-right: PlentyTheme.page-pad;
+                    padding-top: PlentyTheme.gap-small;
+                    padding-bottom: PlentyTheme.gap-small;
+                    Card {
+                        horizontal-stretch: 1;
+                        Row { label: root.archive-label; opens: true; clicked => { root.open-archive(); } }
+                    }
                 }
                 if root.empty-line != "": EmptyScreen { vertical-stretch: 1; line: root.empty-line; button: root.empty-button; add => { root.empty-pressed(); } }
                 if root.empty-line == "" && root.tab-kind == 0: ListView {
@@ -722,7 +752,8 @@ export component TalkWindow inherits PlentyWindow {
             padding-left: 16px;
             padding-right: 8px;
             Text {
-                text: root.dial-hidden ? "" : root.dial-number;
+                // hidden numbers as dots, one a digit, as a PIN shows (0.24.8, the look audit: nothing showed at all)
+                text: root.dial-hidden ? root.dial-dots : root.dial-number;
                 color: PlentyTheme.text;
                 font-size: 2.143rem;
                 horizontal-alignment: center;
@@ -787,7 +818,20 @@ export component TalkWindow inherits PlentyWindow {
                 if (id == "call") { root.conv-call(); } else if (id == "info") { root.conv-info(); } else { root.conv-more-picked(id); }
             }
         }
-        if root.conv-warning != "": Text { text: root.conv-warning; color: PlentyTheme.danger; font-weight: 600; horizontal-alignment: center; }
+        // the Standard's §6.8 warning card inside the margins, wrapping, with Not a scam (0.24.8, the look audit)
+        if root.conv-warning != "": HorizontalLayout {
+            padding-left: PlentyTheme.page-pad;
+            padding-right: PlentyTheme.page-pad;
+            padding-top: PlentyTheme.gap-small;
+            padding-bottom: PlentyTheme.gap-small;
+            WarningCard {
+                horizontal-stretch: 1;
+                icon: @image-url("../../../plenty-core/crates/plenty-ui/ui/icons/block.svg");
+                tone: PlentyTheme.danger; on-tone: #FFFFFF;
+                title: root.conv-warning; line: root.w-scam-line; action-label: root.w-not-a-scam;
+                acted => { root.conv-not-scam(); }
+            }
+        }
         ListView {
             vertical-stretch: 1;
             for b[i] in root.bubbles: VerticalLayout {
@@ -815,19 +859,21 @@ export component TalkWindow inherits PlentyWindow {
                 }
             }
         }
-        // quick replies (TD-05): one row of Core's chips, each as wide as its words, scrolling sideways; gone once
-        // something's typed
-        if root.quick-replies.length > 0 && root.draft == "": replies-strip := Flickable {
-            height: PlentyTheme.touch;
-            content-height: self.height;
-            content-width: max(self.width, replies-row.preferred-width);
-            replies-row := HorizontalLayout {
-                height: replies-strip.height;
-                padding-left: PlentyTheme.page-pad;
-                padding-right: PlentyTheme.page-pad;
+        // quick replies (TD-05): Core's chips, each as wide as its words, in at most two rows inside the margins, the
+        // rest under More (0.24.8); gone once something's typed
+        if root.quick-replies.length > 0 && root.draft == "": VerticalLayout {
+            padding-left: PlentyTheme.page-pad;
+            padding-right: PlentyTheme.page-pad;
+            HorizontalLayout {
                 spacing: 8px;
                 alignment: start;
-                for q[i] in root.quick-replies: Chip { label: q; clicked => { root.quick-reply(i); } }
+                for q in root.replies-one: Chip { label: root.quick-replies[q]; clicked => { root.quick-reply(q); } }
+            }
+            if root.replies-two.length > 0 || root.replies-more: HorizontalLayout {
+                spacing: 8px;
+                alignment: start;
+                for q in root.replies-two: Chip { label: root.quick-replies[q]; clicked => { root.quick-reply(q); } }
+                if root.replies-more: Chip { label: root.w-more-replies; clicked => { root.replies-more-pressed(); } }
             }
         }
         HorizontalLayout {
@@ -839,8 +885,7 @@ export component TalkWindow inherits PlentyWindow {
             // the + in the light icon colour on the page, never white on white (TF-05); it asks what to add (DB-06)
             if root.can-text: IconButton { icon: @image-url("../../../plenty-core/crates/plenty-ui/ui/icons/plus.svg"); label: root.w-add-picture; tint: PlentyTheme.text; clicked => { root.attach-pressed(); } }
             TextBox { horizontal-stretch: 1; hint: root.draft-hint; text <=> root.draft; }
-            // 0.20.4's hold Send to schedule; 0.24.6: the clock always there (nothing typed yet: it says to type first)
-            if root.can-text: IconButton { icon: @image-url("../../../plenty-core/crates/plenty-ui/ui/icons/clock.svg"); label: root.w-schedule; clicked => { root.schedule-pressed(); } }
+            // 0.24.8: Send later is in the + menu (the look audit: the clock crowded the box)
             RoundCallButton { icon: @image-url("../../../plenty-core/crates/plenty-ui/ui/icons/send.svg"); label: root.w-send; size: 52px; clicked => { root.send-pressed(); } }
         }
     }
@@ -979,7 +1024,7 @@ export component TalkWindow inherits PlentyWindow {
             spacing: 10px;
             HorizontalLayout {
                 alignment: center;
-                Person { photo: root.edit-photo; has-photo: root.edit-has-photo; initial: root.edit-initial; colour: root.edit-colour; ink: root.edit-ink; size: 96px; }
+                Person { photo: root.edit-photo; has-photo: root.edit-has-photo; initial: root.edit-initial; colour: root.edit-colour; ink: root.edit-ink; size: 72px; }
             }
             HorizontalLayout {
                 alignment: center;
@@ -1109,6 +1154,7 @@ export component TalkWindow inherits PlentyWindow {
                 padding-left: PlentyTheme.page-pad;
                 padding-right: PlentyTheme.page-pad;
                 padding-top: PlentyTheme.page-pad;
+                padding-bottom: PlentyTheme.gap-small;
                 HeaderCard {
                     horizontal-stretch: 1;
                     initial: root.list-card-initial; colour: root.list-card-colour; ink: root.list-card-ink;
@@ -1118,8 +1164,8 @@ export component TalkWindow inherits PlentyWindow {
                 }
             }
             if root.list-header != "" || root.list-add-hint != "": VerticalLayout {
-                padding: 12px;
-                spacing: 8px;
+                padding: PlentyTheme.page-pad;
+                spacing: PlentyTheme.gap;
                 if root.list-header != "": Card {
                     VerticalLayout {
                         padding: 16px;
@@ -1134,45 +1180,59 @@ export component TalkWindow inherits PlentyWindow {
                     Button { label: root.list-add-label; tonal: true; clicked => { root.list-add-pressed(); } }
                 }
             }
-            if root.list-items.length == 0 && root.list-empty != "": Text {
-                text: root.list-empty;
-                color: PlentyTheme.quiet;
-                wrap: word-wrap;
-                horizontal-alignment: center;
+            // Plenty Core's empty page, inside the margins (0.24.8; the bare line ran to both edges); a search with no
+            // hits says Nothing matches, with Clear search
+            if root.list-items.length == 0 && root.list-empty != "": EmptyScreen {
+                line: root.list-search != "" ? root.w-nothing-matches : root.list-empty;
+                matches-nothing: root.list-search != "";
+                clear-label: root.w-clear-search;
+                clear => { root.list-search = ""; root.list-searched(""); }
             }
+            // the rows in grouped cards, as the contact page's (0.24.8, Declan: "it just doesn't fit the vibe" under a
+            // call's card): each heading's rows in one rounded card, a thin line between them, the gap between groups
             for it[i] in root.list-items: VerticalLayout {
-                padding-left: 12px;
-                padding-right: 12px;
-                if it.head != "": SectionTitle { text: it.head; }
+                padding-left: PlentyTheme.page-pad;
+                padding-right: PlentyTheme.page-pad;
+                if it.head != "": HorizontalLayout {
+                    padding-top: i == 0 ? PlentyTheme.gap-small : PlentyTheme.gap-large;
+                    padding-bottom: PlentyTheme.gap-small;
+                    SectionTitle { text: it.head; }
+                }
+                if it.head == "" && it.first && i == 0: Rectangle { height: PlentyTheme.gap-small; }
                 Rectangle {
                     min-height: 56px;
+                    background: row-ta.pressed ? PlentyTheme.card.mix(PlentyTheme.text, 0.88) : PlentyTheme.card;
+                    border-top-left-radius: it.first ? PlentyTheme.card-corner : 0px;
+                    border-top-right-radius: it.first ? PlentyTheme.card-corner : 0px;
+                    border-bottom-left-radius: it.last ? PlentyTheme.card-corner : 0px;
+                    border-bottom-right-radius: it.last ? PlentyTheme.card-corner : 0px;
                     accessible-role: button;
                     accessible-label: it.title + ", " + it.line + (it.note != "" ? ", " + it.note : "");
                     accessible-action-default => { root.list-tapped(i); }
-                    TouchArea { clicked => { root.list-tapped(i); } }
+                    row-ta := TouchArea { clicked => { root.list-tapped(i); } }
                     VerticalLayout {
+                        padding-left: PlentyTheme.page-pad;
+                        padding-right: PlentyTheme.page-pad;
                         padding-top: 8px;
                         padding-bottom: 8px;
                         spacing: 4px;
                         HorizontalLayout {
-                            spacing: 12px;
-                            if it.person: Person { initial: it.initial; colour: it.colour; ink: it.ink; size: 44px; }
+                            spacing: PlentyTheme.gap;
+                            if it.person: Person { initial: it.initial; colour: it.colour; ink: it.ink; size: PlentyTheme.icon-box; }
                             VerticalLayout {
                                 alignment: center;
                                 horizontal-stretch: 1;
-                                HorizontalLayout {
-                                    spacing: 6px;
-                                    if it.unread: Rectangle { width: 8px; height: 8px; border-radius: 4px; background: PlentyTheme.text-accent; y: (parent.height - self.height) / 2; }
-                                    Text { text: it.title; color: PlentyTheme.text; font-size: 1.071rem; font-weight: it.unread ? 700 : 400; overflow: elide; horizontal-stretch: 1; accessible-role: none; }
-                                }
-                                if it.line != "": Text { text: it.line; color: PlentyTheme.quiet; font-size: 0.857rem; wrap: word-wrap; accessible-role: none; }
+                                // unread in bold, as the tabs' rows (Standard §5.10; the dot of its own is gone); a delete
+                                // or a missed call in red
+                                Text { text: it.title; color: it.danger ? PlentyTheme.danger : PlentyTheme.text; font-size: 1.071rem; font-weight: it.unread ? 700 : 400; overflow: elide; accessible-role: none; }
+                                if it.line != "": Text { text: it.line; color: it.unread ? PlentyTheme.text : PlentyTheme.quiet; font-size: 0.857rem; font-weight: it.unread ? 600 : 400; wrap: word-wrap; accessible-role: none; }
                                 if it.note != "": Text { text: it.note; color: PlentyTheme.text-accent; font-size: 0.929rem; wrap: word-wrap; accessible-role: none; }
                             }
                         }
                         // each button only when it has words (a quick reply at the top has no Move up)
                         if it.a1 != "" || it.a2 != "" || it.a3 != "": HorizontalLayout {
                             alignment: end;
-                            spacing: 8px;
+                            spacing: PlentyTheme.gap-small;
                             if it.a1 != "": Button { label: it.a1; tonal: !(it.danger-last && it.a2 == "" && it.a3 == ""); danger: it.danger-last && it.a2 == "" && it.a3 == ""; clicked => { root.list-act(i, 0); } }
                             if it.a2 != "": Button { label: it.a2; tonal: it.a3 != "" || !it.danger-last; danger: it.danger-last && it.a3 == ""; clicked => { root.list-act(i, 1); } }
                             if it.a3 != "": Button { label: it.a3; danger: it.danger-last; tonal: !it.danger-last; clicked => { root.list-act(i, 2); } }
@@ -1182,13 +1242,22 @@ export component TalkWindow inherits PlentyWindow {
                             Button { label: it.a4; tonal: true; clicked => { root.list-act(i, 3); } }
                         }
                     }
+                    // a thin line between rows, 16 px in from each side (the look book's rows in a card)
+                    if !it.last: Rectangle { x: 16px; y: parent.height - 1px; width: parent.width - 32px; height: 1px; background: PlentyTheme.quiet.with-alpha(0.25); }
                 }
             }
-            if root.list-note != "": Text {
-                text: root.list-note;
-                color: PlentyTheme.quiet;
-                wrap: word-wrap;
-                font-size: 0.857rem;
+            // inside the page's margins (Declan, 25 Dec: the hint on a call's page touched the screen's edge)
+            if root.list-note != "": HorizontalLayout {
+                padding-left: PlentyTheme.page-pad;
+                padding-right: PlentyTheme.page-pad;
+                padding-top: PlentyTheme.gap;
+                padding-bottom: PlentyTheme.page-pad;
+                Text {
+                    text: root.list-note;
+                    color: PlentyTheme.quiet;
+                    wrap: word-wrap;
+                    font-size: 0.857rem;
+                }
             }
             }
         }

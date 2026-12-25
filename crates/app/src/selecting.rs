@@ -303,35 +303,34 @@ pub(crate) fn act(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, id: &str, 
             crate::lists::delete_lines(win, phone, u, &rows);
             None
         }
+        // thousands at once (0.24.8, Declan: Talk closed deleting 2,500 contacts): off the screen's thread, in batches,
+        // saying how far it's got; the list is read again and the count said when it's done
         (MESSAGES, "sel_delete") => {
             let threads: Vec<i64> = rows
                 .iter()
                 .filter_map(|at| u.convs.get(*at))
                 .map(|c| c.thread)
                 .collect();
-            let gone = threads
-                .iter()
-                .filter(|t| crate::more::delete_conversation_quiet(phone, u, **t))
-                .count();
-            crate::load_conversations(phone, u);
-            Some(fill("talk_deleted_several", &[&gone.to_string()]))
+            crate::bulk::delete_conversations(phone, u, threads);
+            None
         }
         (CONTACTS, "sel_delete") => {
-            let gone = rows
-                .iter()
-                .filter(|at| crate::more::delete_contact_quiet(phone, u, **at).is_ok())
-                .count();
-            crate::load_contacts(phone, u);
-            Some(fill("talk_deleted_several", &[&gone.to_string()]))
+            crate::bulk::delete_contacts(phone, u, &rows);
+            None
         }
         (_, "sel_block") => {
             let numbers = numbers_of(u, tab, &rows);
-            let ok = !numbers.is_empty() && numbers.iter().all(|n| phone.block(n, true));
-            Some(w(if ok {
-                "talk_blocked_done"
+            if numbers.len() > talk_logic::bulk::CHUNK {
+                crate::bulk::block_numbers(phone, u, numbers);
+                None
             } else {
-                "talk_blocked_needs_default"
-            }))
+                let ok = !numbers.is_empty() && numbers.iter().all(|n| phone.block(n, true));
+                Some(w(if ok {
+                    "talk_blocked_done"
+                } else {
+                    "talk_blocked_needs_default"
+                }))
+            }
         }
         (MESSAGES, "sel_pin" | "sel_unpin") => {
             for at in &rows {
@@ -406,17 +405,22 @@ pub(crate) fn act(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, id: &str, 
         (CONTACTS, "sel_pin" | "sel_unpin") => {
             let on = id == "sel_pin";
             let mut done = 0;
-            for at in &rows {
-                let Some(raw) = u.contacts.get(*at).map(|c| c.raw.clone()) else {
-                    continue;
-                };
-                if phone.batch(
-                    talk_logic::rows::CONTACTS_AUTHORITY,
-                    &talk_logic::rows::star_ops(&raw, on),
-                ) {
-                    done += 1;
-                    if let Some(x) = u.contacts.get_mut(*at) {
-                        x.contact.starred = on;
+            // several contacts to a write, at most a batch's rows (0.24.8: thousands at once)
+            let each: Vec<(usize, Vec<plenty_shell::rows::Op>)> = rows
+                .iter()
+                .filter_map(|at| u.contacts.get(*at).map(|c| (*at, c.raw.clone())))
+                .map(|(at, raw)| (at, talk_logic::rows::star_ops(&raw, on)))
+                .collect();
+            let sizes: Vec<usize> = each.iter().map(|(_, ops)| ops.len()).collect();
+            for part in talk_logic::bulk::batches(&sizes, talk_logic::bulk::CHUNK) {
+                let these = each.get(part).unwrap_or_default();
+                let ops: Vec<_> = these.iter().flat_map(|(_, o)| o.clone()).collect();
+                if phone.batch(talk_logic::rows::CONTACTS_AUTHORITY, &ops) {
+                    done += these.len();
+                    for (at, _) in these {
+                        if let Some(x) = u.contacts.get_mut(*at) {
+                            x.contact.starred = on;
+                        }
                     }
                 }
             }

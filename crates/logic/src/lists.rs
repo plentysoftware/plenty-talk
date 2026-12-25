@@ -35,6 +35,8 @@ pub struct Item {
     pub actions: Vec<(String, String)>,
     /// The last button is a delete.
     pub danger_last: bool,
+    /// The title in red: a delete, a missed call (0.24.8).
+    pub danger: bool,
 }
 
 /// A list screen.
@@ -246,25 +248,102 @@ pub fn voicemails_from_rows(rows: &[plenty_shell::rows::Row]) -> Vec<Voicemail> 
         .collect()
 }
 
-/// "1:05" for 65 seconds.
+/// How long something lasted, for people (0.24.8, Declan: "2:18:19" read as a clock): "45 s", "1 min 5 s",
+/// "4 min", "2 h 18 min", "1 h".
 pub fn length(secs: i64) -> String {
     let s = secs.max(0);
-    format!("{}:{:02}", s / 60, s % 60)
+    let (h, m) = (s / 3600, s % 3600 / 60);
+    match (h, m, s % 60) {
+        (0, 0, x) => format!("{x} s"),
+        (0, m, 0) => format!("{m} min"),
+        (0, m, x) => format!("{m} min {x} s"),
+        (h, 0, _) => format!("{h} h"),
+        (h, m, _) => format!("{h} h {m} min"),
+    }
 }
 
-/// The Voicemail screen (handover §5.12). `kept_words`: words made on this phone by 0.20.4, by id. `names`: a
-/// contact's name for a number. `when`: a date and time in words.
+/// A carrier's notice text ([`talk::notices`]: "You have a new voicemail from …"), as the Voicemail page lists it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct NoticeText {
+    /// The text's id in Android's store.
+    pub id: i64,
+    /// Its conversation.
+    pub thread: i64,
+    /// When the call was (ms): the notice's own day and time where they read as one, else when the text came.
+    pub date: i64,
+    /// Read.
+    pub read: bool,
+    /// What it says.
+    pub notice: talk::notices::Notice,
+}
+
+/// The query for the texts that came in with any of [`talk::notices::HINTS`] in them, newest first: the ones that
+/// may be the carrier's notices.
+pub fn notices_query() -> plenty_shell::rows::Query {
+    let likes: Vec<String> = talk::notices::HINTS
+        .iter()
+        .map(|h| format!("%{h}%"))
+        .collect();
+    let args: Vec<&str> = likes.iter().map(String::as_str).collect();
+    let any = vec!["body LIKE ?"; likes.len()].join(" OR ");
+    plenty_shell::rows::Query::new(plenty_shell::texting::address::SMS)
+        .columns(&["_id", "thread_id", "body", "date", "read"])
+        .filter(&format!("type = 1 AND ({any})"), &args)
+        .order("date DESC")
+        .max(200)
+}
+
+/// The carrier's notices among [`notices_query`]'s rows. `offset`: the phone's time zone offset at a moment (ms).
+pub fn notices_from_rows(
+    rows: &[plenty_shell::rows::Row],
+    offset: &dyn Fn(i64) -> i64,
+) -> Vec<NoticeText> {
+    rows.iter()
+        .filter_map(|r| {
+            let notice = talk::notices::read(&text(r, "body"))?;
+            let came = num(r, "date");
+            let off = offset(came);
+            let year = talk::notices::year_of(came + off);
+            // the call's own time, when the notice says one from the two days before it came
+            let date = talk::notices::moment(&notice.date, &notice.time, year)
+                .map(|m| m.as_utc_ms() - off)
+                .filter(|at| *at <= came + 600_000 && came - *at < 2 * 86_400_000)
+                .unwrap_or(came);
+            Some(NoticeText {
+                id: num(r, "_id"),
+                thread: num(r, "thread_id"),
+                date,
+                read: num(r, "read") != 0,
+                notice,
+            })
+        })
+        .collect()
+}
+
+/// The Voicemail screen (handover §5.12). `notices`: the carrier's voicemail and missed-call texts (0.24.8), listed
+/// with the messages, newest first. `kept_words`: words made on this phone (0.20.4's and Turn into words), by id;
+/// they show here only, never in the conversation (Declan, 25 Dec). `names`: a contact's name for a number. `when`: a
+/// date and time in words.
+#[allow(clippy::too_many_arguments)]
 pub fn voicemail(
     voicemail_number: &str,
     carrier: &str,
     messages: &[Voicemail],
+    notices: &[NoticeText],
     kept_words: &dyn Fn(&str) -> Option<String>,
     names: &dyn Fn(&str) -> Option<String>,
     when: &dyn Fn(i64) -> String,
     query: &str,
 ) -> ListPage {
     let q = query.trim().to_lowercase();
-    let items = messages
+    let found = |who: &str, words: &str, number: &str| {
+        q.is_empty()
+            || who.to_lowercase().contains(&q)
+            || words.to_lowercase().contains(&q)
+            || (!talk::numbers::digits(&q).is_empty()
+                && talk::numbers::digits(number).contains(&talk::numbers::digits(&q)))
+    };
+    let mut items: Vec<(i64, Item)> = messages
         .iter()
         .filter_map(|m| {
             let who = if m.number.is_empty() {
@@ -279,12 +358,7 @@ pub fn voicemail(
             } else {
                 String::new()
             };
-            if !q.is_empty()
-                && !who.to_lowercase().contains(&q)
-                && !words.to_lowercase().contains(&q)
-                && (talk::numbers::digits(&q).is_empty()
-                    || !talk::numbers::digits(&m.number).contains(&talk::numbers::digits(&q)))
-            {
+            if !found(&who, &words, &m.number) {
                 return None;
             }
             let mut actions = vec![act("talk_play", &format!("vm_play:{}", m.id))];
@@ -297,7 +371,7 @@ pub fn voicemail(
                 actions.resize(3, (String::new(), String::new()));
                 actions.push(act("talk_turn_into_words", &format!("vm_words:{}", m.id)));
             }
-            Some(Item {
+            let item = Item {
                 tap: format!("vm_play:{}", m.id),
                 title: who.clone(),
                 line: format!("{} · {}", when(m.date), length(m.duration)),
@@ -308,9 +382,53 @@ pub fn voicemail(
                 actions,
                 danger_last: true,
                 ..Item::default()
-            })
+            };
+            Some((m.date, item))
         })
         .collect();
+    // the carrier's notices (Declan, 25 Dec: no visual voicemail, only a text): who, when, and Call voicemail
+    for n in notices {
+        let caller = &n.notice.caller;
+        let who = if caller.is_empty() {
+            w("talk_voicemail_unknown")
+        } else {
+            names(caller).unwrap_or_else(|| talk::numbers::format_au(caller))
+        };
+        if !found(&who, "", caller) {
+            continue;
+        }
+        let listen = if n.notice.listen.is_empty() {
+            voicemail_number
+        } else {
+            n.notice.listen.as_str()
+        };
+        let mut actions = Vec::new();
+        let said = match n.notice.kind {
+            talk::notices::Kind::Voicemail => {
+                if !listen.is_empty() {
+                    actions.push(act("talk_call_voicemail", &format!("call:{listen}")));
+                }
+                w("talk_notice_voicemail")
+            }
+            talk::notices::Kind::Missed => w("talk_notice_missed"),
+        };
+        if !caller.is_empty() {
+            actions.push(act("talk_call_back", &format!("call:{caller}")));
+        }
+        let item = Item {
+            tap: format!("thread:{}", n.thread),
+            title: who.clone(),
+            line: format!("{} · {said}", when(n.date)),
+            person: who,
+            number: caller.clone(),
+            unread: !n.read,
+            actions,
+            ..Item::default()
+        };
+        items.push((n.date, item));
+    }
+    items.sort_by_key(|(at, _)| std::cmp::Reverse(*at));
+    let items = items.into_iter().map(|(_, i)| i).collect();
     let number = talk::numbers::format_au(voicemail_number);
     ListPage {
         kind: kind::VOICEMAIL.into(),
@@ -365,7 +483,7 @@ pub fn call_details(
             }
             s.push(match &can.contact {
                 Some(lookup) => shortcut("talk_contact", "person", &format!("contact:{lookup}")),
-                None => shortcut("talk_add", "plus", &format!("add_contact:{number}")),
+                None => shortcut("talk_add_contact", "plus", &format!("add_contact:{number}")),
             });
             s
         },
@@ -415,6 +533,8 @@ pub fn call_details(
             title: w(call_kind_word(c.kind)),
             line: call_line(&when(c.start), c.duration),
             note: note(&c.id, c.start).unwrap_or_default(),
+            // a missed call in red, as on Calls (0.24.8)
+            danger: c.kind == 3,
             ..Item::default()
         })
         .collect();
@@ -513,14 +633,11 @@ pub fn blocked_words(words: &[String]) -> ListPage {
     }
 }
 
-/// A call's time on its page, and how long it lasted when it was answered (design 1.0.0 §3: "Today 3:32 pm · 2:05",
-/// from Android's call log; a call no one answered has no length).
+/// A call's time on its page, and how long it lasted when it was answered (design 1.0.0 §3; in words since 0.24.8:
+/// "Today 3:32 pm · 2 min 5 s", from Android's call log; a call no one answered has no length).
 pub fn call_line(when: &str, duration: i64) -> String {
     if duration > 0 {
-        format!(
-            "{when} · {}",
-            talk::callbar::running(duration.saturating_mul(1000))
-        )
+        format!("{when} · {}", length(duration))
     } else {
         when.to_string()
     }
@@ -628,27 +745,67 @@ pub fn archived(
     }
 }
 
-/// Conversation details: the people (each with Call and Block), mute, archive (handover §5.16).
-#[allow(clippy::too_many_arguments)]
+/// What conversation details shows besides the people (0.24.8).
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct ConversationCan {
+    /// Muted until (ms; `i64::MAX`: until it's turned back on), or not muted.
+    pub muted_until: Option<i64>,
+    /// Archived.
+    pub archived: bool,
+    /// Pinned to the top of Messages.
+    pub pinned: bool,
+    /// The one number in it was reported as a scam here.
+    pub reported: bool,
+    /// The app makes calls (Call on the card).
+    pub calls: bool,
+    /// How many of its texts are scheduled.
+    pub scheduled: usize,
+    /// The one person's contact (their lookup key), when they're someone's.
+    pub contact: Option<String>,
+}
+
+/// Conversation details (handover §5.16; 0.24.8, Declan, 25 Dec: "buttons are all over the place"): a card like a
+/// contact's (the picture, the name, the number, Call and Contact or Add a contact), then the rows in groups. A group
+/// chat lists its people first, each with Call and Block.
 pub fn conversation_details(
     c: &Conversation,
     names: &dyn Fn(&str) -> Option<String>,
-    muted_until: Option<i64>,
-    is_archived: bool,
     blocked: &dyn Fn(&str) -> bool,
-    calls: bool,
     when: &dyn Fn(i64) -> String,
-    scheduled: usize,
+    can: &ConversationCan,
 ) -> ListPage {
-    let mut items: Vec<Item> = c
+    let shown = |n: &str| names(n).unwrap_or_else(|| talk::numbers::format_au(n));
+    let title = c
         .numbers
         .iter()
-        .enumerate()
-        .map(|(i, n)| {
+        .map(|n| shown(n.as_str()))
+        .collect::<Vec<_>>()
+        .join(", ");
+    let first = c.numbers.first().cloned().unwrap_or_default();
+    let mut items = Vec::new();
+    let card = if let [n] = c.numbers.as_slice() {
+        let mut shortcuts = Vec::new();
+        if can.calls {
+            shortcuts.push(shortcut("talk_call", "call", &format!("call:{n}")));
+        }
+        shortcuts.push(match &can.contact {
+            Some(lookup) => shortcut("talk_contact", "person", &format!("contact:{lookup}")),
+            None => shortcut("talk_add_contact", "plus", &format!("add_contact:{n}")),
+        });
+        let mut line = talk::numbers::format_au(n);
+        if line == title {
+            line.clear();
+        }
+        Card {
+            line,
+            shortcuts,
+            ..Card::default()
+        }
+    } else {
+        for (i, n) in c.numbers.iter().enumerate() {
             let name = names(n);
-            let title = name.clone().unwrap_or_else(|| talk::numbers::format_au(n));
             let mut actions = Vec::new();
-            if calls {
+            if can.calls {
                 actions.push(act("talk_call", &format!("call:{n}")));
             }
             if name.is_none() {
@@ -659,7 +816,8 @@ pub fn conversation_details(
             } else {
                 act("talk_block", &format!("block:{n}"))
             });
-            Item {
+            let title = name.unwrap_or_else(|| talk::numbers::format_au(n));
+            items.push(Item {
                 head: if i == 0 {
                     w("talk_people")
                 } else {
@@ -670,56 +828,97 @@ pub fn conversation_details(
                 person: title,
                 number: n.clone(),
                 actions,
-                danger_last: true,
                 ..Item::default()
-            }
-        })
-        .collect();
-    let muted = match muted_until {
-        Some(t) if t == i64::MAX => w("talk_muted_until_unmuted"),
-        Some(t) => fill("talk_muted_until", &[&when(t)]),
-        None => w("talk_not_muted"),
+            });
+        }
+        Card {
+            line: fill("talk_group_count", &[&c.numbers.len().to_string()]),
+            ..Card::default()
+        }
     };
-    // 0.20.4's MessageExtras.askMute: 1, 2, 6, 12 or 24 hours or until turned back on; or unmute, if it's muted
-    let mute_actions = vec![if muted_until.is_some() {
-        act("talk_unmute", &format!("mute:{}:0", c.thread))
-    } else {
-        act("talk_mute_for", &format!("mute_ask:{}", c.thread))
-    }];
+    let t = c.thread;
+    // one row for notifications, its words saying how they are: a tap turns them back on, or asks for how long
+    let (muted, tap) = match can.muted_until {
+        Some(at) if at == i64::MAX => (w("talk_muted_until_unmuted"), format!("mute:{t}:0")),
+        Some(at) => (fill("talk_muted_until", &[&when(at)]), format!("mute:{t}:0")),
+        None => (w("talk_notifications_on"), format!("mute_ask:{t}")),
+    };
     items.push(Item {
-        head: w("talk_notifications"),
-        title: w("talk_mute"),
+        head: w("talk_this_conversation"),
+        title: w("talk_notifications"),
         line: muted,
-        actions: mute_actions,
-        ..Item::default()
-    });
-    items.push(Item {
-        title: w(if is_archived {
-            "talk_unarchive"
-        } else {
-            "talk_archive"
-        }),
-        tap: format!(
-            "{}:{}",
-            if is_archived { "unarchive" } else { "archive" },
-            c.thread
-        ),
+        tap,
         ..Item::default()
     });
     items.push(Item {
         title: w("talk_scheduled"),
-        line: if scheduled == 0 {
+        line: if can.scheduled == 0 {
             w("talk_scheduled_line_none")
         } else {
-            fill("talk_scheduled_line", &[&scheduled.to_string()])
+            fill("talk_scheduled_line", &[&can.scheduled.to_string()])
         },
-        tap: format!("scheduled:{}", c.thread),
+        tap: format!("scheduled:{t}"),
         ..Item::default()
     });
+    let (pin, pin_tap) = if can.pinned {
+        ("talk_unpin_conversation", "unpin_conv")
+    } else {
+        ("talk_pin_conversation", "pin_conv")
+    };
+    items.push(Item {
+        title: w(pin),
+        tap: format!("{pin_tap}:{t}"),
+        ..Item::default()
+    });
+    let (archive, archive_tap) = if can.archived {
+        ("talk_unarchive", "unarchive")
+    } else {
+        ("talk_archive", "archive")
+    };
+    items.push(Item {
+        title: w(archive),
+        tap: format!("{archive_tap}:{t}"),
+        ..Item::default()
+    });
+    // blocking, the scam report and the delete together, the delete in red and last
+    let mut last = Vec::new();
+    if let [n] = c.numbers.as_slice() {
+        last.push(if blocked(n) {
+            ("talk_unblock_number", format!("unblock:{n}"))
+        } else {
+            ("talk_block_number", format!("block:{n}"))
+        });
+        last.push(if can.reported {
+            ("talk_not_a_scam", format!("not_scam:{n}"))
+        } else {
+            ("talk_is_a_scam", format!("scam:{n}"))
+        });
+    }
+    last.push(("talk_delete_conversation", format!("delete_conv:{t}")));
+    let count = last.len();
+    for (i, (word, tap)) in last.into_iter().enumerate() {
+        items.push(Item {
+            head: if i == 0 {
+                w("talk_block_or_delete")
+            } else {
+                String::new()
+            },
+            title: w(word),
+            tap,
+            danger: i + 1 == count,
+            ..Item::default()
+        });
+    }
     ListPage {
         kind: kind::CONVERSATION.into(),
         title: w("talk_conversation_details"),
         items,
+        card: Some(Card {
+            name: title.clone(),
+            person: title,
+            number: first,
+            ..card
+        }),
         ..ListPage::default()
     }
 }
@@ -958,7 +1157,11 @@ pub fn vcard(contacts: &[Contact]) -> ListPage {
     ListPage {
         kind: kind::VCARD.into(),
         title: w("talk_contact_file"),
-        header: fill("talk_contacts_in_file", &[&contacts.len().to_string()]),
+        header: if contacts.len() == 1 {
+            w("talk_contact_in_file")
+        } else {
+            fill("talk_contacts_in_file", &[&contacts.len().to_string()])
+        },
         header_action: (!contacts.is_empty()).then(|| act("talk_add_all", "vcard_add_all")),
         empty: w("talk_vcard_none"),
         items: contacts
@@ -1195,6 +1398,18 @@ pub fn quick_replies_text(replies: &[String]) -> String {
     Value::Array(replies.iter().map(|r| Value::String(r.clone())).collect()).to_string()
 }
 
+/// A moment said mid-sentence: "Today 3:00 pm" as "today 3:00 pm", so "Sends today 3:00 pm" (0.24.8, the look audit:
+/// a capital T mid-sentence). Dates keep their capitals.
+pub fn mid_sentence(when: &str) -> String {
+    for key in ["talk_today", "talk_yesterday"] {
+        let day = w(key);
+        if let Some(rest) = when.strip_prefix(day.as_str()) {
+            return format!("{}{rest}", day.to_lowercase());
+        }
+    }
+    when.to_string()
+}
+
 /// Scheduled texts for a conversation (handover §5.5): each with Change the time, Send now, Cancel and Change the
 /// words; the box below writes a new one (then the date and time are picked).
 pub fn scheduled(list: &[crate::scheduled::Scheduled], when: &dyn Fn(i64) -> String) -> ListPage {
@@ -1210,7 +1425,7 @@ pub fn scheduled(list: &[crate::scheduled::Scheduled], when: &dyn Fn(i64) -> Str
             .iter()
             .map(|s| Item {
                 title: s.body.clone(),
-                line: fill("talk_sends_at", &[&when(s.at)]),
+                line: fill("talk_sends_at", &[&mid_sentence(&when(s.at))]),
                 actions: vec![
                     act("talk_change_time", &format!("sched_time:{}", s.id)),
                     act("talk_send_now", &format!("sched_now:{}", s.id)),
@@ -1247,6 +1462,8 @@ pub fn duplicates(
         title: w("talk_find_duplicates"),
         header: if groups.is_empty() {
             String::new()
+        } else if groups.len() == 1 {
+            w("talk_duplicate_found")
         } else {
             fill("talk_duplicates_found", &[&groups.len().to_string()])
         },
@@ -1490,14 +1707,49 @@ pub fn muted(
     }
 }
 
+/// The quick replies in at most two rows that fit `room` (logical pixels across, inside the margins): each row's
+/// replies by their place, and whether some didn't fit (they're under More, the last chip of the second row). Widths
+/// are a little generous (9 px a letter, the chip's 28 px of padding, 8 px between), so a chip is never cut by the
+/// screen's edge (0.24.8, the look audit).
+pub fn reply_rows(replies: &[String], room: f32) -> (Vec<usize>, Vec<usize>, bool) {
+    let chip = |s: &str| s.chars().count() as f32 * 9.0 + 28.0;
+    let fits = |row: &[usize], extra: f32| {
+        let used: f32 = row
+            .iter()
+            .filter_map(|i| replies.get(*i))
+            .map(|r| chip(r) + 8.0)
+            .sum();
+        used + extra <= room
+    };
+    let mut one = Vec::new();
+    let mut two = Vec::new();
+    let mut left = false;
+    for (i, r) in replies.iter().enumerate() {
+        if two.is_empty() && fits(&one, chip(r)) {
+            one.push(i);
+        } else if fits(&two, chip(r)) {
+            two.push(i);
+        } else {
+            left = true;
+            break;
+        }
+    }
+    if left {
+        // room for More at the end of the second row
+        let more = chip(&w("talk_more"));
+        while !fits(&two, more) && two.pop().is_some() {}
+    }
+    (one, two, left)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
 
     #[test]
     fn a_calls_page_shows_how_long_each_call_lasted() {
-        assert_eq!(call_line("Today 3:32 pm", 125), "Today 3:32 pm · 2:05");
-        assert_eq!(call_line("Today 3:32 pm", 3725), "Today 3:32 pm · 1:02:05");
+        assert_eq!(call_line("Today 3:32 pm", 125), "Today 3:32 pm · 2 min 5 s");
+        assert_eq!(call_line("Today 3:32 pm", 3725), "Today 3:32 pm · 1 h 2 min");
         assert_eq!(call_line("18 Dec 6:40 pm", 0), "18 Dec 6:40 pm");
         use talk::calls::Row as CallRow;
         let g = Group {
@@ -1523,7 +1775,9 @@ mod tests {
         let when = |_: i64| "Today".to_string();
         let p = call_details(&g, "Sam", &none, &when, &DetailsCan::default());
         let lines: Vec<&str> = p.items.iter().map(|i| i.line.as_str()).collect();
-        assert_eq!(lines, ["Today · 2:05", "Today"]);
+        assert_eq!(lines, ["Today · 2 min 5 s", "Today"]);
+        let red: Vec<bool> = p.items.iter().map(|i| i.danger).collect();
+        assert_eq!(red, [false, true], "the missed call in red");
     }
 
     #[test]
@@ -1642,9 +1896,9 @@ mod tests {
         assert_eq!(m[0].id, "7");
         assert!(m[0].has_audio && !m[0].read);
         let names = |_: &str| Some("Jess".to_string());
-        let page = voicemail("101", "Telstra", &m, &|_| None, &names, &when, "");
+        let page = voicemail("101", "Telstra", &m, &[], &|_| None, &names, &when, "");
         assert_eq!(page.header, "101 · Telstra");
-        assert_eq!(page.items[0].line, "at 1000 · 1:05");
+        assert_eq!(page.items[0].line, "at 1000 · 1 min 5 s");
         assert_eq!(page.items[0].note, "Call me back");
         assert!(page.items[0].unread);
         assert_eq!(page.items[0].actions[1].1, "call:0412345678");
@@ -1652,21 +1906,213 @@ mod tests {
         // a message without words offers Turn into words; one 0.20.4 turned into words shows them
         let mut bare = m.clone();
         bare[0].transcription.clear();
-        let page = voicemail("101", "", &bare, &|_| None, &names, &when, "");
+        let page = voicemail("101", "", &bare, &[], &|_| None, &names, &when, "");
         assert_eq!(page.items[0].actions[3].1, "vm_words:7");
         let kept = |_: &str| Some("Ring me".to_string());
-        let page = voicemail("101", "", &bare, &kept, &names, &when, "");
+        let page = voicemail("101", "", &bare, &[], &kept, &names, &when, "");
         assert!(page.items[0].note.starts_with("Ring me"));
         assert_eq!(page.items[0].actions.len(), 3);
-        assert!(voicemail("101", "", &m, &|_| None, &names, &when, "pizza")
+        assert!(voicemail("101", "", &m, &[], &|_| None, &names, &when, "pizza")
             .items
             .is_empty());
         assert_eq!(
-            voicemail("101", "", &m, &|_| None, &names, &when, "back")
+            voicemail("101", "", &m, &[], &|_| None, &names, &when, "back")
                 .items
                 .len(),
             1
         );
+    }
+
+    #[test]
+    fn quick_replies_fit_two_rows_and_the_rest_go_under_more() {
+        let r: Vec<String> = "Yes|No|On my way|Call you later|Running late"
+            .split('|')
+            .map(String::from)
+            .collect();
+        // all on one row when there's room
+        assert_eq!(reply_rows(&r, 1000.0), (vec![0, 1, 2, 3, 4], vec![], false));
+        // "Yes" 55, "No" 46, "On my way" 109, "Call you later" 154, "Running late" 136 (and 8 between)
+        let (one, two, more) = reply_rows(&r, 300.0);
+        assert_eq!(one, [0, 1, 2]);
+        assert_eq!(two, [3, 4]);
+        assert!(!more);
+        // too narrow for two rows: the second row keeps room for More (64 wide)
+        let (one, two, more) = reply_rows(&r, 220.0);
+        assert_eq!(one, [0, 1]);
+        assert_eq!(two, [2]);
+        assert!(more);
+        let (one, two, more) = reply_rows(&r, 160.0);
+        assert_eq!(one, [0, 1]);
+        assert!(two.is_empty());
+        assert!(more);
+    }
+
+    #[test]
+    fn a_moment_mid_sentence_has_no_capital_day() {
+        assert_eq!(mid_sentence("Today 3:00 pm"), "today 3:00 pm");
+        assert_eq!(mid_sentence("Yesterday 9:15 am"), "yesterday 9:15 am");
+        assert_eq!(mid_sentence("Mon 28 Dec 3:00 pm"), "Mon 28 Dec 3:00 pm");
+    }
+
+    #[test]
+    fn lengths_read_as_words() {
+        assert_eq!(length(45), "45 s");
+        assert_eq!(length(65), "1 min 5 s");
+        assert_eq!(length(240), "4 min");
+        assert_eq!(length(2 * 3600 + 18 * 60 + 19), "2 h 18 min");
+        assert_eq!(length(3600), "1 h");
+        assert_eq!(length(-5), "0 s");
+    }
+
+    fn notice_row(id: i64, body: &str, date: i64, read: i64) -> plenty_shell::rows::Row {
+        let mut r = plenty_shell::rows::Row::new();
+        for (k, v) in [
+            ("_id", json!(id)),
+            ("thread_id", json!(40 + id)),
+            ("body", json!(body)),
+            ("date", json!(date)),
+            ("read", json!(read)),
+        ] {
+            r.insert(k.into(), v);
+        }
+        r
+    }
+
+    #[test]
+    fn the_carriers_notices_are_listed_with_the_voicemail() {
+        // made-up numbers; 25 December 2026 15:20 in Sydney (UTC+11) when the text came
+        let came = 1_798_156_800_000 + 4 * 3_600_000 + 20 * 60_000;
+        let left = [
+            "You have a new voicemail from 0491 570 156.",
+            " Message was left on 25/12/2026 at 3:18 PM. Call 101 to listen.",
+        ]
+        .concat();
+        let rows = [
+            notice_row(1, &left, came, 0),
+            notice_row(2, "See you at 6", came, 0),
+            notice_row(3, "You missed a call from 0491 570 157.", came - 60_000, 1),
+        ];
+        let sydney = |_: i64| 11 * 3_600_000;
+        let ns = notices_from_rows(&rows, &sydney);
+        assert_eq!(ns.len(), 2, "an ordinary text isn't a notice");
+        // the call's own time from the notice: 3:18 pm Sydney, two minutes before the text came
+        assert_eq!(ns[0].date, came - 2 * 60_000);
+        assert_eq!(ns[1].date, came - 60_000, "no time: when it came");
+        let names = |n: &str| (n == "0491 570 156").then(|| "Alex".to_string());
+        let page = voicemail("", "", &[], &ns, &|_| None, &names, &when, "");
+        assert_eq!(page.items.len(), 2);
+        // the missed call is the newer
+        let vm = &page.items[1];
+        assert_eq!(vm.title, "Alex");
+        assert!(vm.unread);
+        assert_eq!(vm.tap, "thread:41");
+        let acts: Vec<&str> = vm.actions.iter().map(|a| a.1.as_str()).collect();
+        assert_eq!(acts, ["call:101", "call:0491 570 156"]);
+        assert!(vm.line.ends_with(&w("talk_notice_voicemail")));
+        let missed = &page.items[0];
+        assert_eq!(missed.title, "0491 570 157");
+        assert!(!missed.unread);
+        assert!(missed.line.ends_with(&w("talk_notice_missed")));
+        let acts: Vec<&str> = missed.actions.iter().map(|a| a.1.as_str()).collect();
+        assert_eq!(acts, ["call:0491 570 157"]);
+        // newest first with the phone's own messages, and found by a search for the name
+        let m = [Voicemail {
+            id: "9".into(),
+            number: "0491570158".into(),
+            date: came - 30_000,
+            has_audio: true,
+            ..Voicemail::default()
+        }];
+        let page = voicemail("101", "", &m, &ns, &|_| None, &names, &when, "");
+        let taps: Vec<&str> = page.items.iter().map(|i| i.tap.as_str()).collect();
+        assert_eq!(taps, ["vm_play:9", "thread:43", "thread:41"]);
+        let page = voicemail("101", "", &m, &ns, &|_| None, &names, &when, "alex");
+        assert_eq!(page.items.len(), 1);
+        // the query asks only for texts that came in with a notice's words
+        let q = notices_query().to_json();
+        assert!(q.contains("type = 1 AND (body LIKE ?"), "{q}");
+        assert!(q.contains("%voicemail%"), "{q}");
+    }
+
+    #[test]
+    fn conversation_details_is_a_card_then_its_rows_in_groups() {
+        let c = Conversation {
+            thread: 12,
+            numbers: vec!["0491570156".into()],
+            ..Conversation::default()
+        };
+        let none = |_: &str| None;
+        let open = |_: &str| false;
+        let can = ConversationCan {
+            calls: true,
+            scheduled: 2,
+            ..ConversationCan::default()
+        };
+        let p = conversation_details(&c, &none, &open, &when, &can);
+        let card = p.card.clone().unwrap_or_default();
+        assert_eq!(card.name, "0491 570 156");
+        assert!(card.line.is_empty(), "the number isn't said twice");
+        let shortcuts: Vec<&str> = card.shortcuts.iter().map(|s| s.act.as_str()).collect();
+        assert_eq!(shortcuts, ["call:0491570156", "add_contact:0491570156"]);
+        let taps: Vec<&str> = p.items.iter().map(|i| i.tap.as_str()).collect();
+        assert_eq!(
+            taps,
+            [
+                "mute_ask:12",
+                "scheduled:12",
+                "pin_conv:12",
+                "archive:12",
+                "block:0491570156",
+                "scam:0491570156",
+                "delete_conv:12"
+            ]
+        );
+        let heads: Vec<&str> = p.items.iter().map(|i| i.head.as_str()).collect();
+        assert_eq!(heads[0], w("talk_this_conversation"));
+        assert_eq!(heads[4], w("talk_block_or_delete"));
+        assert!(heads.iter().filter(|h| !h.is_empty()).count() == 2);
+        assert!(p.items.iter().all(|i| i.actions.is_empty()), "no buttons");
+        assert!(p.items.last().is_some_and(|i| i.danger), "Delete is red");
+        assert_eq!(p.items.iter().filter(|i| i.danger).count(), 1);
+        assert_eq!(p.items[0].line, w("talk_notifications_on"));
+        // known, muted, pinned, archived, blocked and reported: each says so and undoes it
+        let names = |_: &str| Some("Alex".to_string());
+        let shut = |_: &str| true;
+        let can = ConversationCan {
+            muted_until: Some(i64::MAX),
+            archived: true,
+            pinned: true,
+            reported: true,
+            contact: Some("k9".into()),
+            ..ConversationCan::default()
+        };
+        let p = conversation_details(&c, &names, &shut, &when, &can);
+        let card = p.card.clone().unwrap_or_default();
+        assert_eq!(card.line, "0491 570 156");
+        let shortcuts: Vec<&str> = card.shortcuts.iter().map(|s| s.act.as_str()).collect();
+        assert_eq!(shortcuts, ["contact:k9"]);
+        let taps: Vec<&str> = p.items.iter().map(|i| i.tap.as_str()).collect();
+        for want in [
+            "mute:12:0",
+            "unpin_conv:12",
+            "unarchive:12",
+            "unblock:0491570156",
+            "not_scam:0491570156",
+        ] {
+            assert!(taps.contains(&want), "{want}");
+        }
+        // a group chat: its people first, each with its buttons, and no scam row
+        let g = Conversation {
+            thread: 13,
+            numbers: vec!["0491570157".into(), "0491570158".into()],
+            ..Conversation::default()
+        };
+        let p = conversation_details(&g, &none, &open, &when, &ConversationCan::default());
+        let card = p.card.clone().unwrap_or_default();
+        assert_eq!(card.line, fill("talk_group_count", &["2"]));
+        assert_eq!(p.items[0].head, w("talk_people"));
+        assert_eq!(p.items[0].actions.len(), 2);
+        assert!(!p.items.iter().any(|i| i.tap.starts_with("scam:")));
     }
 
     #[test]

@@ -795,7 +795,11 @@ fn transfer_action(
             let mut own = Vec::new();
             let bin = talk_logic::bin::entries(&u.k, phone.now()).len();
             if bin > 0 {
-                own.push(talk_logic::fill("talk_stored_bin", &[&bin.to_string()]));
+                own.push(if bin == 1 {
+                    talk_logic::w("talk_stored_bin_one")
+                } else {
+                    talk_logic::fill("talk_stored_bin", &[&bin.to_string()])
+                });
             }
             own.push(talk_logic::w("talk_stored_android"));
             let (title, body) = plenty_ui::transfer::whats_stored(phone.app_dir().as_deref(), &own);
@@ -999,14 +1003,24 @@ pub(crate) fn delete_conversation(win: &TalkWindow, phone: &dyn AppPhone, u: &mu
 
 /// Deletes one conversation (each text to the bin first when it's on), without drawing anything: whether it went.
 pub(crate) fn delete_conversation_quiet(phone: &dyn AppPhone, u: &mut Ui, thread: i64) -> bool {
-    if u.k.on("use_recycle_bin") {
+    delete_conversation_in(phone, &u.k, u.k.on("use_recycle_bin"), thread)
+}
+
+/// Deletes a conversation with `k`'s bin (any thread: the bulk delete's own store, 0.24.8).
+pub(crate) fn delete_conversation_in(
+    phone: &dyn AppPhone,
+    k: &talk_logic::kept::Kept,
+    use_bin: bool,
+    thread: i64,
+) -> bool {
+    if use_bin {
         let texts = phone
             .query(&talk_logic::rows::thread_texts_query(thread))
             .map(|r| talk_logic::rows::texts_from_rows(&r))
             .unwrap_or_default();
         for t in &texts {
             let _ = bin::put(
-                &u.k,
+                k,
                 bin::kind::TEXT,
                 &t.id.to_string(),
                 &t.body.chars().take(60).collect::<String>(),

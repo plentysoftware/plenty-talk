@@ -50,10 +50,13 @@ pub(crate) fn when_words(phone: &dyn AppPhone, at: i64) -> String {
 }
 
 fn show(win: &TalkWindow, u: &mut Ui, page: ListPage) {
+    // each heading starts a card of rows, which ends before the next heading (0.24.8)
+    let heads: Vec<bool> = page.items.iter().map(|it| !it.head.is_empty()).collect();
     let items: Vec<ItemLine> = page
         .items
         .iter()
-        .map(|it| {
+        .enumerate()
+        .map(|(i, it)| {
             let (initial, colour, ink) = crate::person_line(u, &it.number, &it.person);
             let a = |i: usize| -> SharedString {
                 it.actions
@@ -77,6 +80,9 @@ fn show(win: &TalkWindow, u: &mut Ui, page: ListPage) {
                 a3: a(2),
                 a4: a(3),
                 danger_last: it.danger_last,
+                danger: it.danger,
+                first: i == 0 || heads.get(i).copied().unwrap_or(false),
+                last: heads.get(i + 1).copied().unwrap_or(true),
             }
         })
         .collect();
@@ -222,6 +228,22 @@ pub(crate) fn delete_lines(
     if ids.is_empty() {
         return false;
     }
+    // thousands (Clear call history, Select all): off the screen's thread, in batches, saying how far it's got (0.24.8)
+    if ids.len() > talk_logic::bulk::CHUNK {
+        let calls: Vec<crate::bulk::GoneCall> = lines
+            .iter()
+            .filter_map(|i| u.lines.get(*i))
+            .flat_map(|g| g.calls.iter())
+            .map(|c| {
+                let title = u
+                    .name_for(&c.number)
+                    .unwrap_or_else(|| talk::numbers::format_au(&c.number));
+                crate::bulk::GoneCall::of(c, title)
+            })
+            .collect();
+        crate::bulk::delete_calls(phone, u, calls);
+        return true;
+    }
     // to the bin first when it's on (0.20.4: deleted calls wait 30 days)
     let mut binned = Vec::new();
     if u.k.on("use_recycle_bin") {
@@ -255,7 +277,7 @@ pub(crate) fn delete_lines(
     }
     crate::load_calls(phone, u);
     win.set_undo_label(SharedString::new());
-    win.set_message(fill("talk_calls_deleted", &[&ids.len().to_string()]).into());
+    win.set_message(talk_logic::bulk::calls_deleted(ids.len()).into());
     true
 }
 
@@ -296,10 +318,17 @@ pub(crate) fn refresh(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, which:
                 u.k.get("plenty_voicemail", id)
                     .and_then(|v| v.as_str().map(str::to_string))
             };
+            // the carrier's voicemail and missed-call texts (0.24.8), where there's no visual voicemail
+            let offset = |at: i64| phone.offset(at);
+            let notices = phone
+                .query(&lists::notices_query())
+                .map(|r| lists::notices_from_rows(&r, &offset))
+                .unwrap_or_default();
             lists::voicemail(
                 &phone.voicemail(),
                 &phone.carrier(),
                 &msgs,
+                &notices,
                 &kept,
                 &names,
                 &when(phone),
@@ -379,51 +408,26 @@ pub(crate) fn refresh(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, which:
             let blocked = phone.blocked().unwrap_or_default();
             let is_blocked = |n: &str| blocked.iter().any(|b| talk::numbers::same(b, n));
             let waiting = talk_logic::scheduled::for_conversation(&u.k, c.thread, &c.numbers).len();
-            let mut page = lists::conversation_details(
-                &c,
-                &names,
-                muted,
-                archived(u).contains(&c.thread),
-                &is_blocked,
-                u.f.calls(),
-                &when(phone),
-                waiting,
-            );
-            // 0.20.4's pin to the top of Messages
-            let pinned = talk_logic::pages::pinned_conversations(&u.k).contains(&c.thread);
-            page.items.push(lists::Item {
-                title: tw(if pinned {
-                    "talk_unpin_conversation"
-                } else {
-                    "talk_pin_conversation"
-                }),
-                tap: format!(
-                    "{}:{}",
-                    if pinned { "unpin_conv" } else { "pin_conv" },
-                    c.thread
-                ),
-                ..lists::Item::default()
-            });
-            page.items.push(lists::Item {
-                title: tw("talk_delete_conversation"),
-                tap: format!("delete_conv:{}", c.thread),
-                ..lists::Item::default()
-            });
-            // and This is a scam for someone texting on their own
-            if let [n] = c.numbers.as_slice() {
-                let d = talk::numbers::digits(n);
-                let reported = !d.is_empty() && u.k.scam_own().reported.contains(&d);
-                page.items.push(lists::Item {
-                    title: tw(if reported {
-                        "talk_not_a_scam"
-                    } else {
-                        "talk_is_a_scam"
-                    }),
-                    tap: format!("{}:{n}", if reported { "not_scam" } else { "scam" }),
-                    ..lists::Item::default()
-                });
-            }
-            page
+            // This is a scam and Contact for someone texting on their own
+            let (reported, contact) = match c.numbers.as_slice() {
+                [n] => {
+                    let d = talk::numbers::digits(n);
+                    let reported = !d.is_empty() && u.k.scam_own().reported.contains(&d);
+                    (reported, u.contact_for(n).map(|pc| pc.lookup.clone()))
+                }
+                _ => (false, None),
+            };
+            let can = lists::ConversationCan {
+                muted_until: muted,
+                archived: archived(u).contains(&c.thread),
+                // 0.20.4's pin to the top of Messages
+                pinned: talk_logic::pages::pinned_conversations(&u.k).contains(&c.thread),
+                reported,
+                calls: u.f.calls(),
+                scheduled: waiting,
+                contact,
+            };
+            lists::conversation_details(&c, &names, &is_blocked, &when(phone), &can)
         }
         kind::NEW_CONVERSATION => {
             lists::new_conversation(&u.contacts, &query, u.k.on("start_name_with_surname"))

@@ -117,7 +117,8 @@ pub fn all() -> Vec<Setting> {
         // (TD-02) and quick replies on or off (DA-04)
         s(MAIN, NICKNAME_FIRST, json!(true), All),
         s(MAIN, NAME_SHOWN, json!(NAME_FIRST), All),
-        s(MAIN, MESSAGE_PREVIEW, json!(PREVIEW_NONE), Texts),
+        // the first line since 0.24.8 (Declan, 25 Dec: the last message's first line under the name, as Fossify)
+        s(MAIN, MESSAGE_PREVIEW, json!(PREVIEW_FIRST), Texts),
         s(MAIN, QUICK_REPLIES_ON, json!(true), Texts),
     ]
 }
@@ -152,8 +153,8 @@ pub const NAME_MIDDLE: &str = "middle";
 pub const NAME_LAST: &str = "last";
 /// The whole name.
 pub const NAME_FULL: &str = "full";
-/// What the messages list shows of the last text (TD-02): [`PREVIEW_NONE`] (the default), [`PREVIEW_FIRST`] or
-/// [`PREVIEW_WHOLE`].
+/// What the messages list shows of the last text (TD-02): [`PREVIEW_NONE`], [`PREVIEW_FIRST`] (the default since
+/// 0.24.8, Standard 4.9.1 §0b.4 as changed on 25 Dec) or [`PREVIEW_WHOLE`].
 pub const MESSAGE_PREVIEW: &str = "talk_message_preview";
 /// Just who it's from.
 pub const PREVIEW_NONE: &str = "none";
@@ -245,10 +246,10 @@ mod tests {
         assert_eq!(default_of(BACKUP, "daily"), Some(json!(false)));
         assert_eq!(default_of(MAIN, SCAM_CHECK), Some(json!(true)));
         assert_eq!(default_of(MAIN, SCAM_BLOCK), Some(json!(false)));
-        // 0.24.0: nickname first, the first name, no preview, quick replies on
+        // 0.24.0: nickname first, the first name, quick replies on; 0.24.8: the first line as the preview
         assert_eq!(default_of(MAIN, NICKNAME_FIRST), Some(json!(true)));
         assert_eq!(default_of(MAIN, NAME_SHOWN), Some(json!("first")));
-        assert_eq!(default_of(MAIN, MESSAGE_PREVIEW), Some(json!("none")));
+        assert_eq!(default_of(MAIN, MESSAGE_PREVIEW), Some(json!("first")));
         assert_eq!(default_of(MAIN, QUICK_REPLIES_ON), Some(json!(true)));
         // no key twice
         let all = all();

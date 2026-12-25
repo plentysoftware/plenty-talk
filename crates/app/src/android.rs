@@ -521,6 +521,12 @@ impl AppPhone for Android {
     fn delete_calls(&self, ids: &[String]) -> bool {
         telecom::delete_calls(self.0, ids) >= 0
     }
+    fn work_later(&self, job: crate::Job) -> Option<crate::Job> {
+        let p: &'static ShellPhone = self.0;
+        // a thread of its own with a store of its own, as a backup's (0.24.8: thousands deleted at once)
+        std::thread::spawn(move || job(&Android(p), &kept(p)));
+        None
+    }
     fn delete_rows(&self, uri: &str, filter: &str, args: &[&str]) -> bool {
         rows::delete(self.0, uri, filter, args).is_some()
     }

@@ -912,14 +912,14 @@ fn lock_screen_row(k: &Kept) -> Row {
     }
 }
 
-/// Message preview (TD-02): None (the default), First line, Whole message.
+/// Message preview (TD-02): None, First line (the default since 0.24.8), Whole message.
 fn preview_row(k: &Kept) -> Row {
     use talk::settings::{MESSAGE_PREVIEW, PREVIEW_FIRST, PREVIEW_NONE, PREVIEW_WHOLE};
     let v = |s: &str| plenty_ui::settings::Value::Text(s.into());
     let now = k
         .get(MAIN, MESSAGE_PREVIEW)
         .and_then(|x| x.as_str().map(str::to_string))
-        .unwrap_or_else(|| PREVIEW_NONE.to_string());
+        .unwrap_or_else(|| PREVIEW_FIRST.to_string());
     Row::Choice {
         title: w("talk_message_preview"),
         info: Some(w("talk_message_preview_info")),

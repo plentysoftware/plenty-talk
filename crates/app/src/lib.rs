@@ -46,6 +46,7 @@ plenty_ui::choose_glue!(TalkWindow);
 
 #[cfg(target_os = "android")]
 mod backups;
+mod bulk;
 mod lists;
 mod menus;
 mod more;
@@ -64,6 +65,9 @@ pub type NamesThen = Box<dyn FnOnce(Vec<(String, Option<String>)>) + Send>;
 /// What a join answers, on another thread: the household's name and what's waiting in words, or the problem in
 /// words.
 pub type JoinAnswer = Box<dyn FnOnce(Result<(String, Option<String>), String>) + Send>;
+
+/// Work for a thread of its own (0.24.8: thousands deleted at once): it's handed the phone and a store of its own.
+pub type Job = Box<dyn FnOnce(&dyn AppPhone, &talk_logic::kept::Kept) + Send>;
 
 pub trait AppPhone {
     /// The package name (which of the four apps).
@@ -146,6 +150,11 @@ pub trait AppPhone {
     /// Deletes calls from the call log (only the default phone app may).
     fn delete_calls(&self, _ids: &[String]) -> bool {
         false
+    }
+    /// Runs `job` on a thread of its own, with a store of its own, never the screen's (0.24.8, Declan: Talk closed
+    /// deleting 2,500 contacts): `None` once it's taken. Here it's handed back, to be run at once.
+    fn work_later(&self, job: Job) -> Option<Job> {
+        Some(job)
     }
     /// Asks the carrier's voicemail app to fetch a voicemail's recording that isn't on the phone yet.
     fn fetch_voicemail(&self, _uri: &str) -> bool {
@@ -1855,6 +1864,7 @@ fn draw_tab(win: &TalkWindow, phone: &dyn AppPhone, u: &Ui) {
             win.set_search_hint(w("talk_search_calls").into());
             win.set_main_label(w("talk_dialpad").into());
             if !phone.holds(Role::Dialer) {
+                win.set_off_title(w("talk_phone_off_title").into());
                 win.set_off_card(fill("talk_phone_off", &[app]).into());
                 win.set_off_button(fill("talk_use_for_calls", &[app]).into());
             }
@@ -1923,6 +1933,7 @@ fn draw_tab(win: &TalkWindow, phone: &dyn AppPhone, u: &Ui) {
             win.set_search_hint(w("talk_search_messages").into());
             win.set_main_label(w("talk_start_conversation").into());
             if !phone.holds(Role::Sms) {
+                win.set_off_title(w("talk_texting_off_title").into());
                 win.set_off_card(fill("talk_texting_off", &[app]).into());
                 win.set_off_button(fill("talk_use_for_texts", &[app]).into());
             }
@@ -1941,7 +1952,7 @@ fn draw_tab(win: &TalkWindow, phone: &dyn AppPhone, u: &Ui) {
             }
             if !archived.is_empty() {
                 win.set_archive_label(
-                    fill("talk_archive_count", &[&archived.len().to_string()]).into(),
+                    fill("talk_archived_row", &[&archived.len().to_string()]).into(),
                 );
             }
             let cc = phone.country_code();
@@ -1972,6 +1983,7 @@ fn draw_tab(win: &TalkWindow, phone: &dyn AppPhone, u: &Ui) {
             win.set_main_label(w("talk_add_contact").into());
             // without Android's contacts permission the list can only be empty: say so, with the one button that asks
             if !phone.has_permission(READ_CONTACTS) {
+                win.set_off_title(w("talk_contacts_off_title").into());
                 win.set_off_card(fill("talk_contacts_off", &[app]).into());
                 win.set_off_button(w("talk_allow_contacts").into());
             }
@@ -2402,6 +2414,7 @@ fn contact_indexes_in(u: &Ui, v: &View) -> Vec<usize> {
 fn show_dialpad(win: &TalkWindow, u: &Ui) {
     win.set_dial_number(u.dial.clone().into());
     win.set_dial_hidden(u.k.on("hide_dialpad_numbers"));
+    win.set_dial_dots("\u{2022}".repeat(u.dial.chars().count()).into());
     let mut matches = Vec::new();
     if !u.dial.is_empty() {
         for c in &u.contacts {
@@ -2529,12 +2542,22 @@ fn open_conversation(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, c: Conv
             } else {
                 String::new()
             };
+            // the carrier's voicemail and missed-call notices say so by their time (0.24.8); what a voicemail says
+            // in words shows on the Voicemail page only, never here (Declan, 25 Dec)
+            let time = time_label(t.date, offset);
+            let time = match talk::notices::read(&t.body).filter(|_| t.kind == 1) {
+                Some(n) if n.kind == talk::notices::Kind::Voicemail => {
+                    format!("{time} · {}", w("talk_voicemail"))
+                }
+                Some(_) => format!("{time} · {}", w("talk_missed_call")),
+                None => time,
+            };
             Bubble {
                 has_picture: picture.is_some(),
                 picture: picture.unwrap_or_default(),
                 text: t.body.clone().into(),
                 mine: t.kind != 1,
-                time: time_label(t.date, offset).into(),
+                time: time.into(),
                 head: head.into(),
                 reactions: found
                     .on_message
@@ -2549,10 +2572,11 @@ fn open_conversation(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, c: Conv
         .collect();
     SCHEDULED_SHOWN.with(|v| *v.borrow_mut() = waiting.iter().map(|x| x.id).collect());
     for (i, x) in waiting.iter().enumerate() {
+        let at = talk_logic::lists::mid_sentence(&lists::when_words(phone, x.at));
         bubbles.push(Bubble {
             text: x.body.clone().into(),
             mine: true,
-            time: fill("talk_scheduled_for", &[&lists::when_words(phone, x.at)]).into(),
+            time: fill("talk_scheduled_for", &[&at]).into(),
             head: if i == 0 {
                 w("talk_scheduled").into()
             } else {
@@ -2621,10 +2645,29 @@ fn open_conversation(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, c: Conv
     if now_read {
         u.forget_built();
     }
+    // in at most two rows that fit, the rest under More (0.24.8); a window not drawn yet counts as a narrow phone's
+    let room = win.get_conv_room();
+    let room = if room < 200.0 { 328.0 } else { room };
+    let (one, two, more) = talk_logic::lists::reply_rows(&replies, room);
+    let place = |v: Vec<usize>| model(v.into_iter().map(|i| i as i32).collect());
+    win.set_replies_one(place(one));
+    win.set_replies_two(place(two));
+    win.set_replies_more(more);
     win.set_quick_replies(model(replies.into_iter().map(SharedString::from).collect()));
     win.set_draft_hint(w("talk_text_message").into());
     win.set_can_call(u.f.calls());
     win.set_can_text(u.f.texting());
+    // a number the scam check flags: a warning card above the texts, with Not a scam (0.24.8, the look audit)
+    let warning = match c.numbers.as_slice() {
+        [n] => {
+            let scam = talk_logic::answers::ScamCheck::new(&u.k);
+            let known = u.name_for(n).is_some();
+            let v = scam.verdict(&phone.country_code(), n, known);
+            talk_logic::answers::verdict_words(&v)
+        }
+        _ => String::new(),
+    };
+    win.set_conv_warning(warning.into());
     // a text being forwarded goes in the box of the conversation chosen for it
     if let Some(text) = u.more.forward.take() {
         win.set_draft(text.into());
@@ -4222,6 +4265,11 @@ pub fn run(win: &TalkWindow, phone: Rc<dyn AppPhone>, opened: Option<String>) {
         (TalkWindow::set_w_menu, "talk_more_options"),
         (TalkWindow::set_w_search, "talk_search_in_conversation"),
         (TalkWindow::set_w_text_number, "talk_text"),
+        (TalkWindow::set_w_nothing_matches, "talk_nothing_matches"),
+        (TalkWindow::set_w_scam_line, "talk_scam_card_line"),
+        (TalkWindow::set_w_more_replies, "talk_more"),
+        (TalkWindow::set_w_not_a_scam, "talk_not_a_scam"),
+        (TalkWindow::set_w_clear_search, "plenty_clear_search"),
     ] {
         set(win, w(key).into());
     }
@@ -4784,6 +4832,20 @@ fn wire(win: &TalkWindow, phone: Rc<dyn AppPhone>, u: Shared) {
                 }
             }
         }
+    }));
+    win.on_conv_not_scam(with!(|w, p, s| {
+        let n = s.thread.as_ref().and_then(|t| t.numbers.first().cloned());
+        if let Some(n) = n {
+            s.k.mark_not_scam(&n, p.now());
+            save(p, &mut s);
+            w.set_conv_warning(SharedString::new());
+            w.set_message(talk_logic::w("talk_scam_cleared").into());
+            s.forget_built();
+        }
+    }));
+    win.on_replies_more_pressed(with!(|w, p, s| {
+        let _ = (p, &s);
+        menus::all_replies(&w);
     }));
     win.on_quick_reply(with1!(|w, p, s, i: i32| {
         let _ = (p, &s);

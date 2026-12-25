@@ -59,3 +59,6 @@ pub mod scam;
 
 /// Picture messages' bytes: the carrier's notice, a fetched message and its parts, a message to send.
 pub mod mms;
+
+/// The carrier's voicemail and missed-call notices that come as texts (0.24.8).
+pub mod notices;

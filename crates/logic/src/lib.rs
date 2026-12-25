@@ -15,6 +15,7 @@
 //! - [`shared`]: contacts shared with you (the household's, in "Family", and groups shared with you), kept as
 //!   private contacts; Plenty Core's `shared_contacts` syncs them.
 //! - [`speech`]: voicemail's Turn into words, on the phone (Plenty Core's transcription, FUTO's English-74).
+//! - [`bulk`]: thousands deleted at once in batches, with the words for how far it's got (0.24.8).
 #![cfg_attr(
     test,
     allow(
@@ -28,6 +29,7 @@
 pub mod answers;
 pub mod backups;
 pub mod bin;
+pub mod bulk;
 pub mod checkin;
 pub mod edit;
 pub mod family;

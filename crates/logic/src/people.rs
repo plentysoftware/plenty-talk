@@ -151,23 +151,23 @@ pub fn name_choice(k: &Kept) -> (bool, String) {
     (nick, shown)
 }
 
-/// What the messages list shows of a conversation's last text (TD-02): nothing (the default), its first line, or
-/// all of it.
+/// What the messages list shows of a conversation's last text (TD-02): nothing, its first line (the default since
+/// 0.24.8), or all of it.
 pub fn preview(k: &Kept, snippet: &str) -> String {
     let how = k
         .get(MAIN, MESSAGE_PREVIEW)
         .and_then(|v| v.as_str().map(str::to_string))
-        .unwrap_or_else(|| PREVIEW_NONE.to_string());
+        .unwrap_or_else(|| PREVIEW_FIRST.to_string());
     match how.as_str() {
+        PREVIEW_NONE => String::new(),
         PREVIEW_WHOLE => snippet.trim().to_string(),
-        PREVIEW_FIRST => snippet
+        _ => snippet
             .trim()
             .lines()
             .next()
             .unwrap_or_default()
             .trim()
             .to_string(),
-        _ => String::new(),
     }
 }
 
@@ -216,8 +216,10 @@ mod tests {
         assert_eq!(short_name(&plain, true, "last", false), "Lee");
         k.set(MAIN, NAME_SHOWN, json!("odd"));
         assert_eq!(name_choice(&k).1, "first");
-        // TD-02: no preview by default; the first line; the whole text
+        // TD-02: the first line by default (0.24.8); none; the first line; the whole text
         let text = "Running late\nbe there soon";
+        assert_eq!(preview(&k, text), "Running late");
+        k.set(MAIN, MESSAGE_PREVIEW, json!("none"));
         assert_eq!(preview(&k, text), "");
         k.set(MAIN, MESSAGE_PREVIEW, json!("first"));
         assert_eq!(preview(&k, text), "Running late");

@@ -68,6 +68,11 @@ to_messages() {
     sleep 1
   done
   echo "  in front: $($A shell dumpsys activity activities | grep -m1 topResumedActivity | tr -d '\r')"
+  # the window with the focus, and any "isn't responding" since the log was cleared (Talk 0.24.8: the 0.24.7 cold
+  # start's dump had no tabs while Talk drew them, so a system dialog over it is looked for); words only, no change
+  # to what passes
+  echo "  focus: $($A shell dumpsys window | grep -m2 -E 'mCurrentFocus|mFocusedApp' | tr -d '\r' | tr '\n' ';' || true)"
+  echo "  not responding: $($A logcat -d -b events | grep -E 'am_anr|am_crash' | tail -3 | tr '\n' ';' || true)"
   # what the screen said instead (Talk 0.24.7: a cold start once showed no tabs, and Back didn't leave the app)
   echo "  the screen's words: $($A shell cat /sdcard/names.xml 2>/dev/null | tr '>' '\n' \
     | sed -n 's/.* text="\([^"]*\)".* content-desc="\([^"]*\)".*/\1|\2/p' | grep -v '^|$' | head -30 | tr '\n' ';' || true)"

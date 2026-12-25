@@ -4,7 +4,7 @@
 
 use std::cell::RefCell;
 
-use slint::{ComponentHandle, SharedString};
+use slint::{ComponentHandle, Model, SharedString};
 use talk_logic::rows::PhoneContact;
 use talk_logic::w;
 
@@ -161,6 +161,14 @@ pub(crate) fn run(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, what: &str
         "photos" => crate::more::attach_photo(phone),
         "camera" => crate::more::attach_camera(win, phone),
         "files" => crate::more::attach_file(phone),
+        "send_later" => crate::people::schedule_draft(win, phone, u),
+        // a quick reply from More: into the box, as its chip does
+        "reply" => {
+            let i: usize = arg.parse().unwrap_or(usize::MAX);
+            if let Some(q) = win.get_quick_replies().iter().nth(i) {
+                win.set_draft(q);
+            }
+        }
         _ => crate::lists::act(win, phone, u, what),
     }
     // a hold on a tab's row: the tab drawn again with what changed
@@ -425,6 +433,17 @@ pub(crate) fn pinned(win: &TalkWindow, u: &Ui, at: usize) {
     menu(win, &crate::short_name(u, c), rows);
 }
 
+/// Every quick reply in a menu, from More at the end of the chips (0.24.8).
+pub(crate) fn all_replies(win: &TalkWindow) {
+    let rows = win
+        .get_quick_replies()
+        .iter()
+        .enumerate()
+        .map(|(i, q)| MenuChoice::new(&q, &format!("reply:{i}"), false))
+        .collect();
+    menu(win, &w("talk_quick_replies"), rows);
+}
+
 /// A conversation's ⋮ (TD-06), the top bar's own (Plenty Core 0.34.1 opens it as the one centred menu): set again
 /// whenever the conversation is shown, so Mute, Pin and Archive say what they'll do now.
 pub(crate) fn set_conversation_more(win: &TalkWindow, phone: &dyn AppPhone, u: &Ui) {
@@ -576,6 +595,8 @@ pub(crate) fn attach(win: &TalkWindow) {
             MenuChoice::new(&w("talk_photos"), "photos", false),
             MenuChoice::new(&w("talk_camera"), "camera", false),
             MenuChoice::new(&w("talk_files"), "files", false),
+            // the clock's (0.24.8, the look audit: the message bar keeps only +, the box and Send)
+            MenuChoice::new(&w("talk_send_later"), "send_later", false),
         ],
     );
 }
