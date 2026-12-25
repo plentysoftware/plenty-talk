@@ -1,0 +1,133 @@
+# household-talk-0249: failure
+
+- commit: 469602c3b6409ab689adc218ac8ab144a325d7e3
+- ref: talk-0249
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51838658037
+- time: 2026-12-25T19:48:58Z
+
+## Errors
+```
+```
+## End of the log
+```
+   Compiling crc32fast v1.5.6
+   Compiling log v0.4.35
+   Compiling zerofrom-derive v0.1.8
+   Compiling yoke-derive v0.8.4
+   Compiling zeroize v1.9.2
+   Compiling zerovec-derive v0.11.7
+   Compiling displaydoc v0.2.7
+   Compiling bytemuck_derive v1.12.1
+   Compiling hybrid-array v0.4.16
+   Compiling zerofrom v0.1.8
+   Compiling yoke v0.8.4
+   Compiling thiserror v2.0.24
+   Compiling smallvec v1.16.7
+   Compiling thiserror-impl v2.0.24
+   Compiling const-oid v0.10.3
+   Compiling crypto-common v0.2.2
+   Compiling block-buffer v0.12.3
+   Compiling bitflags v2.13.2
+   Compiling zerovec v0.11.9
+   Compiling zmij v1.0.23
+   Compiling serde_derive v1.0.230
+   Compiling shlex v2.0.1
+   Compiling jobserver v0.1.36
+   Compiling tinystr v0.8.5
+   Compiling foldhash v0.2.0
+   Compiling find-msvc-tools v0.1.18
+   Compiling digest v0.11.3
+   Compiling bytemuck v1.25.2
+   Compiling cc v1.16.0
+   Compiling getrandom v0.2.17
+   Compiling rustversion v1.0.23
+   Compiling serde v1.0.230
+   Compiling libloading v0.8.9
+   Compiling simd-adler32 v0.3.10
+   Compiling rand_core v0.6.4
+   Compiling hashbrown v0.17.2
+   Compiling pkg-config v0.3.34
+   Compiling adler2 v2.0.1
+   Compiling crypto-common v0.1.7
+   Compiling semver v1.0.28
+   Compiling portable-atomic v1.15.0
+   Compiling rustc-hash v2.1.5
+   Compiling miniz_oxide v0.9.1
+   Compiling unicase v2.10.0
+   Compiling critical-section v1.2.0
+   Compiling icu_locale_fallback_data v2.3.0
+   Compiling winnow v1.0.5
+   Compiling flate2 v1.1.11
+   Compiling toml_datetime v1.1.3+spec-1.1.0
+   Compiling itoa v1.0.19
+   Compiling toml_writer v1.2.0+spec-1.1.0
+   Compiling cpubits v0.1.1
+   Compiling once_cell v1.21.4
+   Compiling toml_parser v1.1.7+spec-1.1.0
+   Compiling equivalent v1.0.3
+   Compiling writeable v0.6.4
+   Compiling glob v0.3.4
+   Compiling base64ct v1.8.3
+   Compiling serde_json v1.0.157
+   Compiling pulldown-cmark v0.13.6
+   Compiling icu_properties_data v2.3.0
+   Compiling clang-sys v1.9.1
+   Compiling pem-rfc7468 v1.0.0
+   Compiling hmac v0.13.0
+   Compiling icu_normalizer_data v2.3.0
+   Compiling der v0.8.3
+   Compiling crypto-bigint v0.7.12
+   Compiling ff v0.14.0
+   Compiling icu_decimal_data v2.3.0
+   Compiling heck v0.5.0
+   Compiling thiserror v1.0.69
+   Compiling font-types v0.12.7
+   Compiling rustc_version v0.4.1
+   Compiling aho-corasick v1.1.5
+   Compiling regex-syntax v0.8.12
+   Compiling litemap v0.8.3
+   Compiling minimal-lexical v0.2.1
+   Compiling arrayvec v0.7.9
+   Compiling nom v7.1.3
+   Compiling icu_locale_core v2.4.0
+   Compiling regex-automata v0.4.19
+   Compiling spki v0.8.1
+   Compiling group v0.14.0
+   Compiling potential_utf v0.1.6
+   Compiling block-buffer v0.10.4
+   Compiling block-padding v0.4.2
+   Compiling zerotrie v0.2.5
+   Compiling thiserror-impl v1.0.69
+   Compiling memoffset v0.9.1
+   Compiling unicode-segmentation v1.14.0
+   Compiling base16ct v1.0.0
+   Compiling sec1 v0.8.1
+   Compiling convert_case v0.10.0
+   Compiling indexmap v2.15.0
+   Compiling regex v1.13.2
+   Compiling cexpr v0.6.0
+   Compiling icu_provider v2.4.0
+   Compiling inout v0.2.6
+   Compiling digest v0.10.7
+   Compiling sha2 v0.11.3
+   Compiling pkcs8 v0.11.0
+   Compiling hkdf v0.13.0
+   Compiling either v1.19.0
+   Compiling unicode-xid v0.2.6
+   Compiling base64 v0.23.1
+   Compiling derive_more-impl v2.1.1
+   Compiling elliptic-curve v0.14.3
+   Compiling toml_edit v0.25.22+spec-1.1.0
+   Compiling primefield v0.14.0
+   Compiling cpufeatures v0.2.17
+   Compiling proc-macro-crate v3.5.0
+   Compiling wnaf v0.14.1
+   Compiling cipher v0.5.3
+   Compiling read-fonts v0.46.0
+   Compiling miniz_oxide v0.8.9
+   Compiling unic-langid-impl v0.9.6
+   Compiling fdeflate v0.3.7
+   Compiling slotmap v1.1.1
+   Compiling float-cmp v0.9.0
+   Compiling tinyvec v1.13.3
+```
