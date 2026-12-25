@@ -1,35 +1,24 @@
 # screens-talk-0249-talk: failure
 
-- commit: daf3661873235f58e69b363d3901b09e7ec74464
+- commit: 7d44ee88605f99aeb8ea3d40c9e81e30c97153e7
 - ref: talk-0249
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51843727619
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51856348569
 - pictures: in the run's downloads (14 days)
-- time: 2026-12-25T22:11:00Z
+- time: 2026-12-25T23:58:31Z
 
 ## Errors
 ```
-PROBLEM: normal: normal: Settings › Your data › Transfer between devices › Send to a device nearby (over the page): Send to a device nearby: its last line is one word alone ('nearby'); keep the last two words together (plenty_ui::words::no_lone_word) or reword it (picture 017.png)
-walk: normal: Settings › Your data › Transfer between devices › From a file
-walk: normal: Settings › Your data › What's stored
-walk: normal: Settings › Backups
-walk: normal: Settings › Backups › Backup folder, Not chosen
---
-PROBLEM: normal: normal: Settings › Contacts › Emergency contacts: Your phone's emergency information: its last line is one word alone ('information'); keep the last two words together (plenty_ui::words::no_lone_word) or reword it (picture 038.png)
+PROBLEM: normal: normal: Settings › Contacts › Emergency contacts: Your phone's emergency information: its last line is one word alone ('information'); keep the last two words together (plenty_ui::words::no_lone_word) or reword it (picture 037.png)
 walk: normal: Settings › Contacts › Emergency contacts › Your phone's emergency information
 walk: normal: Settings › Contacts › People to check in on
 walk: normal: Settings › Contacts › Birthdays in Plenty Calendar
-PROBLEM: normal: normal: Settings › Contacts › Birthdays in Plenty Calendar (over the page): Birthdays in Plenty Calendar: its last line is one word alone ('Calendar'); keep the last two words together (plenty_ui::words::no_lone_word) or reword it (picture 041.png)
-PROBLEM: normal: normal: Settings › Contacts › Birthdays in Plenty Calendar (over the page): Get Plenty Calendar: its last line is one word alone ('Calendar'); keep the last two words together (plenty_ui::words::no_lone_word) or reword it (picture 042.png)
 walk: normal: Settings › Contacts › Find duplicates
-walk: normal: Settings › Accounts
-walk: normal: Settings › Accounts › This phone, 0 shown
-walk: normal: Settings › Accounts › This phone, Hidden
 --
-Every problem found (4, each printed as PROBLEM when found):
-  1. normal: normal: Settings › Your data › Transfer between devices › Send to a device nearby (over the page): Send to a device nearby: its last line is one word alone ('nearby'); keep the last two words together (plenty_ui::words::no_lone_word) or reword it (picture 017.png)
-  2. normal: normal: Settings › Contacts › Emergency contacts: Your phone's emergency information: its last line is one word alone ('information'); keep the last two words together (plenty_ui::words::no_lone_word) or reword it (picture 038.png)
-  3. normal: normal: Settings › Contacts › Birthdays in Plenty Calendar (over the page): Birthdays in Plenty Calendar: its last line is one word alone ('Calendar'); keep the last two words together (plenty_ui::words::no_lone_word) or reword it (picture 041.png)
-  4. normal: normal: Settings › Contacts › Birthdays in Plenty Calendar (over the page): Get Plenty Calendar: its last line is one word alone ('Calendar'); keep the last two words together (plenty_ui::words::no_lone_word) or reword it (picture 042.png)
+Every problem found (1, each printed as PROBLEM when found):
+  1. normal: normal: Settings › Contacts › Emergency contacts: Your phone's emergency information: its last line is one word alone ('information'); keep the last two words together (plenty_ui::words::no_lone_word) or reword it (picture 037.png)
+=== shard 2 of 2
+    Building x86_64 (x86_64-linux-android)
+    Updating crates.io index
 ```
 ## End of the log
 ```
@@ -41,7 +30,7 @@ Every problem found (4, each printed as PROBLEM when found):
 > Task :shell:syncDebugLibJars
 > Task :shell:bundleDebugAar
 > Task :shell:assembleDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798230858719.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798237340449.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/plenty-talk/plenty-talk/android/build/reports/problems/problems-report.html
 
@@ -51,7 +40,7 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 1m
+BUILD SUCCESSFUL in 48s
 172 actionable tasks: 172 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
 screenshots allowed (shared_prefs/Prefs.xml)
