@@ -128,6 +128,8 @@ fn show(win: &TalkWindow, u: &mut Ui, page: ListPage) {
 
 /// Opens a list (remembering where Back goes).
 pub(crate) fn open(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, which: &str, about: &str) {
+    // Back's trail (0.24.7): a list already on it is gone back to
+    crate::arrive(win, u, &crate::nav::Step::List(which.into(), about.into()));
     let here = win.get_screen();
     if here != screen::LIST {
         u.more.list.back_to = here;
@@ -138,6 +140,24 @@ pub(crate) fn open(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, which: &s
     }
     win.set_list_search(SharedString::new());
     win.set_list_add_text(SharedString::new());
+    refresh(win, phone, u, which);
+}
+
+/// The list in front, as Back's trail keeps it.
+pub(crate) fn here(u: &Ui) -> crate::nav::Step {
+    crate::nav::Step::List(u.more.list.page.kind.clone(), u.more.list.about.clone())
+}
+
+/// A list on Back's trail opened again as it was (where its own Back goes is kept).
+pub(crate) fn open_again(
+    win: &TalkWindow,
+    phone: &dyn AppPhone,
+    u: &mut Ui,
+    which: &str,
+    about: &str,
+) {
+    u.more.list.about = about.to_string();
+    win.set_list_search(SharedString::new());
     refresh(win, phone, u, which);
 }
 
@@ -1103,6 +1123,10 @@ pub(crate) fn back(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui) {
     // picking someone for a speed dial key goes back to Speed dial, not past it
     if u.more.list.page.kind == kind::SPEED_PICK {
         open(win, phone, u, kind::SPEED_DIAL, "");
+        return;
+    }
+    // Back pops, never pushes (0.24.7)
+    if crate::back_on_trail(win, phone, u) {
         return;
     }
     let to = u.more.list.back_to;

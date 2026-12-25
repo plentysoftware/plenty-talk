@@ -49,6 +49,7 @@ mod backups;
 mod lists;
 mod menus;
 mod more;
+mod nav;
 mod people;
 mod selecting;
 mod shared_rows;
@@ -112,6 +113,8 @@ pub trait AppPhone {
     fn route(&self, to: &str);
     /// Whether this app holds a role.
     fn holds(&self, role: Role) -> bool;
+    /// The app steps back (to what was in front before it), as after a call it came to the front for.
+    fn step_back(&self) {}
     /// Whether the phone or texting role was given or taken since this was last asked (Android tells an app
     /// nothing: Plenty Core's `telecom::roles_changed`).
     fn roles_changed(&self) -> bool {
@@ -712,7 +715,13 @@ pub struct Ui {
     dial: String,
     pending: Option<String>,
     before_call: i32,
+    /// The app came to the front for a call (its notice or full-screen): once it ends, the app steps back.
+    call_opened_app: bool,
     before_sub: i32,
+    /// The pages Back goes back through (0.24.7, [`nav`]).
+    trail: Vec<nav::Step>,
+    /// Back is opening a page from the trail: it isn't added again.
+    going_back: bool,
     settings_stack: Vec<String>,
     settings_rows: Vec<Vec<plenty_ui::settings::Row>>,
     tabs: Vec<TalkTab>,
@@ -1269,7 +1278,10 @@ impl Ui {
             dial: String::new(),
             pending: None,
             before_call: screen::TABS,
+            call_opened_app: false,
             before_sub: screen::TABS,
+            trail: Vec::new(),
+            going_back: false,
             settings_stack: Vec::new(),
             settings_rows: Vec::new(),
             tabs,
@@ -2617,13 +2629,13 @@ fn open_conversation(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, c: Conv
     if let Some(text) = u.more.forward.take() {
         win.set_draft(text.into());
     }
+    // where Back goes: the trail, or where a new trail was opened from
+    if arrive(win, u, &nav::Step::Conversation(c.clone())) {
+        u.before_sub = win.get_screen();
+    }
     u.thread = Some(c);
     menus::set_conversation_more(win, phone, u);
     mark_beside(win);
-    // shown again in place (a search, a pin): Back still goes where it was opened from
-    if win.get_screen() != screen::CONVERSATION {
-        u.before_sub = win.get_screen();
-    }
     win.set_screen(screen::CONVERSATION);
     // a picture shared to the app: sent here as a picture message (with any words in the box) once the person says
     if let Some(bytes) = u.more.forward_picture.take() {
@@ -2788,9 +2800,13 @@ fn open_person(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, i: usize) {
     }
     if !c.contact.dates.is_empty() {
         d.push(detail_group("talk_dates"));
+        // "29 August", labelled Birthday or Anniversary (0.24.7: Declan's 9a showed a birthday as "--08-29")
+        let chosen = talk_logic::pages::shared(&u.k).region;
+        let month_first = talk_logic::edit::month_first(&chosen, &phone.country_code());
         for x in &c.contact.dates {
             d.push(DetailLine {
-                value: x.value.clone().into(),
+                value: talk_logic::edit::date_words(&x.value, month_first).into(),
+                kind: talk_logic::edit::date_type(x.kind, &x.label).into(),
                 ..detail_row()
             });
         }
@@ -2875,13 +2891,49 @@ fn open_person(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, i: usize) {
     d.extend(people::contact_lines(phone, u, i));
     group_corners(&mut d);
     win.set_details(model(d));
-    u.person = Some(i);
-    mark_beside(win);
-    // shown again in place (a search, a pin): Back still goes where it was opened from
-    if win.get_screen() != screen::CONTACT {
+    // where Back goes: the trail, or where a new trail was opened from
+    if arrive(win, u, &nav::Step::Person(i)) {
         u.before_sub = win.get_screen();
     }
+    u.person = Some(i);
+    mark_beside(win);
     win.set_screen(screen::CONTACT);
+}
+
+/// The page in front, when it's one the trail keeps (a conversation, a contact's page or a list).
+fn here_step(win: &TalkWindow, u: &Ui) -> Option<nav::Step> {
+    match win.get_screen() {
+        screen::CONVERSATION => u.thread.clone().map(nav::Step::Conversation),
+        screen::CONTACT => u.person.map(nav::Step::Person),
+        screen::LIST => Some(lists::here(u)),
+        _ => None,
+    }
+}
+
+/// [`nav::arrive`] for the page in front as `to` opens; nothing changes while Back opens a page from the trail.
+/// True when a new trail starts.
+pub(crate) fn arrive(win: &TalkWindow, u: &mut Ui, to: &nav::Step) -> bool {
+    if std::mem::take(&mut u.going_back) {
+        return false;
+    }
+    let from = here_step(win, u);
+    nav::arrive(&mut u.trail, from, to)
+}
+
+/// Back from a conversation, a contact's page or a list: the page before it on the trail, opened as it was. False
+/// when the trail is empty (Back goes where the first page was opened from).
+pub(crate) fn back_on_trail(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui) -> bool {
+    let Some(step) = u.trail.pop() else {
+        return false;
+    };
+    u.going_back = true;
+    match step {
+        nav::Step::Conversation(c) => open_conversation(win, phone, u, c),
+        nav::Step::Person(i) => open_person(win, phone, u, i),
+        nav::Step::List(kind, about) => lists::open_again(win, phone, u, &kind, &about),
+    }
+    u.going_back = false;
+    true
 }
 
 /// Calls a number from the app's own shortcuts: never a second call without asking (Declan, 16 December 2026).
@@ -2900,7 +2952,7 @@ fn call(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, number: &str) {
             }
         }
         Dial::OpenCall(_) => {
-            u.before_call = win.get_screen();
+            leave_for_call(win, u);
             win.set_screen(screen::CALL);
         }
         Dial::Ask => {
@@ -3058,7 +3110,15 @@ fn refresh_call_state(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui) {
             win.set_bar_shown(false);
             u.ringing_shown = None;
             if win.get_screen() == screen::CALL {
-                win.set_screen(u.before_call.max(screen::TABS));
+                let to = back_from_call(u);
+                if to == screen::TABS {
+                    show_tab(win, phone, u);
+                }
+                win.set_screen(to);
+                // opened for the call: the person goes back to what they were doing before it rang
+                if std::mem::take(&mut u.call_opened_app) {
+                    phone.step_back();
+                }
             }
         }
         Show::Ringing(id) => {
@@ -3093,7 +3153,9 @@ fn refresh_call_state(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui) {
             if u.ringing_shown.as_deref() != Some(id.as_str()) {
                 u.ringing_shown = Some(id);
                 if win.get_screen() != screen::CALL {
+                    // rang while the app was in front: it stays when the call ends
                     u.before_call = win.get_screen();
+                    u.call_opened_app = false;
                 }
                 win.set_screen(screen::CALL);
             }
@@ -3812,6 +3874,28 @@ fn after_join(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui) {
     }
 }
 
+/// The page the call screen goes back to is remembered (never the call screen itself).
+fn leave_for_call(win: &TalkWindow, u: &mut Ui) {
+    let here = win.get_screen();
+    if here != screen::CALL {
+        u.before_call = here;
+    }
+}
+
+/// Where the call screen goes back to: the page the person was on, when it still has what it showed, else the tabs
+/// (0.24.7, Declan's 9a: a call silenced and rung out left a blank contact page, as any screen past a contact's
+/// page, the call screen itself included, was taken for one). Never an empty page.
+fn back_from_call(u: &Ui) -> i32 {
+    let s = u.before_call;
+    let shown = match s {
+        screen::CONVERSATION => u.thread.is_some(),
+        screen::CONTACT => u.person.is_some(),
+        screen::DIALPAD | screen::SETTINGS | screen::LIST => true,
+        _ => false,
+    };
+    if shown { s } else { screen::TABS }
+}
+
 /// Where the app was asked to open, on start or while it was open (Android's new intent): `call` (the call
 /// notification), `calls` (the missed-call notification), `dial:<number>` (a `tel:` link: the dialpad with the
 /// number, as 0.20.4's), `text:<number>` and a new line and words (an `sms:`/`smsto:` link or a new text's
@@ -3819,8 +3903,10 @@ fn after_join(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui) {
 /// with them), `share_picture:<address>` (a picture shared to the app: a new picture message), or a join link.
 pub(crate) fn go_to(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, place: &str) {
     if place == "call" {
-        u.before_call = win.get_screen().clamp(screen::TABS, screen::CONTACT);
+        leave_for_call(win, u);
         refresh_calls(win, phone, u);
+        // opened for the call (its notice): the app steps back once it ends
+        u.call_opened_app = true;
         win.set_screen(screen::CALL);
     } else if place == "calls" {
         if let Some(i) = u.tabs.iter().position(|t| *t == TalkTab::Calls) {
@@ -3910,6 +3996,17 @@ pub(crate) fn text_number(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, n:
         ..Conversation::default()
     });
     open_conversation(win, phone, u, c);
+}
+
+/// A text came in while the app runs (0.24.7, Declan's 9a: Messages stayed as it was, the conversation neither at the
+/// top nor unread until the app was opened again): the lists are read again and redrawn where they changed.
+pub(crate) fn texts_changed() {
+    let _ = slint::invoke_from_event_loop(|| {
+        more::with_app(|_w, p, s| {
+            s.loads.quiet = true;
+            load_later(p, s);
+        });
+    });
 }
 
 /// The app came back to the front: a new intent (a link, a notification, a share while it was open) is followed.
@@ -4847,12 +4944,13 @@ fn wire(win: &TalkWindow, phone: Rc<dyn AppPhone>, u: Shared) {
     }));
     win.on_bar_open(with!(|w, p, s| {
         let _ = p;
-        s.before_call = w.get_screen();
+        leave_for_call(&w, &mut s);
         w.set_screen(screen::CALL);
     }));
     win.on_call_back_to_app(with!(|w, p, s| {
         show_tab(&w, p, &s);
-        w.set_screen(s.before_call.clamp(screen::TABS, screen::CONTACT));
+        s.call_opened_app = false;
+        w.set_screen(back_from_call(&s));
     }));
     win.on_call_key(with1!(|w, p, s, i: i32| {
         let now = p.calls_now();
@@ -5108,6 +5206,12 @@ fn wire(win: &TalkWindow, phone: Rc<dyn AppPhone>, u: Shared) {
 
     // Back from a sub-screen
     win.on_sub_back(with!(|w, p, s| {
+        // Back pops, never pushes (0.24.7)
+        if matches!(w.get_screen(), screen::CONTACT | screen::CONVERSATION)
+            && back_on_trail(&w, p, &mut s)
+        {
+            return;
+        }
         match w.get_screen() {
             screen::HELP => w.set_screen(screen::TABS),
             screen::BIN => show_settings(&w, &mut s),

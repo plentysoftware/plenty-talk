@@ -196,6 +196,9 @@ impl AppPhone for Android {
     fn roles_changed(&self) -> bool {
         telecom::roles_changed(self.0)
     }
+    fn step_back(&self) {
+        plenty_shell::widget::done_setting_up(self.0);
+    }
     fn ask_role(&self, role: Role) {
         telecom::ask_role(self.0, role);
     }
@@ -803,6 +806,9 @@ fn telecom_hook(e: &Event, p: &ShellPhone) -> Option<String> {
                 );
                 if row.is_none() {
                     p.log("texts: one couldn't be kept");
+                } else {
+                    // Messages shows it at once: at the top, unread
+                    crate::texts_changed();
                 }
                 row
             } else {

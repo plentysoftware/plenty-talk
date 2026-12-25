@@ -107,12 +107,79 @@ pub fn place_word(kind: i64, label: &str) -> String {
     w(key)
 }
 
-fn date_type(kind: i64, label: &str) -> String {
+/// A date's kind in words: Birthday, Anniversary, its own label, or Other.
+pub fn date_type(kind: i64, label: &str) -> String {
     match kind {
         event_type::BIRTHDAY => w("talk_birthday"),
         1 => w("talk_anniversary"),
         0 if !label.is_empty() => label.to_string(),
         _ => w("talk_other"),
+    }
+}
+
+const MONTHS: [&str; 12] = [
+    "January",
+    "February",
+    "March",
+    "April",
+    "May",
+    "June",
+    "July",
+    "August",
+    "September",
+    "October",
+    "November",
+    "December",
+];
+
+/// A contact's date in words (Declan, 25 Dec, on the 9a: a birthday without its year showed as "--08-29"):
+/// "29 August", or "29 August 1986" with its year; "August 29" and "August 29, 1986" where the date format puts
+/// the month first. vCard's forms are read: `--MM-DD`, `--MMDD`, `YYYY-MM-DD` and `YYYYMMDD`, a time after a `T`
+/// left off. Anything else is shown as it is.
+pub fn date_words(value: &str, month_first: bool) -> String {
+    let v = value.trim();
+    let day_part = v.split('T').next().unwrap_or(v);
+    let digits: String = day_part.chars().filter(|c| *c != '-').collect();
+    if !digits.chars().all(|c| c.is_ascii_digit()) {
+        return v.to_string();
+    }
+    let (y, md) = match (day_part.starts_with("--"), digits.len()) {
+        (true, 4) => (None, digits.as_str()),
+        (false, 8) => (digits.get(..4), digits.get(4..).unwrap_or("")),
+        _ => return v.to_string(),
+    };
+    let month: usize = md.get(..2).and_then(|m| m.parse().ok()).unwrap_or(0);
+    let day: u32 = md.get(2..).and_then(|d| d.parse().ok()).unwrap_or(0);
+    let Some(name) = month.checked_sub(1).and_then(|m| MONTHS.get(m)) else {
+        return v.to_string();
+    };
+    if !(1..=31).contains(&day) {
+        return v.to_string();
+    }
+    match (y, month_first) {
+        (None, false) => format!("{day} {name}"),
+        (None, true) => format!("{name} {day}"),
+        (Some(y), false) => format!("{day} {name} {y}"),
+        (Some(y), true) => format!("{name} {day}, {y}"),
+    }
+}
+
+/// Whether dates put the month before the day: the date format chosen in Settings › Format, else the country's
+/// (the one chosen there, else the phone's).
+pub fn month_first(chosen: &plenty_ui::region::Choices, phone_country: &str) -> bool {
+    let pattern = if chosen.date.is_empty() {
+        let country = if chosen.country.is_empty() {
+            phone_country
+        } else {
+            chosen.country.as_str()
+        };
+        plenty_ui::region::defaults_for(country).date_format
+    } else {
+        chosen.date.clone()
+    };
+    match (pattern.find('M'), pattern.find('d')) {
+        (Some(m), Some(d)) => m < d,
+        _ => false,
     }
 }
 
@@ -618,6 +685,27 @@ pub fn swatches() -> Vec<u32> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn dates_read_as_words_in_every_vcard_form() {
+        assert_eq!(date_words("--08-29", false), "29 August");
+        assert_eq!(date_words("--0829", false), "29 August");
+        assert_eq!(date_words("--08-29", true), "August 29");
+        assert_eq!(date_words("1986-12-14", false), "14 December 1986");
+        assert_eq!(date_words("19861214", true), "December 14, 1986");
+        assert_eq!(date_words("1986-12-14T00:00", false), "14 December 1986");
+        // anything else as it is
+        assert_eq!(date_words("next Tuesday", false), "next Tuesday");
+        assert_eq!(date_words("--13-01", false), "--13-01");
+        assert_eq!(date_words("1986", false), "1986");
+        assert_eq!(date_type(event_type::BIRTHDAY, ""), "Birthday");
+        let us = plenty_ui::region::Choices {
+            country: "US".into(),
+            ..plenty_ui::region::Choices::default()
+        };
+        assert!(month_first(&us, "AU"));
+        assert!(!month_first(&plenty_ui::region::Choices::default(), "AU"));
+    }
 
     fn jess() -> Contact {
         Contact {
