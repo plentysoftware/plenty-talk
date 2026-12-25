@@ -10,7 +10,8 @@
 6. first open again (data cleared, roles back with the old apps): Start fresh's default-app step asks Android for the
    phone role and then the texting role, and both are held once each question is answered yes;
 7. with Messages open, a text from the emulator's phone line to the older conversation puts that conversation at the
-   top, unread, with nothing else done, and opening it clears unread (Talk 0.24.7).
+   top, unread, with nothing else done; opening it marks it read, at the top of the read ones below any still
+   unread (Talk 0.24.7, TD-03).
 
 Usage: restore_check.py <package> <join link> <sent.json> <out folder>. Screenshots and report.md go to the folder.
 Exits 1 with every problem listed.
@@ -418,17 +419,24 @@ if all(held.values()):
                 note(f"after tapping the row: {'the conversation' if opened is not None else 'no conversation'}, "
                      f"{words_now}")
                 shell("input keyevent 4")
-                root = wait_for(new_on_top, 15)
+
+                # read now: unread conversations stay above it until they're read (Declan's TD-03), and it heads
+                # the read ones, newest first
+                def read_and_in_place(r):
+                    rows_ = [w for w, _ in conversation_rows(r)]
+                    read = [w for w in rows_ if "Unread" not in w]
+                    unread_first = rows_ == [w for w in rows_ if "Unread" in w] + read
+                    return bool(read) and NEW_BODY in read[0] and unread_first
+
+                root = wait_for(read_and_in_place, 15)
                 if root is None:
                     shot("Messages after opening the new text")
                     words_now = [w for w, _ in named(dump())][:20]
-                    problem(f"after opening the new text's conversation and going back, it wasn't on top: {words_now}")
+                    problem("after opening the new text's conversation and going back, it isn't read at the top of "
+                            f"the read ones, below the unread: {words_now}")
                 else:
-                    top = conversation_rows(root)[0][0]
                     shot("Messages after opening the new text")
-                    note(f"after opening it: {top!r}")
-                    if "Unread" in top:
-                        problem(f"opening the new text's conversation didn't clear unread: {top!r}")
+                    note(f"after opening it: {[w for w, _ in conversation_rows(root)]}")
 else:
     problem("the text-arrives check couldn't run: the roles weren't held")
 
