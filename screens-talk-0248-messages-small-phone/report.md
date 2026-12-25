@@ -70,11 +70,11 @@ None.
 - `031.png` small-phone: Settings › Messages › Quick replies › Add (over the page)
   - Add: changed the page
 - `032.png` small-phone: Settings › Messages › Quick replies › On my way, (over the page)
-  - On my way,: opened a dialog
-- `033.png` small-phone: Settings › Messages › Quick replies › Move down (over the page)
+  - On my way,: changed the page
+- `033.png` small-phone: Settings › Messages › Quick replies › Running late, be there soon, (over the page)
+  - Running late, be there soon,: changed the page
+- `034.png` small-phone: Settings › Messages › Quick replies › Move down (over the page)
   - Move down: changed the page
-- `034.png` small-phone: Settings › Messages › Quick replies › Running late, be there soon, (over the page)
-  - Running late, be there soon,: opened a dialog
 - `035.png` small-phone: Settings › Messages › Quick replies › Move up (over the page)
   - Move up: changed the page
 - `036.png` small-phone: Settings › Messages › Quick replies › Sounds good, (over the page)
