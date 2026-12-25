@@ -2,7 +2,7 @@
 
 ## Problems
 
-- large-text: Settings › Messages › Quick replies › Move down: seen, never walked (in sight at the page's end, held back: under On my way, (android.widget.Button, [16,342][320,418])) (picture 057.png) (shard 1)
+None.
 
 # Shard 1 of 3
 ## large-text
@@ -63,64 +63,64 @@
 - `029.png` large-text: Settings › Messages › Quick replies › Add (over the page)
   - Add: changed the page
 - `030.png` large-text: Settings › Messages › Quick replies › On my way, (over the page)
-  - On my way,: opened a dialog
+  - On my way,: changed the page
 - `031.png` large-text: Settings › Messages › Quick replies › Running late, be there soon, (over the page)
-  - Running late, be there soon,: opened a dialog
-- `032.png` large-text: Settings › Messages › Quick replies › Move up (over the page)
+  - Running late, be there soon,: changed the page
+- `032.png` large-text: Settings › Messages › Quick replies › Move down (over the page)
+  - Move down: changed the page
+- `033.png` large-text: Settings › Messages › Quick replies › Move up (over the page)
   - Move up: changed the page
-- `033.png` large-text: Settings › Messages › Quick replies › Sounds good, (over the page)
-  - Sounds good,: opened a dialog
-- `034.png` large-text: Settings › Messages › Quick replies › Thanks!, (over the page)
-  - Thanks!,: opened a dialog
-- `035.png` large-text: Settings › Messages › Archived conversations
+- `034.png` large-text: Settings › Messages › Quick replies › Sounds good, (over the page)
+  - Sounds good,: changed the page
+- `035.png` large-text: Settings › Messages › Quick replies › Thanks!, (over the page)
+  - Thanks!,: changed the page
+- `036.png` large-text: Settings › Messages › Archived conversations
   - Archived conversations: opened Archived conversations
-- `036.png` large-text: Settings › Messages › Keep chats archived (switched)
+- `037.png` large-text: Settings › Messages › Keep chats archived (switched)
   - Keep chats archived: switched, then back
-- `037.png` large-text: Settings › Messages › Use the recycle bin (switched)
+- `038.png` large-text: Settings › Messages › Use the recycle bin (switched)
   - Use the recycle bin: switched, then back
-- `038.png` large-text: Settings › Accounts
+- `039.png` large-text: Settings › Accounts
   - Accounts: opened Accounts
-- `039.png` large-text: Settings › Accounts › This phone, 0 shown (over the page)
+- `040.png` large-text: Settings › Accounts › This phone, 0 shown (over the page)
   - This phone, 0 shown: changed the page
-- `040.png` large-text: Settings › Accounts › This phone, Hidden (over the page)
+- `041.png` large-text: Settings › Accounts › This phone, Hidden (over the page)
   - This phone, Hidden: changed the page
-- `041.png` large-text: Settings › Accounts › New contacts go to, This phone (over the page)
+- `042.png` large-text: Settings › Accounts › New contacts go to, This phone (over the page)
   - New contacts go to, This phone: opened a dialog
-- `042.png` large-text: Settings › Make it yours
+- `043.png` large-text: Settings › Make it yours
   - Make it yours: opened Make it yours
-- `043.png` large-text: Settings › Make it yours › Theme, True black (over the page)
+- `044.png` large-text: Settings › Make it yours › Theme, True black (over the page)
   - Theme, True black: opened a dialog
-- `044.png` large-text: Settings › Make it yours › App colour (a list of 10)
+- `045.png` large-text: Settings › Make it yours › App colour (a list of 10)
   - App colour: opened a list of 10 choices
-- `045.png` large-text: Settings › Make it yours › Accent (a list of 10)
+- `046.png` large-text: Settings › Make it yours › Accent (a list of 10)
   - Accent: opened a list of 10 choices
-- `046.png` large-text: Settings › Make it yours › Same colours in every Plenty app (switched)
+- `047.png` large-text: Settings › Make it yours › Same colours in every Plenty app (switched)
   - Same colours in every Plenty app: switched, then back
-- `047.png` large-text: Settings › Make it yours › Style, Plenty (over the page)
+- `048.png` large-text: Settings › Make it yours › Style, Plenty (over the page)
   - Style, Plenty: opened a dialog
-- `048.png` large-text: Settings › Make it yours › Corners, Round (over the page)
+- `049.png` large-text: Settings › Make it yours › Corners, Round (over the page)
   - Corners, Round: opened a dialog
-- `049.png` large-text: Settings › Make it yours › Spacing, Normal (over the page)
+- `050.png` large-text: Settings › Make it yours › Spacing, Normal (over the page)
   - Spacing, Normal: opened a dialog
-- `050.png` large-text: Settings › Make it yours › Names under the tabs, Always (over the page)
+- `051.png` large-text: Settings › Make it yours › Names under the tabs, Always (over the page)
   - Names under the tabs, Always: opened a dialog
-- `051.png` large-text: Settings › Format
+- `052.png` large-text: Settings › Format
   - Format: opened Format
-- `052.png` large-text: Settings › Format › Date format, Region default: 25/12/2026 (a list of 9)
+- `053.png` large-text: Settings › Format › Date format, Region default: 25/12/2026 (a list of 9)
   - Date format, Region default: 25/12/2026: opened a list of 9 choices
-- `053.png` large-text: Settings › Format › Time format, Region default: 12-hour (over the page)
+- `054.png` large-text: Settings › Format › Time format, Region default: 12-hour (over the page)
   - Time format, Region default: 12-hour: opened a dialog
-- `054.png` large-text: Settings › About
+- `055.png` large-text: Settings › About
   - About: opened About
-- `055.png` large-text: Settings › About › App version, 0.24.8 (over the page)
+- `056.png` large-text: Settings › About › App version, 0.24.8 (over the page)
   - App version, 0.24.8: changed the page
-- `056.png` large-text: Settings › About › Core version, 0.34.6 (over the page)
+- `057.png` large-text: Settings › About › Core version, 0.34.6 (over the page)
   - Core version, 0.34.6: changed the page
   - Made by, Plenty Software: opened another app or Android's own screen
   - What's new: opened another app or Android's own screen
-  - (Privacy did nothing: the list scrolled up, and it's tapped again)
   - Privacy: opened another app or Android's own screen
-  - PROBLEM: large-text: Settings › Messages › Quick replies › Move down: seen, never walked (in sight at the page's end, held back: under On my way, (android.widget.Button, [16,342][320,418])) (picture 057.png)
 
 # Shard 2 of 3
 ## large-text
@@ -346,7 +346,7 @@ Every page walked (32): rows seen, walked, left on purpose:
 - large-text: Settings › Plenty Connect: 2 seen, 1 walked, 1 left
 - large-text: Settings › Backups: 15 seen, 5 walked, 10 left
 - large-text: Settings › Messages: 17 seen, 16 walked, 1 left
-- large-text: Settings › Messages › Quick replies: 10 seen, 6 walked, 3 left
+- large-text: Settings › Messages › Quick replies: 10 seen, 7 walked, 3 left
 - large-text: Settings › Messages › Archived conversations: 1 seen, 0 walked, 1 left
 - large-text: Settings › Accounts: 4 seen, 3 walked, 1 left
 - large-text: Settings › Make it yours: 19 seen, 8 walked, 11 left
