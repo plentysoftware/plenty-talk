@@ -386,6 +386,7 @@ const WORDS: &[(&str, &str)] = &[
     ("talk_checkin_every_months", "Every %1$s months"),
     ("talk_checkin_text", "Check in on %1$s"),
     ("talk_checkin_later", "Later"),
+    ("talk_checkin_message", "Message"),
     ("talk_checkin_set", "We'll remind you if it's been a while"),
     ("talk_checkin_people", "People to check in on"),
     ("talk_checkin_people_empty", "No one yet. On someone's page, set It's been a while."),

@@ -161,8 +161,12 @@ impl CheckIn {
     }
 
     /// When it's next due: the period after the newest of when it was set and `last_touch` (the newest call or
-    /// text with them), at 10 am that day, and never before a Later.
+    /// text with them), at 10 am that day. After Later, a day from when it was pressed, unless they've been in touch
+    /// since (Pixel 3a, 25 Dec: Later on a weekly reminder moved it a week, as the reminder had restarted the clock).
     pub fn due(&self, last_touch: i64, offset: &dyn Fn(i64) -> i64) -> i64 {
+        if self.snooze > 0 && last_touch < self.snooze - DAY {
+            return self.snooze;
+        }
         let from = self.since.max(last_touch);
         let at = self.every.after(from, offset);
         let (day, _) = parts(at, offset(at));
@@ -170,7 +174,7 @@ impl CheckIn {
         if due < from {
             due = from;
         }
-        due.max(self.snooze)
+        due
     }
 }
 
@@ -276,6 +280,12 @@ pub fn reminded(k: &mut Kept, digits: &str, now: i64) -> bool {
     c.changed = now;
     put(k, digits, c.to_value());
     true
+}
+
+/// Whether it was reminded (or set) in the last minute: a second word of the same reminder (Android's time change
+/// sent it twice on the Pixel 3a, 25 Dec) leaves its notice alone.
+pub fn just_reminded(c: &CheckIn, now: i64) -> bool {
+    now - c.since < 60_000
 }
 
 /// Whether it's due now (a reminder that came after a call or text since is taken away again).
@@ -545,6 +555,15 @@ mod tests {
         assert!(reminded(&mut k, "412345678", shown));
         let c = of(&k, "412345678").unwrap();
         assert_eq!(parts(c.due(0, &aest), aest(0)), ((2027, 1, 7), (10, 0)));
+        assert!(just_reminded(&c, shown + 1_000));
+        assert!(!just_reminded(&c, shown + DAY));
+        // Later on that reminder: a day from then, not a week (Pixel 3a, 25 Dec)
+        assert!(later(&mut k, "412345678", shown));
+        let c = of(&k, "412345678").unwrap();
+        assert_eq!(c.due(0, &aest), shown + DAY);
+        // in touch since Later: a week from then
+        let rang = moment((2026, 12, 31), (18, 0), aest);
+        assert_eq!(parts(c.due(rang, &aest), aest(0)), ((2027, 1, 7), (10, 0)));
         assert_eq!(people(&k).len(), 1);
     }
 

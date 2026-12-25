@@ -3919,12 +3919,10 @@ pub(crate) fn resumed() {
         share_extras(phone);
         // a permission or role given meanwhile: what waited for it goes in
         write_waiting(phone);
-        // a role given meanwhile: the tab's "Android needs … set as your phone app" goes at once, not when the lists
-        // are read again (0.24.7: it stayed about 5 s after the role was given from Calls)
-        if phone.roles_changed()
-            && !win.get_off_card().is_empty()
-            && win.get_screen() == screen::TABS
-        {
+        // a role given or taken meanwhile: the tab's "Android needs … set as your phone app" goes or comes at once,
+        // not when the lists are read again (0.24.7: it stayed about 5 s after the role was given from Calls, and
+        // with the role taken in Android's settings it never came while the lists were unchanged)
+        if phone.roles_changed() && win.get_screen() == screen::TABS {
             draw_tab(win, phone, u);
         }
         // back from a role's question asked before a join: the next one, or the join

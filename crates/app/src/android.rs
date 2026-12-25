@@ -2445,7 +2445,7 @@ fn checkin_reminders(p: &ShellPhone) -> Vec<plenty_shell::remind::Reminder> {
             if f.texting() {
                 r.buttons.push(plenty_shell::remind::Button::opens(
                     &format!("checkin_text:{digits}"),
-                    &w("talk_message"),
+                    &w("talk_checkin_message"),
                     &format!("checkin:{digits}|text:{}", checkin_number(p, &digits)),
                 ));
             }
@@ -2490,6 +2490,11 @@ fn checkin_shown(p: &ShellPhone, digits: &str) {
         plan_texts(p, &talk_logic::scheduled::plan(&k));
         return;
     };
+    // a second word of the same reminder (Android's time change sent it twice on the Pixel 3a): its notice stays
+    if talk_logic::checkin::just_reminded(&c, now()) {
+        p.log("checkin: reminded already");
+        return;
+    }
     let zone = plenty_shell::zone::PhoneZone::new(p);
     let offset = |x: i64| zone.offset(x);
     let touch = last_touch(p, digits);
