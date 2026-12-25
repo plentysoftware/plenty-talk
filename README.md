@@ -161,6 +161,28 @@ Only if you join Plenty Connect. Then your contacts, call history and texts are 
 
 </details>
 
+<details>
+<summary><b>Why no RCS?</b></summary>
+
+RCS is the "chat" kind of texting that Google Messages and the iPhone use, with typing dots, read receipts and full-quality photos. Talk sends and receives ordinary texts and picture messages (SMS and MMS), and we'd like it to do RCS too. Today there's no good way for an app like Talk to do it.
+
+- **The rules are open, the door isn't.** Anyone can read the RCS standard (the GSMA's Universal Profile). But to send RCS, an app has to be let in by the carrier's RCS server or Google's (called Jibe, which most carriers use). They only let in Google Messages, Samsung's apps, the iPhone and carriers' own apps.
+- **Android keeps RCS for preinstalled apps.** Android's RCS parts are only for apps that come with the phone and are certified by the carrier. An app installed from F-Droid can't use them.
+- **Google checks the phone.** Google's RCS checks the phone through Google Play services. Phones without Google, or with a custom Android, have had RCS messages silently dropped.
+- **We won't go through Google Messages.** Sending your texts through another company's app, or copying its checks, would go against Talk's privacy promise and break often.
+
+**What we do instead:** people who use Google Messages or an iPhone still get your texts from Talk, as SMS and MMS. Later, **Plenty chat** will let Plenty users text each other through their household's own Plenty Connect server, with typing, receipts, reactions and full-quality photos, and fall back to SMS and MMS for everyone else. That's how iMessage works, and it needs no Google.
+
+**We're watching.** If RCS opens up to apps like Talk (GrapheneOS is building its own RCS, the likeliest way in), we'll add it.
+
+**Read more:**
+- Android's own documents on RCS for apps (preinstalled and carrier-certified only): https://source.android.com/docs/core/connect/ims-single-registration
+- The GSMA's RCS Universal Profile: https://www.gsma.com/solutions-and-impact/technologies/networks/rcs%20/universal-profile/
+- RCS blocked on phones without Google's checks (Android Authority): https://www.androidauthority.com/messages-rcs-custom-rom-3583089/
+- GrapheneOS's RCS work (Privacy Guides, November 2026): https://www.privacyguides.org/news/2026/11/21/grapheneos-made-a-proof-of-concept-rcs-messaging-app/
+
+</details>
+
 ### Every Plenty app
 
 The same in every app, so you only learn it once. Also on [the help page](https://plentysoftware.org/apps/help/).
