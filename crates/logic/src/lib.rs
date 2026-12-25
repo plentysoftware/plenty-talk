@@ -28,6 +28,7 @@
 pub mod answers;
 pub mod backups;
 pub mod bin;
+pub mod checkin;
 pub mod edit;
 pub mod family;
 pub mod family_extras;

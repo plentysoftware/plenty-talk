@@ -4,9 +4,15 @@ name: Household
 # plenty-connect's Node server with its test switch on (a fresh household, "The Testers", with Talk turned
 # on, made by tools/screens-household.mjs), the app opened with the household's join link and joined with its Join
 # button, then Plenty Core's screens check (plenty-core/tools/screens.py), as Plenty Connect's own Rust app is checked.
+# Then the app is uninstalled, installed again, joined again with a new code and walked again.
 # Screenshots and a report go to the ci-results branch: folder "household", or "household-<branch>" for a work branch.
 # Before the first start, tools/screens_seed.sh has the made-up person allow screenshots (a new install hides itself
 # from them until asked), as in Screens, so the pictures show the app; a broken seed fails the check.
+# Talk 0.24.7: split in shards, as Screens is (a green run took 3 h 46 m of its 240 minutes in one job). The app is
+# built once; four emulators side by side each walk both passes (joined, then after the reinstall) for their share
+# of Settings' rows (PLENTY_SCREENS_SHARD=k/4; every shard still goes through first open, the join and the tabs);
+# the report job joins each pass's shards with Plenty Core's tools/screens-merge.py, which fails unless every row any
+# shard saw was walked by one of them. Nothing is walked less than before.
 on:
   workflow_dispatch:
   push:
@@ -17,18 +23,15 @@ concurrency:
 permissions:
   contents: write
 jobs:
-  household:
+  build:
     runs-on: ubuntu-latest
-    # two whole walks: joined, then after a reinstall and joining again
-    timeout-minutes: 240
+    timeout-minutes: 90
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           submodules: recursive
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-        with:
-          repository: plentysoftware/plenty-connect
-          path: .household/plenty-connect
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
         with:
           key: emulator
@@ -65,6 +68,47 @@ jobs:
           set -o pipefail
           ./gradlew --no-daemon -Dorg.gradle.jvmargs=-Xmx4g --max-workers=1 -p android assembleDebug 2>&1 | tee -a build.log
           cp "$(ls android/app/build/outputs/apk/talk/debug/*x86_64*.apk | head -1)" household.apk
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: household-apk
+          path: household.apk
+          retention-days: 3
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: household-build-log
+          path: build.log
+          retention-days: 14
+          if-no-files-found: warn
+
+  walk:
+    name: walk (shard ${{ matrix.shard }}/4)
+    needs: build
+    runs-on: ubuntu-latest
+    # both whole passes of a quarter of Settings (about 30 minutes each on 24 Dec's times): joined, then after a
+    # reinstall and joining again
+    timeout-minutes: 120
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          submodules: recursive
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          repository: plentysoftware/plenty-connect
+          path: .household/plenty-connect
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: household-apk
+      - name: The emulator's KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: '22.23'
@@ -78,35 +122,151 @@ jobs:
           echo "PLENTY_HOUSEHOLD_STATE=$GITHUB_WORKSPACE/.household-state.json" >> "$GITHUB_ENV"
           link=$(PLENTY_HOUSEHOLD_STATE="$GITHUB_WORKSPACE/.household-state.json" PLENTY_TEST_URL=http://127.0.0.1:18990 PLENTY_CONNECT_DIR="$PWD" node "$GITHUB_WORKSPACE/tools/screens-household.mjs")
           echo "PLENTY_SCREENS_JOIN=$link" >> "$GITHUB_ENV"
-      - name: Join it and go through every screen
+      - name: The walk's script (both passes, in one shell)
+        run: |
+          cat > "$RUNNER_TEMP/household-walk.sh" <<'EOF'
+          #!/usr/bin/env bash
+          # one shard: joined and walked, then uninstalled, installed again, joined again and walked again. Each pass
+          # writes its exit code to <out>/exit.txt for the join (screens-merge.py fails a shard without one)
+          set -u
+          pkg=org.plentysoftware.talk.debug
+          mkdir -p out out-reinstall
+          front() { echo "what was in front, and any crash:"; adb shell dumpsys activity activities | grep -m1 topResumedActivity; adb logcat -d -b crash | tail -80; }
+          ready() {
+            adb install -r household.apk || return 1
+            for p in POST_NOTIFICATIONS; do adb shell pm grant "$pkg" "android.permission.$p" || true; done
+            set -o pipefail
+            bash tools/screens_seed.sh "$pkg" 2>&1 | tee -a build.log || return 1
+            set +o pipefail
+          }
+          ready || { echo 1 > out/exit.txt; exit 1; }
+          PLENTY_SCREEN_VARIANTS=normal PLENTY_SCREENS_SHARD="$SHARD" python3 -u plenty-core/tools/screens.py "$pkg" out 2>&1 | tee -a build.log
+          code=${PIPESTATUS[0]}
+          echo "$code" > out/exit.txt
+          [ "$code" = 0 ] || { front; exit "$code"; }
+          # Plenty Core 0.32.0: uninstalled, installed again and joined again with a new code, then walked again
+          # (the server knows the phone as the same device by its group and install; your own records come back)
+          adb uninstall "$pkg"
+          ready || { echo 1 > out-reinstall/exit.txt; exit 1; }
+          PLENTY_SCREENS_JOIN="$(node tools/household-code-again.mjs)" PLENTY_SCREEN_VARIANTS=normal PLENTY_SCREENS_SHARD="$SHARD" python3 -u plenty-core/tools/screens.py "$pkg" out-reinstall 2>&1 | tee -a build.log
+          code=${PIPESTATUS[0]}
+          echo "$code" > out-reinstall/exit.txt
+          [ "$code" = 0 ] || front
+          exit "$code"
+          EOF
+      - name: Join it and go through every screen (this shard's share of Settings), twice
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2
+        env:
+          SHARD: ${{ matrix.shard }}/4
         with:
           api-level: 35
           target: google_apis
           arch: x86_64
           disable-animations: true
           emulator-options: -no-snapshot -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front none
-          script: |
-            adb install -r household.apk
-            for p in POST_NOTIFICATIONS; do adb shell pm grant org.plentysoftware.talk.debug android.permission.$p || true; done
-            bash -c 'set -o pipefail; bash tools/screens_seed.sh org.plentysoftware.talk.debug 2>&1 | tee -a build.log'
-            bash -c 'set -o pipefail; PLENTY_SCREEN_VARIANTS=normal python3 plenty-core/tools/screens.py org.plentysoftware.talk.debug out 2>&1 | tee -a build.log || { echo "what was in front, and any crash:"; adb shell dumpsys activity activities | grep -m1 topResumedActivity; adb logcat -d -b crash | tail -80; exit 1; }'
-            # Plenty Core 0.32.0: uninstalled, installed again and joined again with the same link, then walked again
-            # (the server knows the phone as the same device by its group and install; your own records come back)
-            adb uninstall org.plentysoftware.talk.debug
-            adb install household.apk
-            for p in POST_NOTIFICATIONS; do adb shell pm grant org.plentysoftware.talk.debug android.permission.$p || true; done
-            bash -c 'set -o pipefail; bash tools/screens_seed.sh org.plentysoftware.talk.debug 2>&1 | tee -a build.log'
-            bash -c 'set -o pipefail; PLENTY_SCREENS_JOIN="$(node tools/household-code-again.mjs)" PLENTY_SCREEN_VARIANTS=normal python3 plenty-core/tools/screens.py org.plentysoftware.talk.debug out-reinstall 2>&1 | tee -a build.log || { echo "what was in front, and any crash:"; adb shell dumpsys activity activities | grep -m1 topResumedActivity; adb logcat -d -b crash | tail -80; exit 1; }'
-      - name: Save the screenshots and report
+          script: bash "$RUNNER_TEMP/household-walk.sh"
+      - name: The shard's logs beside its reports
         if: always()
+        run: |
+          mkdir -p out out-reinstall
+          cp build.log out/build.log 2>/dev/null || true
+          cp build.log out-reinstall/build.log 2>/dev/null || true
+          cp server.log out/server.log 2>/dev/null || true
+      - name: Keep the shard's reports
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: household-${{ matrix.shard }}-text
+          path: |
+            out/report.md
+            out/rows.txt
+            out/top-walked-rows.txt
+            out/seen-rows.txt
+            out/walked-rows.txt
+            out/exit.txt
+            out/build.log
+            out/server.log
+            out-reinstall/report.md
+            out-reinstall/rows.txt
+            out-reinstall/top-walked-rows.txt
+            out-reinstall/seen-rows.txt
+            out-reinstall/walked-rows.txt
+            out-reinstall/exit.txt
+            out-reinstall/build.log
+          retention-days: 14
+          if-no-files-found: warn
+      - name: Keep the shard's pictures
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: household-${{ matrix.shard }}-pictures
+          path: |
+            out/shots
+            out-reinstall/shots
+          retention-days: 14
+          if-no-files-found: warn
+
+  report:
+    needs: [build, walk]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Plenty Core's tools and plenty-apps
+        run: git submodule update --init --depth 1 plenty-core plenty-apps
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          pattern: household-*-text
+          path: shards
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          pattern: household-*-pictures
+          path: pictures
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          pattern: household-build-log
+          merge-multiple: true
+          path: built
+      - name: Each pass's shards joined, checked for coverage, and the report and pictures saved
         env:
           GITHUB_TOKEN: ${{ github.token }}
+          BUILD: ${{ needs.build.result }}
+          WALK: ${{ needs.walk.result }}
         run: |
-          touch build.log
-          [ -f out/report.md ] && cp out/report.md report.md
-          [ -f out-reinstall/report.md ] && { echo; echo '# After a reinstall, joined again'; cat out-reinstall/report.md; } >> report.md
-          [ -d out-reinstall/shots ] && for f in out-reinstall/shots/*; do cp "$f" "out/shots/reinstall-$(basename "$f")"; done
-          [ -f server.log ] && { echo; echo '## Server log'; echo '```'; tail -50 server.log; echo '```'; } >> report.md
+          failed=0
+          : > build.log
+          [ -f built/build.log ] && { echo "=== the build"; cat built/build.log; } >> build.log
+          [ "$BUILD" = success ] || { echo "::error::The app didn't build for Household ($BUILD): see build.log"; failed=1; }
+          mkdir -p shots
+          for pass in out out-reinstall; do
+            dir="merge/$pass"; mkdir -p "$dir"
+            for k in 1 2 3 4; do
+              src="shards/household-$k-text/$pass"
+              [ -d "$src" ] && cp -r "$src" "$dir/shard-$k"
+              # the shards' pictures: the reinstall's are named reinstall-… as before
+              pre=""
+              [ "$pass" = out-reinstall ] && pre="reinstall-"
+              for f in pictures/household-$k-pictures/$pass/shots/*; do
+                [ -f "$f" ] && cp "$f" "shots/$pre$(basename "$f")"
+              done
+            done
+            python3 plenty-core/tools/screens-merge.py "$dir" 4 "$dir/report.md" || { echo "::error::Household's $pass walk didn't pass (see the report)"; failed=1; }
+          done
+          for k in 1 2 3 4; do
+            log="shards/household-$k-text/out/build.log"
+            [ -f "$log" ] && { echo "=== shard $k of 4"; cat "$log"; } >> build.log
+          done
+          : > report.md
+          [ -f merge/out/report.md ] && cat merge/out/report.md >> report.md
+          [ -f merge/out-reinstall/report.md ] && { echo; echo '# After a reinstall, joined again'; cat merge/out-reinstall/report.md; } >> report.md
+          for k in 1 2 3 4; do
+            log="shards/household-$k-text/out/server.log"
+            [ -f "$log" ] && { echo; echo "## Server log (shard $k)"; echo '```'; tail -50 "$log"; echo '```'; } >> report.md
+          done
+          [ "$WALK" = success ] || { echo "::error::A walk job didn't pass ($WALK)"; failed=1; }
+          status=success
+          [ "$failed" = 0 ] || status=failure
           kind='${{ github.ref_name == 'main' && 'household' || format('household-{0}', github.ref_name) }}'
-          bash plenty-apps/tools/publish_ci_result.sh "$kind" "${{ job.status }}" build.log report.md out/shots
+          bash plenty-apps/tools/publish_ci_result.sh "$kind" "$status" build.log report.md shots
+          exit $failed

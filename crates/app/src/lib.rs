@@ -112,6 +112,11 @@ pub trait AppPhone {
     fn route(&self, to: &str);
     /// Whether this app holds a role.
     fn holds(&self, role: Role) -> bool;
+    /// Whether the phone or texting role was given or taken since this was last asked (Android tells an app
+    /// nothing: Plenty Core's `telecom::roles_changed`).
+    fn roles_changed(&self) -> bool {
+        false
+    }
     /// Asks for a role.
     fn ask_role(&self, role: Role);
     /// Opens Android's Default apps.
@@ -3914,6 +3919,14 @@ pub(crate) fn resumed() {
         share_extras(phone);
         // a permission or role given meanwhile: what waited for it goes in
         write_waiting(phone);
+        // a role given meanwhile: the tab's "Android needs … set as your phone app" goes at once, not when the lists
+        // are read again (0.24.7: it stayed about 5 s after the role was given from Calls)
+        if phone.roles_changed()
+            && !win.get_off_card().is_empty()
+            && win.get_screen() == screen::TABS
+        {
+            draw_tab(win, phone, u);
+        }
         // back from a role's question asked before a join: the next one, or the join
         if u.more.join_after_roles >= 2 {
             join_roles_next(win, phone, u);

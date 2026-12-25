@@ -154,6 +154,8 @@ pub mod kind {
     pub const DUPLICATE_KEEP: &str = "duplicate_keep";
     /// Emergency contacts.
     pub const EMERGENCY: &str = "emergency";
+    /// The people with "It's been a while" (0.24.7).
+    pub const CHECKINS: &str = "checkins";
     /// Sounds for people and groups.
     pub const SOUNDS: &str = "sounds";
     /// Muted conversations.
@@ -1375,6 +1377,43 @@ pub fn emergency(contacts: &[PhoneContact], surname_first: bool, calls: bool) ->
                 }
             })
             .collect(),
+        ..ListPage::default()
+    }
+}
+
+/// The people with "It's been a while" (0.24.7): each with how often, a tap opens them, Turn off.
+pub fn checkins(contacts: &[PhoneContact], k: &crate::kept::Kept, surname_first: bool) -> ListPage {
+    let items = crate::checkin::people(k)
+        .into_iter()
+        .map(|(digits, name, every)| {
+            let found = contacts.iter().find(|c| {
+                c.contact
+                    .phones
+                    .iter()
+                    .any(|p| talk::numbers::digits(&p.value) == digits)
+            });
+            let shown = found.map_or(name, |c| c.contact.display(surname_first));
+            let (key, n) = every.words();
+            Item {
+                tap: found.map_or(String::new(), |c| format!("contact:{}", c.lookup)),
+                title: shown.clone(),
+                line: crate::fill(key, &[&n.to_string()]),
+                person: shown,
+                actions: vec![act(
+                    "talk_checkin_turn_off",
+                    &format!("checkin_off:{digits}"),
+                )],
+                danger_last: true,
+                ..Item::default()
+            }
+        })
+        .collect();
+    ListPage {
+        kind: kind::CHECKINS.into(),
+        title: w("talk_checkin_people"),
+        header: w("talk_checkin_line"),
+        empty: w("talk_checkin_people_empty"),
+        items,
         ..ListPage::default()
     }
 }

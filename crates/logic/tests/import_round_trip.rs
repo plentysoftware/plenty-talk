@@ -1,12 +1,13 @@
 //! A backup out and back in (0.24.6, the fresh-install restore check's import half): contacts with a pin, calls and
 //! texts all come back, through a locked backup and "Choose what to import" with everything ticked; texts already
-//! here are never added twice, and bringing the same backup in again adds nothing.
+//! here are never added twice, and bringing the same backup in again adds nothing. It's been a while comes back too.
 #![allow(clippy::unwrap_used, clippy::indexing_slicing)]
 
 use plenty_ui::choose::{Choice, Source};
 use talk::backup::{Backed, RecentCall};
 use talk::records::{Contact, Labelled, Text};
 use talk_logic::backups::{self, kinds, Parts};
+use talk_logic::checkin::{CheckIn, Every};
 
 fn sms(address: &str, kind: i64, body: &str, date: i64) -> Backed {
     Backed::Sms {
@@ -69,6 +70,16 @@ fn a_backup() -> Parts {
             sms("0400700101", 1, "Bring the ladder back", 1_766_000_300_000),
         ],
         bin: Vec::new(),
+        // It's been a while, weekly for Mum (0.24.7)
+        checkins: vec![CheckIn {
+            digits: "400700100".into(),
+            every: Every::Days(7),
+            since: 1_766_000_000_000,
+            snooze: 0,
+            by: "dev_a.".into(),
+            name: "Mum".into(),
+            changed: 1_766_000_000_000,
+        }],
     }
 }
 
@@ -97,6 +108,11 @@ fn a_backup_with_texts_and_pins_comes_back_whole() {
     assert!(mum.starred, "the pin comes back");
     assert!(!bob.starred, "and only where it was");
     assert_eq!(mum.phones[0].value, "0400700100");
+    assert_eq!(
+        chosen.checkins,
+        a_backup().checkins,
+        "It's been a while comes back"
+    );
 
     // a backup's calls read back newest first
     assert_eq!(chosen.calls.len(), 2);
@@ -152,4 +168,5 @@ fn a_backup_without_a_password_comes_back_with_its_pins() {
     assert_eq!(back.contacts.iter().filter(|c| c.starred).count(), 1);
     assert_eq!(back.texts.len(), 3);
     assert_eq!(back.calls.len(), 2);
+    assert_eq!(back.checkins.len(), 1);
 }

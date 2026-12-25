@@ -78,6 +78,8 @@ pub(crate) fn with_app(f: impl FnOnce(&TalkWindow, &dyn AppPhone, &mut Ui)) {
 fn say_later(said: String) {
     let _ = slint::invoke_from_event_loop(move || {
         with_app(|w, _p, s| {
+            // a backup brought in may have brought It's been a while (0.24.7): this copy reads it
+            s.k.reread(talk::settings::MAIN);
             if !said.is_empty() {
                 w.set_undo_label(SharedString::new());
                 w.set_message(said.into());

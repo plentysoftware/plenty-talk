@@ -182,6 +182,14 @@ pub fn to_send(k: &Kept, book: &Book, since: i64) -> Vec<Extra> {
             changed: e.changed,
         });
     }
+    // 0.24.7: each "It's been a while" (by digits, the same on every phone)
+    for (key, value, changed) in crate::checkin::to_send(k, since) {
+        out.push(Extra {
+            key,
+            value,
+            changed,
+        });
+    }
     out
 }
 
@@ -198,6 +206,10 @@ pub fn take(k: &mut Kept, book: &Book, from_family: &[Extra]) -> usize {
     extras.sort_by_key(|e| e.changed);
     let mut changed = 0;
     for e in extras {
+        if e.key.starts_with(crate::checkin::EXTRA) {
+            changed += usize::from(crate::checkin::take(k, &e.key, &e.value, e.changed));
+            continue;
+        }
         match key(&e.key) {
             Some(Key::Colour(part)) => {
                 let colour = e
@@ -293,7 +305,8 @@ pub fn exchange_with(
     let since = mark_of(k, &mark_key);
     let seen = if full { -1 } else { mark_of(k, &seen_key) };
     let colours_new = k.colour_entries().values().any(|(_, at)| *at > since);
-    let notes_new = k.notes.values().any(|e| e.changed > since);
+    let notes_new = k.notes.values().any(|e| e.changed > since)
+        || !crate::checkin::to_send(k, since).is_empty();
     let all = family.all(COLLECTION);
     let fresh: Vec<Extra> = all.iter().filter(|e| e.changed > seen).cloned().collect();
     if !colours_new && !notes_new && fresh.is_empty() {
@@ -321,6 +334,27 @@ mod tests {
     use std::sync::Mutex;
 
     use super::*;
+
+    #[test]
+    fn its_been_a_while_goes_through_the_family_store() {
+        let mut a = Kept::load(tempfile::tempdir().unwrap().path());
+        let mut b = Kept::load(tempfile::tempdir().unwrap().path());
+        crate::checkin::set(
+            &mut a,
+            "412345678",
+            crate::checkin::Every::Days(7),
+            "Mum",
+            "ia",
+            1000,
+        );
+        let out = to_send(&a, &Book::default(), -1);
+        assert!(out.iter().any(|e| e.key == "checkin:412345678"));
+        assert_eq!(take(&mut b, &Book::default(), &out), 1);
+        assert_eq!(
+            crate::checkin::of(&b, "412345678").map(|c| c.by),
+            Some("ia".to_string())
+        );
+    }
 
     const HOST: &str = "org.plentysoftware.talk";
 

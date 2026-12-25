@@ -50,11 +50,15 @@ pub(crate) fn start(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui) {
     }
 }
 
-/// Sets the scheduled texts' reminders again from what's kept.
-fn plan(phone: &dyn AppPhone, u: &Ui) {
-    if u.f.texting() {
-        phone.plan_texts(&scheduled::plan(&u.k));
-    }
+/// Sets the scheduled texts' reminders again from what's kept (and with them the "It's been a while" reminders,
+/// which the phone works out from its own calls and texts: 0.24.7).
+pub(crate) fn plan(phone: &dyn AppPhone, u: &Ui) {
+    let texts = if u.f.texting() {
+        scheduled::plan(&u.k)
+    } else {
+        Vec::new()
+    };
+    phone.plan_texts(&texts);
 }
 
 // ---------------------------------------------------------------- scheduled texts
@@ -489,6 +493,19 @@ pub(crate) fn contact_lines(phone: &dyn AppPhone, u: &Ui, i: usize) -> Vec<Detai
             out.push(line(w("talk_message_sound"), value, "msg_sound".into()));
         }
     }
+    // It's been a while (0.24.7): how often to be reminded to get in touch
+    let numbers: Vec<String> = c.phones.iter().map(|p| p.value.clone()).collect();
+    let digits = talk_logic::checkin::digits_of(&numbers);
+    if !digits.is_empty() {
+        let value = talk_logic::checkin::of(&u.k, &digits).map_or_else(
+            || w("talk_checkin_off"),
+            |x| {
+                let (key, n) = x.every.words();
+                fill(key, &[&n.to_string()])
+            },
+        );
+        out.push(line(w("talk_checkin"), value, "checkin".into()));
+    }
     out.push(DetailLine {
         switch: true,
         on: people::is_emergency(c),
@@ -496,6 +513,103 @@ pub(crate) fn contact_lines(phone: &dyn AppPhone, u: &Ui, i: usize) -> Vec<Detai
         ..line(w("talk_emergency"), String::new(), "emergency".into())
     });
     out
+}
+
+/// It's been a while's choices for the person shown: Off, Weekly, Fortnightly, Monthly, Every 3 months, Something
+/// else (`custom`: every 3 or 10 days, every 2 or 6 months, every year).
+fn checkin_menu(win: &TalkWindow, u: &Ui, custom: bool) {
+    let now = u
+        .person
+        .and_then(|i| u.contacts.get(i))
+        .map(|pc| {
+            pc.contact
+                .phones
+                .iter()
+                .map(|p| p.value.clone())
+                .collect::<Vec<_>>()
+        })
+        .map(|n| talk_logic::checkin::digits_of(&n))
+        .and_then(|d| talk_logic::checkin::of(&u.k, &d))
+        .map(|c| c.every.id());
+    let mut rows = Vec::new();
+    if custom {
+        for id in ["d3", "d10", "m2", "m6", "m12"] {
+            if let Some(e) = talk_logic::checkin::Every::parse(id) {
+                let (key, n) = e.words();
+                rows.push(crate::menus::MenuChoice::new(
+                    &fill(key, &[&n.to_string()]),
+                    &format!("checkin_set:{id}"),
+                    false,
+                ));
+            }
+        }
+    } else {
+        rows.push(crate::menus::MenuChoice::new(
+            &w("talk_checkin_off"),
+            "checkin_set:off",
+            false,
+        ));
+        for (id, key) in talk_logic::checkin::Every::CHOICES {
+            let mut title = w(key);
+            if now.as_deref() == Some(id) {
+                title = format!("✓ {title}");
+            }
+            rows.push(crate::menus::MenuChoice::new(
+                &title,
+                &format!("checkin_set:{id}"),
+                false,
+            ));
+        }
+    }
+    crate::menus::menu(win, &w("talk_checkin"), rows);
+}
+
+/// It's been a while set for the person shown (`off`, `custom`, or a choice's id).
+fn checkin_set(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, id: &str) {
+    if id == "custom" {
+        checkin_menu(win, u, true);
+        return;
+    }
+    let Some(pc) = u.person.and_then(|i| u.contacts.get(i)).cloned() else {
+        return;
+    };
+    let numbers: Vec<String> = pc.contact.phones.iter().map(|p| p.value.clone()).collect();
+    let digits = talk_logic::checkin::digits_of(&numbers);
+    if digits.is_empty() {
+        say(win, &w("talk_checkin_no_number"));
+        return;
+    }
+    let now = phone.now();
+    if id == "off" {
+        talk_logic::checkin::remove(&mut u.k, &digits, now);
+    } else if let Some(every) = talk_logic::checkin::Every::parse(id) {
+        let name = if pc.contact.nickname.trim().is_empty() {
+            short_or_whole(u, &pc)
+        } else {
+            pc.contact.nickname.trim().to_string()
+        };
+        let me = talk_logic::checkin::me(&mut u.k, now);
+        talk_logic::checkin::set(&mut u.k, &digits, every, &name, &me, now);
+    } else {
+        return;
+    }
+    crate::save(phone, u);
+    plan(phone, u);
+    phone.log(&format!("checkin: {id}"));
+    reopen(win, phone, u, &pc.lookup);
+    if id != "off" {
+        say(win, &w("talk_checkin_set"));
+    }
+}
+
+/// A person's first name for the reminder ("Check in on Mum"), else their whole name.
+fn short_or_whole(u: &Ui, pc: &talk_logic::rows::PhoneContact) -> String {
+    let short = crate::short_name(u, pc);
+    if short.trim().is_empty() {
+        pc.contact.display(false)
+    } else {
+        short
+    }
 }
 
 fn sounds_text(u: &Ui) -> String {
@@ -542,6 +656,7 @@ pub(crate) fn detail(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, action:
             crate::save(phone, u);
             reopen(win, phone, u, &lookup);
         }
+        ("checkin", _) => checkin_menu(win, u, false),
         ("ringtone", _) => {
             let id = pc.contact.id.clone();
             phone.pick_sound(
@@ -734,6 +849,7 @@ pub(crate) fn page(
             talk_logic::lists::duplicate_keep(&u.contacts, &group, gi, surname)
         }
         kind::EMERGENCY => talk_logic::lists::emergency(&u.contacts, surname, u.f.calls()),
+        kind::CHECKINS => talk_logic::lists::checkins(&u.contacts, &u.k, surname),
         kind::SOUNDS => talk_logic::lists::sounds(&talk::extras::sounds(&sounds_text(u))),
         kind::MUTED => {
             let text = match u.k.get(talk::settings::MESSAGE_EXTRAS, "muted") {
@@ -760,6 +876,13 @@ pub(crate) fn list_act(
         return true;
     }
     match verb {
+        "checkin_set" => checkin_set(win, phone, u, arg),
+        "checkin_off" => {
+            talk_logic::checkin::remove(&mut u.k, arg, phone.now());
+            crate::save(phone, u);
+            plan(phone, u);
+            refresh(win, phone, u);
+        }
         "scheduled" => crate::lists::open(win, phone, u, kind::SCHEDULED, arg),
         "dup" => crate::lists::open(win, phone, u, kind::DUPLICATE_KEEP, arg),
         "keep" => merge(win, phone, u, arg),
@@ -869,6 +992,7 @@ pub(crate) fn settings_action(
 ) -> bool {
     match id {
         "emergency_contacts" => crate::lists::open(win, phone, u, kind::EMERGENCY, ""),
+        "checkin_people" => crate::lists::open(win, phone, u, kind::CHECKINS, ""),
         "find_duplicates" => crate::lists::open(win, phone, u, kind::DUPLICATES, ""),
         "sounds" => crate::lists::open(win, phone, u, kind::SOUNDS, ""),
         "muted" => crate::lists::open(win, phone, u, kind::MUTED, ""),

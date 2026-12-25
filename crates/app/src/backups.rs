@@ -97,6 +97,7 @@ pub(crate) fn parts(p: &ShellPhone, k: &Kept) -> Parts {
         calls,
         texts,
         bin: talk_logic::bin::entries(k, now()),
+        checkins: talk_logic::checkin::all(k),
     }
 }
 
@@ -515,6 +516,16 @@ fn bring_in(p: &ShellPhone, parts: &Parts) -> String {
     }
     write_waiting(p, &later);
     added += talk_logic::bin::bring_in(&kept(p), &parts.bin, now());
+    // It's been a while (0.24.7): each person's comes in once, this phone reminding, and the reminders are set again
+    if !parts.checkins.is_empty() {
+        let mut k = kept(p);
+        let me = talk_logic::checkin::me(&mut k, now());
+        let brought = talk_logic::checkin::bring_in(&mut k, &parts.checkins, &me, now());
+        if brought > 0 && k.save().is_ok() {
+            added += brought;
+            crate::android::plan_texts(p, &talk_logic::scheduled::plan(&k));
+        }
+    }
     let mut said = vec![talk_logic::fill("talk_added", &[&added.to_string()])];
     let app =
         talk::flavour::Flavour::from_package(&plenty_shell::phone::package(p).unwrap_or_default())

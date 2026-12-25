@@ -28,6 +28,8 @@ pub struct Parts {
     pub texts: Vec<Backed>,
     /// The recycle bin (`bin.json`; older backups have none).
     pub bin: Vec<crate::bin::Entry>,
+    /// It's been a while, for each person with one (`checkins.json`, 0.24.7; older backups have none).
+    pub checkins: Vec<crate::checkin::CheckIn>,
 }
 
 /// The .zip's bytes.
@@ -43,6 +45,7 @@ pub fn write(p: &Parts) -> Result<Vec<u8>, String> {
         (backup::CALLS_FILE, backup::write_calls(&p.calls)),
         (backup::TEXTS_FILE, backup::write_texts(&p.texts)),
         (crate::bin::FILE, crate::bin::to_json(&p.bin).to_string()),
+        (crate::checkin::FILE, crate::checkin::to_json(&p.checkins)),
     ];
     for (name, text) in files {
         z.start_file(name, opts)
@@ -83,6 +86,7 @@ pub fn read(bytes: &[u8]) -> Result<Parts, String> {
             crate::bin::FILE => {
                 out.bin = crate::bin::from_json(&serde_json::from_str(&text).unwrap_or_default())
             }
+            crate::checkin::FILE => out.checkins = crate::checkin::from_json(&text),
             _ => {}
         }
     }
@@ -474,17 +478,19 @@ pub fn choose_lists(
 
 /// What's left of a backup once the person chose ([`choose_lists`]'s ids, on the same `Parts`): a kind not ticked
 /// goes, and in a kind part-ticked only the ticked contacts, conversations and calls stay. The bin goes along only
-/// with everything.
+/// with everything; It's been a while goes with the contacts it's for.
 pub fn keep_chosen(parts: Parts, choice: &plenty_ui::choose::Choice) -> Parts {
     let everything = choice.is_everything();
+    let contacts: Vec<Contact> = parts
+        .contacts
+        .into_iter()
+        .enumerate()
+        .filter(|(i, _)| choice.includes(kinds::CONTACTS, &i.to_string()))
+        .map(|(_, c)| c)
+        .collect();
     Parts {
-        contacts: parts
-            .contacts
-            .into_iter()
-            .enumerate()
-            .filter(|(i, _)| choice.includes(kinds::CONTACTS, &i.to_string()))
-            .map(|(_, c)| c)
-            .collect(),
+        checkins: crate::checkin::of_contacts(parts.checkins, &contacts),
+        contacts,
         calls: parts
             .calls
             .into_iter()
@@ -554,6 +560,7 @@ mod tests {
                 sms("0400000000", "Hello", 1_690_000_000_000),
             ],
             bin: Vec::new(),
+            checkins: Vec::new(),
         };
         let lists = choose_lists(
             &parts,
@@ -688,6 +695,7 @@ mod tests {
                 deleted_at: 5,
                 data: json!({"body": "Bye"}),
             }],
+            checkins: Vec::new(),
         };
         let z = write(&p).unwrap();
         let back = read(&z).unwrap();
