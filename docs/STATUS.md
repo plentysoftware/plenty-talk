@@ -14,6 +14,20 @@
 
 **Version 0.24.0 (beta), the approved redesign, released 23 Dec 2026** (tag `v0.24.0`, `main` 9269db7; Talk 29; Phone, Messages and Contacts 27), on Plenty Core 0.34.1 (`v0.34.1`, ee91a1b). Release run 51197251841 green; all 12 APKs on the family key `1a5e1a45…d83b` (checked on the downloads). Update test on the Pixel 3a: Talk, Phone and Messages 0.23.0 → 0.24.0 in place (arm64), Talk opens (first frame 217 ms) with its settings kept, tabs switch (14 ms), no crash. Before it: 0.23.1 (21 Dec 2026, tag `v0.23.1`, `main` dd054b2).
 
+## 0.24.9 (in progress, branch `talk-0249` from `main` e4e8ff9, on Plenty Core 0.34.7 `1fec6ea`): step 1, onto Core 0.34.7
+Bundle 2 of the work plan after the redesign. Step 1 is everything Core 0.34.7's "What each app must do" says, for all four apps; step 2 (the new look, handover pages 51–98) waits for Core 0.34.8.
+- **Toolchain:** `rust-toolchain.toml` pins 1.101.0; Build, Household and Release install the pinned version.
+- **Restore** calls Core's `app-restore.yml` with `tools/restore.json` (Talk's own `tools/restore_check.py` is gone; Core's reads the spec). **Screens** runs on `1fec6ea`, with large text, small phone + large text and sideways in shards.
+- **The confirm that lingered** (tapping Delete the conversation twice): Talk's own dialog left the page under it in the accessibility tree, so Delete could be tapped again through it. All five red questions (Delete the conversation, Clear call history, Empty the recycle bin, Delete several, Reset all settings) are now Core's `open_confirm`, drawn by PlentyWindow over everything with the page under it covered; Back closes it, and a second open answers the first as Cancel.
+- **The contact card:** Core's `ContactActions` (Call, Text, Email, Share) under the HeaderCard. Share opens Core's share menu (QR code, or the .vcf through Android's share sheet); the QR code is Core's `PlentyQrHost`. The ⋮'s "Share by QR code" is gone; the row hold's Share opens the share menu.
+- **Screenshot notice:** `watch_for_screenshots` from the start; the notice when `screenshots::show_notice` says so; the answer kept with `screenshots::answer` (`talk_logic::pages::keep_screenshot_answer`), then `secure_screen`.
+- **"N of M" on the join's Getting page:** TalkSync's `progress_of` gives `join_start::getting_of` to the page (only while the app's screen is up).
+- **Back:** the conversation, contact and list pages keep their stack in Core's `pages::Stack` (`nav.rs`).
+- **"It's been a while"** on Core's `plenty_shell::nudge` (`Every`, `Nudge::due`, `later`, `reminded`, with `later_at` kept); the one-minute guard is gone. Scheduled texts and check-ins are planned with `remind::plan_kind`, each by its own id start (`text-`, `checkin:`).
+- **Bulk deletes** (Contacts, Calls, Messages) through Core's `run_bulk`, Talk's own removes kept (the bin, private contacts, one by one after a refused batch).
+- **Sideways strips:** quick replies scroll sideways; long texts elide at large text (never a message bubble).
+- Not relevant to Talk: `plenty-clip` (Talk has no scrolling popup of its own; its dialogs are Core's `Dialog`).
+
 ## 0.24.8 (released 26 Dec 2026 as `v0.24.8`: branch `talk-0248` from `main` 6328bc8, on Plenty Core 0.34.6; Core 0.34.7 and 0.34.8 go into 0.24.9)
 3a check (cc8c283, made-up data): Add all of 2,100 contacts in about 23 s and Select all › Delete of 2,101 in about 44 s, no "isn't responding"; the Voicemail page and the conversation with a made-up carrier notice. Runs on 1677766: Build 51794334822, Restore 51794334803, Screens 51795482533; Household 51777786185 on a17cd4f.
 
@@ -233,6 +247,12 @@ Calls, texts and contacts in one app (Talk), or apart (Phone, Messages, Contacts
 - Allow contacts when the permission is missing; an unknown caller's number once; the call notification quiet over Talk's own call screen.
 
 ## Decisions made for Declan
+- **0.24.9 (onto Core 0.34.7, 26 Dec):**
+  - Share on a contact's card offers Share with a QR code and Share somewhere else. Share with a family member waits for family cards (bundle 5, X7 and K16), so it isn't offered yet.
+  - Talk keeps its own Household in four shards: Core's shared `app-household.yml` is one 240-minute job, and Talk's one-job walk took 3 h 46 m (Carry rows 33 and 35). Core's needs shards before Talk can move onto it.
+  - Screens' long variants (large text, small phone + large text, sideways) walk in shards: sideways took 80 of its 120 minutes on 0.24.8 (Carry row 78).
+  - Restore builds `crates/app` without `--locked`: it has no Cargo.lock of its own (the workspace's is at the top).
+  - Every red question is Core's dialog over everything (the lingering confirm).
 - **0.24.2 (what was held, 23 Dec):**
   - Nearby devices is asked once, by itself, the first time Speaker is tapped with a Bluetooth device there (Standard §6.12: at first use, Android's own question); after that only from Settings › Permissions, so a call is never interrupted twice. Before Android 12 there's nothing to ask (Bluetooth names are allowed at install), and the row reads Allowed.
   - Two or more Bluetooth devices without names read "Device 1", "Device 2" under "Bluetooth", so they can be told apart; there's no message sending people to Settings (§6.12).

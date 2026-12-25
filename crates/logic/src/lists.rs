@@ -1614,7 +1614,7 @@ pub fn checkins(contacts: &[PhoneContact], k: &crate::kept::Kept, surname_first:
                     .any(|p| talk::numbers::digits(&p.value) == digits)
             });
             let shown = found.map_or(name, |c| c.contact.display(surname_first));
-            let (key, n) = every.words();
+            let (key, n) = crate::checkin::words(every);
             Item {
                 tap: found.map_or(String::new(), |c| format!("contact:{}", c.lookup)),
                 title: shown.clone(),

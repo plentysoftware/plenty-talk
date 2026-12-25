@@ -21,10 +21,13 @@ permissions:
   contents: write
 jobs:
   screens:
-    uses: plentysoftware/plenty-core/.github/workflows/app-screens.yml@385494a624b0158b01b60a143f5aa2def3aa0cd6 # the app's plenty-core commit
+    uses: plentysoftware/plenty-core/.github/workflows/app-screens.yml@1fec6ea2ec924ad1e9c68ab39e1d43fd2163abc7 # the app's plenty-core commit
     with:
       apps: '[{"name": "talk", "package": "org.plentysoftware.talk.debug"}, {"name": "phone", "package": "org.plentysoftware.phone.debug"}, {"name": "messages", "package": "org.plentysoftware.messages.debug"}, {"name": "contacts", "package": "org.plentysoftware.contacts.debug"}]'
       variants: '["normal", "large-text", "small-phone", "small-phone+large-text", "tablet", "sideways", "dark"]'
+      # sideways in three shards like the large-text screens (0.24.9: its first shard took 80 of its 120 minutes on
+      # 0.24.8, and Plenty Core 0.34.7's walk adds Back from the deepest page and the layout rules; the Carry list's row 78)
+      long-variants: '["large-text", "small-phone+large-text", "sideways"]'
       rust-env: GGML_NATIVE=OFF
       extra-apt: cmake libclang-dev
       # whisper.cpp needs the NDK's C++ library beside the app's (without it all four apps crash at start)

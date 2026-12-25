@@ -527,6 +527,12 @@ impl AppPhone for Android {
         std::thread::spawn(move || job(&Android(p), &kept(p)));
         None
     }
+    fn anywhere(&self) -> Option<crate::Anywhere> {
+        let p: &'static ShellPhone = self.0;
+        Some(Box::new(move |f: &mut dyn FnMut(&dyn AppPhone, &Kept)| {
+            f(&Android(p), &kept(p))
+        }))
+    }
     fn delete_rows(&self, uri: &str, filter: &str, args: &[&str]) -> bool {
         rows::delete(self.0, uri, filter, args).is_some()
     }
@@ -596,6 +602,12 @@ impl AppPhone for Android {
     }
     fn secure_screen(&self, on: bool) {
         let _ = plenty_shell::files::secure_screen(self.0, on);
+    }
+    fn watch_screenshots(&self) {
+        let _ = plenty_shell::files::watch_screenshots(self.0);
+    }
+    fn screenshot_tried(&self) -> bool {
+        plenty_shell::files::screenshot_tried(self.0)
     }
     fn ask_fingerprint(&self, then: Box<dyn FnOnce(bool) + Send>) {
         let title = w("plenty_app_lock");
@@ -1822,9 +1834,12 @@ impl plenty_sync::round::SyncApp for TalkSync {
             flavour(&self.phone).name(),
         )
     }
-    fn progress(&self, brought_down: usize) {
+    fn progress_of(&self, brought_down: usize, of: Option<usize>) {
         self.phone
             .log(&format!("sync: {brought_down} brought down so far"));
+        // the join's Getting page: "1,240 of 5,120 brought in" (Plenty Core 0.34.7; "so far" from an older server)
+        let house = self.client.server_name().unwrap_or_else(|| w("plenty_connect"));
+        crate::join_getting(plenty_ui::join_start::getting_of(&house, brought_down, of));
     }
     fn family_store(&self) -> Option<plenty_sync::family_store::Shared<'_>> {
         Some(plenty_sync::family_store::Shared {
@@ -2381,9 +2396,10 @@ fn opening(p: &ShellPhone) -> Option<String> {
 }
 
 /// Sets every scheduled text as a quiet reminder (nothing shows; the hook below sends it), and every "It's been a
-/// while" this phone reminds of (0.24.7), in one plan (a plan replaces every reminder set before).
+/// while" this phone reminds of (0.24.7). Each kind replaces only its own (Plenty Core 0.34.7's `plan_kind`, by the
+/// reminder id's start), so neither wipes the other.
 pub(crate) fn plan_texts(p: &ShellPhone, plan: &[(String, i64)]) {
-    let mut list: Vec<plenty_shell::remind::Reminder> = plan
+    let texts: Vec<plenty_shell::remind::Reminder> = plan
         .iter()
         .map(|(id, at)| {
             let mut r = plenty_shell::remind::Reminder::new(id, *at, 0);
@@ -2391,9 +2407,13 @@ pub(crate) fn plan_texts(p: &ShellPhone, plan: &[(String, i64)]) {
             r
         })
         .collect();
-    list.extend(checkin_reminders(p));
-    if plenty_shell::remind::plan(p, &list).is_err() {
+    let kind = talk_logic::scheduled::PREFIX;
+    if plenty_shell::remind::plan_kind(p, kind, &texts).is_err() {
         p.log("scheduled texts: couldn't be set");
+    }
+    let checkins = checkin_reminders(p);
+    if plenty_shell::remind::plan_kind(p, talk_logic::checkin::REMINDER, &checkins).is_err() {
+        p.log("checkin: couldn't be set");
     }
 }
 
@@ -2502,11 +2522,6 @@ fn checkin_shown(p: &ShellPhone, digits: &str) {
         plan_texts(p, &talk_logic::scheduled::plan(&k));
         return;
     };
-    // a second word of the same reminder (Android's time change sent it twice on the Pixel 3a): its notice stays
-    if talk_logic::checkin::just_reminded(&c, now()) {
-        p.log("checkin: reminded already");
-        return;
-    }
     let zone = plenty_shell::zone::PhoneZone::new(p);
     let offset = |x: i64| zone.offset(x);
     let touch = last_touch(p, digits);

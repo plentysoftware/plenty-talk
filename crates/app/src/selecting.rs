@@ -284,19 +284,19 @@ pub(crate) fn act(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, id: &str, 
         .into_iter()
         .find(|a| a.id == id);
     if let Some(a) = found.filter(|a| asks_first(a, rows.len()) && !sure) {
-        u.more.confirm = Some(format!("select:{}", a.id));
         let n = talk_logic::bulk::count(rows.len());
-        win.set_confirm_title(fill("talk_delete_several", &[&n]).into());
-        win.set_confirm_body(
-            w(if u.k.on("use_recycle_bin") {
-                "talk_delete_several_bin"
-            } else {
-                "talk_delete_several_body"
-            })
-            .into(),
+        let body = w(if u.k.on("use_recycle_bin") {
+            "talk_delete_several_bin"
+        } else {
+            "talk_delete_several_body"
+        });
+        crate::more::ask_confirm(
+            win,
+            format!("select:{}", a.id),
+            &fill("talk_delete_several", &[&n]),
+            &body,
+            &w("talk_delete"),
         );
-        win.set_confirm_main(w("talk_delete").into());
-        win.set_dialog(2);
         return;
     }
     let said = match (tab, id) {
@@ -313,11 +313,11 @@ pub(crate) fn act(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, id: &str, 
                 .filter_map(|at| u.convs.get(*at))
                 .map(|c| c.thread)
                 .collect();
-            crate::bulk::delete_conversations(phone, u, threads);
+            crate::bulk::delete_conversations(win, phone, u, threads);
             None
         }
         (CONTACTS, "sel_delete") => {
-            crate::bulk::delete_contacts(phone, u, &rows);
+            crate::bulk::delete_contacts(win, phone, u, &rows);
             None
         }
         (_, "sel_block") => {

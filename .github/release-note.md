@@ -1,13 +1,17 @@
-**Plenty Talk, Phone, Messages and Contacts 0.24.8 (beta): thousands at once, voicemail texts**
+**Plenty Talk, Phone, Messages and Contacts 0.24.9 (beta): onto Plenty Core 0.34.7**
 
 All four apps update together, in place. Your contacts, calls and texts stay where they always were, in Android's own lists.
 
 **Fixed**
-- **Deleting or adding thousands at once no longer closes Talk.** Select all › Delete for contacts and conversations, Add all from a contacts file, Block, Pin, Mark read and deleting many calls now work in the background, a few hundred at a time. The screen shows how far it's got, like "Deleting 400 of 2,500…", then "Deleted 2,500".
-- **Your carrier's voicemail and missed-call texts show up on the Voicemail page,** newest first, with who called, when, Call voicemail and Call back. In the conversation, the text is marked "Voicemail" or "Missed call".
+- **Delete the conversation asks once and goes away.** Tapping Delete twice could leave a question on screen that Back didn't close. The question now sits over everything, the page under it can't be tapped through it, and Back closes it.
+
+**New**
+- **Share on a contact's card:** Share with a QR code, or Share somewhere else (the contact as a card file). Call, Text, Email and Share sit under the name.
+- **When a screenshot is blocked, the app says why,** with Keep screenshots blocked, Turn screenshots on, and Do not show again.
+- **Joining Plenty Connect says how far it's got:** "1,240 of 5,120 brought in".
+- **Quick replies scroll sideways** in a strip, so they never run off the screen at large text sizes.
 
 **Changed**
-- **Messages shows the first line** of the last text under each name. Unread conversations are in bold, with the time in colour, so you can see them at a glance.
-- **Conversation details look like a contact card:** the name and number, Call and Contact (or Add a contact) at the top, then this conversation's settings, then Block or delete at the bottom.
-- **Tidier pages everywhere:** a call's page, Voicemail, Archived and Blocked show their rows in rounded cards; missed calls are red; call lengths read "2 min 5 s".
-- **Smaller things:** the pinned strip only shows when someone is pinned; quick replies fit in two rows, with the rest under More; Send later is in the + menu; the warning cards sit inside the margins; "1 call deleted" instead of "1 calls deleted".
+- Deleting thousands at once (contacts, calls, conversations) uses Plenty Core's shared way of doing it: the message updates as it goes and ends with how many went.
+- Back always goes back up the pages you came through, never round in a loop (Plenty Core's page stack). "It's been a while" and scheduled texts set their reminders through Plenty Core too.
+- Built with Rust 1.101.0, pinned, so every build is the same.

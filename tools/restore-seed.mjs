@@ -1,7 +1,7 @@
 // The fresh-install restore check (restore.yml): a test household on plenty-connect's Node server at PLENTY_TEST_URL
 // with Talk turned on, and Alex's records as Alex's other phone sent them (two contacts, one pinned; two calls; three
 // texts), so a phone that joins as Alex gets them on its first round. Prints the join link for the emulator
-// (10.0.2.2) and writes what was sent to PLENTY_RESTORE_SENT, for tools/restore_check.py to look for.
+// (10.0.2.2) and writes what was sent to PLENTY_RESTORE_SENT, for Plenty Core's tools/restore_check.py to look for (with tools/restore.json).
 import { pathToFileURL } from 'node:url';
 import { join } from 'node:path';
 import { writeFileSync } from 'node:fs';

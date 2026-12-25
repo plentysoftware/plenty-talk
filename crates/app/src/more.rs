@@ -21,8 +21,6 @@ pub(crate) struct More {
     pub bin: Vec<bin::Entry>,
     /// What Undo brings back (a bin id).
     pub undo: Option<String>,
-    /// What the red question's yes does.
-    pub confirm: Option<String>,
     /// The list screen.
     pub list: crate::lists::Listing,
     /// What the text dialog is for besides a call's note: `reply:<place>` (changing a quick reply).
@@ -71,6 +69,48 @@ pub(crate) fn with_app(f: impl FnOnce(&TalkWindow, &dyn AppPhone, &mut Ui)) {
         if let (Some(win), Ok(mut s)) = (ww.upgrade(), u.try_borrow_mut()) {
             f(&win, phone.as_ref(), &mut s);
         }
+    }
+}
+
+/// A question with one red answer (Delete the conversation, Clear call history, Empty the recycle bin, Delete
+/// several, Reset all settings) in Plenty Core's dialog (`open_confirm`), drawn by PlentyWindow over everything with
+/// the page under it out of the accessibility tree. Asking again while one is open answers the first as Cancel, and
+/// Back closes it (0.24.9: Talk's own dialog stayed reachable under itself, so a second Delete the conversation could
+/// leave a confirm behind that Back didn't close; seen on the Pixel 3a with 0.24.8). The red answer carries out
+/// `then` ([`confirmed`]).
+pub(crate) fn ask_confirm(win: &TalkWindow, then: String, title: &str, body: &str, main: &str) {
+    let cancel = plenty_ui::words::word("cancel");
+    crate::open_confirm(win, title, body, main, &cancel, true, move |yes| {
+        if yes {
+            with_app(|w, p, s| confirmed(w, p, s, &then));
+        }
+    });
+}
+
+/// The red answer to [`ask_confirm`]'s question.
+fn confirmed(w: &TalkWindow, p: &dyn AppPhone, s: &mut Ui, then: &str) {
+    match then {
+        "empty_bin" => {
+            bin::empty(&s.k);
+            show_bin(w, p, s);
+        }
+        c if c.starts_with("delete_conv:") => {
+            if let Some(t) = c.strip_prefix("delete_conv:").and_then(|t| t.parse().ok()) {
+                delete_conversation(w, p, s, t);
+            }
+        }
+        c if c.starts_with("select:") => {
+            crate::selecting::act(w, p, s, c.trim_start_matches("select:"), true);
+        }
+        c if c.starts_with("action:") => {
+            let then = c.trim_start_matches("action:").to_string();
+            shared_action(w, p, s, &then);
+        }
+        "clear_calls" => {
+            crate::lists::clear_calls(w, p, s);
+            crate::show_settings(w, s);
+        }
+        _ => {}
     }
 }
 
@@ -736,11 +776,13 @@ pub(crate) fn settings_action(
     match id {
         "call_voicemail" => crate::call_voicemail(win, phone, u),
         "clear_calls" => {
-            u.more.confirm = Some("clear_calls".into());
-            win.set_confirm_title(tw("talk_clear_calls").into());
-            win.set_confirm_body(tw("talk_clear_calls_body").into());
-            win.set_confirm_main(tw("talk_clear_calls").into());
-            win.set_dialog(2);
+            ask_confirm(
+                win,
+                "clear_calls".into(),
+                &tw("talk_clear_calls"),
+                &tw("talk_clear_calls_body"),
+                &tw("talk_clear_calls"),
+            );
         }
         "import_blocked" => phone.pick_file(
             "text/plain",
@@ -1097,11 +1139,7 @@ fn shared_action(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, id: &str) -
             then,
             ..
         }) => {
-            u.more.confirm = Some(format!("action:{then}"));
-            win.set_confirm_title(title.into());
-            win.set_confirm_body(body.into());
-            win.set_confirm_main(button.into());
-            win.set_dialog(2);
+            ask_confirm(win, format!("action:{then}"), &title, &body, &button);
         }
         Some(Do::ResetSettings) => {
             talk_logic::pages::reset_shared(&mut u.k);
@@ -1549,38 +1587,9 @@ pub(crate) fn wire(win: &TalkWindow, phone: Rc<dyn AppPhone>, u: Shared) {
             );
         }
     }));
-    win.on_bin_emptied(with!(|w, p, s| {
+    win.on_bin_emptied(with!(|w, p, _s| {
         let ask = plenty_ui::bin::words();
-        s.more.confirm = Some("empty_bin".into());
-        w.set_confirm_title(ask.empty.clone().into());
-        w.set_confirm_body(tw("talk_bin_empty_body").into());
-        w.set_confirm_main(ask.empty.into());
-        w.set_dialog(2);
-    }));
-    win.on_confirm_yes(with!(|w, p, s| {
-        match s.more.confirm.take().as_deref() {
-            Some("empty_bin") => {
-                bin::empty(&s.k);
-                show_bin(&w, p, &mut s);
-            }
-            Some(c) if c.starts_with("delete_conv:") => {
-                if let Some(t) = c.strip_prefix("delete_conv:").and_then(|t| t.parse().ok()) {
-                    delete_conversation(&w, p, &mut s, t);
-                }
-            }
-            Some(c) if c.starts_with("select:") => {
-                crate::selecting::act(&w, p, &mut s, c.trim_start_matches("select:"), true);
-            }
-            Some(c) if c.starts_with("action:") => {
-                let then = c.trim_start_matches("action:").to_string();
-                shared_action(&w, p, &mut s, &then);
-            }
-            Some("clear_calls") => {
-                crate::lists::clear_calls(&w, p, &mut s);
-                crate::show_settings(&w, &mut s);
-            }
-            _ => {}
-        }
+        ask_confirm(&w, "empty_bin".into(), &ask.empty, &tw("talk_bin_empty_body"), &ask.empty);
     }));
     win.on_bin_use_toggled(with!(|w, p, s, on: bool| {
         let f = s.f;

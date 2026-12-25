@@ -13,6 +13,9 @@ name: Household
 # of Settings' rows (PLENTY_SCREENS_SHARD=k/4; every shard still goes through first open, the join and the tabs);
 # the report job joins each pass's shards with Plenty Core's tools/screens-merge.py, which fails unless every row any
 # shard saw was walked by one of them. Nothing is walked less than before.
+# Talk 0.24.9: kept as Talk's own while Plenty Core's shared app-household.yml (0.34.7) is one job of 240 minutes with
+# no shards (the Carry to every app list, rows 33 and 35): Talk's one-job walk took 3 h 46 m, so the shared one would
+# run out of time. It moves onto the shared one once that takes shards. The Rust it builds with is rust-toolchain.toml's.
 on:
   workflow_dispatch:
   push:
@@ -48,7 +51,7 @@ jobs:
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" > /dev/null
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
-          rustup toolchain install stable --profile minimal
+          rustup toolchain install $(test -f rust-toolchain.toml || echo stable) --profile minimal
           rustup target add x86_64-linux-android
           cargo install cargo-ndk --locked
           sudo apt-get install -y -q cmake libclang-dev > /dev/null

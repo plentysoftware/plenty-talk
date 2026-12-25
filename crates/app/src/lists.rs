@@ -241,7 +241,7 @@ pub(crate) fn delete_lines(
                 crate::bulk::GoneCall::of(c, title)
             })
             .collect();
-        crate::bulk::delete_calls(phone, u, calls);
+        crate::bulk::delete_calls(win, phone, u, calls);
         return true;
     }
     // to the bin first when it's on (0.20.4: deleted calls wait 30 days)
@@ -825,11 +825,13 @@ pub(crate) fn act(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, what: &str
             open(win, phone, u, kind::SPEED_DIAL, "");
         }
         "delete_conv" => {
-            u.more.confirm = Some(format!("delete_conv:{arg}"));
-            win.set_confirm_title(tw("talk_delete_conversation").into());
-            win.set_confirm_body(tw("talk_delete_conversation_body").into());
-            win.set_confirm_main(tw("talk_delete").into());
-            win.set_dialog(2);
+            crate::more::ask_confirm(
+                win,
+                format!("delete_conv:{arg}"),
+                &tw("talk_delete_conversation"),
+                &tw("talk_delete_conversation_body"),
+                &tw("talk_delete"),
+            );
         }
         "pin_conv" | "unpin_conv" => {
             if let Ok(t) = arg.parse::<i64>() {

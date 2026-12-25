@@ -110,7 +110,7 @@ jobs:
       - name: Android's platform 36, and Rust for Android
         run: |
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" > /dev/null
-          rustup toolchain install stable --profile minimal
+          rustup toolchain install $(test -f rust-toolchain.toml || echo stable) --profile minimal
           rustup target add aarch64-linux-android armv7-linux-androideabi x86_64-linux-android
           cargo install cargo-ndk --locked
           sudo apt-get install -y -q cmake libclang-dev > /dev/null

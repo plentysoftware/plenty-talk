@@ -17,7 +17,7 @@ pub const FILE: &str = "talk_scheduled";
 /// Its one key.
 const KEY: &str = "texts";
 /// A reminder's id starts with this.
-const PREFIX: &str = "text-";
+pub const PREFIX: &str = "text-";
 /// The soonest a new one may send (a minute from now), so it's never sent before it's seen.
 pub const SOONEST_MS: i64 = 60_000;
 

@@ -43,6 +43,13 @@ plenty_ui::join_glue!(TalkWindow);
 plenty_ui::menu_glue!(TalkWindow);
 // Choose what to export or import (Plenty Core 0.34.6): `open_choose`, `close_choose`
 plenty_ui::choose_glue!(TalkWindow);
+// Rust's one dialog over everything (Plenty Core 0.34.3; Talk from 0.24.9): `open_confirm`, and the screenshot notice
+// (`open_screenshot_notice`, `watch_for_screenshots`, Plenty Core 0.34.7)
+plenty_ui::ask_glue!(TalkWindow);
+// thousands at once on a thread of their own, saying how far they've got (Plenty Core 0.34.7): `run_bulk`
+plenty_ui::bulk_glue!(TalkWindow);
+// the share menu and the QR code over everything (Plenty Core 0.34.7): `open_share`, `open_qr`
+plenty_ui::share_menu_glue!(TalkWindow);
 
 #[cfg(target_os = "android")]
 mod backups;
@@ -68,6 +75,10 @@ pub type JoinAnswer = Box<dyn FnOnce(Result<(String, Option<String>), String>) +
 
 /// Work for a thread of its own (0.24.8: thousands deleted at once): it's handed the phone and a store of its own.
 pub type Job = Box<dyn FnOnce(&dyn AppPhone, &talk_logic::kept::Kept) + Send>;
+
+/// A way to the phone from another thread (Plenty Core's `run_bulk`): runs what it's given there, with the phone and a
+/// store of its own.
+pub type Anywhere = Box<dyn FnOnce(&mut dyn FnMut(&dyn AppPhone, &Kept)) + Send>;
 
 pub trait AppPhone {
     /// The package name (which of the four apps).
@@ -155,6 +166,10 @@ pub trait AppPhone {
     /// deleting 2,500 contacts): `None` once it's taken. Here it's handed back, to be run at once.
     fn work_later(&self, job: Job) -> Option<Job> {
         Some(job)
+    }
+    /// The phone from a thread of its own (0.24.9, for `run_bulk`); `None` where there's none, to work here.
+    fn anywhere(&self) -> Option<Anywhere> {
+        None
     }
     /// Asks the carrier's voicemail app to fetch a voicemail's recording that isn't on the phone yet.
     fn fetch_voicemail(&self, _uri: &str) -> bool {
@@ -328,6 +343,12 @@ pub trait AppPhone {
     }
     /// Hide from screenshots: the app's screens show blank in screenshots and the recent apps while on.
     fn secure_screen(&self, _on: bool) {}
+    /// Starts noticing screenshots on the open screen (Android 14 and newer; Plenty Core 0.34.7).
+    fn watch_screenshots(&self) {}
+    /// Whether someone tried a screenshot since this was last asked (then it's forgotten).
+    fn screenshot_tried(&self) -> bool {
+        false
+    }
     /// Android's fingerprint prompt for App lock; `then` hears whether it opened.
     fn ask_fingerprint(&self, then: Box<dyn FnOnce(bool) + Send>) {
         then(false);
@@ -728,7 +749,7 @@ pub struct Ui {
     call_opened_app: bool,
     before_sub: i32,
     /// The pages Back goes back through (0.24.7, [`nav`]).
-    trail: Vec<nav::Step>,
+    trail: plenty_ui::pages::Stack<nav::Step>,
     /// Back is opening a page from the trail: it isn't added again.
     going_back: bool,
     settings_stack: Vec<String>,
@@ -1289,7 +1310,7 @@ impl Ui {
             before_call: screen::TABS,
             call_opened_app: false,
             before_sub: screen::TABS,
-            trail: Vec::new(),
+            trail: plenty_ui::pages::Stack::default(),
             going_back: false,
             settings_stack: Vec::new(),
             settings_rows: Vec::new(),
@@ -2756,39 +2777,23 @@ fn open_person(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, i: usize) {
             .unwrap_or_default()
             .into(),
     );
-    let mut shortcuts: Vec<(HeaderShortcut, String)> = Vec::new();
+    // the card's actions (Plenty Core 0.34.7's ContactActions): Call, Text, Email when there's an address, and Share
+    let mut acts: Vec<String> = Vec::new();
     if let Some(n) = &first {
         if u.f.calls() {
-            shortcuts.push((
-                HeaderShortcut {
-                    icon: icon("call"),
-                    label: w("talk_call").into(),
-                },
-                format!("call:{n}"),
-            ));
+            acts.push(format!("call:{n}"));
         }
         if u.f.texting() {
-            shortcuts.push((
-                HeaderShortcut {
-                    icon: icon("message"),
-                    label: w("talk_text").into(),
-                },
-                format!("text:{n}"),
-            ));
+            acts.push(format!("text:{n}"));
         }
     }
     if let Some(e) = c.contact.emails.first() {
-        // Core has no envelope: the send arrow, as the contact card has used for Email
-        shortcuts.push((
-            HeaderShortcut {
-                icon: icon("send"),
-                label: w("talk_email").into(),
-            },
-            format!("email:{}", e.value),
-        ));
+        acts.push(format!("email:{}", e.value));
     }
-    menus::set_person_acts(shortcuts.iter().map(|(_, a)| a.clone()).collect());
-    win.set_person_shortcuts(model(shortcuts.into_iter().map(|(s, _)| s).collect()));
+    win.set_person_can_call(acts.iter().any(|a| a.starts_with("call:")));
+    win.set_person_can_text(acts.iter().any(|a| a.starts_with("text:")));
+    win.set_person_has_email(acts.iter().any(|a| a.starts_with("email:")));
+    menus::set_person_acts(acts);
     let mut d: Vec<DetailLine> = Vec::new();
     if !c.contact.phones.is_empty() {
         d.push(detail_group("talk_phone_numbers"));
@@ -2966,7 +2971,7 @@ pub(crate) fn arrive(win: &TalkWindow, u: &mut Ui, to: &nav::Step) -> bool {
 /// Back from a conversation, a contact's page or a list: the page before it on the trail, opened as it was. False
 /// when the trail is empty (Back goes where the first page was opened from).
 pub(crate) fn back_on_trail(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui) -> bool {
-    let Some(step) = u.trail.pop() else {
+    let Some(step) = nav::back(&mut u.trail) else {
         return false;
     };
     u.going_back = true;
@@ -3789,6 +3794,23 @@ pub(crate) fn open_join(win: &TalkWindow, phone: &dyn AppPhone, u: &Ui) {
     }
 }
 
+/// The join's Getting page says how far the first round has got (Plenty Core 0.34.7's "N of M": "Getting your things
+/// from Home… 1,240 of 5,120 brought in"), from the round's thread; only while the page shows Getting.
+pub(crate) fn join_getting(line: String) {
+    // a round in the background with no screen (Android's job, another app's door) has no page to tell
+    if !SCREEN_UP.load(std::sync::atomic::Ordering::Relaxed) {
+        return;
+    }
+    let _ = slint::invoke_from_event_loop(move || {
+        more::with_app(|win, _phone, _u| {
+            let shown = plenty_join_with(|f| f.progress(&line));
+            if shown == Some(plenty_ui::join_start::Effect::Show) {
+                plenty_join_show(win);
+            }
+        });
+    });
+}
+
 /// The app's join screen for a link: the household's name asked of the server away from the screen.
 fn show_join_screen(
     win: &TalkWindow,
@@ -4106,8 +4128,12 @@ pub(crate) fn resumed() {
     });
 }
 
+/// The app's screen is up ([`run`] has started): only then is there an event loop to carry the round's words to.
+static SCREEN_UP: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
 /// Starts the app on its window. `opened`: where it was asked to open (see [`go_to`]).
 pub fn run(win: &TalkWindow, phone: Rc<dyn AppPhone>, opened: Option<String>) {
+    SCREEN_UP.store(true, std::sync::atomic::Ordering::Relaxed);
     timing::start();
     let started = std::time::Instant::now();
     {
@@ -4261,7 +4287,7 @@ pub fn run(win: &TalkWindow, phone: Rc<dyn AppPhone>, opened: Option<String>) {
         (TalkWindow::set_w_see_everything, "talk_see_everything"),
         (TalkWindow::set_w_email, "talk_email"),
         (TalkWindow::set_w_more, "talk_more"),
-        (TalkWindow::set_w_share_qr, "talk_share_qr"),
+        (TalkWindow::set_w_share, "talk_share"),
         (TalkWindow::set_w_menu, "talk_more_options"),
         (TalkWindow::set_w_search, "talk_search_in_conversation"),
         (TalkWindow::set_w_text_number, "talk_text"),
@@ -4358,6 +4384,11 @@ pub fn run(win: &TalkWindow, phone: Rc<dyn AppPhone>, opened: Option<String>) {
         if let Ok(mut s) = u.try_borrow_mut() {
             people::start(win, phone.as_ref(), &mut s);
         }
+        // the screenshot notice (Plenty Core 0.34.7): a screenshot tried while they're blocked says why
+        phone.watch_screenshots();
+        let p4 = phone.clone();
+        let tried = move || p4.screenshot_tried();
+        watch_for_screenshots(win, tried, |_w| more::with_app(people::screenshot_tried));
     }
 
     // 0.24.6: anything waiting to be written into Android's stores, once the first frame is up
@@ -4865,8 +4896,13 @@ fn wire(win: &TalkWindow, phone: Rc<dyn AppPhone>, u: Shared) {
         let _ = p;
         menus::person(&w, &s);
     }));
-    win.on_person_shortcut(with1!(|w, p, s, i: i32| {
-        menus::person_shortcut(&w, p, &mut s, i as usize);
+    // the card's Call, Text, Email and Share (Plenty Core 0.34.7's ContactActions)
+    win.on_person_act(with1!(|w, p, s, what: SharedString| {
+        if what.as_str() == "share" {
+            people::share(&w, &s);
+        } else {
+            menus::person_act(&w, p, &mut s, what.as_str());
+        }
     }));
     // a number's round Text button on a contact's page
     win.on_detail_text(with1!(|w, p, s, i: i32| {

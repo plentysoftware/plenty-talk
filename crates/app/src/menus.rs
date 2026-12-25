@@ -29,7 +29,7 @@ impl MenuChoice {
 }
 
 thread_local! {
-    /// What the contact page's header card shortcuts do, in order (Call, Text, Email).
+    /// What the contact page's Call, Text and Email do (`call:<number>`, `text:<number>`, `email:<address>`).
     static PERSON_ACTS: RefCell<Vec<String>> = const { RefCell::new(Vec::new()) };
     /// What the conversation's ⋮ rows do, in order.
     static CONV_ACTS: RefCell<Vec<String>> = const { RefCell::new(Vec::new()) };
@@ -61,9 +61,6 @@ pub(crate) fn run(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, what: &str
     match verb {
         "email" => phone.open_link(&format!("mailto:{arg}")),
         "pin_person" | "unpin_person" => set_pinned(win, phone, u, arg, verb == "pin_person"),
-        "share_qr" => {
-            crate::people::detail(win, phone, u, "qr");
-        }
         "block_all" => {
             let numbers: Vec<&str> = arg.split(',').filter(|n| !n.is_empty()).collect();
             let ok = !numbers.is_empty() && numbers.iter().all(|n| phone.block(n, true));
@@ -147,12 +144,12 @@ pub(crate) fn run(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, what: &str
                 u.forget_built();
             }
         }
-        // a contact row's hold: Share and Delete are the contact page's, for that person
+        // a contact row's hold: Share (the share menu, 0.24.9) and Delete are the contact page's, for that person
         "share_qr_of" | "delete_contact_of" => {
             if let Ok(i) = arg.parse::<usize>() {
                 u.person = Some(i);
                 if verb == "share_qr_of" {
-                    crate::people::detail(win, phone, u, "qr");
+                    crate::people::share(win, u);
                 } else {
                     crate::more::delete_contact(win, phone, u, i);
                 }
@@ -545,12 +542,12 @@ fn conversation(phone: &dyn AppPhone, u: &Ui) -> Vec<MenuChoice> {
     rows
 }
 
-/// A contact's ⋮ (TD 7): Share by QR code, Pin or Unpin, Block, Delete.
+/// A contact's ⋮ (TD 7): Pin or Unpin, Block, Delete. Share (with the QR code in it) is on the card (0.24.9).
 pub(crate) fn person(win: &TalkWindow, u: &Ui) {
     let Some(c) = u.person.and_then(|i| u.contacts.get(i)) else {
         return;
     };
-    let mut rows = vec![MenuChoice::new(&w("talk_share_qr"), "share_qr", false)];
+    let mut rows = Vec::new();
     if !c.raw.is_empty() {
         rows.push(if c.contact.starred {
             MenuChoice::new(
@@ -574,14 +571,16 @@ pub(crate) fn person(win: &TalkWindow, u: &Ui) {
     menu(win, &win.get_person_title(), rows);
 }
 
-/// The contact page's shortcuts are set: what each does.
+/// The contact page's actions are set: what each does.
 pub(crate) fn set_person_acts(acts: Vec<String>) {
     PERSON_ACTS.with(|a| *a.borrow_mut() = acts);
 }
 
-/// The contact page's shortcut `i`.
-pub(crate) fn person_shortcut(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, i: usize) {
-    if let Some(a) = PERSON_ACTS.with(|a| a.borrow().get(i).cloned()) {
+/// The contact page's Call, Text or Email (`what`: "call", "text", "email").
+pub(crate) fn person_act(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, what: &str) {
+    let start = format!("{what}:");
+    let act = PERSON_ACTS.with(|a| a.borrow().iter().find(|x| x.starts_with(&start)).cloned());
+    if let Some(a) = act {
         run(win, phone, u, &a);
     }
 }

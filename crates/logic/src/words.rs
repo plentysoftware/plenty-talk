@@ -703,6 +703,8 @@ const WORDS: &[(&str, &str)] = &[
     ("talk_contacts_off_title", "Contacts need one more step"),
     ("talk_archived_row", "Archived conversations \u{b7} %1$s"),
     ("talk_scam_card_line", "Don't share codes or send money to anyone who texts from this number."),
+    // 0.24.9: Share on a contact's card (Plenty Core 0.34.7's share menu)
+    ("talk_share_person", "Share %1$s"),
 ];
 
 /// Whether the apps have a word of their own for `key`.

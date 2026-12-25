@@ -1,9 +1,13 @@
 //! Deleting thousands at once (0.24.8; Declan, 25 Dec 2026: Talk closed when he selected all 2,500 contacts and
-//! deleted them; it deleted them in stages after that). The work goes to a thread of its own with a store of its own
-//! ([`AppPhone::work_later`]), never the screen's. Android's stores are written at most
-//! [`talk_logic::bulk::CHUNK`] rows at a time; a batch Android refuses is tried one by one, so it loses none of the
-//! rest. The screen says "Deleting 400 of 2,500…" as it goes, and then how many went. Plenty Core 0.34.7's
-//! `bulk_glue!` takes this over.
+//! deleted them; it deleted them in stages after that). The work goes to a thread of its own with a store of its own,
+//! never the screen's. Android's stores are written at most [`talk_logic::bulk::CHUNK`] rows at a time; a batch
+//! Android refuses is tried one by one, so it loses none of the rest. The screen says "Deleting 400 of 2,500…" as it
+//! goes, and then how many went.
+//!
+//! From 0.24.9 the three deletes (Contacts, Calls and Messages) go through Plenty Core 0.34.7's `run_bulk`
+//! (`bulk_glue!`), which changes the message at most every 150 ms and says the count once it's done. Talk keeps its
+//! own removes beside it: the bin, private contacts and one-by-one after a refused batch are Talk's own, and Core's
+//! `plenty_shell::bulk` removes have none of them.
 
 use slint::SharedString;
 use talk::records::Contact;
@@ -11,7 +15,57 @@ use talk_logic::bin;
 use talk_logic::bulk::{adding, batches, deleted, deleting, joined, CHUNK};
 use talk_logic::kept::Kept;
 
-use crate::{AppPhone, Job, Ui};
+use crate::{AppPhone, Job, TalkWindow, Ui};
+
+/// A delete's work on its thread: with the phone and a store of its own, telling how far it's got as it goes; gives
+/// back how many went and how many couldn't.
+type Work = Box<dyn FnOnce(&dyn AppPhone, &Kept, Tell<'_>) -> (usize, usize) + Send>;
+
+/// How far it's got: (done, of).
+type Tell<'a> = &'a mut dyn FnMut(usize, usize);
+
+/// What a delete does once it's done, on the screen's thread: how many went and how many couldn't.
+type Then = Box<dyn FnOnce(&TalkWindow, &dyn AppPhone, &mut Ui, usize, usize) + Send>;
+
+/// The message while it goes: "Deleting 400 of 2,500…".
+fn progress(win: &TalkWindow, done: usize, of: usize) {
+    win.set_undo_label(SharedString::new());
+    win.set_message(deleting(done, of).into());
+}
+
+/// Runs a delete through Plenty Core's `run_bulk` on the phone's own thread for it, or here with the app's store
+/// where there's none (a computer), then `then` with the app.
+fn delete_in_bulk(
+    win: &TalkWindow,
+    phone: &dyn AppPhone,
+    u: &Ui,
+    of: usize,
+    work: Work,
+    then: Then,
+) {
+    progress(win, 0, of);
+    let Some(on) = phone.anywhere() else {
+        let (done, failed) = work(phone, &u.k, &mut |n: usize, m: usize| progress(win, n, m));
+        let _ = slint::invoke_from_event_loop(move || {
+            crate::more::with_app(|w, p, s| then(w, p, s, done, failed));
+        });
+        return;
+    };
+    let mut work = Some(work);
+    let job = move |tell: &mut dyn FnMut(usize, usize)| {
+        let mut out = (0, 0);
+        on(&mut |p: &dyn AppPhone, k: &Kept| {
+            if let Some(work) = work.take() {
+                out = work(p, k, &mut *tell);
+            }
+        });
+        out
+    };
+    let finished = move |_w: &TalkWindow, done: usize, failed: usize| {
+        crate::more::with_app(|w, p, s| then(w, p, s, done, failed));
+    };
+    crate::run_bulk(win, job, progress, finished);
+}
 
 /// A contact to delete: what the bin keeps of it and what takes it out of Android's store.
 #[derive(Clone)]
@@ -42,7 +96,7 @@ fn say(words: String) {
 
 /// Deletes the contacts at these places in the list, off the screen's thread; then reads the contacts again and says
 /// how many went.
-pub(crate) fn delete_contacts(phone: &dyn AppPhone, u: &Ui, rows: &[usize]) {
+pub(crate) fn delete_contacts(win: &TalkWindow, phone: &dyn AppPhone, u: &Ui, rows: &[usize]) {
     let surname_first = u.k.on("start_name_with_surname");
     let list: Vec<GoneContact> = rows
         .iter()
@@ -62,29 +116,32 @@ pub(crate) fn delete_contacts(phone: &dyn AppPhone, u: &Ui, rows: &[usize]) {
         .collect();
     let use_bin = u.k.on("use_recycle_bin");
     let of = list.len();
-    say(deleting(0, of));
-    run(
-        phone,
-        u,
-        Box::new(move |phone: &dyn AppPhone, k: &Kept| {
-            let gone = contacts_gone(phone, k, &list, use_bin);
-            let _ = slint::invoke_from_event_loop(move || {
-                crate::more::with_app(|win, phone, u| {
-                    // their colours go with them
-                    for lookup in &gone {
-                        if u.colours.contains_key(lookup) {
-                            let _ = u.k.set_colour(lookup, None, phone.now());
-                        }
-                    }
-                    crate::load_contacts(phone, u);
-                    crate::show_tab(win, phone, u);
-                    win.set_undo_label(SharedString::new());
-                    win.set_message(deleted(gone.len(), of).into());
-                    phone.log(&format!("bulk: {} of {of} contacts deleted", gone.len()));
-                });
-            });
-        }),
-    );
+    // the lookup keys of those gone, for their colours once it's done
+    let gone = std::sync::Arc::new(std::sync::Mutex::new(Vec::new()));
+    let kept_gone = std::sync::Arc::clone(&gone);
+    let work: Work = Box::new(move |phone, k, tell| {
+        let these = contacts_gone(phone, k, &list, use_bin, tell);
+        let n = these.len();
+        if let Ok(mut g) = kept_gone.lock() {
+            *g = these;
+        }
+        (n, of - n)
+    });
+    let then: Then = Box::new(move |win, phone, u, done, _failed| {
+        // their colours go with them
+        let gone = gone.lock().map(|g| g.clone()).unwrap_or_default();
+        for lookup in &gone {
+            if u.colours.contains_key(lookup) {
+                let _ = u.k.set_colour(lookup, None, phone.now());
+            }
+        }
+        crate::load_contacts(phone, u);
+        crate::show_tab(win, phone, u);
+        win.set_undo_label(SharedString::new());
+        win.set_message(deleted(done, of).into());
+        phone.log(&format!("bulk: {done} of {of} contacts deleted"));
+    });
+    delete_in_bulk(win, phone, u, of, work, then);
 }
 
 /// Each contact into the bin (when it's on), then out of Android's store in batches: the lookup keys of those gone.
@@ -93,6 +150,7 @@ fn contacts_gone(
     k: &Kept,
     list: &[GoneContact],
     use_bin: bool,
+    tell: &mut dyn FnMut(usize, usize),
 ) -> Vec<String> {
     let mut gone = Vec::new();
     let now = phone.now();
@@ -139,8 +197,9 @@ fn contacts_gone(
                 }
             }
         }
-        say(deleting(gone.len(), of));
+        tell(gone.len(), of);
     }
+    tell(gone.len(), of);
     gone
 }
 
@@ -172,34 +231,34 @@ fn to_bin(
 
 /// Deletes these conversations, off the screen's thread (each one's texts into the bin first when it's on); then
 /// reads the conversations again and says how many went.
-pub(crate) fn delete_conversations(phone: &dyn AppPhone, u: &Ui, threads: Vec<i64>) {
+pub(crate) fn delete_conversations(
+    win: &TalkWindow,
+    phone: &dyn AppPhone,
+    u: &Ui,
+    threads: Vec<i64>,
+) {
     let use_bin = u.k.on("use_recycle_bin");
     let of = threads.len();
-    say(deleting(0, of));
-    run(
-        phone,
-        u,
-        Box::new(move |phone: &dyn AppPhone, k: &Kept| {
-            let mut gone = 0;
-            for part in batches(&[1].repeat(threads.len()), CHUNK) {
-                let these = threads.get(part).unwrap_or_default();
-                gone += these
-                    .iter()
-                    .filter(|t| crate::more::delete_conversation_in(phone, k, use_bin, **t))
-                    .count();
-                say(deleting(gone, of));
-            }
-            let _ = slint::invoke_from_event_loop(move || {
-                crate::more::with_app(|win, phone, u| {
-                    crate::load_conversations(phone, u);
-                    crate::show_tab(win, phone, u);
-                    win.set_undo_label(SharedString::new());
-                    win.set_message(deleted(gone, of).into());
-                    phone.log(&format!("bulk: {gone} of {of} conversations deleted"));
-                });
-            });
-        }),
-    );
+    let work: Work = Box::new(move |phone, k, tell| {
+        let mut gone = 0;
+        for part in batches(&[1].repeat(threads.len()), CHUNK) {
+            let these = threads.get(part).unwrap_or_default();
+            gone += these
+                .iter()
+                .filter(|t| crate::more::delete_conversation_in(phone, k, use_bin, **t))
+                .count();
+            tell(gone, of);
+        }
+        (gone, of - gone)
+    });
+    let then: Then = Box::new(move |win, phone, u, gone, _failed| {
+        crate::load_conversations(phone, u);
+        crate::show_tab(win, phone, u);
+        win.set_undo_label(SharedString::new());
+        win.set_message(deleted(gone, of).into());
+        phone.log(&format!("bulk: {gone} of {of} conversations deleted"));
+    });
+    delete_in_bulk(win, phone, u, of, work, then);
 }
 
 /// Adds contacts (a .vcf's Add all), off the screen's thread: several to a write, at most [`CHUNK`] rows (a refused
@@ -373,48 +432,43 @@ impl GoneCall {
 
 /// Deletes calls, off the screen's thread, each into the bin first when it's on, at most [`CHUNK`] at a time; then
 /// reads the calls again and says how many went.
-pub(crate) fn delete_calls(phone: &dyn AppPhone, u: &Ui, calls: Vec<GoneCall>) {
+pub(crate) fn delete_calls(win: &TalkWindow, phone: &dyn AppPhone, u: &Ui, calls: Vec<GoneCall>) {
     let use_bin = u.k.on("use_recycle_bin");
     let of = calls.len();
-    say(deleting(0, of));
-    run(
-        phone,
-        u,
-        Box::new(move |phone: &dyn AppPhone, k: &Kept| {
-            let mut gone = 0;
-            let now = phone.now();
-            for part in batches(&[1].repeat(calls.len()), CHUNK) {
-                let these = calls.get(part).unwrap_or_default();
-                let binned: Vec<String> = these
-                    .iter()
-                    .filter(|_| use_bin)
-                    .filter_map(|c| {
-                        bin::put(k, bin::kind::CALL, &c.id, &c.title, c.data.clone(), now)
-                    })
-                    .collect();
-                let ids: Vec<String> = these.iter().map(|c| c.id.clone()).collect();
-                if phone.delete_calls(&ids) {
-                    gone += ids.len();
-                } else {
-                    for b in &binned {
-                        let _ = bin::forget(k, b);
-                    }
+    let work: Work = Box::new(move |phone, k, tell| {
+        let mut gone = 0;
+        let now = phone.now();
+        for part in batches(&[1].repeat(calls.len()), CHUNK) {
+            let these = calls.get(part).unwrap_or_default();
+            let binned: Vec<String> = these
+                .iter()
+                .filter(|_| use_bin)
+                .filter_map(|c| {
+                    bin::put(k, bin::kind::CALL, &c.id, &c.title, c.data.clone(), now)
+                })
+                .collect();
+            let ids: Vec<String> = these.iter().map(|c| c.id.clone()).collect();
+            if phone.delete_calls(&ids) {
+                gone += ids.len();
+            } else {
+                for b in &binned {
+                    let _ = bin::forget(k, b);
                 }
-                say(deleting(gone, of));
             }
-            let _ = slint::invoke_from_event_loop(move || {
-                crate::more::with_app(|win, phone, u| {
-                    crate::load_calls(phone, u);
-                    crate::show_tab(win, phone, u);
-                    win.set_undo_label(SharedString::new());
-                    win.set_message(if gone == 0 {
-                        talk_logic::w("talk_calls_not_deleted").into()
-                    } else {
-                        talk_logic::bulk::calls_deleted(gone).into()
-                    });
-                    phone.log(&format!("bulk: {gone} of {of} calls deleted"));
-                });
-            });
-        }),
-    );
+            tell(gone, of);
+        }
+        (gone, of - gone)
+    });
+    let then: Then = Box::new(move |win, phone, u, gone, _failed| {
+        crate::load_calls(phone, u);
+        crate::show_tab(win, phone, u);
+        win.set_undo_label(SharedString::new());
+        win.set_message(if gone == 0 {
+            talk_logic::w("talk_calls_not_deleted").into()
+        } else {
+            talk_logic::bulk::calls_deleted(gone).into()
+        });
+        phone.log(&format!("bulk: {gone} of {of} calls deleted"));
+    });
+    delete_in_bulk(win, phone, u, of, work, then);
 }

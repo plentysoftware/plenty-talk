@@ -12,20 +12,21 @@
 //!   reminders"), so Do Not Disturb and the person's channel settings hold as for any notice.
 //! - **It goes in backups** (`checkins.json`): with the contacts chosen, and brought in only where this phone has
 //!   none, this phone then reminding.
-//! - The clock's rules are those of Plenty Core 0.34.7's `plenty_shell::nudge` (the same ids and the same due
-//!   day), so Talk can move onto it when it takes that Core: [`Every`] and [`CheckIn::due`] are the parts to swap.
+//! - The clock is Plenty Core 0.34.7's `plenty_shell::nudge` (0.24.9): [`Every`] is its `Every`, and each check-in's
+//!   due day is its `Nudge`'s, at 10 am. Later moves it by the day alone (`later_at`), and Core delivers each reminder
+//!   once, so the guard against a second one is gone.
 
 use std::collections::BTreeMap;
 
+use plenty_shell::nudge::{Nudge, DAY};
 use serde_json::{json, Map, Value};
 
 use crate::kept::Kept;
-use crate::scheduled::{moment, parts};
+
+pub use plenty_shell::nudge::Every;
 
 /// Where they're kept (in the app's main settings file).
 const KEY: &str = "checkins";
-/// A day, in ms.
-const DAY: i64 = 86_400_000;
 /// The hour a reminder comes, on the day it's due.
 const HOUR: u32 = 10;
 /// The start of a check-in's reminder id.
@@ -35,82 +36,27 @@ pub const EXTRA: &str = "checkin:";
 /// The file in a backup.
 pub const FILE: &str = "checkins.json";
 
-/// How often.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum Every {
-    /// Every so many days (7 a week, 14 a fortnight).
-    Days(u32),
-    /// Every so many months (on the same day of the month, or the month's last).
-    Months(u32),
-}
+/// The choices on the contact's page, in order: (id, words' key). Core's four, then Talk's own custom one.
+pub const CHOICES: [(&str, &str); 5] = [
+    ("d7", "talk_checkin_weekly"),
+    ("d14", "talk_checkin_fortnightly"),
+    ("m1", "talk_checkin_monthly"),
+    ("m3", "talk_checkin_quarterly"),
+    ("custom", "talk_checkin_custom"),
+];
 
-impl Every {
-    /// The choices on the contact's page, in order: (id, words' key).
-    pub const CHOICES: [(&'static str, &'static str); 5] = [
-        ("d7", "talk_checkin_weekly"),
-        ("d14", "talk_checkin_fortnightly"),
-        ("m1", "talk_checkin_monthly"),
-        ("m3", "talk_checkin_quarterly"),
-        ("custom", "talk_checkin_custom"),
-    ];
-
-    /// From its id (`d7`, `m1`…); None for anything else.
-    pub fn parse(id: &str) -> Option<Every> {
-        let n = |s: &str| s.parse::<u32>().ok().filter(|n| (1..=3650).contains(n));
-        if let Some(d) = id.strip_prefix('d') {
-            return n(d).map(Every::Days);
-        }
-        if let Some(m) = id.strip_prefix('m') {
-            return n(m).filter(|m| *m <= 120).map(Every::Months);
-        }
-        None
-    }
-
-    /// Its id.
-    pub fn id(self) -> String {
-        match self {
-            Every::Days(d) => format!("d{d}"),
-            Every::Months(m) => format!("m{m}"),
-        }
-    }
-
-    /// Its words' key and number, for "Weekly", "Every 10 days".
-    pub fn words(self) -> (&'static str, u32) {
-        match self {
-            Every::Days(1) => ("talk_checkin_daily", 1),
-            Every::Days(7) => ("talk_checkin_weekly", 7),
-            Every::Days(14) => ("talk_checkin_fortnightly", 14),
-            Every::Months(1) => ("talk_checkin_monthly", 1),
-            Every::Months(3) => ("talk_checkin_quarterly", 3),
-            Every::Months(12) => ("talk_checkin_yearly", 12),
-            Every::Days(d) => ("talk_checkin_every_days", d),
-            Every::Months(m) => ("talk_checkin_every_months", m),
-        }
-    }
-
-    /// The moment one period after `from`, on the phone's clock.
-    pub fn after(self, from: i64, offset: &dyn Fn(i64) -> i64) -> i64 {
-        match self {
-            Every::Days(d) => from + i64::from(d) * DAY,
-            Every::Months(m) => {
-                let ((y, mo, d), (h, mi)) = parts(from, offset(from));
-                let total = i64::from(y) * 12 + i64::from(mo) - 1 + i64::from(m);
-                let (ny, nm) = (
-                    i32::try_from(total.div_euclid(12)).unwrap_or(y),
-                    u32::try_from(total.rem_euclid(12) + 1).unwrap_or(mo),
-                );
-                moment((ny, nm, d.min(days_in(ny, nm))), (h, mi), offset)
-            }
-        }
-    }
-}
-
-fn days_in(y: i32, m: u32) -> u32 {
-    match m {
-        4 | 6 | 9 | 11 => 30,
-        2 if (y % 4 == 0 && y % 100 != 0) || y % 400 == 0 => 29,
-        2 => 28,
-        _ => 31,
+/// How often, in words: the key and number, for "Weekly", "Every 10 days" (never "Every 1 days" or "Every 12
+/// months").
+pub fn words(every: Every) -> (&'static str, u32) {
+    match every {
+        Every::Days(1) => ("talk_checkin_daily", 1),
+        Every::Days(7) => ("talk_checkin_weekly", 7),
+        Every::Days(14) => ("talk_checkin_fortnightly", 14),
+        Every::Months(1) => ("talk_checkin_monthly", 1),
+        Every::Months(3) => ("talk_checkin_quarterly", 3),
+        Every::Months(12) => ("talk_checkin_yearly", 12),
+        Every::Days(d) => ("talk_checkin_every_days", d),
+        Every::Months(m) => ("talk_checkin_every_months", m),
     }
 }
 
@@ -125,6 +71,8 @@ pub struct CheckIn {
     pub since: i64,
     /// Later: not before this (ms; 0 none).
     pub snooze: i64,
+    /// When Later was pressed (ms; 0 none, or kept before 0.24.9).
+    pub later_at: i64,
     /// The install that reminds.
     pub by: String,
     /// The name it was set with (the reminder's words when the contact can't be found).
@@ -139,6 +87,7 @@ impl CheckIn {
             "every": self.every.id(),
             "since": self.since,
             "snooze": self.snooze,
+            "later_at": self.later_at,
             "by": self.by,
             "name": self.name,
             "changed": self.changed,
@@ -154,27 +103,36 @@ impl CheckIn {
             every: Every::parse(o.get("every")?.as_str()?)?,
             since: int("since"),
             snooze: int("snooze"),
+            later_at: int("later_at"),
             by: text("by"),
             name: text("name"),
             changed: int("changed"),
         })
     }
 
+    /// Its clock, as Plenty Core's `Nudge`.
+    fn nudge(&self) -> Nudge {
+        Nudge {
+            every: self.every,
+            since: self.since,
+            snooze: self.snooze,
+            later_at: self.later_at,
+        }
+    }
+
+    /// The clock moved (a reminder, a Later), and when it changed.
+    fn set_nudge(&mut self, n: Nudge, now: i64) {
+        self.since = n.since;
+        self.snooze = n.snooze;
+        self.later_at = n.later_at;
+        self.changed = now;
+    }
+
     /// When it's next due: the period after the newest of when it was set and `last_touch` (the newest call or
     /// text with them), at 10 am that day. After Later, a day from when it was pressed, unless they've been in touch
     /// since (Pixel 3a, 25 Dec: Later on a weekly reminder moved it a week, as the reminder had restarted the clock).
     pub fn due(&self, last_touch: i64, offset: &dyn Fn(i64) -> i64) -> i64 {
-        if self.snooze > 0 && last_touch < self.snooze - DAY {
-            return self.snooze;
-        }
-        let from = self.since.max(last_touch);
-        let at = self.every.after(from, offset);
-        let (day, _) = parts(at, offset(at));
-        let mut due = moment(day, (HOUR, 0), offset);
-        if due < from {
-            due = from;
-        }
-        due
+        self.nudge().due(last_touch, HOUR, offset)
     }
 }
 
@@ -225,6 +183,7 @@ pub fn set(k: &mut Kept, digits: &str, every: Every, name: &str, by: &str, now: 
         every,
         since: now,
         snooze: 0,
+        later_at: 0,
         by: by.to_string(),
         name: name.to_string(),
         changed: now,
@@ -245,8 +204,9 @@ pub fn later(k: &mut Kept, digits: &str, now: i64) -> bool {
     let Some(mut c) = of(k, digits) else {
         return false;
     };
-    c.snooze = now + DAY;
-    c.changed = now;
+    let mut n = c.nudge();
+    n.later(now, DAY);
+    c.set_nudge(n, now);
     put(k, digits, c.to_value());
     true
 }
@@ -275,22 +235,16 @@ pub fn reminded(k: &mut Kept, digits: &str, now: i64) -> bool {
     let Some(mut c) = of(k, digits) else {
         return false;
     };
-    c.since = now;
-    c.snooze = 0;
-    c.changed = now;
+    let mut n = c.nudge();
+    n.reminded(now);
+    c.set_nudge(n, now);
     put(k, digits, c.to_value());
     true
 }
 
-/// Whether it was reminded (or set) in the last minute: a second word of the same reminder (Android's time change
-/// sent it twice on the Pixel 3a, 25 Dec) leaves its notice alone.
-pub fn just_reminded(c: &CheckIn, now: i64) -> bool {
-    now - c.since < 60_000
-}
-
 /// Whether it's due now (a reminder that came after a call or text since is taken away again).
 pub fn is_due(c: &CheckIn, last_touch: i64, now: i64, offset: &dyn Fn(i64) -> i64) -> bool {
-    c.due(last_touch, offset) <= now + 60_000
+    c.nudge().is_due(last_touch, now, HOUR, offset)
 }
 
 /// The people with a check-in, for Contacts' list: (digits, name, how often), by name.
@@ -431,22 +385,16 @@ pub fn bring_in(k: &mut Kept, list: &[CheckIn], me: &str, now: i64) -> usize {
     added
 }
 
-/// The newest call or text with each number's digits, from (digits, when) pairs.
+/// The newest call or text with each number's digits, from (digits, when) pairs (Plenty Core's `last_touches`).
 pub fn last_touches(seen: impl IntoIterator<Item = (String, i64)>) -> BTreeMap<String, i64> {
-    let mut out: BTreeMap<String, i64> = BTreeMap::new();
-    for (d, at) in seen {
-        if d.is_empty() {
-            continue;
-        }
-        let e = out.entry(d).or_insert(at);
-        *e = (*e).max(at);
-    }
-    out
+    plenty_shell::nudge::last_touches(seen)
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    use crate::scheduled::{moment, parts};
 
     fn aest(_: i64) -> i64 {
         10 * 3_600_000
@@ -454,16 +402,22 @@ mod tests {
 
     #[test]
     fn the_choices_read_and_write_back() {
-        for (id, _) in Every::CHOICES.iter().filter(|(id, _)| *id != "custom") {
+        for (id, _) in CHOICES.iter().filter(|(id, _)| *id != "custom") {
             assert_eq!(Every::parse(id).map(Every::id).as_deref(), Some(*id));
         }
+        // Core's four are the page's first four, in order
+        let ids: Vec<String> = Every::CHOICES.iter().map(|e| e.id()).collect();
+        assert_eq!(ids, ["d7", "d14", "m1", "m3"]);
         assert_eq!(Every::parse("d10"), Some(Every::Days(10)));
         assert_eq!(Every::parse("d0"), None);
         assert_eq!(Every::parse("x"), None);
-        assert_eq!(Every::Days(10).words(), ("talk_checkin_every_days", 10));
+        assert_eq!(words(Every::Days(10)), ("talk_checkin_every_days", 10));
+        assert_eq!(words(Every::Days(14)), ("talk_checkin_fortnightly", 14));
+        assert_eq!(words(Every::Months(3)).0, "talk_checkin_quarterly");
+        assert_eq!(words(Every::Months(5)), ("talk_checkin_every_months", 5));
         // never "Every 1 days" or "Every 12 months"
-        assert_eq!(Every::Days(1).words().0, "talk_checkin_daily");
-        assert_eq!(Every::Months(12).words().0, "talk_checkin_yearly");
+        assert_eq!(words(Every::Days(1)).0, "talk_checkin_daily");
+        assert_eq!(words(Every::Months(12)).0, "talk_checkin_yearly");
     }
 
     #[test]
@@ -555,8 +509,6 @@ mod tests {
         assert!(reminded(&mut k, "412345678", shown));
         let c = of(&k, "412345678").unwrap();
         assert_eq!(parts(c.due(0, &aest), aest(0)), ((2027, 1, 7), (10, 0)));
-        assert!(just_reminded(&c, shown + 1_000));
-        assert!(!just_reminded(&c, shown + DAY));
         // Later on that reminder: a day from then, not a week (Pixel 3a, 25 Dec)
         assert!(later(&mut k, "412345678", shown));
         let c = of(&k, "412345678").unwrap();
@@ -599,6 +551,7 @@ mod tests {
         assert_eq!(m.by, "dev_b.");
         assert_eq!(m.since, 1000);
         assert_eq!(m.snooze, 5000 + DAY);
+        assert_eq!(m.later_at, 5000, "when Later was pressed travels too");
         assert_eq!(m.changed, 10_000, "it travels from here");
         assert_eq!(
             of(&b, "400000001").map(|c| c.every),
@@ -607,6 +560,22 @@ mod tests {
         );
         assert_eq!(bring_in(&mut b, &back, "dev_b.", 11_000), 0);
         assert_eq!(plan(&b, "dev_b.", &|_| 0, &aest).len(), 2);
+    }
+
+    #[test]
+    fn a_check_in_kept_before_later_at_restarts_on_a_call_since_its_later() {
+        // 0.24.8 kept no later_at: a call since its Later restarts the clock, as Plenty Core says
+        let mut k = Kept::load(tempfile::tempdir().unwrap().path());
+        let set_at = moment((2026, 12, 24), (9, 0), aest);
+        set(&mut k, "412345678", Every::Days(7), "Mum", "dev_a.", set_at);
+        let mut v = raw(&k).get("412345678").cloned().unwrap();
+        let later_day = moment((2027, 1, 1), (10, 0), aest);
+        v["snooze"] = json!(later_day);
+        put(&mut k, "412345678", v);
+        let c = of(&k, "412345678").unwrap();
+        assert_eq!(c.later_at, 0);
+        let rang = moment((2026, 12, 30), (18, 0), aest);
+        assert_eq!(parts(c.due(rang, &aest), aest(0)), ((2027, 1, 6), (10, 0)));
     }
 
     #[test]

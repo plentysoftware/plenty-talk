@@ -61,6 +61,33 @@ pub(crate) fn plan(phone: &dyn AppPhone, u: &Ui) {
     phone.plan_texts(&texts);
 }
 
+thread_local! {
+    /// The screenshot notice is open.
+    static NOTICE_OPEN: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+}
+
+/// A screenshot was tried (Plenty Core 0.34.7): while screenshots are blocked, the notice says why, with Keep
+/// screenshots blocked (also Back), Turn screenshots on, and Do not show again under them.
+pub(crate) fn screenshot_tried(win: &TalkWindow, _phone: &dyn AppPhone, u: &mut Ui) {
+    // never a second notice over the first: Plenty Core 0.34.7 answers the one it replaces as Cancel, which is Turn
+    // screenshots on (fixed in Core 0.34.8)
+    if NOTICE_OPEN.with(std::cell::Cell::get) || !talk_logic::pages::screenshot_notice(&u.k) {
+        return;
+    }
+    NOTICE_OPEN.with(|n| n.set(true));
+    crate::open_screenshot_notice(win, |a| {
+        NOTICE_OPEN.with(|n| n.set(false));
+        with_app(move |win, phone, u| {
+            let hide = talk_logic::pages::keep_screenshot_answer(&mut u.k, a);
+            crate::save(phone, u);
+            phone.secure_screen(hide);
+            if win.get_screen() == crate::screen::SETTINGS {
+                crate::show_settings(win, u);
+            }
+        });
+    });
+}
+
 // ---------------------------------------------------------------- scheduled texts
 
 fn numbers_now(u: &Ui) -> (i64, Vec<String>) {
@@ -500,7 +527,7 @@ pub(crate) fn contact_lines(phone: &dyn AppPhone, u: &Ui, i: usize) -> Vec<Detai
         let value = talk_logic::checkin::of(&u.k, &digits).map_or_else(
             || w("talk_checkin_off"),
             |x| {
-                let (key, n) = x.every.words();
+                let (key, n) = talk_logic::checkin::words(x.every);
                 fill(key, &[&n.to_string()])
             },
         );
@@ -535,7 +562,7 @@ fn checkin_menu(win: &TalkWindow, u: &Ui, custom: bool) {
     if custom {
         for id in ["d3", "d10", "m2", "m6", "m12"] {
             if let Some(e) = talk_logic::checkin::Every::parse(id) {
-                let (key, n) = e.words();
+                let (key, n) = talk_logic::checkin::words(e);
                 rows.push(crate::menus::MenuChoice::new(
                     &fill(key, &[&n.to_string()]),
                     &format!("checkin_set:{id}"),
@@ -549,7 +576,7 @@ fn checkin_menu(win: &TalkWindow, u: &Ui, custom: bool) {
             "checkin_set:off",
             false,
         ));
-        for (id, key) in talk_logic::checkin::Every::CHOICES {
+        for (id, key) in talk_logic::checkin::CHOICES {
             let mut title = w(key);
             if now.as_deref() == Some(id) {
                 title = format!("✓ {title}");
@@ -641,6 +668,31 @@ fn reopen(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, lookup: &str) {
     }
 }
 
+/// Share on a contact's card (Plenty Core 0.34.7's share menu): Share with a QR code, or Share somewhere else (the
+/// contact as a .vcf through Android's share sheet). Share with a family member waits for family cards (bundle 5,
+/// X7 and K16), so it isn't offered yet (Decisions made for Declan, 0.24.9).
+pub(crate) fn share(win: &TalkWindow, u: &Ui) {
+    let Some(pc) = u.person.and_then(|i| u.contacts.get(i)).cloned() else {
+        return;
+    };
+    let title = fill("talk_share_person", &[&pc.contact.display(false)]);
+    crate::open_share(win, &title, false, move |way| {
+        with_app(move |win, phone, u| match way {
+            plenty_ui::share_menu::Way::Qr => {
+                detail(win, phone, u, "qr");
+            }
+            plenty_ui::share_menu::Way::Elsewhere => {
+                let card = talk::vcard::write(std::slice::from_ref(&pc.contact), false);
+                let name = plenty_ui::share_menu::file_name(&pc.contact.display(false), "vcf");
+                if !phone.share_file(&name, "text/x-vcard", card.as_bytes()) {
+                    say(win, &w("talk_not_saved"));
+                }
+            }
+            plenty_ui::share_menu::Way::Family => {}
+        });
+    });
+}
+
 /// A tap on one of those lines. False when it isn't one.
 pub(crate) fn detail(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, action: &str) -> bool {
     let Some(pc) = u.person.and_then(|i| u.contacts.get(i)).cloned() else {
@@ -689,17 +741,12 @@ pub(crate) fn detail(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, action:
         ("emergency", _) => {
             set_emergency(win, phone, u, &lookup, !people::is_emergency(&pc.contact))
         }
+        // Share with a QR code (Plenty Core 0.34.7's QR over everything; Back or Done closes it)
         ("qr", _) => {
             let card = talk::vcard::compact(&pc.contact);
-            let Some((wd, ht, px)) = plenty_ui::qr::rgba(&card, 6) else {
+            if !crate::open_qr(win, &pc.contact.display(false), &card, &w("talk_qr_hint")) {
                 say(win, &w("talk_qr_too_big"));
-                return true;
-            };
-            let buf = slint::SharedPixelBuffer::<slint::Rgba8Pixel>::clone_from_slice(&px, wd, ht);
-            win.set_qr_title(pc.contact.display(false).into());
-            win.set_qr_code(slint::Image::from_rgba8(buf));
-            win.set_qr_hint(w("talk_qr_hint").into());
-            win.set_dialog(4);
+            }
         }
         _ => return false,
     }

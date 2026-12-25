@@ -769,6 +769,39 @@ pub fn hide_screens(k: &Kept) -> bool {
 /// Hide from screenshots' key.
 pub const SECURE_SCREEN: &str = "plenty_secure_screen";
 
+/// The shared settings with Hide from screenshots as Talk keeps it (on unless turned off).
+fn shared_with_screens(k: &Kept) -> plenty_ui::shared::Shared {
+    let mut s = shared(k);
+    s.hide_screens = hide_screens(k);
+    s
+}
+
+/// Whether a screenshot just tried gets the screenshot notice (Plenty Core 0.34.7): screenshots are blocked, and Do
+/// not show again isn't ticked.
+pub fn screenshot_notice(k: &Kept) -> bool {
+    plenty_ui::screenshots::show_notice(&shared_with_screens(k))
+}
+
+/// The screenshot notice's answer kept (Plenty Core 0.34.7's `screenshots::answer`): Turn screenshots on turns Hide
+/// from screenshots off; Do not show again keeps the notice away. Gives Hide from screenshots as it is now. The
+/// caller saves.
+pub fn keep_screenshot_answer(k: &mut Kept, a: plenty_ui::screenshots::Answer) -> bool {
+    let mut s = shared_with_screens(k);
+    plenty_ui::screenshots::answer(&mut s, a);
+    let prefs = s.to_prefs();
+    let f = k.files.entry(MAIN.to_string()).or_default();
+    for key in [
+        SECURE_SCREEN,
+        "plenty_screenshots_asked",
+        plenty_ui::screenshots::NOTICE_OFF,
+    ] {
+        if let Some(v) = prefs.get(key) {
+            f.insert(key.to_string(), v.clone());
+        }
+    }
+    s.hide_screens
+}
+
 /// Privacy and security: App lock, Lock after, Hide from screenshots, and where the apps go online.
 pub fn privacy(k: &Kept) -> Page {
     let l = lock(k);
@@ -1106,6 +1139,29 @@ mod tests {
         let d = tempfile::tempdir().unwrap();
         let k = Kept::load(d.path());
         (d, k)
+    }
+
+    #[test]
+    fn the_screenshot_notice_and_its_answers_are_kept() {
+        use plenty_ui::screenshots::Answer;
+        let (_d, mut k) = kept();
+        // blocked by default, and the notice shows
+        assert!(hide_screens(&k) && screenshot_notice(&k));
+        // Keep screenshots blocked: still blocked, and the notice shows next time too
+        assert!(keep_screenshot_answer(&mut k, Answer::chosen(true, false)));
+        assert!(hide_screens(&k) && screenshot_notice(&k));
+        // Do not show again: still blocked, never shown again
+        assert!(keep_screenshot_answer(&mut k, Answer::chosen(true, true)));
+        assert!(hide_screens(&k) && !screenshot_notice(&k));
+        // Turn screenshots on: Hide from screenshots is off, kept under its own key
+        let (_e, mut k) = kept();
+        assert!(!keep_screenshot_answer(&mut k, Answer::chosen(false, false)));
+        assert!(!hide_screens(&k) && !screenshot_notice(&k));
+        assert_eq!(k.get(MAIN, SECURE_SCREEN), Some(json!(false)));
+        // turned off in Settings before: no notice
+        let (_f, mut k) = kept();
+        k.set(MAIN, SECURE_SCREEN, json!(false));
+        assert!(!screenshot_notice(&k));
     }
 
     fn titles(p: &Page) -> Vec<String> {

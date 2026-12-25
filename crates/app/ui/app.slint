@@ -5,11 +5,11 @@
 // they don't have. Made only of plenty-ui pieces (plenty.slint and people.slint).
 import { PlentyTheme, PlentyWindow, FirstOpen, Point, TopBar, BottomBar, Tab, Card, Row, Button, MainAction, IconButton, Chip, EmptyScreen, SectionTitle, SettingsPage, SettingsList, SettingsSectionData, SettingsRowData, Dialog, Message, NeedsYou, NeedRow, TextBox, WarningCard } from "@plenty/plenty.slint";
 import { FormScreen, RecycleBin, BinItem, SwatchPicker, SwitchRow, ColourPicker, Choice, QrCode, LockScreen, JoinScreen } from "@plenty/plenty.slint";
-import { PlentyJoin, JoinStart, HelpScreen, HelpItem, FeedbackScreen } from "@plenty/plenty.slint";
+import { PlentyJoin, HelpScreen, HelpItem, FeedbackScreen, PlentyAskHost, PlentyQrHost, ContactActions } from "@plenty/plenty.slint";
 import { BarKind, TopAction, SelectBar, MenuItem, GroupedItem, MenuPlace, PlentyMenuHost, PlentyBackdrop, PlentyChooseHost, PlentyChooseKind, PlentyChooseRow } from "@plenty/plenty.slint";
 import { Person, PinnedPeople, PinnedPerson, PeopleRow, RoundCallButton, CallGrid, CallKey, CallCard, CallScreen, CallBar, DialKeys, HeaderCard, HeaderShortcut } from "@plenty/people.slint";
 import { ListView, ScrollView } from "std-widgets.slint";
-export { TopAction, BarKind, MenuItem, GroupedItem, MenuPlace, PlentyMenuHost, PlentyBackdrop, PlentyChooseHost, PlentyChooseKind, PlentyChooseRow, BinItem, PlentyTheme, PlentyJoin, HelpItem, SettingsSectionData, SettingsRowData, Point, Tab, NeedRow, PinnedPerson, CallKey, HeaderShortcut }
+export { TopAction, BarKind, MenuItem, GroupedItem, MenuPlace, PlentyMenuHost, PlentyBackdrop, PlentyChooseHost, PlentyChooseKind, PlentyChooseRow, BinItem, PlentyTheme, PlentyJoin, PlentyAskHost, PlentyQrHost, HelpItem, SettingsSectionData, SettingsRowData, Point, Tab, NeedRow, PinnedPerson, CallKey, HeaderShortcut }
 
 // A line in Calls: who, how many, the direction and time, the call note, the scam label.
 export struct CallLine { selected: bool, title: string, line: string, note: string, warning: string, initial: string, colour: color, ink: color, spoken: string, missed: bool, head: string }
@@ -203,14 +203,16 @@ export component TalkWindow inherits PlentyWindow {
     // a contact's page's own actions (TALK-12), by id ("edit", "timeline", "email", the page's rows)
     in property <string> w-email;
     in property <string> w-more;
-    in property <string> w-share-qr;
     callback person-quick(string);
     in property <bool> person-has-photo;
-    // the contact's page (TD 7): the number under the name, the header card's shortcuts (Call, Text, Email), and
-    // its top bar's ⋮ (Share by QR code, Pin or Unpin, Block, Delete)
+    // the contact's page (TD 7): the number under the name, the card's actions (Plenty Core 0.34.7's ContactActions:
+    // Call, Text, Email when there's an address, and Share), and its top bar's ⋮ (Pin or Unpin, Block, Delete)
     in property <string> person-line;
-    in property <[HeaderShortcut]> person-shortcuts;
-    callback person-shortcut(int);
+    in property <bool> person-can-call;
+    in property <bool> person-can-text;
+    in property <bool> person-has-email;
+    in property <string> w-share;
+    callback person-act(string);
     callback person-menu();
     callback detail-text(int);
     in property <string> w-text-number;
@@ -355,11 +357,6 @@ export component TalkWindow inherits PlentyWindow {
     callback colour-brightness-moved(float);
     callback colour-code-typed(string);
     callback colour-use();
-    // a question with one red answer (Empty bin…)
-    in property <string> confirm-title;
-    in property <string> confirm-body;
-    in property <string> confirm-main;
-    callback confirm-yes();
     // the recycle bin (handover §5.15)
     in property <string> bin-title;
     in property <string> bin-explain;
@@ -548,7 +545,7 @@ export component TalkWindow inherits PlentyWindow {
             font-size: 1.214rem;
             horizontal-alignment: center;
             vertical-alignment: center;
-            wrap: word-wrap;
+            wrap: word-wrap; overflow: elide;
             width: parent.width - 48px;
         }
     }
@@ -860,20 +857,33 @@ export component TalkWindow inherits PlentyWindow {
             }
         }
         // quick replies (TD-05): Core's chips, each as wide as its words, in at most two rows inside the margins, the
-        // rest under More (0.24.8); gone once something's typed
+        // rest under More (0.24.8); gone once something's typed. Each row is a strip that scrolls sideways, as the top
+        // bar's chips (Plenty Core 0.34.7: a plain row of chips at large text made the page wider than a small phone)
         if root.quick-replies.length > 0 && root.draft == "": VerticalLayout {
             padding-left: PlentyTheme.page-pad;
             padding-right: PlentyTheme.page-pad;
-            HorizontalLayout {
-                spacing: 8px;
-                alignment: start;
-                for q in root.replies-one: Chip { label: root.quick-replies[q]; clicked => { root.quick-reply(q); } }
+            replies-strip-one := Flickable {
+                height: PlentyTheme.touch;
+                content-height: self.height;
+                content-width: max(self.width, replies-row-one.preferred-width);
+                replies-row-one := HorizontalLayout {
+                    height: replies-strip-one.height;
+                    spacing: 8px;
+                    alignment: start;
+                    for q in root.replies-one: Chip { label: root.quick-replies[q]; clicked => { root.quick-reply(q); } }
+                }
             }
-            if root.replies-two.length > 0 || root.replies-more: HorizontalLayout {
-                spacing: 8px;
-                alignment: start;
-                for q in root.replies-two: Chip { label: root.quick-replies[q]; clicked => { root.quick-reply(q); } }
-                if root.replies-more: Chip { label: root.w-more-replies; clicked => { root.replies-more-pressed(); } }
+            if root.replies-two.length > 0 || root.replies-more: replies-strip-two := Flickable {
+                height: PlentyTheme.touch;
+                content-height: self.height;
+                content-width: max(self.width, replies-row-two.preferred-width);
+                replies-row-two := HorizontalLayout {
+                    height: replies-strip-two.height;
+                    spacing: 8px;
+                    alignment: start;
+                    for q in root.replies-two: Chip { label: root.quick-replies[q]; clicked => { root.quick-reply(q); } }
+                    if root.replies-more: Chip { label: root.w-more-replies; clicked => { root.replies-more-pressed(); } }
+                }
             }
         }
         HorizontalLayout {
@@ -928,8 +938,14 @@ export component TalkWindow inherits PlentyWindow {
                     photo: root.person-photo; has-photo: root.person-has-photo;
                     initial: root.person-initial; colour: root.person-colour; ink: root.person-ink;
                     name: root.person-title; detail: root.person-line;
-                    shortcuts: root.person-shortcuts;
-                    shortcut(i) => { root.person-shortcut(i); }
+                }
+                ContactActions {
+                    call-label: root.w-call; text-label: root.w-text; email-label: root.w-email; share-label: root.w-share;
+                    has-call: root.person-can-call; has-text: root.person-can-text; has-email: root.person-has-email;
+                    call => { root.person-act("call"); }
+                    text => { root.person-act("text"); }
+                    email => { root.person-act("email"); }
+                    share => { root.person-act("share"); }
                 }
                 for d[i] in root.details: VerticalLayout {
                     if d.group: HorizontalLayout {
@@ -1035,7 +1051,7 @@ export component TalkWindow inherits PlentyWindow {
             // the name first (the one thing needed), the colour after the details (Pixel, 18 Dec)
             for e[i] in root.edit-lines: VerticalLayout {
                 if e.kind == "head": SectionTitle { text: e.label; }
-                if e.kind == "note": Text { text: e.value; color: PlentyTheme.quiet; wrap: word-wrap; }
+                if e.kind == "note": Text { text: e.value; color: PlentyTheme.quiet; wrap: word-wrap; overflow: elide; }
                 if e.kind == "text": TextBox { label: e.label; text: e.value; edited(t) => { root.edit-typed(i, t); } }
                 if e.kind == "type": Row { label: e.label; value: e.value; opens: true; clicked => { root.edit-tapped(i); } }
                 if e.kind == "remove": Row { label: e.label; danger: true; clicked => { root.edit-tapped(i); } }
@@ -1098,7 +1114,8 @@ export component TalkWindow inherits PlentyWindow {
                 brightness-moved(v) => { root.colour-brightness-moved(v); }
                 code-typed(t) => { root.colour-code-typed(t); }
             }
-            if root.colour-for-person: HorizontalLayout {
+            // one above the other (0.24.9): side by side at large text they ran past a small phone's edge
+            if root.colour-for-person: VerticalLayout {
                 spacing: 8px;
                 if root.edit-has-photo: Button { label: root.w-pick-from-photo; tonal: true; clicked => { root.colour-from-photo(); } }
                 Button { label: root.w-automatic; clicked => { root.dialog = 0; root.edit-automatic(); } }
@@ -1106,16 +1123,6 @@ export component TalkWindow inherits PlentyWindow {
         }
         main => { root.colour-use(); root.dialog = 0; }
         cancel => { root.dialog = 0; }
-    }
-
-    if root.dialog == 2: Dialog {
-        title: root.confirm-title;
-        main-label: root.confirm-main;
-        main-danger: true;
-        cancel-label: root.w-cancel;
-        main => { root.dialog = 0; root.confirm-yes(); }
-        cancel => { root.dialog = 0; }
-        Text { text: root.confirm-body; color: PlentyTheme.text; wrap: word-wrap; }
     }
 
     if root.screen == 11: list-page := VerticalLayout {
@@ -1170,7 +1177,7 @@ export component TalkWindow inherits PlentyWindow {
                     VerticalLayout {
                         padding: 16px;
                         spacing: 12px;
-                        Text { text: root.list-header; color: PlentyTheme.text; wrap: word-wrap; font-size: 1rem; }
+                        Text { text: root.list-header; color: PlentyTheme.text; wrap: word-wrap; overflow: elide; font-size: 1rem; }
                         if root.list-header-action != "": Button { label: root.list-header-action; main: true; clicked => { root.list-header-pressed(); } }
                     }
                 }
@@ -1232,8 +1239,8 @@ export component TalkWindow inherits PlentyWindow {
                                 // unread in bold, as the tabs' rows (Standard §5.10; the dot of its own is gone); a delete
                                 // or a missed call in red
                                 Text { text: it.title; color: it.danger ? PlentyTheme.danger : PlentyTheme.text; font-size: 1.071rem; font-weight: it.unread ? 700 : 400; overflow: elide; accessible-role: none; }
-                                if it.line != "": Text { text: it.line; color: it.unread ? PlentyTheme.text : PlentyTheme.quiet; font-size: 0.857rem; font-weight: it.unread ? 600 : 400; wrap: word-wrap; accessible-role: none; }
-                                if it.note != "": Text { text: it.note; color: PlentyTheme.text-accent; font-size: 0.929rem; wrap: word-wrap; accessible-role: none; }
+                                if it.line != "": Text { text: it.line; color: it.unread ? PlentyTheme.text : PlentyTheme.quiet; font-size: 0.857rem; font-weight: it.unread ? 600 : 400; wrap: word-wrap; overflow: elide; accessible-role: none; }
+                                if it.note != "": Text { text: it.note; color: PlentyTheme.text-accent; font-size: 0.929rem; wrap: word-wrap; overflow: elide; accessible-role: none; }
                             }
                         }
                         // each button only when it has words (a quick reply at the top has no Move up)
@@ -1277,7 +1284,7 @@ export component TalkWindow inherits PlentyWindow {
                 Text {
                     text: root.list-note;
                     color: PlentyTheme.quiet;
-                    wrap: word-wrap;
+                    wrap: word-wrap; overflow: elide;
                     font-size: 0.857rem;
                 }
             }
@@ -1299,7 +1306,7 @@ export component TalkWindow inherits PlentyWindow {
         main-label: root.w-close;
         cancel-label: "";
         HorizontalLayout { alignment: center; QrCode { code: root.qr-code; label: root.qr-title; } }
-        Text { text: root.qr-hint; color: PlentyTheme.text; font-size: 1rem; wrap: word-wrap; }
+        Text { text: root.qr-hint; color: PlentyTheme.text; font-size: 1rem; wrap: word-wrap; overflow: elide; }
         main => { root.dialog = 0; root.qr-closed(); }
         cancel => { root.dialog = 0; root.qr-closed(); }
     }
@@ -1308,7 +1315,7 @@ export component TalkWindow inherits PlentyWindow {
         title: root.check-title;
         main-label: root.check-yes;
         cancel-label: root.check-no;
-        Text { text: root.check-body; color: PlentyTheme.text; font-size: 1rem; wrap: word-wrap; }
+        Text { text: root.check-body; color: PlentyTheme.text; font-size: 1rem; wrap: word-wrap; overflow: elide; }
         main => { root.dialog = 0; root.check-answered(true); }
         cancel => { root.dialog = 0; root.check-answered(false); }
     }
@@ -1326,7 +1333,7 @@ export component TalkWindow inherits PlentyWindow {
         title: root.pw-title;
         main-label: root.pw-main;
         cancel-label: root.w-cancel;
-        if root.pw-body != "": Text { text: root.pw-body; color: PlentyTheme.text; font-size: 1rem; wrap: word-wrap; }
+        if root.pw-body != "": Text { text: root.pw-body; color: PlentyTheme.text; font-size: 1rem; wrap: word-wrap; overflow: elide; }
         TextBox { label: root.pw-label; input-type: InputType.password; text <=> root.pw-text; problem: root.pw-problem; }
         main => { root.pw-done(root.pw-text); }
         cancel => { root.pw-text = ""; root.dialog = 0; root.pw-cancelled(); }
@@ -1340,7 +1347,7 @@ export component TalkWindow inherits PlentyWindow {
         main => { root.ask-add-pressed(); }
         other => { root.ask-swap-pressed(); }
         cancel => { root.ask-cancel(); }
-        Text { text: root.ask-body; color: PlentyTheme.text; wrap: word-wrap; }
+        Text { text: root.ask-body; color: PlentyTheme.text; wrap: word-wrap; overflow: elide; }
     }
 
     if root.screen == 13: HelpScreen {
@@ -1414,6 +1421,5 @@ export component TalkWindow inherits PlentyWindow {
         cancel => { root.lock-cancel(); }
     }
 
-    // Join Plenty Connect (Plenty Core 0.33.0), over everything
-    if PlentyJoin.open: JoinStart { }
+    // Join Plenty Connect: PlentyWindow draws it over everything, with these screens hidden under it (Plenty Core 0.34.7)
 }

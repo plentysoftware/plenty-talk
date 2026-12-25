@@ -7,7 +7,7 @@
 # Every Plenty app (Plenty Core's shell)
 org.plentysoftware.permission.FAMILY  the family door between Plenty apps, and Talk's shared private contacts (signature: only apps with the Plenty Apps key)
 org.plentysoftware.permission.SHARE_PAIR  pairing once for the whole phone (signature)
-android.permission.DETECT_SCREEN_CAPTURE  noticing a screenshot, to ask once whether to allow them (granted at install)
+android.permission.DETECT_SCREEN_CAPTURE  noticing a screenshot, to say why it was blocked (granted at install)
 android.permission.DETECT_SCREEN_RECORDING  knowing when the screen is recorded or shared (granted at install)
 android.permission.HIDE_OVERLAY_WINDOWS  hiding other apps' overlays during an important step (granted at install)
 ${applicationId}.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION  androidx's own, so only this app reaches its receivers

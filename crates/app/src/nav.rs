@@ -1,13 +1,15 @@
 //! Back always goes back (0.24.7, Declan on the Pixel 9a: a conversation, its details, the conversation again, and
 //! so on forever; Back never reached Messages or left the app). The pages a conversation, a contact's page or a list
-//! was opened from make a trail. Back takes the last one off and opens it as it was, never adding to the trail, and
-//! opening a page that's already on the trail goes back to it, leaving everything after it. A page opened from the
-//! tabs, Settings or any page off the trail starts a new one.
+//! was opened from are kept on Plenty Core's page stack (`plenty_ui::pages::Stack`, the Back rule of Plenty Core
+//! 0.34.7), the page in front on top. Back takes it off and opens the one under it as it was, never adding to the
+//! stack, and opening a page that's already on it goes back to it, closing everything above it. A page opened from
+//! the tabs, Settings or any page off the stack starts a new one.
 
+use plenty_ui::pages::Stack;
 use talk_logic::rows::Conversation;
 
-/// A page on the trail.
-#[derive(Debug, Clone, PartialEq)]
+/// A page on the stack.
+#[derive(Debug, Clone)]
 pub(crate) enum Step {
     /// A conversation.
     Conversation(Conversation),
@@ -35,24 +37,38 @@ impl Step {
     }
 }
 
-/// The trail as `to` opens from `from` (None: the tabs, Settings or another page off the trail). True when it
-/// starts a new trail, so the page remembers where it was opened from.
-pub(crate) fn arrive(trail: &mut Vec<Step>, from: Option<Step>, to: &Step) -> bool {
+/// Two steps are the same page by [`Step::same`] (the page stack finds a page already open by it).
+impl PartialEq for Step {
+    fn eq(&self, other: &Step) -> bool {
+        self.same(other)
+    }
+}
+
+/// The stack as `to` opens from `from` (None: the tabs, Settings or another page off the stack). True when it starts
+/// a new stack, so the page remembers where it was opened from.
+pub(crate) fn arrive(stack: &mut Stack<Step>, from: Option<Step>, to: &Step) -> bool {
     let Some(from) = from else {
-        trail.clear();
+        *stack = Stack::default();
+        stack.open(to.clone());
         return true;
     };
     // shown again in place (a search, a pin): nothing changes
-    if from.same(to) {
+    if from == *to {
         return false;
     }
-    // already on the trail: back to it
-    if let Some(at) = trail.iter().position(|s| s.same(to)) {
-        trail.truncate(at);
-        return false;
+    // the page it's opened from is on top (unless it was opened off the stack)
+    if stack.top() != Some(&from) {
+        stack.open(from);
     }
-    trail.push(from);
+    // already on the stack: back to it, everything above it closing; else on top
+    stack.open(to.clone());
     false
+}
+
+/// Back from the page on top: the page under it, to open again as it was; None when it was the first page (Back
+/// goes where the first page was opened from). Never opens a page that isn't already there.
+pub(crate) fn back(stack: &mut Stack<Step>) -> Option<Step> {
+    stack.back()
 }
 
 #[cfg(test)]
@@ -80,31 +96,46 @@ mod tests {
     #[test]
     fn back_always_goes_back_and_never_round_in_a_loop() {
         // a conversation from Messages, its details, then Message on the details
-        let mut trail = Vec::new();
-        assert!(arrive(&mut trail, None, &conv(7)));
-        assert!(!arrive(&mut trail, Some(conv(7)), &list("details")));
-        assert_eq!(trail, vec![conv(7)]);
-        assert!(!arrive(&mut trail, Some(list("details")), &conv(7)));
-        assert!(trail.is_empty(), "Back goes to Messages");
+        let mut s = Stack::default();
+        assert!(arrive(&mut s, None, &conv(7)));
+        assert!(!arrive(&mut s, Some(conv(7)), &list("details")));
+        assert_eq!(s.pages(), [conv(7), list("details")]);
+        assert!(!arrive(&mut s, Some(list("details")), &conv(7)));
+        assert_eq!(s.pages(), [conv(7)]);
+        assert_eq!(back(&mut s), None, "Back goes to Messages");
 
         // a contact's page from Contacts, Text, then the card again from the conversation
-        assert!(arrive(&mut trail, None, &Step::Person(3)));
-        arrive(&mut trail, Some(Step::Person(3)), &conv(9));
-        assert_eq!(trail, vec![Step::Person(3)]);
-        arrive(&mut trail, Some(conv(9)), &Step::Person(3));
-        assert!(trail.is_empty(), "Back goes to Contacts");
+        assert!(arrive(&mut s, None, &Step::Person(3)));
+        arrive(&mut s, Some(Step::Person(3)), &conv(9));
+        assert_eq!(s.pages(), [Step::Person(3), conv(9)]);
+        arrive(&mut s, Some(conv(9)), &Step::Person(3));
+        assert_eq!(s.pages(), [Step::Person(3)]);
+        assert_eq!(back(&mut s), None, "Back goes to Contacts");
 
         // a call's page, its contact, their conversation: Back goes back through each once
-        arrive(&mut trail, None, &list("call"));
-        arrive(&mut trail, Some(list("call")), &Step::Person(3));
-        arrive(&mut trail, Some(Step::Person(3)), &conv(9));
-        assert_eq!(trail, vec![list("call"), Step::Person(3)]);
+        arrive(&mut s, None, &list("call"));
+        arrive(&mut s, Some(list("call")), &Step::Person(3));
+        arrive(&mut s, Some(Step::Person(3)), &conv(9));
+        assert_eq!(s.depth(), 3);
         // shown again in place: nothing changes
-        assert!(!arrive(&mut trail, Some(conv(9)), &conv(9)));
-        assert_eq!(trail.len(), 2);
+        assert!(!arrive(&mut s, Some(conv(9)), &conv(9)));
+        assert_eq!(s.depth(), 3);
+        assert_eq!(back(&mut s), Some(Step::Person(3)));
+        assert_eq!(back(&mut s), Some(list("call")));
+        assert_eq!(back(&mut s), None);
         // a page from the tabs starts again
-        assert!(arrive(&mut trail, None, &conv(1)));
-        assert!(trail.is_empty());
+        assert!(arrive(&mut s, None, &conv(1)));
+        assert_eq!(s.depth(), 1);
+    }
+
+    #[test]
+    fn a_page_opened_off_the_stack_goes_under_the_next() {
+        // the details opened from a conversation the stack didn't have on top
+        let mut s = Stack::default();
+        arrive(&mut s, None, &list("call"));
+        arrive(&mut s, Some(conv(4)), &list("details"));
+        assert_eq!(s.pages(), [list("call"), conv(4), list("details")]);
+        assert_eq!(back(&mut s), Some(conv(4)));
     }
 
     #[test]
@@ -113,5 +144,6 @@ mod tests {
         assert!(!by_number().same(&conv(4)));
         assert!(conv(4).same(&conv(4)));
         assert!(!conv(4).same(&conv(5)));
+        assert_eq!(conv(4), conv(4));
     }
 }

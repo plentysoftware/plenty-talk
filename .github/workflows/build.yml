@@ -59,7 +59,7 @@ jobs:
       - name: The engine's and the app logic's tests (crates/talk, crates/logic), as Plenty Core asks
         if: ${{ !cancelled() }}
         run: |
-          rustup toolchain install stable --profile minimal --component clippy,rustfmt
+          rustup toolchain install $(test -f rust-toolchain.toml || echo stable) --profile minimal --component clippy,rustfmt
           bad=0
           cargo fmt --all --check || bad=1
           cargo clippy --workspace --all-targets -- -D warnings || bad=1
