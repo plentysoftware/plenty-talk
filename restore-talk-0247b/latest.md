@@ -1,9 +1,9 @@
-# restore-talk-0247b: failure
+# restore-talk-0247b: success
 
-- commit: 50002e2971094628522c5221654a68bf0ed56fe7
+- commit: 1d2f2276014fd31bd3ae436643fcddaed0beb36f
 - ref: talk-0247b
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51750073557
-- time: 2026-12-25T07:57:58Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51751539136
+- time: 2026-12-25T08:09:30Z
 
 ## Errors
 ```
@@ -96,7 +96,7 @@ There are no .so files available to package in the APK for arm64-v8a.
 > Task :shell:syncDebugLibJars
 > Task :shell:bundleDebugAar
 > Task :shell:assembleDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_4-1798185165957.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_4-1798185885692.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/plenty-talk/plenty-talk/android/build/reports/problems/problems-report.html
 
@@ -118,7 +118,7 @@ tapped Not now on the roles step
 Settings › Plenty Connect: 'Waiting for you. The Testers · as Alex\nThis phone: Google sdk_gphone64_x86_64\nLast sync: just now\n2 contacts, 2 calls and 3 texts from Plenty Connect are waiting. Make Plenty Talk your phone and texting app to bring them in.'
 before the roles: contacts {'Mo Restoreby': 0, 'Kit Restoreby': 0}, calls {'0400700201@1797757200000': 0, '0400700202@1797760800000': 0}, texts {'Restore check: are you home?': 0, 'Restore check: back at six': 0, 'Restore check: ladder please': 0}
 gave the phone and texting roles
-after the roles (6 s): contacts {'Mo Restoreby': 1, 'Kit Restoreby': 1}, calls {'0400700201@1797757200000': 1, '0400700202@1797760800000': 1}, texts {'Restore check: are you home?': 1, 'Restore check: back at six': 1, 'Restore check: ladder please': 1}, pins {'Mo Restoreby': ['1'], 'Kit Restoreby': ['0']}
+after the roles (3 s): contacts {'Mo Restoreby': 1, 'Kit Restoreby': 1}, calls {'0400700201@1797757200000': 1, '0400700202@1797760800000': 1}, texts {'Restore check: are you home?': 1, 'Restore check: back at six': 1, 'Restore check: ladder please': 1}, pins {'Mo Restoreby': ['1'], 'Kit Restoreby': ['0']}
 after another round: contacts {'Mo Restoreby': 1, 'Kit Restoreby': 1}, calls {'0400700201@1797757200000': 1, '0400700202@1797760800000': 1}, texts {'Restore check: are you home?': 1, 'Restore check: back at six': 1, 'Restore check: ladder please': 1}, pins {'Mo Restoreby': ['1'], 'Kit Restoreby': ['0']}
 first open again: data cleared, roles back with 'com.google.android.dialer' and 'com.google.android.apps.messaging'
 default-app step: tapped 'Make it my phone and texting app'
@@ -128,6 +128,6 @@ Messages before the new text: ['Kit, Unread: Restore check: ladder please', 'Mo:
 the emulator's phone line sent 'Restore check: a new text' from 0400700201
 Messages after the new text: ['Mo, Unread: Restore check: a new text', 'Kit, Unread: Restore check: ladder please']
 after tapping the row: the conversation, ['Back', 'Mo Restoreby', 'Call', 'Details', 'More options', '0400 700 201', '20 Dec', 'Restore check: are you home?', '9:01 am', 'Restore check: back at six', '9:02 am', 'Today']
-PROBLEM: after opening the new text's conversation and going back, it wasn't on top: ['Messages', 'Settings', 'Search messages', 'All', 'Unread', 'Read', 'Mo Restoreby', 'Pin', 'Kit, Unread: Restore check: ladder please', 'Mo: Restore check: a new text', 'Start a conversation', 'Calls', 'Messages', 'Contacts', 'Talk']
-restore check: failed
+after opening it: ['Kit, Unread: Restore check: ladder please', 'Mo: Restore check: a new text']
+restore check: passed
 ```
