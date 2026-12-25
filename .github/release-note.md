@@ -3,6 +3,7 @@
 All four apps update together, in place. Your contacts, calls and texts stay where they always were, in Android's own lists.
 
 **Fixed**
+- **App lock locks again** after the time you chose away from the app, not only when the app starts afresh.
 - **Delete the conversation asks once and goes away.** Tapping Delete twice could leave a question on screen that Back didn't close. The question now sits over everything, the page under it can't be tapped through it, and Back closes it.
 
 **New**

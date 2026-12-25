@@ -699,13 +699,15 @@ pub fn credits() -> Vec<String> {
     .collect()
 }
 
-/// What Plenty Core's shared pages need: `phone_country` the phone's region ("AU"), `today` the date.
+/// What Plenty Core's shared pages need: `phone_country` the phone's region ("AU"), `today` the date, `joined`
+/// whether the app is joined to Plenty Connect (Going online's line, Plenty Core 0.34.8).
 pub fn ctx(
     f: Flavour,
     k: &Kept,
     phone_country: &str,
     phone_first_day: Option<i32>,
     today: (i32, u32, u32),
+    joined: bool,
 ) -> plenty_ui::shared::Ctx {
     let (bar, accent) = f.colours();
     let l = lock(k);
@@ -730,6 +732,7 @@ pub fn ctx(
         your_data: Vec::new(),
         lock: (l.on, l.after_ms),
         online,
+        joined,
         privacy: Default::default(),
     }
 }
@@ -1351,7 +1354,7 @@ mod tests {
         use plenty_ui::settings::{ids as shared_ids, Value as V};
         let (_d, mut k) = kept();
         k.set(MAIN, SECURE_SCREEN, json!(false));
-        let cx = ctx(Flavour::Talk, &k, "AU", None, (2026, 12, 17));
+        let cx = ctx(Flavour::Talk, &k, "AU", None, (2026, 12, 17), false);
         // every row on the main page opens a page: Plenty Core builds the five shared ones
         for id in [
             shared_ids::MAKE_IT_YOURS,

@@ -3386,6 +3386,7 @@ fn settings_ctx(u: &Ui) -> plenty_ui::shared::Ctx {
         &u.phone.region(),
         u.phone.first_day(),
         (i32::try_from(y).unwrap_or(2026), m, d),
+        u.phone.joined(),
     )
 }
 
