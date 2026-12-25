@@ -496,7 +496,10 @@ mod tests {
         assert_eq!(at("Friday 25 December", "3:18 PM"), want);
         assert_eq!(at("25/12", "3:18 PM"), want);
         let day = 86_400_000;
-        assert_eq!(at("1/1/2027", "12:05 AM").map(|x| x % day), Some(5 * 60_000));
+        assert_eq!(
+            at("1/1/2027", "12:05 AM").map(|x| x % day),
+            Some(5 * 60_000)
+        );
         let noon = Some(12 * 3_600_000 + 5 * 60_000);
         assert_eq!(at("1/1/2027", "12:05 PM").map(|x| x % day), noon);
         assert_eq!(at("yesterday", "3:18 PM"), None);

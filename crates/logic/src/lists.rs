@@ -840,7 +840,10 @@ pub fn conversation_details(
     // one row for notifications, its words saying how they are: a tap turns them back on, or asks for how long
     let (muted, tap) = match can.muted_until {
         Some(at) if at == i64::MAX => (w("talk_muted_until_unmuted"), format!("mute:{t}:0")),
-        Some(at) => (fill("talk_muted_until", &[&when(at)]), format!("mute:{t}:0")),
+        Some(at) => (
+            fill("talk_muted_until", &[&when(at)]),
+            format!("mute:{t}:0"),
+        ),
         None => (w("talk_notifications_on"), format!("mute_ask:{t}")),
     };
     items.push(Item {
@@ -1749,7 +1752,10 @@ mod tests {
     #[test]
     fn a_calls_page_shows_how_long_each_call_lasted() {
         assert_eq!(call_line("Today 3:32 pm", 125), "Today 3:32 pm · 2 min 5 s");
-        assert_eq!(call_line("Today 3:32 pm", 3725), "Today 3:32 pm · 1 h 2 min");
+        assert_eq!(
+            call_line("Today 3:32 pm", 3725),
+            "Today 3:32 pm · 1 h 2 min"
+        );
         assert_eq!(call_line("18 Dec 6:40 pm", 0), "18 Dec 6:40 pm");
         use talk::calls::Row as CallRow;
         let g = Group {
@@ -1912,9 +1918,11 @@ mod tests {
         let page = voicemail("101", "", &bare, &[], &kept, &names, &when, "");
         assert!(page.items[0].note.starts_with("Ring me"));
         assert_eq!(page.items[0].actions.len(), 3);
-        assert!(voicemail("101", "", &m, &[], &|_| None, &names, &when, "pizza")
-            .items
-            .is_empty());
+        assert!(
+            voicemail("101", "", &m, &[], &|_| None, &names, &when, "pizza")
+                .items
+                .is_empty()
+        );
         assert_eq!(
             voicemail("101", "", &m, &[], &|_| None, &names, &when, "back")
                 .items
