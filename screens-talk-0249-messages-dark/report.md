@@ -1,0 +1,291 @@
+# Screens check: org.plentysoftware.messages.debug
+
+## Problems
+
+- shard 1 of 2 didn't finish (no exit.txt: its job was stopped or its emulator never started)
+- dark: dark: Settings › Your data › Transfer between devices › Send to a device nearby (over the page): Send to a device nearby: its last line is one word alone ('nearby'); keep the last two words together (plenty_ui::words::no_lone_word) or reword it (picture 015.png) (shard 1)
+- dark: dark: Settings › Contacts › Emergency contacts: Your phone's emergency information: its last line is one word alone ('information'); keep the last two words together (plenty_ui::words::no_lone_word) or reword it (picture 034.png) (shard 1)
+- dark: dark: Settings › Contacts › Birthdays in Plenty Calendar (over the page): Birthdays in Plenty Calendar: its last line is one word alone ('Calendar'); keep the last two words together (plenty_ui::words::no_lone_word) or reword it (picture 037.png) (shard 1)
+- dark: dark: Settings › Contacts › Birthdays in Plenty Calendar (over the page): Get Plenty Calendar: its last line is one word alone ('Calendar'); keep the last two words together (plenty_ui::words::no_lone_word) or reword it (picture 038.png) (shard 1)
+- Settings › Plenty Connect: walked by no shard (the shards saw different Settings rows)
+- Settings › Your data: walked by no shard (the shards saw different Settings rows)
+- Settings › Backups: walked by no shard (the shards saw different Settings rows)
+- Settings › Recycle bin: walked by no shard (the shards saw different Settings rows)
+- Settings › Contacts: walked by no shard (the shards saw different Settings rows)
+- Settings › Accounts: walked by no shard (the shards saw different Settings rows)
+- Settings › Accessibility: walked by no shard (the shards saw different Settings rows)
+- Settings › Format: walked by no shard (the shards saw different Settings rows)
+- Settings › Privacy and security: walked by no shard (the shards saw different Settings rows)
+- Settings › Help: walked by no shard (the shards saw different Settings rows)
+
+# Shard 1 of 2
+## dark
+
+- `001.png` dark: first open 1
+- `002.png` dark: first open 2
+- `003.png` dark: first open 3
+- `004.png` dark: Join Plenty Connect
+- `005.png` dark: Join Plenty Connect › why the camera
+  - (Android asked for the camera: Don't allow)
+- `006.png` dark: Join Plenty Connect, the camera refused or none
+  - Join Plenty Connect: Scan and Paste together; backed out to Plenty Connect
+- `007.png` dark: main screen
+- `008.png` dark: Settings
+  - (shard 1 of 2: walks Plenty Connect, Your data, Backups, Recycle bin, Contacts, Accounts, Accessibility, Format, Privacy and security, Help of Settings' 20 rows)
+- `009.png` dark: Settings › Plenty Connect
+  - Plenty Connect: opened Plenty Connect
+- `010.png` dark: Settings › Plenty Connect › Join Plenty Connect
+  - Join Plenty Connect: opened Join Plenty Connect (walked on its own above), then back
+- `011.png` dark: Settings › Your data
+  - Your data: opened Your data
+- `012.png` dark: Settings › Your data › Choose what to export (over the page)
+  - Choose what to export: changed the page
+  - Choose what to import: opened another app or Android's own screen
+- `013.png` dark: Settings › Your data › Transfer between devices
+  - Transfer between devices: opened Move your data
+  - Save to a folder: opened another app or Android's own screen
+  - Share: opened another app or Android's own screen
+- `014.png` dark: Settings › Your data › Transfer between devices › Send to a device nearby (over the page)
+  - PROBLEM: dark: dark: Settings › Your data › Transfer between devices › Send to a device nearby (over the page): Send to a device nearby: its last line is one word alone ('nearby'); keep the last two words together (plenty_ui::words::no_lone_word) or reword it (picture 015.png)
+  - Send to a device nearby: opened a dialog
+  - From a file: opened another app or Android's own screen
+- `016.png` dark: Settings › Your data › What's stored (over the page)
+  - What's stored: opened a dialog
+- `017.png` dark: Settings › Backups
+  - Backups: opened Backups
+  - Backup folder, Not chosen: opened another app or Android's own screen
+- `018.png` dark: Settings › Backups › How often, Off (over the page)
+  - How often, Off: opened a dialog
+- `019.png` dark: Settings › Backups › Keep, The newest 7 (a list of 9)
+  - Keep, The newest 7: opened a list of 9 choices
+- `020.png` dark: Settings › Backups › Password for backups (over the page)
+  - Password for backups: opened a dialog
+  - Back up now, Never: opened another app or Android's own screen
+- `021.png` dark: Settings › Recycle bin
+  - Recycle bin: opened Recycle bin
+  - Use the recycle bin: already the chosen one: tapped again, nothing to change
+- `022.png` dark: Settings › Contacts
+  - Contacts: opened Contacts
+- `023.png` dark: Settings › Contacts › Tapping a contact, Opens their page (over the page)
+  - Tapping a contact, Opens their page: opened a dialog
+- `024.png` dark: Settings › Contacts › Use nickname first (switched)
+  - Use nickname first: switched, then back
+- `025.png` dark: Settings › Contacts › Name to show, First name (over the page)
+  - Name to show, First name: opened a dialog
+  - Import contacts from a file: opened another app or Android's own screen
+- `026.png` dark: Settings › Contacts › Merge duplicate contacts (switched)
+  - Merge duplicate contacts: switched, then back
+- `027.png` dark: Settings › Contacts › Show private contacts (switched)
+  - Show private contacts: switched, then back
+- `028.png` dark: Settings › Contacts › Start names with surname (switched)
+  - Start names with surname: switched, then back
+- `029.png` dark: Settings › Contacts › Format phone numbers (switched)
+  - Format phone numbers: switched, then back
+- `030.png` dark: Settings › Contacts › Only contacts with numbers (switched)
+  - Only contacts with numbers: switched, then back
+- `031.png` dark: Settings › Contacts › Show contact photos (switched)
+  - Show contact photos: switched, then back
+- `032.png` dark: Settings › Contacts › Show numbers in the list (switched)
+  - Show numbers in the list: switched, then back
+- `033.png` dark: Settings › Contacts › Emergency contacts
+  - PROBLEM: dark: dark: Settings › Contacts › Emergency contacts: Your phone's emergency information: its last line is one word alone ('information'); keep the last two words together (plenty_ui::words::no_lone_word) or reword it (picture 034.png)
+  - Emergency contacts: opened Emergency contacts
+  - Your phone's emergency information: opened another app or Android's own screen
+- `035.png` dark: Settings › Contacts › People to check in on
+  - People to check in on: opened People to check in on
+- `036.png` dark: Settings › Contacts › Birthdays in Plenty Calendar (over the page)
+  - PROBLEM: dark: dark: Settings › Contacts › Birthdays in Plenty Calendar (over the page): Birthdays in Plenty Calendar: its last line is one word alone ('Calendar'); keep the last two words together (plenty_ui::words::no_lone_word) or reword it (picture 037.png)
+  - PROBLEM: dark: dark: Settings › Contacts › Birthdays in Plenty Calendar (over the page): Get Plenty Calendar: its last line is one word alone ('Calendar'); keep the last two words together (plenty_ui::words::no_lone_word) or reword it (picture 038.png)
+
+# Shard 2 of 2
+## dark
+
+- `001.png` dark: first open 1
+- `002.png` dark: first open 2
+- `003.png` dark: first open 3
+- `004.png` dark: Join Plenty Connect
+- `005.png` dark: Join Plenty Connect › why the camera
+  - (Android asked for the camera: Don't allow)
+- `006.png` dark: Join Plenty Connect, the camera refused or none
+  - Join Plenty Connect: Scan and Paste together; backed out to Plenty Connect
+- `007.png` dark: main screen
+- `008.png` dark: Settings
+  - (shard 2 of 2: walks Other ways to sync, Tabs, Messages, Blocking and scams, Notifications, Permissions, Make it yours, Language and region, About, Plenty Software of Settings' 20 rows)
+- `009.png` dark: Settings › Other ways to sync
+  - Other ways to sync: opened Other ways to sync
+- `010.png` dark: Settings › Other ways to sync › Sync with another device, Off
+  - Sync with another device, Off: opened Sync with another device
+- `011.png` dark: Settings › Other ways to sync › Sync with another device, Off › Pair a device
+  - Pair a device: opened Pair a device
+- `012.png` dark: Settings › Other ways to sync › Sync through a folder, Off
+  - Sync through a folder, Off: opened Sync through a folder
+  - Choose folder, None: opened another app or Android's own screen
+- `013.png` dark: Settings › Other ways to sync › Sync through a folder, Off › Lock the sync files, With the backup password (over the page)
+  - Lock the sync files, With the backup password: opened a dialog
+- `014.png` dark: Settings › Tabs
+  - Tabs: opened Tabs
+- `015.png` dark: Settings › Tabs › Show the Messages tab (switched)
+  - Show the Messages tab: switched, then back
+- `016.png` dark: Settings › Tabs › Show the Contacts tab (switched)
+  - Show the Contacts tab: switched, then back
+- `017.png` dark: Settings › Tabs › Open on, The tab used last (over the page)
+  - Open on, The tab used last: opened a dialog
+- `018.png` dark: Settings › Messages
+  - Messages: opened Messages
+- `019.png` dark: Settings › Messages › Show character count (switched)
+  - Show character count: switched, then back
+- `020.png` dark: Settings › Messages › Use simple characters (switched)
+  - Use simple characters: switched, then back
+- `021.png` dark: Settings › Messages › Enter key sends (switched)
+  - Enter key sends: switched, then back
+- `022.png` dark: Settings › Messages › Delivery reports (switched)
+  - Delivery reports: switched, then back
+- `023.png` dark: Settings › Messages › Send long texts as picture messages (switched)
+  - Send long texts as picture messages: switched, then back
+- `024.png` dark: Settings › Messages › Send group texts as picture messages (switched)
+  - Send group texts as picture messages: switched, then back
+- `025.png` dark: Settings › Messages › As big as my carrier allows (switched)
+  - As big as my carrier allows: switched, then back
+- `026.png` dark: Settings › Messages › Message preview, First line (over the page)
+  - Message preview, First line: opened a dialog
+- `027.png` dark: Settings › Messages › On the lock screen, Everything (as the phone's own setting allows) (over the page)
+  - On the lock screen, Everything (as the phone's own setting allows): opened a dialog
+- `028.png` dark: Settings › Messages › Copy button for codes (switched)
+  - Copy button for codes: switched, then back
+- `029.png` dark: Settings › Messages › Tidy away codes after a day (switched)
+  - Tidy away codes after a day: switched, then back
+- `030.png` dark: Settings › Messages › Offer quick replies (switched)
+  - Offer quick replies: switched, then back
+- `031.png` dark: Settings › Messages › Quick replies
+  - Quick replies: opened Quick replies
+- `032.png` dark: Settings › Messages › Quick replies › Add (over the page)
+  - Add: changed the page
+- `033.png` dark: Settings › Messages › Quick replies › On my way, (over the page)
+  - On my way,: changed the page
+- `034.png` dark: Settings › Messages › Quick replies › Running late, be there soon, (over the page)
+  - Running late, be there soon,: changed the page
+- `035.png` dark: Settings › Messages › Quick replies › Move down (over the page)
+  - Move down: changed the page
+- `036.png` dark: Settings › Messages › Quick replies › Move up (over the page)
+  - Move up: changed the page
+- `037.png` dark: Settings › Messages › Quick replies › Sounds good, (over the page)
+  - Sounds good,: opened a dialog
+- `038.png` dark: Settings › Messages › Quick replies › Thanks!, (over the page)
+  - Thanks!,: changed the page
+- `039.png` dark: Settings › Messages › Archived conversations
+  - Archived conversations: opened Archived conversations
+- `040.png` dark: Settings › Messages › Keep chats archived (switched)
+  - Keep chats archived: switched, then back
+- `041.png` dark: Settings › Messages › Use the recycle bin (switched)
+  - Use the recycle bin: switched, then back
+- `042.png` dark: Settings › Blocking and scams
+  - Blocking and scams: opened Blocking and scams
+- `043.png` dark: Settings › Blocking and scams › Blocked numbers
+  - Blocked numbers: opened Blocked numbers
+  - Import blocked numbers: opened another app or Android's own screen
+- `044.png` dark: Settings › Blocking and scams › Blocked words
+  - Blocked words: opened Blocked words
+- `045.png` dark: Settings › Blocking and scams › Blocked words › Block (over the page)
+  - Block: changed the page
+- `046.png` dark: Settings › Blocking and scams › Block numbers not in contacts (switched)
+  - Block numbers not in contacts: switched, then back
+- `047.png` dark: Settings › Blocking and scams › Block hidden numbers (switched)
+  - Block hidden numbers: switched, then back
+- `048.png` dark: Settings › Blocking and scams › Check calls and texts for scams (switched)
+  - Check calls and texts for scams: switched, then back
+- `049.png` dark: Settings › Blocking and scams › Send scam numbers to voicemail (switched)
+  - Send scam numbers to voicemail: switched, then back
+- `050.png` dark: Settings › Notifications
+  - Notifications: opened Notifications
+- `051.png` dark: Settings › Notifications › Sounds for people and groups
+  - Sounds for people and groups: opened Sounds for people and groups
+- `052.png` dark: Settings › Notifications › Muted conversations
+  - Muted conversations: opened Muted conversations
+  - Notification settings: opened another app or Android's own screen
+- `053.png` dark: Settings › Permissions
+  - Permissions: opened Permissions
+  - Contacts, Not allowed: opened another app or Android's own screen
+  - Texts, Not allowed: opened another app or Android's own screen
+  - Notifications, Allowed: opened another app or Android's own screen
+  - App permissions: opened another app or Android's own screen
+- `054.png` dark: Settings › Make it yours
+  - Make it yours: opened Make it yours
+- `055.png` dark: Settings › Make it yours › Theme, True black (over the page)
+  - Theme, True black: opened a dialog
+- `056.png` dark: Settings › Make it yours › App colour (a list of 10)
+  - App colour: opened a list of 10 choices
+- `057.png` dark: Settings › Make it yours › Accent (a list of 10)
+  - Accent: opened a list of 10 choices
+- `058.png` dark: Settings › Make it yours › Same colours in every Plenty app (switched)
+  - Same colours in every Plenty app: switched, then back
+- `059.png` dark: Settings › Make it yours › Style, Plenty (over the page)
+  - Style, Plenty: opened a dialog
+- `060.png` dark: Settings › Make it yours › Corners, Round (over the page)
+  - Corners, Round: opened a dialog
+- `061.png` dark: Settings › Make it yours › Spacing, Normal (over the page)
+  - Spacing, Normal: opened a dialog
+- `062.png` dark: Settings › Make it yours › Names under the tabs, Always (over the page)
+  - Names under the tabs, Always: opened a dialog
+- `063.png` dark: Settings › Language and region
+  - Language and region: opened Language and region
+- `064.png` dark: Settings › Language and region › Language, English (over the page)
+  - Language, English: opened a dialog
+- `065.png` dark: Settings › Language and region › Region, As the phone: Australia (a list of 9)
+  - Region, As the phone: Australia: opened a list of 9 choices
+- `066.png` dark: Settings › About
+  - About: opened About
+- `067.png` dark: Settings › About › App version, 0.24.9 (over the page)
+  - App version, 0.24.9: changed the page
+- `068.png` dark: Settings › About › Core version, 0.34.8 (over the page)
+  - Core version, 0.34.8: changed the page
+  - Made by, Plenty Software: opened another app or Android's own screen
+  - What's new: opened another app or Android's own screen
+  - Privacy: opened another app or Android's own screen
+  - Plenty Software: opened another app or Android's own screen
+  - Back from Sync with another device: Sync with another device › Other ways to sync › Settings › Messages, then out of the app
+
+# Coverage
+
+20 top-level Settings rows, walked by 2 shards:
+
+- Plenty Connect: shard none
+- Other ways to sync: shard 2
+- Your data: shard none
+- Backups: shard none
+- Recycle bin: shard none
+- Tabs: shard 2
+- Messages: shard 2
+- Contacts: shard none
+- Blocking and scams: shard 2
+- Accounts: shard none
+- Notifications: shard 2
+- Permissions: shard 2
+- Make it yours: shard 2
+- Accessibility: shard none
+- Language and region: shard 2
+- Format: shard none
+- Privacy and security: shard none
+- Help: shard none
+- About: shard 2
+- Plenty Software: shard 2
+
+Every page walked (18): rows seen, walked, left on purpose:
+
+- dark: Settings: 10 seen, 10 walked, 0 left
+- dark: Settings › Other ways to sync: 3 seen, 2 walked, 1 left
+- dark: Settings › Other ways to sync › Sync with another device, Off: 2 seen, 1 walked, 1 left
+- dark: Settings › Other ways to sync › Sync through a folder, Off: 3 seen, 2 walked, 1 left
+- dark: Settings › Tabs: 4 seen, 3 walked, 1 left
+- dark: Settings › Messages: 17 seen, 16 walked, 1 left
+- dark: Settings › Messages › Quick replies: 10 seen, 7 walked, 3 left
+- dark: Settings › Messages › Archived conversations: 1 seen, 0 walked, 1 left
+- dark: Settings › Blocking and scams: 8 seen, 7 walked, 1 left
+- dark: Settings › Blocking and scams › Blocked numbers: 1 seen, 0 walked, 1 left
+- dark: Settings › Blocking and scams › Blocked words: 2 seen, 1 walked, 1 left
+- dark: Settings › Notifications: 4 seen, 3 walked, 1 left
+- dark: Settings › Notifications › Sounds for people and groups: 1 seen, 0 walked, 1 left
+- dark: Settings › Notifications › Muted conversations: 1 seen, 0 walked, 1 left
+- dark: Settings › Permissions: 5 seen, 4 walked, 1 left
+- dark: Settings › Make it yours: 19 seen, 8 walked, 11 left
+- dark: Settings › Language and region: 12 seen, 2 walked, 10 left
+- dark: Settings › About: 8 seen, 5 walked, 3 left
