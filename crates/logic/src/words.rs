@@ -697,6 +697,7 @@ const WORDS: &[(&str, &str)] = &[
     ("talk_not_deleted_one", "1 couldn't be deleted"),
     ("talk_not_deleted_many", "%1$s couldn't be deleted"),
     ("talk_send_later", "Send later"),
+    ("talk_adding_of", "Adding %1$s of %2$s\u{2026}"),
     ("talk_phone_off_title", "Calls need one more step"),
     ("talk_texting_off_title", "Texts need one more step"),
     ("talk_contacts_off_title", "Contacts need one more step"),

@@ -5,6 +5,8 @@
 
 use std::ops::Range;
 
+use plenty_shell::rows::Op;
+
 use crate::fill;
 
 /// At most this many rows of one of Android's stores in one write.
@@ -63,6 +65,27 @@ pub fn deleted(gone: usize, of: usize) -> String {
     format!("{said}. {}", fill(key, &[&count(left)]))
 }
 
+/// How far adding has got: "Adding 400 of 2,100…".
+pub fn adding(done: usize, of: usize) -> String {
+    fill("talk_adding_of", &[&count(done), &count(of)])
+}
+
+/// Each contact's ops as one batch: each one's places shifted by where it starts, so each contact's rows still
+/// point at its own raw contact (a contact's ops refer back to its first, place 0).
+pub fn joined(each: &[Vec<Op>]) -> Vec<Op> {
+    let mut out: Vec<Op> = Vec::new();
+    for ops in each {
+        let start = out.len();
+        out.extend(ops.iter().cloned().map(|mut op| {
+            for (_, place) in op.back.iter_mut() {
+                *place += start;
+            }
+            op
+        }));
+    }
+    out
+}
+
 /// "1 call deleted", "2,000 calls deleted".
 pub fn calls_deleted(n: usize) -> String {
     if n == 1 {
@@ -107,5 +130,38 @@ mod tests {
         assert_eq!(deleted(10, 12), "Deleted 10. 2 couldn't be deleted");
         assert_eq!(calls_deleted(1), "1 call deleted");
         assert_eq!(calls_deleted(2000), "2,000 calls deleted");
+        assert_eq!(adding(400, 2100), "Adding 400 of 2,100…");
+    }
+
+    fn one(name: &str) -> Vec<Op> {
+        let back = || vec![("raw_contact_id".to_string(), 0)];
+        vec![
+            Op {
+                op: "insert".into(),
+                uri: name.into(),
+                ..Op::default()
+            },
+            Op {
+                op: "insert".into(),
+                back: back(),
+                ..Op::default()
+            },
+            Op {
+                op: "insert".into(),
+                back: back(),
+                ..Op::default()
+            },
+        ]
+    }
+
+    #[test]
+    fn contacts_joined_in_one_batch_each_point_at_their_own_raw_contact() {
+        let all = joined(&[one("a"), one("b")]);
+        assert_eq!(all.len(), 6);
+        let b: Vec<Vec<usize>> = all
+            .iter()
+            .map(|o| o.back.iter().map(|(_, p)| *p).collect())
+            .collect();
+        assert_eq!(b, [vec![], vec![0], vec![0], vec![], vec![3], vec![3]]);
     }
 }

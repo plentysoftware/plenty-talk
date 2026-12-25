@@ -229,7 +229,7 @@ pub(crate) fn delete_lines(
         return false;
     }
     // thousands (Clear call history, Select all): off the screen's thread, in batches, saying how far it's got (0.24.8)
-    if ids.len() > talk_logic::bulk::CHUNK {
+    if ids.len() > 50 {
         let calls: Vec<crate::bulk::GoneCall> = lines
             .iter()
             .filter_map(|i| u.lines.get(*i))
@@ -547,10 +547,15 @@ pub(crate) fn text_numbers(
 }
 
 pub(crate) fn set_archived(phone: &dyn AppPhone, u: &mut Ui, thread: i64, on: bool) {
+    set_archived_many(phone, u, &[thread], on);
+}
+
+/// Archives or brings back several conversations, kept once.
+pub(crate) fn set_archived_many(phone: &dyn AppPhone, u: &mut Ui, threads: &[i64], on: bool) {
     let mut a = archived(u);
-    a.retain(|t| *t != thread);
+    a.retain(|t| !threads.contains(t));
     if on {
-        a.push(thread);
+        a.extend_from_slice(threads);
     }
     u.k.set(
         talk_logic::takeover::TEXTS_FILE,
@@ -875,22 +880,16 @@ pub(crate) fn act(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, what: &str
                 done(win, "talk_not_saved");
             }
         }
-        "vcard_add_all" | "vcard_add" => {
-            let pick: Vec<Contact> = if verb == "vcard_add" {
-                arg.parse::<usize>()
-                    .ok()
-                    .and_then(|i| u.more.list.vcard.get(i).cloned())
-                    .into_iter()
-                    .collect()
-            } else {
-                u.more.list.vcard.clone()
-            };
-            let added = pick
-                .iter()
-                .filter(|c| crate::more::add_contact(phone, u, c))
-                .count();
+        // Add all: off the screen's thread, several to a write, the contacts read once at the end (0.24.8)
+        "vcard_add_all" => crate::bulk::add_contacts(phone, u, u.more.list.vcard.clone()),
+        "vcard_add" => {
+            let pick = arg
+                .parse::<usize>()
+                .ok()
+                .and_then(|i| u.more.list.vcard.get(i).cloned());
+            let added = pick.is_some_and(|c| crate::more::add_contact(phone, u, &c));
             win.set_undo_label(SharedString::new());
-            win.set_message(fill("talk_added", &[&added.to_string()]).into());
+            win.set_message(fill("talk_added", &[if added { "1" } else { "0" }]).into());
         }
         "speed_clear" => {
             let k: i64 = arg.parse().unwrap_or(0);

@@ -346,7 +346,7 @@ fn leave_edit(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui) {
     win.set_screen(screen::TABS);
 }
 
-fn group_ids(phone: &dyn AppPhone) -> std::collections::BTreeMap<String, i64> {
+pub(crate) fn group_ids(phone: &dyn AppPhone) -> std::collections::BTreeMap<String, i64> {
     phone
         .query(&talk_logic::rows::groups_query())
         .map(|r| talk_logic::rows::groups_from_rows(&r))
@@ -356,11 +356,10 @@ fn group_ids(phone: &dyn AppPhone) -> std::collections::BTreeMap<String, i64> {
         .collect()
 }
 
-/// Adds a contact to Android (with its photo); then its colour once Android has given it a lookup key.
-pub(crate) fn add_contact(phone: &dyn AppPhone, u: &mut Ui, c: &Contact) -> bool {
-    // in the account chosen in Settings › Accounts (the one most contacts are in until one's chosen); when that
-    // place won't take it (Android 16 on a phone with a Google account turned "this phone" away, Pixel 18 Dec), the
-    // other accounts are tried in turn
+/// Where a new contact goes: the account chosen in Settings › Accounts (the one most contacts are in until one's
+/// chosen), then, when that place won't take it (Android 16 on a phone with a Google account turned "this phone"
+/// away, Pixel 18 Dec), the other accounts in turn.
+pub(crate) fn add_places(u: &Ui) -> Vec<(String, String)> {
     let accounts = talk_logic::pages::accounts_of(&u.contacts);
     let first = talk_logic::pages::new_contacts_to(&u.k, &accounts);
     let mut places = vec![first];
@@ -370,51 +369,83 @@ pub(crate) fn add_contact(phone: &dyn AppPhone, u: &mut Ui, c: &Contact) -> bool
             places.push(p);
         }
     }
-    let groups = group_ids(phone);
-    let added = places.iter().any(|(name, kind)| {
-        let mut ops = talk_logic::rows::insert_ops_in(c, &groups, (name.as_str(), kind.as_str()));
-        ops.extend(talk_logic::rows::photo_ops(None, c.photo.as_deref()));
-        phone.batch(talk_logic::rows::CONTACTS_AUTHORITY, &ops)
-    });
-    if !added {
+    places
+}
+
+/// A contact's rows (with its photo) for one place.
+pub(crate) fn add_ops(
+    c: &Contact,
+    groups: &std::collections::BTreeMap<String, i64>,
+    place: &(String, String),
+) -> Vec<plenty_shell::rows::Op> {
+    let mut ops = talk_logic::rows::insert_ops_in(c, groups, (place.0.as_str(), place.1.as_str()));
+    ops.extend(talk_logic::rows::photo_ops(None, c.photo.as_deref()));
+    ops
+}
+
+/// A contact into Android's store, in the first of `places` that takes it (any thread; nothing read again).
+pub(crate) fn add_rows(
+    phone: &dyn AppPhone,
+    places: &[(String, String)],
+    groups: &std::collections::BTreeMap<String, i64>,
+    c: &Contact,
+) -> bool {
+    places.iter().any(|place| {
+        phone.batch(
+            talk_logic::rows::CONTACTS_AUTHORITY,
+            &add_ops(c, groups, place),
+        )
+    })
+}
+
+/// Adds a contact to Android (with its photo); then its colour once Android has given it a lookup key.
+pub(crate) fn add_contact(phone: &dyn AppPhone, u: &mut Ui, c: &Contact) -> bool {
+    let places = add_places(u);
+    if !add_rows(phone, &places, &group_ids(phone), c) {
         return false;
     }
     crate::load_contacts(phone, u);
-    if c.colour.is_some() {
-        let key = talk::records::key(
-            &c.given,
-            &c.family,
-            &c.phones.iter().map(|p| p.value.clone()).collect::<Vec<_>>(),
-            &c.emails.iter().map(|e| e.value.clone()).collect::<Vec<_>>(),
-        );
-        let found: Vec<String> = u
-            .contacts
-            .iter()
-            .filter(|p| {
-                talk::records::key(
-                    &p.contact.given,
-                    &p.contact.family,
-                    &p.contact
-                        .phones
-                        .iter()
-                        .map(|x| x.value.clone())
-                        .collect::<Vec<_>>(),
-                    &p.contact
-                        .emails
-                        .iter()
-                        .map(|x| x.value.clone())
-                        .collect::<Vec<_>>(),
-                ) == key
-            })
-            .map(|p| p.lookup.clone())
-            .collect();
-        // only when exactly one contact fits (handover §6.1)
-        if let [lookup] = found.as_slice() {
-            u.k.set_colour(lookup, c.colour.as_deref(), phone.now());
-            u.colours = u.k.colours();
-        }
-    }
+    colour_after_add(phone, u, c);
     true
+}
+
+/// An added contact's colour, on the one contact here that is it (handover §6.1), once the contacts were read again.
+pub(crate) fn colour_after_add(phone: &dyn AppPhone, u: &mut Ui, c: &Contact) {
+    if c.colour.is_none() {
+        return;
+    }
+    let key = talk::records::key(
+        &c.given,
+        &c.family,
+        &c.phones.iter().map(|p| p.value.clone()).collect::<Vec<_>>(),
+        &c.emails.iter().map(|e| e.value.clone()).collect::<Vec<_>>(),
+    );
+    let found: Vec<String> = u
+        .contacts
+        .iter()
+        .filter(|p| {
+            talk::records::key(
+                &p.contact.given,
+                &p.contact.family,
+                &p.contact
+                    .phones
+                    .iter()
+                    .map(|x| x.value.clone())
+                    .collect::<Vec<_>>(),
+                &p.contact
+                    .emails
+                    .iter()
+                    .map(|x| x.value.clone())
+                    .collect::<Vec<_>>(),
+            ) == key
+        })
+        .map(|p| p.lookup.clone())
+        .collect();
+    // only when exactly one contact fits (handover §6.1)
+    if let [lookup] = found.as_slice() {
+        u.k.set_colour(lookup, c.colour.as_deref(), phone.now());
+        u.colours = u.k.colours();
+    }
 }
 
 fn save_edit(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui) {
@@ -718,14 +749,11 @@ pub(crate) fn settings_action(
                     return;
                 };
                 let _ = slint::invoke_from_event_loop(move || {
-                    with_app(|w, p, _s| {
+                    // each block is a write to Android: off the screen's thread (0.24.8)
+                    with_app(|_w, p, s| {
                         let text = String::from_utf8_lossy(&bytes).to_string();
-                        let n = talk_logic::lists::blocked_import(&text)
-                            .iter()
-                            .filter(|x| p.block(x, true))
-                            .count();
-                        w.set_undo_label(SharedString::new());
-                        w.set_message(fill("talk_added", &[&n.to_string()]).into());
+                        let numbers = talk_logic::lists::blocked_import(&text);
+                        crate::bulk::add_blocked(p, s, numbers);
                     });
                 });
             }),

@@ -8,7 +8,7 @@
 use slint::SharedString;
 use talk::records::Contact;
 use talk_logic::bin;
-use talk_logic::bulk::{batches, deleted, deleting, CHUNK};
+use talk_logic::bulk::{adding, batches, deleted, deleting, joined, CHUNK};
 use talk_logic::kept::Kept;
 
 use crate::{AppPhone, Job, Ui};
@@ -202,6 +202,121 @@ pub(crate) fn delete_conversations(phone: &dyn AppPhone, u: &Ui, threads: Vec<i6
     );
 }
 
+/// Adds contacts (a .vcf's Add all), off the screen's thread: several to a write, at most [`CHUNK`] rows (a refused
+/// write tried one by one, in every place that takes new contacts); then the contacts read once and the colours set.
+/// 0.24.8: Add all of 2,100 read all 6,600 contacts again after each one, on the screen's thread (the 3a showed
+/// "isn't responding" in 8 s).
+pub(crate) fn add_contacts(phone: &dyn AppPhone, u: &Ui, list: Vec<Contact>) {
+    let places = crate::more::add_places(u);
+    let of = list.len();
+    say(adding(0, of));
+    run(
+        phone,
+        u,
+        Box::new(move |phone: &dyn AppPhone, _k: &Kept| {
+            let groups = crate::more::group_ids(phone);
+            let first = places.first().cloned().unwrap_or_default();
+            let each: Vec<Vec<plenty_shell::rows::Op>> = list
+                .iter()
+                .map(|c| crate::more::add_ops(c, &groups, &first))
+                .collect();
+            // a photo is a big row: it counts for many, so a write stays well under Android's limit
+            let sizes: Vec<usize> = list
+                .iter()
+                .zip(&each)
+                .map(|(c, ops)| ops.len() + if c.photo.is_some() { 150 } else { 0 })
+                .collect();
+            let mut added: Vec<Contact> = Vec::new();
+            for part in batches(&sizes, CHUNK) {
+                let (Some(these), Some(ops)) = (list.get(part.clone()), each.get(part)) else {
+                    continue;
+                };
+                if phone.batch(talk_logic::rows::CONTACTS_AUTHORITY, &joined(ops)) {
+                    added.extend(these.iter().cloned());
+                } else {
+                    for c in these {
+                        if crate::more::add_rows(phone, &places, &groups, c) {
+                            added.push(c.clone());
+                        }
+                    }
+                }
+                say(adding(added.len(), of));
+            }
+            let _ = slint::invoke_from_event_loop(move || {
+                crate::more::with_app(|win, phone, u| {
+                    crate::load_contacts(phone, u);
+                    for c in added.iter().filter(|c| c.colour.is_some()) {
+                        crate::more::colour_after_add(phone, u, c);
+                    }
+                    u.forget_built();
+                    win.set_undo_label(SharedString::new());
+                    let n = talk_logic::bulk::count(added.len());
+                    win.set_message(talk_logic::fill("talk_added", &[&n]).into());
+                    phone.log(&format!("bulk: {} of {of} contacts added", added.len()));
+                });
+            });
+        }),
+    );
+}
+
+/// Pins or unpins contacts (Android's starred), off the screen's thread, several to a write; then the contacts read
+/// once.
+pub(crate) fn star_contacts(phone: &dyn AppPhone, u: &Ui, raws: Vec<Vec<String>>, on: bool) {
+    let of = raws.len();
+    run(
+        phone,
+        u,
+        Box::new(move |phone: &dyn AppPhone, _k: &Kept| {
+            let each: Vec<Vec<plenty_shell::rows::Op>> = raws
+                .iter()
+                .map(|raw| talk_logic::rows::star_ops(raw, on))
+                .collect();
+            let sizes: Vec<usize> = each.iter().map(Vec::len).collect();
+            let mut done = 0;
+            for part in batches(&sizes, CHUNK) {
+                let Some(ops) = each.get(part) else {
+                    continue;
+                };
+                if phone.batch(talk_logic::rows::CONTACTS_AUTHORITY, &joined(ops)) {
+                    done += ops.len();
+                }
+            }
+            let _ = slint::invoke_from_event_loop(move || {
+                crate::more::with_app(|win, phone, u| {
+                    crate::load_contacts(phone, u);
+                    crate::show_tab(win, phone, u);
+                    win.set_undo_label(SharedString::new());
+                    let key = match (done == of, on) {
+                        (false, _) => "talk_not_saved",
+                        (true, true) => "talk_pinned_done",
+                        (true, false) => "talk_unpinned_done",
+                    };
+                    win.set_message(talk_logic::w(key).into());
+                });
+            });
+        }),
+    );
+}
+
+/// Marks conversations read or unread in Android's store, off the screen's thread (the list already shows it).
+pub(crate) fn mark_read(phone: &dyn AppPhone, u: &Ui, convs: Vec<(i64, Vec<String>)>, read: bool) {
+    run(
+        phone,
+        u,
+        Box::new(move |phone: &dyn AppPhone, _k: &Kept| {
+            for (thread, numbers) in &convs {
+                if read {
+                    for number in numbers {
+                        phone.conversation_read(number);
+                    }
+                } else {
+                    phone.conversation_unread(*thread);
+                }
+            }
+        }),
+    );
+}
+
 /// Blocks numbers off the screen's thread (thousands at once), and says how it went.
 pub(crate) fn block_numbers(phone: &dyn AppPhone, u: &Ui, numbers: Vec<String>) {
     run(
@@ -214,6 +329,19 @@ pub(crate) fn block_numbers(phone: &dyn AppPhone, u: &Ui, numbers: Vec<String>) 
             } else {
                 "talk_blocked_needs_default"
             }));
+        }),
+    );
+}
+
+/// Blocks a file's numbers (Import blocked numbers) off the screen's thread, and says how many went in.
+pub(crate) fn add_blocked(phone: &dyn AppPhone, u: &Ui, numbers: Vec<String>) {
+    run(
+        phone,
+        u,
+        Box::new(move |phone: &dyn AppPhone, _k: &Kept| {
+            let n = numbers.iter().filter(|x| phone.block(x, true)).count();
+            let n = talk_logic::bulk::count(n);
+            say(talk_logic::fill("talk_added", &[&n]));
         }),
     );
 }

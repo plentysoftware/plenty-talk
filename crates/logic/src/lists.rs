@@ -1163,7 +1163,8 @@ pub fn vcard(contacts: &[Contact]) -> ListPage {
         header: if contacts.len() == 1 {
             w("talk_contact_in_file")
         } else {
-            fill("talk_contacts_in_file", &[&contacts.len().to_string()])
+            let n = crate::bulk::count(contacts.len());
+            fill("talk_contacts_in_file", &[&n])
         },
         header_action: (!contacts.is_empty()).then(|| act("talk_add_all", "vcard_add_all")),
         empty: w("talk_vcard_none"),

@@ -320,7 +320,8 @@ pub(crate) fn act(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, id: &str, 
         }
         (_, "sel_block") => {
             let numbers = numbers_of(u, tab, &rows);
-            if numbers.len() > talk_logic::bulk::CHUNK {
+            // each block is a write to Android: more than a few go off the screen's thread (0.24.8)
+            if numbers.len() > 20 {
                 crate::bulk::block_numbers(phone, u, numbers);
                 None
             } else {
@@ -345,24 +346,18 @@ pub(crate) fn act(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, id: &str, 
                 "talk_unpinned_done"
             }))
         }
+        // the list shows it at once; Android's store is written off the screen's thread (0.24.8)
         (MESSAGES, "sel_read" | "sel_unread") => {
             let read = id == "sel_read";
+            let mut convs = Vec::new();
             for at in &rows {
-                let Some(c) = u.convs.get(*at).cloned() else {
-                    continue;
-                };
-                if read {
-                    for number in &c.numbers {
-                        phone.conversation_read(number);
-                    }
-                } else {
-                    phone.conversation_unread(c.thread);
-                }
                 if let Some(x) = u.convs.get_mut(*at) {
+                    convs.push((x.thread, x.numbers.clone()));
                     x.read = read;
                     x.unread = if read { 0 } else { x.unread.max(1) };
                 }
             }
+            crate::bulk::mark_read(phone, u, convs, read);
             None
         }
         (MESSAGES, "sel_mute" | "sel_unmute") => {
@@ -390,49 +385,29 @@ pub(crate) fn act(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, id: &str, 
                 "talk_unmuted_done"
             }))
         }
+        // kept once for all of them (0.24.8: once each wrote the whole store again)
         (MESSAGES, "sel_archive" | "sel_unarchive") => {
-            for at in &rows {
-                if let Some(t) = u.convs.get(*at).map(|c| c.thread) {
-                    crate::lists::set_archived(phone, u, t, id == "sel_archive");
-                }
-            }
+            let threads: Vec<i64> = rows
+                .iter()
+                .filter_map(|at| u.convs.get(*at))
+                .map(|c| c.thread)
+                .collect();
+            crate::lists::set_archived_many(phone, u, &threads, id == "sel_archive");
             Some(w(if id == "sel_archive" {
                 "talk_archived_done"
             } else {
                 "talk_unarchived_done"
             }))
         }
+        // several to a write, off the screen's thread; the list is read once when it's done (0.24.8)
         (CONTACTS, "sel_pin" | "sel_unpin") => {
-            let on = id == "sel_pin";
-            let mut done = 0;
-            // several contacts to a write, at most a batch's rows (0.24.8: thousands at once)
-            let each: Vec<(usize, Vec<plenty_shell::rows::Op>)> = rows
+            let raws: Vec<Vec<String>> = rows
                 .iter()
-                .filter_map(|at| u.contacts.get(*at).map(|c| (*at, c.raw.clone())))
-                .map(|(at, raw)| (at, talk_logic::rows::star_ops(&raw, on)))
+                .filter_map(|at| u.contacts.get(*at))
+                .map(|c| c.raw.clone())
                 .collect();
-            let sizes: Vec<usize> = each.iter().map(|(_, ops)| ops.len()).collect();
-            for part in talk_logic::bulk::batches(&sizes, talk_logic::bulk::CHUNK) {
-                let these = each.get(part).unwrap_or_default();
-                let ops: Vec<_> = these.iter().flat_map(|(_, o)| o.clone()).collect();
-                if phone.batch(talk_logic::rows::CONTACTS_AUTHORITY, &ops) {
-                    done += these.len();
-                    for (at, _) in these {
-                        if let Some(x) = u.contacts.get_mut(*at) {
-                            x.contact.starred = on;
-                        }
-                    }
-                }
-            }
-            Some(if done == rows.len() {
-                w(if on {
-                    "talk_pinned_done"
-                } else {
-                    "talk_unpinned_done"
-                })
-            } else {
-                w("talk_not_saved")
-            })
+            crate::bulk::star_contacts(phone, u, raws, id == "sel_pin");
+            None
         }
         (CONTACTS, "sel_share") => {
             let people: Vec<talk::records::Contact> = rows

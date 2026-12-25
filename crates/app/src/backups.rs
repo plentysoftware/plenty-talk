@@ -487,14 +487,36 @@ fn bring_in(p: &ShellPhone, parts: &Parts) -> String {
     let account = plenty_shell::contacts::default_account(p)
         .map(|a| (a.name, a.kind))
         .unwrap_or_default();
-    for c in &parts.contacts {
-        if have.contains(&key(c)) {
+    // several to a write, at most a batch's rows (0.24.8: thousands at once); a refused write is tried one by one
+    let have: std::collections::HashSet<String> = have.into_iter().collect();
+    let each: Vec<Vec<plenty_shell::rows::Op>> = parts
+        .contacts
+        .iter()
+        .filter(|c| !have.contains(&key(c)))
+        .map(|c| {
+            let mut ops = talk_logic::rows::insert_ops_in(c, &by_name, (&account.0, &account.1));
+            ops.extend(talk_logic::rows::photo_ops(None, c.photo.as_deref()));
+            ops
+        })
+        .collect();
+    // a photo is a big row: it counts for many, so a write stays well under Android's limit
+    let sizes: Vec<usize> = each
+        .iter()
+        .map(|ops| ops.len() + if has_photo(ops) { 150 } else { 0 })
+        .collect();
+    for part in talk_logic::bulk::batches(&sizes, talk_logic::bulk::CHUNK) {
+        let Some(these) = each.get(part) else {
             continue;
-        }
-        let mut ops = talk_logic::rows::insert_ops_in(c, &by_name, (&account.0, &account.1));
-        ops.extend(talk_logic::rows::photo_ops(None, c.photo.as_deref()));
-        if rows::batch(p, talk_logic::rows::CONTACTS_AUTHORITY, &ops).is_some() {
-            added += 1;
+        };
+        let all = talk_logic::bulk::joined(these);
+        if rows::batch(p, talk_logic::rows::CONTACTS_AUTHORITY, &all).is_some() {
+            added += these.len();
+        } else {
+            for ops in these {
+                if rows::batch(p, talk_logic::rows::CONTACTS_AUTHORITY, ops).is_some() {
+                    added += 1;
+                }
+            }
         }
     }
     let calls: Vec<serde_json::Value> = parts
@@ -543,6 +565,15 @@ fn bring_in(p: &ShellPhone, parts: &Parts) -> String {
         ));
     }
     said.join(" ")
+}
+
+/// Whether a contact's rows carry a photo.
+fn has_photo(ops: &[plenty_shell::rows::Op]) -> bool {
+    ops.iter().any(|o| {
+        o.values
+            .get("mimetype")
+            .is_some_and(|m| m == talk_logic::rows::mime::PHOTO)
+    })
 }
 
 /// Calls from a backup, each once (one already in the call log at the same moment is left). How many went in.
