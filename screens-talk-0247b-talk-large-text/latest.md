@@ -1,33 +1,16 @@
-# screens-talk-0247b-talk-large-text: failure
+# screens-talk-0247b-talk-large-text: success
 
-- commit: 213afb148eac81089feba54b1055f7e84905a71b
+- commit: 220b11b52e161affd87a058c73a5cb7b053700b4
 - ref: talk-0247b
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51731998057
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51736649773
 - pictures: in the run's downloads (14 days)
-- time: 2026-12-25T06:04:41Z
+- time: 2026-12-25T07:42:43Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
-> Task :app:generateTalkDebugGlobalSynthetics
-> Task :app:checkTalkDebugDuplicateClasses
-> Task :app:desugarTalkDebugFileDependencies
-> Task :app:mergeExtDexTalkDebug
-> Task :app:mergeLibDexTalkDebug
-> Task :app:checkTalkDebugAarMetadata
-> Task :app:mapTalkDebugSourceSetPaths
-> Task :app:compileTalkDebugNavigationResources
-> Task :app:mergeTalkDebugResources
-> Task :app:createTalkDebugCompatibleScreenManifests
-> Task :app:extractDeepLinksTalkDebug
-
-> Task :app:processTalkDebugMainManifest
-/home/runner/work/plenty-talk/plenty-talk/android/app/src/talk/AndroidManifest.xml:30:5-75 Warning:
-	Element uses-permission#android.permission.READ_PHONE_STATE at AndroidManifest.xml:30:5-75 duplicated with element declared at AndroidManifest.xml:6:5-75
-/home/runner/work/plenty-talk/plenty-talk/android/app/src/main/AndroidManifest.xml:40:9-42 Warning:
-	android:extractNativeLibs should not be specified in this source AndroidManifest.xml file. See https://d.android.com/guide/topics/manifest/application-element#extractNativeLibs for more information.
 The AGP Upgrade Assistant can remove the attribute from the AndroidManifest.xml file and update the build file accordingly. See https://d.android.com/studio/build/agp-upgrade-assistant for more information.
 
 > Task :app:processTalkDebugManifest
@@ -72,7 +55,7 @@ There are no .so files available to package in the APK for arm64-v8a.
 > Task :shell:syncDebugLibJars
 > Task :shell:bundleDebugAar
 > Task :shell:assembleDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798176672562.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798178953756.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/plenty-talk/plenty-talk/android/build/reports/problems/problems-report.html
 
@@ -82,7 +65,7 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 36s
+BUILD SUCCESSFUL in 47s
 172 actionable tasks: 172 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
 screenshots allowed (shared_prefs/Prefs.xml)
@@ -131,4 +114,21 @@ walk: large-text: Settings › Accounts › New contacts go to, This phone
 walk: large-text: Settings › Make it yours
 walk: large-text: Settings › Make it yours › Theme, True black
 walk: large-text: Settings › Make it yours › App colour
+walk: large-text: Settings › Make it yours › Accent
+walk: large-text: Settings › Make it yours › Same colours in every Plenty app
+walk: large-text: Settings › Make it yours › Style, Plenty
+walk: large-text: Settings › Make it yours › Corners, Round
+walk: large-text: Settings › Make it yours › Spacing, Normal
+walk: large-text: Settings › Make it yours › Names under the tabs, Always
+walk: large-text: Settings › Format
+walk: large-text: Settings › Format › Date format, Region default: 25/12/2026
+walk: large-text: Settings › Format › Time format, Region default: 12-hour
+walk: large-text: Settings › About
+walk: large-text: Settings › About › App version, 0.24.7
+walk: large-text: Settings › About › Core version, 0.34.6
+walk: large-text: Settings › About › Made by, Plenty Software
+walk: large-text: Settings › About › What's new
+walk: large-text: Settings › About › Privacy
+looks at the screen: 1329; shard 3 of 3 walked 7 of the 22 top-level Settings rows it saw
+63 screenshots, 0 problems: out/report.md
 ```
