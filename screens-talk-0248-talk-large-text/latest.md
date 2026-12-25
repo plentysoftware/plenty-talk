@@ -1,21 +1,21 @@
-# screens-talk-0248-talk-large-text: failure
+# screens-talk-0248-talk-large-text: success
 
-- commit: a17cd4fdb4d28787e4d0aff76064fea0e6ebe91e
+- commit: 1677766438e5b6c801b310356e1cc2c911683b91
 - ref: talk-0248
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51777782974
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51795482533
 - pictures: in the run's downloads (14 days)
-- time: 2026-12-25T13:23:40Z
+- time: 2026-12-25T15:48:00Z
 
 ## Errors
 ```
-PROBLEM: large-text: Settings › Messages › Quick replies › Move down: seen, never walked (in sight at the page's end, held back: under On my way, (android.widget.Button, [16,342][320,418])) (picture 063.png)
-looks at the screen: 1332; shard 3 of 3 walked 7 of the 22 top-level Settings rows it saw
-63 screenshots, 1 problems: out/report.md
-Every problem found (1, each printed as PROBLEM when found):
-  1. large-text: Settings › Messages › Quick replies › Move down: seen, never walked (in sight at the page's end, held back: under On my way, (android.widget.Button, [16,342][320,418])) (picture 063.png)
 ```
 ## End of the log
 ```
+The AGP Upgrade Assistant can remove the attribute from the AndroidManifest.xml file and update the build file accordingly. See https://d.android.com/studio/build/agp-upgrade-assistant for more information.
+
+> Task :app:processTalkDebugManifest
+/home/runner/work/plenty-talk/plenty-talk/android/app/build/intermediates/merged_manifest/talkDebug/processTalkDebugMainManifest/AndroidManifest.xml:17:5-75 Warning:
+	Element uses-permission#android.permission.READ_PHONE_STATE at AndroidManifest.xml:17:5-75 duplicated with element declared at AndroidManifest.xml:16:5-75
 /home/runner/work/plenty-talk/plenty-talk/android/app/build/intermediates/merged_manifest/talkDebug/processTalkDebugMainManifest/AndroidManifest.xml:17:5-75 Warning:
 	Element uses-permission#android.permission.READ_PHONE_STATE at AndroidManifest.xml:17:5-75 duplicated with element declared at AndroidManifest.xml:16:5-75
 
@@ -55,7 +55,7 @@ There are no .so files available to package in the APK for arm64-v8a.
 > Task :shell:syncDebugLibJars
 > Task :shell:bundleDebugAar
 > Task :shell:assembleDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798198669087.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798207088603.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/plenty-talk/plenty-talk/android/build/reports/problems/problems-report.html
 
@@ -65,7 +65,7 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 45s
+BUILD SUCCESSFUL in 31s
 172 actionable tasks: 172 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
 screenshots allowed (shared_prefs/Prefs.xml)
@@ -100,11 +100,10 @@ walk: large-text: Settings › Messages › Quick replies
 walk: large-text: Settings › Messages › Quick replies › Add
 walk: large-text: Settings › Messages › Quick replies › On my way,
 walk: large-text: Settings › Messages › Quick replies › Running late, be there soon,
+walk: large-text: Settings › Messages › Quick replies › Move down
 walk: large-text: Settings › Messages › Quick replies › Move up
 walk: large-text: Settings › Messages › Quick replies › Sounds good,
 walk: large-text: Settings › Messages › Quick replies › Thanks!,
-held back: large-text: Settings › Messages › Quick replies › Move down: under On my way, (android.widget.Button, [16,342][320,418])
-(rows of Quick replies not walked: its last look kept as shots/040-end-Quick-replies.xml)
 walk: large-text: Settings › Messages › Archived conversations
 walk: large-text: Settings › Messages › Keep chats archived
 walk: large-text: Settings › Messages › Use the recycle bin
@@ -130,10 +129,6 @@ walk: large-text: Settings › About › Core version, 0.34.6
 walk: large-text: Settings › About › Made by, Plenty Software
 walk: large-text: Settings › About › What's new
 walk: large-text: Settings › About › Privacy
-walk: large-text: Settings › About › Privacy
-PROBLEM: large-text: Settings › Messages › Quick replies › Move down: seen, never walked (in sight at the page's end, held back: under On my way, (android.widget.Button, [16,342][320,418])) (picture 063.png)
-looks at the screen: 1332; shard 3 of 3 walked 7 of the 22 top-level Settings rows it saw
-63 screenshots, 1 problems: out/report.md
-Every problem found (1, each printed as PROBLEM when found):
-  1. large-text: Settings › Messages › Quick replies › Move down: seen, never walked (in sight at the page's end, held back: under On my way, (android.widget.Button, [16,342][320,418])) (picture 063.png)
+looks at the screen: 1328; shard 3 of 3 walked 7 of the 22 top-level Settings rows it saw
+63 screenshots, 0 problems: out/report.md
 ```
