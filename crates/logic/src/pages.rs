@@ -1155,7 +1155,10 @@ mod tests {
         assert!(hide_screens(&k) && !screenshot_notice(&k));
         // Turn screenshots on: Hide from screenshots is off, kept under its own key
         let (_e, mut k) = kept();
-        assert!(!keep_screenshot_answer(&mut k, Answer::chosen(false, false)));
+        assert!(!keep_screenshot_answer(
+            &mut k,
+            Answer::chosen(false, false)
+        ));
         assert!(!hide_screens(&k) && !screenshot_notice(&k));
         assert_eq!(k.get(MAIN, SECURE_SCREEN), Some(json!(false)));
         // turned off in Settings before: no notice

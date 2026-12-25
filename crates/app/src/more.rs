@@ -80,7 +80,7 @@ pub(crate) fn with_app(f: impl FnOnce(&TalkWindow, &dyn AppPhone, &mut Ui)) {
 /// `then` ([`confirmed`]).
 pub(crate) fn ask_confirm(win: &TalkWindow, then: String, title: &str, body: &str, main: &str) {
     let cancel = plenty_ui::words::word("cancel");
-    crate::open_confirm(win, title, body, main, &cancel, true, move |yes| {
+    crate::open_confirm(win, title, body, main, cancel, true, move |yes| {
         if yes {
             with_app(|w, p, s| confirmed(w, p, s, &then));
         }
@@ -1589,7 +1589,13 @@ pub(crate) fn wire(win: &TalkWindow, phone: Rc<dyn AppPhone>, u: Shared) {
     }));
     win.on_bin_emptied(with!(|w, p, _s| {
         let ask = plenty_ui::bin::words();
-        ask_confirm(&w, "empty_bin".into(), &ask.empty, &tw("talk_bin_empty_body"), &ask.empty);
+        ask_confirm(
+            &w,
+            "empty_bin".into(),
+            &ask.empty,
+            &tw("talk_bin_empty_body"),
+            &ask.empty,
+        );
     }));
     win.on_bin_use_toggled(with!(|w, p, s, on: bool| {
         let f = s.f;

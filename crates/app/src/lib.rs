@@ -3796,6 +3796,7 @@ pub(crate) fn open_join(win: &TalkWindow, phone: &dyn AppPhone, u: &Ui) {
 
 /// The join's Getting page says how far the first round has got (Plenty Core 0.34.7's "N of M": "Getting your things
 /// from Home… 1,240 of 5,120 brought in"), from the round's thread; only while the page shows Getting.
+#[cfg_attr(not(target_os = "android"), allow(dead_code))]
 pub(crate) fn join_getting(line: String) {
     // a round in the background with no screen (Android's job, another app's door) has no page to tell
     if !SCREEN_UP.load(std::sync::atomic::Ordering::Relaxed) {

@@ -443,9 +443,7 @@ pub(crate) fn delete_calls(win: &TalkWindow, phone: &dyn AppPhone, u: &Ui, calls
             let binned: Vec<String> = these
                 .iter()
                 .filter(|_| use_bin)
-                .filter_map(|c| {
-                    bin::put(k, bin::kind::CALL, &c.id, &c.title, c.data.clone(), now)
-                })
+                .filter_map(|c| bin::put(k, bin::kind::CALL, &c.id, &c.title, c.data.clone(), now))
                 .collect();
             let ids: Vec<String> = these.iter().map(|c| c.id.clone()).collect();
             if phone.delete_calls(&ids) {

@@ -1838,7 +1838,10 @@ impl plenty_sync::round::SyncApp for TalkSync {
         self.phone
             .log(&format!("sync: {brought_down} brought down so far"));
         // the join's Getting page: "1,240 of 5,120 brought in" (Plenty Core 0.34.7; "so far" from an older server)
-        let house = self.client.server_name().unwrap_or_else(|| w("plenty_connect"));
+        let house = self
+            .client
+            .server_name()
+            .unwrap_or_else(|| w("plenty_connect"));
         crate::join_getting(plenty_ui::join_start::getting_of(&house, brought_down, of));
     }
     fn family_store(&self) -> Option<plenty_sync::family_store::Shared<'_>> {
