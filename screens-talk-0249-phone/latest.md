@@ -1,43 +1,43 @@
 # screens-talk-0249-phone: failure
 
-- commit: daf3661873235f58e69b363d3901b09e7ec74464
+- commit: 7d44ee88605f99aeb8ea3d40c9e81e30c97153e7
 - ref: talk-0249
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51843727619
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51856348569
 - pictures: in the run's downloads (14 days)
-- time: 2026-12-25T22:11:49Z
+- time: 2026-12-25T23:59:35Z
 
 ## Errors
 ```
-PROBLEM: normal: normal: Settings › Your data › Transfer between devices › Send to a device nearby (over the page): Send to a device nearby: its last line is one word alone ('nearby'); keep the last two words together (plenty_ui::words::no_lone_word) or reword it (picture 015.png)
-walk: normal: Settings › Your data › Transfer between devices › From a file
-walk: normal: Settings › Your data › What's stored
-walk: normal: Settings › Backups
-walk: normal: Settings › Backups › Backup folder, Not chosen
---
-Every problem found (1, each printed as PROBLEM when found):
-  1. normal: normal: Settings › Your data › Transfer between devices › Send to a device nearby (over the page): Send to a device nearby: its last line is one word alone ('nearby'); keep the last two words together (plenty_ui::words::no_lone_word) or reword it (picture 015.png)
-=== shard 2 of 2
-    Building x86_64 (x86_64-linux-android)
-    Updating crates.io index
---
 PROBLEM: normal: normal: Settings › Contacts › Emergency contacts: Your phone's emergency information: its last line is one word alone ('information'); keep the last two words together (plenty_ui::words::no_lone_word) or reword it (picture 052.png)
 walk: normal: Settings › Contacts › Emergency contacts › Your phone's emergency information
 walk: normal: Settings › Contacts › People to check in on
 walk: normal: Settings › Contacts › Birthdays in Plenty Calendar
-PROBLEM: normal: normal: Settings › Contacts › Birthdays in Plenty Calendar (over the page): Birthdays in Plenty Calendar: its last line is one word alone ('Calendar'); keep the last two words together (plenty_ui::words::no_lone_word) or reword it (picture 055.png)
-PROBLEM: normal: normal: Settings › Contacts › Birthdays in Plenty Calendar (over the page): Get Plenty Calendar: its last line is one word alone ('Calendar'); keep the last two words together (plenty_ui::words::no_lone_word) or reword it (picture 056.png)
 walk: normal: Settings › Contacts › Find duplicates
-walk: normal: Settings › Accounts
-walk: normal: Settings › Accounts › This phone, 0 shown
-walk: normal: Settings › Accounts › This phone, Hidden
---
-Every problem found (3, each printed as PROBLEM when found):
-  1. normal: normal: Settings › Contacts › Emergency contacts: Your phone's emergency information: its last line is one word alone ('information'); keep the last two words together (plenty_ui::words::no_lone_word) or reword it (picture 052.png)
-  2. normal: normal: Settings › Contacts › Birthdays in Plenty Calendar (over the page): Birthdays in Plenty Calendar: its last line is one word alone ('Calendar'); keep the last two words together (plenty_ui::words::no_lone_word) or reword it (picture 055.png)
-  3. normal: normal: Settings › Contacts › Birthdays in Plenty Calendar (over the page): Get Plenty Calendar: its last line is one word alone ('Calendar'); keep the last two words together (plenty_ui::words::no_lone_word) or reword it (picture 056.png)
 ```
 ## End of the log
 ```
+/home/runner/work/plenty-talk/plenty-talk/android/app/build/intermediates/merged_manifest/talkDebug/processTalkDebugMainManifest/AndroidManifest.xml:17:5-75 Warning:
+	Element uses-permission#android.permission.READ_PHONE_STATE at AndroidManifest.xml:17:5-75 duplicated with element declared at AndroidManifest.xml:16:5-75
+
+> Task :app:processTalkDebugManifestForPackage
+> Task :app:processTalkDebugResources
+> Task :app:dexBuilderTalkDebug
+> Task :app:mergeProjectDexTalkDebug
+> Task :app:compressTalkDebugJavaRes NO-SOURCE
+> Task :app:mergeTalkDebugJavaResource
+> Task :app:mergeTalkDebugJniLibFolders
+> Task :app:mergeTalkDebugNativeLibs
+
+> Task :app:stripTalkDebugDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libc++_shared.so, libplenty_talk.so. Run with --info option to learn more.
+
+> Task :app:validateSigningTalkDebug
+> Task :app:writeTalkDebugAppMetadata
+> Task :app:writeTalkDebugSigningConfigVersions
+
+> Task :app:packageTalkDebug
+There are no .so files available to package in the APK for armeabi-v7a.
+There are no .so files available to package in the APK for arm64-v8a.
 
 > Task :app:createTalkDebugApkListingFileRedirect
 > Task :app:assembleTalkDebug
@@ -55,7 +55,7 @@ Every problem found (3, each printed as PROBLEM when found):
 > Task :shell:syncDebugLibJars
 > Task :shell:bundleDebugAar
 > Task :shell:assembleDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798230858719.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798237340449.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/plenty-talk/plenty-talk/android/build/reports/problems/problems-report.html
 
@@ -65,7 +65,7 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 1m
+BUILD SUCCESSFUL in 48s
 172 actionable tasks: 172 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
 screenshots allowed (shared_prefs/Prefs.xml)
@@ -119,8 +119,6 @@ PROBLEM: normal: normal: Settings › Contacts › Emergency contacts: Your phon
 walk: normal: Settings › Contacts › Emergency contacts › Your phone's emergency information
 walk: normal: Settings › Contacts › People to check in on
 walk: normal: Settings › Contacts › Birthdays in Plenty Calendar
-PROBLEM: normal: normal: Settings › Contacts › Birthdays in Plenty Calendar (over the page): Birthdays in Plenty Calendar: its last line is one word alone ('Calendar'); keep the last two words together (plenty_ui::words::no_lone_word) or reword it (picture 055.png)
-PROBLEM: normal: normal: Settings › Contacts › Birthdays in Plenty Calendar (over the page): Get Plenty Calendar: its last line is one word alone ('Calendar'); keep the last two words together (plenty_ui::words::no_lone_word) or reword it (picture 056.png)
 walk: normal: Settings › Contacts › Find duplicates
 walk: normal: Settings › Accounts
 walk: normal: Settings › Accounts › This phone, 0 shown
@@ -138,24 +136,4 @@ walk: normal: Settings › Make it yours › Names under the tabs, Always
 walk: normal: Settings › Language and region
 walk: normal: Settings › Language and region › Language, English
 walk: normal: Settings › Language and region › Region, As the phone: Australia
-walk: normal: Settings › Privacy and security
-walk: normal: Settings › Privacy and security › App lock, Off
-walk: normal: Settings › Privacy and security › Hide from screenshots
-walk: normal: Settings › Help
-walk: normal: Settings › Help › How do I make Talk my phone and texting app?
-walk: normal: Settings › Help › Where are my calls, texts and contacts?
-walk: normal: Settings › Help › How does the scam check work?
-walk: normal: Settings › Help › Why can't I play my voicemail here?
-walk: normal: Settings › Help › More help on the web
-walk: normal: Settings › Help › Is it really free? What's the catch?
-walk: normal: Settings › Help › Do I need a server or an account?
-walk: normal: Settings › Help › How do I keep my things safe?
-walk: normal: Settings › Help › How do I get updates?
-walk: normal: Settings › Plenty Software
-looks at the screen: 1545; shard 2 of 2 walked 11 of the 21 top-level Settings rows it saw
-85 screenshots, 3 problems: out/report.md
-Every problem found (3, each printed as PROBLEM when found):
-  1. normal: normal: Settings › Contacts › Emergency contacts: Your phone's emergency information: its last line is one word alone ('information'); keep the last two words together (plenty_ui::words::no_lone_word) or reword it (picture 052.png)
-  2. normal: normal: Settings › Contacts › Birthdays in Plenty Calendar (over the page): Birthdays in Plenty Calendar: its last line is one word alone ('Calendar'); keep the last two words together (plenty_ui::words::no_lone_word) or reword it (picture 055.png)
-  3. normal: normal: Settings › Contacts › Birthdays in Plenty Calendar (over the page): Get Plenty Calendar: its last line is one word alone ('Calendar'); keep the last two words together (plenty_ui::words::no_lone_word) or reword it (picture 056.png)
 ```

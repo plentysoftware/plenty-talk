@@ -2,10 +2,19 @@
 
 ## Problems
 
-- normal: normal: Settings › Your data › Transfer between devices › Send to a device nearby (over the page): Send to a device nearby: its last line is one word alone ('nearby'); keep the last two words together (plenty_ui::words::no_lone_word) or reword it (picture 015.png) (shard 1)
+- shard 2 of 2 didn't finish (no exit.txt: its job was stopped or its emulator never started)
 - normal: normal: Settings › Contacts › Emergency contacts: Your phone's emergency information: its last line is one word alone ('information'); keep the last two words together (plenty_ui::words::no_lone_word) or reword it (picture 052.png) (shard 2)
-- normal: normal: Settings › Contacts › Birthdays in Plenty Calendar (over the page): Birthdays in Plenty Calendar: its last line is one word alone ('Calendar'); keep the last two words together (plenty_ui::words::no_lone_word) or reword it (picture 055.png) (shard 2)
-- normal: normal: Settings › Contacts › Birthdays in Plenty Calendar (over the page): Get Plenty Calendar: its last line is one word alone ('Calendar'); keep the last two words together (plenty_ui::words::no_lone_word) or reword it (picture 056.png) (shard 2)
+- Settings › Other ways to sync: walked by no shard (the shards saw different Settings rows)
+- Settings › Recycle bin: walked by no shard (the shards saw different Settings rows)
+- Settings › Tabs: walked by no shard (the shards saw different Settings rows)
+- Settings › Calls and dialpad: walked by no shard (the shards saw different Settings rows)
+- Settings › Contacts: walked by no shard (the shards saw different Settings rows)
+- Settings › Accounts: walked by no shard (the shards saw different Settings rows)
+- Settings › Make it yours: walked by no shard (the shards saw different Settings rows)
+- Settings › Language and region: walked by no shard (the shards saw different Settings rows)
+- Settings › Privacy and security: walked by no shard (the shards saw different Settings rows)
+- Settings › Help: walked by no shard (the shards saw different Settings rows)
+- Settings › Plenty Software: walked by no shard (the shards saw different Settings rows)
 
 # Shard 1 of 2
 ## normal
@@ -35,92 +44,91 @@
   - Save to a folder: opened another app or Android's own screen
   - Share: opened another app or Android's own screen
 - `014.png` normal: Settings › Your data › Transfer between devices › Send to a device nearby (over the page)
-  - PROBLEM: normal: normal: Settings › Your data › Transfer between devices › Send to a device nearby (over the page): Send to a device nearby: its last line is one word alone ('nearby'); keep the last two words together (plenty_ui::words::no_lone_word) or reword it (picture 015.png)
   - Send to a device nearby: opened a dialog
   - From a file: opened another app or Android's own screen
-- `016.png` normal: Settings › Your data › What's stored (over the page)
+- `015.png` normal: Settings › Your data › What's stored (over the page)
   - What's stored: opened a dialog
-- `017.png` normal: Settings › Backups
+- `016.png` normal: Settings › Backups
   - Backups: opened Backups
   - Backup folder, Not chosen: opened another app or Android's own screen
-- `018.png` normal: Settings › Backups › How often, Off (over the page)
+- `017.png` normal: Settings › Backups › How often, Off (over the page)
   - How often, Off: opened a dialog
-- `019.png` normal: Settings › Backups › Keep, The newest 7 (a list of 9)
+- `018.png` normal: Settings › Backups › Keep, The newest 7 (a list of 9)
   - Keep, The newest 7: opened a list of 9 choices
-- `020.png` normal: Settings › Backups › Password for backups (over the page)
+- `019.png` normal: Settings › Backups › Password for backups (over the page)
   - Password for backups: opened a dialog
   - Back up now, Never: opened another app or Android's own screen
-- `021.png` normal: Settings › Voicemail
+- `020.png` normal: Settings › Voicemail
   - Voicemail: opened Voicemail
-- `022.png` normal: Settings › Voicemail › Voicemail messages
+- `021.png` normal: Settings › Voicemail › Voicemail messages
   - Voicemail messages: opened Voicemail messages
-- `023.png` normal: Settings › Blocking and scams
+- `022.png` normal: Settings › Blocking and scams
   - Blocking and scams: opened Blocking and scams
-- `024.png` normal: Settings › Blocking and scams › Blocked numbers
+- `023.png` normal: Settings › Blocking and scams › Blocked numbers
   - Blocked numbers: opened Blocked numbers
   - Import blocked numbers: opened another app or Android's own screen
-- `025.png` normal: Settings › Blocking and scams › Block numbers not in contacts (switched)
+- `024.png` normal: Settings › Blocking and scams › Block numbers not in contacts (switched)
   - Block numbers not in contacts: switched, then back
-- `026.png` normal: Settings › Blocking and scams › Block hidden numbers (switched)
+- `025.png` normal: Settings › Blocking and scams › Block hidden numbers (switched)
   - Block hidden numbers: switched, then back
-- `027.png` normal: Settings › Blocking and scams › Silence unknown callers (switched)
+- `026.png` normal: Settings › Blocking and scams › Silence unknown callers (switched)
   - Silence unknown callers: switched, then back
-- `028.png` normal: Settings › Blocking and scams › Check calls and texts for scams (switched)
+- `027.png` normal: Settings › Blocking and scams › Check calls and texts for scams (switched)
   - Check calls and texts for scams: switched, then back
-- `029.png` normal: Settings › Blocking and scams › Send scam numbers to voicemail (switched)
+- `028.png` normal: Settings › Blocking and scams › Send scam numbers to voicemail (switched)
   - Send scam numbers to voicemail: switched, then back
-- `030.png` normal: Settings › Notifications
+- `029.png` normal: Settings › Notifications
   - Notifications: opened Notifications
   - Notification settings: opened another app or Android's own screen
-- `031.png` normal: Settings › Permissions
+- `030.png` normal: Settings › Permissions
   - Permissions: opened Permissions
   - Contacts, Not allowed: opened another app or Android's own screen
   - Phone, Not allowed: opened another app or Android's own screen
   - Notifications, Allowed: opened another app or Android's own screen
   - Nearby devices, Not allowed: opened another app or Android's own screen
   - App permissions: opened another app or Android's own screen
-- `032.png` normal: Settings › Accessibility
+- `031.png` normal: Settings › Accessibility
   - Accessibility: opened Accessibility
-- `033.png` normal: Settings › Accessibility › Text size, Normal (over the page)
+- `032.png` normal: Settings › Accessibility › Text size, Normal (over the page)
   - Text size, Normal: opened a dialog
-- `034.png` normal: Settings › Accessibility › Bold text. Heavier letters everywhere, easier to read. (switched)
+- `033.png` normal: Settings › Accessibility › Bold text. Heavier letters everywhere, easier to read. (switched)
   - Bold text. Heavier letters everywhere, easier to read.: switched, then back
-- `035.png` normal: Settings › Accessibility › Bold text (switched)
+- `034.png` normal: Settings › Accessibility › Bold text (switched)
   - Bold text: switched, then back
-- `036.png` normal: Settings › Accessibility › High contrast (switched)
+- `035.png` normal: Settings › Accessibility › High contrast (switched)
   - High contrast: switched, then back
-- `037.png` normal: Settings › Accessibility › Easier reading spacing. More space between letters and lines. Can help with dyslexia. (switched)
+- `036.png` normal: Settings › Accessibility › Easier reading spacing. More space between letters and lines. Can help with dyslexia. (switched)
   - Easier reading spacing. More space between letters and lines. Can help with dyslexia.: switched, then back
-- `038.png` normal: Settings › Accessibility › Easier reading spacing (switched)
+- `037.png` normal: Settings › Accessibility › Easier reading spacing (switched)
   - Easier reading spacing: switched, then back
-- `039.png` normal: Settings › Accessibility › Show ticks on switches (switched)
+- `038.png` normal: Settings › Accessibility › Show ticks on switches (switched)
   - Show ticks on switches: switched, then back
-- `040.png` normal: Settings › Accessibility › Bigger buttons. Every button, tab and row at least finger-sized. (switched)
+- `039.png` normal: Settings › Accessibility › Bigger buttons. Every button, tab and row at least finger-sized. (switched)
   - Bigger buttons. Every button, tab and row at least finger-sized.: switched, then back
-- `041.png` normal: Settings › Accessibility › Bigger buttons (switched)
+- `040.png` normal: Settings › Accessibility › Bigger buttons (switched)
   - Bigger buttons: switched, then back
-- `042.png` normal: Settings › Accessibility › No swiping. Nothing happens by swiping; use the buttons instead. (switched)
+- `041.png` normal: Settings › Accessibility › No swiping. Nothing happens by swiping; use the buttons instead. (switched)
   - No swiping. Nothing happens by swiping; use the buttons instead.: switched, then back
-- `043.png` normal: Settings › Accessibility › No swiping (switched)
+- `042.png` normal: Settings › Accessibility › No swiping (switched)
   - No swiping: switched, then back
-- `044.png` normal: Settings › Accessibility › Less motion (switched)
+- `043.png` normal: Settings › Accessibility › Less motion (switched)
   - Less motion: switched, then back
-- `045.png` normal: Settings › Accessibility › Messages stay longer. Short messages at the bottom of the screen stay longer. (switched)
+- `044.png` normal: Settings › Accessibility › Messages stay longer. Short messages at the bottom of the screen stay longer. (switched)
   - Messages stay longer. Short messages at the bottom of the screen stay longer.: switched, then back
-- `046.png` normal: Settings › Accessibility › Messages stay longer (switched)
+- `045.png` normal: Settings › Accessibility › Messages stay longer (switched)
   - Messages stay longer: switched, then back
   - Phone's accessibility settings: opened another app or Android's own screen
-- `047.png` normal: Settings › Format
+- `046.png` normal: Settings › Format
   - Format: opened Format
-- `048.png` normal: Settings › Format › Date format, Region default: 25/12/2026 (a list of 9)
+- `047.png` normal: Settings › Format › Date format, Region default: 25/12/2026 (a list of 9)
   - Date format, Region default: 25/12/2026: opened a list of 9 choices
-- `049.png` normal: Settings › Format › Time format, Region default: 12-hour (over the page)
+- `048.png` normal: Settings › Format › Time format, Region default: 12-hour (over the page)
   - Time format, Region default: 12-hour: opened a dialog
-- `050.png` normal: Settings › About
+- `049.png` normal: Settings › About
   - About: opened About
-- `051.png` normal: Settings › About › App version, 0.24.9 (over the page)
+- `050.png` normal: Settings › About › App version, 0.24.9 (over the page)
   - App version, 0.24.9: changed the page
-- `052.png` normal: Settings › About › Core version, 0.34.8 (over the page)
+- `051.png` normal: Settings › About › Core version, 0.34.8 (over the page)
   - Core version, 0.34.8: changed the page
   - Made by, Plenty Software: opened another app or Android's own screen
   - What's new: opened another app or Android's own screen
@@ -230,109 +238,36 @@
   - Show numbers in the list: switched, then back
 - `051.png` normal: Settings › Contacts › Emergency contacts
   - PROBLEM: normal: normal: Settings › Contacts › Emergency contacts: Your phone's emergency information: its last line is one word alone ('information'); keep the last two words together (plenty_ui::words::no_lone_word) or reword it (picture 052.png)
-  - Emergency contacts: opened Emergency contacts
-  - Your phone's emergency information: opened another app or Android's own screen
-- `053.png` normal: Settings › Contacts › People to check in on
-  - People to check in on: opened People to check in on
-- `054.png` normal: Settings › Contacts › Birthdays in Plenty Calendar (over the page)
-  - PROBLEM: normal: normal: Settings › Contacts › Birthdays in Plenty Calendar (over the page): Birthdays in Plenty Calendar: its last line is one word alone ('Calendar'); keep the last two words together (plenty_ui::words::no_lone_word) or reword it (picture 055.png)
-  - PROBLEM: normal: normal: Settings › Contacts › Birthdays in Plenty Calendar (over the page): Get Plenty Calendar: its last line is one word alone ('Calendar'); keep the last two words together (plenty_ui::words::no_lone_word) or reword it (picture 056.png)
-  - Birthdays in Plenty Calendar: opened a dialog
-- `057.png` normal: Settings › Contacts › Find duplicates
-  - Find duplicates: opened Find duplicates
-- `058.png` normal: Settings › Accounts
-  - Accounts: opened Accounts
-- `059.png` normal: Settings › Accounts › This phone, 0 shown (over the page)
-  - This phone, 0 shown: changed the page
-- `060.png` normal: Settings › Accounts › This phone, Hidden (over the page)
-  - This phone, Hidden: changed the page
-- `061.png` normal: Settings › Accounts › New contacts go to, This phone (over the page)
-  - New contacts go to, This phone: opened a dialog
-- `062.png` normal: Settings › Make it yours
-  - Make it yours: opened Make it yours
-- `063.png` normal: Settings › Make it yours › Theme, True black (over the page)
-  - Theme, True black: opened a dialog
-- `064.png` normal: Settings › Make it yours › App colour (a list of 10)
-  - App colour: opened a list of 10 choices
-- `065.png` normal: Settings › Make it yours › Accent (a list of 10)
-  - Accent: opened a list of 10 choices
-- `066.png` normal: Settings › Make it yours › Same colours in every Plenty app (switched)
-  - Same colours in every Plenty app: switched, then back
-- `067.png` normal: Settings › Make it yours › Style, Plenty (over the page)
-  - Style, Plenty: opened a dialog
-- `068.png` normal: Settings › Make it yours › Corners, Round (over the page)
-  - Corners, Round: opened a dialog
-- `069.png` normal: Settings › Make it yours › Spacing, Normal (over the page)
-  - Spacing, Normal: opened a dialog
-- `070.png` normal: Settings › Make it yours › Names under the tabs, Always (over the page)
-  - Names under the tabs, Always: opened a dialog
-- `071.png` normal: Settings › Language and region
-  - Language and region: opened Language and region
-- `072.png` normal: Settings › Language and region › Language, English (over the page)
-  - Language, English: opened a dialog
-- `073.png` normal: Settings › Language and region › Region, As the phone: Australia (a list of 9)
-  - Region, As the phone: Australia: opened a list of 9 choices
-- `074.png` normal: Settings › Privacy and security
-  - Privacy and security: opened Privacy and security
-- `075.png` normal: Settings › Privacy and security › App lock, Off (a list of 16)
-  - App lock, Off: opened a list of 16 choices
-- `076.png` normal: Settings › Privacy and security › Hide from screenshots (switched)
-  - Hide from screenshots: switched, then back
-- `077.png` normal: Settings › Help
-  - Help: opened Help
-- `078.png` normal: Settings › Help › How do I make Talk my phone and texting app? (over the page)
-  - How do I make Talk my phone and texting app?: changed the page
-- `079.png` normal: Settings › Help › Where are my calls, texts and contacts? (over the page)
-  - Where are my calls, texts and contacts?: changed the page
-- `080.png` normal: Settings › Help › How does the scam check work? (over the page)
-  - How does the scam check work?: changed the page
-- `081.png` normal: Settings › Help › Why can't I play my voicemail here? (over the page)
-  - Why can't I play my voicemail here?: changed the page
-  - More help on the web: opened another app or Android's own screen
-- `082.png` normal: Settings › Help › Is it really free? What's the catch? (over the page)
-  - Is it really free? What's the catch?: changed the page
-- `083.png` normal: Settings › Help › Do I need a server or an account? (over the page)
-  - Do I need a server or an account?: changed the page
-- `084.png` normal: Settings › Help › How do I keep my things safe? (over the page)
-  - How do I keep my things safe?: changed the page
-- `085.png` normal: Settings › Help › How do I get updates? (over the page)
-  - How do I get updates?: changed the page
-  - Plenty Software: opened another app or Android's own screen
-  - Back from Sync with another device: Sync with another device › Other ways to sync › Settings › Calls, then out of the app
-
-### normal: choices already chosen, tapped again (1)
-
-- normal: Settings › Recycle bin › Use the recycle bin
 
 # Coverage
 
 21 top-level Settings rows, walked by 2 shards:
 
 - Plenty Connect: shard 1
-- Other ways to sync: shard 2
+- Other ways to sync: shard none
 - Your data: shard 1
 - Backups: shard 1
-- Recycle bin: shard 2
-- Tabs: shard 2
-- Calls and dialpad: shard 2
+- Recycle bin: shard none
+- Tabs: shard none
+- Calls and dialpad: shard none
 - Voicemail: shard 1
-- Contacts: shard 2
+- Contacts: shard none
 - Blocking and scams: shard 1
-- Accounts: shard 2
+- Accounts: shard none
 - Notifications: shard 1
 - Permissions: shard 1
-- Make it yours: shard 2
+- Make it yours: shard none
 - Accessibility: shard 1
-- Language and region: shard 2
+- Language and region: shard none
 - Format: shard 1
-- Privacy and security: shard 2
-- Help: shard 2
+- Privacy and security: shard none
+- Help: shard none
 - About: shard 1
-- Plenty Software: shard 2
+- Plenty Software: shard none
 
-Every page walked (30): rows seen, walked, left on purpose:
+Every page walked (14): rows seen, walked, left on purpose:
 
-- normal: Settings: 23 seen, 21 walked, 2 left
+- normal: Settings: 12 seen, 10 walked, 2 left
 - normal: Settings › Plenty Connect: 2 seen, 1 walked, 1 left
 - normal: Settings › Your data: 6 seen, 4 walked, 2 left
 - normal: Settings › Your data › Transfer between devices: 6 seen, 4 walked, 2 left
@@ -346,19 +281,3 @@ Every page walked (30): rows seen, walked, left on purpose:
 - normal: Settings › Accessibility: 16 seen, 15 walked, 1 left
 - normal: Settings › Format: 12 seen, 2 walked, 10 left
 - normal: Settings › About: 8 seen, 5 walked, 3 left
-- normal: Settings › Other ways to sync: 3 seen, 2 walked, 1 left
-- normal: Settings › Other ways to sync › Sync with another device, Off: 2 seen, 1 walked, 1 left
-- normal: Settings › Other ways to sync › Sync through a folder, Off: 3 seen, 2 walked, 1 left
-- normal: Settings › Recycle bin: 3 seen, 1 walked, 2 left
-- normal: Settings › Tabs: 4 seen, 3 walked, 1 left
-- normal: Settings › Calls and dialpad: 14 seen, 11 walked, 3 left
-- normal: Settings › Calls and dialpad › Speed dial: 10 seen, 9 walked, 1 left
-- normal: Settings › Contacts: 16 seen, 15 walked, 1 left
-- normal: Settings › Contacts › Emergency contacts: 2 seen, 1 walked, 1 left
-- normal: Settings › Contacts › People to check in on: 1 seen, 0 walked, 1 left
-- normal: Settings › Contacts › Find duplicates: 1 seen, 0 walked, 1 left
-- normal: Settings › Accounts: 4 seen, 3 walked, 1 left
-- normal: Settings › Make it yours: 19 seen, 8 walked, 11 left
-- normal: Settings › Language and region: 12 seen, 2 walked, 10 left
-- normal: Settings › Privacy and security: 19 seen, 2 walked, 17 left
-- normal: Settings › Help: 11 seen, 9 walked, 2 left
