@@ -3,8 +3,6 @@
 ## Problems
 
 - small-phone: small-phone: Settings › Contacts › Emergency contacts: Your phone's emergency information: its last line is one word alone ('information'); keep the last two words together (plenty_ui::words::no_lone_word) or reword it (picture 037.png) (shard 1)
-- small-phone: small-phone: Settings › Contacts › Birthdays in Plenty Calendar (over the page): Birthdays in Plenty Calendar: its last line is one word alone ('Calendar'); keep the last two words together (plenty_ui::words::no_lone_word) or reword it (picture 040.png) (shard 1)
-- small-phone: small-phone: Settings › Contacts › Birthdays in Plenty Calendar (over the page): Get Plenty Calendar: its last line is one word alone ('Calendar'); keep the last two words together (plenty_ui::words::no_lone_word) or reword it (picture 041.png) (shard 1)
 
 # Shard 1 of 2
 ## small-phone
@@ -89,79 +87,77 @@
 - `038.png` small-phone: Settings › Contacts › People to check in on
   - People to check in on: opened People to check in on
 - `039.png` small-phone: Settings › Contacts › Birthdays in Plenty Calendar (over the page)
-  - PROBLEM: small-phone: small-phone: Settings › Contacts › Birthdays in Plenty Calendar (over the page): Birthdays in Plenty Calendar: its last line is one word alone ('Calendar'); keep the last two words together (plenty_ui::words::no_lone_word) or reword it (picture 040.png)
-  - PROBLEM: small-phone: small-phone: Settings › Contacts › Birthdays in Plenty Calendar (over the page): Get Plenty Calendar: its last line is one word alone ('Calendar'); keep the last two words together (plenty_ui::words::no_lone_word) or reword it (picture 041.png)
   - Birthdays in Plenty Calendar: opened a dialog
-- `042.png` small-phone: Settings › Contacts › Find duplicates
+- `040.png` small-phone: Settings › Contacts › Find duplicates
   - Find duplicates: opened Find duplicates
-- `043.png` small-phone: Settings › Accounts
+- `041.png` small-phone: Settings › Accounts
   - Accounts: opened Accounts
-- `044.png` small-phone: Settings › Accounts › This phone, 0 shown (over the page)
+- `042.png` small-phone: Settings › Accounts › This phone, 0 shown (over the page)
   - This phone, 0 shown: changed the page
-- `045.png` small-phone: Settings › Accounts › This phone, Hidden (over the page)
+- `043.png` small-phone: Settings › Accounts › This phone, Hidden (over the page)
   - This phone, Hidden: changed the page
-- `046.png` small-phone: Settings › Accounts › New contacts go to, This phone (over the page)
+- `044.png` small-phone: Settings › Accounts › New contacts go to, This phone (over the page)
   - New contacts go to, This phone: opened a dialog
-- `047.png` small-phone: Settings › Accessibility
+- `045.png` small-phone: Settings › Accessibility
   - Accessibility: opened Accessibility
-- `048.png` small-phone: Settings › Accessibility › Text size, Normal (over the page)
+- `046.png` small-phone: Settings › Accessibility › Text size, Normal (over the page)
   - Text size, Normal: opened a dialog
-- `049.png` small-phone: Settings › Accessibility › Bold text. Heavier letters everywhere, easier to read. (switched)
+- `047.png` small-phone: Settings › Accessibility › Bold text. Heavier letters everywhere, easier to read. (switched)
   - Bold text. Heavier letters everywhere, easier to read.: switched, then back
-- `050.png` small-phone: Settings › Accessibility › Bold text (switched)
+- `048.png` small-phone: Settings › Accessibility › Bold text (switched)
   - Bold text: switched, then back
-- `051.png` small-phone: Settings › Accessibility › High contrast (switched)
+- `049.png` small-phone: Settings › Accessibility › High contrast (switched)
   - High contrast: switched, then back
-- `052.png` small-phone: Settings › Accessibility › Easier reading spacing. More space between letters and lines. Can help with dyslexia. (switched)
+- `050.png` small-phone: Settings › Accessibility › Easier reading spacing. More space between letters and lines. Can help with dyslexia. (switched)
   - Easier reading spacing. More space between letters and lines. Can help with dyslexia.: switched, then back
-- `053.png` small-phone: Settings › Accessibility › Easier reading spacing (switched)
+- `051.png` small-phone: Settings › Accessibility › Easier reading spacing (switched)
   - Easier reading spacing: switched, then back
-- `054.png` small-phone: Settings › Accessibility › Show ticks on switches (switched)
+- `052.png` small-phone: Settings › Accessibility › Show ticks on switches (switched)
   - Show ticks on switches: switched, then back
-- `055.png` small-phone: Settings › Accessibility › Bigger buttons. Every button, tab and row at least finger-sized. (switched)
+- `053.png` small-phone: Settings › Accessibility › Bigger buttons. Every button, tab and row at least finger-sized. (switched)
   - Bigger buttons. Every button, tab and row at least finger-sized.: switched, then back
-- `056.png` small-phone: Settings › Accessibility › Bigger buttons (switched)
+- `054.png` small-phone: Settings › Accessibility › Bigger buttons (switched)
   - Bigger buttons: switched, then back
-- `057.png` small-phone: Settings › Accessibility › No swiping. Nothing happens by swiping; use the buttons instead. (switched)
+- `055.png` small-phone: Settings › Accessibility › No swiping. Nothing happens by swiping; use the buttons instead. (switched)
   - No swiping. Nothing happens by swiping; use the buttons instead.: switched, then back
-- `058.png` small-phone: Settings › Accessibility › No swiping (switched)
+- `056.png` small-phone: Settings › Accessibility › No swiping (switched)
   - No swiping: switched, then back
-- `059.png` small-phone: Settings › Accessibility › Less motion (switched)
+- `057.png` small-phone: Settings › Accessibility › Less motion (switched)
   - Less motion: switched, then back
-- `060.png` small-phone: Settings › Accessibility › Messages stay longer. Short messages at the bottom of the screen stay longer. (switched)
+- `058.png` small-phone: Settings › Accessibility › Messages stay longer. Short messages at the bottom of the screen stay longer. (switched)
   - Messages stay longer. Short messages at the bottom of the screen stay longer.: switched, then back
-- `061.png` small-phone: Settings › Accessibility › Messages stay longer (switched)
+- `059.png` small-phone: Settings › Accessibility › Messages stay longer (switched)
   - Messages stay longer: switched, then back
   - Phone's accessibility settings: opened another app or Android's own screen
-- `062.png` small-phone: Settings › Format
+- `060.png` small-phone: Settings › Format
   - Format: opened Format
-- `063.png` small-phone: Settings › Format › Date format, Region default: 25/12/2026 (a list of 9)
+- `061.png` small-phone: Settings › Format › Date format, Region default: 25/12/2026 (a list of 9)
   - Date format, Region default: 25/12/2026: opened a list of 9 choices
-- `064.png` small-phone: Settings › Format › Time format, Region default: 12-hour (over the page)
+- `062.png` small-phone: Settings › Format › Time format, Region default: 12-hour (over the page)
   - Time format, Region default: 12-hour: opened a dialog
-- `065.png` small-phone: Settings › Privacy and security
+- `063.png` small-phone: Settings › Privacy and security
   - Privacy and security: opened Privacy and security
-- `066.png` small-phone: Settings › Privacy and security › App lock, Off (a list of 16)
+- `064.png` small-phone: Settings › Privacy and security › App lock, Off (a list of 16)
   - App lock, Off: opened a list of 16 choices
-- `067.png` small-phone: Settings › Privacy and security › Hide from screenshots (switched)
+- `065.png` small-phone: Settings › Privacy and security › Hide from screenshots (switched)
   - Hide from screenshots: switched, then back
-- `068.png` small-phone: Settings › Help
+- `066.png` small-phone: Settings › Help
   - Help: opened Help
-- `069.png` small-phone: Settings › Help › How do I make Talk my phone and texting app? (over the page)
+- `067.png` small-phone: Settings › Help › How do I make Talk my phone and texting app? (over the page)
   - How do I make Talk my phone and texting app?: changed the page
-- `070.png` small-phone: Settings › Help › Where are my calls, texts and contacts? (over the page)
+- `068.png` small-phone: Settings › Help › Where are my calls, texts and contacts? (over the page)
   - Where are my calls, texts and contacts?: changed the page
-- `071.png` small-phone: Settings › Help › How does the scam check work? (over the page)
+- `069.png` small-phone: Settings › Help › How does the scam check work? (over the page)
   - How does the scam check work?: changed the page
-- `072.png` small-phone: Settings › Help › Why can't I play my voicemail here? (over the page)
+- `070.png` small-phone: Settings › Help › Why can't I play my voicemail here? (over the page)
   - Why can't I play my voicemail here?: changed the page
-- `073.png` small-phone: Settings › Help › Is it really free? What's the catch? (over the page)
+- `071.png` small-phone: Settings › Help › Is it really free? What's the catch? (over the page)
   - Is it really free? What's the catch?: changed the page
-- `074.png` small-phone: Settings › Help › Do I need a server or an account? (over the page)
+- `072.png` small-phone: Settings › Help › Do I need a server or an account? (over the page)
   - Do I need a server or an account?: changed the page
-- `075.png` small-phone: Settings › Help › How do I keep my things safe? (over the page)
+- `073.png` small-phone: Settings › Help › How do I keep my things safe? (over the page)
   - How do I keep my things safe?: changed the page
-- `076.png` small-phone: Settings › Help › How do I get updates? (over the page)
+- `074.png` small-phone: Settings › Help › How do I get updates? (over the page)
   - How do I get updates?: changed the page
   - More help on the web: opened another app or Android's own screen
   - Back from Move your data: Move your data › Your data › Settings › Calls, then out of the app
