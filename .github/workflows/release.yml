@@ -74,6 +74,17 @@ jobs:
               echo "publish=false" >> "$GITHUB_OUTPUT"
             fi
           fi
+      - name: The release note names this version
+        # 0.24.5 went out with 0.24.2's note (25 Dec): a note left from an earlier release stops the release here
+        if: steps.version.outputs.publish == 'true'
+        env:
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          v="${TAG#v}"
+          if [ -f .github/release-note.md ] && ! grep -qF " $v " .github/release-note.md; then
+            echo "::error::.github/release-note.md doesn't name $v (it starts: $(head -c 120 .github/release-note.md)). Write this release's note."
+            exit 1
+          fi
       - name: Every app's build number went up
         # each of the four apps has its own VERSION_CODE: one left as it was means app stores don't offer that update
         if: steps.version.outputs.publish == 'true'

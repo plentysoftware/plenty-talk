@@ -1,9 +1,15 @@
-**Plenty Talk, Phone, Messages and Contacts 0.24.2 (beta): Bluetooth names and call lengths**
+**Plenty Talk, Phone, Messages and Contacts 0.24.6 (beta): moving to a new phone brings everything**
 
 All four apps update together, in place. Your contacts, calls and texts stay where they always were, in Android's own lists.
 
-**New**
-- **Bluetooth by name on a call:** the first time you tap Speaker with a Bluetooth device connected, Talk and Phone ask Android for Nearby devices, so the sound chooser can show each headset, speaker or car by its own name. If you say no, each one still shows as Bluetooth, and you can allow it any time in Settings › Permissions › Nearby devices.
-- **How long each call lasted** shows on a call's page, beside its time.
+**Fixed**
+- **A new phone joined to Plenty Connect gets everything.** Before, a fresh install pulled your contacts, calls and texts down but put nothing on the phone. Now it writes them in, each only once. If the app isn't your phone and texting app yet, it says how many are waiting ("12 contacts, 40 calls and 120 texts from Plenty Connect are waiting…") and brings them in the moment it is. Updating from 0.24.5 writes what earlier versions pulled down but left out, without making copies of anything you already brought in by hand.
+- **Pins (starred contacts) come across:** in Plenty Connect, in backups and in shared contact cards.
+- **Bringing in a backup brings its texts too.**
+- **First open asks for both roles:** "Make it my phone and texting app" now asks Android for the phone role and then the texting role.
 
-- **Colours and call notes everywhere:** a contact's colour or a call's note set in Talk, Phone, Messages or Contacts shows in the other three, and on your other devices through Plenty Connect (its server 0.35.3 or newer), the newest change winning. Taking one away travels too.
+**New**
+- **Choose what to export or import:** Contacts, Texts (by conversation) and Calls (by month), all ticked to start. Open a group to leave single ones out.
+- **Deleting here stays here:** a contact, call or text you delete on this phone (in Talk or any other app) is no longer deleted from Plenty Connect and your other devices, unless you turn that on in Settings › Plenty Connect. "Bring back" undoes it.
+- **Choose several:** hold a call, conversation or contact, tap more, or Select all. Then delete, block, archive, pin, mark as read, mute or share them together.
+- **Schedule a text:** the clock beside Send offers Later today, Tonight, Tomorrow morning, or a date and time you pick. Scheduled texts show in the conversation until they're sent, and you can change, send now or cancel them.
