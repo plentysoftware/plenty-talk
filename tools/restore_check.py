@@ -413,12 +413,16 @@ if all(held.values()):
                 rows_now = conversation_rows(root)
                 node = rows_now[0][1] if rows_now else node
                 tap(node)
-                time.sleep(3)
+                opened = wait_for(lambda r: find(r, lambda w: w == "Details") is not None, 10)
+                words_now = [w for w, _ in named(opened if opened is not None else dump())][:12]
+                note(f"after tapping the row: {'the conversation' if opened is not None else 'no conversation'}, "
+                     f"{words_now}")
                 shell("input keyevent 4")
                 root = wait_for(new_on_top, 15)
                 if root is None:
                     shot("Messages after opening the new text")
-                    problem("after opening the new text's conversation and going back, it wasn't on top")
+                    words_now = [w for w, _ in named(dump())][:20]
+                    problem(f"after opening the new text's conversation and going back, it wasn't on top: {words_now}")
                 else:
                     top = conversation_rows(root)[0][0]
                     shot("Messages after opening the new text")
