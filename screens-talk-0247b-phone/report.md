@@ -1,0 +1,165 @@
+# Screens check: org.plentysoftware.phone.debug
+
+## Problems
+
+- shard 1 of 2 didn't finish (no exit.txt: its job was stopped or its emulator never started)
+- Settings › Plenty Connect: walked by no shard (the shards saw different Settings rows)
+- Settings › Your data: walked by no shard (the shards saw different Settings rows)
+- Settings › Recycle bin: walked by no shard (the shards saw different Settings rows)
+- Settings › Calls and dialpad: walked by no shard (the shards saw different Settings rows)
+- Settings › Contacts: walked by no shard (the shards saw different Settings rows)
+- Settings › Accounts: walked by no shard (the shards saw different Settings rows)
+- Settings › Permissions: walked by no shard (the shards saw different Settings rows)
+- Settings › Accessibility: walked by no shard (the shards saw different Settings rows)
+- Settings › Format: walked by no shard (the shards saw different Settings rows)
+- Settings › Help: walked by no shard (the shards saw different Settings rows)
+- Settings › Plenty Software: walked by no shard (the shards saw different Settings rows)
+
+# Shard 2 of 2
+## normal
+
+- `001.png` normal: first open 1
+- `002.png` normal: first open 2
+- `003.png` normal: first open 3
+- `004.png` normal: Join Plenty Connect
+- `005.png` normal: Join Plenty Connect › why the camera
+  - (Android asked for the camera: Don't allow)
+- `006.png` normal: Join Plenty Connect, the camera refused or none
+  - Join Plenty Connect: Scan and Paste together; backed out to Plenty Connect
+- `007.png` normal: main screen
+- `008.png` normal: Settings
+  - (shard 2 of 2: walks Other ways to sync, Backups, Tabs, Voicemail, Blocking and scams, Notifications, Make it yours, Language and region, Privacy and security, About of Settings' 21 rows)
+- `009.png` normal: Settings › Other ways to sync
+  - Other ways to sync: opened Other ways to sync
+- `010.png` normal: Settings › Other ways to sync › Sync with another device, Off
+  - Sync with another device, Off: opened Sync with another device
+- `011.png` normal: Settings › Other ways to sync › Sync with another device, Off › Pair a device
+  - Pair a device: opened Pair a device
+- `012.png` normal: Settings › Other ways to sync › Sync through a folder, Off
+  - Sync through a folder, Off: opened Sync through a folder
+  - Choose folder, None: opened another app or Android's own screen
+- `013.png` normal: Settings › Other ways to sync › Sync through a folder, Off › Lock the sync files, With the backup password (over the page)
+  - Lock the sync files, With the backup password: opened a dialog
+- `014.png` normal: Settings › Backups
+  - Backups: opened Backups
+  - Backup folder, Not chosen: opened another app or Android's own screen
+- `015.png` normal: Settings › Backups › How often, Off (over the page)
+  - How often, Off: opened a dialog
+- `016.png` normal: Settings › Backups › Keep, The newest 7 (a list of 9)
+  - Keep, The newest 7: opened a list of 9 choices
+- `017.png` normal: Settings › Backups › Password for backups (over the page)
+  - Password for backups: opened a dialog
+  - Back up now, Never: opened another app or Android's own screen
+- `018.png` normal: Settings › Tabs
+  - Tabs: opened Tabs
+- `019.png` normal: Settings › Tabs › Show the Calls tab (switched)
+  - Show the Calls tab: switched, then back
+- `020.png` normal: Settings › Tabs › Show the Contacts tab (switched)
+  - Show the Contacts tab: switched, then back
+- `021.png` normal: Settings › Tabs › Open on, The tab used last (over the page)
+  - Open on, The tab used last: opened a dialog
+- `022.png` normal: Settings › Voicemail
+  - Voicemail: opened Voicemail
+- `023.png` normal: Settings › Voicemail › Voicemail messages
+  - Voicemail messages: opened Voicemail messages
+- `024.png` normal: Settings › Blocking and scams
+  - Blocking and scams: opened Blocking and scams
+- `025.png` normal: Settings › Blocking and scams › Blocked numbers
+  - Blocked numbers: opened Blocked numbers
+  - Import blocked numbers: opened another app or Android's own screen
+- `026.png` normal: Settings › Blocking and scams › Block numbers not in contacts (switched)
+  - Block numbers not in contacts: switched, then back
+- `027.png` normal: Settings › Blocking and scams › Block hidden numbers (switched)
+  - Block hidden numbers: switched, then back
+- `028.png` normal: Settings › Blocking and scams › Silence unknown callers (switched)
+  - Silence unknown callers: switched, then back
+- `029.png` normal: Settings › Blocking and scams › Check calls and texts for scams (switched)
+  - Check calls and texts for scams: switched, then back
+- `030.png` normal: Settings › Blocking and scams › Send scam numbers to voicemail (switched)
+  - Send scam numbers to voicemail: switched, then back
+- `031.png` normal: Settings › Notifications
+  - Notifications: opened Notifications
+  - Notification settings: opened another app or Android's own screen
+- `032.png` normal: Settings › Make it yours
+  - Make it yours: opened Make it yours
+- `033.png` normal: Settings › Make it yours › Theme, True black (over the page)
+  - Theme, True black: opened a dialog
+- `034.png` normal: Settings › Make it yours › App colour (a list of 10)
+  - App colour: opened a list of 10 choices
+- `035.png` normal: Settings › Make it yours › Accent (a list of 10)
+  - Accent: opened a list of 10 choices
+- `036.png` normal: Settings › Make it yours › Same colours in every Plenty app (switched)
+  - Same colours in every Plenty app: switched, then back
+- `037.png` normal: Settings › Make it yours › Style, Plenty (over the page)
+  - Style, Plenty: opened a dialog
+- `038.png` normal: Settings › Make it yours › Corners, Round (over the page)
+  - Corners, Round: opened a dialog
+- `039.png` normal: Settings › Make it yours › Spacing, Normal (over the page)
+  - Spacing, Normal: opened a dialog
+- `040.png` normal: Settings › Make it yours › Names under the tabs, Always (over the page)
+  - Names under the tabs, Always: opened a dialog
+- `041.png` normal: Settings › Language and region
+  - Language and region: opened Language and region
+- `042.png` normal: Settings › Language and region › Language, English (over the page)
+  - Language, English: opened a dialog
+- `043.png` normal: Settings › Language and region › Region, As the phone: Australia (a list of 9)
+  - Region, As the phone: Australia: opened a list of 9 choices
+- `044.png` normal: Settings › Privacy and security
+  - Privacy and security: opened Privacy and security
+- `045.png` normal: Settings › Privacy and security › App lock, Off (a list of 16)
+  - App lock, Off: opened a list of 16 choices
+- `046.png` normal: Settings › Privacy and security › Hide from screenshots (switched)
+  - Hide from screenshots: switched, then back
+- `047.png` normal: Settings › About
+  - About: opened About
+- `048.png` normal: Settings › About › App version, 0.24.7 (over the page)
+  - App version, 0.24.7: changed the page
+- `049.png` normal: Settings › About › Core version, 0.34.6 (over the page)
+  - Core version, 0.34.6: changed the page
+  - Made by, Plenty Software: opened another app or Android's own screen
+  - What's new: opened another app or Android's own screen
+  - Privacy: opened another app or Android's own screen
+
+# Coverage
+
+21 top-level Settings rows, walked by 2 shards:
+
+- Plenty Connect: shard none
+- Other ways to sync: shard 2
+- Your data: shard none
+- Backups: shard 2
+- Recycle bin: shard none
+- Tabs: shard 2
+- Calls and dialpad: shard none
+- Voicemail: shard 2
+- Contacts: shard none
+- Blocking and scams: shard 2
+- Accounts: shard none
+- Notifications: shard 2
+- Permissions: shard none
+- Make it yours: shard 2
+- Accessibility: shard none
+- Language and region: shard 2
+- Format: shard none
+- Privacy and security: shard 2
+- Help: shard none
+- About: shard 2
+- Plenty Software: shard none
+
+Every page walked (15): rows seen, walked, left on purpose:
+
+- normal: Settings: 10 seen, 10 walked, 0 left
+- normal: Settings › Other ways to sync: 3 seen, 2 walked, 1 left
+- normal: Settings › Other ways to sync › Sync with another device, Off: 2 seen, 1 walked, 1 left
+- normal: Settings › Other ways to sync › Sync through a folder, Off: 3 seen, 2 walked, 1 left
+- normal: Settings › Backups: 15 seen, 5 walked, 10 left
+- normal: Settings › Tabs: 4 seen, 3 walked, 1 left
+- normal: Settings › Voicemail: 3 seen, 1 walked, 2 left
+- normal: Settings › Voicemail › Voicemail messages: 1 seen, 0 walked, 1 left
+- normal: Settings › Blocking and scams: 8 seen, 7 walked, 1 left
+- normal: Settings › Blocking and scams › Blocked numbers: 1 seen, 0 walked, 1 left
+- normal: Settings › Notifications: 2 seen, 1 walked, 1 left
+- normal: Settings › Make it yours: 19 seen, 8 walked, 11 left
+- normal: Settings › Language and region: 12 seen, 2 walked, 10 left
+- normal: Settings › Privacy and security: 19 seen, 2 walked, 17 left
+- normal: Settings › About: 8 seen, 5 walked, 3 left
