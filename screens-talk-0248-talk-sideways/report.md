@@ -120,7 +120,7 @@ None.
 - `056.png` sideways: Settings › Messages › Quick replies › Move up (over the page)
   - Move up: changed the page
 - `057.png` sideways: Settings › Messages › Quick replies › Sounds good, (over the page)
-  - Sounds good,: opened a dialog
+  - Sounds good,: changed the page
 - `058.png` sideways: Settings › Messages › Quick replies › Thanks!, (over the page)
   - Thanks!,: opened a dialog
 - `059.png` sideways: Settings › Messages › Archived conversations
@@ -192,7 +192,6 @@ None.
 - `091.png` sideways: Settings › About › Core version, 0.34.6 (over the page)
   - Core version, 0.34.6: changed the page
   - Made by, Plenty Software: opened another app or Android's own screen
-  - (What's new did nothing: the list scrolled up, and it's tapped again)
   - What's new: opened another app or Android's own screen
   - Privacy: opened another app or Android's own screen
 
