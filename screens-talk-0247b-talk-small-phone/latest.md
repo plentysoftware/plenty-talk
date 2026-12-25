@@ -1,16 +1,44 @@
 # screens-talk-0247b-talk-small-phone: failure
 
-- commit: 9bec33d16030eedb767918af40514ac4e658f0f4
+- commit: 213afb148eac81089feba54b1055f7e84905a71b
 - ref: talk-0247b
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51723825965
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51731998057
 - pictures: in the run's downloads (14 days)
-- time: 2026-12-25T05:12:27Z
+- time: 2026-12-25T06:04:49Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
+> Task :app:javaPreCompileTalkDebug
+> Task :app:compileTalkDebugJavaWithJavac
+> Task :app:generateTalkDebugAssets UP-TO-DATE
+> Task :app:mergeTalkDebugAssets
+> Task :app:compressTalkDebugAssets
+> Task :app:generateTalkDebugGlobalSynthetics
+> Task :app:checkTalkDebugDuplicateClasses
+> Task :app:desugarTalkDebugFileDependencies
+> Task :app:mergeExtDexTalkDebug
+> Task :app:mergeLibDexTalkDebug
+> Task :app:checkTalkDebugAarMetadata
+> Task :app:mapTalkDebugSourceSetPaths
+> Task :app:compileTalkDebugNavigationResources
+> Task :app:mergeTalkDebugResources
+> Task :app:createTalkDebugCompatibleScreenManifests
+> Task :app:extractDeepLinksTalkDebug
+
+> Task :app:processTalkDebugMainManifest
+/home/runner/work/plenty-talk/plenty-talk/android/app/src/talk/AndroidManifest.xml:30:5-75 Warning:
+	Element uses-permission#android.permission.READ_PHONE_STATE at AndroidManifest.xml:30:5-75 duplicated with element declared at AndroidManifest.xml:6:5-75
+/home/runner/work/plenty-talk/plenty-talk/android/app/src/main/AndroidManifest.xml:40:9-42 Warning:
+	android:extractNativeLibs should not be specified in this source AndroidManifest.xml file. See https://d.android.com/guide/topics/manifest/application-element#extractNativeLibs for more information.
+The AGP Upgrade Assistant can remove the attribute from the AndroidManifest.xml file and update the build file accordingly. See https://d.android.com/studio/build/agp-upgrade-assistant for more information.
+
+> Task :app:processTalkDebugManifest
+/home/runner/work/plenty-talk/plenty-talk/android/app/build/intermediates/merged_manifest/talkDebug/processTalkDebugMainManifest/AndroidManifest.xml:17:5-75 Warning:
+	Element uses-permission#android.permission.READ_PHONE_STATE at AndroidManifest.xml:17:5-75 duplicated with element declared at AndroidManifest.xml:16:5-75
+/home/runner/work/plenty-talk/plenty-talk/android/app/build/intermediates/merged_manifest/talkDebug/processTalkDebugMainManifest/AndroidManifest.xml:17:5-75 Warning:
 	Element uses-permission#android.permission.READ_PHONE_STATE at AndroidManifest.xml:17:5-75 duplicated with element declared at AndroidManifest.xml:16:5-75
 
 > Task :app:processTalkDebugManifestForPackage
@@ -49,7 +77,7 @@ There are no .so files available to package in the APK for arm64-v8a.
 > Task :shell:syncDebugLibJars
 > Task :shell:bundleDebugAar
 > Task :shell:assembleDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798172746184.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798176672562.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/plenty-talk/plenty-talk/android/build/reports/problems/problems-report.html
 
@@ -59,7 +87,7 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 37s
+BUILD SUCCESSFUL in 36s
 172 actionable tasks: 172 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
 screenshots allowed (shared_prefs/Prefs.xml)
@@ -103,32 +131,4 @@ walk: small-phone: Settings › Accounts
 walk: small-phone: Settings › Accounts › This phone, 0 shown
 walk: small-phone: Settings › Accounts › This phone, Hidden
 walk: small-phone: Settings › Accounts › New contacts go to, This phone
-walk: small-phone: Settings › Permissions
-walk: small-phone: Settings › Permissions › Contacts, Not allowed
-walk: small-phone: Settings › Permissions › Phone, Not allowed
-walk: small-phone: Settings › Permissions › Texts, Not allowed
-walk: small-phone: Settings › Permissions › Notifications, Allowed
-walk: small-phone: Settings › Permissions › Nearby devices, Not allowed
-walk: small-phone: Settings › Permissions › App permissions
-walk: small-phone: Settings › Accessibility
-walk: small-phone: Settings › Accessibility › Text size, Normal
-walk: small-phone: Settings › Accessibility › Bold text. Heavier letters everywhere, easier to read.
-walk: small-phone: Settings › Accessibility › Bold text
-walk: small-phone: Settings › Accessibility › High contrast
-walk: small-phone: Settings › Accessibility › Easier reading spacing. More space between letters and lines. Can help with dyslexia.
-walk: small-phone: Settings › Accessibility › Easier reading spacing
-walk: small-phone: Settings › Accessibility › Show ticks on switches
-walk: small-phone: Settings › Accessibility › Bigger buttons. Every button, tab and row at least finger-sized.
-walk: small-phone: Settings › Accessibility › Bigger buttons
-walk: small-phone: Settings › Accessibility › No swiping. Nothing happens by swiping; use the buttons instead.
-walk: small-phone: Settings › Accessibility › No swiping
-walk: small-phone: Settings › Accessibility › Less motion
-walk: small-phone: Settings › Accessibility › Messages stay longer. Short messages at the bottom of the screen stay longer.
-walk: small-phone: Settings › Accessibility › Messages stay longer
-walk: small-phone: Settings › Accessibility › Phone's accessibility settings
-walk: small-phone: Settings › Format
-walk: small-phone: Settings › Format › Date format, Region default: 25/12/2026
-walk: small-phone: Settings › Format › Time format, Region default: 12-hour
-walk: small-phone: Settings › Help
-walk: small-phone: Settings › Help › How do I make Talk my phone and texting app?
 ```
