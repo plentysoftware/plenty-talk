@@ -1,15 +1,19 @@
-**Plenty Talk, Phone, Messages and Contacts 0.24.6 (beta): moving to a new phone brings everything**
+**Plenty Talk, Phone, Messages and Contacts 0.24.7 (beta): it's been a while**
 
 All four apps update together, in place. Your contacts, calls and texts stay where they always were, in Android's own lists.
 
-**Fixed**
-- **A new phone joined to Plenty Connect gets everything.** Before, a fresh install pulled your contacts, calls and texts down but put nothing on the phone. Now it writes them in, each only once. If the app isn't your phone and texting app yet, it says how many are waiting ("12 contacts, 40 calls and 120 texts from Plenty Connect are waiting…") and brings them in the moment it is. Updating from 0.24.5 writes what earlier versions pulled down but left out, without making copies of anything you already brought in by hand.
-- **Pins (starred contacts) come across:** in Plenty Connect, in backups and in shared contact cards.
-- **Bringing in a backup brings its texts too.**
-- **First open asks for both roles:** "Make it my phone and texting app" now asks Android for the phone role and then the texting role.
-
 **New**
-- **Choose what to export or import:** Contacts, Texts (by conversation) and Calls (by month), all ticked to start. Open a group to leave single ones out.
-- **Deleting here stays here:** a contact, call or text you delete on this phone (in Talk or any other app) is no longer deleted from Plenty Connect and your other devices, unless you turn that on in Settings › Plenty Connect. "Bring back" undoes it.
-- **Choose several:** hold a call, conversation or contact, tap more, or Select all. Then delete, block, archive, pin, mark as read, mute or share them together.
-- **Schedule a text:** the clock beside Send offers Later today, Tonight, Tomorrow morning, or a date and time you pick. Scheduled texts show in the conversation until they're sent, and you can change, send now or cancel them.
+- **It's been a while:** on a contact's page, under For this person, choose how often you'd like a reminder to get in touch: weekly, fortnightly, monthly, every 3 months, or something else. You'll get a notification saying "It's been a while. Check in on Mum" at 10 am on the day, with Call, Message and Later.
+  - The clock starts again whenever you call or text them, either way, so you're only reminded when you really haven't been in touch.
+  - Later reminds you again a day later.
+  - It syncs through Plenty Connect, so all your phones show the same setting and only one of them reminds you.
+  - It goes in your backups too.
+  - Its notifications have their own channel, "Check-in reminders", which follows Do Not Disturb.
+  - Everyone you've set it for is listed in Settings › Contacts › People to check in on.
+
+**Fixed**
+- **"Android needs Talk set as your phone app" goes away straight away** once you've made Talk your phone app, and comes back as soon as you change it in Android's settings.
+- **Back always goes back.** Going from a conversation to its details and back to the conversation no longer traps you in a loop. Back now takes you back through the pages you opened, then to Messages, Calls or Contacts, then out of the app.
+- **Birthdays and anniversaries read as dates,** like "29 August" or "4 May 2001", labelled Birthday, Anniversary and so on, instead of "--08-29".
+- **No empty page after a call.** When a call ends, Talk goes back to where you were. If it opened just for the call, for example on the lock screen, it closes by itself.
+- **Messages shows a new text straight away.** Its conversation moves to the top, marked unread, without you having to reopen the app.

@@ -68,6 +68,10 @@ to_messages() {
     sleep 1
   done
   echo "  in front: $($A shell dumpsys activity activities | grep -m1 topResumedActivity | tr -d '\r')"
+  # what the screen said instead (Talk 0.24.7: a cold start once showed no tabs, and Back didn't leave the app)
+  echo "  the screen's words: $($A shell cat /sdcard/names.xml 2>/dev/null | tr '>' '\n' \
+    | sed -n 's/.* text="\([^"]*\)".* content-desc="\([^"]*\)".*/\1|\2/p' | grep -v '^|$' | head -30 | tr '\n' ';' || true)"
+  echo "  the app's last lines: $($A logcat -d | grep -E ' plenty ' | tail -8 | tr '\n' ';' || true)"
   return 1
 }
 # the check lines since the log was cleared: "<epoch> <B> <K>"
