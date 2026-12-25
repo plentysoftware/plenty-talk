@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 # The Screens check's call step, on the emulator only (TALK-09): after the walk through the lists and Settings, a
 # made-up call from the emulator's own phone line (adb emu gsm, which no real phone has) brings up the call screen
-# ringing, then on a call, then the call bar on the list while the call is up, each pictured into <out>/shots. Strict:
+# ringing, then on a call, then the call bar on the list while the call is up, each pictured into <out>/shots; then
+# two calls while the phone is locked (rung out, and answered then hung up), after which the app must have gone away
+# by itself (Talk 0.24.7). Strict:
 # a screen that doesn't come is a problem in <out>/report.md and the check fails. Never run against a real phone.
 #   screens_call.sh <package> <out>
 set -euo pipefail
@@ -100,9 +102,54 @@ shot call-bar
 adb emu gsm cancel "$number"
 for _ in $(seq 1 20); do
   if [ "$(screen_words | grep -c "End call" || true)" = 0 ]; then
-    echo "call step: done, the call bar went when the call ended"
-    exit 0
+    echo "call step: the call bar went when the call ended"
+    gone=1
+    break
   fi
   sleep 1
 done
-problem "the call bar stayed after the call ended"
+[ "${gone:-0}" = 1 ] || problem "the call bar stayed after the call ended"
+
+# Locked (Talk 0.24.7, Declan's Pixel 9a: a call silenced and rung out left a blank Talk page). A call that comes
+# while the phone is locked shows the call screen over the lock screen; once it ends the app goes away by itself:
+# woken and unlocked, the phone shows the home screen, never a Talk page.
+left_by_itself() {
+  local top=""
+  sleep 2
+  adb shell input keyevent KEYCODE_WAKEUP
+  adb shell wm dismiss-keyguard > /dev/null 2>&1 || true
+  for _ in $(seq 1 10); do
+    sleep 1
+    top="$(adb shell dumpsys window | grep -m1 mCurrentFocus || true)"
+    case "$top" in
+      *"$pkg"*) ;;
+      *) echo "call step: $1: the app went away ($top)"; return 0 ;;
+    esac
+  done
+  shot "call-left-$2"
+  problem "$1: the app stayed in front when the call ended ($top)"
+}
+locked() {
+  adb shell input keyevent KEYCODE_HOME
+  sleep 1
+  adb shell input keyevent KEYCODE_SLEEP
+  sleep 3
+}
+
+# rang out while locked: the caller gives up
+locked
+adb emu gsm call "$number"
+wait_for "Decline" || problem "the call screen didn't show over the lock screen when a call rang"
+shot call-locked-ringing
+adb emu gsm cancel "$number"
+left_by_itself "a call that rang out while the phone was locked" rang-out
+
+# answered while locked, then hung up
+locked
+adb emu gsm call "$number"
+wait_for "Answer" || problem "the call screen didn't show over the lock screen for the second call"
+adb emu gsm accept "$number"
+wait_for "End call" || problem "the call screen didn't show the call answered while locked (no End call)"
+adb emu gsm cancel "$number"
+left_by_itself "a call answered while the phone was locked, then hung up" hung-up
+echo "call step: done"
