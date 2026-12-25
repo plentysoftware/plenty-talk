@@ -37,6 +37,9 @@ pub struct Item {
     pub danger_last: bool,
     /// The title in red: a delete, a missed call (0.24.8).
     pub danger: bool,
+    /// A call on a call's page (0.24.9, Plenty Core 0.34.8's HistoryList): which way (0 in, 1 out, 2 missed, 3
+    /// blocked), when, and how long ("" for none); `None` for any other item.
+    pub call: Option<(i32, i64, String)>,
 }
 
 /// A list screen.
@@ -535,6 +538,15 @@ pub fn call_details(
             note: note(&c.id, c.start).unwrap_or_default(),
             // a missed call in red, as on Calls (0.24.8)
             danger: c.kind == 3,
+            call: Some((
+                history_kind(c.kind),
+                c.start,
+                if c.duration > 0 {
+                    length(c.duration)
+                } else {
+                    String::new()
+                },
+            )),
             ..Item::default()
         })
         .collect();
@@ -640,6 +652,17 @@ pub fn call_line(when: &str, duration: i64) -> String {
         format!("{when} · {}", length(duration))
     } else {
         when.to_string()
+    }
+}
+
+/// A call's type as Plenty Core's HistoryList draws it: 0 incoming (and voicemail, declined), 1 outgoing, 2 missed,
+/// 3 blocked.
+pub fn history_kind(kind: i64) -> i32 {
+    match kind {
+        2 => 1,
+        3 => 2,
+        6 => 3,
+        _ => 0,
     }
 }
 
@@ -1785,6 +1808,14 @@ mod tests {
         assert_eq!(lines, ["Today · 2 min 5 s", "Today"]);
         let red: Vec<bool> = p.items.iter().map(|i| i.danger).collect();
         assert_eq!(red, [false, true], "the missed call in red");
+        let ways: Vec<i32> = p
+            .items
+            .iter()
+            .filter_map(|i| i.call.as_ref())
+            .map(|c| c.0)
+            .collect();
+        assert_eq!(ways, [1, 2], "out, then missed, as HistoryList draws them");
+        assert_eq!(p.items[1].call.as_ref().map(|c| c.2.as_str()), Some(""), "no length");
     }
 
     #[test]

@@ -5,11 +5,11 @@
 // they don't have. Made only of plenty-ui pieces (plenty.slint and people.slint).
 import { PlentyTheme, PlentyWindow, FirstOpen, Point, TopBar, BottomBar, Tab, Card, Row, Button, MainAction, IconButton, Chip, EmptyScreen, SectionTitle, SettingsPage, SettingsList, SettingsSectionData, SettingsRowData, Dialog, Message, NeedsYou, NeedRow, TextBox, WarningCard } from "@plenty/plenty.slint";
 import { FormScreen, RecycleBin, BinItem, SwatchPicker, SwitchRow, ColourPicker, Choice, QrCode, LockScreen, JoinScreen } from "@plenty/plenty.slint";
-import { PlentyJoin, HelpScreen, HelpItem, FeedbackScreen, PlentyAskHost, PlentyQrHost, ContactActions, DayPill } from "@plenty/plenty.slint";
+import { PlentyJoin, HelpScreen, HelpItem, FeedbackScreen, PlentyAskHost, PlentyQrHost, ContactActions, DayPill, HistoryList, HistoryDay, HistoryItem } from "@plenty/plenty.slint";
 import { BarKind, TopAction, SelectBar, MenuItem, GroupedItem, MenuPlace, PlentyMenuHost, PlentyBackdrop, PlentyChooseHost, PlentyChooseKind, PlentyChooseRow } from "@plenty/plenty.slint";
 import { Person, PinnedPeople, PinnedPerson, PeopleRow, RoundCallButton, CallGrid, CallKey, CallCard, CallScreen, CallBar, DialPad, DialMatch, HeaderCard, HeaderShortcut } from "@plenty/people.slint";
 import { ListView, ScrollView } from "std-widgets.slint";
-export { TopAction, BarKind, MenuItem, GroupedItem, MenuPlace, PlentyMenuHost, PlentyBackdrop, PlentyChooseHost, PlentyChooseKind, PlentyChooseRow, BinItem, PlentyTheme, PlentyJoin, PlentyAskHost, PlentyQrHost, HelpItem, SettingsSectionData, SettingsRowData, Point, Tab, NeedRow, PinnedPerson, CallKey, HeaderShortcut, DialMatch }
+export { TopAction, BarKind, MenuItem, GroupedItem, MenuPlace, PlentyMenuHost, PlentyBackdrop, PlentyChooseHost, PlentyChooseKind, PlentyChooseRow, BinItem, PlentyTheme, PlentyJoin, PlentyAskHost, PlentyQrHost, HelpItem, SettingsSectionData, SettingsRowData, Point, Tab, NeedRow, PinnedPerson, CallKey, HeaderShortcut, DialMatch, HistoryDay, HistoryItem }
 
 // A line in Calls: who, how many, the direction and time, the call note, the scam label.
 export struct CallLine { selected: bool, title: string, line: string, note: string, warning: string, initial: string, colour: color, ink: color, spoken: string, missed: bool, head: string }
@@ -149,6 +149,8 @@ export component TalkWindow inherits PlentyWindow {
     in property <bool> dial-hidden;
     in property <string> dial-dots;
     in property <[DialMatch]> dial-matches;
+    // how far the tab's list has scrolled, for the large title
+    property <length> tab-scrolled;
     in property <string> w-dial-hint;
     in property <string> w-dial-top-hint;
     in property <string> dial-more;
@@ -392,6 +394,9 @@ export component TalkWindow inherits PlentyWindow {
     in property <string> w-nothing-matches;
     in property <string> w-clear-search;
     in property <[ItemLine]> list-items;
+    // a call's page: its calls by day in Plenty Core's HistoryList (0.24.9)
+    in property <[HistoryDay]> list-history;
+    callback list-history-tapped(int, int);
     callback list-searched(string);
     callback list-tapped(int);
     callback list-act(int, int);
@@ -578,6 +583,10 @@ export component TalkWindow inherits PlentyWindow {
         }
         if !root.selecting: TopBar {
             title: root.tab-title;
+            // the large title (Plenty Core 0.34.8, handover §2.1): 32px under the bar, shrinking into it as the list
+            // scrolls
+            large: true;
+            scrolled: root.tab-scrolled;
             // nothing here yet: one line and one button, no search (Standard §5.1)
             searchable: !(root.empty-line != "" && root.empty-button != "");
             search-hint: root.search-hint;
@@ -632,9 +641,16 @@ export component TalkWindow inherits PlentyWindow {
                         Row { label: root.archive-label; opens: true; clicked => { root.open-archive(); } }
                     }
                 }
-                if root.empty-line != "": EmptyScreen { vertical-stretch: 1; line: root.empty-line; button: root.empty-button; add => { root.empty-pressed(); } }
+                // the tab's own picture above the line (Plenty Core 0.34.8's EmptyScreen icon, handover pages 69, 82, 98)
+                if root.empty-line != "": EmptyScreen {
+                    vertical-stretch: 1; line: root.empty-line; button: root.empty-button; add => { root.empty-pressed(); }
+                    has-icon: true;
+                    icon: root.tab-kind == 0 ? @image-url("../../../plenty-core/crates/plenty-ui/ui/icons/call.svg") : root.tab-kind == 1 ? @image-url("../../../plenty-core/crates/plenty-ui/ui/icons/message.svg") : @image-url("../../../plenty-core/crates/plenty-ui/ui/icons/person.svg");
+                }
                 if root.empty-line == "" && root.tab-kind == 0: ListView {
                     vertical-stretch: 1;
+                    changed viewport-y => { root.tab-scrolled = -self.viewport-y; }
+                    init => { root.tab-scrolled = 0px; }
                     for c[i] in root.calls: VerticalLayout {
                         // the letter or day above its rows, at the page padding like the rows' cards
                         if c.head != "": HorizontalLayout {
@@ -660,6 +676,8 @@ export component TalkWindow inherits PlentyWindow {
                 }
                 if root.empty-line == "" && root.tab-kind == 1: ListView {
                     vertical-stretch: 1;
+                    changed viewport-y => { root.tab-scrolled = -self.viewport-y; }
+                    init => { root.tab-scrolled = 0px; }
                     for m[i] in root.conversations: PeopleRow {
                         initial: m.initial; colour: m.colour; ink: m.ink;
                         title: m.title; strong: m.unread;
@@ -676,6 +694,8 @@ export component TalkWindow inherits PlentyWindow {
                 }
                 if root.empty-line == "" && root.tab-kind == 2: ListView {
                     vertical-stretch: 1;
+                    changed viewport-y => { root.tab-scrolled = -self.viewport-y; }
+                    init => { root.tab-scrolled = 0px; }
                     for p[i] in root.contacts: VerticalLayout {
                         // the letter or day above its rows, at the page padding like the rows' cards
                         if p.head != "": HorizontalLayout {
@@ -1172,6 +1192,16 @@ export component TalkWindow inherits PlentyWindow {
             }
             // the rows in grouped cards, as the contact page's (0.24.8, Declan: "it just doesn't fit the vibe" under a
             // call's card): each heading's rows in one rounded card, a thin line between them, the gap between groups
+            if root.list-history.length > 0: HorizontalLayout {
+                padding-left: PlentyTheme.page-pad;
+                padding-right: PlentyTheme.page-pad;
+                padding-top: PlentyTheme.gap;
+                HistoryList {
+                    horizontal-stretch: 1;
+                    days: root.list-history;
+                    tapped(d, r) => { root.list-history-tapped(d, r); }
+                }
+            }
             for it[i] in root.list-items: item-row := VerticalLayout {
                 // how many buttons the row has, and whether they fit side by side inside the card (Screens, large
                 // text: Quick replies' Move up · Move down · Remove ran past the card into the next row); the page's

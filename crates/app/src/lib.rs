@@ -1196,6 +1196,11 @@ pub fn forget_rows(dir: &std::path::Path) {
     let _ = std::fs::remove_file(dir.join(LISTS_KEPT));
 }
 
+/// Words for the screen with the last two kept together, never one word alone on the last line (Plenty Core 0.34.8).
+fn together(text: &str) -> SharedString {
+    plenty_ui::words::no_lone_word(text).into()
+}
+
 fn model<T: Clone + 'static>(v: Vec<T>) -> ModelRc<T> {
     ModelRc::new(VecModel::from(v))
 }
@@ -1889,7 +1894,7 @@ fn draw_tab(win: &TalkWindow, phone: &dyn AppPhone, u: &Ui) {
             if !phone.holds(Role::Dialer) {
                 win.set_off_title(w("talk_phone_off_title").into());
                 win.set_off_card(fill("talk_phone_off", &[app]).into());
-                win.set_off_button(fill("talk_use_for_calls", &[app]).into());
+                win.set_off_button(together(&fill("talk_use_for_calls", &[app])));
             }
             let cc = phone.country_code();
             // All, Missed, Incoming, Outgoing (0.20.4's call history filter), only once there are calls
@@ -1941,10 +1946,10 @@ fn draw_tab(win: &TalkWindow, phone: &dyn AppPhone, u: &Ui) {
             };
             win.set_needs(model(needs));
             if u.lines.is_empty() {
-                win.set_empty_line(w("talk_calls_empty").into());
+                win.set_empty_line(together(&w("talk_calls_empty")));
                 win.set_empty_button(w("talk_open_dialpad").into());
             } else if shown == 0 {
-                win.set_empty_line(w("talk_no_calls_match").into());
+                win.set_empty_line(together(&w("talk_no_calls_match")));
                 win.set_empty_button(SharedString::new());
             } else {
                 win.set_empty_line(SharedString::new());
@@ -1958,7 +1963,7 @@ fn draw_tab(win: &TalkWindow, phone: &dyn AppPhone, u: &Ui) {
             if !phone.holds(Role::Sms) {
                 win.set_off_title(w("talk_texting_off_title").into());
                 win.set_off_card(fill("talk_texting_off", &[app]).into());
-                win.set_off_button(fill("talk_use_for_texts", &[app]).into());
+                win.set_off_button(together(&fill("talk_use_for_texts", &[app])));
             }
             let archived: Vec<i64> =
                 u.k.get(talk_logic::takeover::TEXTS_FILE, "archived")
@@ -1990,10 +1995,10 @@ fn draw_tab(win: &TalkWindow, phone: &dyn AppPhone, u: &Ui) {
                 n
             });
             if u.convs.iter().all(|c| archived.contains(&c.thread)) {
-                win.set_empty_line(w("talk_messages_empty").into());
+                win.set_empty_line(together(&w("talk_messages_empty")));
                 win.set_empty_button(w("talk_start_conversation").into());
             } else if shown == 0 {
-                win.set_empty_line(w("talk_no_texts_match").into());
+                win.set_empty_line(together(&w("talk_no_texts_match")));
                 win.set_empty_button(SharedString::new());
             } else {
                 win.set_empty_line(SharedString::new());
@@ -2008,7 +2013,7 @@ fn draw_tab(win: &TalkWindow, phone: &dyn AppPhone, u: &Ui) {
             if !phone.has_permission(READ_CONTACTS) {
                 win.set_off_title(w("talk_contacts_off_title").into());
                 win.set_off_card(fill("talk_contacts_off", &[app]).into());
-                win.set_off_button(w("talk_allow_contacts").into());
+                win.set_off_button(together(&w("talk_allow_contacts")));
             }
             let chips: Vec<SharedString> = contact_chips(u)
                 .into_iter()
@@ -2028,10 +2033,10 @@ fn draw_tab(win: &TalkWindow, phone: &dyn AppPhone, u: &Ui) {
             // no chips while there's nobody (one line and one button: Standard §5.1)
             win.set_chips(model(if nobody { Vec::new() } else { chips }));
             if shown == 0 && search.is_empty() && win.get_chip() <= 0 {
-                win.set_empty_line(w("talk_contacts_empty").into());
+                win.set_empty_line(together(&w("talk_contacts_empty")));
                 win.set_empty_button(w("talk_add_contact").into());
             } else if shown == 0 {
-                win.set_empty_line(w("talk_no_contacts_match").into());
+                win.set_empty_line(together(&w("talk_no_contacts_match")));
                 win.set_empty_button(SharedString::new());
             } else {
                 win.set_empty_line(SharedString::new());
@@ -3525,9 +3530,11 @@ fn first_open_words(win: &TalkWindow, f: Flavour) {
         .into(),
     );
     win.set_fo_points(model(Vec::new()));
-    win.set_fo_main(w("plenty_welcome_backup_no").into());
-    win.set_fo_second(w("plenty_welcome_backup_yes").into());
-    win.set_fo_third(w("plenty_core_join_connect").into());
+    // never a word alone on a button's last line (Plenty Core 0.34.8: "Join Plenty Connect" at large text)
+    let lone = plenty_ui::words::no_lone_word;
+    win.set_fo_main(lone(&w("plenty_welcome_backup_no")).into());
+    win.set_fo_second(lone(&w("plenty_welcome_backup_yes")).into());
+    win.set_fo_third(lone(&w("plenty_core_join_connect")).into());
     win.set_fo_link(w("plenty_core_privacy_link").into());
 }
 
@@ -3537,7 +3544,9 @@ fn default_step_words(win: &TalkWindow, f: Flavour) {
         Flavour::Phone => ("talk_default_title_phone", "talk_default_go_phone"),
         _ => ("talk_default_title_texts", "talk_default_go_texts"),
     };
-    win.set_fo_title(w(title).into());
+    // never a word alone on a line (Plenty Core 0.34.8: "Use Messages for texts" left "texts" alone at large text)
+    let lone = plenty_ui::words::no_lone_word;
+    win.set_fo_title(lone(&w(title)).into());
     win.set_fo_body(SharedString::new());
     let mut points = Vec::new();
     if f.calls() {
@@ -3562,8 +3571,8 @@ fn default_step_words(win: &TalkWindow, f: Flavour) {
         .into(),
     });
     win.set_fo_points(model(points));
-    win.set_fo_main(w(go).into());
-    win.set_fo_second(w("talk_not_now").into());
+    win.set_fo_main(lone(&w(go)).into());
+    win.set_fo_second(lone(&w("talk_not_now")).into());
     win.set_fo_third(SharedString::new());
     win.set_fo_link(SharedString::new());
 }
@@ -3590,7 +3599,8 @@ fn help_words(win: &TalkWindow, f: Flavour) {
             })
             .collect(),
     ));
-    win.set_fo_main(w("talk_open_default_apps").into());
+    let lone = plenty_ui::words::no_lone_word;
+    win.set_fo_main(lone(&w("talk_open_default_apps")).into());
     win.set_fo_second(w("talk_not_now").into());
     win.set_fo_third(SharedString::new());
     win.set_fo_link(SharedString::new());

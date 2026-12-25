@@ -166,9 +166,9 @@ fn pair(phone: &dyn AppPhone, scanned: Option<String>) {
         later(move |win, _phone, _u| {
             pairing(|p| p.answer = Some(tx));
             let (title, body, yes, no) = plenty_ui::settings::pair_check(&name, &code);
-            win.set_check_title(title.into());
+            win.set_check_title(plenty_ui::words::no_lone_word(&title).into());
             win.set_check_body(body.into());
-            win.set_check_yes(yes.into());
+            win.set_check_yes(plenty_ui::words::no_lone_word(&yes).into());
             win.set_check_no(no.into());
             win.set_dialog(5);
         });
@@ -247,9 +247,9 @@ pub(crate) fn ask(
     then: impl FnOnce(&TalkWindow, &dyn AppPhone, &mut Ui) + 'static,
 ) {
     asking(|a| a.yes = Some(Box::new(then)));
-    win.set_check_title(title.into());
+    win.set_check_title(plenty_ui::words::no_lone_word(title).into());
     win.set_check_body(body.into());
-    win.set_check_yes(yes.into());
+    win.set_check_yes(plenty_ui::words::no_lone_word(yes).into());
     win.set_check_no(no.into());
     win.set_dialog(5);
 }
@@ -265,7 +265,7 @@ pub(crate) fn choose(
         a.choice = None;
         a.picked = Some(Box::new(then));
     });
-    win.set_choice_title(title.into());
+    win.set_choice_title(plenty_ui::words::no_lone_word(title).into());
     win.set_choice_index(-1);
     win.set_choice_options(crate::model(
         options.into_iter().map(SharedString::from).collect(),
@@ -286,7 +286,7 @@ pub(crate) fn open_choice(win: &TalkWindow, row: &plenty_ui::settings::Row) -> b
         return false;
     };
     let at = options.iter().position(|(v, _)| v == chosen).unwrap_or(0);
-    win.set_choice_title(title.clone().into());
+    win.set_choice_title(plenty_ui::words::no_lone_word(title).into());
     win.set_choice_index(at as i32);
     win.set_choice_options(crate::model(
         options
@@ -335,7 +335,8 @@ pub(crate) fn chose(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, i: i32) 
 
 fn open_password(win: &TalkWindow, for_what: &str, title: &str, body: &str, problem: &str) {
     asking(|a| a.password = for_what.to_string());
-    win.set_pw_title(title.into());
+    // never a word alone on the title's last line (Plenty Core 0.34.8)
+    win.set_pw_title(plenty_ui::words::no_lone_word(title).into());
     win.set_pw_body(body.into());
     win.set_pw_label(w("plenty_protect_password").into());
     win.set_pw_problem(problem.into());

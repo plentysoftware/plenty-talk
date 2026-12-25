@@ -906,7 +906,7 @@ fn send_nearby(win: &TalkWindow, phone: &dyn AppPhone) {
     match plenty_backup::lan::send(&host, &package, app, bytes) {
         Ok((offer, sender)) => {
             let title = talk_logic::w("plenty_move_nearby");
-            win.set_qr_title(title.clone().into());
+            win.set_qr_title(crate::together(&title));
             if let Some((wd, ht, px)) = plenty_ui::qr::rgba(&offer.link(), 6) {
                 let buf =
                     slint::SharedPixelBuffer::<slint::Rgba8Pixel>::clone_from_slice(&px, wd, ht);
@@ -918,7 +918,7 @@ fn send_nearby(win: &TalkWindow, phone: &dyn AppPhone) {
                 let sent = sender.join().unwrap_or(false);
                 let _ = slint::invoke_from_event_loop(move || {
                     with_app(|w, _p, _s| {
-                        if w.get_dialog() == 4 && w.get_qr_title().as_str() == title {
+                        if w.get_dialog() == 4 && w.get_qr_title() == crate::together(&title) {
                             w.set_dialog(0);
                         }
                         if sent {
@@ -1507,6 +1507,9 @@ pub(crate) fn wire(win: &TalkWindow, phone: Rc<dyn AppPhone>, u: Shared) {
     }));
     win.on_list_tapped(with!(|w, p, s, i: i32| {
         crate::lists::tapped(&w, p, &mut s, i as usize);
+    }));
+    win.on_list_history_tapped(with!(|w, p, s, d: i32, r: i32| {
+        crate::lists::history_tapped(&w, p, &mut s, d as usize, r as usize);
     }));
     win.on_list_act(with!(|w, p, s, i: i32, b: i32| {
         crate::lists::button(&w, p, &mut s, i as usize, b as usize);

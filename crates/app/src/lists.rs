@@ -8,7 +8,9 @@ use talk_logic::lists::{self, kind, ListPage};
 use talk_logic::rows::Conversation;
 use talk_logic::{fill, w as tw};
 
-use crate::{model, screen, AppPhone, HeaderShortcut, ItemLine, TalkWindow, Ui};
+use crate::{
+    model, screen, AppPhone, HeaderShortcut, HistoryDay, HistoryItem, ItemLine, TalkWindow, Ui,
+};
 
 /// The list on screen and what it was opened for.
 #[derive(Default)]
@@ -23,6 +25,8 @@ pub(crate) struct Listing {
     note_for: Option<(String, i64)>,
     /// Select calls: the call lines picked (places in the call list).
     picked: Vec<usize>,
+    /// A call's page: each day's rows as places in the page's items (0.24.9, Plenty Core's HistoryList).
+    history_at: Vec<Vec<usize>>,
 }
 
 impl Listing {
@@ -92,15 +96,27 @@ fn show(win: &TalkWindow, u: &mut Ui, page: ListPage) {
     win.set_list_header_action(
         page.header_action
             .as_ref()
-            .map(|a| a.0.clone())
+            .map(|a| plenty_ui::words::no_lone_word(&a.0))
             .unwrap_or_default()
             .into(),
     );
     win.set_list_add_hint(page.add_hint.clone().into());
     win.set_list_add_label(page.add_label.clone().into());
     win.set_list_note(page.note.clone().into());
-    win.set_list_empty(page.empty.clone().into());
+    win.set_list_empty(plenty_ui::words::no_lone_word(&page.empty).into());
+    // a call's page: its calls in Plenty Core's HistoryList, by day (0.24.9, handover page 72)
+    let days = history_days(u, &page);
+    u.more.list.history_at = days.iter().map(|(_, _, at)| at.clone()).collect();
+    let items = if days.is_empty() { items } else { Vec::new() };
     win.set_list_items(model(items));
+    let mut history = Vec::new();
+    for (label, rows, _) in days {
+        history.push(HistoryDay {
+            label: label.into(),
+            rows: model(rows),
+        });
+    }
+    win.set_list_history(model(history));
     // a call's page (TD-01): its header card and its ⋮
     match &page.card {
         Some(card) => {
@@ -1047,6 +1063,52 @@ pub(crate) fn save_note(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui) {
 }
 
 /// Tapping an item.
+/// A call's page's calls by day: (the day's heading, its rows, their places in the page's items).
+fn history_days(u: &Ui, page: &ListPage) -> Vec<(String, Vec<HistoryItem>, Vec<usize>)> {
+    let mut days: Vec<(String, Vec<HistoryItem>, Vec<usize>)> = Vec::new();
+    if page.kind != kind::CALL_DETAILS {
+        return days;
+    }
+    let now = u.phone.now();
+    for (i, it) in page.items.iter().enumerate() {
+        let Some((way, at, length)) = &it.call else {
+            continue;
+        };
+        let off = u.phone.offset(*at);
+        let label = crate::day_label(*at, now, off);
+        let row = HistoryItem {
+            kind: *way,
+            title: it.title.clone().into(),
+            time: crate::time_label(*at, off).into(),
+            note: it.note.clone().into(),
+            duration: length.clone().into(),
+            spoken: SharedString::new(),
+        };
+        match days.last_mut() {
+            Some(d) if d.0 == label => {
+                d.1.push(row);
+                d.2.push(i);
+            }
+            _ => days.push((label, vec![row], vec![i])),
+        }
+    }
+    days
+}
+
+/// A call tapped on a call's page (its day, its row): as the item it is.
+pub(crate) fn history_tapped(
+    win: &TalkWindow,
+    phone: &dyn AppPhone,
+    u: &mut Ui,
+    day: usize,
+    row: usize,
+) {
+    let days = &u.more.list.history_at;
+    if let Some(i) = days.get(day).and_then(|d| d.get(row)).copied() {
+        tapped(win, phone, u, i);
+    }
+}
+
 pub(crate) fn tapped(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, i: usize) {
     let tap = u
         .more
