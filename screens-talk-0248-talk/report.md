@@ -116,15 +116,15 @@ None.
 - `054.png` normal: Settings › Messages › Quick replies › Add (over the page)
   - Add: changed the page
 - `055.png` normal: Settings › Messages › Quick replies › On my way, (over the page)
-  - On my way,: opened a dialog
-- `056.png` normal: Settings › Messages › Quick replies › Move down (over the page)
+  - On my way,: changed the page
+- `056.png` normal: Settings › Messages › Quick replies › Running late, be there soon, (over the page)
+  - Running late, be there soon,: changed the page
+- `057.png` normal: Settings › Messages › Quick replies › Move down (over the page)
   - Move down: changed the page
-- `057.png` normal: Settings › Messages › Quick replies › Running late, be there soon, (over the page)
-  - Running late, be there soon,: opened a dialog
 - `058.png` normal: Settings › Messages › Quick replies › Move up (over the page)
   - Move up: changed the page
 - `059.png` normal: Settings › Messages › Quick replies › Sounds good, (over the page)
-  - Sounds good,: changed the page
+  - Sounds good,: opened a dialog
 - `060.png` normal: Settings › Messages › Quick replies › Thanks!, (over the page)
   - Thanks!,: changed the page
 - `061.png` normal: Settings › Messages › Archived conversations
