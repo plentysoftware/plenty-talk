@@ -2,7 +2,7 @@
 
 ## Problems
 
-- small-phone+large-text: Settings › Messages › Quick replies › Move down: seen, never walked (in sight at the page's end, held back: under On my way, (android.widget.Button, [32,684][704,837])) (picture 063.png) (shard 3)
+None.
 
 # Shard 1 of 3
 ## small-phone+large-text
@@ -322,63 +322,64 @@
 - `035.png` small-phone+large-text: Settings › Messages › Quick replies › Add (over the page)
   - Add: changed the page
 - `036.png` small-phone+large-text: Settings › Messages › Quick replies › On my way, (over the page)
-  - On my way,: opened a dialog
+  - On my way,: changed the page
 - `037.png` small-phone+large-text: Settings › Messages › Quick replies › Running late, be there soon, (over the page)
-  - Running late, be there soon,: opened a dialog
-- `038.png` small-phone+large-text: Settings › Messages › Quick replies › Move up (over the page)
+  - Running late, be there soon,: changed the page
+- `038.png` small-phone+large-text: Settings › Messages › Quick replies › Move down (over the page)
+  - Move down: changed the page
+- `039.png` small-phone+large-text: Settings › Messages › Quick replies › Move up (over the page)
   - Move up: changed the page
-- `039.png` small-phone+large-text: Settings › Messages › Quick replies › Sounds good, (over the page)
-  - Sounds good,: opened a dialog
-- `040.png` small-phone+large-text: Settings › Messages › Quick replies › Thanks!, (over the page)
-  - Thanks!,: opened a dialog
-- `041.png` small-phone+large-text: Settings › Messages › Archived conversations
+- `040.png` small-phone+large-text: Settings › Messages › Quick replies › Sounds good, (over the page)
+  - Sounds good,: changed the page
+- `041.png` small-phone+large-text: Settings › Messages › Quick replies › Thanks!, (over the page)
+  - Thanks!,: changed the page
+- `042.png` small-phone+large-text: Settings › Messages › Archived conversations
   - Archived conversations: opened Archived conversations
-- `042.png` small-phone+large-text: Settings › Messages › Keep chats archived (switched)
+- `043.png` small-phone+large-text: Settings › Messages › Keep chats archived (switched)
   - Keep chats archived: switched, then back
-- `043.png` small-phone+large-text: Settings › Messages › Use the recycle bin (switched)
+- `044.png` small-phone+large-text: Settings › Messages › Use the recycle bin (switched)
   - Use the recycle bin: switched, then back
-- `044.png` small-phone+large-text: Settings › Accounts
+- `045.png` small-phone+large-text: Settings › Accounts
   - Accounts: opened Accounts
-- `045.png` small-phone+large-text: Settings › Accounts › This phone, 0 shown (over the page)
+- `046.png` small-phone+large-text: Settings › Accounts › This phone, 0 shown (over the page)
   - This phone, 0 shown: changed the page
-- `046.png` small-phone+large-text: Settings › Accounts › This phone, Hidden (over the page)
+- `047.png` small-phone+large-text: Settings › Accounts › This phone, Hidden (over the page)
   - This phone, Hidden: changed the page
-- `047.png` small-phone+large-text: Settings › Accounts › New contacts go to, This phone (over the page)
+- `048.png` small-phone+large-text: Settings › Accounts › New contacts go to, This phone (over the page)
   - New contacts go to, This phone: opened a dialog
-- `048.png` small-phone+large-text: Settings › Make it yours
+- `049.png` small-phone+large-text: Settings › Make it yours
   - Make it yours: opened Make it yours
-- `049.png` small-phone+large-text: Settings › Make it yours › Theme, True black (over the page)
+- `050.png` small-phone+large-text: Settings › Make it yours › Theme, True black (over the page)
   - Theme, True black: opened a dialog
-- `050.png` small-phone+large-text: Settings › Make it yours › App colour (a list of 10)
+- `051.png` small-phone+large-text: Settings › Make it yours › App colour (a list of 10)
   - App colour: opened a list of 10 choices
-- `051.png` small-phone+large-text: Settings › Make it yours › Accent (a list of 10)
+- `052.png` small-phone+large-text: Settings › Make it yours › Accent (a list of 10)
   - Accent: opened a list of 10 choices
-- `052.png` small-phone+large-text: Settings › Make it yours › Same colours in every Plenty app (switched)
+- `053.png` small-phone+large-text: Settings › Make it yours › Same colours in every Plenty app (switched)
   - Same colours in every Plenty app: switched, then back
-- `053.png` small-phone+large-text: Settings › Make it yours › Style, Plenty (over the page)
+- `054.png` small-phone+large-text: Settings › Make it yours › Style, Plenty (over the page)
   - Style, Plenty: opened a dialog
-- `054.png` small-phone+large-text: Settings › Make it yours › Corners, Round (over the page)
+- `055.png` small-phone+large-text: Settings › Make it yours › Corners, Round (over the page)
   - Corners, Round: opened a dialog
-- `055.png` small-phone+large-text: Settings › Make it yours › Spacing, Normal (over the page)
+- `056.png` small-phone+large-text: Settings › Make it yours › Spacing, Normal (over the page)
   - Spacing, Normal: opened a dialog
-- `056.png` small-phone+large-text: Settings › Make it yours › Names under the tabs, Always (over the page)
+- `057.png` small-phone+large-text: Settings › Make it yours › Names under the tabs, Always (over the page)
   - Names under the tabs, Always: opened a dialog
-- `057.png` small-phone+large-text: Settings › Format
+- `058.png` small-phone+large-text: Settings › Format
   - Format: opened Format
-- `058.png` small-phone+large-text: Settings › Format › Date format, Region default: 25/12/2026 (a list of 9)
+- `059.png` small-phone+large-text: Settings › Format › Date format, Region default: 25/12/2026 (a list of 9)
   - Date format, Region default: 25/12/2026: opened a list of 9 choices
-- `059.png` small-phone+large-text: Settings › Format › Time format, Region default: 12-hour (over the page)
+- `060.png` small-phone+large-text: Settings › Format › Time format, Region default: 12-hour (over the page)
   - Time format, Region default: 12-hour: opened a dialog
-- `060.png` small-phone+large-text: Settings › About
+- `061.png` small-phone+large-text: Settings › About
   - About: opened About
-- `061.png` small-phone+large-text: Settings › About › App version, 0.24.8 (over the page)
+- `062.png` small-phone+large-text: Settings › About › App version, 0.24.8 (over the page)
   - App version, 0.24.8: changed the page
-- `062.png` small-phone+large-text: Settings › About › Core version, 0.34.6 (over the page)
+- `063.png` small-phone+large-text: Settings › About › Core version, 0.34.6 (over the page)
   - Core version, 0.34.6: changed the page
   - Made by, Plenty Software: opened another app or Android's own screen
   - What's new: opened another app or Android's own screen
   - Privacy: opened another app or Android's own screen
-  - PROBLEM: small-phone+large-text: Settings › Messages › Quick replies › Move down: seen, never walked (in sight at the page's end, held back: under On my way, (android.widget.Button, [32,684][704,837])) (picture 063.png)
 
 # Coverage
 
@@ -439,7 +440,7 @@ Every page walked (36): rows seen, walked, left on purpose:
 - small-phone+large-text: Settings › Your data › Transfer between devices: 6 seen, 4 walked, 2 left
 - small-phone+large-text: Settings › Tabs: 5 seen, 4 walked, 1 left
 - small-phone+large-text: Settings › Messages: 17 seen, 16 walked, 1 left
-- small-phone+large-text: Settings › Messages › Quick replies: 10 seen, 6 walked, 3 left
+- small-phone+large-text: Settings › Messages › Quick replies: 10 seen, 7 walked, 3 left
 - small-phone+large-text: Settings › Messages › Archived conversations: 1 seen, 0 walked, 1 left
 - small-phone+large-text: Settings › Accounts: 4 seen, 3 walked, 1 left
 - small-phone+large-text: Settings › Make it yours: 19 seen, 8 walked, 11 left
