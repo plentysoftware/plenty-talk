@@ -1,18 +1,16 @@
-# screens-talk-0247b-talk-tablet: failure
+# screens-talk-0247b-talk-tablet: success
 
-- commit: 9bec33d16030eedb767918af40514ac4e658f0f4
+- commit: 220b11b52e161affd87a058c73a5cb7b053700b4
 - ref: talk-0247b
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51723825965
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51736649773
 - pictures: in the run's downloads (14 days)
-- time: 2026-12-25T05:12:52Z
+- time: 2026-12-25T07:43:05Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
-> Task :app:mergeTalkDebugNativeLibs
-
 > Task :app:stripTalkDebugDebugSymbols
 Unable to strip the following libraries, packaging them as they are: libc++_shared.so, libplenty_talk.so. Run with --info option to learn more.
 
@@ -40,7 +38,7 @@ There are no .so files available to package in the APK for arm64-v8a.
 > Task :shell:syncDebugLibJars
 > Task :shell:bundleDebugAar
 > Task :shell:assembleDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798172746184.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798178953756.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/plenty-talk/plenty-talk/android/build/reports/problems/problems-report.html
 
@@ -50,7 +48,7 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 37s
+BUILD SUCCESSFUL in 47s
 172 actionable tasks: 172 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
 screenshots allowed (shared_prefs/Prefs.xml)
@@ -131,4 +129,6 @@ walk: tablet: Settings › Help › How do I keep my things safe?
 walk: tablet: Settings › Help › How do I get updates?
 walk: tablet: Settings › Help › More help on the web
 walk: tablet: Settings › Plenty Software
+looks at the screen: 1228; shard 2 of 2 walked 11 of the 22 top-level Settings rows it saw
+73 screenshots, 0 problems: out/report.md
 ```
