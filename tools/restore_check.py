@@ -391,6 +391,27 @@ if all(held.values()):
                 note(f"Messages after the new text: {[w for w, _ in conversation_rows(root)]}")
                 if "Unread" not in top:
                     problem(f"the new text's conversation is on top but not shown unread: {top!r}")
+                # the text's own notification drops down over the top of the list (its Reply and quick answers, where
+                # a tap would send one): it's pushed away first, and the row found again under it
+                def no_heads_up(r):
+                    return not any(n.get("package") == "com.android.systemui"
+                                   and (n.get("text") or n.get("content-desc") or "") in ("Reply", "Mark as read")
+                                   for n in r.iter("node"))
+
+                size = re.findall(r"\d+", shell("wm size"))
+                w_, h_ = (int(size[-2]), int(size[-1])) if len(size) >= 2 else (320, 640)
+                for _ in range(3):
+                    if no_heads_up(dump()):
+                        break
+                    shell(f"input swipe {w_ // 2} {h_ // 6} {w_ // 2} 0 200")
+                    time.sleep(2)
+                root = wait_for(lambda r: no_heads_up(r) and new_on_top(r), 30)
+                if root is None:
+                    shot("the notification stayed over Messages")
+                    problem("the new text's notification stayed over Messages for 30 s")
+                    root = dump()
+                rows_now = conversation_rows(root)
+                node = rows_now[0][1] if rows_now else node
                 tap(node)
                 time.sleep(3)
                 shell("input keyevent 4")
