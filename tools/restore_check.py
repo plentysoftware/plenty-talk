@@ -8,7 +8,9 @@
 4. within one round every contact, call and text is in Android's stores, each once, and the pin is kept;
 5. after another round, still each once;
 6. first open again (data cleared, roles back with the old apps): Start fresh's default-app step asks Android for the
-   phone role and then the texting role, and both are held once each question is answered yes.
+   phone role and then the texting role, and both are held once each question is answered yes;
+7. with Messages open, a text from the emulator's phone line to the older conversation puts that conversation at the
+   top, unread, with nothing else done, and opening it clears unread (Talk 0.24.7).
 
 Usage: restore_check.py <package> <join link> <sent.json> <out folder>. Screenshots and report.md go to the folder.
 Exits 1 with every problem listed.
@@ -326,6 +328,84 @@ if len(asked) < 2:
 if not all(held.values()):
     problem(f"after answering yes to every question, roles held: {held}")
 shot("after the default-app step")
+
+# 6. a text that arrives while Messages is open (Talk 0.24.7, Declan's Pixel 9a: the list stayed as it was, the
+# conversation neither at the top nor unread): the emulator's own phone line sends one to the older conversation, and
+# without anything else done the list puts it at the top, unread; opening it clears that.
+NEW_BODY = "Restore check: a new text"
+FROM = "0400700201"
+
+
+def conversation_rows(root):
+    """The conversation rows the restored texts (and the new one) make, top first: (words, node)."""
+    out = []
+    for words, n in named(root):
+        if any(b in words for b in (*bodies, NEW_BODY)) and n.get("bounds"):
+            y = int(re.findall(r"\d+", n.get("bounds"))[1])
+            out.append((y, words, n))
+    return [(w, n) for _, w, n in sorted(out, key=lambda r: r[0])]
+
+
+if all(held.values()):
+    shell(f"am start -n {ACTIVITY} >/dev/null 2>&1")
+    tab = None
+    for _ in range(10):
+        root = dump()
+        # the tab at the foot, not the page's own title
+        tabs = [n for w, n in named(root) if w == "Messages"]
+        tab = tabs[-1] if tabs else None
+        if tab is not None:
+            break
+        # any step Start fresh still shows after the roles
+        step = find(root, lambda w: w in ("Not now", "Skip", "Got it", "Done", "Continue", "Next"))
+        if step is not None:
+            tap(step)
+        time.sleep(3)
+    if tab is None:
+        shot("no Messages tab")
+        problem("after Start fresh, the Messages tab didn't show")
+    else:
+        tap(tab)
+        root = wait_for(lambda r: conversation_rows(r), 30)
+        if root is None:
+            shot("Messages without the restored texts")
+            problem("Messages didn't list the restored conversations")
+        else:
+            note(f"Messages before the new text: {[w for w, _ in conversation_rows(root)]}")
+            adb("emu", "sms", "send", FROM, NEW_BODY)
+            note(f"the emulator's phone line sent {NEW_BODY!r} from {FROM}")
+
+            def new_on_top(r):
+                rows_ = conversation_rows(r)
+                return bool(rows_) and NEW_BODY in rows_[0][0]
+
+            root = wait_for(new_on_top, 30)
+            if root is None:
+                shot("Messages after the new text")
+                kept = sum(1 for r in rows("content://sms", "body") if r.get("body") == NEW_BODY)
+                problem(f"the new text's conversation didn't come to the top of Messages within 30 s while the "
+                        f"list was open (kept in Android's store: {kept}): {[w for w, _ in conversation_rows(dump())]}")
+            else:
+                top, node = conversation_rows(root)[0]
+                shot("Messages with the new text on top")
+                note(f"Messages after the new text: {[w for w, _ in conversation_rows(root)]}")
+                if "Unread" not in top:
+                    problem(f"the new text's conversation is on top but not shown unread: {top!r}")
+                tap(node)
+                time.sleep(3)
+                shell("input keyevent 4")
+                root = wait_for(new_on_top, 15)
+                if root is None:
+                    shot("Messages after opening the new text")
+                    problem("after opening the new text's conversation and going back, it wasn't on top")
+                else:
+                    top = conversation_rows(root)[0][0]
+                    shot("Messages after opening the new text")
+                    note(f"after opening it: {top!r}")
+                    if "Unread" in top:
+                        problem(f"opening the new text's conversation didn't clear unread: {top!r}")
+else:
+    problem("the text-arrives check couldn't run: the roles weren't held")
 
 with open(os.path.join(OUT, "report.md"), "w") as f:
     f.write("# Fresh-install restore check\n\n")
