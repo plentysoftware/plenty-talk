@@ -1815,7 +1815,11 @@ mod tests {
             .map(|c| c.0)
             .collect();
         assert_eq!(ways, [1, 2], "out, then missed, as HistoryList draws them");
-        assert_eq!(p.items[1].call.as_ref().map(|c| c.2.as_str()), Some(""), "no length");
+        assert_eq!(
+            p.items[1].call.as_ref().map(|c| c.2.as_str()),
+            Some(""),
+            "no length"
+        );
     }
 
     #[test]

@@ -649,7 +649,7 @@ export component TalkWindow inherits PlentyWindow {
                 }
                 if root.empty-line == "" && root.tab-kind == 0: ListView {
                     vertical-stretch: 1;
-                    changed viewport-y => { root.tab-scrolled = -self.viewport-y; }
+                    changed content-y => { root.tab-scrolled = -self.content-y; }
                     init => { root.tab-scrolled = 0px; }
                     for c[i] in root.calls: VerticalLayout {
                         // the letter or day above its rows, at the page padding like the rows' cards
@@ -676,7 +676,7 @@ export component TalkWindow inherits PlentyWindow {
                 }
                 if root.empty-line == "" && root.tab-kind == 1: ListView {
                     vertical-stretch: 1;
-                    changed viewport-y => { root.tab-scrolled = -self.viewport-y; }
+                    changed content-y => { root.tab-scrolled = -self.content-y; }
                     init => { root.tab-scrolled = 0px; }
                     for m[i] in root.conversations: PeopleRow {
                         initial: m.initial; colour: m.colour; ink: m.ink;
@@ -694,7 +694,7 @@ export component TalkWindow inherits PlentyWindow {
                 }
                 if root.empty-line == "" && root.tab-kind == 2: ListView {
                     vertical-stretch: 1;
-                    changed viewport-y => { root.tab-scrolled = -self.viewport-y; }
+                    changed content-y => { root.tab-scrolled = -self.content-y; }
                     init => { root.tab-scrolled = 0px; }
                     for p[i] in root.contacts: VerticalLayout {
                         // the letter or day above its rows, at the page padding like the rows' cards
