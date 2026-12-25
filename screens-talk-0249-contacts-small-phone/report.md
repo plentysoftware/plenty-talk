@@ -1,0 +1,168 @@
+# Screens check: org.plentysoftware.contacts.debug
+
+## Problems
+
+- shard 1 of 2 didn't finish (no exit.txt: its job was stopped or its emulator never started)
+- small-phone: small-phone: Settings › Contacts › Emergency contacts: Your phone's emergency information: its last line is one word alone ('information'); keep the last two words together (plenty_ui::words::no_lone_word) or reword it (picture 025.png) (shard 2)
+- small-phone: small-phone: Settings › Contacts › Birthdays in Plenty Calendar (over the page): Birthdays in Plenty Calendar: its last line is one word alone ('Calendar'); keep the last two words together (plenty_ui::words::no_lone_word) or reword it (picture 028.png) (shard 2)
+- small-phone: small-phone: Settings › Contacts › Birthdays in Plenty Calendar (over the page): Get Plenty Calendar: its last line is one word alone ('Calendar'); keep the last two words together (plenty_ui::words::no_lone_word) or reword it (picture 029.png) (shard 2)
+- Settings › Plenty Connect: walked by no shard (the shards saw different Settings rows)
+- Settings › Your data: walked by no shard (the shards saw different Settings rows)
+- Settings › Backups: walked by no shard (the shards saw different Settings rows)
+- Settings › Recycle bin: walked by no shard (the shards saw different Settings rows)
+- Settings › Accounts: walked by no shard (the shards saw different Settings rows)
+- Settings › Accessibility: walked by no shard (the shards saw different Settings rows)
+- Settings › Format: walked by no shard (the shards saw different Settings rows)
+- Settings › Privacy and security: walked by no shard (the shards saw different Settings rows)
+- Settings › Help: walked by no shard (the shards saw different Settings rows)
+
+# Shard 2 of 2
+## small-phone
+
+- `001.png` small-phone: first open 1
+- `002.png` small-phone: first open 2
+- `003.png` small-phone: Join Plenty Connect
+- `004.png` small-phone: Join Plenty Connect › why the camera
+  - (Android asked for the camera: Don't allow)
+- `005.png` small-phone: Join Plenty Connect, the camera refused or none
+  - Join Plenty Connect: Scan and Paste together; backed out to Plenty Connect
+- `006.png` small-phone: main screen
+- `007.png` small-phone: Settings
+  - (shard 2 of 2: walks Other ways to sync, Contacts, Blocking and scams, Notifications, Permissions, Make it yours, Language and region, About, Plenty Software of Settings' 18 rows)
+- `008.png` small-phone: Settings › Other ways to sync
+  - Other ways to sync: opened Other ways to sync
+- `009.png` small-phone: Settings › Other ways to sync › Sync with another device, Off
+  - Sync with another device, Off: opened Sync with another device
+- `010.png` small-phone: Settings › Other ways to sync › Sync with another device, Off › Pair a device
+  - Pair a device: opened Pair a device
+- `011.png` small-phone: Settings › Other ways to sync › Sync through a folder, Off
+  - Sync through a folder, Off: opened Sync through a folder
+  - Choose folder, None: opened another app or Android's own screen
+- `012.png` small-phone: Settings › Other ways to sync › Sync through a folder, Off › Lock the sync files, With the backup password (over the page)
+  - Lock the sync files, With the backup password: opened a dialog
+- `013.png` small-phone: Settings › Contacts
+  - Contacts: opened Contacts
+- `014.png` small-phone: Settings › Contacts › Tapping a contact, Opens their page (over the page)
+  - Tapping a contact, Opens their page: opened a dialog
+- `015.png` small-phone: Settings › Contacts › Use nickname first (switched)
+  - Use nickname first: switched, then back
+- `016.png` small-phone: Settings › Contacts › Name to show, First name (over the page)
+  - Name to show, First name: opened a dialog
+  - Import contacts from a file: opened another app or Android's own screen
+- `017.png` small-phone: Settings › Contacts › Merge duplicate contacts (switched)
+  - Merge duplicate contacts: switched, then back
+- `018.png` small-phone: Settings › Contacts › Show private contacts (switched)
+  - Show private contacts: switched, then back
+- `019.png` small-phone: Settings › Contacts › Start names with surname (switched)
+  - Start names with surname: switched, then back
+- `020.png` small-phone: Settings › Contacts › Format phone numbers (switched)
+  - Format phone numbers: switched, then back
+- `021.png` small-phone: Settings › Contacts › Only contacts with numbers (switched)
+  - Only contacts with numbers: switched, then back
+- `022.png` small-phone: Settings › Contacts › Show contact photos (switched)
+  - Show contact photos: switched, then back
+- `023.png` small-phone: Settings › Contacts › Show numbers in the list (switched)
+  - Show numbers in the list: switched, then back
+- `024.png` small-phone: Settings › Contacts › Emergency contacts
+  - PROBLEM: small-phone: small-phone: Settings › Contacts › Emergency contacts: Your phone's emergency information: its last line is one word alone ('information'); keep the last two words together (plenty_ui::words::no_lone_word) or reword it (picture 025.png)
+  - Emergency contacts: opened Emergency contacts
+  - Your phone's emergency information: opened another app or Android's own screen
+- `026.png` small-phone: Settings › Contacts › People to check in on
+  - People to check in on: opened People to check in on
+- `027.png` small-phone: Settings › Contacts › Birthdays in Plenty Calendar (over the page)
+  - PROBLEM: small-phone: small-phone: Settings › Contacts › Birthdays in Plenty Calendar (over the page): Birthdays in Plenty Calendar: its last line is one word alone ('Calendar'); keep the last two words together (plenty_ui::words::no_lone_word) or reword it (picture 028.png)
+  - PROBLEM: small-phone: small-phone: Settings › Contacts › Birthdays in Plenty Calendar (over the page): Get Plenty Calendar: its last line is one word alone ('Calendar'); keep the last two words together (plenty_ui::words::no_lone_word) or reword it (picture 029.png)
+  - Birthdays in Plenty Calendar: opened a dialog
+- `030.png` small-phone: Settings › Contacts › Find duplicates
+  - Find duplicates: opened Find duplicates
+- `031.png` small-phone: Settings › Blocking and scams
+  - Blocking and scams: opened Blocking and scams
+- `032.png` small-phone: Settings › Blocking and scams › Blocked numbers
+  - Blocked numbers: opened Blocked numbers
+  - Import blocked numbers: opened another app or Android's own screen
+- `033.png` small-phone: Settings › Blocking and scams › Block numbers not in contacts (switched)
+  - Block numbers not in contacts: switched, then back
+- `034.png` small-phone: Settings › Blocking and scams › Block hidden numbers (switched)
+  - Block hidden numbers: switched, then back
+- `035.png` small-phone: Settings › Notifications
+  - Notifications: opened Notifications
+  - Notification settings: opened another app or Android's own screen
+- `036.png` small-phone: Settings › Permissions
+  - Permissions: opened Permissions
+  - Contacts, Not allowed: opened another app or Android's own screen
+  - Notifications, Allowed: opened another app or Android's own screen
+  - App permissions: opened another app or Android's own screen
+- `037.png` small-phone: Settings › Make it yours
+  - Make it yours: opened Make it yours
+- `038.png` small-phone: Settings › Make it yours › Theme, True black (over the page)
+  - Theme, True black: opened a dialog
+- `039.png` small-phone: Settings › Make it yours › App colour (a list of 10)
+  - App colour: opened a list of 10 choices
+- `040.png` small-phone: Settings › Make it yours › Accent (a list of 10)
+  - Accent: opened a list of 10 choices
+- `041.png` small-phone: Settings › Make it yours › Same colours in every Plenty app (switched)
+  - Same colours in every Plenty app: switched, then back
+- `042.png` small-phone: Settings › Make it yours › Style, Plenty (over the page)
+  - Style, Plenty: opened a dialog
+- `043.png` small-phone: Settings › Make it yours › Corners, Round (over the page)
+  - Corners, Round: opened a dialog
+- `044.png` small-phone: Settings › Make it yours › Spacing, Normal (over the page)
+  - Spacing, Normal: opened a dialog
+- `045.png` small-phone: Settings › Language and region
+  - Language and region: opened Language and region
+- `046.png` small-phone: Settings › Language and region › Language, English (over the page)
+  - Language, English: opened a dialog
+- `047.png` small-phone: Settings › Language and region › Region, As the phone: Australia (a list of 9)
+  - Region, As the phone: Australia: opened a list of 9 choices
+- `048.png` small-phone: Settings › About
+  - About: opened About
+- `049.png` small-phone: Settings › About › App version, 0.24.9 (over the page)
+  - App version, 0.24.9: changed the page
+- `050.png` small-phone: Settings › About › Core version, 0.34.8 (over the page)
+  - Core version, 0.34.8: changed the page
+  - Made by, Plenty Software: opened another app or Android's own screen
+  - What's new: opened another app or Android's own screen
+  - Privacy: opened another app or Android's own screen
+  - Plenty Software: opened another app or Android's own screen
+  - Back from Sync with another device: Sync with another device › Other ways to sync › Settings › Contacts, then out of the app
+
+# Coverage
+
+18 top-level Settings rows, walked by 2 shards:
+
+- Plenty Connect: shard none
+- Other ways to sync: shard 2
+- Your data: shard none
+- Backups: shard none
+- Recycle bin: shard none
+- Contacts: shard 2
+- Blocking and scams: shard 2
+- Accounts: shard none
+- Notifications: shard 2
+- Permissions: shard 2
+- Make it yours: shard 2
+- Accessibility: shard none
+- Language and region: shard 2
+- Format: shard none
+- Privacy and security: shard none
+- Help: shard none
+- About: shard 2
+- Plenty Software: shard 2
+
+Every page walked (15): rows seen, walked, left on purpose:
+
+- small-phone: Settings: 9 seen, 9 walked, 0 left
+- small-phone: Settings › Other ways to sync: 3 seen, 2 walked, 1 left
+- small-phone: Settings › Other ways to sync › Sync with another device, Off: 2 seen, 1 walked, 1 left
+- small-phone: Settings › Other ways to sync › Sync through a folder, Off: 3 seen, 2 walked, 1 left
+- small-phone: Settings › Contacts: 16 seen, 15 walked, 1 left
+- small-phone: Settings › Contacts › Emergency contacts: 2 seen, 1 walked, 1 left
+- small-phone: Settings › Contacts › People to check in on: 1 seen, 0 walked, 1 left
+- small-phone: Settings › Contacts › Find duplicates: 1 seen, 0 walked, 1 left
+- small-phone: Settings › Blocking and scams: 5 seen, 4 walked, 1 left
+- small-phone: Settings › Blocking and scams › Blocked numbers: 1 seen, 0 walked, 1 left
+- small-phone: Settings › Notifications: 2 seen, 1 walked, 1 left
+- small-phone: Settings › Permissions: 4 seen, 3 walked, 1 left
+- small-phone: Settings › Make it yours: 18 seen, 7 walked, 11 left
+- small-phone: Settings › Language and region: 12 seen, 2 walked, 10 left
+- small-phone: Settings › About: 8 seen, 5 walked, 3 left
