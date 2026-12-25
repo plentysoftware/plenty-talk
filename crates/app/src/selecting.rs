@@ -185,7 +185,8 @@ pub(crate) fn draw_bar(win: &TalkWindow, phone: &dyn AppPhone, u: &Ui) {
     }
     let total = shown(u, win, u.sel_tab).len();
     let rows = chosen(u, win);
-    win.set_select_count(fill("talk_selected_count", &[&rows.len().to_string()]).into());
+    let n = talk_logic::bulk::count(rows.len());
+    win.set_select_count(fill("talk_selected_count", &[&n]).into());
     win.set_select_all_chosen(total > 0 && rows.len() == total);
     let (icons, more) = split(u, phone, &rows);
     win.set_select_actions(model(icons));
@@ -284,7 +285,8 @@ pub(crate) fn act(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, id: &str, 
         .find(|a| a.id == id);
     if let Some(a) = found.filter(|a| asks_first(a, rows.len()) && !sure) {
         u.more.confirm = Some(format!("select:{}", a.id));
-        win.set_confirm_title(fill("talk_delete_several", &[&rows.len().to_string()]).into());
+        let n = talk_logic::bulk::count(rows.len());
+        win.set_confirm_title(fill("talk_delete_several", &[&n]).into());
         win.set_confirm_body(
             w(if u.k.on("use_recycle_bin") {
                 "talk_delete_several_bin"

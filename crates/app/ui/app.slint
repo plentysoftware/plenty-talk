@@ -1118,7 +1118,7 @@ export component TalkWindow inherits PlentyWindow {
         Text { text: root.confirm-body; color: PlentyTheme.text; wrap: word-wrap; }
     }
 
-    if root.screen == 11: VerticalLayout {
+    if root.screen == 11: list-page := VerticalLayout {
         x: root.beside ? root.list-width + 1px : 0px;
         width: root.beside ? root.width - root.list-width - 1px : root.width;
         // the call band at the very top (DB-02); beside the tabs, its colour carried across the top
@@ -1190,7 +1190,13 @@ export component TalkWindow inherits PlentyWindow {
             }
             // the rows in grouped cards, as the contact page's (0.24.8, Declan: "it just doesn't fit the vibe" under a
             // call's card): each heading's rows in one rounded card, a thin line between them, the gap between groups
-            for it[i] in root.list-items: VerticalLayout {
+            for it[i] in root.list-items: item-row := VerticalLayout {
+                // how many buttons the row has, and whether they fit side by side inside the card (Screens, large
+                // text: Quick replies' Move up · Move down · Remove ran past the card into the next row); the page's
+                // own width, so the answer never depends on the buttons
+                property <int> buttons: (it.a1 != "" ? 1 : 0) + (it.a2 != "" ? 1 : 0) + (it.a3 != "" ? 1 : 0);
+                property <bool> stacked: self.buttons > 1
+                    && list-page.width - 4 * PlentyTheme.page-pad < self.buttons * 96px + (self.buttons - 1) * PlentyTheme.gap-small;
                 padding-left: PlentyTheme.page-pad;
                 padding-right: PlentyTheme.page-pad;
                 if it.head != "": HorizontalLayout {
@@ -1200,7 +1206,8 @@ export component TalkWindow inherits PlentyWindow {
                 }
                 if it.head == "" && it.first && i == 0: Rectangle { height: PlentyTheme.gap-small; }
                 Rectangle {
-                    min-height: 56px;
+                    // as tall as what's in it, never less than 56px (the line between rows never sets the height)
+                    height: max(56px, body.preferred-height);
                     background: row-ta.pressed ? PlentyTheme.card.mix(PlentyTheme.text, 0.88) : PlentyTheme.card;
                     border-top-left-radius: it.first ? PlentyTheme.card-corner : 0px;
                     border-top-right-radius: it.first ? PlentyTheme.card-corner : 0px;
@@ -1210,7 +1217,7 @@ export component TalkWindow inherits PlentyWindow {
                     accessible-label: it.title + ", " + it.line + (it.note != "" ? ", " + it.note : "");
                     accessible-action-default => { root.list-tapped(i); }
                     row-ta := TouchArea { clicked => { root.list-tapped(i); } }
-                    VerticalLayout {
+                    body := VerticalLayout {
                         padding-left: PlentyTheme.page-pad;
                         padding-right: PlentyTheme.page-pad;
                         padding-top: 8px;
@@ -1230,12 +1237,27 @@ export component TalkWindow inherits PlentyWindow {
                             }
                         }
                         // each button only when it has words (a quick reply at the top has no Move up)
-                        if it.a1 != "" || it.a2 != "" || it.a3 != "": HorizontalLayout {
+                        if !item-row.stacked && (it.a1 != "" || it.a2 != "" || it.a3 != ""): HorizontalLayout {
                             alignment: end;
                             spacing: PlentyTheme.gap-small;
                             if it.a1 != "": Button { label: it.a1; tonal: !(it.danger-last && it.a2 == "" && it.a3 == ""); danger: it.danger-last && it.a2 == "" && it.a3 == ""; clicked => { root.list-act(i, 0); } }
                             if it.a2 != "": Button { label: it.a2; tonal: it.a3 != "" || !it.danger-last; danger: it.danger-last && it.a3 == ""; clicked => { root.list-act(i, 1); } }
                             if it.a3 != "": Button { label: it.a3; danger: it.danger-last; tonal: !it.danger-last; clicked => { root.list-act(i, 2); } }
+                        }
+                        // too narrow for them side by side: the last (Remove, Delete) on a line of its own under the rest
+                        if item-row.stacked: VerticalLayout {
+                            spacing: PlentyTheme.gap-small;
+                            HorizontalLayout {
+                                alignment: end;
+                                spacing: PlentyTheme.gap-small;
+                                if it.a1 != "" && (it.a2 != "" || it.a3 != ""): Button { label: it.a1; tonal: true; clicked => { root.list-act(i, 0); } }
+                                if it.a2 != "" && it.a3 != "": Button { label: it.a2; tonal: true; clicked => { root.list-act(i, 1); } }
+                            }
+                            HorizontalLayout {
+                                alignment: end;
+                                if it.a3 != "": Button { label: it.a3; danger: it.danger-last; tonal: !it.danger-last; clicked => { root.list-act(i, 2); } }
+                                if it.a3 == "" && it.a2 != "": Button { label: it.a2; danger: it.danger-last; tonal: !it.danger-last; clicked => { root.list-act(i, 1); } }
+                            }
                         }
                         if it.a4 != "": HorizontalLayout {
                             alignment: end;
