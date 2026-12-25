@@ -4,8 +4,6 @@
 
 - shard 2 of 2 didn't finish (no exit.txt: its job was stopped or its emulator never started)
 - small-phone: small-phone: Settings › Contacts › Emergency contacts: Your phone's emergency information: its last line is one word alone ('information'); keep the last two words together (plenty_ui::words::no_lone_word) or reword it (picture 052.png) (shard 2)
-- small-phone: small-phone: Settings › Contacts › Birthdays in Plenty Calendar (over the page): Birthdays in Plenty Calendar: its last line is one word alone ('Calendar'); keep the last two words together (plenty_ui::words::no_lone_word) or reword it (picture 055.png) (shard 2)
-- small-phone: small-phone: Settings › Contacts › Birthdays in Plenty Calendar (over the page): Get Plenty Calendar: its last line is one word alone ('Calendar'); keep the last two words together (plenty_ui::words::no_lone_word) or reword it (picture 056.png) (shard 2)
 - Settings › Other ways to sync: walked by no shard (the shards saw different Settings rows)
 - Settings › Recycle bin: walked by no shard (the shards saw different Settings rows)
 - Settings › Tabs: walked by no shard (the shards saw different Settings rows)
@@ -240,13 +238,6 @@
   - Show numbers in the list: switched, then back
 - `051.png` small-phone: Settings › Contacts › Emergency contacts
   - PROBLEM: small-phone: small-phone: Settings › Contacts › Emergency contacts: Your phone's emergency information: its last line is one word alone ('information'); keep the last two words together (plenty_ui::words::no_lone_word) or reword it (picture 052.png)
-  - Emergency contacts: opened Emergency contacts
-  - Your phone's emergency information: opened another app or Android's own screen
-- `053.png` small-phone: Settings › Contacts › People to check in on
-  - People to check in on: opened People to check in on
-- `054.png` small-phone: Settings › Contacts › Birthdays in Plenty Calendar (over the page)
-  - PROBLEM: small-phone: small-phone: Settings › Contacts › Birthdays in Plenty Calendar (over the page): Birthdays in Plenty Calendar: its last line is one word alone ('Calendar'); keep the last two words together (plenty_ui::words::no_lone_word) or reword it (picture 055.png)
-  - PROBLEM: small-phone: small-phone: Settings › Contacts › Birthdays in Plenty Calendar (over the page): Get Plenty Calendar: its last line is one word alone ('Calendar'); keep the last two words together (plenty_ui::words::no_lone_word) or reword it (picture 056.png)
 
 # Coverage
 
