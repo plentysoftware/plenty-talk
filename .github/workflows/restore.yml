@@ -23,7 +23,7 @@ permissions:
   contents: write
 jobs:
   restore:
-    uses: plentysoftware/plenty-core/.github/workflows/app-restore.yml@1fec6ea2ec924ad1e9c68ab39e1d43fd2163abc7 # the app's plenty-core commit
+    uses: plentysoftware/plenty-core/.github/workflows/app-restore.yml@897338469844ad6e4aec28a5024a4e03057631d9 # the app's plenty-core commit
     with:
       package: org.plentysoftware.talk.debug
       seed: tools/restore-seed.mjs

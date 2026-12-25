@@ -705,6 +705,10 @@ const WORDS: &[(&str, &str)] = &[
     ("talk_scam_card_line", "Don't share codes or send money to anyone who texts from this number."),
     // 0.24.9: Share on a contact's card (Plenty Core 0.34.7's share menu)
     ("talk_share_person", "Share %1$s"),
+    // 0.24.9, the new look: the dial pad's empty number field (handover page 73)
+    ("talk_dial_hint", "Enter a number"),
+    ("talk_dial_top_hint", "Type a number, or letters of a name"),
+    ("talk_dial_more", "%1$s more \u{b7} keep typing"),
 ];
 
 /// Whether the apps have a word of their own for `key`.

@@ -61,23 +61,19 @@ pub(crate) fn plan(phone: &dyn AppPhone, u: &Ui) {
     phone.plan_texts(&texts);
 }
 
-thread_local! {
-    /// The screenshot notice is open.
-    static NOTICE_OPEN: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
-}
-
-/// A screenshot was tried (Plenty Core 0.34.7): while screenshots are blocked, the notice says why, with Keep
-/// screenshots blocked (also Back), Turn screenshots on, and Do not show again under them.
+/// A screenshot was tried (Plenty Core 0.34.7 and 0.34.8): while screenshots are blocked, the notice says why, with
+/// Keep screenshots blocked (also Back), Allow screenshot once, Turn screenshots on, and Do not show again under them.
+/// Allow screenshot once takes that one screenshot and changes nothing else.
 pub(crate) fn screenshot_tried(win: &TalkWindow, _phone: &dyn AppPhone, u: &mut Ui) {
-    // never a second notice over the first: Plenty Core 0.34.7 answers the one it replaces as Cancel, which is Turn
-    // screenshots on (fixed in Core 0.34.8)
-    if NOTICE_OPEN.with(std::cell::Cell::get) || !talk_logic::pages::screenshot_notice(&u.k) {
+    if !talk_logic::pages::screenshot_notice(&u.k) {
         return;
     }
-    NOTICE_OPEN.with(|n| n.set(true));
     crate::open_screenshot_notice(win, |a| {
-        NOTICE_OPEN.with(|n| n.set(false));
         with_app(move |win, phone, u| {
+            if a.once {
+                phone.screenshot_once(u.f.name());
+                return;
+            }
             let hide = talk_logic::pages::keep_screenshot_answer(&mut u.k, a);
             crate::save(phone, u);
             phone.secure_screen(hide);

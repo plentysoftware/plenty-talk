@@ -1,4 +1,4 @@
-**Plenty Talk, Phone, Messages and Contacts 0.24.9 (beta): onto Plenty Core 0.34.7**
+**Plenty Talk, Phone, Messages and Contacts 0.24.9 (beta): the new look begins**
 
 All four apps update together, in place. Your contacts, calls and texts stay where they always were, in Android's own lists.
 
@@ -7,11 +7,14 @@ All four apps update together, in place. Your contacts, calls and texts stay whe
 
 **New**
 - **Share on a contact's card:** Share with a QR code, or Share somewhere else (the contact as a card file). Call, Text, Email and Share sit under the name.
-- **When a screenshot is blocked, the app says why,** with Keep screenshots blocked, Turn screenshots on, and Do not show again.
+- **When a screenshot is blocked, the app says why,** with Keep screenshots blocked, Allow screenshot once, Turn screenshots on, and Do not show again.
+- **A new dial pad:** bigger round keys, the number just above them, the people it matches above that, and Call at the bottom in reach of your thumb.
+- **A contact's QR code carries the app's own logo** in the middle, and still scans.
 - **Joining Plenty Connect says how far it's got:** "1,240 of 5,120 brought in".
 - **Quick replies scroll sideways** in a strip, so they never run off the screen at large text sizes.
 
 **Changed**
 - Deleting thousands at once (contacts, calls, conversations) uses Plenty Core's shared way of doing it: the message updates as it goes and ends with how many went.
 - Back always goes back up the pages you came through, never round in a loop (Plenty Core's page stack). "It's been a while" and scheduled texts set their reminders through Plenty Core too.
-- Built with Rust 1.101.0, pinned, so every build is the same.
+- Rounder corners, fainter lines between rows, menus and dialogs all one width, and the roomier share menu.
+- Built with Rust 1.101.0, pinned, so every build is the same. Built on Plenty Core 0.34.8.

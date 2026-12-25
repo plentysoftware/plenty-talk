@@ -609,6 +609,11 @@ impl AppPhone for Android {
     fn screenshot_tried(&self) -> bool {
         plenty_shell::files::screenshot_tried(self.0)
     }
+    fn screenshot_once(&self, app: &str) {
+        if plenty_shell::files::screenshot_once(self.0, app).is_err() {
+            self.log("screenshot: once couldn't be taken");
+        }
+    }
     fn ask_fingerprint(&self, then: Box<dyn FnOnce(bool) + Send>) {
         let title = w("plenty_app_lock");
         let cancel = w("cancel");

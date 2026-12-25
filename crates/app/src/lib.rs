@@ -349,6 +349,8 @@ pub trait AppPhone {
     fn screenshot_tried(&self) -> bool {
         false
     }
+    /// Allow screenshot once (Plenty Core 0.34.8): takes the one screenshot and saves it with the phone's.
+    fn screenshot_once(&self, _app: &str) {}
     /// Android's fingerprint prompt for App lock; `then` hears whether it opened.
     fn ask_fingerprint(&self, then: Box<dyn FnOnce(bool) + Send>) {
         then(false);
@@ -1586,6 +1588,16 @@ fn person_line(u: &Ui, number: &str, title: &str) -> (String, slint::Color, slin
     )
 }
 
+/// The app's own launcher picture, for the QR code's middle (Plenty Core 0.34.8; one for each of the four faces).
+fn logo(f: Flavour) -> &'static [u8] {
+    match f {
+        Flavour::Talk => include_bytes!("../ui/logos/talk.svg"),
+        Flavour::Phone => include_bytes!("../ui/logos/phone.svg"),
+        Flavour::Messages => include_bytes!("../ui/logos/messages.svg"),
+        Flavour::Contacts => include_bytes!("../ui/logos/contacts.svg"),
+    }
+}
+
 /// One of Plenty Core's icon files by name (`call`, `message`, `person`…), as the shortcuts draw them.
 pub(crate) fn icon(name: &str) -> slint::Image {
     slint::Image::load_from_svg_data(plenty_ui::icons::svg(name).unwrap_or_default())
@@ -2447,20 +2459,23 @@ fn show_dialpad(win: &TalkWindow, u: &Ui) {
                 .find(|p| talk::numbers::dial_match(&u.dial, &name, &p.value).is_some())
             {
                 let colour = u.colour_of(c);
-                matches.push(MatchLine {
-                    title: name.clone().into(),
+                matches.push(DialMatch {
+                    name: name.clone().into(),
                     number: p.value.clone().into(),
                     initial: plenty_ui::people::initial(&name).into(),
                     colour: col(colour),
                     ink: col(plenty_ui::people::ink(colour)),
+                    spoken: format!("{name}, {}", p.value).into(),
+                    ..DialMatch::default()
                 });
             }
         }
     }
     let more = matches.len().saturating_sub(3);
     matches.truncate(3);
+    // "2 more · keep typing", never a bare "+2" (handover page 73)
     win.set_dial_more(if more > 0 {
-        format!("+{more}").into()
+        fill("talk_dial_more", &[&talk_logic::bulk::count(more)]).into()
     } else {
         SharedString::new()
     });
@@ -4257,6 +4272,8 @@ pub fn run(win: &TalkWindow, phone: Rc<dyn AppPhone>, opened: Option<String>) {
         (TalkWindow::set_w_call, "talk_call"),
         (TalkWindow::set_w_text, "talk_text"),
         (TalkWindow::set_w_dialpad, "talk_dialpad"),
+        (TalkWindow::set_w_dial_hint, "talk_dial_hint"),
+        (TalkWindow::set_w_dial_top_hint, "talk_dial_top_hint"),
         (TalkWindow::set_w_needs_you, "talk_needs_you"),
         (TalkWindow::set_w_pin, "talk_pin"),
         (TalkWindow::set_w_answer, "talk_answer"),
@@ -4384,6 +4401,10 @@ pub fn run(win: &TalkWindow, phone: Rc<dyn AppPhone>, opened: Option<String>) {
         );
         if let Ok(mut s) = u.try_borrow_mut() {
             people::start(win, phone.as_ref(), &mut s);
+        }
+        // the QR code carries the app's own logo (Plenty Core 0.34.8)
+        if let Ok(s) = u.try_borrow() {
+            set_qr_logo(win, logo(s.f), s.f.name());
         }
         // the screenshot notice (Plenty Core 0.34.7): a screenshot tried while they're blocked says why
         phone.watch_screenshots();

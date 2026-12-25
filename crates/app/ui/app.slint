@@ -5,11 +5,11 @@
 // they don't have. Made only of plenty-ui pieces (plenty.slint and people.slint).
 import { PlentyTheme, PlentyWindow, FirstOpen, Point, TopBar, BottomBar, Tab, Card, Row, Button, MainAction, IconButton, Chip, EmptyScreen, SectionTitle, SettingsPage, SettingsList, SettingsSectionData, SettingsRowData, Dialog, Message, NeedsYou, NeedRow, TextBox, WarningCard } from "@plenty/plenty.slint";
 import { FormScreen, RecycleBin, BinItem, SwatchPicker, SwitchRow, ColourPicker, Choice, QrCode, LockScreen, JoinScreen } from "@plenty/plenty.slint";
-import { PlentyJoin, HelpScreen, HelpItem, FeedbackScreen, PlentyAskHost, PlentyQrHost, ContactActions } from "@plenty/plenty.slint";
+import { PlentyJoin, HelpScreen, HelpItem, FeedbackScreen, PlentyAskHost, PlentyQrHost, ContactActions, DayPill } from "@plenty/plenty.slint";
 import { BarKind, TopAction, SelectBar, MenuItem, GroupedItem, MenuPlace, PlentyMenuHost, PlentyBackdrop, PlentyChooseHost, PlentyChooseKind, PlentyChooseRow } from "@plenty/plenty.slint";
-import { Person, PinnedPeople, PinnedPerson, PeopleRow, RoundCallButton, CallGrid, CallKey, CallCard, CallScreen, CallBar, DialKeys, HeaderCard, HeaderShortcut } from "@plenty/people.slint";
+import { Person, PinnedPeople, PinnedPerson, PeopleRow, RoundCallButton, CallGrid, CallKey, CallCard, CallScreen, CallBar, DialPad, DialMatch, HeaderCard, HeaderShortcut } from "@plenty/people.slint";
 import { ListView, ScrollView } from "std-widgets.slint";
-export { TopAction, BarKind, MenuItem, GroupedItem, MenuPlace, PlentyMenuHost, PlentyBackdrop, PlentyChooseHost, PlentyChooseKind, PlentyChooseRow, BinItem, PlentyTheme, PlentyJoin, PlentyAskHost, PlentyQrHost, HelpItem, SettingsSectionData, SettingsRowData, Point, Tab, NeedRow, PinnedPerson, CallKey, HeaderShortcut }
+export { TopAction, BarKind, MenuItem, GroupedItem, MenuPlace, PlentyMenuHost, PlentyBackdrop, PlentyChooseHost, PlentyChooseKind, PlentyChooseRow, BinItem, PlentyTheme, PlentyJoin, PlentyAskHost, PlentyQrHost, HelpItem, SettingsSectionData, SettingsRowData, Point, Tab, NeedRow, PinnedPerson, CallKey, HeaderShortcut, DialMatch }
 
 // A line in Calls: who, how many, the direction and time, the call note, the scam label.
 export struct CallLine { selected: bool, title: string, line: string, note: string, warning: string, initial: string, colour: color, ink: color, spoken: string, missed: bool, head: string }
@@ -29,7 +29,6 @@ export struct EditLine { key: string, label: string, value: string, kind: string
 
 export struct ItemLine { title: string, line: string, note: string, initial: string, colour: color, ink: color, person: bool, head: string, unread: bool, a1: string, a2: string, a3: string, a4: string, danger-last: bool, danger: bool, first: bool, last: bool }
 
-export struct MatchLine { title: string, number: string, initial: string, colour: color, ink: color }
 
 export component TalkWindow inherits PlentyWindow {
     title: root.app-name;
@@ -149,7 +148,9 @@ export component TalkWindow inherits PlentyWindow {
     in property <string> dial-number;
     in property <bool> dial-hidden;
     in property <string> dial-dots;
-    in property <[MatchLine]> dial-matches;
+    in property <[DialMatch]> dial-matches;
+    in property <string> w-dial-hint;
+    in property <string> w-dial-top-hint;
     in property <string> dial-more;
     callback dial-key(string);
     callback dial-held(string);
@@ -719,56 +720,29 @@ export component TalkWindow inherits PlentyWindow {
             background: root.bar-muted ? PlentyTheme.call-muted : PlentyTheme.call;
         }
         TopBar { title: root.w-dialpad; back: true; go-back => { root.sub-back(); } }
-        ScrollView {
-            vertical-stretch: 1;
-            VerticalLayout {
-                padding: 12px;
-                spacing: 8px;
-                alignment: end;
-                for m[i] in root.dial-matches: Card {
-                    TouchArea { clicked => { root.dial-match(i); } }
-                    accessible-role: button;
-                    accessible-label: m.title + ", " + m.number;
-                    // a screen reader's double tap picks it, as a tap does (it was a button that couldn't be pressed)
-                    accessible-action-default => { root.dial-match(i); }
-                    HorizontalLayout {
-                        padding: 10px;
-                        spacing: 12px;
-                        Person { initial: m.initial; colour: m.colour; ink: m.ink; size: 40px; }
-                        VerticalLayout {
-                            alignment: center;
-                            Text { text: m.title; color: PlentyTheme.text; font-size: 1rem; accessible-role: none; }
-                            Text { text: m.number; color: PlentyTheme.quiet; font-size: 0.857rem; accessible-role: none; }
-                        }
-                    }
-                }
-                if root.dial-more != "": Text { text: root.dial-more; color: PlentyTheme.quiet; horizontal-alignment: center; }
-            }
+        // Core 0.34.8's DialPad (handover page 73): the matches above the number field, the number above the 72px keys,
+        // Call at the foot; hidden numbers as dots, one a digit
+        if root.dial-number == "": HorizontalLayout {
+            padding-left: PlentyTheme.page-pad;
+            padding-right: PlentyTheme.page-pad;
+            padding-top: PlentyTheme.gap;
+            Text { text: root.w-dial-top-hint; color: PlentyTheme.quiet; horizontal-alignment: center; wrap: word-wrap; }
         }
-        HorizontalLayout {
-            padding-left: 16px;
-            padding-right: 8px;
-            Text {
-                // hidden numbers as dots, one a digit, as a PIN shows (0.24.8, the look audit: nothing showed at all)
-                text: root.dial-hidden ? root.dial-dots : root.dial-number;
-                color: PlentyTheme.text;
-                font-size: 2.143rem;
-                horizontal-alignment: center;
-                horizontal-stretch: 1;
-                overflow: elide;
-                accessible-role: text;
-                accessible-label: root.dial-number;
-            }
-            if root.dial-number != "": Rectangle {
-                width: PlentyTheme.touch;
-                IconButton { icon: @image-url("../../../plenty-core/crates/plenty-ui/ui/icons/backspace.svg"); label: root.w-back; tint: PlentyTheme.text; clicked => { root.dial-delete(); } }
-            }
-        }
-        DialKeys { voicemail-spoken: root.w-dial-one; pressed(d) => { root.dial-key(d); } held(d) => { root.dial-held(d); } }
-        HorizontalLayout {
-            alignment: center;
-            padding: 16px;
-            RoundCallButton { icon: @image-url("../../../plenty-core/crates/plenty-ui/ui/icons/call.svg"); label: root.w-call; kind: "answer"; clicked => { root.dial-call(); } }
+        Rectangle { vertical-stretch: 1; }
+        if root.dial-more != "": Text { text: root.dial-more; color: PlentyTheme.quiet; horizontal-alignment: center; }
+        DialPad {
+            number: root.dial-hidden ? root.dial-dots : root.dial-number;
+            hint: root.w-dial-hint;
+            matches: root.dial-matches;
+            call-label: root.w-call;
+            backspace-label: root.w-back;
+            voicemail-spoken: root.w-dial-one;
+            pressed(d) => { root.dial-key(d); }
+            held(d) => { root.dial-held(d); }
+            backspace() => { root.dial-delete(); }
+            cleared() => { root.dial-clear(); }
+            call() => { root.dial-call(); }
+            match-chosen(i) => { root.dial-match(i); }
         }
     }
 
@@ -835,12 +809,13 @@ export component TalkWindow inherits PlentyWindow {
                 padding-left: 12px;
                 padding-right: 12px;
                 padding-top: 4px;
-                if b.head != "": Text { text: b.head; color: PlentyTheme.quiet; font-size: 0.857rem; horizontal-alignment: center; }
+                // day headings as centred pills; a bubble at most 75% of the page wide (handover page 56)
+                if b.head != "": DayPill { label: b.head; }
                 HorizontalLayout {
                     alignment: b.mine ? end : start;
                     Rectangle {
-                        max-width: 300px;
-                        border-radius: 18px;
+                        max-width: max(220px, (root.beside ? root.width - root.list-width : root.width) * 0.75);
+                        border-radius: PlentyTheme.bubble-corner;
                         background: b.mine ? PlentyTheme.bar : root.person-colour.darker(0.5);
                         // a scheduled text: dimmed until it goes
                         opacity: b.scheduled ? 0.55 : 1;
@@ -970,7 +945,7 @@ export component TalkWindow inherits PlentyWindow {
                             }
                         }
                         // a thin line between rows, 16 px in from each side (the look book's rows in a card)
-                        if !d.last: Rectangle { x: 16px; y: parent.height - 1px; width: parent.width - 32px; height: 1px; background: PlentyTheme.quiet.with-alpha(0.25); }
+                        if !d.last: Rectangle { x: 16px; y: parent.height - 1px; width: parent.width - 32px; height: 1px; background: PlentyTheme.line; }
                     }
                 }
             }
@@ -981,7 +956,7 @@ export component TalkWindow inherits PlentyWindow {
     if root.beside || (root.screen == 3 && root.wide): Rectangle {
         x: root.list-width;
         width: 1px;
-        background: PlentyTheme.quiet.with-alpha(0.3);
+        background: PlentyTheme.line;
     }
 
     // Core's one call screen (TALK-09): ringing and on a call, round keys, End call and Decline in the hang-up colour
@@ -1272,7 +1247,7 @@ export component TalkWindow inherits PlentyWindow {
                         }
                     }
                     // a thin line between rows, 16 px in from each side (the look book's rows in a card)
-                    if !it.last: Rectangle { x: 16px; y: parent.height - 1px; width: parent.width - 32px; height: 1px; background: PlentyTheme.quiet.with-alpha(0.25); }
+                    if !it.last: Rectangle { x: 16px; y: parent.height - 1px; width: parent.width - 32px; height: 1px; background: PlentyTheme.line; }
                 }
             }
             // inside the page's margins (Declan, 25 Dec: the hint on a call's page touched the screen's edge)

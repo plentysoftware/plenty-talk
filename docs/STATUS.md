@@ -28,6 +28,13 @@ Bundle 2 of the work plan after the redesign. Step 1 is everything Core 0.34.7's
 - **Sideways strips:** quick replies scroll sideways; long texts elide at large text (never a message bubble).
 - Not relevant to Talk: `plenty-clip` (Talk has no scrolling popup of its own; its dialogs are Core's `Dialog`).
 
+Step 2, onto Core 0.34.8 (`8973384`, core-0348), the new look: Core's "What each app must do" for 0.34.8, and the first of the handover's pages.
+- **Allow screenshot once:** the notice's answer with `once` calls `plenty_shell::files::screenshot_once` with the app's name and changes nothing else. Talk's own guard against a second notice is gone (Core 0.34.8 gives a replaced dialog its safe choice).
+- **The QR code's logo:** `set_qr_logo` with each face's own launcher picture (`crates/app/ui/logos/`) at start.
+- **Lines and corners:** Talk's own row lines and the two-column line are `PlentyTheme.line`; bubbles `bubble-corner`; Talk's own cards already used `card-corner`.
+- **The dial pad page** is Core's `DialPad` (page 73): the hint "Type a number, or letters of a name", matches above the number field (`DialMatch`), the field just above the 72 px keys, Call at the foot; "2 more · keep typing", never "+2". The keypad on a call is Core's `CallScreen` (64 px keys) already.
+- Icons: Talk has no icon files of its own (everything is Core's), so nothing to drop. No own `plenty_notification` drawable: the shared bell is used.
+
 ## 0.24.8 (released 26 Dec 2026 as `v0.24.8`: branch `talk-0248` from `main` 6328bc8, on Plenty Core 0.34.6; Core 0.34.7 and 0.34.8 go into 0.24.9)
 3a check (cc8c283, made-up data): Add all of 2,100 contacts in about 23 s and Select all › Delete of 2,101 in about 44 s, no "isn't responding"; the Voicemail page and the conversation with a made-up carrier notice. Runs on 1677766: Build 51794334822, Restore 51794334803, Screens 51795482533; Household 51777786185 on a17cd4f.
 
