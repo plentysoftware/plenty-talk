@@ -1,10 +1,10 @@
 # screens-talk-0248-contacts-small-phone+large-text: success
 
-- commit: a17cd4fdb4d28787e4d0aff76064fea0e6ebe91e
+- commit: 1677766438e5b6c801b310356e1cc2c911683b91
 - ref: talk-0248
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51777782974
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51795482533
 - pictures: in the run's downloads (14 days)
-- time: 2026-12-25T13:26:30Z
+- time: 2026-12-25T15:50:56Z
 
 ## Errors
 ```
@@ -67,7 +67,7 @@ There are no .so files available to package in the APK for arm64-v8a.
 > Task :shell:syncDebugLibJars
 > Task :shell:bundleDebugAar
 > Task :shell:assembleDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798198669087.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798207088603.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/plenty-talk/plenty-talk/android/build/reports/problems/problems-report.html
 
@@ -77,7 +77,7 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 45s
+BUILD SUCCESSFUL in 31s
 172 actionable tasks: 172 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
 screenshots allowed (shared_prefs/Prefs.xml)
@@ -129,6 +129,6 @@ walk: small-phone+large-text: Settings › Privacy and security
 walk: small-phone+large-text: Settings › Privacy and security › App lock, Off
 walk: small-phone+large-text: Settings › Privacy and security › Hide from screenshots
 walk: small-phone+large-text: Settings › Plenty Software
-looks at the screen: 1052; shard 3 of 3 walked 6 of the 18 top-level Settings rows it saw
+looks at the screen: 1056; shard 3 of 3 walked 6 of the 18 top-level Settings rows it saw
 46 screenshots, 0 problems: out/report.md
 ```
