@@ -2,18 +2,193 @@
 
 ## Problems
 
-- shard 1 of 2 didn't finish (no exit.txt: its job was stopped or its emulator never started)
-- Settings › Plenty Connect: walked by no shard (the shards saw different Settings rows)
-- Settings › Your data: walked by no shard (the shards saw different Settings rows)
-- Settings › Recycle bin: walked by no shard (the shards saw different Settings rows)
-- Settings › Calls and dialpad: walked by no shard (the shards saw different Settings rows)
-- Settings › Contacts: walked by no shard (the shards saw different Settings rows)
-- Settings › Accounts: walked by no shard (the shards saw different Settings rows)
-- Settings › Permissions: walked by no shard (the shards saw different Settings rows)
-- Settings › Accessibility: walked by no shard (the shards saw different Settings rows)
-- Settings › Format: walked by no shard (the shards saw different Settings rows)
-- Settings › Help: walked by no shard (the shards saw different Settings rows)
-- Settings › Plenty Software: walked by no shard (the shards saw different Settings rows)
+None.
+
+# Shard 1 of 2
+## normal
+
+- `001.png` normal: first open 1
+- `002.png` normal: first open 2
+- `003.png` normal: first open 3
+- `004.png` normal: Join Plenty Connect
+- `005.png` normal: Join Plenty Connect › why the camera
+  - (Android asked for the camera: Don't allow)
+- `006.png` normal: Join Plenty Connect, the camera refused or none
+  - Join Plenty Connect: Scan and Paste together; backed out to Plenty Connect
+- `007.png` normal: main screen
+- `008.png` normal: Settings
+  - (shard 1 of 2: walks Plenty Connect, Your data, Recycle bin, Calls and dialpad, Contacts, Accounts, Permissions, Accessibility, Format, Help, Plenty Software of Settings' 21 rows)
+- `009.png` normal: Settings › Plenty Connect
+  - Plenty Connect: opened Plenty Connect
+- `010.png` normal: Settings › Plenty Connect › Join Plenty Connect
+  - Join Plenty Connect: opened Join Plenty Connect (walked on its own above), then back
+- `011.png` normal: Settings › Your data
+  - Your data: opened Your data
+- `012.png` normal: Settings › Your data › Choose what to export (over the page)
+  - Choose what to export: changed the page
+  - Choose what to import: opened another app or Android's own screen
+- `013.png` normal: Settings › Your data › Transfer between devices
+  - Transfer between devices: opened Move your data
+  - Save to a folder: opened another app or Android's own screen
+  - Share: opened another app or Android's own screen
+- `014.png` normal: Settings › Your data › Transfer between devices › Send to a device nearby (over the page)
+  - Send to a device nearby: opened a dialog
+  - From a file: opened another app or Android's own screen
+- `015.png` normal: Settings › Your data › What's stored (over the page)
+  - What's stored: opened a dialog
+- `016.png` normal: Settings › Recycle bin
+  - Recycle bin: opened Recycle bin
+  - Use the recycle bin: already the chosen one: tapped again, nothing to change
+- `017.png` normal: Settings › Calls and dialpad
+  - Calls and dialpad: opened Calls and dialpad
+- `018.png` normal: Settings › Calls and dialpad › Show "Needs you" (switched)
+  - Show "Needs you": switched, then back
+- `019.png` normal: Settings › Calls and dialpad › Group calls from the same person (switched)
+  - Group calls from the same person: switched, then back
+- `020.png` normal: Settings › Calls and dialpad › Ask before calling (switched)
+  - Ask before calling: switched, then back
+- `021.png` normal: Settings › Calls and dialpad › Turn the screen off at your ear (switched)
+  - Turn the screen off at your ear: switched, then back
+- `022.png` normal: Settings › Calls and dialpad › Tap to answer (switched)
+  - Tap to answer: switched, then back
+- `023.png` normal: Settings › Calls and dialpad › Incoming calls full screen (switched)
+  - Incoming calls full screen: switched, then back
+- `024.png` normal: Settings › Calls and dialpad › Speed dial
+  - Speed dial: opened Speed dial
+- `025.png` normal: Settings › Calls and dialpad › Speed dial › Set (over the page)
+  - Set: changed the page
+- `026.png` normal: Settings › Calls and dialpad › Speed dial › 2, Not set
+  - 2, Not set: opened Speed dial 2
+- `027.png` normal: Settings › Calls and dialpad › Speed dial › 3, Not set
+  - 3, Not set: opened Speed dial 3
+- `028.png` normal: Settings › Calls and dialpad › Speed dial › 4, Not set
+  - 4, Not set: opened Speed dial 4
+- `029.png` normal: Settings › Calls and dialpad › Speed dial › 5, Not set
+  - 5, Not set: opened Speed dial 5
+- `030.png` normal: Settings › Calls and dialpad › Speed dial › 6, Not set
+  - 6, Not set: opened Speed dial 6
+- `031.png` normal: Settings › Calls and dialpad › Speed dial › 7, Not set
+  - 7, Not set: opened Speed dial 7
+- `032.png` normal: Settings › Calls and dialpad › Speed dial › 8, Not set
+  - 8, Not set: opened Speed dial 8
+- `033.png` normal: Settings › Calls and dialpad › Speed dial › 9, Not set
+  - 9, Not set: opened Speed dial 9
+- `034.png` normal: Settings › Calls and dialpad › Open the dialpad when the app opens (switched)
+  - Open the dialpad when the app opens: switched, then back
+- `035.png` normal: Settings › Calls and dialpad › Hide dialpad numbers (switched)
+  - Hide dialpad numbers: switched, then back
+- `036.png` normal: Settings › Calls and dialpad › Vibrate on key press (switched)
+  - Vibrate on key press: switched, then back
+- `037.png` normal: Settings › Calls and dialpad › Key tones (switched)
+  - Key tones: switched, then back
+- `038.png` normal: Settings › Contacts
+  - Contacts: opened Contacts
+- `039.png` normal: Settings › Contacts › Tapping a contact, Opens their page (over the page)
+  - Tapping a contact, Opens their page: opened a dialog
+- `040.png` normal: Settings › Contacts › Use nickname first (switched)
+  - Use nickname first: switched, then back
+- `041.png` normal: Settings › Contacts › Name to show, First name (over the page)
+  - Name to show, First name: opened a dialog
+  - Import contacts from a file: opened another app or Android's own screen
+- `042.png` normal: Settings › Contacts › Merge duplicate contacts (switched)
+  - Merge duplicate contacts: switched, then back
+- `043.png` normal: Settings › Contacts › Show private contacts (switched)
+  - Show private contacts: switched, then back
+- `044.png` normal: Settings › Contacts › Start names with surname (switched)
+  - Start names with surname: switched, then back
+- `045.png` normal: Settings › Contacts › Format phone numbers (switched)
+  - Format phone numbers: switched, then back
+- `046.png` normal: Settings › Contacts › Only contacts with numbers (switched)
+  - Only contacts with numbers: switched, then back
+- `047.png` normal: Settings › Contacts › Show contact photos (switched)
+  - Show contact photos: switched, then back
+- `048.png` normal: Settings › Contacts › Show numbers in the list (switched)
+  - Show numbers in the list: switched, then back
+- `049.png` normal: Settings › Contacts › Emergency contacts
+  - Emergency contacts: opened Emergency contacts
+  - Your phone's emergency information: opened another app or Android's own screen
+- `050.png` normal: Settings › Contacts › People to check in on
+  - People to check in on: opened People to check in on
+- `051.png` normal: Settings › Contacts › Birthdays in Plenty Calendar (over the page)
+  - Birthdays in Plenty Calendar: opened a dialog
+- `052.png` normal: Settings › Contacts › Find duplicates
+  - Find duplicates: opened Find duplicates
+- `053.png` normal: Settings › Accounts
+  - Accounts: opened Accounts
+- `054.png` normal: Settings › Accounts › This phone, 0 shown (over the page)
+  - This phone, 0 shown: changed the page
+- `055.png` normal: Settings › Accounts › This phone, Hidden (over the page)
+  - This phone, Hidden: changed the page
+- `056.png` normal: Settings › Accounts › New contacts go to, This phone (over the page)
+  - New contacts go to, This phone: opened a dialog
+- `057.png` normal: Settings › Permissions
+  - Permissions: opened Permissions
+  - Contacts, Not allowed: opened another app or Android's own screen
+  - Phone, Not allowed: opened another app or Android's own screen
+  - Notifications, Allowed: opened another app or Android's own screen
+  - Nearby devices, Not allowed: opened another app or Android's own screen
+  - App permissions: opened another app or Android's own screen
+- `058.png` normal: Settings › Accessibility
+  - Accessibility: opened Accessibility
+- `059.png` normal: Settings › Accessibility › Text size, Normal (over the page)
+  - Text size, Normal: opened a dialog
+- `060.png` normal: Settings › Accessibility › Bold text. Heavier letters everywhere, easier to read. (switched)
+  - Bold text. Heavier letters everywhere, easier to read.: switched, then back
+- `061.png` normal: Settings › Accessibility › Bold text (switched)
+  - Bold text: switched, then back
+- `062.png` normal: Settings › Accessibility › High contrast (switched)
+  - High contrast: switched, then back
+- `063.png` normal: Settings › Accessibility › Easier reading spacing. More space between letters and lines. Can help with dyslexia. (switched)
+  - Easier reading spacing. More space between letters and lines. Can help with dyslexia.: switched, then back
+- `064.png` normal: Settings › Accessibility › Easier reading spacing (switched)
+  - Easier reading spacing: switched, then back
+- `065.png` normal: Settings › Accessibility › Show ticks on switches (switched)
+  - Show ticks on switches: switched, then back
+- `066.png` normal: Settings › Accessibility › Bigger buttons. Every button, tab and row at least finger-sized. (switched)
+  - Bigger buttons. Every button, tab and row at least finger-sized.: switched, then back
+- `067.png` normal: Settings › Accessibility › Bigger buttons (switched)
+  - Bigger buttons: switched, then back
+- `068.png` normal: Settings › Accessibility › No swiping. Nothing happens by swiping; use the buttons instead. (switched)
+  - No swiping. Nothing happens by swiping; use the buttons instead.: switched, then back
+- `069.png` normal: Settings › Accessibility › No swiping (switched)
+  - No swiping: switched, then back
+- `070.png` normal: Settings › Accessibility › Less motion (switched)
+  - Less motion: switched, then back
+- `071.png` normal: Settings › Accessibility › Messages stay longer. Short messages at the bottom of the screen stay longer. (switched)
+  - Messages stay longer. Short messages at the bottom of the screen stay longer.: switched, then back
+- `072.png` normal: Settings › Accessibility › Messages stay longer (switched)
+  - Messages stay longer: switched, then back
+  - Phone's accessibility settings: opened another app or Android's own screen
+- `073.png` normal: Settings › Format
+  - Format: opened Format
+- `074.png` normal: Settings › Format › Date format, Region default: 25/12/2026 (a list of 9)
+  - Date format, Region default: 25/12/2026: opened a list of 9 choices
+- `075.png` normal: Settings › Format › Time format, Region default: 12-hour (over the page)
+  - Time format, Region default: 12-hour: opened a dialog
+- `076.png` normal: Settings › Help
+  - Help: opened Help
+- `077.png` normal: Settings › Help › How do I make Talk my phone and texting app? (over the page)
+  - How do I make Talk my phone and texting app?: changed the page
+- `078.png` normal: Settings › Help › Where are my calls, texts and contacts? (over the page)
+  - Where are my calls, texts and contacts?: changed the page
+- `079.png` normal: Settings › Help › How does the scam check work? (over the page)
+  - How does the scam check work?: changed the page
+- `080.png` normal: Settings › Help › Why can't I play my voicemail here? (over the page)
+  - Why can't I play my voicemail here?: changed the page
+  - More help on the web: opened another app or Android's own screen
+- `081.png` normal: Settings › Help › Is it really free? What's the catch? (over the page)
+  - Is it really free? What's the catch?: changed the page
+- `082.png` normal: Settings › Help › Do I need a server or an account? (over the page)
+  - Do I need a server or an account?: changed the page
+- `083.png` normal: Settings › Help › How do I keep my things safe? (over the page)
+  - How do I keep my things safe?: changed the page
+- `084.png` normal: Settings › Help › How do I get updates? (over the page)
+  - How do I get updates?: changed the page
+  - Plenty Software: opened another app or Android's own screen
+
+### normal: choices already chosen, tapped again (1)
+
+- normal: Settings › Recycle bin › Use the recycle bin
 
 # Shard 2 of 2
 ## normal
@@ -124,31 +299,46 @@
 
 21 top-level Settings rows, walked by 2 shards:
 
-- Plenty Connect: shard none
+- Plenty Connect: shard 1
 - Other ways to sync: shard 2
-- Your data: shard none
+- Your data: shard 1
 - Backups: shard 2
-- Recycle bin: shard none
+- Recycle bin: shard 1
 - Tabs: shard 2
-- Calls and dialpad: shard none
+- Calls and dialpad: shard 1
 - Voicemail: shard 2
-- Contacts: shard none
+- Contacts: shard 1
 - Blocking and scams: shard 2
-- Accounts: shard none
+- Accounts: shard 1
 - Notifications: shard 2
-- Permissions: shard none
+- Permissions: shard 1
 - Make it yours: shard 2
-- Accessibility: shard none
+- Accessibility: shard 1
 - Language and region: shard 2
-- Format: shard none
+- Format: shard 1
 - Privacy and security: shard 2
-- Help: shard none
+- Help: shard 1
 - About: shard 2
-- Plenty Software: shard none
+- Plenty Software: shard 1
 
-Every page walked (15): rows seen, walked, left on purpose:
+Every page walked (30): rows seen, walked, left on purpose:
 
-- normal: Settings: 10 seen, 10 walked, 0 left
+- normal: Settings: 23 seen, 21 walked, 2 left
+- normal: Settings › Plenty Connect: 2 seen, 1 walked, 1 left
+- normal: Settings › Your data: 6 seen, 4 walked, 2 left
+- normal: Settings › Your data › Transfer between devices: 6 seen, 4 walked, 2 left
+- normal: Settings › Recycle bin: 3 seen, 1 walked, 2 left
+- normal: Settings › Calls and dialpad: 14 seen, 11 walked, 3 left
+- normal: Settings › Calls and dialpad › Speed dial: 10 seen, 9 walked, 1 left
+- normal: Settings › Contacts: 16 seen, 15 walked, 1 left
+- normal: Settings › Contacts › Emergency contacts: 2 seen, 1 walked, 1 left
+- normal: Settings › Contacts › People to check in on: 1 seen, 0 walked, 1 left
+- normal: Settings › Contacts › Find duplicates: 1 seen, 0 walked, 1 left
+- normal: Settings › Accounts: 4 seen, 3 walked, 1 left
+- normal: Settings › Permissions: 7 seen, 5 walked, 2 left
+- normal: Settings › Accessibility: 16 seen, 15 walked, 1 left
+- normal: Settings › Format: 12 seen, 2 walked, 10 left
+- normal: Settings › Help: 11 seen, 9 walked, 2 left
 - normal: Settings › Other ways to sync: 3 seen, 2 walked, 1 left
 - normal: Settings › Other ways to sync › Sync with another device, Off: 2 seen, 1 walked, 1 left
 - normal: Settings › Other ways to sync › Sync through a folder, Off: 3 seen, 2 walked, 1 left
