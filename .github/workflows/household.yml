@@ -258,7 +258,7 @@ jobs:
                 [ -f "$f" ] && cp "$f" "shots/$pre$(basename "$f")"
               done
             done
-            python3 plenty-core/tools/screens-merge.py "$dir" 4 "$dir/report.md" || { echo "::error::Household's $pass walk didn't pass (see the report)"; failed=1; }
+            python3 plenty-core/tools/screens-merge.py "$dir" 5 "$dir/report.md" || { echo "::error::Household's $pass walk didn't pass (see the report)"; failed=1; }
           done
           for k in 1 2 3 4 5; do
             log="shards/household-$k-text/out/build.log"
