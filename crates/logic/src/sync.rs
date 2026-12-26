@@ -1076,7 +1076,7 @@ fn write_back_counting(
                         let mut ops = rows::update_ops(&raw, &c, groups);
                         // a contact linked before 0.25.0 takes the mark now, so it's found again from here on
                         if marked.is_none() {
-                            ops.push(rows::mark_op(Some(&raw), shared));
+                            ops.push(rows::mark_op(Some(raw.as_str()), shared));
                         }
                         let ok = s.batch(&ops).is_some();
                         if let (true, Some(l)) = (ok, here_now.as_ref()) {
@@ -1715,7 +1715,7 @@ pub fn write_back_all_for(k: &mut Kept, s: &dyn Stores, android: bool) -> usize 
                 .filter(|ch| !matches!(ch, Incoming::Write { shared, local: None, .. } if gone.contains(shared)))
                 .collect()
         };
-        let changes = if android && c == records::CONTACTS {
+        let changes = if android && *c == records::CONTACTS {
             let _ = tidy_marked(s, &ids);
             unlink_moved(&mut ids, &here, changes, &|l| is_private(k, l))
         } else {

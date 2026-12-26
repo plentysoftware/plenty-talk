@@ -1392,8 +1392,7 @@ fn write_contacts_now(p: &ShellPhone) -> String {
         talk_logic::pages::contacts_added(added)
     } else {
         let app = flavour(p).name();
-        talk_logic::sync::waiting_words_for(after, app, allowed(p)[0])
-            .unwrap_or_default()
+        talk_logic::sync::waiting_words_for(after, app, allowed(p)[0]).unwrap_or_default()
     }
 }
 

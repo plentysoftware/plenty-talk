@@ -240,7 +240,8 @@ mod tests {
             );
         }
         let ids: Vec<String> = entries(&k, 9500).into_iter().map(|e| e.id).collect();
-        assert_eq!(forget_all(&k, &ids[..4], &mut |_| {}), 4);
+        let first = ids.get(..4).unwrap();
+        assert_eq!(forget_all(&k, first, &mut |_| {}), 4);
         let left = entries(&k, 9500);
         assert_eq!(left.len(), 6);
         assert!(left.iter().all(|e| e.data == json!({"body": "Hi"})));
