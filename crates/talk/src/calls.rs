@@ -312,7 +312,8 @@ mod tests {
                 r(&i.to_string(), &number, "Sam", call_type::OUTGOING, at, 9)
             })
             .collect();
-        calls.push(r("m", "0491 000000", "Sam", call_type::MISSED, now - 5000, 9));
+        let missed_at = now - 5000;
+        calls.push(r("m", "0491 000000", "Sam", call_type::MISSED, missed_at, 9));
         let lines = group(&calls, false);
         let started = std::time::Instant::now();
         // the outgoing call since takes the missed call away
