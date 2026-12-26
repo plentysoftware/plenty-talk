@@ -726,26 +726,22 @@ fn seed(phone: &dyn AppPhone, u: &mut Ui, sizes: &str) {
     ));
 }
 
-/// Screens' lived-in pictures (0.25.0, for the website and F-Droid): a debug build opened at "seed:lived" is given a
-/// dozen made-up people with names, their calls and their texts, past first open, so the pictures show a phone in
+/// Screens' lived-in pictures (0.25.0, for the website and F-Droid): a debug build opened at "seed:lived" is given
+/// eight made-up people with names, their calls and their texts, past first open, so the pictures show a phone in
 /// use. Public pictures show names, never phone numbers (Declan, 26 Dec 2026), so every call and text is with someone
-/// saved; the numbers are ACMA's made-up mobile numbers (0491 57x xxx), shown only where a screen must show one.
+/// saved; the numbers are ACMA's made-up mobile numbers (0491 570 xxx), shown only where a screen must show one.
 pub const SEED_LIVED: &str = "lived";
 
 /// The lived-in pictures' people: given name, family name, their number, pinned.
-const LIVED_PEOPLE: [(&str, &str, &str, bool); 12] = [
+const LIVED_PEOPLE: [(&str, &str, &str, bool); 8] = [
     ("Mia", "Thompson", "0491570110", true),
     ("Oliver", "Nguyen", "0491570156", true),
     ("Charlotte", "Wilson", "0491570157", false),
     ("Jack", "Patel", "0491570158", false),
     ("Amelia", "Brown", "0491570159", false),
     ("Noah", "Kelly", "0491570006", false),
-    ("Isla", "Martin", "0491570313", false),
-    ("Leo", "Rossi", "0491570737", false),
-    ("Grace", "Walker", "0491571266", true),
-    ("Henry", "Chen", "0491571491", false),
-    ("Ruby", "Fraser", "0491571804", false),
-    ("Lucas", "Singh", "0491572549", false),
+    ("Grace", "Walker", "0491570313", true),
+    ("Henry", "Chen", "0491570737", false),
 ];
 
 /// The lived-in pictures' texts, newest first: whose (a place in [`LIVED_PEOPLE`]), sent by this phone, the words,
@@ -756,35 +752,35 @@ const LIVED_TEXTS: [(usize, bool, &str, i64); 16] = [
     (0, false, "Are we still on for lunch on Saturday?", 9),
     (1, false, "Running 10 minutes late, sorry", 38),
     (1, true, "No worries, I'll grab us a table", 41),
-    (8, true, "On my way home now", 95),
-    (8, false, "Dinner's ready in 20 minutes", 102),
+    (6, true, "On my way home now", 95),
+    (6, false, "Dinner's ready in 20 minutes", 102),
     (2, false, "Can you send me the weekend photos?", 180),
     (3, false, "Thanks so much, it was a great day", 320),
     (3, true, "Happy birthday! Have a lovely day", 330),
     (4, false, "The plumber is coming on Tuesday", 610),
     (5, false, "Training has moved to 5 pm this week", 1440),
-    (9, false, "Did you get the tickets?", 1500),
-    (9, true, "Got them, row F", 1510),
-    (6, false, "Thanks for the recipe!", 2900),
-    (10, false, "See you at the markets on Sunday", 4300),
+    (7, false, "Did you get the tickets?", 1500),
+    (7, true, "Got them, row F", 1510),
+    (5, false, "Thanks for the recipe!", 2900),
+    (2, false, "See you at the markets on Sunday", 4300),
 ];
 
 /// The lived-in pictures' calls, newest first: whose, the kind (Android's: 1 incoming, 2 outgoing, 3 missed), how
 /// long in seconds, and how many minutes ago.
 const LIVED_CALLS: [(usize, i64, i64, i64); 14] = [
-    (8, 1, 312, 25),
+    (6, 1, 312, 25),
     (1, 3, 0, 52),
     (0, 2, 145, 130),
     (3, 1, 780, 260),
     (4, 2, 64, 400),
     (2, 3, 0, 700),
-    (7, 1, 1220, 1380),
+    (4, 1, 1220, 1380),
     (0, 1, 95, 1460),
     (5, 2, 33, 1900),
-    (9, 1, 410, 2600),
-    (11, 2, 205, 3100),
-    (6, 3, 0, 3900),
-    (10, 1, 56, 4500),
+    (7, 1, 410, 2600),
+    (3, 2, 205, 3100),
+    (5, 3, 0, 3900),
+    (2, 1, 56, 4500),
     (1, 2, 600, 5800),
 ];
 

@@ -167,7 +167,7 @@ jobs:
             bash tools/screens_seed.sh org.plentysoftware.${{ matrix.app }}.debug
             bash tools/screens_names.sh org.plentysoftware.${{ matrix.app }}.debug 300 100 80 || { echo "the app's log:"; adb logcat -d | grep -E " plenty |AndroidRuntime|am_anr" | tail -60; adb logcat -d -b crash | tail -40; exit 1; }
 
-  # Lived-in pictures (0.25.0, for the website and F-Droid): a dozen made-up people with names, their calls and their
+  # Lived-in pictures (0.25.0, for the website and F-Droid): eight made-up people with names, their calls and their
   # texts, then each tab pictured as on a phone in use (tools/screens_lived.py). Public pictures show names, never
   # phone numbers, not even made-up ones (Declan, 26 Dec 2026; the Carry list's row 93): a picture whose screen shows
   # one is held back and fails the check. Published as "<base>-<app>-lived".

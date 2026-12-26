@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """
-Screens' lived-in pictures (Talk 0.25.0, for the website and F-Droid): the app is given a dozen made-up people with
+Screens' lived-in pictures (Talk 0.25.0, for the website and F-Droid): the app is given eight made-up people with
 names, their calls and their texts (a debug build opened at "seed:lived", crates/app/src/lib.rs's seed_lived), then
 each tab is pictured the way a person sees it on a phone in use, not a fresh install.
 
 Public pictures show names, never phone numbers, not even made-up ones (Declan, 26 Dec 2026; the Carry list's row
 93). Every call and text is with someone saved, so the lists show names; the numbers in the data are ACMA's made-up
-mobile numbers (0491 57x xxx). Each picture's screen is read as text first (uiautomator), and a picture whose
+mobile numbers (0491 570 xxx). Each picture's screen is read as text first (uiautomator), and a picture whose
 screen shows anything that reads as a phone number (eight or more digits, spaces, dashes or brackets between them)
 is a problem: it's kept out of the public set (moved to held/) and the check fails. Screens that must show a number
 (the dial pad, a contact's card, a conversation's top bar) aren't pictured here.
@@ -28,12 +28,12 @@ HELD = os.path.join(OUT, "held")
 os.makedirs(SHOTS, exist_ok=True)
 os.makedirs(HELD, exist_ok=True)
 APP = PKG.split(".")[2] if PKG.count(".") >= 2 else PKG
-PEOPLE = 12
+PEOPLE = 8
 # a phone number: eight or more digits with only spaces, dashes or brackets between them (never a time, a date
 # with slashes, or a count with a comma)
 NUMBER = re.compile(r"(?<![\d:/.,])\+?\(?\d(?:[ \-()]*\d){7,}")
 # the made-up people's first names (a list may show first names only: Settings › Names)
-FIRST_NAMES = re.compile(r"\b(Mia|Oliver|Charlotte|Jack|Amelia|Noah|Isla|Leo|Grace|Henry|Ruby|Lucas)\b")
+FIRST_NAMES = re.compile(r"\b(Mia|Oliver|Charlotte|Jack|Amelia|Noah|Grace|Henry)\b")
 report, problems = [], []
 
 

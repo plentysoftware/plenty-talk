@@ -9,7 +9,7 @@ Bundle 3 of the work plan after the redesign. Version codes: Talk 39; Phone, Mes
   - **The call screen is never covered:** `plenty_ui::lock::hold(true)` as it opens, `hold(false)` as it closes (the window's `changed screen` and `refresh_calls`). A lock already up when a call comes steps aside and is up again as the call screen closes.
   - **One sync, deletes everywhere** (Carry 91): no "Deleting here also deletes on Plenty Connect" switches. A delete in Talk or in another app reaches Plenty Connect and every device. What 0.24.6 to 0.24.9 kept off this phone stays off, with "Bring back contacts / calls / texts" on Settings › Plenty Connect only while there are some.
   - **Home and away addresses** (Carry 90): `settings::Connect.in_use` from the client's `last_worked()`, so Settings › Plenty Connect says which address is in use. Talk had no address labels of its own.
-  - **Lived-in pictures:** Screens' new `lived` job gives each app 12 made-up people with names, 14 calls and 16 texts (`seed:lived`, debug builds only), then pictures each tab (`tools/screens_lived.py`, published as `screens-<branch>-<app>-lived`). A picture whose screen shows a phone number is held back and fails the check (Carry 93).
+  - **Lived-in pictures:** Screens' new `lived` job gives each app 8 made-up people with names, 14 calls and 16 texts (`seed:lived`, debug builds only), then pictures each tab (`tools/screens_lived.py`, published as `screens-<branch>-<app>-lived`). A picture whose screen shows a phone number is held back and fails the check (Carry 93).
 - **Step 2** (bundle 3's Talk features on Core 0.35.0): planned, waiting for Core 0.35.0's pieces.
 
 ## What it does now
@@ -25,7 +25,7 @@ Calls, texts and contacts in one app (Talk), or apart (Phone, Messages, Contacts
 ## Decisions made for Declan
 - **0.25.0:** bringing back what an older version kept off this phone shows only while there's some, one row per kind, with how many.
 - **0.25.0:** the lived-in pictures are the four apps' tabs. A conversation (its top bar shows the number under the name), a contact's card and the dial pad show numbers, so they're left out of the public set.
-- **0.25.0:** the made-up numbers are from ACMA's list of numbers kept for films and books (0491 570 006, 110, 156 to 159, 313, 737; 0491 571 266, 491, 804; 0491 572 549).
+- **0.25.0:** the made-up numbers are ACMA's numbers kept for films and books (0491 570 006, 110, 156 to 159, 313 and 737), so the lived-in set has eight people.
 - Earlier decisions: [HISTORY.md](HISTORY.md), "Decisions made for Declan".
 
 ## Held
