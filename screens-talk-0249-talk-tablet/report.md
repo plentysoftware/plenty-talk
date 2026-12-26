@@ -82,7 +82,7 @@ None.
   - Show numbers in the list: switched, then back
 - `036.png` tablet: Settings › Contacts › Emergency contacts
   - Emergency contacts: opened Emergency contacts
-  - Your phone's emergency information: opened another app or Android's own screen
+  - Emergency information on your phone: opened another app or Android's own screen
 - `037.png` tablet: Settings › Contacts › People to check in on
   - People to check in on: opened People to check in on
 - `038.png` tablet: Settings › Contacts › Birthdays in Plenty Calendar (over the page)
@@ -130,8 +130,8 @@ None.
   - Phone's accessibility settings: opened another app or Android's own screen
 - `059.png` tablet: Settings › Format
   - Format: opened Format
-- `060.png` tablet: Settings › Format › Date format, Region default: 25/12/2026 (a list of 10)
-  - Date format, Region default: 25/12/2026: opened a list of 10 choices
+- `060.png` tablet: Settings › Format › Date format, Region default: 26/12/2026 (a list of 10)
+  - Date format, Region default: 26/12/2026: opened a list of 10 choices
 - `061.png` tablet: Settings › Format › Time format, Region default: 12-hour (over the page)
   - Time format, Region default: 12-hour: opened a dialog
 - `062.png` tablet: Settings › Privacy and security
