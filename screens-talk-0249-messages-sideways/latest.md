@@ -1,10 +1,10 @@
-# screens-talk-0249-messages-sideways: failure
+# screens-talk-0249-messages-sideways: success
 
-- commit: 7d44ee88605f99aeb8ea3d40c9e81e30c97153e7
+- commit: e253f6ee23da5eaa67c707b710f7d1c6d15cdb2d
 - ref: talk-0249
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51856348569
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51867629981
 - pictures: in the run's downloads (14 days)
-- time: 2026-12-26T00:01:24Z
+- time: 2026-12-26T01:53:50Z
 
 ## Errors
 ```
@@ -90,7 +90,7 @@ There are no .so files available to package in the APK for arm64-v8a.
 > Task :shell:syncDebugLibJars
 > Task :shell:bundleDebugAar
 > Task :shell:assembleDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798237340449.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798243675127.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/plenty-talk/plenty-talk/android/build/reports/problems/problems-report.html
 
@@ -100,7 +100,7 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 48s
+BUILD SUCCESSFUL in 46s
 172 actionable tasks: 172 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
 screenshots allowed (shared_prefs/Prefs.xml)
@@ -126,9 +126,9 @@ walk: sideways: Settings › Notifications › Sounds for people and groups
 walk: sideways: Settings › Notifications › Muted conversations
 walk: sideways: Settings › Notifications › Notification settings
 walk: sideways: Settings › Format
-walk: sideways: Settings › Format › Date format, Region default: 25/12/2026
+walk: sideways: Settings › Format › Date format, Region default: 26/12/2026
 walk: sideways: Settings › Format › Time format, Region default: 12-hour
 walk: sideways: Settings › Plenty Software
-looks at the screen: 940; shard 3 of 3 walked 6 of the 20 top-level Settings rows it saw
+looks at the screen: 921; shard 3 of 3 walked 6 of the 20 top-level Settings rows it saw
 27 screenshots, 0 problems: out/report.md
 ```
