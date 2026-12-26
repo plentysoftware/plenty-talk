@@ -2,13 +2,120 @@
 
 ## Problems
 
-- shard 1 of 3 didn't finish (no exit.txt: its job was stopped or its emulator never started)
-- Settings › Other ways to sync: walked by no shard (the shards saw different Settings rows)
-- Settings › Messages: walked by no shard (the shards saw different Settings rows)
-- Settings › Accounts: walked by no shard (the shards saw different Settings rows)
-- Settings › Permissions: walked by no shard (the shards saw different Settings rows)
-- Settings › Make it yours: walked by no shard (the shards saw different Settings rows)
-- Settings › Language and region: walked by no shard (the shards saw different Settings rows)
+None.
+
+# Shard 1 of 3
+## small-phone+large-text
+
+- `001.png` small-phone+large-text: first open 1
+- `002.png` small-phone+large-text: first open 2
+- `003.png` small-phone+large-text: first open 3
+- `004.png` small-phone+large-text: Join Plenty Connect
+- `005.png` small-phone+large-text: Join Plenty Connect › why the camera
+  - (Android asked for the camera: Don't allow)
+- `006.png` small-phone+large-text: Join Plenty Connect, the camera refused or none
+  - Join Plenty Connect: Scan and Paste together; backed out to Plenty Connect
+- `007.png` small-phone+large-text: main screen
+- `008.png` small-phone+large-text: Settings
+  - (shard 1 of 3: walks Other ways to sync, Messages, Accounts, Permissions, Make it yours, Language and region of Settings' 20 rows)
+- `009.png` small-phone+large-text: Settings › Other ways to sync
+  - Other ways to sync: opened Other ways to sync
+- `010.png` small-phone+large-text: Settings › Other ways to sync › Sync with another device, Off
+  - Sync with another device, Off: opened Sync with another device
+- `011.png` small-phone+large-text: Settings › Other ways to sync › Sync with another device, Off › Pair a device
+  - Pair a device: opened Pair a device
+- `012.png` small-phone+large-text: Settings › Other ways to sync › Sync through a folder, Off
+  - Sync through a folder, Off: opened Sync through a folder
+  - Choose folder, None: opened another app or Android's own screen
+- `013.png` small-phone+large-text: Settings › Other ways to sync › Sync through a folder, Off › Lock the sync files, With the backup password (over the page)
+  - Lock the sync files, With the backup password: opened a dialog
+- `014.png` small-phone+large-text: Settings › Messages
+  - Messages: opened Messages
+- `015.png` small-phone+large-text: Settings › Messages › Show character count (switched)
+  - Show character count: switched, then back
+- `016.png` small-phone+large-text: Settings › Messages › Use simple characters (switched)
+  - Use simple characters: switched, then back
+- `017.png` small-phone+large-text: Settings › Messages › Enter key sends (switched)
+  - Enter key sends: switched, then back
+- `018.png` small-phone+large-text: Settings › Messages › Delivery reports (switched)
+  - Delivery reports: switched, then back
+- `019.png` small-phone+large-text: Settings › Messages › Send long texts as picture messages (switched)
+  - Send long texts as picture messages: switched, then back
+- `020.png` small-phone+large-text: Settings › Messages › Send group texts as picture messages (switched)
+  - Send group texts as picture messages: switched, then back
+- `021.png` small-phone+large-text: Settings › Messages › As big as my carrier allows (switched)
+  - As big as my carrier allows: switched, then back
+- `022.png` small-phone+large-text: Settings › Messages › Message preview, First line (over the page)
+  - Message preview, First line: opened a dialog
+- `023.png` small-phone+large-text: Settings › Messages › On the lock screen, Everything (as the phone's own setting allows) (over the page)
+  - On the lock screen, Everything (as the phone's own setting allows): opened a dialog
+- `024.png` small-phone+large-text: Settings › Messages › Copy button for codes (switched)
+  - Copy button for codes: switched, then back
+- `025.png` small-phone+large-text: Settings › Messages › Tidy away codes after a day (switched)
+  - Tidy away codes after a day: switched, then back
+- `026.png` small-phone+large-text: Settings › Messages › Offer quick replies (switched)
+  - Offer quick replies: switched, then back
+- `027.png` small-phone+large-text: Settings › Messages › Quick replies
+  - Quick replies: opened Quick replies
+- `028.png` small-phone+large-text: Settings › Messages › Quick replies › Add (over the page)
+  - Add: changed the page
+- `029.png` small-phone+large-text: Settings › Messages › Quick replies › On my way, (over the page)
+  - On my way,: changed the page
+- `030.png` small-phone+large-text: Settings › Messages › Quick replies › Running late, be there soon, (over the page)
+  - Running late, be there soon,: changed the page
+- `031.png` small-phone+large-text: Settings › Messages › Quick replies › Move down (over the page)
+  - Move down: changed the page
+- `032.png` small-phone+large-text: Settings › Messages › Quick replies › Move up (over the page)
+  - Move up: changed the page
+- `033.png` small-phone+large-text: Settings › Messages › Quick replies › Sounds good, (over the page)
+  - Sounds good,: changed the page
+- `034.png` small-phone+large-text: Settings › Messages › Quick replies › Thanks!, (over the page)
+  - Thanks!,: changed the page
+- `035.png` small-phone+large-text: Settings › Messages › Archived conversations
+  - Archived conversations: opened Archived conversations
+- `036.png` small-phone+large-text: Settings › Messages › Keep chats archived (switched)
+  - Keep chats archived: switched, then back
+- `037.png` small-phone+large-text: Settings › Messages › Use the recycle bin (switched)
+  - Use the recycle bin: switched, then back
+- `038.png` small-phone+large-text: Settings › Accounts
+  - Accounts: opened Accounts
+- `039.png` small-phone+large-text: Settings › Accounts › This phone, 0 shown (over the page)
+  - This phone, 0 shown: changed the page
+- `040.png` small-phone+large-text: Settings › Accounts › This phone, Hidden (over the page)
+  - This phone, Hidden: changed the page
+- `041.png` small-phone+large-text: Settings › Accounts › New contacts go to, This phone (over the page)
+  - New contacts go to, This phone: opened a dialog
+- `042.png` small-phone+large-text: Settings › Permissions
+  - Permissions: opened Permissions
+  - Contacts, Not allowed: opened another app or Android's own screen
+  - Texts, Not allowed: opened another app or Android's own screen
+  - Notifications, Allowed: opened another app or Android's own screen
+  - App permissions: opened another app or Android's own screen
+- `043.png` small-phone+large-text: Settings › Make it yours
+  - Make it yours: opened Make it yours
+- `044.png` small-phone+large-text: Settings › Make it yours › Theme, True black (over the page)
+  - Theme, True black: opened a dialog
+- `045.png` small-phone+large-text: Settings › Make it yours › App colour (a list of 10)
+  - App colour: opened a list of 10 choices
+- `046.png` small-phone+large-text: Settings › Make it yours › Accent (a list of 10)
+  - Accent: opened a list of 10 choices
+- `047.png` small-phone+large-text: Settings › Make it yours › Same colours in every Plenty app (switched)
+  - Same colours in every Plenty app: switched, then back
+- `048.png` small-phone+large-text: Settings › Make it yours › Style, Plenty (over the page)
+  - Style, Plenty: opened a dialog
+- `049.png` small-phone+large-text: Settings › Make it yours › Corners, Round (over the page)
+  - Corners, Round: opened a dialog
+- `050.png` small-phone+large-text: Settings › Make it yours › Spacing, Normal (over the page)
+  - Spacing, Normal: opened a dialog
+- `051.png` small-phone+large-text: Settings › Make it yours › Names under the tabs, Always (over the page)
+  - Names under the tabs, Always: opened a dialog
+- `052.png` small-phone+large-text: Settings › Language and region
+  - Language and region: opened Language and region
+- `053.png` small-phone+large-text: Settings › Language and region › Language, English (over the page)
+  - Language, English: opened a dialog
+- `054.png` small-phone+large-text: Settings › Language and region › Region, As the phone: Australia (a list of 9)
+  - Region, As the phone: Australia: opened a list of 9 choices
+  - Back from Sync with another device: Sync with another device › Other ways to sync › Settings › Messages, then out of the app
 
 # Shard 2 of 3
 ## small-phone+large-text
@@ -75,7 +182,7 @@
   - Show numbers in the list: switched, then back
 - `031.png` small-phone+large-text: Settings › Contacts › Emergency contacts
   - Emergency contacts: opened Emergency contacts
-  - Your phone's emergency information: opened another app or Android's own screen
+  - Emergency information on your phone: opened another app or Android's own screen
 - `032.png` small-phone+large-text: Settings › Contacts › People to check in on
   - People to check in on: opened People to check in on
 - `033.png` small-phone+large-text: Settings › Contacts › Birthdays in Plenty Calendar (over the page)
@@ -200,8 +307,8 @@
   - Notification settings: opened another app or Android's own screen
 - `025.png` small-phone+large-text: Settings › Format
   - Format: opened Format
-- `026.png` small-phone+large-text: Settings › Format › Date format, Region default: 25/12/2026 (a list of 9)
-  - Date format, Region default: 25/12/2026: opened a list of 9 choices
+- `026.png` small-phone+large-text: Settings › Format › Date format, Region default: 26/12/2026 (a list of 9)
+  - Date format, Region default: 26/12/2026: opened a list of 9 choices
 - `027.png` small-phone+large-text: Settings › Format › Time format, Region default: 12-hour (over the page)
   - Time format, Region default: 12-hour: opened a dialog
   - Plenty Software: opened another app or Android's own screen
@@ -216,29 +323,39 @@
 20 top-level Settings rows, walked by 3 shards:
 
 - Plenty Connect: shard 2
-- Other ways to sync: shard none
+- Other ways to sync: shard 1
 - Your data: shard 2
 - Backups: shard 3
 - Recycle bin: shard 3
 - Tabs: shard 2
-- Messages: shard none
+- Messages: shard 1
 - Contacts: shard 2
 - Blocking and scams: shard 3
-- Accounts: shard none
+- Accounts: shard 1
 - Notifications: shard 3
-- Permissions: shard none
-- Make it yours: shard none
+- Permissions: shard 1
+- Make it yours: shard 1
 - Accessibility: shard 2
-- Language and region: shard none
+- Language and region: shard 1
 - Format: shard 3
 - Privacy and security: shard 2
 - Help: shard 2
 - About: shard 2
 - Plenty Software: shard 3
 
-Every page walked (22): rows seen, walked, left on purpose:
+Every page walked (32): rows seen, walked, left on purpose:
 
-- small-phone+large-text: Settings: 14 seen, 14 walked, 0 left
+- small-phone+large-text: Settings: 22 seen, 20 walked, 2 left
+- small-phone+large-text: Settings › Other ways to sync: 3 seen, 2 walked, 1 left
+- small-phone+large-text: Settings › Other ways to sync › Sync with another device, Off: 2 seen, 1 walked, 1 left
+- small-phone+large-text: Settings › Other ways to sync › Sync through a folder, Off: 3 seen, 2 walked, 1 left
+- small-phone+large-text: Settings › Messages: 17 seen, 16 walked, 1 left
+- small-phone+large-text: Settings › Messages › Quick replies: 10 seen, 7 walked, 3 left
+- small-phone+large-text: Settings › Messages › Archived conversations: 1 seen, 0 walked, 1 left
+- small-phone+large-text: Settings › Accounts: 4 seen, 3 walked, 1 left
+- small-phone+large-text: Settings › Permissions: 5 seen, 4 walked, 1 left
+- small-phone+large-text: Settings › Make it yours: 19 seen, 8 walked, 11 left
+- small-phone+large-text: Settings › Language and region: 12 seen, 2 walked, 10 left
 - small-phone+large-text: Settings › Plenty Connect: 2 seen, 1 walked, 1 left
 - small-phone+large-text: Settings › Your data: 6 seen, 4 walked, 2 left
 - small-phone+large-text: Settings › Your data › Transfer between devices: 6 seen, 4 walked, 2 left
