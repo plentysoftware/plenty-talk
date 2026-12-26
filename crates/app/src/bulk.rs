@@ -470,3 +470,26 @@ pub(crate) fn delete_calls(win: &TalkWindow, phone: &dyn AppPhone, u: &Ui, calls
     });
     delete_in_bulk(win, phone, u, of, work, then);
 }
+
+/// Empties the recycle bin for good, off the screen's thread, a batch at a time, saying how far it's got ("Deleting
+/// 400 of 2,500…"), then the bin again and how many went (0.25.0; Declan: with a lot in the bin, Empty bin froze the
+/// app, as every thing was deleted one by one on the screen's thread). Closed part-way, what went has gone and the
+/// rest is still in the bin, each thing whole: one thing is one row.
+pub(crate) fn empty_bin(win: &TalkWindow, phone: &dyn AppPhone, u: &Ui) {
+    let ids: Vec<String> = u.more.bin.iter().map(|e| e.id.clone()).collect();
+    let of = ids.len();
+    if of == 0 {
+        return;
+    }
+    let work: Work = Box::new(move |_phone, k, tell| {
+        let gone = bin::forget_all(k, &ids, &mut |g| tell(g, of));
+        (gone, of - gone)
+    });
+    let then: Then = Box::new(move |win, phone, u, gone, _failed| {
+        crate::more::show_bin(win, phone, u);
+        win.set_undo_label(SharedString::new());
+        win.set_message(deleted(gone, of).into());
+        phone.log(&format!("bulk: {gone} of {of} emptied from the bin"));
+    });
+    delete_in_bulk(win, phone, u, of, work, then);
+}

@@ -655,6 +655,24 @@ pub fn call_line(when: &str, duration: i64) -> String {
     }
 }
 
+/// What happened on a line in Calls, in words (0.25.0): the title is who, so the line says what kind of call it was,
+/// never the number (no phone numbers in public pictures: the Carry list's row 93). Only an incoming call no one
+/// answered is missed: an outgoing call hung up while it rang, or not picked up, is "No answer" (Android's call log
+/// keeps both as outgoing with no length, so they can't be told apart; Declan's 9a, 26 Dec 2026).
+pub fn call_kind_words(kind: i64, duration: i64) -> String {
+    use talk::records::call_type as t;
+    w(match kind {
+        t::OUTGOING if duration > 0 => "talk_kind_outgoing",
+        t::OUTGOING => "talk_kind_no_answer",
+        t::MISSED => "talk_kind_missed",
+        t::REJECTED => "talk_kind_declined",
+        t::BLOCKED => "talk_kind_blocked",
+        t::VOICEMAIL => "talk_kind_voicemail",
+        t::ANSWERED_EXTERNALLY => "talk_kind_elsewhere",
+        _ => "talk_kind_incoming",
+    })
+}
+
 /// A call's type as Plenty Core's HistoryList draws it: 0 incoming (and voicemail, declined), 1 outgoing, 2 missed,
 /// 3 blocked.
 pub fn history_kind(kind: i64) -> i32 {
@@ -2245,5 +2263,19 @@ mod tests {
         assert_eq!(page.items[0].note, "Ring back");
         assert_eq!(page.items[1].note, "Hi");
         assert_eq!(page.title, "Everything with Jess");
+    }
+
+    #[test]
+    fn a_line_in_calls_says_the_kind_never_the_number() {
+        use talk::records::call_type as t;
+        assert_eq!(call_kind_words(t::OUTGOING, 0), "No answer");
+        assert_eq!(call_kind_words(t::OUTGOING, 65), "Outgoing");
+        assert_eq!(call_kind_words(t::MISSED, 0), "Missed");
+        assert_eq!(call_kind_words(t::INCOMING, 30), "Incoming");
+        assert_eq!(call_kind_words(t::REJECTED, 0), "Declined");
+        for kind in 1..=7 {
+            let words = call_kind_words(kind, 0);
+            assert!(!words.chars().any(|c| c.is_ascii_digit()), "{words}");
+        }
     }
 }

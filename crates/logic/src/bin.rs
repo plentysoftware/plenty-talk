@@ -118,6 +118,21 @@ pub fn empty(k: &Kept) -> usize {
     ids.iter().filter(|id| st.forget(COLL, id).is_ok()).count()
 }
 
+/// How many things one batch of [`forget_all`] deletes before it says how far it's got.
+pub const BATCH: usize = 400;
+
+/// Deletes these things for good, a batch at a time, telling `tell` how many have gone after each (0.25.0: Empty
+/// bin, off the screen's thread). One thing is one row, so a stop part-way leaves each thing either gone or whole in
+/// the bin, never half. How many went.
+pub fn forget_all(k: &Kept, ids: &[String], tell: &mut dyn FnMut(usize)) -> usize {
+    let mut gone = 0;
+    for part in ids.chunks(BATCH) {
+        gone += part.iter().filter(|id| forget(k, id)).count();
+        tell(gone);
+    }
+    gone
+}
+
 /// The bin's file in a backup.
 pub const FILE: &str = "bin.json";
 
@@ -193,6 +208,45 @@ pub fn kind_word(what: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_full_bin_empties_in_batches_in_bounded_time() {
+        let dir = tempfile::tempdir().unwrap();
+        let k = Kept::load(dir.path());
+        let n = 3000;
+        for i in 0..n {
+            let _ = put(&k, kind::CALL, &i.to_string(), "Call", json!({}), 1000 + i);
+        }
+        let ids: Vec<String> = entries(&k, 5000).into_iter().map(|e| e.id).collect();
+        assert_eq!(ids.len(), 3000);
+        let started = std::time::Instant::now();
+        let mut told = Vec::new();
+        let gone = forget_all(&k, &ids, &mut |g| told.push(g));
+        assert_eq!(gone, 3000);
+        assert!(entries(&k, 5000).is_empty());
+        // told after every batch, so the screen moves on: 400, 800, … 3,000
+        assert_eq!(told.len(), 8);
+        assert_eq!(told.last(), Some(&3000));
+        assert!(started.elapsed() < std::time::Duration::from_secs(20));
+        // a stop part-way: what went has gone, the rest is whole, and emptying again takes only the rest
+        for i in 0..10 {
+            let _ = put(
+                &k,
+                kind::TEXT,
+                &i.to_string(),
+                "Text",
+                json!({"body": "Hi"}),
+                9000 + i,
+            );
+        }
+        let ids: Vec<String> = entries(&k, 9500).into_iter().map(|e| e.id).collect();
+        assert_eq!(forget_all(&k, &ids[..4], &mut |_| {}), 4);
+        let left = entries(&k, 9500);
+        assert_eq!(left.len(), 6);
+        assert!(left.iter().all(|e| e.data == json!({"body": "Hi"})));
+        assert_eq!(forget_all(&k, &ids, &mut |_| {}), 6);
+        assert!(entries(&k, 9500).is_empty());
+    }
 
     #[test]
     fn into_the_bin_and_back() {

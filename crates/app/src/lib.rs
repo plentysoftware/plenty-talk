@@ -2410,9 +2410,11 @@ fn call_rows(
             Some(CallLine {
                 selected: selecting::is_chosen(u, 0, at),
                 title: format!("{title}{count}").into(),
+                // what kind of call and when, never the number (0.25.0): an outgoing call no one answered is
+                // "No answer", never missed
                 line: format!(
                     "{} · {}",
-                    talk::numbers::format_au(&c.number),
+                    talk_logic::lists::call_kind_words(c.kind, c.duration),
                     time_label(c.start, offset)
                 )
                 .into(),
@@ -2426,6 +2428,9 @@ fn call_rows(
                     let mut words = format!("{title}{count}");
                     if c.kind == talk::records::call_type::MISSED {
                         words.push_str(&format!(", {}", w("talk_missed_call")));
+                    } else {
+                        let kind = talk_logic::lists::call_kind_words(c.kind, c.duration);
+                        words.push_str(&format!(", {kind}"));
                     }
                     words.push_str(&format!(", {}", time_label(c.start, offset)));
                     if !warning.is_empty() {

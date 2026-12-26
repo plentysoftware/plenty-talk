@@ -1047,6 +1047,68 @@ pub fn kept_off_section(k: &Kept, kinds: &[&str]) -> Option<Section> {
     })
 }
 
+/// The action ids of [`waiting_section`]'s button.
+pub const CONTACTS_ALLOW: &str = "contacts_allow";
+/// See [`CONTACTS_ALLOW`].
+pub const CONTACTS_TRY_AGAIN: &str = "contacts_try_again";
+
+/// 0.25.0: the card at the top of Settings › Plenty Connect when contacts from the household can't go into the
+/// phone's contacts: an action, not a sentence. Without the permission, "10 contacts can't be added yet", why, and
+/// Allow; with it (Android refused them), "10 contacts couldn't be added" and Try again. `None` when no contact waits.
+/// Plenty Core's family warning card takes this over once its settings pages have one.
+pub fn waiting_section(waiting: usize, app: &str, allowed: bool) -> Option<Section> {
+    if waiting == 0 {
+        return None;
+    }
+    let n = crate::bulk::count(waiting);
+    let one = waiting == 1;
+    let pick = |key: &str| {
+        if one {
+            w(&format!("{key}_one"))
+        } else {
+            crate::fill(key, &[&n])
+        }
+    };
+    let (title, line, button, id) = if allowed {
+        (
+            pick("talk_contacts_refused_title"),
+            crate::fill("talk_contacts_refused_line", &[app]),
+            w("talk_contacts_try_again"),
+            CONTACTS_TRY_AGAIN,
+        )
+    } else {
+        (
+            pick("talk_contacts_card_title"),
+            crate::fill("talk_contacts_card_line", &[app]),
+            w("talk_contacts_card_allow"),
+            CONTACTS_ALLOW,
+        )
+    };
+    Some(Section {
+        label: Some(title),
+        rows: vec![
+            Row::Note { text: line },
+            Row::Action {
+                title: button,
+                info: None,
+                id,
+                value: None,
+                danger: false,
+                icon: None,
+            },
+        ],
+    })
+}
+
+/// "10 contacts added", once they're in.
+pub fn contacts_added(n: usize) -> String {
+    if n == 1 {
+        w("talk_contacts_added_one")
+    } else {
+        crate::fill("talk_contacts_added", &[&crate::bulk::count(n)])
+    }
+}
+
 /// The kind a bring-back row's id is for.
 pub fn bring_back_kind(id: &str) -> Option<&'static str> {
     DELETES
@@ -1400,5 +1462,17 @@ mod tests {
         assert_eq!(lock_screen(&k), "words");
         assert!(!chosen(&mut k, LOCK_SCREEN, &V::Text("all".into())));
         assert_eq!(lock_screen(&k), "words");
+    }
+
+    #[test]
+    fn contacts_waiting_is_an_action_not_a_sentence() {
+        assert!(waiting_section(0, "Plenty Talk", false).is_none());
+        let ask = waiting_section(10, "Plenty Talk", false).unwrap();
+        assert_eq!(ask.label.as_deref(), Some("10 contacts can't be added yet"));
+        assert!(matches!(&ask.rows[1], Row::Action { id, .. } if *id == CONTACTS_ALLOW));
+        let again = waiting_section(1, "Plenty Talk", true).unwrap();
+        assert_eq!(again.label.as_deref(), Some("1 contact couldn't be added"));
+        assert!(matches!(&again.rows[1], Row::Action { id, .. } if *id == CONTACTS_TRY_AGAIN));
+        assert_eq!(contacts_added(10), "10 contacts added");
     }
 }

@@ -10,6 +10,17 @@ Bundle 3 of the work plan after the redesign. Version codes: Talk 39; Phone, Mes
   - **One sync, deletes everywhere** (Carry 91): no "Deleting here also deletes on Plenty Connect" switches. A delete in Talk or in another app reaches Plenty Connect and every device. What 0.24.6 to 0.24.9 kept off this phone stays off, with "Bring back contacts / calls / texts" on Settings › Plenty Connect only while there are some.
   - **Home and away addresses** (Carry 90): `settings::Connect.in_use` from the client's `last_worked()`, so Settings › Plenty Connect says which address is in use. Talk had no address labels of its own.
   - **Lived-in pictures:** Screens' new `lived` job gives each app 8 made-up people with names, 14 calls and 16 texts (`seed:lived`, debug builds only), then pictures each tab (`tools/screens_lived.py`, published as `screens-<branch>-<app>-lived`). A picture whose screen shows a phone number is held back and fails the check (Carry 93).
+- **Round 2, Declan's phone findings:**
+  - **Needs you:** an outgoing call that wasn't answered (cancelled while ringing, no answer, declined at the other end, either SIM) is never a missed call. `talk::calls::needs_you` now notes every number as seen before skipping a nameless call, and matches numbers as the same (`numbers::same`, +61 and 0 forms). Recents rows say the call's kind ("No answer"), never the number.
+  - **Pinned people scroll with the list** in all three tabs (`TabHead` is the first row of each list). Screens' lived job checks the pinned row is gone after scrolling down.
+  - **Contacts doubling:** Android changes a contact's id when it joins, splits or syncs it. Talk linked by that id, so each change from Plenty Connect made the contact again. Now every raw contact Talk writes carries Plenty's mark (a data row, `vnd.org.plentysoftware.talk.link`, with the record's id). Talk finds it by the mark first, a link Android moved is matched again by what it is, and doubles with the mark are taken away. Unmarked contacts (Declan's own, Google's) are never touched.
+  - **Contacts waiting:** the words blamed the permission for any refused write, even with Contacts allowed. Now the card at the top of Settings › Plenty Connect says Allow (asks Android, or App info) or, with the permission held, Try again. Either way, "10 contacts added" once they're in.
+  - **Empty bin** runs off the screen's thread through `run_bulk`, 400 at a time, with "Deleting N of M…". The bin page draws the newest 300 until Core's bin page is a lazy list.
+- **Waiting on Plenty Core:**
+  - the bin page as a lazy list, with select mode, Select all and Empty bin at the top;
+  - `PlentyRows.batch` keeping Android's reason for a refusal;
+  - the family warning card on settings pages;
+  - the default account for new contacts on Android 16 (the reflection on `Settings.getDefaultAccount` may be blocked).
 - **Step 2** (bundle 3's Talk features on Core 0.35.0): planned, waiting for Core 0.35.0's pieces.
 
 ## What it does now

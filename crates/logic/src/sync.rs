@@ -176,6 +176,25 @@ pub fn waiting(k: &Kept) -> Waiting {
 /// `SyncApp::waiting`): "12 contacts, 40 calls and 120 texts from Plenty Connect are waiting." and what brings them
 /// in. None when nothing is.
 pub fn waiting_words(w: Waiting, app: &str) -> Option<String> {
+    waiting_words_for(w, app, false)
+}
+
+/// [`waiting_words`], knowing whether the app may write contacts now (0.25.0): with the permission held, contacts
+/// that wait were refused by Android, and the words say so and never ask for what's already allowed (Declan's 9a,
+/// 26 Dec: "Allow Plenty Talk to change your contacts" with Contacts allowed).
+pub fn waiting_words_for(w: Waiting, app: &str, contacts_allowed: bool) -> Option<String> {
+    if contacts_allowed && w.contacts > 0 && w.calls + w.texts == 0 {
+        let key = if w.contacts == 1 {
+            "talk_waiting_refused_one"
+        } else {
+            "talk_waiting_refused"
+        };
+        return Some(crate::fill(key, &[&crate::bulk::count(w.contacts)]));
+    }
+    waiting_words_any(w, app)
+}
+
+fn waiting_words_any(w: Waiting, app: &str) -> Option<String> {
     let mut parts = Vec::new();
     for (n, one, many) in [
         (w.contacts, "talk_waiting_contact", "talk_waiting_contacts"),
@@ -313,6 +332,17 @@ impl Ids {
                     .map(str::to_string)
             })
             .or_else(|| locals.contains_key(shared).then(|| shared.to_string()))
+    }
+    /// Links a shared id to the local id it moved to (0.25.0): the old link goes, so the record has one.
+    pub fn relink(&mut self, collection: &str, old: Option<&str>, local: &str, shared: &str) {
+        if let Some(old) = old.filter(|o| *o != local) {
+            self.drop_link(collection, old);
+        }
+        self.link(collection, local, shared);
+    }
+    /// Takes away a local id's link (a contact Android no longer has under that id, 0.25.0).
+    pub fn drop_link(&mut self, collection: &str, local: &str) {
+        self.0.remove(&format!("{collection}:{local}"));
     }
     /// Links a local id to a shared one.
     pub fn link(&mut self, collection: &str, local: &str, shared: &str) {
@@ -753,6 +783,96 @@ fn first_address(data: &Value) -> Option<&str> {
         .filter(|a| !a.is_empty())
 }
 
+/// A cell of a row as text, without JSON's quotes; None when it's empty or null.
+fn cell(r: &Row, key: &str) -> Option<String> {
+    r.get(key)
+        .map(|v| v.to_string().trim_matches('"').to_string())
+        .filter(|x| !x.is_empty() && x != "null")
+}
+
+/// Where Plenty's mark for this record is in Android's contacts now ([`rows::mime::MARK`], 0.25.0): its raw
+/// contact and the contact that raw contact is part of.
+fn find_marked(s: &dyn Stores, shared: &str) -> Option<(String, String)> {
+    let rows = s.query(&rows::marked_query(shared))?;
+    rows.iter()
+        .find_map(|r| Some((cell(r, "raw_contact_id")?, cell(r, "contact_id")?)))
+}
+
+/// 0.25.0 (Declan's doubles): a contact linked to a contact id Android no longer has (it joined, split or synced it
+/// since) is matched again, by what it is ([`link_same`]), where it is now, never made again. Only when the
+/// contacts here were read (an empty list is a failed read as often as an empty phone), and never a private one.
+pub fn unlink_moved(
+    ids: &mut Ids,
+    here: &BTreeMap<String, Value>,
+    changes: Vec<Incoming>,
+    private: &dyn Fn(&str) -> bool,
+) -> Vec<Incoming> {
+    if here.is_empty() {
+        return changes;
+    }
+    changes
+        .into_iter()
+        .map(|ch| match ch {
+            Incoming::Write {
+                shared,
+                local: Some(l),
+                data,
+            } if !here.contains_key(&l) && !private(&l) => {
+                ids.drop_link(records::CONTACTS, &l);
+                Incoming::Write {
+                    shared,
+                    local: None,
+                    data,
+                }
+            }
+            other => other,
+        })
+        .collect()
+}
+
+/// 0.25.0: a record with Plenty's mark on more than one raw contact (made twice) keeps the one it's linked to (else
+/// the first) and the others are taken away. Only raw contacts with Plenty's mark: never one of Declan's own or an
+/// account's. How many went.
+pub fn tidy_marked(s: &dyn Stores, ids: &Ids) -> usize {
+    let Some(rows) = s.query(&rows::marks_query()) else {
+        return 0;
+    };
+    let reverse = ids.reverse(records::CONTACTS);
+    let mut by: BTreeMap<String, Vec<(String, String)>> = BTreeMap::new();
+    for r in &rows {
+        if let (Some(raw), Some(cid), Some(id)) = (
+            cell(r, "raw_contact_id"),
+            cell(r, "contact_id"),
+            cell(r, "data1"),
+        ) {
+            let list = by.entry(id).or_default();
+            if !list.iter().any(|(x, _)| *x == raw) {
+                list.push((raw, cid));
+            }
+        }
+    }
+    let mut gone = 0;
+    for (id, list) in by {
+        if list.len() < 2 {
+            continue;
+        }
+        let linked = reverse.get(&id);
+        let keep = list
+            .iter()
+            .position(|(_, cid)| Some(cid) == linked)
+            .unwrap_or(0);
+        for (i, (raw, _)) in list.iter().enumerate() {
+            if i != keep && s.delete(rows::RAW, "_id = ?", &[raw.as_str()]) {
+                gone += 1;
+            }
+        }
+    }
+    if gone > 0 {
+        s.log(&format!("sync: {gone} doubles of contacts taken away"));
+    }
+    gone
+}
+
 fn last_id(uri: &str) -> String {
     uri.rsplit('/').next().unwrap_or("").to_string()
 }
@@ -928,54 +1048,68 @@ fn write_back_counting(
                         .map(|(id, name)| (name, id))
                         .collect()
                 });
-                let raw = local.as_ref().and_then(|l| {
-                    s.query(
-                        &Query::new(rows::RAW)
-                            .columns(&["_id"])
-                            .filter("contact_id = ?", &[l.as_str()])
-                            .max(1),
-                    )
-                    .and_then(|r| r.first().and_then(|x| x.get("_id")).map(|v| v.to_string()))
-                });
+                // 0.25.0 (Declan's doubles): ours by Plenty's mark first, wherever Android has moved it since
+                // (joined with another contact, split, or synced by an account); only then the contact it's linked
+                // to. Android changes a contact's id when it joins or splits it, and the old link then pointed at
+                // nothing, so each change from Plenty Connect made the contact again.
+                let marked = find_marked(s, shared);
+                if let Some((_, cid)) = &marked {
+                    ids.relink(collection, local.as_deref(), cid, shared);
+                }
+                let (raw, here_now) = match &marked {
+                    Some((raw, cid)) => (Some(raw.clone()), Some(cid.clone())),
+                    None => (
+                        local.as_ref().and_then(|l| {
+                            s.query(
+                                &Query::new(rows::RAW)
+                                    .columns(&["_id"])
+                                    .filter("contact_id = ? AND deleted = 0", &[l.as_str()])
+                                    .max(1),
+                            )
+                            .and_then(|r| r.first().and_then(|x| cell(x, "_id")))
+                        }),
+                        local.clone(),
+                    ),
+                };
                 let ok = match raw {
                     Some(raw) => {
-                        let ok = s
-                            .batch(&rows::update_ops(raw.trim_matches('"'), &c, groups))
-                            .is_some();
-                        if let (true, Some(l)) = (ok, local.as_ref()) {
+                        let mut ops = rows::update_ops(&raw, &c, groups);
+                        // a contact linked before 0.25.0 takes the mark now, so it's found again from here on
+                        if marked.is_none() {
+                            ops.push(rows::mark_op(Some(&raw), shared));
+                        }
+                        let ok = s.batch(&ops).is_some();
+                        if let (true, Some(l)) = (ok, here_now.as_ref()) {
                             set_colour(k, s, l, c.colour.as_deref());
                         }
                         ok
                     }
-                    None => match s.batch(&rows::insert_ops_in(&c, groups, {
+                    None => {
                         let a = account.get_or_insert_with(|| s.contact_account());
-                        (a.0.as_str(), a.1.as_str())
-                    })) {
-                        Some(uris) => {
-                            let raw_id = uris
-                                .first()
-                                .map(|u| last_id(u.as_str()))
-                                .unwrap_or_default();
-                            let contact = s
-                                .query(
-                                    &Query::new(rows::RAW)
-                                        .columns(&["contact_id"])
-                                        .filter("_id = ?", &[raw_id.as_str()])
-                                        .max(1),
-                                )
-                                .and_then(|r| {
-                                    r.first()
-                                        .and_then(|x| x.get("contact_id"))
-                                        .map(|v| v.to_string().trim_matches('"').to_string())
-                                });
-                            if let Some(cid) = contact {
-                                ids.link(collection, &cid, shared);
-                                set_colour(k, s, &cid, c.colour.as_deref());
+                        let acct = (a.0.as_str(), a.1.as_str());
+                        match s.batch(&rows::insert_ops_marked(&c, groups, acct, shared)) {
+                            Some(uris) => {
+                                let raw_id = uris
+                                    .first()
+                                    .map(|u| last_id(u.as_str()))
+                                    .unwrap_or_default();
+                                let contact = s
+                                    .query(
+                                        &Query::new(rows::RAW)
+                                            .columns(&["contact_id"])
+                                            .filter("_id = ?", &[raw_id.as_str()])
+                                            .max(1),
+                                    )
+                                    .and_then(|r| r.first().and_then(|x| cell(x, "contact_id")));
+                                if let Some(cid) = contact {
+                                    ids.link(collection, &cid, shared);
+                                    set_colour(k, s, &cid, c.colour.as_deref());
+                                }
+                                true
                             }
-                            true
+                            None => false,
                         }
-                        None => false,
-                    },
+                    }
                 };
                 if !ok {
                     waiting.add(collection);
@@ -1580,6 +1714,12 @@ pub fn write_back_all_for(k: &mut Kept, s: &dyn Stores, android: bool) -> usize 
                 .into_iter()
                 .filter(|ch| !matches!(ch, Incoming::Write { shared, local: None, .. } if gone.contains(shared)))
                 .collect()
+        };
+        let changes = if android && c == records::CONTACTS {
+            let _ = tidy_marked(s, &ids);
+            unlink_moved(&mut ids, &here, changes, &|l| is_private(k, l))
+        } else {
+            changes
         };
         let mut changes = link_same(&mut ids, c, &here, changes, &|l| is_private(k, l));
         // a round that would delete many things at once (another phone, or an old version, lost its permission or
@@ -2947,6 +3087,19 @@ mod tests {
     }
 
     #[test]
+    fn contacts_refused_with_the_permission_held_never_ask_for_it() {
+        let ten = Waiting {
+            contacts: 10,
+            ..Waiting::default()
+        };
+        let said = waiting_words_for(ten, "Plenty Talk", true).unwrap();
+        assert!(!said.contains("Allow"), "{said}");
+        assert!(said.starts_with("10 contacts from Plenty Connect couldn't be added"));
+        let asked = waiting_words_for(ten, "Plenty Talk", false).unwrap();
+        assert!(asked.contains("Allow Plenty Talk"), "{asked}");
+    }
+
+    #[test]
     fn what_waits_is_said_in_words() {
         assert_eq!(waiting_words(Waiting::default(), "Plenty Talk"), None);
         assert_eq!(
@@ -3106,5 +3259,222 @@ mod tests {
         assert!(ops
             .iter()
             .any(|o| o.values.get("starred") == Some(&json!(1))));
+    }
+
+    /// Android's contacts as raw contacts, each in a contact, with Plenty's marks (0.25.0's doubles).
+    #[derive(Default)]
+    struct Book {
+        /// (raw contact, contact)
+        raws: RefCell<Vec<(i64, i64)>>,
+        /// (raw contact, record on Plenty Connect): Plenty's marks
+        marks: RefCell<Vec<(i64, String)>>,
+        /// The raw contacts a batch changed.
+        changed: RefCell<Vec<i64>>,
+    }
+
+    impl Book {
+        /// Android moves a raw contact into another contact (joined, split or synced).
+        fn moved(&self, raw: i64, contact: i64) {
+            for r in self.raws.borrow_mut().iter_mut().filter(|r| r.0 == raw) {
+                r.1 = contact;
+            }
+        }
+    }
+
+    fn row(pairs: &[(&str, Value)]) -> Row {
+        pairs
+            .iter()
+            .map(|(k, v)| ((*k).to_string(), v.clone()))
+            .collect()
+    }
+
+    impl Stores for Book {
+        fn now(&self) -> i64 {
+            5000
+        }
+        fn query(&self, q: &Query) -> Option<Vec<Row>> {
+            let raws = self.raws.borrow();
+            let filter = q.filter.as_deref().unwrap_or("");
+            if q.uri == rows::DATA && filter.starts_with("mimetype") {
+                let want = q.args.get(1);
+                let found = self
+                    .marks
+                    .borrow()
+                    .iter()
+                    .filter(|(_, id)| want.is_none_or(|w| w == id))
+                    .filter_map(|(raw, id)| {
+                        let (_, cid) = raws.iter().find(|(r, _)| r == raw)?;
+                        Some(row(&[
+                            ("raw_contact_id", json!(raw)),
+                            ("contact_id", json!(cid)),
+                            ("data1", json!(id)),
+                        ]))
+                    })
+                    .collect();
+                return Some(found);
+            }
+            if q.uri == rows::RAW {
+                let arg: i64 = q.args.first()?.parse().ok()?;
+                let by_contact = filter.starts_with("contact_id");
+                return Some(
+                    raws.iter()
+                        .filter(|(r, c)| if by_contact { *c == arg } else { *r == arg })
+                        .map(|(r, c)| row(&[("_id", json!(r)), ("contact_id", json!(c))]))
+                        .collect(),
+                );
+            }
+            Some(Vec::new())
+        }
+        fn call_log(&self) -> String {
+            "[]".into()
+        }
+        fn add_call(&self, _json: &str) -> String {
+            String::new()
+        }
+        fn delete_calls(&self, _ids: &[String]) -> bool {
+            true
+        }
+        fn insert(&self, _uri: &str, _values: &Map<String, Value>) -> Option<String> {
+            None
+        }
+        fn batch(&self, ops: &[Op]) -> Option<Vec<String>> {
+            let mut out = Vec::new();
+            let mut new_raw = None;
+            for o in ops {
+                if o.op == "insert" && o.uri == rows::RAW {
+                    let mut raws = self.raws.borrow_mut();
+                    let id = raws.iter().map(|r| r.0).max().unwrap_or(0) + 1;
+                    raws.push((id, 100 + id));
+                    new_raw = Some(id);
+                    out.push(format!("{}/{id}", rows::RAW));
+                    continue;
+                }
+                if let ("update", Some((_, args))) = (o.op.as_str(), &o.filter) {
+                    if o.uri == rows::RAW {
+                        self.changed.borrow_mut().push(args[0].parse().unwrap());
+                    }
+                }
+                if o.values.get("mimetype") == Some(&json!(rows::mime::MARK)) {
+                    let raw = o.values.get("raw_contact_id").and_then(Value::as_i64);
+                    let id = o.values["data1"].as_str().unwrap().to_string();
+                    self.marks.borrow_mut().push((raw.or(new_raw).unwrap(), id));
+                }
+                out.push(String::new());
+            }
+            Some(out)
+        }
+        fn delete(&self, uri: &str, filter: &str, args: &[&str]) -> bool {
+            if uri != rows::RAW || filter != "_id = ?" {
+                return false;
+            }
+            let raw: i64 = args[0].parse().unwrap();
+            self.raws.borrow_mut().retain(|r| r.0 != raw);
+            self.marks.borrow_mut().retain(|m| m.0 != raw);
+            true
+        }
+        fn thread_for(&self, _n: &str) -> Option<i64> {
+            None
+        }
+        fn holds_both(&self) -> bool {
+            false
+        }
+    }
+
+    fn mia(shared: &str, local: Option<&str>) -> Incoming {
+        Incoming::Write {
+            shared: shared.into(),
+            local: local.map(str::to_string),
+            data: json!({"name": {"given": "Mia", "family": "Thompson"}, "emails": ["mia@example.org"]}),
+        }
+    }
+
+    fn linked(ids: &Ids, shared: &str) -> Option<String> {
+        ids.reverse(records::CONTACTS).get(shared).cloned()
+    }
+
+    #[test]
+    fn a_contact_android_joined_is_found_by_its_mark_never_made_again() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut k = Kept::load(dir.path());
+        let book = Book::default();
+        let mut ids = Ids::load(&k);
+        let c = records::CONTACTS;
+        let n = write_back(&mut k, &book, &mut ids, c, &[mia("conn-1", None)]);
+        assert_eq!(n, 1);
+        assert_eq!(*book.raws.borrow(), vec![(1, 101)]);
+        assert_eq!(*book.marks.borrow(), vec![(1, "conn-1".to_string())]);
+        assert_eq!(linked(&ids, "conn-1").as_deref(), Some("101"));
+        // Android joins it with Declan's own Mia (raw contact 9) into contact 555: the old link points at nothing
+        book.raws.borrow_mut().push((9, 555));
+        book.moved(1, 555);
+        let again = [mia("conn-1", Some("101"))];
+        let n = write_back(&mut k, &book, &mut ids, c, &again);
+        assert_eq!(n, 1);
+        assert_eq!(book.raws.borrow().len(), 2, "never made again");
+        assert_eq!(*book.changed.borrow(), vec![1], "ours, never Declan's");
+        assert_eq!(linked(&ids, "conn-1").as_deref(), Some("555"));
+    }
+
+    #[test]
+    fn a_contact_linked_before_the_mark_takes_it_and_survives_a_merge_in_contacts() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut k = Kept::load(dir.path());
+        let book = Book::default();
+        book.raws.borrow_mut().push((7, 70));
+        let mut ids = Ids::load(&k);
+        ids.link(records::CONTACTS, "70", "conn-2");
+        let c = records::CONTACTS;
+        // linked by 0.24.9, no mark: changed where it is, and marked
+        let first = [mia("conn-2", Some("70"))];
+        let n = write_back(&mut k, &book, &mut ids, c, &first);
+        assert_eq!(n, 1);
+        assert_eq!(*book.marks.borrow(), vec![(7, "conn-2".to_string())]);
+        // merged with another contact in the Contacts app: contact 71 now
+        book.raws.borrow_mut().push((8, 71));
+        book.moved(7, 71);
+        let n = write_back(&mut k, &book, &mut ids, c, &first);
+        assert_eq!(n, 1);
+        assert_eq!(book.raws.borrow().len(), 2);
+        assert_eq!(*book.changed.borrow(), vec![7, 7]);
+        assert_eq!(book.marks.borrow().len(), 1, "marked once");
+        assert_eq!(linked(&ids, "conn-2").as_deref(), Some("71"));
+    }
+
+    #[test]
+    fn doubles_made_by_plenty_go_and_an_accounts_own_contacts_stay() {
+        let dir = tempfile::tempdir().unwrap();
+        let k = Kept::load(dir.path());
+        let book = Book::default();
+        // after an account's sync: two of ours for one record, and the account's own copy (no mark)
+        *book.raws.borrow_mut() = vec![(1, 101), (2, 102), (3, 103)];
+        *book.marks.borrow_mut() = vec![(1, "conn-3".into()), (2, "conn-3".into())];
+        let mut ids = Ids::load(&k);
+        ids.link(records::CONTACTS, "102", "conn-3");
+        assert_eq!(tidy_marked(&book, &ids), 1);
+        // the linked one kept, and the account's own
+        let left = book.raws.borrow().clone();
+        assert_eq!(left, vec![(2, 102), (3, 103)]);
+        assert_eq!(tidy_marked(&book, &ids), 0, "nothing more");
+    }
+
+    #[test]
+    fn a_link_android_moved_is_matched_again_not_made_again() {
+        let mut here = BTreeMap::new();
+        here.insert("5".to_string(), json!({}));
+        let changes = vec![
+            mia("conn-4", Some("4")),
+            mia("conn-5", Some("5")),
+            mia("conn-6", Some("p1")),
+        ];
+        let mut ids = Ids::default();
+        ids.link(records::CONTACTS, "4", "conn-4");
+        let out = unlink_moved(&mut ids, &here, changes.clone(), &|l| l == "p1");
+        assert_eq!(out[0], mia("conn-4", None), "matched again");
+        assert_eq!(out[1], changes[1]);
+        assert_eq!(out[2], changes[2], "a private one keeps its link");
+        assert!(linked(&ids, "conn-4").is_none(), "the old link goes");
+        // nothing read: every link stays
+        let kept = unlink_moved(&mut ids, &BTreeMap::new(), changes.clone(), &|_| false);
+        assert_eq!(kept, changes);
     }
 }

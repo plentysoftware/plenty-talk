@@ -11,6 +11,11 @@ screen shows anything that reads as a phone number (eight or more digits, spaces
 is a problem: it's kept out of the public set (moved to held/) and the check fails. Screens that must show a number
 (the dial pad, a contact's card, a conversation's top bar) aren't pictured here.
 
+Then the pinned people (Mia, Oliver and Grace) are checked to scroll away with the list (0.25.0; Declan: held at
+the top they took too much of the screen): sixty more made-up people and calls make the lists long ("seed:60:60:0",
+after the pictures, so the public set never shows them), and on each tab the pinned row must be on screen at the
+top and gone after the list is swiped up. A tab whose list is too short to move is noted, not failed.
+
 Usage: screens_lived.py <package> <out dir>     (ADB="adb -s <serial>" for one of several)
 Everything goes in <out>/report.md and <out>/shots/ (the public set).
 """
@@ -128,6 +133,53 @@ def picture(name):
                   f"{len(names)} names seen")
 
 
+PINNED = ("Mia Thompson", "Oliver Nguyen", "Grace Walker")
+
+
+def pinned_row(root):
+    """The pinned people's row: two or more of them side by side (a list row is never beside another)."""
+    tops = {}
+    for n in root.iter("node"):
+        b = bounds(n)
+        label = (n.get("content-desc") or "").strip()
+        if b and any(label.startswith(p) for p in PINNED):
+            tops.setdefault(b[1], set()).add(label)
+    return any(len(v) >= 2 for v in tops.values())
+
+
+def swipe(up):
+    m = re.search(r"(\d+)x(\d+)", shell("wm size").split("Override size:")[-1])
+    w, h = (int(m.group(1)), int(m.group(2))) if m else (1080, 2400)
+    a, b = (int(h * 0.7), int(h * 0.35)) if up else (int(h * 0.4), int(h * 0.85))
+    shell(f"input swipe {w // 2} {a} {w // 2} {b} 300")
+    time.sleep(1.2)
+
+
+def signature(root):
+    return tuple(words(root)) if root is not None else ()
+
+
+def pinned_scrolls(name):
+    """On this tab: the pinned row at the top, gone once the list is swiped up."""
+    for _ in range(4):
+        swipe(False)
+    top = dump()
+    if top is None or not pinned_row(top):
+        problem(f"{name}: the pinned people aren't at the top of the list")
+        return
+    for _ in range(3):
+        swipe(True)
+    down = dump()
+    if signature(down) == signature(top):
+        report.append(f"- {name}: the list is too short to scroll; the pinned row wasn't checked")
+    elif down is not None and pinned_row(down):
+        problem(f"{name}: the pinned people stayed on screen after the list was swiped up")
+    else:
+        report.append(f"- {name}: the pinned people scrolled away with the list")
+    for _ in range(4):
+        swipe(False)
+
+
 def main():
     for p in ("READ_CONTACTS", "WRITE_CONTACTS", "READ_CALL_LOG", "WRITE_CALL_LOG", "READ_SMS", "RECEIVE_SMS",
               "SEND_SMS", "READ_PHONE_STATE", "CALL_PHONE", "POST_NOTIFICATIONS"):
@@ -161,6 +213,27 @@ def main():
     for name, (x, y) in here:
         shell(f"input tap {x} {y}")
         picture(name)
+    # the pinned people scroll away with a long list (after the pictures: the extra people are never pictured)
+    shell(f"am force-stop {PKG}")
+    adb("logcat", "-c")
+    shell(f"am start -n {act} --es plenty_open seed:60:60:0")
+    if wait_line(r"seed: \d+ contacts", 120) is None:
+        problem("the extra made-up people for the scroll check weren't written")
+        return
+    shell(f"am force-stop {PKG}")
+    time.sleep(2)
+    adb("logcat", "-c")
+    shell(f"am start -n {act}")
+    wait_line(r"time: lists filled", 60)
+    time.sleep(3)
+    root = dump()
+    here = tabs(root) if root is not None else []
+    if not here:
+        pinned_scrolls("Home")
+    for name, (x, y) in here:
+        shell(f"input tap {x} {y}")
+        time.sleep(2)
+        pinned_scrolls(name)
 
 
 try:

@@ -30,6 +30,44 @@ export struct EditLine { key: string, label: string, value: string, kind: string
 export struct ItemLine { title: string, line: string, note: string, initial: string, colour: color, ink: color, person: bool, head: string, unread: bool, a1: string, a2: string, a3: string, a4: string, danger-last: bool, danger: bool, first: bool, last: bool }
 
 
+// What sits above a tab's list and scrolls away with it (0.25.0; Declan: the pinned people, held at the top, took
+// too much of the screen): the pinned people, Needs you on Calls, the archived row on Messages. It's the list's first
+// item, so it moves with every swipe and comes back at the top; above an empty tab it stays where it was.
+component TabHead {
+    in property <[PinnedPerson]> pinned;
+    in property <bool> can-pin;
+    in property <string> pin-label;
+    in property <int> kind;
+    in property <string> needs-title;
+    in property <[NeedRow]> needs;
+    in property <string> archive-label;
+    callback pinned-tapped(int);
+    callback pinned-held(int);
+    callback pin-add();
+    callback need-acted(int);
+    callback open-archive();
+    VerticalLayout {
+        // only when someone's pinned (0.24.8, the look audit: a lone "+ Pin" circle sat above the list); pin from a
+        // row's hold or a contact's ⋮
+        if root.pinned.length > 0: PinnedPeople {
+            people: root.pinned; can-add: root.can-pin; add-label: root.pin-label;
+            tapped(i) => { root.pinned-tapped(i); } held(i) => { root.pinned-held(i); } add => { root.pin-add(); }
+        }
+        if root.kind == 0: NeedsYou { title: root.needs-title; rows: root.needs; acted(i) => { root.need-acted(i); } }
+        // a row in a card, "Archived conversations · 3 ›" (0.24.8, the look audit: a lone button at the right)
+        if root.kind == 1 && root.archive-label != "": HorizontalLayout {
+            padding-left: PlentyTheme.page-pad;
+            padding-right: PlentyTheme.page-pad;
+            padding-top: PlentyTheme.gap-small;
+            padding-bottom: PlentyTheme.gap-small;
+            Card {
+                horizontal-stretch: 1;
+                Row { label: root.archive-label; opens: true; clicked => { root.open-archive(); } }
+            }
+        }
+    }
+}
+
 export component TalkWindow inherits PlentyWindow {
     title: root.app-name;
     // the page shown now (Plenty Core 0.34.4): when it changes, the window takes Back's focus back by itself
@@ -605,23 +643,12 @@ export component TalkWindow inherits PlentyWindow {
                         acted => { root.off-pressed(); }
                     }
                 }
-                // only when someone's pinned (0.24.8, the look audit: a lone "+ Pin" circle sat above the list); pin
-                // from a row's hold or a contact's ⋮
-                if root.pinned.length > 0: PinnedPeople {
-                    people: root.pinned; can-add: root.can-pin; add-label: root.w-pin;
-                    tapped(i) => { root.pinned-tapped(i); } held(i) => { root.pinned-held(i); } add => { root.pin-add(); }
-                }
-                if root.tab-kind == 0: NeedsYou { title: root.w-needs-you; rows: root.needs; acted(i) => { root.need-acted(i); } }
-                // a row in a card, "Archived conversations · 3 ›" (0.24.8, the look audit: a lone button at the right)
-                if root.tab-kind == 1 && root.archive-label != "": HorizontalLayout {
-                    padding-left: PlentyTheme.page-pad;
-                    padding-right: PlentyTheme.page-pad;
-                    padding-top: PlentyTheme.gap-small;
-                    padding-bottom: PlentyTheme.gap-small;
-                    Card {
-                        horizontal-stretch: 1;
-                        Row { label: root.archive-label; opens: true; clicked => { root.open-archive(); } }
-                    }
+                // above an empty tab, the pinned people and the rest stay put; above a list they're its first item
+                if root.empty-line != "": TabHead {
+                    pinned: root.pinned; can-pin: root.can-pin; pin-label: root.w-pin; kind: root.tab-kind;
+                    needs-title: root.w-needs-you; needs: root.needs; archive-label: root.archive-label;
+                    pinned-tapped(k) => { root.pinned-tapped(k); } pinned-held(k) => { root.pinned-held(k); }
+                    pin-add => { root.pin-add(); } need-acted(k) => { root.need-acted(k); } open-archive => { root.open-archive(); }
                 }
                 // the tab's own picture above the line (Plenty Core 0.34.8's EmptyScreen icon, handover pages 69, 82, 98)
                 if root.empty-line != "": EmptyScreen {
@@ -634,6 +661,12 @@ export component TalkWindow inherits PlentyWindow {
                     changed content-y => { root.tab-scrolled = -self.content-y; }
                     init => { root.tab-scrolled = 0px; }
                     for c[i] in root.calls: VerticalLayout {
+                        if i == 0: TabHead {
+                            pinned: root.pinned; can-pin: root.can-pin; pin-label: root.w-pin; kind: root.tab-kind;
+                            needs-title: root.w-needs-you; needs: root.needs; archive-label: root.archive-label;
+                            pinned-tapped(k) => { root.pinned-tapped(k); } pinned-held(k) => { root.pinned-held(k); }
+                            pin-add => { root.pin-add(); } need-acted(k) => { root.need-acted(k); } open-archive => { root.open-archive(); }
+                        }
                         // the letter or day above its rows, at the page padding like the rows' cards
                         if c.head != "": HorizontalLayout {
                             padding-left: PlentyTheme.page-pad;
@@ -660,18 +693,26 @@ export component TalkWindow inherits PlentyWindow {
                     vertical-stretch: 1;
                     changed content-y => { root.tab-scrolled = -self.content-y; }
                     init => { root.tab-scrolled = 0px; }
-                    for m[i] in root.conversations: PeopleRow {
-                        initial: m.initial; colour: m.colour; ink: m.ink;
-                        title: m.title; strong: m.unread;
-                        value: m.time; value-accent: m.unread;
-                        // the unread count under the time (Plenty Core 0.34.1, TD-03)
-                        count: m.count; count-spoken: m.count-spoken;
-                        line: m.snippet; warning: m.warning; note: m.code;
-                        spoken: m.spoken; spaced: true;
-                        tapped => { root.conversation-tapped(i); }
-                        has-hold: true;
-                        held => { root.conversation-held(i); }
-                        selected: m.selected; selected-word: root.w-selected;
+                    for m[i] in root.conversations: VerticalLayout {
+                        if i == 0: TabHead {
+                            pinned: root.pinned; can-pin: root.can-pin; pin-label: root.w-pin; kind: root.tab-kind;
+                            needs-title: root.w-needs-you; needs: root.needs; archive-label: root.archive-label;
+                            pinned-tapped(k) => { root.pinned-tapped(k); } pinned-held(k) => { root.pinned-held(k); }
+                            pin-add => { root.pin-add(); } need-acted(k) => { root.need-acted(k); } open-archive => { root.open-archive(); }
+                        }
+                        PeopleRow {
+                            initial: m.initial; colour: m.colour; ink: m.ink;
+                            title: m.title; strong: m.unread;
+                            value: m.time; value-accent: m.unread;
+                            // the unread count under the time (Plenty Core 0.34.1, TD-03)
+                            count: m.count; count-spoken: m.count-spoken;
+                            line: m.snippet; warning: m.warning; note: m.code;
+                            spoken: m.spoken; spaced: true;
+                            tapped => { root.conversation-tapped(i); }
+                            has-hold: true;
+                            held => { root.conversation-held(i); }
+                            selected: m.selected; selected-word: root.w-selected;
+                        }
                     }
                 }
                 if root.empty-line == "" && root.tab-kind == 2: ListView {
@@ -679,6 +720,12 @@ export component TalkWindow inherits PlentyWindow {
                     changed content-y => { root.tab-scrolled = -self.content-y; }
                     init => { root.tab-scrolled = 0px; }
                     for p[i] in root.contacts: VerticalLayout {
+                        if i == 0: TabHead {
+                            pinned: root.pinned; can-pin: root.can-pin; pin-label: root.w-pin; kind: root.tab-kind;
+                            needs-title: root.w-needs-you; needs: root.needs; archive-label: root.archive-label;
+                            pinned-tapped(k) => { root.pinned-tapped(k); } pinned-held(k) => { root.pinned-held(k); }
+                            pin-add => { root.pin-add(); } need-acted(k) => { root.need-acted(k); } open-archive => { root.open-archive(); }
+                        }
                         // the letter or day above its rows, at the page padding like the rows' cards
                         if p.head != "": HorizontalLayout {
                             padding-left: PlentyTheme.page-pad;

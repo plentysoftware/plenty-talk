@@ -47,6 +47,10 @@ pub mod mime {
     pub const IM: &str = "vnd.android.cursor.item/im";
     /// The photo.
     pub const PHOTO: &str = "vnd.android.cursor.item/photo";
+    /// Plenty's mark on a raw contact Talk made or writes (0.25.0): `data1` is the contact's id on Plenty Connect,
+    /// so it's found again wherever Android moves it (joined, split, or synced by an account) and never made twice.
+    /// Not in [`WRITTEN`], so a change keeps it; other apps and accounts' syncs leave a kind they don't know alone.
+    pub const MARK: &str = "vnd.android.cursor.item/vnd.org.plentysoftware.talk.link";
 
     /// Every kind this app writes (an edit replaces these, and leaves any other kind untouched).
     pub const WRITTEN: [&str; 12] = [
@@ -489,6 +493,57 @@ pub fn insert_ops_in(
         });
     }
     ops
+}
+
+/// [`insert_ops_in`] with Plenty's mark ([`mime::MARK`]) for the record's id on Plenty Connect (0.25.0).
+pub fn insert_ops_marked(
+    c: &Contact,
+    groups: &BTreeMap<String, i64>,
+    account: (&str, &str),
+    shared: &str,
+) -> Vec<Op> {
+    let mut ops = insert_ops_in(c, groups, account);
+    ops.push(mark_op(None, shared));
+    ops
+}
+
+/// The op that puts Plenty's mark on a raw contact: one already there (`raw`), or the batch's new one.
+pub fn mark_op(raw: Option<&str>, shared: &str) -> Op {
+    let mut v = Map::new();
+    v.insert("mimetype".into(), json!(mime::MARK));
+    v.insert("data1".into(), json!(shared));
+    let back = match raw {
+        Some(raw) => {
+            v.insert(
+                "raw_contact_id".into(),
+                json!(raw.parse::<i64>().unwrap_or(0)),
+            );
+            Vec::new()
+        }
+        None => vec![("raw_contact_id".into(), 0)],
+    };
+    Op {
+        op: "insert".into(),
+        uri: DATA.into(),
+        values: v,
+        back,
+        ..Op::default()
+    }
+}
+
+/// The query for the raw contacts with Plenty's mark for this record.
+pub fn marked_query(shared: &str) -> Query {
+    Query::new(DATA)
+        .columns(&["raw_contact_id", "contact_id"])
+        .filter("mimetype = ? AND data1 = ?", &[mime::MARK, shared])
+}
+
+/// The query for every raw contact with Plenty's mark.
+pub fn marks_query() -> Query {
+    Query::new(DATA)
+        .columns(&["raw_contact_id", "contact_id", "data1"])
+        .filter("mimetype = ?", &[mime::MARK])
+        .max(200_000)
 }
 
 /// Pins or unpins a contact (Android's `starred`, on each of its raw contacts).

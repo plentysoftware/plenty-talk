@@ -115,7 +115,10 @@ pub const WINDOW: i64 = 2 * 24 * 60 * 60 * 1000;
 pub const MAX: usize = 3;
 
 /// Needs you (`NeedsYou.build`): only the newest line per number counts, so a call back (or an answered call)
-/// since takes a missed call away.
+/// since takes a missed call away. Only an incoming call no one answered is ever missed: an outgoing call hung up
+/// while it rang, or not picked up, is never in Needs you, and it takes an older missed call away too, whatever form
+/// the number is in and whether or not Android has put the person's name on it yet (0.25.0, Declan's 9a: a call to
+/// the wrong person, hung up at once, left the older missed call from them showing).
 pub fn needs_you(lines: &[Group], texts: &[TextRow], now: i64) -> Vec<Need> {
     let mut out: Vec<Need> = Vec::new();
     let mut seen: Vec<String> = Vec::new();
@@ -125,10 +128,17 @@ pub fn needs_you(lines: &[Group], texts: &[TextRow], now: i64) -> Vec<Need> {
         let Some(c) = g.first() else {
             continue;
         };
-        if c.unknown || seen.contains(&c.number) {
+        // the newest call with this number decides, saved or not
+        if seen
+            .iter()
+            .any(|n| *n == c.number || numbers::same(n, &c.number))
+        {
             continue;
         }
         seen.push(c.number.clone());
+        if c.unknown {
+            continue;
+        }
         if c.kind == call_type::MISSED && now - c.start < WINDOW {
             let n = g
                 .calls
@@ -235,5 +245,49 @@ mod tests {
             Need::Text(_) => unreachable!(),
         }
         assert!(matches!(n[1], Need::Text(TextRow { thread: 1, .. })));
+    }
+
+    /// Needs you for one number's calls, newest first.
+    fn needs(calls: &[Row]) -> usize {
+        let now = 10 * 24 * 3600 * 1000;
+        needs_you(&group(calls, true), &[], now).len()
+    }
+
+    #[test]
+    fn an_outgoing_call_not_answered_is_never_missed() {
+        let now = 10 * 24 * 3600 * 1000;
+        let out = |id: &str, number: &str, at: i64| Row {
+            duration: 0,
+            ..r(id, number, "Sam", call_type::OUTGOING, now - at, 9)
+        };
+        // hung up while it rang out, or not picked up (Android logs both as outgoing, 0 s): nothing needs you
+        assert_eq!(needs(&[out("1", "0400 111 222", 1000)]), 0);
+        // declined by the other side: the same
+        let two = [
+            out("2", "0400 111 222", 1000),
+            out("1", "0400 111 222", 5000),
+        ];
+        assert_eq!(needs(&two), 0);
+        // the missed call the day before: a line of its own
+        let missed = r("1", "0400 111 222", "Sam", call_type::MISSED, now - 9000, 8);
+        // an older missed call is taken away by the outgoing call since, answered or not
+        assert_eq!(needs(&[out("2", "0400 111 222", 1000), missed.clone()]), 0);
+        // the number in another form (+61), or the newest call without Android's name on it yet
+        assert_eq!(needs(&[out("2", "+61400111222", 1000), missed.clone()]), 0);
+        let nameless = Row {
+            unknown: true,
+            name: "0400 111 222".into(),
+            ..out("2", "0400 111 222", 1000)
+        };
+        assert_eq!(needs(&[nameless, missed.clone()]), 0);
+        // on the other SIM (a line of its own): still the newest call with that number
+        let other_sim = Row {
+            sim: "2".into(),
+            ..out("2", "0400 111 222", 1000)
+        };
+        assert_eq!(needs(&[other_sim, missed.clone()]), 0);
+        // and a missed call after it still needs you
+        let later = r("3", "0400 111 222", "Sam", call_type::MISSED, now - 500, 9);
+        assert_eq!(needs(&[later, out("2", "0400 111 222", 1000), missed]), 1);
     }
 }

@@ -7,6 +7,7 @@ use std::rc::Rc;
 
 use slint::{ComponentHandle, Model, SharedString};
 use talk::records::Contact;
+use talk_logic::bulk::count;
 use talk_logic::edit::{self, Kind};
 use talk_logic::{bin, fill, w as tw};
 
@@ -90,10 +91,8 @@ pub(crate) fn ask_confirm(win: &TalkWindow, then: String, title: &str, body: &st
 /// The red answer to [`ask_confirm`]'s question.
 fn confirmed(w: &TalkWindow, p: &dyn AppPhone, s: &mut Ui, then: &str) {
     match then {
-        "empty_bin" => {
-            bin::empty(&s.k);
-            show_bin(w, p, s);
-        }
+        // off the screen's thread, in batches (0.25.0: a full bin froze the app)
+        "empty_bin" => crate::bulk::empty_bin(w, p, s),
         c if c.starts_with("delete_conv:") => {
             if let Some(t) = c.strip_prefix("delete_conv:").and_then(|t| t.parse().ok()) {
                 delete_conversation(w, p, s, t);
@@ -672,13 +671,24 @@ fn bring_back(phone: &dyn AppPhone, u: &mut Ui, id: &str) -> bool {
     ok
 }
 
-fn show_bin(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui) {
+/// The most things the bin page draws (the newest), until Plenty Core's bin page draws only what's on screen.
+const BIN_SHOWN: usize = 300;
+
+pub(crate) fn show_bin(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui) {
     let now = phone.now();
     u.more.bin = bin::entries(&u.k, now);
     let offset = phone.offset(now) / 60_000;
     let words = plenty_ui::bin::words();
     win.set_bin_title(tw("talk_bin_title").into());
-    win.set_bin_explain(tw("talk_bin_explain").into());
+    // Plenty Core's bin page draws every thing at once, so a very full bin shows the newest ones and says so; Empty
+    // bin still takes them all (0.25.0)
+    let all = u.more.bin.len();
+    let mut explain = tw("talk_bin_explain");
+    if all > BIN_SHOWN {
+        let (shown, all) = (count(BIN_SHOWN), count(all));
+        explain = format!("{explain} {}", fill("talk_bin_showing", &[&shown, &all]));
+    }
+    win.set_bin_explain(explain.into());
     win.set_bin_nothing(tw("talk_bin_nothing").into());
     win.set_bin_empty_label(words.empty.into());
     win.set_bin_restore(words.restore.into());
@@ -690,6 +700,7 @@ fn show_bin(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui) {
         u.more
             .bin
             .iter()
+            .take(BIN_SHOWN)
             .map(|e| BinItem {
                 title: format!("{} · {}", bin::kind_word(&e.kind), e.title).into(),
                 line: plenty_ui::bin::line(e.deleted_at, now, offset, "d MMMM yyyy", false).into(),
@@ -1590,13 +1601,15 @@ pub(crate) fn wire(win: &TalkWindow, phone: Rc<dyn AppPhone>, u: Shared) {
             );
         }
     }));
-    win.on_bin_emptied(with!(|w, p, _s| {
+    win.on_bin_emptied(with!(|w, p, s| {
         let ask = plenty_ui::bin::words();
+        // how many, in the question (0.25.0): "Delete 12 things for good? You can't bring them back."
+        let n = count(s.more.bin.len());
         ask_confirm(
             &w,
             "empty_bin".into(),
             &ask.empty,
-            &tw("talk_bin_empty_body"),
+            &fill("talk_bin_empty_count", &[&n]),
             &ask.empty,
         );
     }));

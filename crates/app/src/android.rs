@@ -472,9 +472,10 @@ impl AppPhone for Android {
         std::thread::spawn(move || {
             // the first round ran in the join: what it brought that the phone doesn't allow yet, said at once
             then(join_with(p, &link, name.as_deref()).map(|house| {
-                let waiting = talk_logic::sync::waiting_words(
+                let waiting = talk_logic::sync::waiting_words_for(
                     talk_logic::sync::waiting(&kept(p)),
                     flavour(p).name(),
+                    allowed(p)[0],
                 );
                 (house, waiting)
             }))
@@ -1371,6 +1372,31 @@ fn write_waiting(p: &ShellPhone) -> usize {
     written + crate::backups::bring_in_waiting(p)
 }
 
+/// Writes the contacts that waited now, whatever the hour's rest ([`talk_logic::sync::should_write`]): the words for
+/// the page, "10 contacts added", or why they're still waiting.
+fn write_contacts_now(p: &ShellPhone) -> String {
+    let before = talk_logic::sync::waiting(&kept(p)).contacts;
+    if let Ok(_one) = WRITING.lock() {
+        let mut k = kept(p);
+        let home = talk_sync(p).is_none_or(|a| a.home());
+        talk_logic::sync::write_back_all_for(&mut k, &Hook(p), home);
+        talk_logic::sync::wrote_with(&mut k, allowed(p), now());
+    }
+    if let Some(app) = talk_sync(p) {
+        plenty_sync::round::refresh_waiting(app.as_ref());
+    }
+    let after = talk_logic::sync::waiting(&kept(p));
+    let added = before.saturating_sub(after.contacts);
+    p.log(&format!("sync: {added} of {before} waiting contacts added"));
+    if after.contacts == 0 || added > 0 {
+        talk_logic::pages::contacts_added(added)
+    } else {
+        let app = flavour(p).name();
+        talk_logic::sync::waiting_words_for(after, app, allowed(p)[0])
+            .unwrap_or_default()
+    }
+}
+
 static CLIENT: std::sync::OnceLock<Option<std::sync::Arc<plenty_sync::Client>>> =
     std::sync::OnceLock::new();
 /// One sync at a time.
@@ -1834,9 +1860,10 @@ impl plenty_sync::round::SyncApp for TalkSync {
     }
     fn waiting(&self) -> Option<String> {
         // 0.24.6: what came down and can't go into the phone yet, said until it's in
-        talk_logic::sync::waiting_words(
+        talk_logic::sync::waiting_words_for(
             talk_logic::sync::waiting(&kept(&self.phone)),
             flavour(&self.phone).name(),
+            allowed(&self.phone)[0],
         )
     }
     fn progress_of(&self, brought_down: usize, of: Option<usize>) {
@@ -2032,7 +2059,18 @@ fn sync_page(p: &ShellPhone, id: &str) -> Option<plenty_ui::settings::Page> {
                 n,
             );
         }
+        // contacts that can't go into the phone's contacts: a card with the one thing to do, at the top (0.25.0),
+        // in place of the status card's sentence. The permission is read now, each time the page is drawn.
+        let waits = talk_logic::sync::waiting(&k);
+        let contacts_card =
+            talk_logic::pages::waiting_section(waits.contacts, flavour(p).name(), allowed(p)[0]);
+        if contacts_card.is_some() && waits.calls + waits.texts == 0 {
+            connect.waiting_for = None;
+        }
         let mut page = s::connect(&connect);
+        if let Some(card) = contacts_card {
+            page.sections.insert(0, card);
+        }
         // deletes held back (many at once from another phone): the one plain choice, Remove or Keep
         if let Some(words) = talk_logic::sync::held_words(&k) {
             page.sections.insert(
@@ -2183,6 +2221,24 @@ fn sync_action(
                 }
                 done(String::new());
             });
+        }
+        // the contacts card (0.25.0): Allow asks Android (or opens App info, where Android won't ask again), and
+        // once allowed what waited goes in at once and the page says how many
+        talk_logic::pages::CONTACTS_ALLOW => {
+            let need = plenty_shell::permission::Need::Contacts;
+            plenty_shell::permission::fix(p, need, move |yes| {
+                std::thread::spawn(move || {
+                    let words = if yes {
+                        write_contacts_now(p)
+                    } else {
+                        String::new()
+                    };
+                    done(words);
+                });
+            });
+        }
+        talk_logic::pages::CONTACTS_TRY_AGAIN => {
+            std::thread::spawn(move || done(write_contacts_now(p)));
         }
         "phone_sync_now" | "folder_sync_now" => {
             std::thread::spawn(move || {
