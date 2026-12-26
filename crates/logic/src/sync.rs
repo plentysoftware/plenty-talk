@@ -600,21 +600,15 @@ pub fn scan(
         locals,
         now,
         &|_| true,
-        &mut Removed::Sent,
+        &mut std::collections::BTreeSet::new(),
     )
 }
 
-/// What a scan does with a record this phone no longer has.
-enum Removed<'a> {
-    /// Deleted in the mirror, so Plenty Connect and the other phones delete it too.
-    Sent,
-    /// Kept in the mirror (the server and the other phones keep it), its shared id noted as removed here, so no
-    /// round writes it back ([`deletes_sync`] off, the default from 0.24.6).
-    Here(&'a mut std::collections::BTreeSet<String>),
-}
-
 /// [`scan`], deleting only the records `may_delete` allows (an app that leaves Android's stores to another of the
-/// four never deletes those: it only stops looking at them), the way `removed` says.
+/// four never deletes those: it only stops looking at them). A record this phone no longer has is deleted in the
+/// mirror, so Plenty Connect and the other devices delete it too (one sync: Declan, 26 Dec 2026; the Standard 5.0.0
+/// §6.7). `kept_off` is what a version before 0.25.0 kept off this phone (its "Deletes reach Plenty Connect" switch
+/// off): one here again (brought back, made again) isn't kept off any more.
 fn scan_some(
     st: &Store,
     ids: &mut Ids,
@@ -622,7 +616,7 @@ fn scan_some(
     locals: &BTreeMap<String, Value>,
     now: i64,
     may_delete: &dyn Fn(&Value) -> bool,
-    removed: &mut Removed,
+    kept_off: &mut std::collections::BTreeSet<String>,
 ) -> usize {
     let mut changed = 0;
     let mut seen: std::collections::HashSet<String> = std::collections::HashSet::new();
@@ -644,37 +638,15 @@ fn scan_some(
         if r.deleted || !was_here || seen.contains(&r.id) || !may_delete(&r.data) {
             continue;
         }
-        match removed {
-            Removed::Sent => {
-                if st.delete(collection, &r.id, now).is_ok() {
-                    changed += 1;
-                }
-            }
-            Removed::Here(set) => {
-                set.insert(r.id.clone());
-            }
+        if st.delete(collection, &r.id, now).is_ok() {
+            changed += 1;
         }
     }
-    // a record here again (brought back) isn't removed any more
-    if let Removed::Here(set) = removed {
-        set.retain(|id| !seen.contains(id));
-    }
+    // a record here again (brought back) isn't kept off any more
+    kept_off.retain(|id| !seen.contains(id));
     ids.1.retain(|x| !x.starts_with(&prefix));
     ids.1.extend(seen.iter().map(|x| format!("{prefix}{x}")));
     changed
-}
-
-/// Whether deleting a thing of this kind on this phone (in Talk, or in another app, in Android's own stores) also
-/// deletes it on Plenty Connect and the other phones. Off unless the person turns it on (Declan, 24 Dec: a contact
-/// deleted in the phone app was gone from Plenty Connect too): off, the delete stays on this phone and no round
-/// brings the thing back here ([`removed_here`]).
-pub fn deletes_sync(k: &Kept, collection: &str) -> bool {
-    k.on_in(IDS_FILE, &format!("deletes_{collection}"))
-}
-
-/// Turns [`deletes_sync`] on or off for a kind. What was removed here while it was off stays removed here only.
-pub fn set_deletes_sync(k: &mut Kept, collection: &str, on: bool) {
-    k.set(IDS_FILE, &format!("deletes_{collection}"), json!(on));
 }
 
 fn removed_set(k: &Kept, collection: &str) -> std::collections::BTreeSet<String> {
@@ -693,7 +665,8 @@ fn keep_removed(k: &mut Kept, collection: &str, set: &std::collections::BTreeSet
     k.set(IDS_FILE, "removed", Value::Object(all));
 }
 
-/// How many things of a kind were deleted on this phone only (kept on Plenty Connect, never written back here).
+/// How many things of a kind a version before 0.25.0 deleted on this phone only (kept on Plenty Connect, never
+/// written back here). Since 0.25.0 every delete reaches the household; these stay off this phone until brought back.
 pub fn removed_here(k: &Kept, collection: &str) -> usize {
     removed_set(k, collection).len()
 }
@@ -1533,38 +1506,14 @@ pub fn scan_all_for(k: &mut Kept, s: &dyn Stores, android: bool) -> usize {
         if let Some(st) = &k.store {
             // deleted on Plenty Connect meanwhile: nothing left to keep away
             gone.retain(|id| st.get(c, id).ok().flatten().is_some_and(|r| !r.deleted));
-            if deletes_sync(k, c) {
-                changed += scan_some(
-                    st,
-                    &mut ids,
-                    c,
-                    &here,
-                    s.now(),
-                    &may_delete,
-                    &mut Removed::Sent,
-                );
-            } else {
-                // a thing removed here and made again (back from the bin, typed in again) takes its old id back,
-                // so Plenty Connect never gets it twice
-                relink_removed(st, &mut ids, c, &here, &mut gone);
-                changed += scan_some(
-                    st,
-                    &mut ids,
-                    c,
-                    &here,
-                    s.now(),
-                    &may_delete,
-                    &mut Removed::Here(&mut gone),
-                );
-            }
+            // one sync (Declan, 26 Dec 2026; Plenty Core 0.34.9): a delete here reaches Plenty Connect and every
+            // device. What an older version kept off this phone stays off until it's brought back, and one made
+            // again here (back from the bin, typed in again) takes its old id back, so Plenty Connect never gets it
+            // twice
+            relink_removed(st, &mut ids, c, &here, &mut gone);
+            changed += scan_some(st, &mut ids, c, &here, s.now(), &may_delete, &mut gone);
         }
         if gone != had {
-            if gone.len() > had.len() {
-                s.log(&format!(
-                    "sync: {c}: {} removed here only",
-                    gone.len() - had.len()
-                ));
-            }
             keep_removed(k, c, &gone);
         }
     }
@@ -2127,9 +2076,7 @@ mod tests {
         );
         // and doesn't come back as a second record
         assert_eq!(scan_all(&mut k, &fake), 0);
-        // a call deleted on this phone is a delete to send, when the person has turned that on
-        assert!(!deletes_sync(&k, records::CALLS), "off by default");
-        set_deletes_sync(&mut k, records::CALLS, true);
+        // a call deleted on this phone is a delete to send: every delete reaches the household (one sync)
         fake.calls.borrow_mut().remove(0);
         assert_eq!(scan_all(&mut k, &fake), 1);
         assert!(
@@ -2917,8 +2864,17 @@ mod tests {
         assert_eq!(ids.local_in(&rev, "x", &locals).as_deref(), Some("4"));
     }
 
+    /// What a version before 0.25.0 left after a delete on this phone with its "Deletes reach Plenty Connect" switch
+    /// off: the record kept on Plenty Connect and noted as kept off this phone, no longer one this phone has.
+    fn kept_off_by_an_older_version(k: &mut Kept, collection: &str, id: &str) {
+        let mut ids = Ids::load(k);
+        ids.1.remove(&format!("{collection}:{id}"));
+        ids.save(k);
+        keep_removed(k, collection, &[id.to_string()].into_iter().collect());
+    }
+
     #[test]
-    fn a_delete_here_stays_here_and_never_comes_back() {
+    fn a_delete_here_reaches_the_household_and_what_was_kept_off_stays_off() {
         let dir = tempfile::tempdir().unwrap();
         let mut k = Kept::load(dir.path());
         let fake = Fake {
@@ -2928,38 +2884,28 @@ mod tests {
         fake.calls.borrow_mut().push(call("7", 1000));
         fake.calls.borrow_mut().push(call("8", 9000));
         assert_eq!(scan_all(&mut k, &fake), 2);
-        // deleted in the phone app (or in Talk): off by default, so Plenty Connect keeps it
+        // deleted in the phone app (or in Talk): the delete goes to Plenty Connect and the other devices
         fake.calls.borrow_mut().remove(0);
+        assert_eq!(scan_all(&mut k, &fake), 1, "one delete to send");
+        let st = k.store.as_ref().unwrap();
+        assert!(st.get(records::CALLS, "7").unwrap().unwrap().deleted);
+        assert!(!st.get(records::CALLS, "8").unwrap().unwrap().deleted);
+        assert_eq!(removed_here(&k, records::CALLS), 0, "nothing kept off");
+        // one an older version kept off this phone stays off: never deleted, never written back
+        fake.calls.borrow_mut().push(call("9", 12000));
+        assert_eq!(scan_all(&mut k, &fake), 1);
+        fake.calls.borrow_mut().retain(|c| c["id"] != "9");
+        kept_off_by_an_older_version(&mut k, records::CALLS, "9");
         assert_eq!(scan_all(&mut k, &fake), 0, "nothing to send");
         let r = k
             .store
             .as_ref()
             .unwrap()
-            .get(records::CALLS, "7")
+            .get(records::CALLS, "9")
             .unwrap()
             .unwrap();
-        assert!(!r.deleted, "the server and the other phones keep it");
-        assert_eq!(removed_here(&k, records::CALLS), 1);
-        assert!(fake
-            .lines
-            .borrow()
-            .iter()
-            .any(|l| l.contains("1 removed here only")));
-        // the rounds after never write it back here, even when another phone changes it
+        assert!(!r.deleted, "the server and the other devices keep it");
         assert_eq!(write_back_all(&mut k, &fake), 0);
-        k.store
-            .as_ref()
-            .unwrap()
-            .put(
-                records::CALLS,
-                "7",
-                json!({"number": "0412345678", "type": "missed", "start": 1000, "duration": 0, "note": "Plumber"}),
-                6000,
-            )
-            .unwrap();
-        assert_eq!(write_back_all(&mut k, &fake), 0);
-        assert_eq!(scan_all(&mut k, &fake), 0);
-        assert_eq!(fake.calls.borrow().len(), 1);
         assert_eq!(removed_here(&k, records::CALLS), 1);
         // and it comes back when the person asks
         assert_eq!(bring_back(&mut k, records::CALLS), 1);
@@ -2979,6 +2925,7 @@ mod tests {
         fake.calls.borrow_mut().push(call("7", 1000));
         scan_all(&mut k, &fake);
         fake.calls.borrow_mut().clear();
+        kept_off_by_an_older_version(&mut k, records::CALLS, "7");
         scan_all(&mut k, &fake);
         assert_eq!(removed_here(&k, records::CALLS), 1);
         // back from the bin, under a new id

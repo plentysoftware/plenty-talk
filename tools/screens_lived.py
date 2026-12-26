@@ -1,0 +1,175 @@
+#!/usr/bin/env python3
+"""
+Screens' lived-in pictures (Talk 0.25.0, for the website and F-Droid): the app is given a dozen made-up people with
+names, their calls and their texts (a debug build opened at "seed:lived", crates/app/src/lib.rs's seed_lived), then
+each tab is pictured the way a person sees it on a phone in use, not a fresh install.
+
+Public pictures show names, never phone numbers, not even made-up ones (Declan, 26 Dec 2026; the Carry list's row
+93). Every call and text is with someone saved, so the lists show names; the numbers in the data are ACMA's made-up
+mobile numbers (0491 57x xxx). Each picture's screen is read as text first (uiautomator), and a picture whose
+screen shows anything that reads as a phone number (eight or more digits, spaces, dashes or brackets between them)
+is a problem: it's kept out of the public set (moved to held/) and the check fails. Screens that must show a number
+(the dial pad, a contact's card, a conversation's top bar) aren't pictured here.
+
+Usage: screens_lived.py <package> <out dir>     (ADB="adb -s <serial>" for one of several)
+Everything goes in <out>/report.md and <out>/shots/ (the public set).
+"""
+import os
+import re
+import subprocess
+import sys
+import time
+import xml.etree.ElementTree as ET
+
+PKG, OUT = sys.argv[1], sys.argv[2]
+ADB = os.environ.get("ADB", "adb").split()
+SHOTS = os.path.join(OUT, "shots")
+HELD = os.path.join(OUT, "held")
+os.makedirs(SHOTS, exist_ok=True)
+os.makedirs(HELD, exist_ok=True)
+APP = PKG.split(".")[2] if PKG.count(".") >= 2 else PKG
+PEOPLE = 12
+# a phone number: eight or more digits with only spaces, dashes or brackets between them (never a time, a date
+# with slashes, or a count with a comma)
+NUMBER = re.compile(r"(?<![\d:/.,])\+?\(?\d(?:[ \-()]*\d){7,}")
+# the made-up people's first names (a list may show first names only: Settings › Names)
+FIRST_NAMES = re.compile(r"\b(Mia|Oliver|Charlotte|Jack|Amelia|Noah|Isla|Leo|Grace|Henry|Ruby|Lucas)\b")
+report, problems = [], []
+
+
+def adb(*args):
+    return subprocess.run(ADB + list(args), capture_output=True, text=True).stdout
+
+
+def shell(cmd):
+    return adb("shell", cmd)
+
+
+def problem(text):
+    print(f"PROBLEM: {text}", flush=True)
+    problems.append(text)
+
+
+def wait_line(pattern, secs):
+    """The app's log line matching pattern, waited for up to secs seconds."""
+    rx = re.compile(pattern)
+    for _ in range(secs * 2):
+        for line in reversed(adb("logcat", "-d").splitlines()):
+            if rx.search(line):
+                return line
+        time.sleep(0.5)
+    return None
+
+
+def dump():
+    """The screen as Android's accessibility tree sees it (what a screen reader hears)."""
+    text = adb("exec-out", "uiautomator", "dump", "/dev/tty")
+    start, end = text.find("<?xml"), text.rfind("</hierarchy>")
+    if start < 0 or end < 0:
+        return None
+    try:
+        return ET.fromstring(text[start:end + len("</hierarchy>")])
+    except ET.ParseError:
+        return None
+
+
+def bounds(node):
+    m = re.findall(r"\d+", node.get("bounds", ""))
+    return tuple(int(x) for x in m) if len(m) == 4 else None
+
+
+def words(root):
+    """Every text and description on the screen."""
+    out = []
+    for n in root.iter("node"):
+        for key in ("text", "content-desc"):
+            v = (n.get(key) or "").strip()
+            if v:
+                out.append(v)
+    return out
+
+
+def screen_height():
+    m = re.search(r"(\d+)x(\d+)", shell("wm size").split("Override size:")[-1])
+    return int(m.group(2)) if m else 2400
+
+
+def tabs(root):
+    """The bottom bar's tabs (a tab is a checkable button low on the screen): (name, middle), left to right."""
+    low = screen_height() * 0.75
+    found = []
+    for n in root.iter("node"):
+        b = bounds(n)
+        name = (n.get("content-desc") or n.get("text") or "").strip()
+        if b and name and n.get("checkable") == "true" and (b[1] + b[3]) / 2 > low:
+            found.append((b[0], name.split(",")[0].strip(), ((b[0] + b[2]) // 2, (b[1] + b[3]) // 2)))
+    return [(name, mid) for _, name, mid in sorted(found)]
+
+
+def picture(name):
+    """Reads the screen, then pictures it: public when it shows no phone number, held back when it does."""
+    time.sleep(1.5)
+    root = dump()
+    if root is None:
+        problem(f"{name}: the screen couldn't be read")
+        return
+    seen = sorted({m.group(0) for w in words(root) for m in [NUMBER.search(w)] if m})
+    names = [w for w in words(root) if FIRST_NAMES.search(w)]
+    folder = HELD if seen else SHOTS
+    file = os.path.join(folder, f"{len(report) + 1:02d}-{APP}-{name.lower().replace(' ', '-')}.png")
+    with open(file, "wb") as fh:
+        fh.write(subprocess.run(ADB + ["exec-out", "screencap", "-p"], capture_output=True).stdout)
+    if seen:
+        problem(f"{name}: shows what reads as a phone number ({', '.join(seen)}); held back from the public set")
+    if not names:
+        problem(f"{name}: none of the made-up people's names is on the screen")
+    report.append(f"- {os.path.basename(file)}: {name}; "
+                  f"{'held back: ' + ', '.join(seen) if seen else 'no phone numbers'}; "
+                  f"{len(names)} names seen")
+
+
+def main():
+    for p in ("READ_CONTACTS", "WRITE_CONTACTS", "READ_CALL_LOG", "WRITE_CALL_LOG", "READ_SMS", "RECEIVE_SMS",
+              "SEND_SMS", "READ_PHONE_STATE", "CALL_PHONE", "POST_NOTIFICATIONS"):
+        shell(f"pm grant {PKG} android.permission.{p} 2>/dev/null")
+    # the made-up texts are written by the texting app, and a phone or texting app in use is its default
+    for role in ("android.app.role.SMS", "android.app.role.DIALER"):
+        shell(f"cmd role add-role-holder {role} {PKG} 0 2>/dev/null")
+    act = shell(f"cmd package resolve-activity --brief {PKG}").strip().splitlines()[-1].strip()
+    adb("logcat", "-c")
+    shell(f"am start -n {act} --es plenty_open seed:lived")
+    seeded = wait_line(r"seed: lived \d+ contacts", 120)
+    if seeded is None:
+        problem("the app didn't seed its made-up people")
+        return
+    print(seeded[seeded.find("seed:"):], flush=True)
+    m = re.search(r"seed: lived (\d+) contacts, (\d+) calls, (\d+) texts", seeded)
+    if not m or int(m.group(1)) != PEOPLE:
+        problem(f"the made-up people weren't all written ({seeded[seeded.find('seed:'):]})")
+    # opened afresh, as a person opens it
+    shell(f"am force-stop {PKG}")
+    time.sleep(2)
+    adb("logcat", "-c")
+    shell(f"am start -n {act}")
+    if wait_line(r"time: lists filled", 60) is None:
+        problem("the lists were never filled")
+    time.sleep(3)
+    root = dump()
+    here = tabs(root) if root is not None else []
+    if not here:
+        picture("Home")
+    for name, (x, y) in here:
+        shell(f"input tap {x} {y}")
+        picture(name)
+
+
+try:
+    main()
+finally:
+    with open(os.path.join(OUT, "report.md"), "w") as fh:
+        fh.write(f"# Lived-in pictures: {PKG}\n\n")
+        fh.write("Made-up people, calls and texts; public pictures show names, never phone numbers.\n\n")
+        fh.write("\n".join(report) + "\n\n")
+        fh.write("## Problems\n\n" + ("\n".join(f"- {p}" for p in problems) if problems else "None") + "\n")
+    print(f"{len(report)} pictures, {len(problems)} problems", flush=True)
+sys.exit(1 if problems else 0)

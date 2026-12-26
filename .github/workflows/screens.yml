@@ -21,7 +21,7 @@ permissions:
   contents: write
 jobs:
   screens:
-    uses: plentysoftware/plenty-core/.github/workflows/app-screens.yml@c192a27f1ea1bb6cb326849c4cff898b62cd40ae # the app's plenty-core commit
+    uses: plentysoftware/plenty-core/.github/workflows/app-screens.yml@fdb7d4f3a928ab0c5691cd2074f8436c9361d864 # the app's plenty-core commit
     with:
       apps: '[{"name": "talk", "package": "org.plentysoftware.talk.debug"}, {"name": "phone", "package": "org.plentysoftware.phone.debug"}, {"name": "messages", "package": "org.plentysoftware.messages.debug"}, {"name": "contacts", "package": "org.plentysoftware.contacts.debug"}]'
       variants: '["normal", "large-text", "small-phone", "small-phone+large-text", "tablet", "sideways", "dark"]'
@@ -166,3 +166,53 @@ jobs:
             adb install -r screens-${{ matrix.app }}.apk
             bash tools/screens_seed.sh org.plentysoftware.${{ matrix.app }}.debug
             bash tools/screens_names.sh org.plentysoftware.${{ matrix.app }}.debug 300 100 80 || { echo "the app's log:"; adb logcat -d | grep -E " plenty |AndroidRuntime|am_anr" | tail -60; adb logcat -d -b crash | tail -40; exit 1; }
+
+  # Lived-in pictures (0.25.0, for the website and F-Droid): a dozen made-up people with names, their calls and their
+  # texts, then each tab pictured as on a phone in use (tools/screens_lived.py). Public pictures show names, never
+  # phone numbers, not even made-up ones (Declan, 26 Dec 2026; the Carry list's row 93): a picture whose screen shows
+  # one is held back and fails the check. Published as "<base>-<app>-lived".
+  lived:
+    name: lived-in pictures (${{ matrix.app }})
+    needs: screens
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [talk, phone, messages, contacts]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      # only the report script (plenty-apps)
+      - name: plenty-apps
+        run: git submodule update --init --depth 1 plenty-apps
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: screens-apk
+      - name: Let the emulator use KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Made-up people, calls and texts, then each tab
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          emulator-options: -no-snapshot -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front none
+          script: |
+            adb install -r screens-${{ matrix.app }}.apk
+            bash -c 'set -o pipefail; bash tools/screens_seed.sh org.plentysoftware.${{ matrix.app }}.debug 2>&1 | tee -a build.log'
+            bash -c 'set -o pipefail; python3 -I tools/screens_lived.py org.plentysoftware.${{ matrix.app }}.debug out 2>&1 | tee -a build.log' || { echo "the app's log:"; adb logcat -d | grep -E " plenty |AndroidRuntime|am_anr" | tail -60; adb logcat -d -b crash | tail -40; exit 1; }
+      - name: Save the lived-in pictures and report
+        if: always()
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          touch build.log
+          [ -f out/report.md ] && cp out/report.md report.md
+          base='${{ github.ref_name == 'main' && 'screens' || format('screens-{0}', github.ref_name) }}'
+          bash plenty-apps/tools/publish_ci_result.sh "$base-${{ matrix.app }}-lived" "${{ job.status }}" build.log report.md out/shots

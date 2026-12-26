@@ -636,6 +636,10 @@ fn seed(phone: &dyn AppPhone, u: &mut Ui, sizes: &str) {
     if !phone.package().ends_with(".debug") {
         return;
     }
+    if sizes == SEED_LIVED {
+        seed_lived(phone, u);
+        return;
+    }
     let mut parts = sizes
         .split(':')
         .map(|x| x.trim().parse::<usize>().unwrap_or(0));
@@ -722,6 +726,146 @@ fn seed(phone: &dyn AppPhone, u: &mut Ui, sizes: &str) {
     ));
 }
 
+/// Screens' lived-in pictures (0.25.0, for the website and F-Droid): a debug build opened at "seed:lived" is given a
+/// dozen made-up people with names, their calls and their texts, past first open, so the pictures show a phone in
+/// use. Public pictures show names, never phone numbers (Declan, 26 Dec 2026), so every call and text is with someone
+/// saved; the numbers are ACMA's made-up mobile numbers (0491 57x xxx), shown only where a screen must show one.
+pub const SEED_LIVED: &str = "lived";
+
+/// The lived-in pictures' people: given name, family name, their number, pinned.
+const LIVED_PEOPLE: [(&str, &str, &str, bool); 12] = [
+    ("Mia", "Thompson", "0491570110", true),
+    ("Oliver", "Nguyen", "0491570156", true),
+    ("Charlotte", "Wilson", "0491570157", false),
+    ("Jack", "Patel", "0491570158", false),
+    ("Amelia", "Brown", "0491570159", false),
+    ("Noah", "Kelly", "0491570006", false),
+    ("Isla", "Martin", "0491570313", false),
+    ("Leo", "Rossi", "0491570737", false),
+    ("Grace", "Walker", "0491571266", true),
+    ("Henry", "Chen", "0491571491", false),
+    ("Ruby", "Fraser", "0491571804", false),
+    ("Lucas", "Singh", "0491572549", false),
+];
+
+/// The lived-in pictures' texts, newest first: whose (a place in [`LIVED_PEOPLE`]), sent by this phone, the words,
+/// and how many minutes ago.
+const LIVED_TEXTS: [(usize, bool, &str, i64); 16] = [
+    (0, false, "Perfect, see you then!", 4),
+    (0, true, "Yes! 12:30 at the usual place?", 6),
+    (0, false, "Are we still on for lunch on Saturday?", 9),
+    (1, false, "Running 10 minutes late, sorry", 38),
+    (1, true, "No worries, I'll grab us a table", 41),
+    (8, true, "On my way home now", 95),
+    (8, false, "Dinner's ready in 20 minutes", 102),
+    (2, false, "Can you send me the weekend photos?", 180),
+    (3, false, "Thanks so much, it was a great day", 320),
+    (3, true, "Happy birthday! Have a lovely day", 330),
+    (4, false, "The plumber is coming on Tuesday", 610),
+    (5, false, "Training has moved to 5 pm this week", 1440),
+    (9, false, "Did you get the tickets?", 1500),
+    (9, true, "Got them, row F", 1510),
+    (6, false, "Thanks for the recipe!", 2900),
+    (10, false, "See you at the markets on Sunday", 4300),
+];
+
+/// The lived-in pictures' calls, newest first: whose, the kind (Android's: 1 incoming, 2 outgoing, 3 missed), how
+/// long in seconds, and how many minutes ago.
+const LIVED_CALLS: [(usize, i64, i64, i64); 14] = [
+    (8, 1, 312, 25),
+    (1, 3, 0, 52),
+    (0, 2, 145, 130),
+    (3, 1, 780, 260),
+    (4, 2, 64, 400),
+    (2, 3, 0, 700),
+    (7, 1, 1220, 1380),
+    (0, 1, 95, 1460),
+    (5, 2, 33, 1900),
+    (9, 1, 410, 2600),
+    (11, 2, 205, 3100),
+    (6, 3, 0, 3900),
+    (10, 1, 56, 4500),
+    (1, 2, 600, 5800),
+];
+
+/// [`seed`] at "seed:lived": the lived-in pictures' people, calls and texts, written into Android's own lists.
+fn seed_lived(phone: &dyn AppPhone, u: &mut Ui) {
+    let groups = std::collections::BTreeMap::new();
+    let mut added = 0;
+    for (given, family, number, pinned) in LIVED_PEOPLE {
+        let person = talk::records::Contact {
+            given: given.into(),
+            family: family.into(),
+            phones: vec![talk::records::Labelled {
+                value: number.into(),
+                kind: 2,
+                label: String::new(),
+            }],
+            emails: vec![talk::records::Labelled {
+                value: format!("{}@example.org", given.to_lowercase()),
+                kind: 1,
+                label: String::new(),
+            }],
+            starred: pinned,
+            ..talk::records::Contact::default()
+        };
+        let ops = talk_logic::rows::insert_ops(&person, &groups);
+        if phone.batch(talk_logic::rows::CONTACTS_AUTHORITY, &ops) {
+            added += 1;
+        }
+    }
+    let now = phone.now();
+    let number_of = |who: usize| LIVED_PEOPLE.get(who).map(|p| p.2).unwrap_or_default();
+    let calls: Vec<plenty_shell::rows::Op> = LIVED_CALLS
+        .iter()
+        .map(|(who, kind, secs, ago)| {
+            let mut v = serde_json::Map::new();
+            v.insert("number".into(), serde_json::json!(number_of(*who)));
+            v.insert("type".into(), serde_json::json!(kind));
+            v.insert("date".into(), serde_json::json!(now - ago * 60_000));
+            v.insert("duration".into(), serde_json::json!(secs));
+            v.insert("new".into(), serde_json::json!(0));
+            plenty_shell::rows::Op {
+                op: "insert".into(),
+                uri: "content://call_log/calls".into(),
+                values: v,
+                ..plenty_shell::rows::Op::default()
+            }
+        })
+        .collect();
+    let logged = phone.batch("call_log", &calls);
+    let texts: Vec<plenty_shell::rows::Op> = LIVED_TEXTS
+        .iter()
+        .map(|(who, mine, words, ago)| {
+            let mut v = serde_json::Map::new();
+            v.insert("address".into(), serde_json::json!(number_of(*who)));
+            v.insert("body".into(), serde_json::json!(words));
+            v.insert("date".into(), serde_json::json!(now - ago * 60_000));
+            v.insert("read".into(), serde_json::json!(1));
+            v.insert("type".into(), serde_json::json!(if *mine { 2 } else { 1 }));
+            plenty_shell::rows::Op {
+                op: "insert".into(),
+                uri: if *mine {
+                    "content://sms/sent".into()
+                } else {
+                    "content://sms/inbox".into()
+                },
+                values: v,
+                ..plenty_shell::rows::Op::default()
+            }
+        })
+        .collect();
+    let texted = phone.batch("sms", &texts);
+    u.k.opened = true;
+    u.k.asked_default = true;
+    save(phone, u);
+    phone.log(&format!(
+        "seed: lived {added} contacts, {} calls, {} texts",
+        if logged { LIVED_CALLS.len() } else { 0 },
+        if texted { LIVED_TEXTS.len() } else { 0 }
+    ));
+}
+
 /// A debug build opened here: the kept copy's contacts are left out and the first load's contacts read fails, so
 /// the contacts come after the messages (the names check's hard case; Android's lookup must name them meanwhile).
 pub const CONTACTS_LATE_PLACE: &str = "test:contacts_late";
@@ -764,6 +908,9 @@ pub struct Ui {
     /// The call whose SIM was asked for (a call in `choose_sim`), so it's asked once.
     sim_asked: Option<String>,
     over_lock: bool,
+    /// App lock was up when the call screen came (Plenty Core 0.34.9 draws it over everything): it stepped aside
+    /// for the call and comes back as the call screen closes.
+    lock_under_call: bool,
     more: more::More,
     /// The join link on the join screen.
     join_link: Option<plenty_sync::link::JoinLink>,
@@ -1326,6 +1473,7 @@ impl Ui {
             sim_asked: None,
             mms_waiting: std::collections::HashMap::new(),
             over_lock: false,
+            lock_under_call: false,
             more: more::More::default(),
             join_link: None,
             call_keys: Vec::new(),
@@ -3028,10 +3176,29 @@ fn call(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, number: &str) {
 fn refresh_calls(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui) {
     refresh_call_state(win, phone, u);
     let on_call_screen = win.get_screen() == screen::CALL;
+    lock_for_call(win, u, on_call_screen);
     if u.over_lock != on_call_screen {
         u.over_lock = on_call_screen;
         phone.over_lock(on_call_screen);
         phone.call_screen_shown(on_call_screen);
+    }
+}
+
+/// App lock never covers the call screen, so a call can always be answered (Plenty Core 0.34.9's `lock::hold`): held
+/// off while the call screen is up. A lock already up when a call comes steps aside for it and is up again as the
+/// call screen closes, before anything else shows.
+fn lock_for_call(win: &TalkWindow, u: &mut Ui, on: bool) {
+    plenty_ui::lock::hold(on);
+    if on {
+        if lock_showing(win) {
+            u.lock_under_call = true;
+            win.global::<PlentyLockHost>().set_open(false);
+        }
+    } else if std::mem::take(&mut u.lock_under_call) {
+        let lock = talk_logic::pages::lock(&u.k);
+        if lock.on {
+            open_lock(win, plenty_ui::lock::Purpose::Open, &lock);
+        }
     }
 }
 
@@ -4467,6 +4634,20 @@ fn wire(win: &TalkWindow, phone: Rc<dyn AppPhone>, u: Shared) {
                 $body
             }
         }};
+    }
+
+    // the call screen opening or closing, whichever way it came (a call ringing, its notice, the call bar): App lock
+    // is held off while it's up (Plenty Core 0.34.9); the hold is set even when the app's state is busy
+    {
+        let ww = ww.clone();
+        let u = u.clone();
+        win.on_call_screen(move |on| {
+            plenty_ui::lock::hold(on);
+            let (Some(w), Ok(mut s)) = (ww.upgrade(), u.try_borrow_mut()) else {
+                return;
+            };
+            lock_for_call(&w, &mut s, on);
+        });
     }
 
     // first open, the default-app step and its help

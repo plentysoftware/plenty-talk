@@ -2011,6 +2011,8 @@ fn sync_page(p: &ShellPhone, id: &str) -> Option<plenty_ui::settings::Page> {
             device: c.as_ref().and_then(|c| c.device_name()),
             home: c.as_ref().and_then(|c| c.home()),
             away: c.as_ref().and_then(|c| c.away()),
+            // the quiet line saying which address is in use (Plenty Core 0.34.9)
+            in_use: c.as_ref().and_then(|c| c.last_worked()),
             encrypted,
             last_sync: 0,
             now: n,
@@ -2059,12 +2061,14 @@ fn sync_page(p: &ShellPhone, id: &str) -> Option<plenty_ui::settings::Page> {
                 },
             );
         }
-        // 0.24.6: whether a delete here goes to Plenty Connect too, per kind (off to start), and bringing back
+        // every delete reaches the household (one sync, 0.25.0): only bringing back what an older version kept off
+        // this phone is left, where there's some
         if connect.joined {
             let kinds: Vec<&str> = connect.kinds.iter().map(|(c, _, _)| c.as_str()).collect();
-            let at = page.sections.len().saturating_sub(1);
-            page.sections
-                .insert(at, talk_logic::pages::deletes_section(&k, &kinds));
+            if let Some(section) = talk_logic::pages::kept_off_section(&k, &kinds) {
+                let at = page.sections.len().saturating_sub(1);
+                page.sections.insert(at, section);
+            }
         }
         // joining is by the server's code (scan) or a join link pasted (the page says both)
         return Some(page);
