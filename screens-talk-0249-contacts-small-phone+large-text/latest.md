@@ -1,42 +1,13 @@
 # screens-talk-0249-contacts-small-phone+large-text: failure
 
-- commit: daf3661873235f58e69b363d3901b09e7ec74464
+- commit: 7d44ee88605f99aeb8ea3d40c9e81e30c97153e7
 - ref: talk-0249
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51843727619
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51856348569
 - pictures: in the run's downloads (14 days)
-- time: 2026-12-25T22:13:53Z
+- time: 2026-12-26T00:02:08Z
 
 ## Errors
 ```
-PROBLEM: small-phone+large-text: small-phone+large-text: Settings › Other ways to sync › Sync through a folder, Off › Lock the sync files, With the backup password (over the page): Lock the sync files: its last line is one word alone ('files'); keep the last two words together (plenty_ui::words::no_lone_word) or reword it (picture 013.png)
-walk: small-phone+large-text: Settings › Recycle bin
-walk: small-phone+large-text: Settings › Recycle bin › Use the recycle bin
-walk: small-phone+large-text: Settings › Blocking and scams
-walk: small-phone+large-text: Settings › Blocking and scams › Blocked numbers
---
-Every problem found (1, each printed as PROBLEM when found):
-  1. small-phone+large-text: small-phone+large-text: Settings › Other ways to sync › Sync through a folder, Off › Lock the sync files, With the backup password (over the page): Lock the sync files: its last line is one word alone ('files'); keep the last two words together (plenty_ui::words::no_lone_word) or reword it (picture 013.png)
-=== shard 2 of 3
-    Building x86_64 (x86_64-linux-android)
-    Updating crates.io index
---
-PROBLEM: small-phone+large-text: small-phone+large-text: Settings › Backups › Password for backups (over the page): Password for backups: its last line is one word alone ('backups'); keep the last two words together (plenty_ui::words::no_lone_word) or reword it (picture 017.png)
-walk: small-phone+large-text: Settings › Backups › Back up now, Never
-walk: small-phone+large-text: Settings › Contacts
-walk: small-phone+large-text: Settings › Contacts › Tapping a contact, Opens their page
-walk: small-phone+large-text: Settings › Contacts › Use nickname first
---
-PROBLEM: small-phone+large-text: small-phone+large-text: Settings › Contacts › Birthdays in Plenty Calendar (over the page): Get Plenty Calendar: its last line is one word alone ('Calendar'); keep the last two words together (plenty_ui::words::no_lone_word) or reword it (picture 032.png)
-walk: small-phone+large-text: Settings › Contacts › Find duplicates
-walk: small-phone+large-text: Settings › Accounts
-walk: small-phone+large-text: Settings › Accounts › This phone, 0 shown
-walk: small-phone+large-text: Settings › Accounts › This phone, Hidden
---
-Every problem found (2, each printed as PROBLEM when found):
-  1. small-phone+large-text: small-phone+large-text: Settings › Backups › Password for backups (over the page): Password for backups: its last line is one word alone ('backups'); keep the last two words together (plenty_ui::words::no_lone_word) or reword it (picture 017.png)
-  2. small-phone+large-text: small-phone+large-text: Settings › Contacts › Birthdays in Plenty Calendar (over the page): Get Plenty Calendar: its last line is one word alone ('Calendar'); keep the last two words together (plenty_ui::words::no_lone_word) or reword it (picture 032.png)
-=== shard 3 of 3
-    Building x86_64 (x86_64-linux-android)
 ```
 ## End of the log
 ```
@@ -127,7 +98,7 @@ There are no .so files available to package in the APK for arm64-v8a.
 > Task :shell:syncDebugLibJars
 > Task :shell:bundleDebugAar
 > Task :shell:assembleDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798230858719.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798237340449.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/plenty-talk/plenty-talk/android/build/reports/problems/problems-report.html
 
@@ -137,7 +108,7 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 1m
+BUILD SUCCESSFUL in 48s
 172 actionable tasks: 172 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
 screenshots allowed (shared_prefs/Prefs.xml)
