@@ -4,7 +4,7 @@
 //! (`bin.json`; Declan, 17 December 2026: restoring a backup brings back what was binned in the last 30 days).
 
 use plenty_store::Stored;
-use serde_json::{json, Value};
+use serde_json::{json, Map, Value};
 
 use crate::kept::Kept;
 
@@ -125,12 +125,56 @@ pub const BATCH: usize = 400;
 /// bin, off the screen's thread). One thing is one row, so a stop part-way leaves each thing either gone or whole in
 /// the bin, never half. How many went.
 pub fn forget_all(k: &Kept, ids: &[String], tell: &mut dyn FnMut(usize)) -> usize {
+    // only what's still in the bin counts (one already gone, by another job or an earlier stop, isn't gone again)
+    let here: std::collections::HashSet<String> = k
+        .store
+        .as_ref()
+        .and_then(|st| st.bin(COLL).ok())
+        .unwrap_or_default()
+        .into_iter()
+        .map(|s| s.id)
+        .collect();
     let mut gone = 0;
     for part in ids.chunks(BATCH) {
-        gone += part.iter().filter(|id| forget(k, id)).count();
+        gone += part
+            .iter()
+            .filter(|id| here.contains(id.as_str()) && forget(k, id))
+            .count();
         tell(gone);
     }
     gone
+}
+
+/// Brings these calls and texts back where Android keeps them (`insert`: the row's address and values), a batch
+/// at a time, telling `tell` how many are back after each (0.25.0: Bring back for a big selection, off the screen's
+/// thread). One that Android won't take stays in the bin, whole. How many came back.
+pub fn bring_back_rows(
+    k: &Kept,
+    ids: &[String],
+    insert: &dyn Fn(&str, &Map<String, Value>) -> bool,
+    tell: &mut dyn FnMut(usize),
+) -> usize {
+    let mut back = 0;
+    for part in ids.chunks(BATCH) {
+        for id in part {
+            let Some(e) = take(k, id) else {
+                continue;
+            };
+            let uri = e.data.get("uri").and_then(Value::as_str).unwrap_or("");
+            let ok = match e.data.get("values").and_then(Value::as_object) {
+                Some(values) if !uri.is_empty() => insert(uri, values),
+                _ => false,
+            };
+            if ok {
+                back += 1;
+            } else {
+                let own = id.split_once('-').map(|x| x.1).unwrap_or(id);
+                let _ = put(k, &e.kind, own, &e.title, e.data, e.deleted_at);
+            }
+        }
+        tell(back);
+    }
+    back
 }
 
 /// The bin's file in a backup.
@@ -208,6 +252,32 @@ pub fn kind_word(what: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_big_selection_comes_back_in_batches_and_what_android_refuses_stays() {
+        let dir = tempfile::tempdir().unwrap();
+        let k = Kept::load(dir.path());
+        for i in 0..900 {
+            let data = json!({"uri": "content://call_log/calls", "values": {"number": "0491570110"}});
+            let _ = put(&k, kind::CALL, &i.to_string(), "Call", data, 1000 + i);
+        }
+        let _ = put(&k, kind::CALL, "x", "Call", json!({}), 999);
+        let ids: Vec<String> = entries(&k, 5000).into_iter().map(|e| e.id).collect();
+        let added = std::cell::Cell::new(0);
+        let insert = |_: &str, _: &Map<String, Value>| {
+            added.set(added.get() + 1);
+            true
+        };
+        let mut told = Vec::new();
+        let back = bring_back_rows(&k, &ids, &insert, &mut |n| told.push(n));
+        assert_eq!(back, 900);
+        assert_eq!(added.get(), 900);
+        assert_eq!(told, vec![400, 800, 900]);
+        // the one with nothing to bring back with stays, whole
+        let left = entries(&k, 5000);
+        assert_eq!(left.len(), 1);
+        assert_eq!(left[0].id, "call-x");
+    }
 
     #[test]
     fn a_full_bin_empties_in_batches_in_bounded_time() {

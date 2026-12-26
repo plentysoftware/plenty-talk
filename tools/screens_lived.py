@@ -234,6 +234,83 @@ def main():
         shell(f"input tap {x} {y}")
         time.sleep(2)
         pinned_scrolls(name)
+    # a full recycle bin: Select all and Delete for good, then Empty bin
+    big_bin(act, "select")
+    big_bin(act, "empty")
+
+
+
+def tap_text(label, secs=10, last=False):
+    """Taps the first (or, for a dialog over the page, the last) thing on screen whose words are `label`; whether it
+    was there."""
+    end = time.time() + secs
+    while time.time() < end:
+        root = dump()
+        if root is not None:
+            found = [b for b in (bounds(n) for n in root.iter("node")
+                                 if label in (n.get("text", ""), n.get("content-desc", ""))) if b]
+            if found:
+                b = found[-1] if last else found[0]
+                shell(f"input tap {(b[0] + b[2]) // 2} {(b[1] + b[3]) // 2}")
+                return True
+        time.sleep(1)
+    return False
+
+
+def responsive():
+    """The app still answers (no "isn't responding" from Android since the log was cleared)."""
+    return "ANR in " + PKG not in adb("logcat", "-d", "-s", "ActivityManager:E")
+
+
+def big_bin(act, how):
+    """3,000 made-up things in the bin, then Select all and Delete for good (`select`) or Empty bin (`empty`): all
+    gone within two minutes, the app answering throughout (0.25.0: a full bin froze the app)."""
+    shell(f"am force-stop {PKG}")
+    adb("logcat", "-c")
+    shell(f"am start -n {act} --es plenty_open seed:bin:3000")
+    if wait_line(r"seed: bin 3000", 120) is None:
+        problem(f"bin ({how}): the 3,000 made-up things weren't put in the bin")
+        return
+    time.sleep(2)
+    shell(f"am start -n {act} --es plenty_open bin")
+    time.sleep(3)
+    if how == "select":
+        root = dump()
+        first = next((n for n in root.iter("node") if "Made-up call" in n.get("text", "")), None) \
+            if root is not None else None
+        b = bounds(first) if first is not None else None
+        if not b:
+            problem("bin (select): no made-up thing on the bin page")
+            return
+        x, y = (b[0] + b[2]) // 2, (b[1] + b[3]) // 2
+        shell(f"input swipe {x} {y} {x} {y} 900")
+        time.sleep(1)
+        if not tap_text("Select all"):
+            problem("bin (select): no Select all once selecting")
+            return
+        if not tap_text("Delete for good"):
+            problem("bin (select): no Delete for good for what's chosen")
+            return
+    elif not tap_text("Empty bin"):
+        problem("bin (empty): no Empty bin on the bin page")
+        return
+    time.sleep(1)
+    # the family confirmation, Delete for good as its red answer
+    if not tap_text("Delete for good", last=True):
+        problem(f"bin ({how}): no confirmation before deleting for good")
+        return
+    started = time.time()
+    done = wait_line(r"bulk: bin \d+ of 3000 done", 120)
+    if done is None:
+        problem(f"bin ({how}): 3,000 things weren't deleted within two minutes")
+    elif "bin 3000 of 3000" not in done:
+        problem(f"bin ({how}): not everything went ({done[done.find('bulk:'):]})")
+    else:
+        report.append(f"- bin ({how}): 3,000 things deleted for good in {time.time() - started:.0f} s")
+    if not responsive():
+        problem(f"bin ({how}): Android said the app wasn't responding")
+    if dump() is None:
+        problem(f"bin ({how}): the screen couldn't be read afterwards")
 
 
 try:

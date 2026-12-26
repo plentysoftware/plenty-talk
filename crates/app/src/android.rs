@@ -1306,6 +1306,9 @@ impl talk_logic::sync::Stores for Hook<'_> {
     fn batch(&self, ops: &[rows::Op]) -> Option<Vec<String>> {
         rows::batch(self.0, talk_logic::rows::CONTACTS_AUTHORITY, ops)
     }
+    fn batch_why(&self, ops: &[rows::Op]) -> Result<Vec<String>, String> {
+        rows::batch_why(self.0, talk_logic::rows::CONTACTS_AUTHORITY, ops)
+    }
     fn delete(&self, uri: &str, filter: &str, args: &[&str]) -> bool {
         rows::delete(self.0, uri, filter, args).is_some()
     }
@@ -1324,10 +1327,19 @@ impl talk_logic::sync::Stores for Hook<'_> {
     fn add_texts(&self, json: &str) -> Option<Vec<Option<String>>> {
         texting::add_texts(self.0, json)
     }
+    /// Contacts Talk makes from Plenty Connect go under the Plenty account (Plenty Core 0.34.9: Android 16 refuses
+    /// them in the phone itself when the default is Google, and the cloud never takes them); the phone's default
+    /// only if Android won't make it. Declan's own contacts are never moved.
     fn contact_account(&self) -> (String, String) {
-        plenty_shell::contacts::default_account(self.0)
-            .map(|a| (a.name, a.kind))
-            .unwrap_or_default()
+        match plenty_shell::accounts::ensure_plenty_account(self.0) {
+            Ok(a) => (a.name, a.kind),
+            Err(why) => {
+                self.0.log(&format!("sync: the Plenty account: {why}"));
+                plenty_shell::contacts::default_account(self.0)
+                    .map(|a| (a.name, a.kind))
+                    .unwrap_or_default()
+            }
+        }
     }
 }
 
@@ -1391,8 +1403,13 @@ fn write_contacts_now(p: &ShellPhone) -> String {
     if after.contacts == 0 || added > 0 {
         talk_logic::pages::contacts_added(added)
     } else {
-        let app = flavour(p).name();
-        talk_logic::sync::waiting_words_for(after, app, allowed(p)[0]).unwrap_or_default()
+        let why = talk_logic::sync::refused_why(&kept(p));
+        if allowed(p)[0] {
+            talk_logic::pages::refused_words(after.contacts, why.as_deref())
+        } else {
+            let app = flavour(p).name();
+            talk_logic::sync::waiting_words_for(after, app, false).unwrap_or_default()
+        }
     }
 }
 
@@ -2052,17 +2069,24 @@ fn sync_page(p: &ShellPhone, id: &str) -> Option<plenty_ui::settings::Page> {
         };
         // the honest status, from Core's kept state (TALK-07): Syncing… while a round runs, what came down, the problem
         if let Some(app) = talk_sync(p) {
-            plenty_ui::sync_status::fill_connect(
+            // what waits, asked of the app now (Plenty Core 0.34.9), so a permission given meanwhile shows at once
+            plenty_ui::sync_status::fill_connect_live(
                 &mut connect,
                 &plenty_sync::state::SyncState::read(&app.dir),
                 n,
+                app.as_ref(),
             );
         }
         // contacts that can't go into the phone's contacts: a card with the one thing to do, at the top (0.25.0),
         // in place of the status card's sentence. The permission is read now, each time the page is drawn.
         let waits = talk_logic::sync::waiting(&k);
-        let contacts_card =
-            talk_logic::pages::waiting_section(waits.contacts, flavour(p).name(), allowed(p)[0]);
+        let why = talk_logic::sync::refused_why(&k);
+        let contacts_card = talk_logic::pages::waiting_section(
+            waits.contacts,
+            flavour(p).name(),
+            allowed(p)[0],
+            why.as_deref(),
+        );
         if contacts_card.is_some() && waits.calls + waits.texts == 0 {
             connect.waiting_for = None;
         }

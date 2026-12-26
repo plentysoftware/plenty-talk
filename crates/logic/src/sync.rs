@@ -105,6 +105,12 @@ pub trait Stores {
     fn insert(&self, uri: &str, values: &Map<String, Value>) -> Option<String>;
     /// A batch of contact changes; each op's new address.
     fn batch(&self, ops: &[Op]) -> Option<Vec<String>>;
+    /// [`Stores::batch`], or why Android refused it (Plenty Core 0.34.9's `rows::batch_why`, its words with every
+    /// digit hidden).
+    fn batch_why(&self, ops: &[Op]) -> Result<Vec<String>, String> {
+        self.batch(ops)
+            .ok_or_else(|| "Android refused the change".to_string())
+    }
     /// Deletes rows.
     fn delete(&self, uri: &str, filter: &str, args: &[&str]) -> bool;
     /// The conversation for a number.
@@ -962,6 +968,7 @@ fn write_back_counting(
     waiting: &mut Waiting,
 ) -> usize {
     let mut done = 0;
+    let mut refused: Option<String> = None;
     let both = s.holds_both();
     // the groups (read once for every contact) and each number's conversation (once per number)
     let mut groups: Option<BTreeMap<String, i64>> = None;
@@ -1078,7 +1085,7 @@ fn write_back_counting(
                         if marked.is_none() {
                             ops.push(rows::mark_op(Some(raw.as_str()), shared));
                         }
-                        let ok = s.batch(&ops).is_some();
+                        let ok = s.batch_why(&ops).map_err(|e| refused = Some(e)).is_ok();
                         if let (true, Some(l)) = (ok, here_now.as_ref()) {
                             set_colour(k, s, l, c.colour.as_deref());
                         }
@@ -1087,7 +1094,8 @@ fn write_back_counting(
                     None => {
                         let a = account.get_or_insert_with(|| s.contact_account());
                         let acct = (a.0.as_str(), a.1.as_str());
-                        match s.batch(&rows::insert_ops_marked(&c, groups, acct, shared)) {
+                        let ops = rows::insert_ops_marked(&c, groups, acct, shared);
+                        match s.batch_why(&ops).map_err(|e| refused = Some(e)).ok() {
                             Some(uris) => {
                                 let raw_id = uris
                                     .first()
@@ -1243,7 +1251,21 @@ fn write_back_counting(
             _ => {}
         }
     }
+    // why Android refused the last contact it refused (Plenty Core 0.34.9's `batch_why`), for the page's card; gone
+    // once a round leaves none out
+    if collection == records::CONTACTS {
+        if let Some(why) = &refused {
+            s.log(&format!("sync: contacts refused: {why}"));
+        }
+        k.set(IDS_FILE, "refused_why", json!(refused));
+    }
     done
+}
+
+/// Why Android refused the contacts that wait, in its own words (digits hidden), when it said.
+pub fn refused_why(k: &Kept) -> Option<String> {
+    k.get(IDS_FILE, "refused_why")
+        .and_then(|v| v.as_str().map(str::to_string))
 }
 
 /// A call record as Android's call log takes it.

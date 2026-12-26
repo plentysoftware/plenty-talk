@@ -2,7 +2,7 @@
 
 **Version 0.24.9 (beta), the new look begins, released 26 Dec 2026** (tag `v0.24.9`, `main` 7cd0fa8; Talk 38; Phone, Messages and Contacts 36), on Plenty Core 0.34.8 (`c192a27`). Every earlier release, and each round's notes: [HISTORY.md](HISTORY.md).
 
-## 0.25.0 (in progress, branch `talk-0250` from `main` 7cd0fa8, on Plenty Core 0.34.9 `fdb7d4f`, core-0349): the foundations
+## 0.25.0 (in progress, branch `talk-0250` from `main` 7cd0fa8, on Plenty Core 0.34.9 `9786240`, core-0349): the foundations
 Bundle 3 of the work plan after the redesign. Version codes: Talk 39; Phone, Messages and Contacts 37.
 - **Step 1, onto Core 0.34.9** (Core's "What each app must do"):
   - **App lock is Core's, over everything:** `PlentyLockHost` is exported from `app.slint`; Talk's own `LockScreen` and its 20 `lock-*` properties and callbacks are gone. Nothing under the lock is drawn, tapped or read by a screen reader (Carry 92).
@@ -15,12 +15,13 @@ Bundle 3 of the work plan after the redesign. Version codes: Talk 39; Phone, Mes
   - **Pinned people scroll with the list** in all three tabs (`TabHead` is the first row of each list). Screens' lived job checks the pinned row is gone after scrolling down.
   - **Contacts doubling:** Android changes a contact's id when it joins, splits or syncs it. Talk linked by that id, so each change from Plenty Connect made the contact again. Now every raw contact Talk writes carries Plenty's mark (a data row, `vnd.org.plentysoftware.talk.link`, with the record's id). Talk finds it by the mark first, a link Android moved is matched again by what it is, and doubles with the mark are taken away. Unmarked contacts (Declan's own, Google's) are never touched.
   - **Contacts waiting:** the words blamed the permission for any refused write, even with Contacts allowed. Now the card at the top of Settings › Plenty Connect says Allow (asks Android, or App info) or, with the permission held, Try again. Either way, "10 contacts added" once they're in.
-  - **Empty bin** runs off the screen's thread through `run_bulk`, 400 at a time, with "Deleting N of M…". The bin page draws the newest 300 until Core's bin page is a lazy list.
-- **Waiting on Plenty Core:**
-  - the bin page as a lazy list, with select mode, Select all and Empty bin at the top;
-  - `PlentyRows.batch` keeping Android's reason for a refusal;
-  - the family warning card on settings pages;
-  - the default account for new contacts on Android 16 (the reflection on `Settings.getDefaultAccount` may be blocked).
+  - **Empty bin** runs off the screen's thread through `run_bulk`, 400 at a time, with "Deleting N of M…".
+- **On Core `9786240`** (CHANGES 0.34.9, items 5 to 8):
+  - the bin is Core's lazy list with select mode (hold or ⋮ › Select, Select all, Bring back, Delete for good), counted in Back's depth; Empty bin and Delete for good ask with `bin::empty_sure(n)` and run through `run_bulk` 400 at a time;
+  - contact writes use `rows::batch_why`, and the card shows Android's own words; the permission is named only when it's missing;
+  - Settings › Plenty Connect is built with `fill_connect_live` and drawn again when the app comes back;
+  - contacts Talk makes from Plenty Connect go under the Plenty account (`accounts::ensure_plenty_account`); Declan's own contacts stay where they are.
+- **Still with Core:** the family warning card on settings pages (Talk's card is a section until then).
 - **Step 2** (bundle 3's Talk features on Core 0.35.0): planned, waiting for Core 0.35.0's pieces.
 
 ## What it does now

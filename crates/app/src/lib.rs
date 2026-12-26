@@ -640,6 +640,21 @@ fn seed(phone: &dyn AppPhone, u: &mut Ui, sizes: &str) {
         seed_lived(phone, u);
         return;
     }
+    // a full bin for Screens' select-all and Empty bin steps (0.25.0): made-up calls, nothing to bring back
+    if let Some(n) = sizes.strip_prefix("bin:") {
+        let n = n.trim().parse::<usize>().unwrap_or(0).min(5000);
+        let now = phone.now();
+        let put = (0..n)
+            .filter(|i| {
+                let title = format!("Made-up call {}", i + 1);
+                let id = format!("seed{i}");
+                let data = serde_json::json!({});
+                talk_logic::bin::put(&u.k, "call", &id, &title, data, now).is_some()
+            })
+            .count();
+        phone.log(&format!("seed: bin {put}"));
+        return;
+    }
     let mut parts = sizes
         .split(':')
         .map(|x| x.trim().parse::<usize>().unwrap_or(0));
@@ -4162,6 +4177,9 @@ pub(crate) fn go_to(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, place: &
         // opened for the call (its notice): the app steps back once it ends
         u.call_opened_app = true;
         win.set_screen(screen::CALL);
+    } else if place == "bin" && phone.package().ends_with(".debug") {
+        // Screens' bin steps open it straight away (debug builds only)
+        more::open_bin(win, phone, u);
     } else if place == "calls" {
         if let Some(i) = u.tabs.iter().position(|t| *t == TalkTab::Calls) {
             win.set_tab(i as i32);
@@ -4270,6 +4288,12 @@ pub(crate) fn resumed() {
         share_extras(phone);
         // a permission or role given meanwhile: what waited for it goes in
         write_waiting(phone);
+        // Settings › Plenty Connect open: drawn again, so its card says what's true now (a permission given in
+        // Android's settings meanwhile; Plenty Core 0.34.9's comeback rule)
+        let page = u.settings_stack.last().map(String::as_str);
+        if win.get_screen() == screen::SETTINGS && page == Some(plenty_ui::settings::ids::CONNECT) {
+            show_settings(win, u);
+        }
         // a role given or taken meanwhile: the tab's "Android needs … set as your phone app" goes or comes at once,
         // not when the lists are read again (0.24.7: it stayed about 5 s after the role was given from Calls, and
         // with the role taken in Android's settings it never came while the lists were unchanged)

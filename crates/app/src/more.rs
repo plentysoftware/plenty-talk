@@ -7,7 +7,6 @@ use std::rc::Rc;
 
 use slint::{ComponentHandle, Model, SharedString};
 use talk::records::Contact;
-use talk_logic::bulk::count;
 use talk_logic::edit::{self, Kind};
 use talk_logic::{bin, fill, w as tw};
 
@@ -20,6 +19,8 @@ pub(crate) struct More {
     pub editing: Option<Editing>,
     /// The bin as shown.
     pub bin: Vec<bin::Entry>,
+    /// What's chosen in the bin (Plenty Core 0.34.9's select mode).
+    pub bin_sel: plenty_ui::select::Selection,
     /// What Undo brings back (a bin id).
     pub undo: Option<String>,
     /// The list screen.
@@ -91,8 +92,6 @@ pub(crate) fn ask_confirm(win: &TalkWindow, then: String, title: &str, body: &st
 /// The red answer to [`ask_confirm`]'s question.
 fn confirmed(w: &TalkWindow, p: &dyn AppPhone, s: &mut Ui, then: &str) {
     match then {
-        // off the screen's thread, in batches (0.25.0: a full bin froze the app)
-        "empty_bin" => crate::bulk::empty_bin(w, p, s),
         c if c.starts_with("delete_conv:") => {
             if let Some(t) = c.strip_prefix("delete_conv:").and_then(|t| t.parse().ok()) {
                 delete_conversation(w, p, s, t);
@@ -638,7 +637,7 @@ pub(crate) fn delete_contact_quiet(
 }
 
 /// Brings a thing back from the bin into Android's store.
-fn bring_back(phone: &dyn AppPhone, u: &mut Ui, id: &str) -> bool {
+pub(crate) fn bring_back(phone: &dyn AppPhone, u: &mut Ui, id: &str) -> bool {
     let Some(e) = bin::take(&u.k, id) else {
         return false;
     };
@@ -671,24 +670,13 @@ fn bring_back(phone: &dyn AppPhone, u: &mut Ui, id: &str) -> bool {
     ok
 }
 
-/// The most things the bin page draws (the newest), until Plenty Core's bin page draws only what's on screen.
-const BIN_SHOWN: usize = 300;
-
 pub(crate) fn show_bin(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui) {
     let now = phone.now();
     u.more.bin = bin::entries(&u.k, now);
     let offset = phone.offset(now) / 60_000;
     let words = plenty_ui::bin::words();
     win.set_bin_title(tw("talk_bin_title").into());
-    // Plenty Core's bin page draws every thing at once, so a very full bin shows the newest ones and says so; Empty
-    // bin still takes them all (0.25.0)
-    let all = u.more.bin.len();
-    let mut explain = tw("talk_bin_explain");
-    if all > BIN_SHOWN {
-        let (shown, all) = (count(BIN_SHOWN), count(all));
-        explain = format!("{explain} {}", fill("talk_bin_showing", &[&shown, &all]));
-    }
-    win.set_bin_explain(explain.into());
+    win.set_bin_explain(tw("talk_bin_explain").into());
     win.set_bin_nothing(tw("talk_bin_nothing").into());
     win.set_bin_empty_label(words.empty.into());
     win.set_bin_restore(words.restore.into());
@@ -700,19 +688,55 @@ pub(crate) fn show_bin(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui) {
         u.more
             .bin
             .iter()
-            .take(BIN_SHOWN)
             .map(|e| BinItem {
                 title: format!("{} · {}", bin::kind_word(&e.kind), e.title).into(),
                 line: plenty_ui::bin::line(e.deleted_at, now, offset, "d MMMM yyyy", false).into(),
             })
             .collect(),
     ));
+    bin_marks(win, u);
     win.set_screen(screen::BIN);
+}
+
+/// The bin's ticks, the bar's count and whether all are chosen (Plenty Core 0.34.9's select mode).
+pub(crate) fn bin_marks(win: &TalkWindow, u: &Ui) {
+    let sel = &u.more.bin_sel;
+    let total = u.more.bin.len();
+    win.set_bin_selecting(sel.active());
+    win.set_bin_picked(model(u.more.bin.iter().map(|e| sel.has(&e.id)).collect()));
+    win.set_bin_count_label(sel.words(total).into());
+    win.set_bin_all(sel.is_all(total));
+}
+
+/// What's chosen in the bin, as ids, newest first.
+fn bin_chosen(u: &Ui) -> Vec<String> {
+    let sel = &u.more.bin_sel;
+    u.more
+        .bin
+        .iter()
+        .filter(|e| sel.has(&e.id))
+        .map(|e| e.id.clone())
+        .collect()
+}
+
+/// Deleting for good asks first with how many ("Delete 12 items for good? You can't bring them back."), then runs
+/// off the screen's thread, 400 at a time ([`crate::bulk::bin_job`]).
+fn ask_bin_delete(w: &TalkWindow, ids: Vec<String>) {
+    if ids.is_empty() {
+        return;
+    }
+    let (title, body, yes, no) = plenty_ui::bin::empty_sure(ids.len());
+    crate::open_confirm(w, &title, &body, &yes, &no, true, move |sure| {
+        if sure {
+            with_app(|w, p, s| crate::bulk::bin_job(w, p, s, ids, false));
+        }
+    });
 }
 
 /// Opens the recycle bin.
 pub(crate) fn open_bin(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui) {
     u.before_sub = screen::SETTINGS;
+    u.more.bin_sel.end();
     show_bin(win, phone, u);
 }
 
@@ -1601,17 +1625,54 @@ pub(crate) fn wire(win: &TalkWindow, phone: Rc<dyn AppPhone>, u: Shared) {
             );
         }
     }));
+    // Empty bin, at the top of Core's page (0.25.0: a full bin froze the app; now off the screen's thread)
     win.on_bin_emptied(with!(|w, p, s| {
-        let ask = plenty_ui::bin::words();
-        // how many, in the question (0.25.0): "Delete 12 things for good? You can't bring them back."
-        let n = count(s.more.bin.len());
-        ask_confirm(
-            &w,
-            "empty_bin".into(),
-            &ask.empty,
-            &fill("talk_bin_empty_count", &[&n]),
-            &ask.empty,
-        );
+        let ids: Vec<String> = s.more.bin.iter().map(|e| e.id.clone()).collect();
+        ask_bin_delete(&w, ids);
+    }));
+    win.on_bin_select_start(with!(|w, p, s, i: i32| {
+        let id = usize::try_from(i)
+            .ok()
+            .and_then(|i| s.more.bin.get(i))
+            .map(|e| e.id.clone());
+        match id {
+            Some(id) => s.more.bin_sel.start(&id),
+            // ⋮ › Select: selecting, nothing chosen yet
+            None => {
+                s.more.bin_sel.all();
+                s.more.bin_sel.none();
+            }
+        }
+        bin_marks(&w, &s);
+    }));
+    win.on_bin_toggled(with!(|w, p, s, i: i32| {
+        let id = usize::try_from(i)
+            .ok()
+            .and_then(|i| s.more.bin.get(i))
+            .map(|e| e.id.clone());
+        if let Some(id) = id {
+            s.more.bin_sel.toggle(&id);
+        }
+        bin_marks(&w, &s);
+    }));
+    win.on_bin_select_all(with!(|w, p, s| {
+        s.more.bin_sel.all();
+        bin_marks(&w, &s);
+    }));
+    win.on_bin_select_none(with!(|w, p, s| {
+        s.more.bin_sel.none();
+        bin_marks(&w, &s);
+    }));
+    win.on_bin_select_close(with!(|w, p, s| {
+        s.more.bin_sel.end();
+        bin_marks(&w, &s);
+    }));
+    win.on_bin_restore_chosen(with!(|w, p, s| {
+        let ids = bin_chosen(&s);
+        crate::bulk::bin_job(&w, p, &mut s, ids, true);
+    }));
+    win.on_bin_delete_chosen(with!(|w, p, s| {
+        ask_bin_delete(&w, bin_chosen(&s));
     }));
     win.on_bin_use_toggled(with!(|w, p, s, on: bool| {
         let f = s.f;

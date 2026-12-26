@@ -413,6 +413,19 @@ export component TalkWindow inherits PlentyWindow {
     callback bin-export();
     callback bin-restored(int);
     callback bin-emptied();
+    // selecting in the bin (Plenty Core 0.34.9): a hold or ⋮ › Select, Select all, Bring back and Delete for good
+    in property <bool> bin-selecting;
+    in property <[bool]> bin-picked;
+    in property <string> bin-count-label;
+    in property <bool> bin-all;
+    in property <bool> bin-busy;
+    callback bin-select-start(int);
+    callback bin-toggled(int);
+    callback bin-select-all();
+    callback bin-select-none();
+    callback bin-select-close();
+    callback bin-restore-chosen();
+    callback bin-delete-chosen();
     // the short message's button (Undo)
     in property <string> undo-label;
     callback undo();
@@ -518,7 +531,7 @@ export component TalkWindow inherits PlentyWindow {
     // it off while the call screen is up, so a call can always be answered
     callback call-screen(bool);
 
-    depth: (PlentyJoin.open ? 1 : 0) + (root.ask-open ? 1 : 0) + (root.dialog != 0 ? 1 : 0) + (root.edit-asking ? 1 : 0) + (root.selecting && root.screen == 3 ? 1 : 0) + (root.screen >= 4 && root.screen != 7 ? 1 : 0) + (root.screen == 7 && !root.call-ringing ? 1 : 0) + (root.screen == 2 ? 1 : 0);
+    depth: (PlentyJoin.open ? 1 : 0) + (root.ask-open ? 1 : 0) + (root.dialog != 0 ? 1 : 0) + (root.edit-asking ? 1 : 0) + (root.selecting && root.screen == 3 ? 1 : 0) + (root.bin-selecting && root.screen == 10 ? 1 : 0) + (root.screen >= 4 && root.screen != 7 ? 1 : 0) + (root.screen == 7 && !root.call-ringing ? 1 : 0) + (root.screen == 2 ? 1 : 0);
     // a screen changed: the text box that had the focus may be gone with the old screen, and then Back closed the
     // app (New contact's Back, a conversation's Back, Pixel 18 Dec): the window takes the focus back, so Back arrives
     // and the call screen opening or closing tells Rust, which holds App lock off while it's up
@@ -532,6 +545,7 @@ export component TalkWindow inherits PlentyWindow {
         else if (root.dialog != 0) { root.dialog = 0; }
         else if (root.edit-asking) { root.edit-asking = false; }
         else if (root.selecting && root.screen == 3) { root.select-close(); }
+        else if (root.bin-selecting && root.screen == 10) { root.bin-select-close(); }
         else if (root.screen == 9) { root.edit-back(); }
         else if (root.screen == 11) { root.list-back(); }
         else if (root.screen == 5 && root.conv-searching) { root.conv-searching = false; root.conv-search = ""; root.conv-searched(""); root.take-back-focus(); }
@@ -1110,6 +1124,18 @@ export component TalkWindow inherits PlentyWindow {
         chosen(i) => { root.bin-restored(i); }
         restored(i) => { root.bin-restored(i); }
         empty => { root.bin-emptied(); }
+        selecting: root.bin-selecting;
+        picked: root.bin-picked;
+        count-label: root.bin-count-label;
+        all-chosen: root.bin-all;
+        busy: root.bin-busy;
+        select-start(i) => { root.bin-select-start(i); }
+        toggled(i) => { root.bin-toggled(i); }
+        select-all => { root.bin-select-all(); }
+        select-none => { root.bin-select-none(); }
+        select-close => { root.bin-select-close(); }
+        restore-chosen => { root.bin-restore-chosen(); }
+        delete-chosen => { root.bin-delete-chosen(); }
     }
 
     if root.dialog == 1: Dialog {

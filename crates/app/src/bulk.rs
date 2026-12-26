@@ -27,12 +27,6 @@ type Tell<'a> = &'a mut dyn FnMut(usize, usize);
 /// What a delete does once it's done, on the screen's thread: how many went and how many couldn't.
 type Then = Box<dyn FnOnce(&TalkWindow, &dyn AppPhone, &mut Ui, usize, usize) + Send>;
 
-/// The message while it goes: "Deleting 400 of 2,500…".
-fn progress(win: &TalkWindow, done: usize, of: usize) {
-    win.set_undo_label(SharedString::new());
-    win.set_message(deleting(done, of).into());
-}
-
 /// Runs a delete through Plenty Core's `run_bulk` on the phone's own thread for it, or here with the app's store
 /// where there's none (a computer), then `then` with the app.
 fn delete_in_bulk(
@@ -43,6 +37,23 @@ fn delete_in_bulk(
     work: Work,
     then: Then,
 ) {
+    bulk_with(win, phone, u, of, deleting, work, then);
+}
+
+/// [`delete_in_bulk`], saying how far it's got in `say`'s words ("Bringing back 400 of 3,000…").
+fn bulk_with(
+    win: &TalkWindow,
+    phone: &dyn AppPhone,
+    u: &Ui,
+    of: usize,
+    say: fn(usize, usize) -> String,
+    work: Work,
+    then: Then,
+) {
+    let progress = move |win: &TalkWindow, done: usize, of: usize| {
+        win.set_undo_label(SharedString::new());
+        win.set_message(say(done, of).into());
+    };
     progress(win, 0, of);
     let Some(on) = phone.anywhere() else {
         let (done, failed) = work(phone, &u.k, &mut |n: usize, m: usize| progress(win, n, m));
@@ -471,25 +482,75 @@ pub(crate) fn delete_calls(win: &TalkWindow, phone: &dyn AppPhone, u: &Ui, calls
     delete_in_bulk(win, phone, u, of, work, then);
 }
 
-/// Empties the recycle bin for good, off the screen's thread, a batch at a time, saying how far it's got ("Deleting
-/// 400 of 2,500…"), then the bin again and how many went (0.25.0; Declan: with a lot in the bin, Empty bin froze the
-/// app, as every thing was deleted one by one on the screen's thread). Closed part-way, what went has gone and the
-/// rest is still in the bin, each thing whole: one thing is one row.
-pub(crate) fn empty_bin(win: &TalkWindow, phone: &dyn AppPhone, u: &Ui) {
-    let ids: Vec<String> = u.more.bin.iter().map(|e| e.id.clone()).collect();
+/// The recycle bin's big jobs (0.25.0; Declan: with a lot in the bin, Empty bin froze the app, as every thing was
+/// deleted one by one on the screen's thread): Empty bin and Delete for good (`back` false), or Bring back (`back`
+/// true), for these bin ids, off the screen's thread in batches of 400 with "Deleting 400 of 3,000…". Calls and texts
+/// come back on that thread; contacts come back on the screen's own (their place and groups are the screen's). Closed
+/// part-way, what went has gone and the rest is still in the bin, each thing whole: one thing is one row.
+pub(crate) fn bin_job(
+    win: &TalkWindow,
+    phone: &dyn AppPhone,
+    u: &mut Ui,
+    ids: Vec<String>,
+    back: bool,
+) {
     let of = ids.len();
     if of == 0 {
         return;
     }
-    let work: Work = Box::new(move |_phone, k, tell| {
-        let gone = bin::forget_all(k, &ids, &mut |g| tell(g, of));
-        (gone, of - gone)
+    win.set_bin_busy(true);
+    let people: std::collections::BTreeSet<&str> = u
+        .more
+        .bin
+        .iter()
+        .filter(|e| e.kind == bin::kind::CONTACT)
+        .map(|e| e.id.as_str())
+        .collect();
+    let (contacts, rest): (Vec<String>, Vec<String>) = if back {
+        ids.into_iter().partition(|id| people.contains(id.as_str()))
+    } else {
+        (Vec::new(), ids)
+    };
+    let work: Work = Box::new(move |phone, k, tell| {
+        let mut on = |g: usize| tell(g, of);
+        let done = if back {
+            let put = |uri: &str, values: &serde_json::Map<String, serde_json::Value>| {
+                phone.insert(uri, values)
+            };
+            bin::bring_back_rows(k, &rest, &put, &mut on)
+        } else {
+            bin::forget_all(k, &rest, &mut on)
+        };
+        (done, rest.len() - done)
     });
-    let then: Then = Box::new(move |win, phone, u, gone, _failed| {
+    let then: Then = Box::new(move |win, phone, u, done, failed| {
+        let (mut done, mut failed) = (done, failed);
+        for id in &contacts {
+            if crate::more::bring_back(phone, u, id) {
+                done += 1;
+            } else {
+                failed += 1;
+            }
+        }
+        u.more.bin_sel.end();
+        if back {
+            crate::reload(win, phone, u);
+        }
         crate::more::show_bin(win, phone, u);
+        win.set_bin_busy(false);
         win.set_undo_label(SharedString::new());
-        win.set_message(deleted(gone, of).into());
-        phone.log(&format!("bulk: {gone} of {of} emptied from the bin"));
+        let said = if back {
+            plenty_ui::bin::restored(done)
+        } else {
+            deleted(done, of)
+        };
+        win.set_message(said.into());
+        phone.log(&format!("bulk: bin {done} of {of} done, {failed} not"));
     });
-    delete_in_bulk(win, phone, u, of, work, then);
+    let say: fn(usize, usize) -> String = if back {
+        plenty_ui::bin::restoring
+    } else {
+        deleting
+    };
+    bulk_with(win, phone, u, of, say, work, then);
 }

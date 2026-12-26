@@ -1056,7 +1056,12 @@ pub const CONTACTS_TRY_AGAIN: &str = "contacts_try_again";
 /// phone's contacts: an action, not a sentence. Without the permission, "10 contacts can't be added yet", why, and
 /// Allow; with it (Android refused them), "10 contacts couldn't be added" and Try again. `None` when no contact waits.
 /// Plenty Core's family warning card takes this over once its settings pages have one.
-pub fn waiting_section(waiting: usize, app: &str, allowed: bool) -> Option<Section> {
+pub fn waiting_section(
+    waiting: usize,
+    app: &str,
+    allowed: bool,
+    why: Option<&str>,
+) -> Option<Section> {
     if waiting == 0 {
         return None;
     }
@@ -1069,10 +1074,15 @@ pub fn waiting_section(waiting: usize, app: &str, allowed: bool) -> Option<Secti
             crate::fill(key, &[&n])
         }
     };
+    // Android's own words (Plenty Core 0.34.9's `batch_why`), never a permission guess
+    let refused = match why {
+        Some(why) => crate::fill("talk_contacts_refused_said", &[why.trim_end_matches('.')]),
+        None => crate::fill("talk_contacts_refused_line", &[app]),
+    };
     let (title, line, button, id) = if allowed {
         (
             pick("talk_contacts_refused_title"),
-            crate::fill("talk_contacts_refused_line", &[app]),
+            refused,
             w("talk_contacts_try_again"),
             CONTACTS_TRY_AGAIN,
         )
@@ -1098,6 +1108,12 @@ pub fn waiting_section(waiting: usize, app: &str, allowed: bool) -> Option<Secti
             },
         ],
     })
+}
+
+/// "Couldn't add 10 contacts: <Android's reason>. Try again", when Try again didn't bring them in.
+pub fn refused_words(n: usize, why: Option<&str>) -> String {
+    let why = why.unwrap_or("Android refused them").trim_end_matches('.');
+    crate::fill("talk_contacts_couldnt", &[&crate::bulk::count(n), why])
 }
 
 /// "10 contacts added", once they're in.
@@ -1466,13 +1482,19 @@ mod tests {
 
     #[test]
     fn contacts_waiting_is_an_action_not_a_sentence() {
-        assert!(waiting_section(0, "Plenty Talk", false).is_none());
-        let ask = waiting_section(10, "Plenty Talk", false).unwrap();
+        assert!(waiting_section(0, "Plenty Talk", false, None).is_none());
+        let ask = waiting_section(10, "Plenty Talk", false, None).unwrap();
         assert_eq!(ask.label.as_deref(), Some("10 contacts can't be added yet"));
         assert!(matches!(&ask.rows[1], Row::Action { id, .. } if *id == CONTACTS_ALLOW));
-        let again = waiting_section(1, "Plenty Talk", true).unwrap();
+        let why = Some("IllegalArgumentException: no.");
+        let again = waiting_section(1, "Plenty Talk", true, why).unwrap();
         assert_eq!(again.label.as_deref(), Some("1 contact couldn't be added"));
         assert!(matches!(&again.rows[1], Row::Action { id, .. } if *id == CONTACTS_TRY_AGAIN));
+        assert!(matches!(&again.rows[0], Row::Note { text } if text.ends_with("no")));
         assert_eq!(contacts_added(10), "10 contacts added");
+        assert_eq!(
+            refused_words(10, Some("SecurityException: denied.")),
+            "Couldn't add 10 contacts: SecurityException: denied. Try again"
+        );
     }
 }
