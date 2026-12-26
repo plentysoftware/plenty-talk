@@ -138,6 +138,9 @@ jobs:
           ready() {
             adb install -r household.apk || return 1
             for p in POST_NOTIFICATIONS; do adb shell pm grant "$pkg" "android.permission.$p" || true; done
+            # the emulator's network can still be coming up after boot: wait (up to a minute) until it reaches the
+            # server's machine, so the join never meets "Can't reach the server" (shard 3, 26 Dec, 0.25.0)
+            for i in $(seq 1 30); do adb shell ping -c 1 -W 2 10.0.2.2 > /dev/null 2>&1 && break; sleep 2; done
             set -o pipefail
             bash tools/screens_seed.sh "$pkg" 2>&1 | tee -a build.log || return 1
             set +o pipefail

@@ -60,35 +60,34 @@ impl ScamCheck {
     }
 }
 
-/// The answer to a call before it rings (the call-screening service).
+/// The answer to a call before it rings (the call-screening service). `let_ring`: the call must ring whatever the
+/// settings say (TALK-08: it's from an emergency number, or a call to one was made in the last 24 hours;
+/// [`crate::emergency::let_ring`]). A rejected call always goes in the call log, so a call back is never lost.
 pub fn screen(
     k: &Kept,
     number: &str,
     hidden: bool,
     known: bool,
     verdict: &Verdict,
+    let_ring: bool,
 ) -> ScreenAnswer {
+    if let_ring {
+        return ScreenAnswer::default();
+    }
     let hidden = hidden || talk::numbers::hidden(number);
+    let rejected = ScreenAnswer {
+        block: true,
+        silence: false,
+        skip_log: false,
+    };
     if hidden && k.on("block_hidden_numbers") {
-        return ScreenAnswer {
-            block: true,
-            silence: false,
-            skip_log: true,
-        };
+        return rejected;
     }
     if !known && !hidden && k.on("block_unknown_numbers") {
-        return ScreenAnswer {
-            block: true,
-            silence: false,
-            skip_log: true,
-        };
+        return rejected;
     }
     if scam::block(verdict, k.on(talk::settings::SCAM_BLOCK)) {
-        return ScreenAnswer {
-            block: true,
-            silence: false,
-            skip_log: true,
-        };
+        return rejected;
     }
     if !known && k.on("plenty_silence_unknown") {
         return ScreenAnswer {
@@ -98,6 +97,23 @@ pub fn screen(
         };
     }
     ScreenAnswer::default()
+}
+
+/// The setting that says Declan was told once where a text back goes (TALK-05).
+pub const TEXT_BACK_TOLD: &str = "talk_text_back_told";
+
+/// Whether a number is from another country than the SIM's (`country_code`, "61" in Australia).
+pub fn international(number: &str, country_code: &str) -> bool {
+    scam::full(number, country_code)
+        .is_some_and(|f| !f.starts_with(&format!("+{country_code}")))
+}
+
+/// Whether a call's number may be texted back from the call (TALK-05): never a hidden number, one from another
+/// country, or one the scam check flags, because the text goes to the number shown, which may not be who rang.
+pub fn can_text_back(number: &str, country_code: &str, verdict: &Verdict) -> bool {
+    !talk::numbers::hidden(number)
+        && !international(number, country_code)
+        && matches!(verdict, Verdict::Clear)
 }
 
 /// The words for a verdict ("" when clear).
@@ -454,7 +470,8 @@ pub const MISSED_NOTE: i32 = 0x7A1C01;
 /// The missed-call notification (Declan's answer, 16 December 2026: once the app is the default phone app, it shows
 /// what Android showed before): `None` when there's nothing missed (take it away). Otherwise its title, words and
 /// buttons (Call back and Text for one number; `texts` says whether this app texts or hands over to the texting app).
-pub fn missed(count: i64, number: &str, name: Option<&str>) -> Option<NoteParts> {
+/// `text_back`: Text is shown only when [`can_text_back`] says so and Declan was told where it goes (TALK-05).
+pub fn missed(count: i64, number: &str, name: Option<&str>, text_back: bool) -> Option<NoteParts> {
     if count <= 0 {
         return None;
     }
@@ -472,7 +489,9 @@ pub fn missed(count: i64, number: &str, name: Option<&str>) -> Option<NoteParts>
     let mut actions = Vec::new();
     if !number.trim().is_empty() && !talk::numbers::hidden(number) {
         actions.push((format!("callback:{number}"), w("talk_call_back")));
-        actions.push((format!("text:{number}"), w("talk_text")));
+        if text_back {
+            actions.push((format!("text:{number}"), w("talk_text")));
+        }
     }
     Some((title, who, actions))
 }
@@ -530,12 +549,12 @@ mod tests {
         let (_d, mut k) = kept();
         let clear = Verdict::Clear;
         assert_eq!(
-            screen(&k, "0400", false, false, &clear),
+            screen(&k, "0400", false, false, &clear, false),
             ScreenAnswer::default()
         );
         k.set(MAIN, "plenty_silence_unknown", json!(true));
         assert_eq!(
-            screen(&k, "0400", false, false, &clear),
+            screen(&k, "0400", false, false, &clear, false),
             ScreenAnswer {
                 block: false,
                 silence: true,
@@ -543,17 +562,75 @@ mod tests {
             }
         );
         assert_eq!(
-            screen(&k, "0400", false, true, &clear),
+            screen(&k, "0400", false, true, &clear, false),
             ScreenAnswer::default()
         );
         k.set(MAIN, "block_hidden_numbers", json!(true));
-        assert!(screen(&k, "", true, false, &clear).block);
-        // a blocked call is left out of the call log (Fossify's way, Plenty Core 0.34.5)
-        assert!(screen(&k, "", true, false, &clear).skip_log);
+        assert!(screen(&k, "", true, false, &clear, false).block);
+        // a rejected call always goes in the call log (TALK-08), so a call back is never lost
+        assert!(!screen(&k, "", true, false, &clear, false).skip_log);
         let scam = Verdict::Scam(scam::Why::Reported);
-        assert!(!screen(&k, "0400", false, true, &scam).block);
+        assert!(!screen(&k, "0400", false, true, &scam, false).block);
         k.set(MAIN, talk::settings::SCAM_BLOCK, json!(true));
-        assert!(screen(&k, "0400", false, true, &scam).block);
+        assert!(screen(&k, "0400", false, true, &scam, false).block);
+        assert!(!screen(&k, "0400", false, true, &scam, false).skip_log);
+    }
+
+    #[test]
+    fn after_an_emergency_call_nothing_is_blocked_rejected_or_silenced() {
+        let (_d, mut k) = kept();
+        for key in [
+            "block_hidden_numbers",
+            "block_unknown_numbers",
+            "plenty_silence_unknown",
+            talk::settings::SCAM_BLOCK,
+        ] {
+            k.set(MAIN, key, json!(true));
+        }
+        let scam = Verdict::Scam(scam::Why::Reported);
+        let now = 1_000_000_000;
+        let an_hour_ago = Some(now - 60 * 60 * 1000);
+        // hidden (emergency services ring back withheld), unknown and scam calls all ring in the day after
+        for (number, hidden, verdict) in [
+            ("", true, &Verdict::Clear),
+            ("0491 570 006", false, &Verdict::Clear),
+            ("0491 570 110", false, &scam),
+        ] {
+            let ring = crate::emergency::let_ring(number, &[], an_hour_ago, now);
+            assert_eq!(
+                screen(&k, number, hidden, false, verdict, ring),
+                ScreenAnswer::default(),
+                "{number}"
+            );
+        }
+        // a call from an emergency number always rings, with no emergency call made
+        let ring = crate::emergency::let_ring("000", &[], None, now);
+        assert_eq!(
+            screen(&k, "000", false, false, &Verdict::Clear, ring),
+            ScreenAnswer::default()
+        );
+        // a day later the settings count again
+        let ring = crate::emergency::let_ring("", &[], an_hour_ago, now + 24 * 60 * 60 * 1000);
+        assert!(screen(&k, "", true, false, &Verdict::Clear, ring).block);
+    }
+
+    #[test]
+    fn a_text_back_only_goes_to_a_number_that_can_be_trusted() {
+        let clear = Verdict::Clear;
+        assert!(can_text_back("0491 570 006", "61", &clear));
+        assert!(can_text_back("+61 491 570 006", "61", &clear));
+        // hidden, from another country, or flagged by the scam check: no Text
+        assert!(!can_text_back("", "61", &clear));
+        assert!(!can_text_back("Private", "61", &clear));
+        assert!(!can_text_back("+44 7700 900123", "61", &clear));
+        assert!(!can_text_back("0011 44 7700 900123", "61", &clear));
+        let flagged = Verdict::Suspicious(scam::Why::Network);
+        assert!(!can_text_back("0491 570 006", "61", &flagged));
+        assert!(!can_text_back(
+            "0491 570 006",
+            "61",
+            &Verdict::Scam(scam::Why::Reported)
+        ));
     }
 
     #[test]
@@ -804,14 +881,18 @@ mod tests {
 
     #[test]
     fn missed_call_notes() {
-        assert!(missed(0, "0412345678", None).is_none());
-        let (title, who, actions) = missed(1, "0412345678", Some("Jess")).unwrap();
+        assert!(missed(0, "0412345678", None, true).is_none());
+        let (title, who, actions) = missed(1, "0412345678", Some("Jess"), true).unwrap();
         assert_eq!(title, "Missed call");
         assert_eq!(who, "Jess");
         assert_eq!(actions[0].0, "callback:0412345678");
         assert_eq!(actions[1].0, "text:0412345678");
-        let (title, _, actions) = missed(3, "", None).unwrap();
+        let (title, _, actions) = missed(3, "", None, true).unwrap();
         assert_eq!(title, "3 missed calls");
         assert!(actions.is_empty());
+        // no Text for a number that can't be trusted (TALK-05): Call back only
+        let (_, _, actions) = missed(1, "+44 7700 900123", None, false).unwrap();
+        assert_eq!(actions.len(), 1);
+        assert_eq!(actions[0].0, "callback:+44 7700 900123");
     }
 }

@@ -482,7 +482,7 @@ pub fn call_details(
                 s.push(shortcut("talk_call", "call", &format!("call:{number}")));
             }
             if can.texts {
-                s.push(shortcut("talk_text", "message", &format!("text:{number}")));
+                s.push(shortcut("talk_text", "message", &format!("text_back:{number}")));
             }
             s.push(match &can.contact {
                 Some(lookup) => shortcut("talk_contact", "person", &format!("contact:{lookup}")),
@@ -578,7 +578,8 @@ pub struct DetailsCan {
     pub line: usize,
     /// The app makes calls (Call on the card).
     pub calls: bool,
-    /// The app sends texts (Text on the card).
+    /// Text on the card: the app sends texts and the number can be texted back
+    /// ([`crate::answers::can_text_back`], TALK-05).
     pub texts: bool,
 }
 
@@ -1112,6 +1113,8 @@ pub fn blocked(numbers: &[String], can_read: bool) -> ListPage {
             String::new()
         },
         add_label: w("talk_block"),
+        // TALK-08: emergency numbers are never blocked, and nothing is for a day after an emergency call
+        note: w("talk_blocked_emergency"),
         empty: w("talk_blocked_none"),
         items: numbers
             .iter()
@@ -1868,7 +1871,7 @@ mod tests {
             shortcuts,
             [
                 "call:0400111222",
-                "text:0400111222",
+                "text_back:0400111222",
                 "add_contact:0400111222"
             ]
         );
@@ -2225,6 +2228,8 @@ mod tests {
         assert!(quick_replies(&ten).add_hint.is_empty());
         assert!(!quick_replies(&three).add_hint.is_empty());
         assert!(blocked(&[], false).add_hint.is_empty());
+        // the Blocked page says plainly what's never blocked (TALK-08)
+        assert!(blocked(&[], true).note.contains("000"));
     }
 
     #[test]

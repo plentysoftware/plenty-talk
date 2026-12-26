@@ -188,6 +188,8 @@ def main():
     for role in ("android.app.role.SMS", "android.app.role.DIALER"):
         shell(f"cmd role add-role-holder {role} {PKG} 0 2>/dev/null")
     act = shell(f"cmd package resolve-activity --brief {PKG}").strip().splitlines()[-1].strip()
+    # seeding is read only as the app starts, never by an open one
+    shell(f"am force-stop {PKG}")
     adb("logcat", "-c")
     shell(f"am start -n {act} --es plenty_open seed:lived")
     seeded = wait_line(r"seed: lived \d+ contacts", 120)
@@ -237,7 +239,15 @@ def main():
     # a full recycle bin: Select all and Delete for good, then Empty bin
     big_bin(act, "select")
     big_bin(act, "empty")
+    # Blocked numbers says plainly that emergency numbers are never blocked (TALK-08)
+    emergency_note(act)
 
+
+
+def said(node):
+    """A node's words as a person reads them: its text and its description, with Android's no-break spaces as
+    spaces ("Delete for good" keeps its words together on screen)."""
+    return [w.replace("\xa0", " ") for w in (node.get("text", ""), node.get("content-desc", ""))]
 
 
 def tap_text(label, secs=10, last=False):
@@ -247,8 +257,7 @@ def tap_text(label, secs=10, last=False):
     while time.time() < end:
         root = dump()
         if root is not None:
-            found = [b for b in (bounds(n) for n in root.iter("node")
-                                 if label in (n.get("text", ""), n.get("content-desc", ""))) if b]
+            found = [b for b in (bounds(n) for n in root.iter("node") if label in said(n)) if b]
             if found:
                 b = found[-1] if last else found[0]
                 shell(f"input tap {(b[0] + b[2]) // 2} {(b[1] + b[3]) // 2}")
@@ -260,6 +269,20 @@ def tap_text(label, secs=10, last=False):
 def responsive():
     """The app still answers (no "isn't responding" from Android since the log was cleared)."""
     return "ANR in " + PKG not in adb("logcat", "-d", "-s", "ActivityManager:E")
+
+
+def emergency_note(act):
+    """Blocked numbers says emergency numbers can never be blocked, and that nothing is for a day after a call to
+    one (TALK-08)."""
+    shell(f"am start -n {act} --es plenty_open blocked")
+    end = time.time() + 20
+    while time.time() < end:
+        root = dump()
+        if root is not None and any("can never be blocked" in w for n in root.iter("node") for w in said(n)):
+            print("emergency: Blocked numbers says emergency numbers are never blocked", flush=True)
+            return
+        time.sleep(2)
+    problem("Blocked numbers didn't say emergency numbers are never blocked")
 
 
 def big_bin(act, how):
@@ -276,7 +299,7 @@ def big_bin(act, how):
     time.sleep(3)
     if how == "select":
         root = dump()
-        first = next((n for n in root.iter("node") if "Made-up call" in n.get("text", "")), None) \
+        first = next((n for n in root.iter("node") if any("Made-up call" in w for w in said(n))), None) \
             if root is not None else None
         b = bounds(first) if first is not None else None
         if not b:

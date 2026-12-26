@@ -217,6 +217,10 @@ pub trait AppPhone {
     fn block(&self, number: &str, on: bool) -> bool;
     /// Android's blocked numbers (`None` when this app may not see them).
     fn blocked(&self) -> Option<Vec<String>>;
+    /// The SIM's own emergency numbers, beside the ones known everywhere (TALK-08).
+    fn emergency_numbers(&self) -> Vec<String> {
+        Vec::new()
+    }
     /// The SIM's carrier.
     fn carrier(&self) -> String;
     /// Adds a row and gives its address.
@@ -4187,6 +4191,9 @@ pub(crate) fn go_to(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, place: &
     } else if place == "bin" && phone.package().ends_with(".debug") {
         // Screens' bin steps open it straight away (debug builds only)
         more::open_bin(win, phone, u);
+    } else if place == "blocked" && phone.package().ends_with(".debug") {
+        // Screens' emergency step opens Blocked numbers straight away (debug builds only)
+        lists::open(win, phone, u, talk_logic::lists::kind::BLOCKED, "");
     } else if place == "calls" {
         if let Some(i) = u.tabs.iter().position(|t| *t == TalkTab::Calls) {
             win.set_tab(i as i32);
@@ -4260,6 +4267,55 @@ pub(crate) fn call_voicemail(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui)
         win.set_undo_label(SharedString::new());
         win.set_message(w("talk_voicemail_cant_call").into());
     }
+}
+
+/// Blocks numbers on Android, never an emergency number (TALK-08: the others still are): the words' key for how it
+/// went.
+pub(crate) fn block_key<S: AsRef<str>>(phone: &dyn AppPhone, numbers: &[S]) -> &'static str {
+    let sim = phone.emergency_numbers();
+    let (never, rest): (Vec<&str>, Vec<&str>) = numbers
+        .iter()
+        .map(AsRef::as_ref)
+        .partition(|n| talk_logic::emergency::is_emergency(n, &sim));
+    let ok = !rest.is_empty() && rest.iter().all(|n| phone.block(n, true));
+    if !never.is_empty() {
+        "talk_emergency_never_blocked"
+    } else if ok {
+        "talk_blocked_done"
+    } else {
+        "talk_blocked_needs_default"
+    }
+}
+
+/// A text back to a call's number (TALK-05): the first time, Declan is told the text goes to the number shown, which
+/// may not be who rang; after that it opens the conversation at once.
+pub(crate) fn text_back(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, n: &str) {
+    if u.k.on(talk_logic::answers::TEXT_BACK_TOLD) {
+        text_number(win, phone, u, n);
+        return;
+    }
+    let number = n.to_string();
+    open_confirm(
+        win,
+        &w("talk_text_back_title"),
+        &w("talk_text_back_body"),
+        &w("talk_text_back_yes"),
+        &w("cancel"),
+        false,
+        move |yes| {
+            if yes {
+                crate::more::with_app(|win, phone, u| {
+                    u.k.set(
+                        talk::settings::MAIN,
+                        talk_logic::answers::TEXT_BACK_TOLD,
+                        serde_json::Value::Bool(true),
+                    );
+                    let _ = u.k.save();
+                    text_number(win, phone, u, &number);
+                });
+            }
+        },
+    );
 }
 
 /// Opens the conversation with a number (a new one when there's none yet).

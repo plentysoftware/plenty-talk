@@ -371,19 +371,17 @@ pub(crate) fn refresh(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, which:
                     .iter()
                     .any(|p| talk::numbers::same(&p.value, &number))
             });
+            let cc = phone.country_code();
+            let v = talk_logic::answers::scam_verdict(&u.k, &cc, &number, known.is_some());
             let can = lists::DetailsCan {
                 contact: known.map(|c| c.lookup.clone()),
                 blocked: blocked.iter().any(|b| talk::numbers::same(b, &number)),
                 reported: !digits.is_empty() && u.k.scam_own().reported.contains(&digits),
-                verdict: talk_logic::answers::verdict_words(&talk_logic::answers::scam_verdict(
-                    &u.k,
-                    &phone.country_code(),
-                    &number,
-                    known.is_some(),
-                )),
+                verdict: talk_logic::answers::verdict_words(&v),
                 line: about.parse().unwrap_or(0),
                 calls: u.f.calls(),
-                texts: u.f.texting(),
+                // TALK-05: no Text for a hidden, international or flagged number
+                texts: u.f.texting() && talk_logic::answers::can_text_back(&number, &cc, &v),
             };
             lists::call_details(g, &title, &note, &when(phone), &can)
         }
@@ -665,6 +663,7 @@ pub(crate) fn act(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, what: &str
     match verb {
         "call" => crate::call(win, phone, u, arg),
         "text" => text_numbers(win, phone, u, vec![arg.to_string()]),
+        "text_back" => crate::text_back(win, phone, u, arg),
         "text_all" => text_numbers(win, phone, u, arg.split(',').map(str::to_string).collect()),
         "email_all" => phone.open_link(&format!("mailto:{arg}")),
         "thread" => {
@@ -733,16 +732,18 @@ pub(crate) fn act(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, what: &str
             }
             refresh(win, phone, u, &which);
         }
-        "block" | "unblock" => {
-            let ok = phone.block(arg, verb == "block");
+        "block" => {
+            done(win, crate::block_key(phone, &[arg]));
+            refresh(win, phone, u, &which);
+        }
+        "unblock" => {
+            let ok = phone.block(arg, false);
             done(
                 win,
-                if !ok {
-                    "talk_blocked_needs_default"
-                } else if verb == "block" {
-                    "talk_blocked_done"
-                } else {
+                if ok {
                     "talk_unblocked_done"
+                } else {
+                    "talk_blocked_needs_default"
                 },
             );
             refresh(win, phone, u, &which);
@@ -968,13 +969,7 @@ pub(crate) fn add(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui) {
     let which = u.more.list.page.kind.clone();
     match which.as_str() {
         kind::SCHEDULED => crate::people::add(win, phone, u, &typed),
-        kind::BLOCKED => {
-            if phone.block(typed.trim(), true) {
-                done(win, "talk_blocked_done");
-            } else {
-                done(win, "talk_blocked_needs_default");
-            }
-        }
+        kind::BLOCKED => done(win, crate::block_key(phone, &[typed.trim()])),
         kind::SPEED_DIAL => {
             let names = |n: &str| u.name_for(n);
             match lists::set_speed_dial(&u.k.text("speed_dial"), &typed, &names) {

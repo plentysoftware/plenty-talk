@@ -2,6 +2,12 @@
 
 All four apps update together, in place. Your contacts, calls and texts stay where they always were, in Android's own lists.
 
+**Safety**
+- **Emergency numbers can never be blocked.** 000, 112 and 106 can't be added to your blocked numbers, however you try.
+- **Emergency services can always ring you back.** For 24 hours after you call an emergency number, Plenty Talk doesn't block, reject or silence any call, hidden numbers included, because emergency services often ring back from a hidden number. Blocked numbers says this on its page.
+- **Rejected calls always show in your call log,** so you can see every call that tried to reach you.
+- **Text back only goes where it's safe.** Text is no longer offered for a hidden number, a number from another country or one flagged as a possible scam. The first time you text back from a call, Plenty Talk reminds you that your text goes to the number shown, which may not be who rang.
+
 **Fixed**
 - **App lock covers everything.** While it's up, nothing behind it can be seen, tapped or read out by a screen reader, and it's back before the app shows when you return. A call can still always be answered: the lock waits until the call ends.
 - **A call you made isn't a missed call.** Hanging up before the other person answers, or calling someone who doesn't pick up, no longer puts them under "Needs you". In Recents it shows as "No answer".

@@ -327,12 +327,7 @@ pub(crate) fn act(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, id: &str, 
                 crate::bulk::block_numbers(phone, u, numbers);
                 None
             } else {
-                let ok = !numbers.is_empty() && numbers.iter().all(|n| phone.block(n, true));
-                Some(w(if ok {
-                    "talk_blocked_done"
-                } else {
-                    "talk_blocked_needs_default"
-                }))
+                Some(w(crate::block_key(phone, &numbers)))
             }
         }
         (MESSAGES, "sel_pin" | "sel_unpin") => {

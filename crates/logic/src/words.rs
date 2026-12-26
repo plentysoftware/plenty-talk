@@ -340,6 +340,13 @@ const WORDS: &[(&str, &str)] = &[
     ("talk_blocked_numbers", "Blocked numbers"),
     ("talk_blocked_line", "Calls and texts from these numbers never reach you."),
     ("talk_blocked_needs_default", "Android lets only the default phone or texting app see blocked numbers."),
+    // emergency calls (TALK-08)
+    ("talk_blocked_emergency", "Emergency numbers, such as 000 and 112, can never be blocked. For 24 hours after a call to an emergency number, no call is blocked, rejected or silenced, hidden numbers included, so emergency services can always ring you back. Calls that are rejected still show in your call log."),
+    ("talk_emergency_never_blocked", "Emergency numbers can't be blocked"),
+    // a text back to a call's number (TALK-05)
+    ("talk_text_back_title", "Text this number?"),
+    ("talk_text_back_body", "Your text goes to the number shown. Numbers can be faked, so it may not reach the person who rang you."),
+    ("talk_text_back_yes", "Text"),
     ("talk_import_export", "Import or export"),
     ("talk_number_to_block", "Number to block"),
     ("talk_blocked_none", "No blocked numbers"),

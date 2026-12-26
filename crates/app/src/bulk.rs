@@ -393,12 +393,7 @@ pub(crate) fn block_numbers(phone: &dyn AppPhone, u: &Ui, numbers: Vec<String>) 
         phone,
         u,
         Box::new(move |phone: &dyn AppPhone, _k: &Kept| {
-            let ok = numbers.iter().all(|n| phone.block(n, true));
-            say(talk_logic::w(if ok {
-                "talk_blocked_done"
-            } else {
-                "talk_blocked_needs_default"
-            }));
+            say(talk_logic::w(crate::block_key(phone, &numbers)));
         }),
     );
 }
@@ -409,7 +404,12 @@ pub(crate) fn add_blocked(phone: &dyn AppPhone, u: &Ui, numbers: Vec<String>) {
         phone,
         u,
         Box::new(move |phone: &dyn AppPhone, _k: &Kept| {
-            let n = numbers.iter().filter(|x| phone.block(x, true)).count();
+            // never an emergency number (TALK-08)
+            let sim = phone.emergency_numbers();
+            let n = numbers
+                .iter()
+                .filter(|x| !talk_logic::emergency::is_emergency(x, &sim) && phone.block(x, true))
+                .count();
             let n = talk_logic::bulk::count(n);
             say(talk_logic::fill("talk_added", &[&n]));
         }),

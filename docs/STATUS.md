@@ -21,6 +21,9 @@ Bundle 3 of the work plan after the redesign. Version codes: Talk 39; Phone, Mes
   - contact writes use `rows::batch_why`, and the card shows Android's own words; the permission is named only when it's missing;
   - Settings › Plenty Connect is built with `fill_connect_live` and drawn again when the app comes back;
   - contacts Talk makes from Plenty Connect go under the Plenty account (`accounts::ensure_plenty_account`); Declan's own contacts stay where they are.
+- **Round 4, safety from the outside reviews (Declan-approved):**
+  - **TALK-08, emergency calls:** 000, 112, 106 and 911 (and the SIM's own list once Core 0.35.0 reads it; `sim_emergency()` is a stub) are refused at every block path. For 24 hours after any call to or from one, the screening answer lets every call ring, hidden numbers included (`talk_logic::emergency`; the time is kept in a local file, `emergency-call`, never synced; a call made from the lock screen's dialler is found in the call log). Rejected calls always go in the call log. Blocked numbers says so plainly. Android's own block list is lifted only for the carrier's time after an emergency call; that's with Core.
+  - **TALK-05, text back:** no Text for hidden, international or scam-flagged numbers (call details, call row menu, missed-call notice); the first text back says it goes to the number shown, which may not be who rang.
 - **Still with Core:** the family warning card on settings pages (Talk's card is a section until then).
 - **Step 2** (bundle 3's Talk features on Core 0.35.0): planned, waiting for Core 0.35.0's pieces.
 

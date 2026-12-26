@@ -31,8 +31,18 @@ fn now() -> i64 {
         .unwrap_or(0)
 }
 
+fn talk_dir(p: &ShellPhone) -> std::path::PathBuf {
+    p.files().unwrap_or_else(std::env::temp_dir).join("talk")
+}
+
 fn kept(p: &ShellPhone) -> Kept {
-    Kept::load(&p.files().unwrap_or_else(std::env::temp_dir).join("talk"))
+    Kept::load(&talk_dir(p))
+}
+
+/// The SIM's own emergency numbers, beside the ones known everywhere (TALK-08): none yet, until Plenty Core reads
+/// Android's list (`TelephonyManager.isEmergencyNumber`).
+fn sim_emergency(_p: &ShellPhone) -> Vec<String> {
+    Vec::new()
 }
 
 fn flavour(p: &ShellPhone) -> Flavour {
@@ -262,7 +272,15 @@ impl AppPhone for Android {
             )
     }
     fn block(&self, number: &str, on: bool) -> bool {
+        // an emergency number can never be blocked (TALK-08), whichever screen asks
+        if on && talk_logic::emergency::is_emergency(number, &sim_emergency(self.0)) {
+            self.0.log("block: an emergency number was refused");
+            return false;
+        }
         telecom::block(self.0, number, on)
+    }
+    fn emergency_numbers(&self) -> Vec<String> {
+        sim_emergency(self.0)
     }
     fn blocked(&self) -> Option<Vec<String>> {
         telecom::blocked(self.0)
@@ -745,6 +763,24 @@ impl AppPhone for Android {
     }
 }
 
+/// Whether a call about to ring must ring whatever the settings say (TALK-08): it's from an emergency number, or a
+/// call to one was made in the last 24 hours. A call made from another app (the lock screen's emergency dialler) is
+/// found in the call log when this app never saw it.
+fn emergency_day(p: &ShellPhone, number: &str) -> bool {
+    use talk_logic::emergency;
+    let dir = talk_dir(p);
+    let sim = sim_emergency(p);
+    let t = now();
+    let mut last = emergency::last(&dir);
+    if !emergency::let_ring(number, &sim, last, t) {
+        if let Some(at) = emergency::newest_in_log(&telecom::call_log(p, 100), &sim) {
+            let _ = emergency::called(&dir, at);
+            last = Some(last.map_or(at, |l| l.max(at)));
+        }
+    }
+    emergency::let_ring(number, &sim, last, t)
+}
+
 /// The Talk family's events (handover §8.3): every answer is plain Rust from `talk-logic`.
 fn telecom_hook(e: &Event, p: &ShellPhone) -> Option<String> {
     let f = flavour(p);
@@ -753,6 +789,15 @@ fn telecom_hook(e: &Event, p: &ShellPhone) -> Option<String> {
         "calls" if f.calls() => {
             let k = kept(p);
             let now = telecom::CallsNow::parse(&e.json);
+            // a call to or from an emergency number starts the day in which nothing is blocked (TALK-08)
+            let sim = sim_emergency(p);
+            let emergency = now
+                .calls
+                .iter()
+                .any(|c| talk_logic::emergency::is_emergency(&c.number, &sim));
+            if emergency && !talk_logic::emergency::called(&talk_dir(p), self::now()) {
+                p.log("emergency: the call's time couldn't be kept");
+            }
             let ringing = now.calls.iter().find(|c| c.state == "ringing");
             let warning = ringing
                 .map(|c| {
@@ -784,7 +829,8 @@ fn telecom_hook(e: &Event, p: &ShellPhone) -> Option<String> {
             let s: Screen = telecom::parse(&e.json);
             let known = name_of(p, &s.number).is_some();
             let v = answers::scam_verdict(&k, &cc, &s.number, known);
-            Some(answers::screen(&k, &s.number, s.hidden, known, &v).to_json())
+            let ring = emergency_day(p, &s.number);
+            Some(answers::screen(&k, &s.number, s.hidden, known, &v, ring).to_json())
         }
         "call_button" => {
             let v: serde_json::Value = serde_json::from_str(&e.json).unwrap_or_default();
@@ -999,7 +1045,12 @@ fn telecom_hook(e: &Event, p: &ShellPhone) -> Option<String> {
             let count = v.get("count").and_then(|x| x.as_i64()).unwrap_or(0);
             let number = v.get("number").and_then(|x| x.as_str()).unwrap_or("");
             let name = name_of(p, number);
-            match answers::missed(count, number, name.as_deref()) {
+            // Text only for a number that can be trusted, once Declan was told where it goes (TALK-05)
+            let k = kept(p);
+            let v = answers::scam_verdict(&k, &cc, number, name.is_some());
+            let text_back =
+                answers::can_text_back(number, &cc, &v) && k.on(answers::TEXT_BACK_TOLD);
+            match answers::missed(count, number, name.as_deref(), text_back) {
                 None => {
                     let _ = plenty_shell::notify::cancel(p, answers::MISSED_NOTE);
                 }

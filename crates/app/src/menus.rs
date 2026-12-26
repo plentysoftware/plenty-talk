@@ -63,15 +63,7 @@ pub(crate) fn run(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, what: &str
         "pin_person" | "unpin_person" => set_pinned(win, phone, u, arg, verb == "pin_person"),
         "block_all" => {
             let numbers: Vec<&str> = arg.split(',').filter(|n| !n.is_empty()).collect();
-            let ok = !numbers.is_empty() && numbers.iter().all(|n| phone.block(n, true));
-            say(
-                win,
-                &w(if ok {
-                    "talk_blocked_done"
-                } else {
-                    "talk_blocked_needs_default"
-                }),
-            );
+            say(win, &w(crate::block_key(phone, &numbers)));
         }
         "delete_contact" => {
             if let Some(i) = u.person {
@@ -214,10 +206,13 @@ pub(crate) fn call_row(win: &TalkWindow, phone: &dyn AppPhone, u: &Ui, at: usize
                 false,
             ));
         }
-        if u.f.texting() {
+        // TALK-05: no Text for an international or flagged number (a hidden one has none already)
+        let cc = phone.country_code();
+        let v = talk_logic::answers::scam_verdict(&u.k, &cc, &n, u.contact_for(&n).is_some());
+        if u.f.texting() && talk_logic::answers::can_text_back(&n, &cc, &v) {
             rows.push(MenuChoice::new(
                 &w("talk_text"),
-                &format!("text:{n}"),
+                &format!("text_back:{n}"),
                 false,
             ));
         }
