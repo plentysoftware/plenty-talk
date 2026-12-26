@@ -1,28 +1,16 @@
-# screens-talk-0249-contacts-tablet: failure
+# screens-talk-0249-contacts-tablet: success
 
-- commit: 7d44ee88605f99aeb8ea3d40c9e81e30c97153e7
+- commit: e253f6ee23da5eaa67c707b710f7d1c6d15cdb2d
 - ref: talk-0249
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51856348569
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51867629981
 - pictures: in the run's downloads (14 days)
-- time: 2026-12-26T00:02:19Z
+- time: 2026-12-26T01:54:32Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
-> Task :app:generateTalkDebugAssets UP-TO-DATE
-> Task :app:mergeTalkDebugAssets
-> Task :app:compressTalkDebugAssets
-> Task :app:generateTalkDebugGlobalSynthetics
-> Task :app:checkTalkDebugDuplicateClasses
-> Task :app:desugarTalkDebugFileDependencies
-> Task :app:mergeExtDexTalkDebug
-> Task :app:mergeLibDexTalkDebug
-> Task :app:checkTalkDebugAarMetadata
-> Task :app:mapTalkDebugSourceSetPaths
-> Task :app:compileTalkDebugNavigationResources
-> Task :app:mergeTalkDebugResources
 > Task :app:createTalkDebugCompatibleScreenManifests
 > Task :app:extractDeepLinksTalkDebug
 
@@ -75,7 +63,7 @@ There are no .so files available to package in the APK for arm64-v8a.
 > Task :shell:syncDebugLibJars
 > Task :shell:bundleDebugAar
 > Task :shell:assembleDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798237340449.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798243675127.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/plenty-talk/plenty-talk/android/build/reports/problems/problems-report.html
 
@@ -85,7 +73,7 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 48s
+BUILD SUCCESSFUL in 46s
 172 actionable tasks: 172 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
 screenshots allowed (shared_prefs/Prefs.xml)
@@ -108,7 +96,7 @@ walk: tablet: Settings › Contacts › Only contacts with numbers
 walk: tablet: Settings › Contacts › Show contact photos
 walk: tablet: Settings › Contacts › Show numbers in the list
 walk: tablet: Settings › Contacts › Emergency contacts
-walk: tablet: Settings › Contacts › Emergency contacts › Your phone's emergency information
+walk: tablet: Settings › Contacts › Emergency contacts › Emergency information on your phone
 walk: tablet: Settings › Contacts › People to check in on
 walk: tablet: Settings › Contacts › Birthdays in Plenty Calendar
 walk: tablet: Settings › Contacts › Find duplicates
@@ -131,4 +119,16 @@ walk: tablet: Settings › Make it yours › Same colours in every Plenty app
 walk: tablet: Settings › Make it yours › Style, Plenty
 walk: tablet: Settings › Make it yours › Corners, Round
 walk: tablet: Settings › Make it yours › Spacing, Normal
+walk: tablet: Settings › Language and region
+walk: tablet: Settings › Language and region › Language, English
+walk: tablet: Settings › Language and region › Region, As the phone: Australia
+walk: tablet: Settings › About
+walk: tablet: Settings › About › App version, 0.24.9
+walk: tablet: Settings › About › Core version, 0.34.8
+walk: tablet: Settings › About › Made by, Plenty Software
+walk: tablet: Settings › About › What's new
+walk: tablet: Settings › About › Privacy
+walk: tablet: Settings › Plenty Software
+looks at the screen: 1045; shard 2 of 2 walked 9 of the 18 top-level Settings rows it saw
+47 screenshots, 0 problems: out/report.md
 ```
