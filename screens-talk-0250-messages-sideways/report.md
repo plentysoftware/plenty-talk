@@ -249,6 +249,7 @@ None.
   - App version, 0.25.0: changed the page
 - `063.png` sideways: Settings › About › Core version, 0.34.9 (over the page)
   - Core version, 0.34.9: changed the page
+  - (Made by, Plenty Software did nothing: the list scrolled up, and it's tapped again)
   - Made by, Plenty Software: opened another app or Android's own screen
   - What's new: opened another app or Android's own screen
   - Privacy: opened another app or Android's own screen
