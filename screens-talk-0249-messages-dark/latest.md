@@ -1,32 +1,29 @@
 # screens-talk-0249-messages-dark: failure
 
-- commit: daf3661873235f58e69b363d3901b09e7ec74464
+- commit: 7d44ee88605f99aeb8ea3d40c9e81e30c97153e7
 - ref: talk-0249
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51843727619
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51856348569
 - pictures: in the run's downloads (14 days)
-- time: 2026-12-25T22:13:24Z
+- time: 2026-12-26T00:01:34Z
 
 ## Errors
 ```
-PROBLEM: dark: dark: Settings › Your data › Transfer between devices › Send to a device nearby (over the page): Send to a device nearby: its last line is one word alone ('nearby'); keep the last two words together (plenty_ui::words::no_lone_word) or reword it (picture 015.png)
-walk: dark: Settings › Your data › Transfer between devices › From a file
-walk: dark: Settings › Your data › What's stored
-walk: dark: Settings › Backups
-walk: dark: Settings › Backups › Backup folder, Not chosen
---
-PROBLEM: dark: dark: Settings › Contacts › Emergency contacts: Your phone's emergency information: its last line is one word alone ('information'); keep the last two words together (plenty_ui::words::no_lone_word) or reword it (picture 034.png)
+PROBLEM: dark: dark: Settings › Contacts › Emergency contacts: Your phone's emergency information: its last line is one word alone ('information'); keep the last two words together (plenty_ui::words::no_lone_word) or reword it (picture 033.png)
 walk: dark: Settings › Contacts › Emergency contacts › Your phone's emergency information
 walk: dark: Settings › Contacts › People to check in on
 walk: dark: Settings › Contacts › Birthdays in Plenty Calendar
-PROBLEM: dark: dark: Settings › Contacts › Birthdays in Plenty Calendar (over the page): Birthdays in Plenty Calendar: its last line is one word alone ('Calendar'); keep the last two words together (plenty_ui::words::no_lone_word) or reword it (picture 037.png)
-PROBLEM: dark: dark: Settings › Contacts › Birthdays in Plenty Calendar (over the page): Get Plenty Calendar: its last line is one word alone ('Calendar'); keep the last two words together (plenty_ui::words::no_lone_word) or reword it (picture 038.png)
 walk: dark: Settings › Contacts › Find duplicates
-walk: dark: Settings › Accounts
-walk: dark: Settings › Accounts › This phone, 0 shown
-walk: dark: Settings › Accounts › This phone, Hidden
+--
+Every problem found (1, each printed as PROBLEM when found):
+  1. dark: dark: Settings › Contacts › Emergency contacts: Your phone's emergency information: its last line is one word alone ('information'); keep the last two words together (plenty_ui::words::no_lone_word) or reword it (picture 033.png)
+=== shard 2 of 2
+    Building x86_64 (x86_64-linux-android)
+    Updating crates.io index
 ```
 ## End of the log
 ```
+> Task :app:processTalkDebugResources
+> Task :app:dexBuilderTalkDebug
 > Task :app:mergeProjectDexTalkDebug
 > Task :app:compressTalkDebugJavaRes NO-SOURCE
 > Task :app:mergeTalkDebugJavaResource
@@ -60,7 +57,7 @@ There are no .so files available to package in the APK for arm64-v8a.
 > Task :shell:syncDebugLibJars
 > Task :shell:bundleDebugAar
 > Task :shell:assembleDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798230858719.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798237340449.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/plenty-talk/plenty-talk/android/build/reports/problems/problems-report.html
 
@@ -70,7 +67,7 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 1m
+BUILD SUCCESSFUL in 48s
 172 actionable tasks: 172 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
 screenshots allowed (shared_prefs/Prefs.xml)
@@ -145,6 +142,4 @@ walk: dark: Settings › About › Made by, Plenty Software
 walk: dark: Settings › About › What's new
 walk: dark: Settings › About › Privacy
 walk: dark: Settings › Plenty Software
-looks at the screen: 1422; shard 2 of 2 walked 10 of the 20 top-level Settings rows it saw
-68 screenshots, 0 problems: out/report.md
 ```
