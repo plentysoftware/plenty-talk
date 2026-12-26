@@ -1,9 +1,9 @@
 # household-talk-0250: success
 
-- commit: 4d521c500b135e8dcbb40ba90b34c0a3776cd9f1
+- commit: 28161ea632cd17a89675063b0811252448dd2c3c
 - ref: talk-0250
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51963540615
-- time: 2026-12-26T16:50:19Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51984680054
+- time: 2026-12-26T19:26:25Z
 
 ## Errors
 ```
@@ -73,7 +73,7 @@ walk: normal: Settings › About › Core version, 0.34.9
 walk: normal: Settings › About › Made by, Plenty Software
 walk: normal: Settings › About › What's new
 walk: normal: Settings › About › Privacy
-looks at the screen: 1255; shard 3 of 4 walked 7 of the 22 top-level Settings rows it saw
+looks at the screen: 1253; shard 3 of 4 walked 7 of the 22 top-level Settings rows it saw
 72 screenshots, 0 problems: out-reinstall/report.md
 === shard 4 of 4
 screenshots allowed (shared_prefs/Prefs.xml)
@@ -101,7 +101,7 @@ walk: normal: Settings › Privacy and security
 walk: normal: Settings › Privacy and security › App lock, Off
 walk: normal: Settings › Privacy and security › Hide from screenshots
 walk: normal: Settings › Plenty Software
-looks at the screen: 710; shard 4 of 4 walked 4 of the 22 top-level Settings rows it saw
+looks at the screen: 707; shard 4 of 4 walked 4 of the 22 top-level Settings rows it saw
 28 screenshots, 0 problems: out/report.md
 screenshots allowed (shared_prefs/Prefs.xml)
 walk: normal: Settings › Recycle bin
