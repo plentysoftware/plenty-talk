@@ -2,7 +2,7 @@
 
 ## Problems
 
-- normal: normal: Settings › Contacts › Emergency contacts: Your phone's emergency information: its last line is one word alone ('information'); keep the last two words together (plenty_ui::words::no_lone_word) or reword it (picture 037.png) (shard 1)
+None.
 
 # Shard 1 of 2
 ## normal
@@ -81,84 +81,83 @@
 - `035.png` normal: Settings › Contacts › Show numbers in the list (switched)
   - Show numbers in the list: switched, then back
 - `036.png` normal: Settings › Contacts › Emergency contacts
-  - PROBLEM: normal: normal: Settings › Contacts › Emergency contacts: Your phone's emergency information: its last line is one word alone ('information'); keep the last two words together (plenty_ui::words::no_lone_word) or reword it (picture 037.png)
   - Emergency contacts: opened Emergency contacts
-  - Your phone's emergency information: opened another app or Android's own screen
-- `038.png` normal: Settings › Contacts › People to check in on
+  - Emergency information on your phone: opened another app or Android's own screen
+- `037.png` normal: Settings › Contacts › People to check in on
   - People to check in on: opened People to check in on
-- `039.png` normal: Settings › Contacts › Birthdays in Plenty Calendar (over the page)
+- `038.png` normal: Settings › Contacts › Birthdays in Plenty Calendar (over the page)
   - Birthdays in Plenty Calendar: opened a dialog
-- `040.png` normal: Settings › Contacts › Find duplicates
+- `039.png` normal: Settings › Contacts › Find duplicates
   - Find duplicates: opened Find duplicates
-- `041.png` normal: Settings › Accounts
+- `040.png` normal: Settings › Accounts
   - Accounts: opened Accounts
-- `042.png` normal: Settings › Accounts › This phone, 0 shown (over the page)
+- `041.png` normal: Settings › Accounts › This phone, 0 shown (over the page)
   - This phone, 0 shown: changed the page
-- `043.png` normal: Settings › Accounts › This phone, Hidden (over the page)
+- `042.png` normal: Settings › Accounts › This phone, Hidden (over the page)
   - This phone, Hidden: changed the page
-- `044.png` normal: Settings › Accounts › New contacts go to, This phone (over the page)
+- `043.png` normal: Settings › Accounts › New contacts go to, This phone (over the page)
   - New contacts go to, This phone: opened a dialog
-- `045.png` normal: Settings › Accessibility
+- `044.png` normal: Settings › Accessibility
   - Accessibility: opened Accessibility
-- `046.png` normal: Settings › Accessibility › Text size, Normal (over the page)
+- `045.png` normal: Settings › Accessibility › Text size, Normal (over the page)
   - Text size, Normal: opened a dialog
-- `047.png` normal: Settings › Accessibility › Bold text. Heavier letters everywhere, easier to read. (switched)
+- `046.png` normal: Settings › Accessibility › Bold text. Heavier letters everywhere, easier to read. (switched)
   - Bold text. Heavier letters everywhere, easier to read.: switched, then back
-- `048.png` normal: Settings › Accessibility › Bold text (switched)
+- `047.png` normal: Settings › Accessibility › Bold text (switched)
   - Bold text: switched, then back
-- `049.png` normal: Settings › Accessibility › High contrast (switched)
+- `048.png` normal: Settings › Accessibility › High contrast (switched)
   - High contrast: switched, then back
-- `050.png` normal: Settings › Accessibility › Easier reading spacing. More space between letters and lines. Can help with dyslexia. (switched)
+- `049.png` normal: Settings › Accessibility › Easier reading spacing. More space between letters and lines. Can help with dyslexia. (switched)
   - Easier reading spacing. More space between letters and lines. Can help with dyslexia.: switched, then back
-- `051.png` normal: Settings › Accessibility › Easier reading spacing (switched)
+- `050.png` normal: Settings › Accessibility › Easier reading spacing (switched)
   - Easier reading spacing: switched, then back
-- `052.png` normal: Settings › Accessibility › Show ticks on switches (switched)
+- `051.png` normal: Settings › Accessibility › Show ticks on switches (switched)
   - Show ticks on switches: switched, then back
-- `053.png` normal: Settings › Accessibility › Bigger buttons. Every button, tab and row at least finger-sized. (switched)
+- `052.png` normal: Settings › Accessibility › Bigger buttons. Every button, tab and row at least finger-sized. (switched)
   - Bigger buttons. Every button, tab and row at least finger-sized.: switched, then back
-- `054.png` normal: Settings › Accessibility › Bigger buttons (switched)
+- `053.png` normal: Settings › Accessibility › Bigger buttons (switched)
   - Bigger buttons: switched, then back
-- `055.png` normal: Settings › Accessibility › No swiping. Nothing happens by swiping; use the buttons instead. (switched)
+- `054.png` normal: Settings › Accessibility › No swiping. Nothing happens by swiping; use the buttons instead. (switched)
   - No swiping. Nothing happens by swiping; use the buttons instead.: switched, then back
-- `056.png` normal: Settings › Accessibility › No swiping (switched)
+- `055.png` normal: Settings › Accessibility › No swiping (switched)
   - No swiping: switched, then back
-- `057.png` normal: Settings › Accessibility › Less motion (switched)
+- `056.png` normal: Settings › Accessibility › Less motion (switched)
   - Less motion: switched, then back
-- `058.png` normal: Settings › Accessibility › Messages stay longer. Short messages at the bottom of the screen stay longer. (switched)
+- `057.png` normal: Settings › Accessibility › Messages stay longer. Short messages at the bottom of the screen stay longer. (switched)
   - Messages stay longer. Short messages at the bottom of the screen stay longer.: switched, then back
-- `059.png` normal: Settings › Accessibility › Messages stay longer (switched)
+- `058.png` normal: Settings › Accessibility › Messages stay longer (switched)
   - Messages stay longer: switched, then back
   - Phone's accessibility settings: opened another app or Android's own screen
-- `060.png` normal: Settings › Format
+- `059.png` normal: Settings › Format
   - Format: opened Format
-- `061.png` normal: Settings › Format › Date format, Region default: 25/12/2026 (a list of 9)
-  - Date format, Region default: 25/12/2026: opened a list of 9 choices
-- `062.png` normal: Settings › Format › Time format, Region default: 12-hour (over the page)
+- `060.png` normal: Settings › Format › Date format, Region default: 26/12/2026 (a list of 9)
+  - Date format, Region default: 26/12/2026: opened a list of 9 choices
+- `061.png` normal: Settings › Format › Time format, Region default: 12-hour (over the page)
   - Time format, Region default: 12-hour: opened a dialog
-- `063.png` normal: Settings › Privacy and security
+- `062.png` normal: Settings › Privacy and security
   - Privacy and security: opened Privacy and security
-- `064.png` normal: Settings › Privacy and security › App lock, Off (a list of 16)
+- `063.png` normal: Settings › Privacy and security › App lock, Off (a list of 16)
   - App lock, Off: opened a list of 16 choices
-- `065.png` normal: Settings › Privacy and security › Hide from screenshots (switched)
+- `064.png` normal: Settings › Privacy and security › Hide from screenshots (switched)
   - Hide from screenshots: switched, then back
-- `066.png` normal: Settings › Help
+- `065.png` normal: Settings › Help
   - Help: opened Help
-- `067.png` normal: Settings › Help › How do I make Talk my phone and texting app? (over the page)
+- `066.png` normal: Settings › Help › How do I make Talk my phone and texting app? (over the page)
   - How do I make Talk my phone and texting app?: changed the page
-- `068.png` normal: Settings › Help › Where are my calls, texts and contacts? (over the page)
+- `067.png` normal: Settings › Help › Where are my calls, texts and contacts? (over the page)
   - Where are my calls, texts and contacts?: changed the page
-- `069.png` normal: Settings › Help › How does the scam check work? (over the page)
+- `068.png` normal: Settings › Help › How does the scam check work? (over the page)
   - How does the scam check work?: changed the page
-- `070.png` normal: Settings › Help › Why can't I play my voicemail here? (over the page)
+- `069.png` normal: Settings › Help › Why can't I play my voicemail here? (over the page)
   - Why can't I play my voicemail here?: changed the page
   - More help on the web: opened another app or Android's own screen
-- `071.png` normal: Settings › Help › Is it really free? What's the catch? (over the page)
+- `070.png` normal: Settings › Help › Is it really free? What's the catch? (over the page)
   - Is it really free? What's the catch?: changed the page
-- `072.png` normal: Settings › Help › Do I need a server or an account? (over the page)
+- `071.png` normal: Settings › Help › Do I need a server or an account? (over the page)
   - Do I need a server or an account?: changed the page
-- `073.png` normal: Settings › Help › How do I keep my things safe? (over the page)
+- `072.png` normal: Settings › Help › How do I keep my things safe? (over the page)
   - How do I keep my things safe?: changed the page
-- `074.png` normal: Settings › Help › How do I get updates? (over the page)
+- `073.png` normal: Settings › Help › How do I get updates? (over the page)
   - How do I get updates?: changed the page
   - Back from Move your data: Move your data › Your data › Settings › Calls, then out of the app
 
