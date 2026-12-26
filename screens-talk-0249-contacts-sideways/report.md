@@ -3,12 +3,18 @@
 ## Problems
 
 - shard 2 of 3 didn't finish (no exit.txt: its job was stopped or its emulator never started)
+- shard 3 of 3 didn't finish (no exit.txt: its job was stopped or its emulator never started)
+- Settings › Plenty Connect: walked by no shard (the shards saw different Settings rows)
 - Settings › Your data: walked by no shard (the shards saw different Settings rows)
 - Settings › Backups: walked by no shard (the shards saw different Settings rows)
 - Settings › Contacts: walked by no shard (the shards saw different Settings rows)
 - Settings › Accounts: walked by no shard (the shards saw different Settings rows)
+- Settings › Notifications: walked by no shard (the shards saw different Settings rows)
+- Settings › Permissions: walked by no shard (the shards saw different Settings rows)
 - Settings › Accessibility: walked by no shard (the shards saw different Settings rows)
+- Settings › Format: walked by no shard (the shards saw different Settings rows)
 - Settings › Privacy and security: walked by no shard (the shards saw different Settings rows)
+- Settings › About: walked by no shard (the shards saw different Settings rows)
 - Settings › Plenty Software: walked by no shard (the shards saw different Settings rows)
 
 # Shard 1 of 3
@@ -90,53 +96,11 @@
 
 - sideways: Settings › Recycle bin › Use the recycle bin
 
-# Shard 3 of 3
-## sideways
-
-- `001.png` sideways: first open 1
-- `002.png` sideways: first open 2
-- `003.png` sideways: Join Plenty Connect
-- `004.png` sideways: Join Plenty Connect › why the camera
-  - (Android asked for the camera: Don't allow)
-- `005.png` sideways: Join Plenty Connect, the camera refused or none
-  - Join Plenty Connect: Scan and Paste together; backed out to Plenty Connect
-- `006.png` sideways: main screen
-- `007.png` sideways: Settings
-  - (shard 3 of 3: walks Plenty Connect, Notifications, Permissions, Format, About of Settings' 18 rows)
-- `008.png` sideways: Settings › Plenty Connect
-  - Plenty Connect: opened Plenty Connect
-- `009.png` sideways: Settings › Plenty Connect › Join Plenty Connect
-  - Join Plenty Connect: opened Join Plenty Connect (walked on its own above), then back
-- `010.png` sideways: Settings › Notifications
-  - Notifications: opened Notifications
-  - Notification settings: opened another app or Android's own screen
-- `011.png` sideways: Settings › Permissions
-  - Permissions: opened Permissions
-  - Contacts, Not allowed: opened another app or Android's own screen
-  - Notifications, Allowed: opened another app or Android's own screen
-  - App permissions: opened another app or Android's own screen
-- `012.png` sideways: Settings › Format
-  - Format: opened Format
-- `013.png` sideways: Settings › Format › Date format, Region default: 25/12/2026 (over the page)
-  - Date format, Region default: 25/12/2026: opened a dialog
-- `014.png` sideways: Settings › Format › Time format, Region default: 12-hour (over the page)
-  - Time format, Region default: 12-hour: opened a dialog
-- `015.png` sideways: Settings › About
-  - About: opened About
-- `016.png` sideways: Settings › About › App version, 0.24.9 (over the page)
-  - App version, 0.24.9: changed the page
-- `017.png` sideways: Settings › About › Core version, 0.34.8 (over the page)
-  - Core version, 0.34.8: changed the page
-  - Made by, Plenty Software: opened another app or Android's own screen
-  - What's new: opened another app or Android's own screen
-  - Privacy: opened another app or Android's own screen
-  - Back from Plenty Connect: Plenty Connect › Settings › Choose someone to see them here., then out of the app
-
 # Coverage
 
 18 top-level Settings rows, walked by 3 shards:
 
-- Plenty Connect: shard 3
+- Plenty Connect: shard none
 - Other ways to sync: shard 1
 - Your data: shard none
 - Backups: shard none
@@ -144,20 +108,20 @@
 - Contacts: shard none
 - Blocking and scams: shard 1
 - Accounts: shard none
-- Notifications: shard 3
-- Permissions: shard 3
+- Notifications: shard none
+- Permissions: shard none
 - Make it yours: shard 1
 - Accessibility: shard none
 - Language and region: shard 1
-- Format: shard 3
+- Format: shard none
 - Privacy and security: shard none
 - Help: shard 1
-- About: shard 3
+- About: shard none
 - Plenty Software: shard none
 
-Every page walked (15): rows seen, walked, left on purpose:
+Every page walked (10): rows seen, walked, left on purpose:
 
-- sideways: Settings: 13 seen, 11 walked, 2 left
+- sideways: Settings: 8 seen, 6 walked, 2 left
 - sideways: Settings › Other ways to sync: 3 seen, 2 walked, 1 left
 - sideways: Settings › Other ways to sync › Sync with another device, Off: 2 seen, 1 walked, 1 left
 - sideways: Settings › Other ways to sync › Sync through a folder, Off: 3 seen, 2 walked, 1 left
@@ -167,8 +131,3 @@ Every page walked (15): rows seen, walked, left on purpose:
 - sideways: Settings › Make it yours: 18 seen, 7 walked, 11 left
 - sideways: Settings › Language and region: 3 seen, 2 walked, 1 left
 - sideways: Settings › Help: 9 seen, 7 walked, 2 left
-- sideways: Settings › Plenty Connect: 2 seen, 1 walked, 1 left
-- sideways: Settings › Notifications: 2 seen, 1 walked, 1 left
-- sideways: Settings › Permissions: 4 seen, 3 walked, 1 left
-- sideways: Settings › Format: 3 seen, 2 walked, 1 left
-- sideways: Settings › About: 8 seen, 5 walked, 3 left
