@@ -2,15 +2,7 @@
 
 ## Problems
 
-- large-text: large-text: Settings › Messages › Archived conversations: No archived conversations: its last line is one word alone ('conversations'); keep the last two words together (plenty_ui::words::no_lone_word) or reword it (picture 036.png) (shard 1)
-- large-text: large-text: Settings › Contacts › Emergency contacts: Your phone's emergency information: its last line is one word alone ('information'); keep the last two words together (plenty_ui::words::no_lone_word) or reword it (picture 032.png) (shard 2)
-- shard 3 of 3 didn't finish (no exit.txt: its job was stopped or its emulator never started)
-- Settings › Backups: walked by no shard (the shards saw different Settings rows)
-- Settings › Recycle bin: walked by no shard (the shards saw different Settings rows)
-- Settings › Blocking and scams: walked by no shard (the shards saw different Settings rows)
-- Settings › Notifications: walked by no shard (the shards saw different Settings rows)
-- Settings › Format: walked by no shard (the shards saw different Settings rows)
-- Settings › Plenty Software: walked by no shard (the shards saw different Settings rows)
+None.
 
 # Shard 1 of 3
 ## large-text
@@ -80,49 +72,48 @@
 - `034.png` large-text: Settings › Messages › Quick replies › Thanks!, (over the page)
   - Thanks!,: changed the page
 - `035.png` large-text: Settings › Messages › Archived conversations
-  - PROBLEM: large-text: large-text: Settings › Messages › Archived conversations: No archived conversations: its last line is one word alone ('conversations'); keep the last two words together (plenty_ui::words::no_lone_word) or reword it (picture 036.png)
   - Archived conversations: opened Archived conversations
-- `037.png` large-text: Settings › Messages › Keep chats archived (switched)
+- `036.png` large-text: Settings › Messages › Keep chats archived (switched)
   - Keep chats archived: switched, then back
-- `038.png` large-text: Settings › Messages › Use the recycle bin (switched)
+- `037.png` large-text: Settings › Messages › Use the recycle bin (switched)
   - Use the recycle bin: switched, then back
-- `039.png` large-text: Settings › Accounts
+- `038.png` large-text: Settings › Accounts
   - Accounts: opened Accounts
-- `040.png` large-text: Settings › Accounts › This phone, 0 shown (over the page)
+- `039.png` large-text: Settings › Accounts › This phone, 0 shown (over the page)
   - This phone, 0 shown: changed the page
-- `041.png` large-text: Settings › Accounts › This phone, Hidden (over the page)
+- `040.png` large-text: Settings › Accounts › This phone, Hidden (over the page)
   - This phone, Hidden: changed the page
-- `042.png` large-text: Settings › Accounts › New contacts go to, This phone (over the page)
+- `041.png` large-text: Settings › Accounts › New contacts go to, This phone (over the page)
   - New contacts go to, This phone: opened a dialog
-- `043.png` large-text: Settings › Permissions
+- `042.png` large-text: Settings › Permissions
   - Permissions: opened Permissions
   - Contacts, Not allowed: opened another app or Android's own screen
   - Texts, Not allowed: opened another app or Android's own screen
   - Notifications, Allowed: opened another app or Android's own screen
   - App permissions: opened another app or Android's own screen
-- `044.png` large-text: Settings › Make it yours
+- `043.png` large-text: Settings › Make it yours
   - Make it yours: opened Make it yours
-- `045.png` large-text: Settings › Make it yours › Theme, True black (over the page)
+- `044.png` large-text: Settings › Make it yours › Theme, True black (over the page)
   - Theme, True black: opened a dialog
-- `046.png` large-text: Settings › Make it yours › App colour (a list of 10)
+- `045.png` large-text: Settings › Make it yours › App colour (a list of 10)
   - App colour: opened a list of 10 choices
-- `047.png` large-text: Settings › Make it yours › Accent (a list of 10)
+- `046.png` large-text: Settings › Make it yours › Accent (a list of 10)
   - Accent: opened a list of 10 choices
-- `048.png` large-text: Settings › Make it yours › Same colours in every Plenty app (switched)
+- `047.png` large-text: Settings › Make it yours › Same colours in every Plenty app (switched)
   - Same colours in every Plenty app: switched, then back
-- `049.png` large-text: Settings › Make it yours › Style, Plenty (over the page)
+- `048.png` large-text: Settings › Make it yours › Style, Plenty (over the page)
   - Style, Plenty: opened a dialog
-- `050.png` large-text: Settings › Make it yours › Corners, Round (over the page)
+- `049.png` large-text: Settings › Make it yours › Corners, Round (over the page)
   - Corners, Round: opened a dialog
-- `051.png` large-text: Settings › Make it yours › Spacing, Normal (over the page)
+- `050.png` large-text: Settings › Make it yours › Spacing, Normal (over the page)
   - Spacing, Normal: opened a dialog
-- `052.png` large-text: Settings › Make it yours › Names under the tabs, Always (over the page)
+- `051.png` large-text: Settings › Make it yours › Names under the tabs, Always (over the page)
   - Names under the tabs, Always: opened a dialog
-- `053.png` large-text: Settings › Language and region
+- `052.png` large-text: Settings › Language and region
   - Language and region: opened Language and region
-- `054.png` large-text: Settings › Language and region › Language, English (over the page)
+- `053.png` large-text: Settings › Language and region › Language, English (over the page)
   - Language, English: opened a dialog
-- `055.png` large-text: Settings › Language and region › Region, As the phone: Australia (a list of 9)
+- `054.png` large-text: Settings › Language and region › Region, As the phone: Australia (a list of 9)
   - Region, As the phone: Australia: opened a list of 9 choices
   - Back from Sync with another device: Sync with another device › Other ways to sync › Settings › Messages, then out of the app
 
@@ -190,79 +181,143 @@
 - `030.png` large-text: Settings › Contacts › Show numbers in the list (switched)
   - Show numbers in the list: switched, then back
 - `031.png` large-text: Settings › Contacts › Emergency contacts
-  - PROBLEM: large-text: large-text: Settings › Contacts › Emergency contacts: Your phone's emergency information: its last line is one word alone ('information'); keep the last two words together (plenty_ui::words::no_lone_word) or reword it (picture 032.png)
   - Emergency contacts: opened Emergency contacts
-  - Your phone's emergency information: opened another app or Android's own screen
-- `033.png` large-text: Settings › Contacts › People to check in on
+  - Emergency information on your phone: opened another app or Android's own screen
+- `032.png` large-text: Settings › Contacts › People to check in on
   - People to check in on: opened People to check in on
-- `034.png` large-text: Settings › Contacts › Birthdays in Plenty Calendar (over the page)
+- `033.png` large-text: Settings › Contacts › Birthdays in Plenty Calendar (over the page)
   - Birthdays in Plenty Calendar: opened a dialog
-- `035.png` large-text: Settings › Contacts › Find duplicates
+- `034.png` large-text: Settings › Contacts › Find duplicates
   - Find duplicates: opened Find duplicates
-- `036.png` large-text: Settings › Accessibility
+- `035.png` large-text: Settings › Accessibility
   - Accessibility: opened Accessibility
-- `037.png` large-text: Settings › Accessibility › Text size, Normal (over the page)
+- `036.png` large-text: Settings › Accessibility › Text size, Normal (over the page)
   - Text size, Normal: opened a dialog
-- `038.png` large-text: Settings › Accessibility › Bold text. Heavier letters everywhere, easier to read. (switched)
+- `037.png` large-text: Settings › Accessibility › Bold text. Heavier letters everywhere, easier to read. (switched)
   - Bold text. Heavier letters everywhere, easier to read.: switched, then back
-- `039.png` large-text: Settings › Accessibility › Bold text (switched)
+- `038.png` large-text: Settings › Accessibility › Bold text (switched)
   - Bold text: switched, then back
-- `040.png` large-text: Settings › Accessibility › High contrast (switched)
+- `039.png` large-text: Settings › Accessibility › High contrast (switched)
   - High contrast: switched, then back
-- `041.png` large-text: Settings › Accessibility › Easier reading spacing. More space between letters and lines. Can help with dyslexia. (switched)
+- `040.png` large-text: Settings › Accessibility › Easier reading spacing. More space between letters and lines. Can help with dyslexia. (switched)
   - Easier reading spacing. More space between letters and lines. Can help with dyslexia.: switched, then back
-- `042.png` large-text: Settings › Accessibility › Easier reading spacing (switched)
+- `041.png` large-text: Settings › Accessibility › Easier reading spacing (switched)
   - Easier reading spacing: switched, then back
-- `043.png` large-text: Settings › Accessibility › Show ticks on switches (switched)
+- `042.png` large-text: Settings › Accessibility › Show ticks on switches (switched)
   - Show ticks on switches: switched, then back
-- `044.png` large-text: Settings › Accessibility › Bigger buttons. Every button, tab and row at least finger-sized. (switched)
+- `043.png` large-text: Settings › Accessibility › Bigger buttons. Every button, tab and row at least finger-sized. (switched)
   - Bigger buttons. Every button, tab and row at least finger-sized.: switched, then back
-- `045.png` large-text: Settings › Accessibility › Bigger buttons (switched)
+- `044.png` large-text: Settings › Accessibility › Bigger buttons (switched)
   - Bigger buttons: switched, then back
-- `046.png` large-text: Settings › Accessibility › No swiping. Nothing happens by swiping; use the buttons instead. (switched)
+- `045.png` large-text: Settings › Accessibility › No swiping. Nothing happens by swiping; use the buttons instead. (switched)
   - No swiping. Nothing happens by swiping; use the buttons instead.: switched, then back
-- `047.png` large-text: Settings › Accessibility › No swiping (switched)
+- `046.png` large-text: Settings › Accessibility › No swiping (switched)
   - No swiping: switched, then back
-- `048.png` large-text: Settings › Accessibility › Less motion (switched)
+- `047.png` large-text: Settings › Accessibility › Less motion (switched)
   - Less motion: switched, then back
-- `049.png` large-text: Settings › Accessibility › Messages stay longer. Short messages at the bottom of the screen stay longer. (switched)
+- `048.png` large-text: Settings › Accessibility › Messages stay longer. Short messages at the bottom of the screen stay longer. (switched)
   - Messages stay longer. Short messages at the bottom of the screen stay longer.: switched, then back
-- `050.png` large-text: Settings › Accessibility › Messages stay longer (switched)
+- `049.png` large-text: Settings › Accessibility › Messages stay longer (switched)
   - Messages stay longer: switched, then back
   - Phone's accessibility settings: opened another app or Android's own screen
-- `051.png` large-text: Settings › Privacy and security
+- `050.png` large-text: Settings › Privacy and security
   - Privacy and security: opened Privacy and security
-- `052.png` large-text: Settings › Privacy and security › App lock, Off (a list of 16)
+- `051.png` large-text: Settings › Privacy and security › App lock, Off (a list of 16)
   - App lock, Off: opened a list of 16 choices
-- `053.png` large-text: Settings › Privacy and security › Hide from screenshots (switched)
+- `052.png` large-text: Settings › Privacy and security › Hide from screenshots (switched)
   - Hide from screenshots: switched, then back
-- `054.png` large-text: Settings › Help
+- `053.png` large-text: Settings › Help
   - Help: opened Help
-- `055.png` large-text: Settings › Help › How do I make Talk my phone and texting app? (over the page)
+- `054.png` large-text: Settings › Help › How do I make Talk my phone and texting app? (over the page)
   - How do I make Talk my phone and texting app?: changed the page
-- `056.png` large-text: Settings › Help › Where are my calls, texts and contacts? (over the page)
+- `055.png` large-text: Settings › Help › Where are my calls, texts and contacts? (over the page)
   - Where are my calls, texts and contacts?: changed the page
-- `057.png` large-text: Settings › Help › How does the scam check work? (over the page)
+- `056.png` large-text: Settings › Help › How does the scam check work? (over the page)
   - How does the scam check work?: changed the page
-- `058.png` large-text: Settings › Help › Is it really free? What's the catch? (over the page)
+- `057.png` large-text: Settings › Help › Is it really free? What's the catch? (over the page)
   - Is it really free? What's the catch?: changed the page
-- `059.png` large-text: Settings › Help › Do I need a server or an account? (over the page)
+- `058.png` large-text: Settings › Help › Do I need a server or an account? (over the page)
   - Do I need a server or an account?: changed the page
-- `060.png` large-text: Settings › Help › How do I get updates? (over the page)
+- `059.png` large-text: Settings › Help › How do I get updates? (over the page)
   - How do I get updates?: changed the page
-- `061.png` large-text: Settings › Help › How do I keep my things safe? (over the page)
+- `060.png` large-text: Settings › Help › How do I keep my things safe? (over the page)
   - How do I keep my things safe?: changed the page
   - More help on the web: opened another app or Android's own screen
-- `062.png` large-text: Settings › About
+- `061.png` large-text: Settings › About
   - About: opened About
-- `063.png` large-text: Settings › About › App version, 0.24.9 (over the page)
+- `062.png` large-text: Settings › About › App version, 0.24.9 (over the page)
   - App version, 0.24.9: changed the page
-- `064.png` large-text: Settings › About › Core version, 0.34.8 (over the page)
+- `063.png` large-text: Settings › About › Core version, 0.34.8 (over the page)
   - Core version, 0.34.8: changed the page
   - Made by, Plenty Software: opened another app or Android's own screen
   - What's new: opened another app or Android's own screen
+  - (Privacy did nothing: the list scrolled up, and it's tapped again)
   - Privacy: opened another app or Android's own screen
   - Back from Move your data: Move your data › Your data › Settings › Messages, then out of the app
+
+# Shard 3 of 3
+## large-text
+
+- `001.png` large-text: first open 1
+- `002.png` large-text: first open 2
+- `003.png` large-text: first open 3
+- `004.png` large-text: Join Plenty Connect
+- `005.png` large-text: Join Plenty Connect › why the camera
+  - (Android asked for the camera: Don't allow)
+- `006.png` large-text: Join Plenty Connect, the camera refused or none
+  - Join Plenty Connect: Scan and Paste together; backed out to Plenty Connect
+- `007.png` large-text: main screen
+- `008.png` large-text: Settings
+  - (shard 3 of 3: walks Backups, Recycle bin, Blocking and scams, Notifications, Format, Plenty Software of Settings' 20 rows)
+- `009.png` large-text: Settings › Backups
+  - Backups: opened Backups
+  - Backup folder, Not chosen: opened another app or Android's own screen
+- `010.png` large-text: Settings › Backups › How often, Off (over the page)
+  - How often, Off: opened a dialog
+- `011.png` large-text: Settings › Backups › Keep, The newest 7 (a list of 9)
+  - Keep, The newest 7: opened a list of 9 choices
+- `012.png` large-text: Settings › Backups › Password for backups (over the page)
+  - Password for backups: opened a dialog
+  - Back up now, Never: opened another app or Android's own screen
+- `013.png` large-text: Settings › Recycle bin
+  - Recycle bin: opened Recycle bin
+  - Use the recycle bin: already the chosen one: tapped again, nothing to change
+- `014.png` large-text: Settings › Blocking and scams
+  - Blocking and scams: opened Blocking and scams
+- `015.png` large-text: Settings › Blocking and scams › Blocked numbers
+  - Blocked numbers: opened Blocked numbers
+  - Import blocked numbers: opened another app or Android's own screen
+- `016.png` large-text: Settings › Blocking and scams › Blocked words
+  - Blocked words: opened Blocked words
+- `017.png` large-text: Settings › Blocking and scams › Blocked words › Block (over the page)
+  - Block: changed the page
+- `018.png` large-text: Settings › Blocking and scams › Block numbers not in contacts (switched)
+  - Block numbers not in contacts: switched, then back
+- `019.png` large-text: Settings › Blocking and scams › Block hidden numbers (switched)
+  - Block hidden numbers: switched, then back
+- `020.png` large-text: Settings › Blocking and scams › Check calls and texts for scams (switched)
+  - Check calls and texts for scams: switched, then back
+- `021.png` large-text: Settings › Blocking and scams › Send scam numbers to voicemail (switched)
+  - Send scam numbers to voicemail: switched, then back
+- `022.png` large-text: Settings › Notifications
+  - Notifications: opened Notifications
+- `023.png` large-text: Settings › Notifications › Sounds for people and groups
+  - Sounds for people and groups: opened Sounds for people and groups
+- `024.png` large-text: Settings › Notifications › Muted conversations
+  - Muted conversations: opened Muted conversations
+  - Notification settings: opened another app or Android's own screen
+- `025.png` large-text: Settings › Format
+  - Format: opened Format
+- `026.png` large-text: Settings › Format › Date format, Region default: 26/12/2026 (a list of 9)
+  - Date format, Region default: 26/12/2026: opened a list of 9 choices
+- `027.png` large-text: Settings › Format › Time format, Region default: 12-hour (over the page)
+  - Time format, Region default: 12-hour: opened a dialog
+  - Plenty Software: opened another app or Android's own screen
+  - Back from Blocked numbers: Blocked numbers › Blocking and scams › Settings › Messages, then out of the app
+
+### large-text: choices already chosen, tapped again (1)
+
+- large-text: Settings › Recycle bin › Use the recycle bin
 
 # Coverage
 
@@ -271,27 +326,27 @@
 - Plenty Connect: shard 2
 - Other ways to sync: shard 1
 - Your data: shard 2
-- Backups: shard none
-- Recycle bin: shard none
+- Backups: shard 3
+- Recycle bin: shard 3
 - Tabs: shard 2
 - Messages: shard 1
 - Contacts: shard 2
-- Blocking and scams: shard none
+- Blocking and scams: shard 3
 - Accounts: shard 1
-- Notifications: shard none
+- Notifications: shard 3
 - Permissions: shard 1
 - Make it yours: shard 1
 - Accessibility: shard 2
 - Language and region: shard 1
-- Format: shard none
+- Format: shard 3
 - Privacy and security: shard 2
 - Help: shard 2
 - About: shard 2
-- Plenty Software: shard none
+- Plenty Software: shard 3
 
-Every page walked (23): rows seen, walked, left on purpose:
+Every page walked (32): rows seen, walked, left on purpose:
 
-- large-text: Settings: 16 seen, 14 walked, 2 left
+- large-text: Settings: 22 seen, 20 walked, 2 left
 - large-text: Settings › Other ways to sync: 3 seen, 2 walked, 1 left
 - large-text: Settings › Other ways to sync › Sync with another device, Off: 2 seen, 1 walked, 1 left
 - large-text: Settings › Other ways to sync › Sync through a folder, Off: 3 seen, 2 walked, 1 left
@@ -314,3 +369,12 @@ Every page walked (23): rows seen, walked, left on purpose:
 - large-text: Settings › Privacy and security: 19 seen, 2 walked, 17 left
 - large-text: Settings › Help: 10 seen, 8 walked, 2 left
 - large-text: Settings › About: 8 seen, 5 walked, 3 left
+- large-text: Settings › Backups: 15 seen, 5 walked, 10 left
+- large-text: Settings › Recycle bin: 3 seen, 1 walked, 2 left
+- large-text: Settings › Blocking and scams: 8 seen, 7 walked, 1 left
+- large-text: Settings › Blocking and scams › Blocked numbers: 1 seen, 0 walked, 1 left
+- large-text: Settings › Blocking and scams › Blocked words: 2 seen, 1 walked, 1 left
+- large-text: Settings › Notifications: 4 seen, 3 walked, 1 left
+- large-text: Settings › Notifications › Sounds for people and groups: 1 seen, 0 walked, 1 left
+- large-text: Settings › Notifications › Muted conversations: 1 seen, 0 walked, 1 left
+- large-text: Settings › Format: 12 seen, 2 walked, 10 left
