@@ -1,16 +1,25 @@
-# screens-talk-0249-messages-tablet: success
+# screens-talk-0249-messages-tablet: failure
 
-- commit: daf3661873235f58e69b363d3901b09e7ec74464
+- commit: 7d44ee88605f99aeb8ea3d40c9e81e30c97153e7
 - ref: talk-0249
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51843727619
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51856348569
 - pictures: in the run's downloads (14 days)
-- time: 2026-12-25T22:13:05Z
+- time: 2026-12-26T00:01:16Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
+> Task :app:processTalkDebugManifest
+/home/runner/work/plenty-talk/plenty-talk/android/app/build/intermediates/merged_manifest/talkDebug/processTalkDebugMainManifest/AndroidManifest.xml:17:5-75 Warning:
+	Element uses-permission#android.permission.READ_PHONE_STATE at AndroidManifest.xml:17:5-75 duplicated with element declared at AndroidManifest.xml:16:5-75
+/home/runner/work/plenty-talk/plenty-talk/android/app/build/intermediates/merged_manifest/talkDebug/processTalkDebugMainManifest/AndroidManifest.xml:17:5-75 Warning:
+	Element uses-permission#android.permission.READ_PHONE_STATE at AndroidManifest.xml:17:5-75 duplicated with element declared at AndroidManifest.xml:16:5-75
+
+> Task :app:processTalkDebugManifestForPackage
+> Task :app:processTalkDebugResources
+> Task :app:dexBuilderTalkDebug
 > Task :app:mergeProjectDexTalkDebug
 > Task :app:compressTalkDebugJavaRes NO-SOURCE
 > Task :app:mergeTalkDebugJavaResource
@@ -44,7 +53,7 @@ There are no .so files available to package in the APK for arm64-v8a.
 > Task :shell:syncDebugLibJars
 > Task :shell:bundleDebugAar
 > Task :shell:assembleDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798230858719.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798237340449.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/plenty-talk/plenty-talk/android/build/reports/problems/problems-report.html
 
@@ -54,7 +63,7 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 1m
+BUILD SUCCESSFUL in 48s
 172 actionable tasks: 172 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
 screenshots allowed (shared_prefs/Prefs.xml)
@@ -122,13 +131,4 @@ walk: tablet: Settings › Make it yours › Names under the tabs, Always
 walk: tablet: Settings › Language and region
 walk: tablet: Settings › Language and region › Language, English
 walk: tablet: Settings › Language and region › Region, As the phone: Australia
-walk: tablet: Settings › About
-walk: tablet: Settings › About › App version, 0.24.9
-walk: tablet: Settings › About › Core version, 0.34.8
-walk: tablet: Settings › About › Made by, Plenty Software
-walk: tablet: Settings › About › What's new
-walk: tablet: Settings › About › Privacy
-walk: tablet: Settings › Plenty Software
-looks at the screen: 1271; shard 2 of 2 walked 10 of the 20 top-level Settings rows it saw
-68 screenshots, 0 problems: out/report.md
 ```
