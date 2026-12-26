@@ -75,6 +75,8 @@ for _ in 1 2 3; do
   sleep 2
   # the app's own times for this start (how the first frame's time is made up)
   warm_lines="$(adb logcat -d | grep -oE 'time: .*' | head -12 || true)"
+  # in the job's log too, so a slow warm start shows where its time went
+  printf 'warm start: %s\n' "$(tr '\n' ';' <<<"$warm_lines")"
 done
 cold_m="$(printf '%s\n' "${cold[@]}" | median)"
 warm_m="$(printf '%s\n' "${warm[@]}" | median)"
