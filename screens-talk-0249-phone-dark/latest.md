@@ -1,43 +1,29 @@
 # screens-talk-0249-phone-dark: failure
 
-- commit: daf3661873235f58e69b363d3901b09e7ec74464
+- commit: 7d44ee88605f99aeb8ea3d40c9e81e30c97153e7
 - ref: talk-0249
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51843727619
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51856348569
 - pictures: in the run's downloads (14 days)
-- time: 2026-12-25T22:12:30Z
+- time: 2026-12-26T00:00:27Z
 
 ## Errors
 ```
-PROBLEM: dark: dark: Settings › Your data › Transfer between devices › Send to a device nearby (over the page): Send to a device nearby: its last line is one word alone ('nearby'); keep the last two words together (plenty_ui::words::no_lone_word) or reword it (picture 015.png)
-walk: dark: Settings › Your data › Transfer between devices › From a file
-walk: dark: Settings › Your data › What's stored
-walk: dark: Settings › Backups
-walk: dark: Settings › Backups › Backup folder, Not chosen
---
-Every problem found (1, each printed as PROBLEM when found):
-  1. dark: dark: Settings › Your data › Transfer between devices › Send to a device nearby (over the page): Send to a device nearby: its last line is one word alone ('nearby'); keep the last two words together (plenty_ui::words::no_lone_word) or reword it (picture 015.png)
-=== shard 2 of 2
-    Building x86_64 (x86_64-linux-android)
-    Updating crates.io index
---
 PROBLEM: dark: dark: Settings › Contacts › Emergency contacts: Your phone's emergency information: its last line is one word alone ('information'); keep the last two words together (plenty_ui::words::no_lone_word) or reword it (picture 052.png)
 walk: dark: Settings › Contacts › Emergency contacts › Your phone's emergency information
 walk: dark: Settings › Contacts › People to check in on
 walk: dark: Settings › Contacts › Birthdays in Plenty Calendar
-PROBLEM: dark: dark: Settings › Contacts › Birthdays in Plenty Calendar (over the page): Birthdays in Plenty Calendar: its last line is one word alone ('Calendar'); keep the last two words together (plenty_ui::words::no_lone_word) or reword it (picture 055.png)
-PROBLEM: dark: dark: Settings › Contacts › Birthdays in Plenty Calendar (over the page): Get Plenty Calendar: its last line is one word alone ('Calendar'); keep the last two words together (plenty_ui::words::no_lone_word) or reword it (picture 056.png)
 walk: dark: Settings › Contacts › Find duplicates
-walk: dark: Settings › Accounts
-walk: dark: Settings › Accounts › This phone, 0 shown
-walk: dark: Settings › Accounts › This phone, Hidden
---
-Every problem found (3, each printed as PROBLEM when found):
-  1. dark: dark: Settings › Contacts › Emergency contacts: Your phone's emergency information: its last line is one word alone ('information'); keep the last two words together (plenty_ui::words::no_lone_word) or reword it (picture 052.png)
-  2. dark: dark: Settings › Contacts › Birthdays in Plenty Calendar (over the page): Birthdays in Plenty Calendar: its last line is one word alone ('Calendar'); keep the last two words together (plenty_ui::words::no_lone_word) or reword it (picture 055.png)
-  3. dark: dark: Settings › Contacts › Birthdays in Plenty Calendar (over the page): Get Plenty Calendar: its last line is one word alone ('Calendar'); keep the last two words together (plenty_ui::words::no_lone_word) or reword it (picture 056.png)
 ```
 ## End of the log
 ```
+
+> Task :app:validateSigningTalkDebug
+> Task :app:writeTalkDebugAppMetadata
+> Task :app:writeTalkDebugSigningConfigVersions
+
+> Task :app:packageTalkDebug
+There are no .so files available to package in the APK for armeabi-v7a.
+There are no .so files available to package in the APK for arm64-v8a.
 
 > Task :app:createTalkDebugApkListingFileRedirect
 > Task :app:assembleTalkDebug
@@ -55,7 +41,7 @@ Every problem found (3, each printed as PROBLEM when found):
 > Task :shell:syncDebugLibJars
 > Task :shell:bundleDebugAar
 > Task :shell:assembleDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798230858719.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798237340449.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/plenty-talk/plenty-talk/android/build/reports/problems/problems-report.html
 
@@ -65,7 +51,7 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 1m
+BUILD SUCCESSFUL in 48s
 172 actionable tasks: 172 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
 screenshots allowed (shared_prefs/Prefs.xml)
@@ -119,8 +105,6 @@ PROBLEM: dark: dark: Settings › Contacts › Emergency contacts: Your phone's 
 walk: dark: Settings › Contacts › Emergency contacts › Your phone's emergency information
 walk: dark: Settings › Contacts › People to check in on
 walk: dark: Settings › Contacts › Birthdays in Plenty Calendar
-PROBLEM: dark: dark: Settings › Contacts › Birthdays in Plenty Calendar (over the page): Birthdays in Plenty Calendar: its last line is one word alone ('Calendar'); keep the last two words together (plenty_ui::words::no_lone_word) or reword it (picture 055.png)
-PROBLEM: dark: dark: Settings › Contacts › Birthdays in Plenty Calendar (over the page): Get Plenty Calendar: its last line is one word alone ('Calendar'); keep the last two words together (plenty_ui::words::no_lone_word) or reword it (picture 056.png)
 walk: dark: Settings › Contacts › Find duplicates
 walk: dark: Settings › Accounts
 walk: dark: Settings › Accounts › This phone, 0 shown
@@ -152,10 +136,4 @@ walk: dark: Settings › Help › Do I need a server or an account?
 walk: dark: Settings › Help › How do I keep my things safe?
 walk: dark: Settings › Help › How do I get updates?
 walk: dark: Settings › Plenty Software
-looks at the screen: 1545; shard 2 of 2 walked 11 of the 21 top-level Settings rows it saw
-85 screenshots, 3 problems: out/report.md
-Every problem found (3, each printed as PROBLEM when found):
-  1. dark: dark: Settings › Contacts › Emergency contacts: Your phone's emergency information: its last line is one word alone ('information'); keep the last two words together (plenty_ui::words::no_lone_word) or reword it (picture 052.png)
-  2. dark: dark: Settings › Contacts › Birthdays in Plenty Calendar (over the page): Birthdays in Plenty Calendar: its last line is one word alone ('Calendar'); keep the last two words together (plenty_ui::words::no_lone_word) or reword it (picture 055.png)
-  3. dark: dark: Settings › Contacts › Birthdays in Plenty Calendar (over the page): Get Plenty Calendar: its last line is one word alone ('Calendar'); keep the last two words together (plenty_ui::words::no_lone_word) or reword it (picture 056.png)
 ```
