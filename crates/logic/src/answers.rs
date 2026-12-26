@@ -104,8 +104,7 @@ pub const TEXT_BACK_TOLD: &str = "talk_text_back_told";
 
 /// Whether a number is from another country than the SIM's (`country_code`, "61" in Australia).
 pub fn international(number: &str, country_code: &str) -> bool {
-    scam::full(number, country_code)
-        .is_some_and(|f| !f.starts_with(&format!("+{country_code}")))
+    scam::full(number, country_code).is_some_and(|f| !f.starts_with(&format!("+{country_code}")))
 }
 
 /// Whether a call's number may be texted back from the call (TALK-05): never a hidden number, one from another

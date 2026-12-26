@@ -47,11 +47,7 @@ pub fn let_ring(number: &str, sim: &[String], last: Option<i64>, now: i64) -> bo
 
 /// When the last emergency call was, from the file in `dir` (`None` when there wasn't one).
 pub fn last(dir: &Path) -> Option<i64> {
-    fs::read_to_string(dir.join(FILE))
-        .ok()?
-        .trim()
-        .parse()
-        .ok()
+    fs::read_to_string(dir.join(FILE)).ok()?.trim().parse().ok()
 }
 
 /// Keeps `at` as when the last emergency call was (only ever later than what's kept). False when it couldn't be

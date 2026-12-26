@@ -482,7 +482,11 @@ pub fn call_details(
                 s.push(shortcut("talk_call", "call", &format!("call:{number}")));
             }
             if can.texts {
-                s.push(shortcut("talk_text", "message", &format!("text_back:{number}")));
+                s.push(shortcut(
+                    "talk_text",
+                    "message",
+                    &format!("text_back:{number}"),
+                ));
             }
             s.push(match &can.contact {
                 Some(lookup) => shortcut("talk_contact", "person", &format!("contact:{lookup}")),
