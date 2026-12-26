@@ -1,10 +1,10 @@
-# screens-talk-0249-phone-sideways: failure
+# screens-talk-0249-phone-sideways: success
 
-- commit: 7d44ee88605f99aeb8ea3d40c9e81e30c97153e7
+- commit: e253f6ee23da5eaa67c707b710f7d1c6d15cdb2d
 - ref: talk-0249
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51856348569
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51867629981
 - pictures: in the run's downloads (14 days)
-- time: 2026-12-26T00:00:20Z
+- time: 2026-12-26T01:52:59Z
 
 ## Errors
 ```
@@ -79,7 +79,7 @@ There are no .so files available to package in the APK for arm64-v8a.
 > Task :shell:syncDebugLibJars
 > Task :shell:bundleDebugAar
 > Task :shell:assembleDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798237340449.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798243675127.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/plenty-talk/plenty-talk/android/build/reports/problems/problems-report.html
 
@@ -89,7 +89,7 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 48s
+BUILD SUCCESSFUL in 46s
 172 actionable tasks: 172 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
 screenshots allowed (shared_prefs/Prefs.xml)
@@ -108,7 +108,7 @@ walk: sideways: Settings › Contacts › Only contacts with numbers
 walk: sideways: Settings › Contacts › Show contact photos
 walk: sideways: Settings › Contacts › Show numbers in the list
 walk: sideways: Settings › Contacts › Emergency contacts
-walk: sideways: Settings › Contacts › Emergency contacts › Your phone's emergency information
+walk: sideways: Settings › Contacts › Emergency contacts › Emergency information on your phone
 walk: sideways: Settings › Contacts › People to check in on
 walk: sideways: Settings › Contacts › Birthdays in Plenty Calendar
 walk: sideways: Settings › Contacts › Find duplicates
@@ -121,7 +121,7 @@ walk: sideways: Settings › Permissions › Notifications, Allowed
 walk: sideways: Settings › Permissions › Nearby devices, Not allowed
 walk: sideways: Settings › Permissions › App permissions
 walk: sideways: Settings › Format
-walk: sideways: Settings › Format › Date format, Region default: 25/12/2026
+walk: sideways: Settings › Format › Date format, Region default: 26/12/2026
 walk: sideways: Settings › Format › Time format, Region default: 12-hour
 walk: sideways: Settings › About
 walk: sideways: Settings › About › App version, 0.24.9
@@ -129,6 +129,6 @@ walk: sideways: Settings › About › Core version, 0.34.8
 walk: sideways: Settings › About › Made by, Plenty Software
 walk: sideways: Settings › About › What's new
 walk: sideways: Settings › About › Privacy
-looks at the screen: 1223; shard 3 of 3 walked 6 of the 21 top-level Settings rows it saw
+looks at the screen: 1241; shard 3 of 3 walked 6 of the 21 top-level Settings rows it saw
 33 screenshots, 0 problems: out/report.md
 ```
