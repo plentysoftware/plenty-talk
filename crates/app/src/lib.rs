@@ -630,6 +630,13 @@ pub const JOIN_PLACE: &str = "join_link:";
 /// calls, past first open, so the check times a phone with a full call log. A release build never takes it.
 pub const SEED_PLACE: &str = "seed:";
 
+thread_local! {
+    /// Settings › Plenty Connect is being built on this thread (0.25.0): Plenty Core's `fill_connect_live` tells the
+    /// sync state's watchers, and Talk's watcher draws the page again, which built it again without end (the screen
+    /// never still, so the restore check couldn't read it).
+    pub(crate) static BUILDING_CONNECT: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+}
+
 /// The timing check's made-up people (Sam Testperson0…, 0400 7xx xxx) and calls (from them and from numbers nobody
 /// has), on a debug build only.
 fn seed(phone: &dyn AppPhone, u: &mut Ui, sizes: &str) {
@@ -4615,6 +4622,11 @@ pub fn run(win: &TalkWindow, phone: Rc<dyn AppPhone>, opened: Option<String>) {
     // a round that ended (in the background, Sync now, another app's door): what's kept is read again and the lists
     // and the Plenty Connect page drawn again (TALK-07)
     plenty_sync::state::watch(Box::new(|_dir, _state| {
+        // the page being built told the watchers itself (Core's `fill_connect_live`): drawing it again would build
+        // it again, without end
+        if BUILDING_CONNECT.with(std::cell::Cell::get) {
+            return;
+        }
         let _ = slint::invoke_from_event_loop(|| {
             more::with_app(|win, phone, u| {
                 save(phone, u);

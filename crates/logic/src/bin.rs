@@ -258,7 +258,8 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let k = Kept::load(dir.path());
         for i in 0..900 {
-            let data = json!({"uri": "content://call_log/calls", "values": {"number": "0491570110"}});
+            let data =
+                json!({"uri": "content://call_log/calls", "values": {"number": "0491570110"}});
             let _ = put(&k, kind::CALL, &i.to_string(), "Call", data, 1000 + i);
         }
         let _ = put(&k, kind::CALL, "x", "Call", json!({}), 999);
