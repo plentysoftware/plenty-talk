@@ -213,12 +213,12 @@ None.
   - No swiping. Nothing happens by swiping; use the buttons instead.: switched, then back
 - `046.png` sideways: Settings › Accessibility › No swiping (switched)
   - No swiping: switched, then back
-- `047.png` sideways: Settings › Accessibility › Less motion (switched)
-  - Less motion: switched, then back
-- `048.png` sideways: Settings › Accessibility › Messages stay longer. Short messages at the bottom of the screen stay longer. (switched)
+- `047.png` sideways: Settings › Accessibility › Messages stay longer. Short messages at the bottom of the screen stay longer. (switched)
   - Messages stay longer. Short messages at the bottom of the screen stay longer.: switched, then back
-- `049.png` sideways: Settings › Accessibility › Messages stay longer (switched)
+- `048.png` sideways: Settings › Accessibility › Messages stay longer (switched)
   - Messages stay longer: switched, then back
+- `049.png` sideways: Settings › Accessibility › Less motion (switched)
+  - Less motion: switched, then back
   - Phone's accessibility settings: opened another app or Android's own screen
 - `050.png` sideways: Settings › Privacy and security
   - Privacy and security: opened Privacy and security
@@ -249,7 +249,6 @@ None.
   - App version, 0.25.0: changed the page
 - `063.png` sideways: Settings › About › Core version, 0.34.9 (over the page)
   - Core version, 0.34.9: changed the page
-  - (Made by, Plenty Software did nothing: the list scrolled up, and it's tapped again)
   - Made by, Plenty Software: opened another app or Android's own screen
   - What's new: opened another app or Android's own screen
   - Privacy: opened another app or Android's own screen
