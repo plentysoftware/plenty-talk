@@ -100,7 +100,7 @@ None.
   - Show numbers in the list: switched, then back
 - `048.png` small-phone+large-text: Settings › Contacts › Emergency contacts
   - Emergency contacts: opened Emergency contacts
-  - Your phone's emergency information: opened another app or Android's own screen
+  - Emergency information on your phone: opened another app or Android's own screen
 - `049.png` small-phone+large-text: Settings › Contacts › People to check in on
   - People to check in on: opened People to check in on
 - `050.png` small-phone+large-text: Settings › Contacts › Birthdays in Plenty Calendar (over the page)
@@ -366,8 +366,8 @@ None.
   - Region, As the phone: Australia: opened a list of 9 choices
 - `045.png` small-phone+large-text: Settings › Format
   - Format: opened Format
-- `046.png` small-phone+large-text: Settings › Format › Date format, Region default: 25/12/2026 (a list of 9)
-  - Date format, Region default: 25/12/2026: opened a list of 9 choices
+- `046.png` small-phone+large-text: Settings › Format › Date format, Region default: 26/12/2026 (a list of 9)
+  - Date format, Region default: 26/12/2026: opened a list of 9 choices
 - `047.png` small-phone+large-text: Settings › Format › Time format, Region default: 12-hour (over the page)
   - Time format, Region default: 12-hour: opened a dialog
   - Back from Quick replies: Quick replies › Messages › Settings › Calls, then out of the app
