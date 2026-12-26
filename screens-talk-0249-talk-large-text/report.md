@@ -2,8 +2,7 @@
 
 ## Problems
 
-- large-text: large-text: Settings › Contacts › Emergency contacts: Your phone's emergency information: its last line is one word alone ('information'); keep the last two words together (plenty_ui::words::no_lone_word) or reword it (picture 049.png) (shard 1)
-- large-text: large-text: Settings › Messages › Archived conversations: No archived conversations: its last line is one word alone ('conversations'); keep the last two words together (plenty_ui::words::no_lone_word) or reword it (picture 035.png) (shard 3)
+None.
 
 # Shard 1 of 3
 ## large-text
@@ -100,48 +99,48 @@
 - `047.png` large-text: Settings › Contacts › Show numbers in the list (switched)
   - Show numbers in the list: switched, then back
 - `048.png` large-text: Settings › Contacts › Emergency contacts
-  - PROBLEM: large-text: large-text: Settings › Contacts › Emergency contacts: Your phone's emergency information: its last line is one word alone ('information'); keep the last two words together (plenty_ui::words::no_lone_word) or reword it (picture 049.png)
   - Emergency contacts: opened Emergency contacts
-  - Your phone's emergency information: opened another app or Android's own screen
-- `050.png` large-text: Settings › Contacts › People to check in on
+  - Emergency information on your phone: opened another app or Android's own screen
+- `049.png` large-text: Settings › Contacts › People to check in on
   - People to check in on: opened People to check in on
-- `051.png` large-text: Settings › Contacts › Birthdays in Plenty Calendar (over the page)
+- `050.png` large-text: Settings › Contacts › Birthdays in Plenty Calendar (over the page)
   - Birthdays in Plenty Calendar: opened a dialog
-- `052.png` large-text: Settings › Contacts › Find duplicates
+- `051.png` large-text: Settings › Contacts › Find duplicates
   - Find duplicates: opened Find duplicates
-- `053.png` large-text: Settings › Notifications
+- `052.png` large-text: Settings › Notifications
   - Notifications: opened Notifications
-- `054.png` large-text: Settings › Notifications › Sounds for people and groups
+- `053.png` large-text: Settings › Notifications › Sounds for people and groups
   - Sounds for people and groups: opened Sounds for people and groups
-- `055.png` large-text: Settings › Notifications › Muted conversations
+- `054.png` large-text: Settings › Notifications › Muted conversations
   - Muted conversations: opened Muted conversations
   - Notification settings: opened another app or Android's own screen
-- `056.png` large-text: Settings › Make it yours
+- `055.png` large-text: Settings › Make it yours
   - Make it yours: opened Make it yours
-- `057.png` large-text: Settings › Make it yours › Theme, True black (over the page)
+- `056.png` large-text: Settings › Make it yours › Theme, True black (over the page)
   - Theme, True black: opened a dialog
-- `058.png` large-text: Settings › Make it yours › App colour (a list of 10)
+- `057.png` large-text: Settings › Make it yours › App colour (a list of 10)
   - App colour: opened a list of 10 choices
-- `059.png` large-text: Settings › Make it yours › Accent (a list of 10)
+- `058.png` large-text: Settings › Make it yours › Accent (a list of 10)
   - Accent: opened a list of 10 choices
-- `060.png` large-text: Settings › Make it yours › Same colours in every Plenty app (switched)
+- `059.png` large-text: Settings › Make it yours › Same colours in every Plenty app (switched)
   - Same colours in every Plenty app: switched, then back
-- `061.png` large-text: Settings › Make it yours › Style, Plenty (over the page)
+- `060.png` large-text: Settings › Make it yours › Style, Plenty (over the page)
   - Style, Plenty: opened a dialog
-- `062.png` large-text: Settings › Make it yours › Corners, Round (over the page)
+- `061.png` large-text: Settings › Make it yours › Corners, Round (over the page)
   - Corners, Round: opened a dialog
-- `063.png` large-text: Settings › Make it yours › Spacing, Normal (over the page)
+- `062.png` large-text: Settings › Make it yours › Spacing, Normal (over the page)
   - Spacing, Normal: opened a dialog
-- `064.png` large-text: Settings › Make it yours › Names under the tabs, Always (over the page)
+- `063.png` large-text: Settings › Make it yours › Names under the tabs, Always (over the page)
   - Names under the tabs, Always: opened a dialog
-- `065.png` large-text: Settings › About
+- `064.png` large-text: Settings › About
   - About: opened About
-- `066.png` large-text: Settings › About › App version, 0.24.9 (over the page)
+- `065.png` large-text: Settings › About › App version, 0.24.9 (over the page)
   - App version, 0.24.9: changed the page
-- `067.png` large-text: Settings › About › Core version, 0.34.8 (over the page)
+- `066.png` large-text: Settings › About › Core version, 0.34.8 (over the page)
   - Core version, 0.34.8: changed the page
   - Made by, Plenty Software: opened another app or Android's own screen
   - What's new: opened another app or Android's own screen
+  - (Privacy did nothing: the list scrolled up, and it's tapped again)
   - Privacy: opened another app or Android's own screen
   - Back from Sync with another device: Sync with another device › Other ways to sync › Settings › Calls, then out of the app
 
@@ -339,21 +338,20 @@
 - `033.png` large-text: Settings › Messages › Quick replies › Thanks!, (over the page)
   - Thanks!,: changed the page
 - `034.png` large-text: Settings › Messages › Archived conversations
-  - PROBLEM: large-text: large-text: Settings › Messages › Archived conversations: No archived conversations: its last line is one word alone ('conversations'); keep the last two words together (plenty_ui::words::no_lone_word) or reword it (picture 035.png)
   - Archived conversations: opened Archived conversations
-- `036.png` large-text: Settings › Messages › Keep chats archived (switched)
+- `035.png` large-text: Settings › Messages › Keep chats archived (switched)
   - Keep chats archived: switched, then back
-- `037.png` large-text: Settings › Messages › Use the recycle bin (switched)
+- `036.png` large-text: Settings › Messages › Use the recycle bin (switched)
   - Use the recycle bin: switched, then back
-- `038.png` large-text: Settings › Accounts
+- `037.png` large-text: Settings › Accounts
   - Accounts: opened Accounts
-- `039.png` large-text: Settings › Accounts › This phone, 0 shown (over the page)
+- `038.png` large-text: Settings › Accounts › This phone, 0 shown (over the page)
   - This phone, 0 shown: changed the page
-- `040.png` large-text: Settings › Accounts › This phone, Hidden (over the page)
+- `039.png` large-text: Settings › Accounts › This phone, Hidden (over the page)
   - This phone, Hidden: changed the page
-- `041.png` large-text: Settings › Accounts › New contacts go to, This phone (over the page)
+- `040.png` large-text: Settings › Accounts › New contacts go to, This phone (over the page)
   - New contacts go to, This phone: opened a dialog
-- `042.png` large-text: Settings › Permissions
+- `041.png` large-text: Settings › Permissions
   - Permissions: opened Permissions
   - Contacts, Not allowed: opened another app or Android's own screen
   - Phone, Not allowed: opened another app or Android's own screen
@@ -361,17 +359,17 @@
   - Notifications, Allowed: opened another app or Android's own screen
   - Nearby devices, Not allowed: opened another app or Android's own screen
   - App permissions: opened another app or Android's own screen
-- `043.png` large-text: Settings › Language and region
+- `042.png` large-text: Settings › Language and region
   - Language and region: opened Language and region
-- `044.png` large-text: Settings › Language and region › Language, English (over the page)
+- `043.png` large-text: Settings › Language and region › Language, English (over the page)
   - Language, English: opened a dialog
-- `045.png` large-text: Settings › Language and region › Region, As the phone: Australia (a list of 9)
+- `044.png` large-text: Settings › Language and region › Region, As the phone: Australia (a list of 9)
   - Region, As the phone: Australia: opened a list of 9 choices
-- `046.png` large-text: Settings › Format
+- `045.png` large-text: Settings › Format
   - Format: opened Format
-- `047.png` large-text: Settings › Format › Date format, Region default: 25/12/2026 (a list of 9)
-  - Date format, Region default: 25/12/2026: opened a list of 9 choices
-- `048.png` large-text: Settings › Format › Time format, Region default: 12-hour (over the page)
+- `046.png` large-text: Settings › Format › Date format, Region default: 26/12/2026 (a list of 9)
+  - Date format, Region default: 26/12/2026: opened a list of 9 choices
+- `047.png` large-text: Settings › Format › Time format, Region default: 12-hour (over the page)
   - Time format, Region default: 12-hour: opened a dialog
   - Back from Quick replies: Quick replies › Messages › Settings › Calls, then out of the app
 
