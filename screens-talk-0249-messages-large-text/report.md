@@ -2,151 +2,127 @@
 
 ## Problems
 
-- large-text: large-text: first open 1: Join Plenty Connect: its last line is one word alone ('Connect'); keep the last two words together (plenty_ui::words::no_lone_word) or reword it (picture 002.png) (shard 1)
-- large-text: large-text: Join Plenty Connect: Scan the QR code: its last line is one word alone ('code'); keep the last two words together (plenty_ui::words::no_lone_word) or reword it (picture 006.png) (shard 1)
-- large-text: large-text: Join Plenty Connect › why the camera: Use the camera?: its last line is one word alone ('camera?'); keep the last two words together (plenty_ui::words::no_lone_word) or reword it (picture 008.png) (shard 1)
-- large-text: large-text: Settings › Other ways to sync › Sync through a folder, Off › Lock the sync files, With the backup password (over the page): Lock the sync files: its last line is one word alone ('files'); keep the last two words together (plenty_ui::words::no_lone_word) or reword it (picture 017.png) (shard 1)
-- large-text: large-text: Settings › Messages › On the lock screen, Everything (as the phone's own setting allows) (over the page): On the lock screen: its last line is one word alone ('screen'); keep the last two words together (plenty_ui::words::no_lone_word) or reword it (picture 028.png) (shard 1)
-- large-text: large-text: Settings › Messages › Archived conversations: No archived conversations: its last line is one word alone ('conversations'); keep the last two words together (plenty_ui::words::no_lone_word) or reword it (picture 041.png) (shard 1)
-- shard 2 of 3 didn't finish (no exit.txt: its job was stopped or its emulator never started)
-- large-text: large-text: first open 1: Join Plenty Connect: its last line is one word alone ('Connect'); keep the last two words together (plenty_ui::words::no_lone_word) or reword it (picture 002.png) (shard 2)
-- large-text: large-text: Join Plenty Connect: Scan the QR code: its last line is one word alone ('code'); keep the last two words together (plenty_ui::words::no_lone_word) or reword it (picture 006.png) (shard 2)
-- large-text: large-text: Join Plenty Connect › why the camera: Use the camera?: its last line is one word alone ('camera?'); keep the last two words together (plenty_ui::words::no_lone_word) or reword it (picture 008.png) (shard 2)
-- large-text: large-text: Settings › Contacts › Tapping a contact, Opens their page (over the page): Tapping a contact: its last line is one word alone ('contact'); keep the last two words together (plenty_ui::words::no_lone_word) or reword it (picture 025.png) (shard 2)
-- large-text: large-text: Settings › Contacts › Emergency contacts: Your phone's emergency information: its last line is one word alone ('information'); keep the last two words together (plenty_ui::words::no_lone_word) or reword it (picture 036.png) (shard 2)
-- large-text: large-text: Settings › Contacts › Birthdays in Plenty Calendar (over the page): Get Plenty Calendar: its last line is one word alone ('Calendar'); keep the last two words together (plenty_ui::words::no_lone_word) or reword it (picture 039.png) (shard 2)
-- large-text: large-text: Settings › Privacy and security › App lock, Off (a list of 16): Enter PIN: its words touch the screen's right edge (x 24 to 320), outside the page's margins (picture 058.png) (shard 2)
-- large-text: large-text: Settings › Privacy and security › App lock, Off (a list of 16): No digits entered: its words touch the screen's right edge (x 24 to 320), outside the page's margins (picture 059.png) (shard 2)
-- large-text: large-text: first open 1: Join Plenty Connect: its last line is one word alone ('Connect'); keep the last two words together (plenty_ui::words::no_lone_word) or reword it (picture 002.png) (shard 3)
-- large-text: large-text: Join Plenty Connect: Scan the QR code: its last line is one word alone ('code'); keep the last two words together (plenty_ui::words::no_lone_word) or reword it (picture 006.png) (shard 3)
-- large-text: large-text: Join Plenty Connect › why the camera: Use the camera?: its last line is one word alone ('camera?'); keep the last two words together (plenty_ui::words::no_lone_word) or reword it (picture 008.png) (shard 3)
-- large-text: large-text: Settings › Backups › Password for backups (over the page): Password for backups: its last line is one word alone ('backups'); keep the last two words together (plenty_ui::words::no_lone_word) or reword it (picture 016.png) (shard 3)
-- large-text: large-text: Settings › Notifications › Sounds for people and groups: No sounds of their own yet: its last line is one word alone ('yet'); keep the last two words together (plenty_ui::words::no_lone_word) or reword it (picture 028.png) (shard 3)
-- Settings › Plenty Connect: walked by no shard (the shards saw different Settings rows)
-- Settings › Your data: walked by no shard (the shards saw different Settings rows)
-- Settings › Tabs: walked by no shard (the shards saw different Settings rows)
-- Settings › Contacts: walked by no shard (the shards saw different Settings rows)
-- Settings › Accessibility: walked by no shard (the shards saw different Settings rows)
-- Settings › Privacy and security: walked by no shard (the shards saw different Settings rows)
-- Settings › Help: walked by no shard (the shards saw different Settings rows)
-- Settings › About: walked by no shard (the shards saw different Settings rows)
+- large-text: large-text: Settings › Messages › Archived conversations: No archived conversations: its last line is one word alone ('conversations'); keep the last two words together (plenty_ui::words::no_lone_word) or reword it (picture 036.png) (shard 1)
+- large-text: large-text: Settings › Contacts › Emergency contacts: Your phone's emergency information: its last line is one word alone ('information'); keep the last two words together (plenty_ui::words::no_lone_word) or reword it (picture 032.png) (shard 2)
+- shard 3 of 3 didn't finish (no exit.txt: its job was stopped or its emulator never started)
+- Settings › Backups: walked by no shard (the shards saw different Settings rows)
+- Settings › Recycle bin: walked by no shard (the shards saw different Settings rows)
+- Settings › Blocking and scams: walked by no shard (the shards saw different Settings rows)
+- Settings › Notifications: walked by no shard (the shards saw different Settings rows)
+- Settings › Format: walked by no shard (the shards saw different Settings rows)
+- Settings › Plenty Software: walked by no shard (the shards saw different Settings rows)
 
 # Shard 1 of 3
 ## large-text
 
 - `001.png` large-text: first open 1
-  - PROBLEM: large-text: large-text: first open 1: Join Plenty Connect: its last line is one word alone ('Connect'); keep the last two words together (plenty_ui::words::no_lone_word) or reword it (picture 002.png)
-- `003.png` large-text: first open 2
-- `004.png` large-text: first open 3
-- `005.png` large-text: Join Plenty Connect
-  - PROBLEM: large-text: large-text: Join Plenty Connect: Scan the QR code: its last line is one word alone ('code'); keep the last two words together (plenty_ui::words::no_lone_word) or reword it (picture 006.png)
-- `007.png` large-text: Join Plenty Connect › why the camera
-  - PROBLEM: large-text: large-text: Join Plenty Connect › why the camera: Use the camera?: its last line is one word alone ('camera?'); keep the last two words together (plenty_ui::words::no_lone_word) or reword it (picture 008.png)
+- `002.png` large-text: first open 2
+- `003.png` large-text: first open 3
+- `004.png` large-text: Join Plenty Connect
+- `005.png` large-text: Join Plenty Connect › why the camera
   - (Android asked for the camera: Don't allow)
-- `009.png` large-text: Join Plenty Connect, the camera refused or none
+- `006.png` large-text: Join Plenty Connect, the camera refused or none
   - Join Plenty Connect: Scan and Paste together; backed out to Plenty Connect
-- `010.png` large-text: main screen
-- `011.png` large-text: Settings
+- `007.png` large-text: main screen
+- `008.png` large-text: Settings
   - (shard 1 of 3: walks Other ways to sync, Messages, Accounts, Permissions, Make it yours, Language and region of Settings' 20 rows)
-- `012.png` large-text: Settings › Other ways to sync
+- `009.png` large-text: Settings › Other ways to sync
   - Other ways to sync: opened Other ways to sync
-- `013.png` large-text: Settings › Other ways to sync › Sync with another device, Off
+- `010.png` large-text: Settings › Other ways to sync › Sync with another device, Off
   - Sync with another device, Off: opened Sync with another device
-- `014.png` large-text: Settings › Other ways to sync › Sync with another device, Off › Pair a device
+- `011.png` large-text: Settings › Other ways to sync › Sync with another device, Off › Pair a device
   - Pair a device: opened Pair a device
-- `015.png` large-text: Settings › Other ways to sync › Sync through a folder, Off
+- `012.png` large-text: Settings › Other ways to sync › Sync through a folder, Off
   - Sync through a folder, Off: opened Sync through a folder
   - Choose folder, None: opened another app or Android's own screen
-- `016.png` large-text: Settings › Other ways to sync › Sync through a folder, Off › Lock the sync files, With the backup password (over the page)
-  - PROBLEM: large-text: large-text: Settings › Other ways to sync › Sync through a folder, Off › Lock the sync files, With the backup password (over the page): Lock the sync files: its last line is one word alone ('files'); keep the last two words together (plenty_ui::words::no_lone_word) or reword it (picture 017.png)
+- `013.png` large-text: Settings › Other ways to sync › Sync through a folder, Off › Lock the sync files, With the backup password (over the page)
   - Lock the sync files, With the backup password: opened a dialog
-- `018.png` large-text: Settings › Messages
+- `014.png` large-text: Settings › Messages
   - Messages: opened Messages
-- `019.png` large-text: Settings › Messages › Show character count (switched)
+- `015.png` large-text: Settings › Messages › Show character count (switched)
   - Show character count: switched, then back
-- `020.png` large-text: Settings › Messages › Use simple characters (switched)
+- `016.png` large-text: Settings › Messages › Use simple characters (switched)
   - Use simple characters: switched, then back
-- `021.png` large-text: Settings › Messages › Enter key sends (switched)
+- `017.png` large-text: Settings › Messages › Enter key sends (switched)
   - Enter key sends: switched, then back
-- `022.png` large-text: Settings › Messages › Delivery reports (switched)
+- `018.png` large-text: Settings › Messages › Delivery reports (switched)
   - Delivery reports: switched, then back
-- `023.png` large-text: Settings › Messages › Send long texts as picture messages (switched)
+- `019.png` large-text: Settings › Messages › Send long texts as picture messages (switched)
   - Send long texts as picture messages: switched, then back
-- `024.png` large-text: Settings › Messages › Send group texts as picture messages (switched)
+- `020.png` large-text: Settings › Messages › Send group texts as picture messages (switched)
   - Send group texts as picture messages: switched, then back
-- `025.png` large-text: Settings › Messages › As big as my carrier allows (switched)
+- `021.png` large-text: Settings › Messages › As big as my carrier allows (switched)
   - As big as my carrier allows: switched, then back
-- `026.png` large-text: Settings › Messages › Message preview, First line (over the page)
+- `022.png` large-text: Settings › Messages › Message preview, First line (over the page)
   - Message preview, First line: opened a dialog
-- `027.png` large-text: Settings › Messages › On the lock screen, Everything (as the phone's own setting allows) (over the page)
-  - PROBLEM: large-text: large-text: Settings › Messages › On the lock screen, Everything (as the phone's own setting allows) (over the page): On the lock screen: its last line is one word alone ('screen'); keep the last two words together (plenty_ui::words::no_lone_word) or reword it (picture 028.png)
+- `023.png` large-text: Settings › Messages › On the lock screen, Everything (as the phone's own setting allows) (over the page)
   - On the lock screen, Everything (as the phone's own setting allows): opened a dialog
-- `029.png` large-text: Settings › Messages › Copy button for codes (switched)
+- `024.png` large-text: Settings › Messages › Copy button for codes (switched)
   - Copy button for codes: switched, then back
-- `030.png` large-text: Settings › Messages › Tidy away codes after a day (switched)
+- `025.png` large-text: Settings › Messages › Tidy away codes after a day (switched)
   - Tidy away codes after a day: switched, then back
-- `031.png` large-text: Settings › Messages › Offer quick replies (switched)
+- `026.png` large-text: Settings › Messages › Offer quick replies (switched)
   - Offer quick replies: switched, then back
-- `032.png` large-text: Settings › Messages › Quick replies
+- `027.png` large-text: Settings › Messages › Quick replies
   - Quick replies: opened Quick replies
-- `033.png` large-text: Settings › Messages › Quick replies › Add (over the page)
+- `028.png` large-text: Settings › Messages › Quick replies › Add (over the page)
   - Add: changed the page
-- `034.png` large-text: Settings › Messages › Quick replies › On my way, (over the page)
+- `029.png` large-text: Settings › Messages › Quick replies › On my way, (over the page)
   - On my way,: changed the page
-- `035.png` large-text: Settings › Messages › Quick replies › Running late, be there soon, (over the page)
+- `030.png` large-text: Settings › Messages › Quick replies › Running late, be there soon, (over the page)
   - Running late, be there soon,: changed the page
-- `036.png` large-text: Settings › Messages › Quick replies › Move down (over the page)
+- `031.png` large-text: Settings › Messages › Quick replies › Move down (over the page)
   - Move down: changed the page
-- `037.png` large-text: Settings › Messages › Quick replies › Move up (over the page)
+- `032.png` large-text: Settings › Messages › Quick replies › Move up (over the page)
   - Move up: changed the page
-- `038.png` large-text: Settings › Messages › Quick replies › Sounds good, (over the page)
+- `033.png` large-text: Settings › Messages › Quick replies › Sounds good, (over the page)
   - Sounds good,: changed the page
-- `039.png` large-text: Settings › Messages › Quick replies › Thanks!, (over the page)
+- `034.png` large-text: Settings › Messages › Quick replies › Thanks!, (over the page)
   - Thanks!,: changed the page
-- `040.png` large-text: Settings › Messages › Archived conversations
-  - PROBLEM: large-text: large-text: Settings › Messages › Archived conversations: No archived conversations: its last line is one word alone ('conversations'); keep the last two words together (plenty_ui::words::no_lone_word) or reword it (picture 041.png)
+- `035.png` large-text: Settings › Messages › Archived conversations
+  - PROBLEM: large-text: large-text: Settings › Messages › Archived conversations: No archived conversations: its last line is one word alone ('conversations'); keep the last two words together (plenty_ui::words::no_lone_word) or reword it (picture 036.png)
   - Archived conversations: opened Archived conversations
-- `042.png` large-text: Settings › Messages › Keep chats archived (switched)
+- `037.png` large-text: Settings › Messages › Keep chats archived (switched)
   - Keep chats archived: switched, then back
-- `043.png` large-text: Settings › Messages › Use the recycle bin (switched)
+- `038.png` large-text: Settings › Messages › Use the recycle bin (switched)
   - Use the recycle bin: switched, then back
-- `044.png` large-text: Settings › Accounts
+- `039.png` large-text: Settings › Accounts
   - Accounts: opened Accounts
-- `045.png` large-text: Settings › Accounts › This phone, 0 shown (over the page)
+- `040.png` large-text: Settings › Accounts › This phone, 0 shown (over the page)
   - This phone, 0 shown: changed the page
-- `046.png` large-text: Settings › Accounts › This phone, Hidden (over the page)
+- `041.png` large-text: Settings › Accounts › This phone, Hidden (over the page)
   - This phone, Hidden: changed the page
-- `047.png` large-text: Settings › Accounts › New contacts go to, This phone (over the page)
+- `042.png` large-text: Settings › Accounts › New contacts go to, This phone (over the page)
   - New contacts go to, This phone: opened a dialog
-- `048.png` large-text: Settings › Permissions
+- `043.png` large-text: Settings › Permissions
   - Permissions: opened Permissions
   - Contacts, Not allowed: opened another app or Android's own screen
   - Texts, Not allowed: opened another app or Android's own screen
   - Notifications, Allowed: opened another app or Android's own screen
   - App permissions: opened another app or Android's own screen
-- `049.png` large-text: Settings › Make it yours
+- `044.png` large-text: Settings › Make it yours
   - Make it yours: opened Make it yours
-- `050.png` large-text: Settings › Make it yours › Theme, True black (over the page)
+- `045.png` large-text: Settings › Make it yours › Theme, True black (over the page)
   - Theme, True black: opened a dialog
-- `051.png` large-text: Settings › Make it yours › App colour (a list of 10)
+- `046.png` large-text: Settings › Make it yours › App colour (a list of 10)
   - App colour: opened a list of 10 choices
-- `052.png` large-text: Settings › Make it yours › Accent (a list of 10)
+- `047.png` large-text: Settings › Make it yours › Accent (a list of 10)
   - Accent: opened a list of 10 choices
-- `053.png` large-text: Settings › Make it yours › Same colours in every Plenty app (switched)
+- `048.png` large-text: Settings › Make it yours › Same colours in every Plenty app (switched)
   - Same colours in every Plenty app: switched, then back
-- `054.png` large-text: Settings › Make it yours › Style, Plenty (over the page)
+- `049.png` large-text: Settings › Make it yours › Style, Plenty (over the page)
   - Style, Plenty: opened a dialog
-- `055.png` large-text: Settings › Make it yours › Corners, Round (over the page)
+- `050.png` large-text: Settings › Make it yours › Corners, Round (over the page)
   - Corners, Round: opened a dialog
-- `056.png` large-text: Settings › Make it yours › Spacing, Normal (over the page)
+- `051.png` large-text: Settings › Make it yours › Spacing, Normal (over the page)
   - Spacing, Normal: opened a dialog
-- `057.png` large-text: Settings › Make it yours › Names under the tabs, Always (over the page)
+- `052.png` large-text: Settings › Make it yours › Names under the tabs, Always (over the page)
   - Names under the tabs, Always: opened a dialog
-- `058.png` large-text: Settings › Language and region
+- `053.png` large-text: Settings › Language and region
   - Language and region: opened Language and region
-- `059.png` large-text: Settings › Language and region › Language, English (over the page)
+- `054.png` large-text: Settings › Language and region › Language, English (over the page)
   - Language, English: opened a dialog
-- `060.png` large-text: Settings › Language and region › Region, As the phone: Australia (a list of 9)
+- `055.png` large-text: Settings › Language and region › Region, As the phone: Australia (a list of 9)
   - Region, As the phone: Australia: opened a list of 9 choices
   - Back from Sync with another device: Sync with another device › Other ways to sync › Settings › Messages, then out of the app
 
@@ -154,214 +130,168 @@
 ## large-text
 
 - `001.png` large-text: first open 1
-  - PROBLEM: large-text: large-text: first open 1: Join Plenty Connect: its last line is one word alone ('Connect'); keep the last two words together (plenty_ui::words::no_lone_word) or reword it (picture 002.png)
-- `003.png` large-text: first open 2
-- `004.png` large-text: first open 3
-- `005.png` large-text: Join Plenty Connect
-  - PROBLEM: large-text: large-text: Join Plenty Connect: Scan the QR code: its last line is one word alone ('code'); keep the last two words together (plenty_ui::words::no_lone_word) or reword it (picture 006.png)
-- `007.png` large-text: Join Plenty Connect › why the camera
-  - PROBLEM: large-text: large-text: Join Plenty Connect › why the camera: Use the camera?: its last line is one word alone ('camera?'); keep the last two words together (plenty_ui::words::no_lone_word) or reword it (picture 008.png)
+- `002.png` large-text: first open 2
+- `003.png` large-text: first open 3
+- `004.png` large-text: Join Plenty Connect
+- `005.png` large-text: Join Plenty Connect › why the camera
   - (Android asked for the camera: Don't allow)
-- `009.png` large-text: Join Plenty Connect, the camera refused or none
+- `006.png` large-text: Join Plenty Connect, the camera refused or none
   - Join Plenty Connect: Scan and Paste together; backed out to Plenty Connect
-- `010.png` large-text: main screen
-- `011.png` large-text: Settings
+- `007.png` large-text: main screen
+- `008.png` large-text: Settings
   - (shard 2 of 3: walks Plenty Connect, Your data, Tabs, Contacts, Accessibility, Privacy and security, Help, About of Settings' 20 rows)
-- `012.png` large-text: Settings › Plenty Connect
+- `009.png` large-text: Settings › Plenty Connect
   - Plenty Connect: opened Plenty Connect
-- `013.png` large-text: Settings › Plenty Connect › Join Plenty Connect
+- `010.png` large-text: Settings › Plenty Connect › Join Plenty Connect
   - Join Plenty Connect: opened Join Plenty Connect (walked on its own above), then back
-- `014.png` large-text: Settings › Your data
+- `011.png` large-text: Settings › Your data
   - Your data: opened Your data
-- `015.png` large-text: Settings › Your data › Choose what to export (over the page)
+- `012.png` large-text: Settings › Your data › Choose what to export (over the page)
   - Choose what to export: changed the page
   - Choose what to import: opened another app or Android's own screen
-- `016.png` large-text: Settings › Your data › Transfer between devices
+- `013.png` large-text: Settings › Your data › Transfer between devices
   - Transfer between devices: opened Move your data
   - Save to a folder: opened another app or Android's own screen
   - Share: opened another app or Android's own screen
-- `017.png` large-text: Settings › Your data › Transfer between devices › Send to a device nearby (over the page)
+- `014.png` large-text: Settings › Your data › Transfer between devices › Send to a device nearby (over the page)
   - Send to a device nearby: opened a dialog
   - From a file: opened another app or Android's own screen
-- `018.png` large-text: Settings › Your data › What's stored (over the page)
+- `015.png` large-text: Settings › Your data › What's stored (over the page)
   - What's stored: opened a dialog
-- `019.png` large-text: Settings › Tabs
+- `016.png` large-text: Settings › Tabs
   - Tabs: opened Tabs
-- `020.png` large-text: Settings › Tabs › Show the Messages tab (switched)
+- `017.png` large-text: Settings › Tabs › Show the Messages tab (switched)
   - Show the Messages tab: switched, then back
-- `021.png` large-text: Settings › Tabs › Show the Contacts tab (switched)
+- `018.png` large-text: Settings › Tabs › Show the Contacts tab (switched)
   - Show the Contacts tab: switched, then back
-- `022.png` large-text: Settings › Tabs › Open on, The tab used last (over the page)
+- `019.png` large-text: Settings › Tabs › Open on, The tab used last (over the page)
   - Open on, The tab used last: opened a dialog
-- `023.png` large-text: Settings › Contacts
+- `020.png` large-text: Settings › Contacts
   - Contacts: opened Contacts
-- `024.png` large-text: Settings › Contacts › Tapping a contact, Opens their page (over the page)
-  - PROBLEM: large-text: large-text: Settings › Contacts › Tapping a contact, Opens their page (over the page): Tapping a contact: its last line is one word alone ('contact'); keep the last two words together (plenty_ui::words::no_lone_word) or reword it (picture 025.png)
+- `021.png` large-text: Settings › Contacts › Tapping a contact, Opens their page (over the page)
   - Tapping a contact, Opens their page: opened a dialog
-- `026.png` large-text: Settings › Contacts › Use nickname first (switched)
+- `022.png` large-text: Settings › Contacts › Use nickname first (switched)
   - Use nickname first: switched, then back
-- `027.png` large-text: Settings › Contacts › Name to show, First name (over the page)
+- `023.png` large-text: Settings › Contacts › Name to show, First name (over the page)
   - Name to show, First name: opened a dialog
   - Import contacts from a file: opened another app or Android's own screen
-- `028.png` large-text: Settings › Contacts › Merge duplicate contacts (switched)
+- `024.png` large-text: Settings › Contacts › Merge duplicate contacts (switched)
   - Merge duplicate contacts: switched, then back
-- `029.png` large-text: Settings › Contacts › Show private contacts (switched)
+- `025.png` large-text: Settings › Contacts › Show private contacts (switched)
   - Show private contacts: switched, then back
-- `030.png` large-text: Settings › Contacts › Start names with surname (switched)
+- `026.png` large-text: Settings › Contacts › Start names with surname (switched)
   - Start names with surname: switched, then back
-- `031.png` large-text: Settings › Contacts › Format phone numbers (switched)
+- `027.png` large-text: Settings › Contacts › Format phone numbers (switched)
   - Format phone numbers: switched, then back
-- `032.png` large-text: Settings › Contacts › Only contacts with numbers (switched)
+- `028.png` large-text: Settings › Contacts › Only contacts with numbers (switched)
   - Only contacts with numbers: switched, then back
-- `033.png` large-text: Settings › Contacts › Show contact photos (switched)
+- `029.png` large-text: Settings › Contacts › Show contact photos (switched)
   - Show contact photos: switched, then back
-- `034.png` large-text: Settings › Contacts › Show numbers in the list (switched)
+- `030.png` large-text: Settings › Contacts › Show numbers in the list (switched)
   - Show numbers in the list: switched, then back
-- `035.png` large-text: Settings › Contacts › Emergency contacts
-  - PROBLEM: large-text: large-text: Settings › Contacts › Emergency contacts: Your phone's emergency information: its last line is one word alone ('information'); keep the last two words together (plenty_ui::words::no_lone_word) or reword it (picture 036.png)
+- `031.png` large-text: Settings › Contacts › Emergency contacts
+  - PROBLEM: large-text: large-text: Settings › Contacts › Emergency contacts: Your phone's emergency information: its last line is one word alone ('information'); keep the last two words together (plenty_ui::words::no_lone_word) or reword it (picture 032.png)
   - Emergency contacts: opened Emergency contacts
   - Your phone's emergency information: opened another app or Android's own screen
-- `037.png` large-text: Settings › Contacts › People to check in on
+- `033.png` large-text: Settings › Contacts › People to check in on
   - People to check in on: opened People to check in on
-- `038.png` large-text: Settings › Contacts › Birthdays in Plenty Calendar (over the page)
-  - PROBLEM: large-text: large-text: Settings › Contacts › Birthdays in Plenty Calendar (over the page): Get Plenty Calendar: its last line is one word alone ('Calendar'); keep the last two words together (plenty_ui::words::no_lone_word) or reword it (picture 039.png)
+- `034.png` large-text: Settings › Contacts › Birthdays in Plenty Calendar (over the page)
   - Birthdays in Plenty Calendar: opened a dialog
-- `040.png` large-text: Settings › Contacts › Find duplicates
+- `035.png` large-text: Settings › Contacts › Find duplicates
   - Find duplicates: opened Find duplicates
-- `041.png` large-text: Settings › Accessibility
+- `036.png` large-text: Settings › Accessibility
   - Accessibility: opened Accessibility
-- `042.png` large-text: Settings › Accessibility › Text size, Normal (over the page)
+- `037.png` large-text: Settings › Accessibility › Text size, Normal (over the page)
   - Text size, Normal: opened a dialog
-- `043.png` large-text: Settings › Accessibility › Bold text. Heavier letters everywhere, easier to read. (switched)
+- `038.png` large-text: Settings › Accessibility › Bold text. Heavier letters everywhere, easier to read. (switched)
   - Bold text. Heavier letters everywhere, easier to read.: switched, then back
-- `044.png` large-text: Settings › Accessibility › Bold text (switched)
+- `039.png` large-text: Settings › Accessibility › Bold text (switched)
   - Bold text: switched, then back
-- `045.png` large-text: Settings › Accessibility › High contrast (switched)
+- `040.png` large-text: Settings › Accessibility › High contrast (switched)
   - High contrast: switched, then back
-- `046.png` large-text: Settings › Accessibility › Easier reading spacing. More space between letters and lines. Can help with dyslexia. (switched)
+- `041.png` large-text: Settings › Accessibility › Easier reading spacing. More space between letters and lines. Can help with dyslexia. (switched)
   - Easier reading spacing. More space between letters and lines. Can help with dyslexia.: switched, then back
-- `047.png` large-text: Settings › Accessibility › Easier reading spacing (switched)
+- `042.png` large-text: Settings › Accessibility › Easier reading spacing (switched)
   - Easier reading spacing: switched, then back
-- `048.png` large-text: Settings › Accessibility › Show ticks on switches (switched)
+- `043.png` large-text: Settings › Accessibility › Show ticks on switches (switched)
   - Show ticks on switches: switched, then back
-- `049.png` large-text: Settings › Accessibility › Bigger buttons. Every button, tab and row at least finger-sized. (switched)
+- `044.png` large-text: Settings › Accessibility › Bigger buttons. Every button, tab and row at least finger-sized. (switched)
   - Bigger buttons. Every button, tab and row at least finger-sized.: switched, then back
-- `050.png` large-text: Settings › Accessibility › Bigger buttons (switched)
+- `045.png` large-text: Settings › Accessibility › Bigger buttons (switched)
   - Bigger buttons: switched, then back
-- `051.png` large-text: Settings › Accessibility › No swiping. Nothing happens by swiping; use the buttons instead. (switched)
+- `046.png` large-text: Settings › Accessibility › No swiping. Nothing happens by swiping; use the buttons instead. (switched)
   - No swiping. Nothing happens by swiping; use the buttons instead.: switched, then back
-- `052.png` large-text: Settings › Accessibility › No swiping (switched)
+- `047.png` large-text: Settings › Accessibility › No swiping (switched)
   - No swiping: switched, then back
-- `053.png` large-text: Settings › Accessibility › Less motion (switched)
+- `048.png` large-text: Settings › Accessibility › Less motion (switched)
   - Less motion: switched, then back
-- `054.png` large-text: Settings › Accessibility › Messages stay longer. Short messages at the bottom of the screen stay longer. (switched)
+- `049.png` large-text: Settings › Accessibility › Messages stay longer. Short messages at the bottom of the screen stay longer. (switched)
   - Messages stay longer. Short messages at the bottom of the screen stay longer.: switched, then back
-- `055.png` large-text: Settings › Accessibility › Messages stay longer (switched)
+- `050.png` large-text: Settings › Accessibility › Messages stay longer (switched)
   - Messages stay longer: switched, then back
   - Phone's accessibility settings: opened another app or Android's own screen
-- `056.png` large-text: Settings › Privacy and security
+- `051.png` large-text: Settings › Privacy and security
   - Privacy and security: opened Privacy and security
-- `057.png` large-text: Settings › Privacy and security › App lock, Off (a list of 16)
-  - PROBLEM: large-text: large-text: Settings › Privacy and security › App lock, Off (a list of 16): Enter PIN: its words touch the screen's right edge (x 24 to 320), outside the page's margins (picture 058.png)
-  - PROBLEM: large-text: large-text: Settings › Privacy and security › App lock, Off (a list of 16): No digits entered: its words touch the screen's right edge (x 24 to 320), outside the page's margins (picture 059.png)
-
-# Shard 3 of 3
-## large-text
-
-- `001.png` large-text: first open 1
-  - PROBLEM: large-text: large-text: first open 1: Join Plenty Connect: its last line is one word alone ('Connect'); keep the last two words together (plenty_ui::words::no_lone_word) or reword it (picture 002.png)
-- `003.png` large-text: first open 2
-- `004.png` large-text: first open 3
-- `005.png` large-text: Join Plenty Connect
-  - PROBLEM: large-text: large-text: Join Plenty Connect: Scan the QR code: its last line is one word alone ('code'); keep the last two words together (plenty_ui::words::no_lone_word) or reword it (picture 006.png)
-- `007.png` large-text: Join Plenty Connect › why the camera
-  - PROBLEM: large-text: large-text: Join Plenty Connect › why the camera: Use the camera?: its last line is one word alone ('camera?'); keep the last two words together (plenty_ui::words::no_lone_word) or reword it (picture 008.png)
-  - (Android asked for the camera: Don't allow)
-- `009.png` large-text: Join Plenty Connect, the camera refused or none
-  - Join Plenty Connect: Scan and Paste together; backed out to Plenty Connect
-- `010.png` large-text: main screen
-- `011.png` large-text: Settings
-  - (shard 3 of 3: walks Backups, Recycle bin, Blocking and scams, Notifications, Format, Plenty Software of Settings' 20 rows)
-- `012.png` large-text: Settings › Backups
-  - Backups: opened Backups
-  - Backup folder, Not chosen: opened another app or Android's own screen
-- `013.png` large-text: Settings › Backups › How often, Off (over the page)
-  - How often, Off: opened a dialog
-- `014.png` large-text: Settings › Backups › Keep, The newest 7 (a list of 9)
-  - Keep, The newest 7: opened a list of 9 choices
-- `015.png` large-text: Settings › Backups › Password for backups (over the page)
-  - PROBLEM: large-text: large-text: Settings › Backups › Password for backups (over the page): Password for backups: its last line is one word alone ('backups'); keep the last two words together (plenty_ui::words::no_lone_word) or reword it (picture 016.png)
-  - Password for backups: opened a dialog
-  - Back up now, Never: opened another app or Android's own screen
-- `017.png` large-text: Settings › Recycle bin
-  - Recycle bin: opened Recycle bin
-  - Use the recycle bin: already the chosen one: tapped again, nothing to change
-- `018.png` large-text: Settings › Blocking and scams
-  - Blocking and scams: opened Blocking and scams
-- `019.png` large-text: Settings › Blocking and scams › Blocked numbers
-  - Blocked numbers: opened Blocked numbers
-  - Import blocked numbers: opened another app or Android's own screen
-- `020.png` large-text: Settings › Blocking and scams › Blocked words
-  - Blocked words: opened Blocked words
-- `021.png` large-text: Settings › Blocking and scams › Blocked words › Block (over the page)
-  - Block: changed the page
-- `022.png` large-text: Settings › Blocking and scams › Block numbers not in contacts (switched)
-  - Block numbers not in contacts: switched, then back
-- `023.png` large-text: Settings › Blocking and scams › Block hidden numbers (switched)
-  - Block hidden numbers: switched, then back
-- `024.png` large-text: Settings › Blocking and scams › Check calls and texts for scams (switched)
-  - Check calls and texts for scams: switched, then back
-- `025.png` large-text: Settings › Blocking and scams › Send scam numbers to voicemail (switched)
-  - Send scam numbers to voicemail: switched, then back
-- `026.png` large-text: Settings › Notifications
-  - Notifications: opened Notifications
-- `027.png` large-text: Settings › Notifications › Sounds for people and groups
-  - PROBLEM: large-text: large-text: Settings › Notifications › Sounds for people and groups: No sounds of their own yet: its last line is one word alone ('yet'); keep the last two words together (plenty_ui::words::no_lone_word) or reword it (picture 028.png)
-  - Sounds for people and groups: opened Sounds for people and groups
-- `029.png` large-text: Settings › Notifications › Muted conversations
-  - Muted conversations: opened Muted conversations
-  - Notification settings: opened another app or Android's own screen
-- `030.png` large-text: Settings › Format
-  - Format: opened Format
-- `031.png` large-text: Settings › Format › Date format, Region default: 25/12/2026 (a list of 9)
-  - Date format, Region default: 25/12/2026: opened a list of 9 choices
-- `032.png` large-text: Settings › Format › Time format, Region default: 12-hour (over the page)
-  - Time format, Region default: 12-hour: opened a dialog
-  - Plenty Software: opened another app or Android's own screen
-  - Back from Blocked numbers: Blocked numbers › Blocking and scams › Settings › Messages, then out of the app
-
-### large-text: choices already chosen, tapped again (1)
-
-- large-text: Settings › Recycle bin › Use the recycle bin
+- `052.png` large-text: Settings › Privacy and security › App lock, Off (a list of 16)
+  - App lock, Off: opened a list of 16 choices
+- `053.png` large-text: Settings › Privacy and security › Hide from screenshots (switched)
+  - Hide from screenshots: switched, then back
+- `054.png` large-text: Settings › Help
+  - Help: opened Help
+- `055.png` large-text: Settings › Help › How do I make Talk my phone and texting app? (over the page)
+  - How do I make Talk my phone and texting app?: changed the page
+- `056.png` large-text: Settings › Help › Where are my calls, texts and contacts? (over the page)
+  - Where are my calls, texts and contacts?: changed the page
+- `057.png` large-text: Settings › Help › How does the scam check work? (over the page)
+  - How does the scam check work?: changed the page
+- `058.png` large-text: Settings › Help › Is it really free? What's the catch? (over the page)
+  - Is it really free? What's the catch?: changed the page
+- `059.png` large-text: Settings › Help › Do I need a server or an account? (over the page)
+  - Do I need a server or an account?: changed the page
+- `060.png` large-text: Settings › Help › How do I get updates? (over the page)
+  - How do I get updates?: changed the page
+- `061.png` large-text: Settings › Help › How do I keep my things safe? (over the page)
+  - How do I keep my things safe?: changed the page
+  - More help on the web: opened another app or Android's own screen
+- `062.png` large-text: Settings › About
+  - About: opened About
+- `063.png` large-text: Settings › About › App version, 0.24.9 (over the page)
+  - App version, 0.24.9: changed the page
+- `064.png` large-text: Settings › About › Core version, 0.34.8 (over the page)
+  - Core version, 0.34.8: changed the page
+  - Made by, Plenty Software: opened another app or Android's own screen
+  - What's new: opened another app or Android's own screen
+  - Privacy: opened another app or Android's own screen
+  - Back from Move your data: Move your data › Your data › Settings › Messages, then out of the app
 
 # Coverage
 
 20 top-level Settings rows, walked by 3 shards:
 
-- Plenty Connect: shard none
+- Plenty Connect: shard 2
 - Other ways to sync: shard 1
-- Your data: shard none
-- Backups: shard 3
-- Recycle bin: shard 3
-- Tabs: shard none
+- Your data: shard 2
+- Backups: shard none
+- Recycle bin: shard none
+- Tabs: shard 2
 - Messages: shard 1
-- Contacts: shard none
-- Blocking and scams: shard 3
+- Contacts: shard 2
+- Blocking and scams: shard none
 - Accounts: shard 1
-- Notifications: shard 3
+- Notifications: shard none
 - Permissions: shard 1
 - Make it yours: shard 1
-- Accessibility: shard none
+- Accessibility: shard 2
 - Language and region: shard 1
-- Format: shard 3
-- Privacy and security: shard none
-- Help: shard none
-- About: shard none
-- Plenty Software: shard 3
+- Format: shard none
+- Privacy and security: shard 2
+- Help: shard 2
+- About: shard 2
+- Plenty Software: shard none
 
-Every page walked (20): rows seen, walked, left on purpose:
+Every page walked (23): rows seen, walked, left on purpose:
 
-- large-text: Settings: 14 seen, 12 walked, 2 left
+- large-text: Settings: 16 seen, 14 walked, 2 left
 - large-text: Settings › Other ways to sync: 3 seen, 2 walked, 1 left
 - large-text: Settings › Other ways to sync › Sync with another device, Off: 2 seen, 1 walked, 1 left
 - large-text: Settings › Other ways to sync › Sync through a folder, Off: 3 seen, 2 walked, 1 left
@@ -372,12 +302,15 @@ Every page walked (20): rows seen, walked, left on purpose:
 - large-text: Settings › Permissions: 5 seen, 4 walked, 1 left
 - large-text: Settings › Make it yours: 19 seen, 8 walked, 11 left
 - large-text: Settings › Language and region: 12 seen, 2 walked, 10 left
-- large-text: Settings › Backups: 15 seen, 5 walked, 10 left
-- large-text: Settings › Recycle bin: 3 seen, 1 walked, 2 left
-- large-text: Settings › Blocking and scams: 8 seen, 7 walked, 1 left
-- large-text: Settings › Blocking and scams › Blocked numbers: 1 seen, 0 walked, 1 left
-- large-text: Settings › Blocking and scams › Blocked words: 2 seen, 1 walked, 1 left
-- large-text: Settings › Notifications: 4 seen, 3 walked, 1 left
-- large-text: Settings › Notifications › Sounds for people and groups: 1 seen, 0 walked, 1 left
-- large-text: Settings › Notifications › Muted conversations: 1 seen, 0 walked, 1 left
-- large-text: Settings › Format: 12 seen, 2 walked, 10 left
+- large-text: Settings › Plenty Connect: 2 seen, 1 walked, 1 left
+- large-text: Settings › Your data: 6 seen, 4 walked, 2 left
+- large-text: Settings › Your data › Transfer between devices: 6 seen, 4 walked, 2 left
+- large-text: Settings › Tabs: 4 seen, 3 walked, 1 left
+- large-text: Settings › Contacts: 16 seen, 15 walked, 1 left
+- large-text: Settings › Contacts › Emergency contacts: 2 seen, 1 walked, 1 left
+- large-text: Settings › Contacts › People to check in on: 1 seen, 0 walked, 1 left
+- large-text: Settings › Contacts › Find duplicates: 1 seen, 0 walked, 1 left
+- large-text: Settings › Accessibility: 16 seen, 15 walked, 1 left
+- large-text: Settings › Privacy and security: 19 seen, 2 walked, 17 left
+- large-text: Settings › Help: 10 seen, 8 walked, 2 left
+- large-text: Settings › About: 8 seen, 5 walked, 3 left
