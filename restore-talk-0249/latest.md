@@ -1,10 +1,10 @@
 # restore-talk-0249: success
 
-- commit: 7d44ee88605f99aeb8ea3d40c9e81e30c97153e7
+- commit: e253f6ee23da5eaa67c707b710f7d1c6d15cdb2d
 - ref: talk-0249
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51856248137
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51867538825
 - pictures: in the run's downloads (14 days)
-- time: 2026-12-25T22:26:40Z
+- time: 2026-12-26T00:11:22Z
 
 ## Errors
 ```
@@ -101,7 +101,7 @@ There are no .so files available to package in the APK for arm64-v8a.
 > Task :shell:syncDebugLibJars
 > Task :shell:bundleDebugAar
 > Task :shell:assembleDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798237319142.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798243597269.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/plenty-talk/plenty-talk/android/build/reports/problems/problems-report.html
 
