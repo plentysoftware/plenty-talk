@@ -28,7 +28,7 @@ Bundle 2 of the work plan after the redesign. Step 1 is everything Core 0.34.7's
 - **Sideways strips:** quick replies scroll sideways; long texts elide at large text (never a message bubble).
 - Not relevant to Talk: `plenty-clip` (Talk has no scrolling popup of its own; its dialogs are Core's `Dialog`).
 
-Step 2, onto Core 0.34.8 (`7a42066`, core-0348; first on `d605f0d`, then `8bcef8e`), the new look: Core's "What each app must do" for 0.34.8, and the first of the handover's pages.
+Step 2, onto Core 0.34.8 (`c192a27`, core-0348; first on `d605f0d`, then `8bcef8e` and `7a42066`), the new look: Core's "What each app must do" for 0.34.8, and the first of the handover's pages.
 - **Allow screenshot once:** the notice's answer with `once` calls `plenty_shell::files::screenshot_once` with the app's name and changes nothing else. Talk's own guard against a second notice is gone (Core 0.34.8 gives a replaced dialog its safe choice).
 - **The QR code's logo:** `set_qr_logo` with each face's own launcher picture (`crates/app/ui/logos/`) at start.
 - **Lines and corners:** Talk's own row lines and the two-column line are `PlentyTheme.line`; bubbles `bubble-corner`; Talk's own cards already used `card-corner`.
@@ -38,7 +38,7 @@ Step 2, onto Core 0.34.8 (`7a42066`, core-0348; first on `d605f0d`, then `8bcef8
 - **Empty tabs:** Core's `EmptyScreen` with its icon (call, message, person).
 - **Call details** (page 72): the calls are Core's `HistoryList`, grouped by day, with the direction icon on its tile, missed in red, the note and how long; a tap still adds or changes the note. The header card with its shortcuts was already Core's.
 - **Never a word alone on a line** (Screens on `d605f0d`, large text): Talk's own dialog titles and yes buttons, first open's buttons and the list header's button go through `plenty_ui::words::no_lone_word`. JoinStart's and the PIN pad's were Core's, fixed in Core `8bcef8e`. Three lines whose last two words run past `no_lone_word`'s 20 letters are reworded: "Emergency information on your phone", "Nothing archived yet", "Open emergency info".
-- **App lock's Lock again after** (Carry 85, found on Connect): Talk's `android_main` passed only Resume on, so the lock only came at a cold start. Core `a02c1f9` now does it for every app (`Phone::kept` and `lock_glue!` follow Android's Stop and Start); Talk needs no code of its own. Its LockScreen is still never drawn over the call screen (`screen != 7`), so a call coming in after a long time away is answered first and the lock shows after.
+- **App lock's Lock again after** (Carry 85, found on Connect): Talk's `android_main` passed only Resume on, so the lock only came at a cold start. Core `c192a27` now does it for every app (`PlentyAway` on the Application's activity callbacks) (`Phone::kept` and `lock_glue!` follow Android's Stop and Start); Talk needs no code of its own. Its LockScreen is still never drawn over the call screen (`screen != 7`), so a call coming in after a long time away is answered first and the lock shows after.
 - **Going online:** `shared::Ctx`'s new `joined` comes from the phone's joined state (Core 0.34.8 item 8).
 - **Left as they are, with the reason:** the conversation stays Talk's own bubbles (already on `bubble-corner` and `DayPill`): Core's `Bubble` and `TimelineList` have no pictures and no reactions, so moving onto them would lose features. Calls stays one row per person with their picture (the handover's Recents); `HistoryList` is for one number's calls, so it's used on call details.
 
