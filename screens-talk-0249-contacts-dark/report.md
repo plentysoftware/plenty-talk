@@ -3,40 +3,8 @@
 ## Problems
 
 - shard 1 of 2 didn't finish (no exit.txt: its job was stopped or its emulator never started)
-- dark: dark: Settings › Your data › Transfer between devices › Send to a device nearby (over the page): Send to a device nearby: its last line is one word alone ('nearby'); keep the last two words together (plenty_ui::words::no_lone_word) or reword it (picture 014.png) (shard 1)
 - shard 2 of 2 didn't finish (no exit.txt: its job was stopped or its emulator never started)
 - dark: dark: Settings › Contacts › Emergency contacts: Your phone's emergency information: its last line is one word alone ('information'); keep the last two words together (plenty_ui::words::no_lone_word) or reword it (picture 025.png) (shard 2)
-- dark: dark: Settings › Contacts › Birthdays in Plenty Calendar (over the page): Birthdays in Plenty Calendar: its last line is one word alone ('Calendar'); keep the last two words together (plenty_ui::words::no_lone_word) or reword it (picture 028.png) (shard 2)
-- dark: dark: Settings › Contacts › Birthdays in Plenty Calendar (over the page): Get Plenty Calendar: its last line is one word alone ('Calendar'); keep the last two words together (plenty_ui::words::no_lone_word) or reword it (picture 029.png) (shard 2)
-
-# Shard 1 of 2
-## dark
-
-- `001.png` dark: first open 1
-- `002.png` dark: first open 2
-- `003.png` dark: Join Plenty Connect
-- `004.png` dark: Join Plenty Connect › why the camera
-  - (Android asked for the camera: Don't allow)
-- `005.png` dark: Join Plenty Connect, the camera refused or none
-  - Join Plenty Connect: Scan and Paste together; backed out to Plenty Connect
-- `006.png` dark: main screen
-- `007.png` dark: Settings
-  - (shard 1 of 2: walks Plenty Connect, Your data, Backups, Recycle bin, Accounts, Accessibility, Format, Privacy and security, Help of Settings' 18 rows)
-- `008.png` dark: Settings › Plenty Connect
-  - Plenty Connect: opened Plenty Connect
-- `009.png` dark: Settings › Plenty Connect › Join Plenty Connect
-  - Join Plenty Connect: opened Join Plenty Connect (walked on its own above), then back
-- `010.png` dark: Settings › Your data
-  - Your data: opened Your data
-- `011.png` dark: Settings › Your data › Choose what to export (over the page)
-  - Choose what to export: changed the page
-  - Choose what to import: opened another app or Android's own screen
-- `012.png` dark: Settings › Your data › Transfer between devices
-  - Transfer between devices: opened Move your data
-  - Save to a folder: opened another app or Android's own screen
-  - Share: opened another app or Android's own screen
-- `013.png` dark: Settings › Your data › Transfer between devices › Send to a device nearby (over the page)
-  - PROBLEM: dark: dark: Settings › Your data › Transfer between devices › Send to a device nearby (over the page): Send to a device nearby: its last line is one word alone ('nearby'); keep the last two words together (plenty_ui::words::no_lone_word) or reword it (picture 014.png)
 
 # Shard 2 of 2
 ## dark
@@ -87,13 +55,6 @@
   - Show numbers in the list: switched, then back
 - `024.png` dark: Settings › Contacts › Emergency contacts
   - PROBLEM: dark: dark: Settings › Contacts › Emergency contacts: Your phone's emergency information: its last line is one word alone ('information'); keep the last two words together (plenty_ui::words::no_lone_word) or reword it (picture 025.png)
-  - Emergency contacts: opened Emergency contacts
-  - Your phone's emergency information: opened another app or Android's own screen
-- `026.png` dark: Settings › Contacts › People to check in on
-  - People to check in on: opened People to check in on
-- `027.png` dark: Settings › Contacts › Birthdays in Plenty Calendar (over the page)
-  - PROBLEM: dark: dark: Settings › Contacts › Birthdays in Plenty Calendar (over the page): Birthdays in Plenty Calendar: its last line is one word alone ('Calendar'); keep the last two words together (plenty_ui::words::no_lone_word) or reword it (picture 028.png)
-  - PROBLEM: dark: dark: Settings › Contacts › Birthdays in Plenty Calendar (over the page): Get Plenty Calendar: its last line is one word alone ('Calendar'); keep the last two words together (plenty_ui::words::no_lone_word) or reword it (picture 029.png)
 
 # Coverage
 
