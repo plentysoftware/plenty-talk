@@ -1,18 +1,51 @@
-# household-talk-0250: success
+# household-talk-0250: failure
 
-- commit: 28161ea632cd17a89675063b0811252448dd2c3c
+- commit: ed478d17e0a4eef927e2b3d0c0f568bbb8619a94
 - ref: talk-0250
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51984680054
-- time: 2026-12-26T19:26:25Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/52009673263
+- time: 2026-12-26T22:53:41Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
-walk: normal: Settings › Tabs › Show the Messages tab
-walk: normal: Settings › Tabs › Show the Contacts tab
-walk: normal: Settings › Tabs › Open on, The tab used last
+walk: normal: Settings › Accessibility › Bold text. Heavier letters everywhere, easier to read.
+walk: normal: Settings › Accessibility › Bold text
+walk: normal: Settings › Accessibility › High contrast
+walk: normal: Settings › Accessibility › Easier reading spacing. More space between letters and lines. Can help with dyslexia.
+walk: normal: Settings › Accessibility › Easier reading spacing
+walk: normal: Settings › Accessibility › Show ticks on switches
+walk: normal: Settings › Accessibility › Bigger buttons. Every button, tab and row at least finger-sized.
+walk: normal: Settings › Accessibility › Bigger buttons
+walk: normal: Settings › Accessibility › No swiping. Nothing happens by swiping; use the buttons instead.
+walk: normal: Settings › Accessibility › No swiping
+walk: normal: Settings › Accessibility › Less motion
+walk: normal: Settings › Accessibility › Messages stay longer. Short messages at the bottom of the screen stay longer.
+walk: normal: Settings › Accessibility › Messages stay longer
+walk: normal: Settings › Accessibility › Phone's accessibility settings
+walk: normal: Settings › Format
+walk: normal: Settings › Format › Date format, Region default: 26/12/2026
+walk: normal: Settings › Format › Time format, Region default: 12-hour
+walk: normal: Settings › Help
+walk: normal: Settings › Help › How do I make Talk my phone and texting app?
+walk: normal: Settings › Help › Where are my calls, texts and contacts?
+walk: normal: Settings › Help › How does the scam check work?
+walk: normal: Settings › Help › Why can't I play my voicemail here?
+walk: normal: Settings › Help › More help on the web
+walk: normal: Settings › Help › Is it really free? What's the catch?
+walk: normal: Settings › Help › Do I need a server or an account?
+walk: normal: Settings › Help › How do I keep my things safe?
+walk: normal: Settings › Help › How do I get updates?
+walk: normal: Settings › About
+walk: normal: Settings › About › App version, 0.25.0
+walk: normal: Settings › About › Core version, 0.34.9
+walk: normal: Settings › About › Made by, Plenty Software
+walk: normal: Settings › About › What's new
+walk: normal: Settings › About › Privacy
+looks at the screen: 1116; shard 4 of 5 walked 6 of the 22 top-level Settings rows it saw
+65 screenshots, 0 problems: out/report.md
+screenshots allowed (shared_prefs/Prefs.xml)
 walk: normal: Settings › Messages
 walk: normal: Settings › Messages › Show character count
 walk: normal: Settings › Messages › Use simple characters
@@ -57,6 +90,9 @@ walk: normal: Settings › Accessibility › Less motion
 walk: normal: Settings › Accessibility › Messages stay longer. Short messages at the bottom of the screen stay longer.
 walk: normal: Settings › Accessibility › Messages stay longer
 walk: normal: Settings › Accessibility › Phone's accessibility settings
+walk: normal: Settings › Format
+walk: normal: Settings › Format › Date format, Region default: 26/12/2026
+walk: normal: Settings › Format › Time format, Region default: 12-hour
 walk: normal: Settings › Help
 walk: normal: Settings › Help › How do I make Talk my phone and texting app?
 walk: normal: Settings › Help › Where are my calls, texts and contacts?
@@ -73,61 +109,25 @@ walk: normal: Settings › About › Core version, 0.34.9
 walk: normal: Settings › About › Made by, Plenty Software
 walk: normal: Settings › About › What's new
 walk: normal: Settings › About › Privacy
-looks at the screen: 1253; shard 3 of 4 walked 7 of the 22 top-level Settings rows it saw
-72 screenshots, 0 problems: out-reinstall/report.md
-=== shard 4 of 4
+looks at the screen: 1117; shard 4 of 5 walked 6 of the 22 top-level Settings rows it saw
+65 screenshots, 0 problems: out-reinstall/report.md
+=== shard 5 of 5
 screenshots allowed (shared_prefs/Prefs.xml)
 walk: normal: Settings › Recycle bin
 walk: normal: Settings › Recycle bin › More options
 walk: normal: Settings › Recycle bin › Use the recycle bin
-walk: normal: Settings › Contacts
-walk: normal: Settings › Contacts › Tapping a contact, Opens their page
-walk: normal: Settings › Contacts › Use nickname first
-walk: normal: Settings › Contacts › Name to show, First name
-walk: normal: Settings › Contacts › Import contacts from a file
-walk: normal: Settings › Contacts › Merge duplicate contacts
-walk: normal: Settings › Contacts › Show private contacts
-walk: normal: Settings › Contacts › Start names with surname
-walk: normal: Settings › Contacts › Format phone numbers
-walk: normal: Settings › Contacts › Only contacts with numbers
-walk: normal: Settings › Contacts › Show contact photos
-walk: normal: Settings › Contacts › Show numbers in the list
-walk: normal: Settings › Contacts › Emergency contacts
-walk: normal: Settings › Contacts › Emergency contacts › Emergency information on your phone
-walk: normal: Settings › Contacts › People to check in on
-walk: normal: Settings › Contacts › Birthdays in Plenty Calendar
-walk: normal: Settings › Contacts › Find duplicates
-walk: normal: Settings › Privacy and security
-walk: normal: Settings › Privacy and security › App lock, Off
-walk: normal: Settings › Privacy and security › Hide from screenshots
-walk: normal: Settings › Plenty Software
-looks at the screen: 707; shard 4 of 4 walked 4 of the 22 top-level Settings rows it saw
-28 screenshots, 0 problems: out/report.md
+walk: normal: Settings › Language and region
+walk: normal: Settings › Language and region › Language, English
+walk: normal: Settings › Language and region › Region, As the phone: Australia
+looks at the screen: 362; shard 5 of 5 walked 2 of the 22 top-level Settings rows it saw
+13 screenshots, 0 problems: out/report.md
 screenshots allowed (shared_prefs/Prefs.xml)
 walk: normal: Settings › Recycle bin
 walk: normal: Settings › Recycle bin › More options
 walk: normal: Settings › Recycle bin › Use the recycle bin
-walk: normal: Settings › Contacts
-walk: normal: Settings › Contacts › Tapping a contact, Opens their page
-walk: normal: Settings › Contacts › Use nickname first
-walk: normal: Settings › Contacts › Name to show, First name
-walk: normal: Settings › Contacts › Import contacts from a file
-walk: normal: Settings › Contacts › Merge duplicate contacts
-walk: normal: Settings › Contacts › Show private contacts
-walk: normal: Settings › Contacts › Start names with surname
-walk: normal: Settings › Contacts › Format phone numbers
-walk: normal: Settings › Contacts › Only contacts with numbers
-walk: normal: Settings › Contacts › Show contact photos
-walk: normal: Settings › Contacts › Show numbers in the list
-walk: normal: Settings › Contacts › Emergency contacts
-walk: normal: Settings › Contacts › Emergency contacts › Emergency information on your phone
-walk: normal: Settings › Contacts › People to check in on
-walk: normal: Settings › Contacts › Birthdays in Plenty Calendar
-walk: normal: Settings › Contacts › Find duplicates
-walk: normal: Settings › Privacy and security
-walk: normal: Settings › Privacy and security › App lock, Off
-walk: normal: Settings › Privacy and security › Hide from screenshots
-walk: normal: Settings › Plenty Software
-looks at the screen: 709; shard 4 of 4 walked 4 of the 22 top-level Settings rows it saw
-28 screenshots, 0 problems: out-reinstall/report.md
+walk: normal: Settings › Language and region
+walk: normal: Settings › Language and region › Language, English
+walk: normal: Settings › Language and region › Region, As the phone: Australia
+looks at the screen: 366; shard 5 of 5 walked 2 of the 22 top-level Settings rows it saw
+13 screenshots, 0 problems: out-reinstall/report.md
 ```
