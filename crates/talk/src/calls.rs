@@ -2,6 +2,8 @@
 //! `groupSubsequentCalls`, on by default), and Needs you (`NeedsYou.build`: missed calls in the last two days not
 //! returned since, newest call per number, and unread texts, newest first, three shown).
 
+use std::collections::HashSet;
+
 use crate::numbers;
 use crate::records::call_type;
 
@@ -121,25 +123,33 @@ pub const MAX: usize = 3;
 /// the wrong person, hung up at once, left the older missed call from them showing).
 pub fn needs_you(lines: &[Group], texts: &[TextRow], now: i64) -> Vec<Need> {
     let mut out: Vec<Need> = Vec::new();
-    let mut seen: Vec<String> = Vec::new();
+    // each number once, by its last nine digits (`numbers::same`), or as written when it has none: a set, so 2,000
+    // calls take a moment, not half a second (0.25.0's Screens timing: Calls took 412 ms to show, 5 ms before)
+    let mut seen: HashSet<String> = HashSet::new();
     let mut sorted: Vec<&Group> = lines.iter().collect();
     sorted.sort_by_key(|g| std::cmp::Reverse(g.first().map(|c| c.start).unwrap_or(0)));
     for g in sorted {
         let Some(c) = g.first() else {
             continue;
         };
+        // newest first: once a call is older than the window, no older one can be in Needs you
+        if now - c.start >= WINDOW {
+            break;
+        }
         // the newest call with this number decides, saved or not
-        if seen
-            .iter()
-            .any(|n| *n == c.number || numbers::same(n, &c.number))
-        {
+        let digits = numbers::digits(&c.number);
+        let key = if digits.is_empty() {
+            format!("as written:{}", c.number)
+        } else {
+            digits
+        };
+        if !seen.insert(key) {
             continue;
         }
-        seen.push(c.number.clone());
         if c.unknown {
             continue;
         }
-        if c.kind == call_type::MISSED && now - c.start < WINDOW {
+        if c.kind == call_type::MISSED {
             let n = g
                 .calls
                 .iter()
@@ -289,5 +299,28 @@ mod tests {
         // and a missed call after it still needs you
         let later = r("3", "0400 111 222", "Sam", call_type::MISSED, now - 500, 9);
         assert_eq!(needs(&[later, out("2", "0400 111 222", 1000), missed]), 1);
+    }
+
+    #[test]
+    fn needs_you_over_thousands_of_calls_is_quick() {
+        let now = 10 * 24 * 3600 * 1000;
+        // 3,000 different numbers called in the last day, then a missed call from the first
+        let mut calls: Vec<Row> = (0..3000)
+            .map(|i| {
+                let number = format!("0491 {i:06}");
+                let at = now - 1000 - i;
+                r(&i.to_string(), &number, "Sam", call_type::OUTGOING, at, 9)
+            })
+            .collect();
+        calls.push(r("m", "0491 000000", "Sam", call_type::MISSED, now - 5000, 9));
+        let lines = group(&calls, false);
+        let started = std::time::Instant::now();
+        // the outgoing call since takes the missed call away
+        assert!(needs_you(&lines, &[], now).is_empty());
+        assert!(started.elapsed() < std::time::Duration::from_secs(1));
+        // a missed call outside the two days is never there
+        let gone = now - WINDOW - 1;
+        let old = r("o", "0491 570 006", "Sam", call_type::MISSED, gone, 7);
+        assert!(needs_you(&group(&[old], false), &[], now).is_empty());
     }
 }

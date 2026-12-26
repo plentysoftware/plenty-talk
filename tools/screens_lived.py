@@ -298,10 +298,16 @@ def big_bin(act, how):
     shell(f"am start -n {act} --es plenty_open bin")
     time.sleep(3)
     if how == "select":
-        root = dump()
-        first = next((n for n in root.iter("node") if any("Made-up call" in w for w in said(n))), None) \
-            if root is not None else None
-        b = bounds(first) if first is not None else None
+        # the bin page fills from the store a moment after it opens (slower on the emulator): wait for a row
+        b = None
+        end = time.time() + 30
+        while not b and time.time() < end:
+            root = dump()
+            first = next((n for n in root.iter("node") if any("Made-up call" in w for w in said(n))), None) \
+                if root is not None else None
+            b = bounds(first) if first is not None else None
+            if not b:
+                time.sleep(2)
         if not b:
             problem("bin (select): no made-up thing on the bin page")
             return
