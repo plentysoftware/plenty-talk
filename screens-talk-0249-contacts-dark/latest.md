@@ -1,51 +1,16 @@
-# screens-talk-0249-contacts-dark: failure
+# screens-talk-0249-contacts-dark: success
 
-- commit: 7d44ee88605f99aeb8ea3d40c9e81e30c97153e7
+- commit: e253f6ee23da5eaa67c707b710f7d1c6d15cdb2d
 - ref: talk-0249
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51856348569
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51867629981
 - pictures: in the run's downloads (14 days)
-- time: 2026-12-26T00:02:34Z
+- time: 2026-12-26T01:54:45Z
 
 ## Errors
 ```
-PROBLEM: dark: dark: Settings › Contacts › Emergency contacts: Your phone's emergency information: its last line is one word alone ('information'); keep the last two words together (plenty_ui::words::no_lone_word) or reword it (picture 025.png)
-walk: dark: Settings › Contacts › Emergency contacts › Your phone's emergency information
-walk: dark: Settings › Contacts › People to check in on
-walk: dark: Settings › Contacts › Birthdays in Plenty Calendar
-walk: dark: Settings › Contacts › Find duplicates
 ```
 ## End of the log
 ```
-
-> Task :app:packagePhoneDebug
-There are no .so files available to package in the APK for armeabi-v7a.
-There are no .so files available to package in the APK for arm64-v8a.
-
-> Task :app:createPhoneDebugApkListingFileRedirect
-> Task :app:assemblePhoneDebug
-> Task :app:preTalkDebugBuild UP-TO-DATE
-> Task :app:mergeTalkDebugNativeDebugMetadata NO-SOURCE
-> Task :app:generateTalkDebugResValues
-> Task :app:generateTalkDebugResources
-> Task :app:packageTalkDebugResources
-> Task :app:processTalkDebugNavigationResources
-> Task :app:parseTalkDebugLocalResources
-> Task :app:generateTalkDebugRFile
-> Task :app:compileTalkDebugKotlin NO-SOURCE
-> Task :app:javaPreCompileTalkDebug
-> Task :app:compileTalkDebugJavaWithJavac
-> Task :app:generateTalkDebugAssets UP-TO-DATE
-> Task :app:mergeTalkDebugAssets
-> Task :app:compressTalkDebugAssets
-> Task :app:generateTalkDebugGlobalSynthetics
-> Task :app:checkTalkDebugDuplicateClasses
-> Task :app:desugarTalkDebugFileDependencies
-> Task :app:mergeExtDexTalkDebug
-> Task :app:mergeLibDexTalkDebug
-> Task :app:checkTalkDebugAarMetadata
-> Task :app:mapTalkDebugSourceSetPaths
-> Task :app:compileTalkDebugNavigationResources
-> Task :app:mergeTalkDebugResources
 > Task :app:createTalkDebugCompatibleScreenManifests
 > Task :app:extractDeepLinksTalkDebug
 
@@ -98,7 +63,7 @@ There are no .so files available to package in the APK for arm64-v8a.
 > Task :shell:syncDebugLibJars
 > Task :shell:bundleDebugAar
 > Task :shell:assembleDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798237340449.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798243675127.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/plenty-talk/plenty-talk/android/build/reports/problems/problems-report.html
 
@@ -108,7 +73,7 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 48s
+BUILD SUCCESSFUL in 46s
 172 actionable tasks: 172 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
 screenshots allowed (shared_prefs/Prefs.xml)
@@ -131,9 +96,39 @@ walk: dark: Settings › Contacts › Only contacts with numbers
 walk: dark: Settings › Contacts › Show contact photos
 walk: dark: Settings › Contacts › Show numbers in the list
 walk: dark: Settings › Contacts › Emergency contacts
-PROBLEM: dark: dark: Settings › Contacts › Emergency contacts: Your phone's emergency information: its last line is one word alone ('information'); keep the last two words together (plenty_ui::words::no_lone_word) or reword it (picture 025.png)
-walk: dark: Settings › Contacts › Emergency contacts › Your phone's emergency information
+walk: dark: Settings › Contacts › Emergency contacts › Emergency information on your phone
 walk: dark: Settings › Contacts › People to check in on
 walk: dark: Settings › Contacts › Birthdays in Plenty Calendar
 walk: dark: Settings › Contacts › Find duplicates
+walk: dark: Settings › Blocking and scams
+walk: dark: Settings › Blocking and scams › Blocked numbers
+walk: dark: Settings › Blocking and scams › Import blocked numbers
+walk: dark: Settings › Blocking and scams › Block numbers not in contacts
+walk: dark: Settings › Blocking and scams › Block hidden numbers
+walk: dark: Settings › Notifications
+walk: dark: Settings › Notifications › Notification settings
+walk: dark: Settings › Permissions
+walk: dark: Settings › Permissions › Contacts, Not allowed
+walk: dark: Settings › Permissions › Notifications, Allowed
+walk: dark: Settings › Permissions › App permissions
+walk: dark: Settings › Make it yours
+walk: dark: Settings › Make it yours › Theme, True black
+walk: dark: Settings › Make it yours › App colour
+walk: dark: Settings › Make it yours › Accent
+walk: dark: Settings › Make it yours › Same colours in every Plenty app
+walk: dark: Settings › Make it yours › Style, Plenty
+walk: dark: Settings › Make it yours › Corners, Round
+walk: dark: Settings › Make it yours › Spacing, Normal
+walk: dark: Settings › Language and region
+walk: dark: Settings › Language and region › Language, English
+walk: dark: Settings › Language and region › Region, As the phone: Australia
+walk: dark: Settings › About
+walk: dark: Settings › About › App version, 0.24.9
+walk: dark: Settings › About › Core version, 0.34.8
+walk: dark: Settings › About › Made by, Plenty Software
+walk: dark: Settings › About › What's new
+walk: dark: Settings › About › Privacy
+walk: dark: Settings › Plenty Software
+looks at the screen: 1187; shard 2 of 2 walked 9 of the 18 top-level Settings rows it saw
+47 screenshots, 0 problems: out/report.md
 ```
