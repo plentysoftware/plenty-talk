@@ -1,22 +1,16 @@
-# screens-talk-0249-phone-dark: failure
+# screens-talk-0249-phone-dark: success
 
-- commit: 7d44ee88605f99aeb8ea3d40c9e81e30c97153e7
+- commit: e253f6ee23da5eaa67c707b710f7d1c6d15cdb2d
 - ref: talk-0249
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51856348569
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51867629981
 - pictures: in the run's downloads (14 days)
-- time: 2026-12-26T00:00:27Z
+- time: 2026-12-26T01:53:06Z
 
 ## Errors
 ```
-PROBLEM: dark: dark: Settings › Contacts › Emergency contacts: Your phone's emergency information: its last line is one word alone ('information'); keep the last two words together (plenty_ui::words::no_lone_word) or reword it (picture 052.png)
-walk: dark: Settings › Contacts › Emergency contacts › Your phone's emergency information
-walk: dark: Settings › Contacts › People to check in on
-walk: dark: Settings › Contacts › Birthdays in Plenty Calendar
-walk: dark: Settings › Contacts › Find duplicates
 ```
 ## End of the log
 ```
-
 > Task :app:validateSigningTalkDebug
 > Task :app:writeTalkDebugAppMetadata
 > Task :app:writeTalkDebugSigningConfigVersions
@@ -41,7 +35,7 @@ There are no .so files available to package in the APK for arm64-v8a.
 > Task :shell:syncDebugLibJars
 > Task :shell:bundleDebugAar
 > Task :shell:assembleDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798237340449.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798243675127.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/plenty-talk/plenty-talk/android/build/reports/problems/problems-report.html
 
@@ -51,7 +45,7 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 48s
+BUILD SUCCESSFUL in 46s
 172 actionable tasks: 172 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
 screenshots allowed (shared_prefs/Prefs.xml)
@@ -101,8 +95,7 @@ walk: dark: Settings › Contacts › Only contacts with numbers
 walk: dark: Settings › Contacts › Show contact photos
 walk: dark: Settings › Contacts › Show numbers in the list
 walk: dark: Settings › Contacts › Emergency contacts
-PROBLEM: dark: dark: Settings › Contacts › Emergency contacts: Your phone's emergency information: its last line is one word alone ('information'); keep the last two words together (plenty_ui::words::no_lone_word) or reword it (picture 052.png)
-walk: dark: Settings › Contacts › Emergency contacts › Your phone's emergency information
+walk: dark: Settings › Contacts › Emergency contacts › Emergency information on your phone
 walk: dark: Settings › Contacts › People to check in on
 walk: dark: Settings › Contacts › Birthdays in Plenty Calendar
 walk: dark: Settings › Contacts › Find duplicates
@@ -136,4 +129,6 @@ walk: dark: Settings › Help › Do I need a server or an account?
 walk: dark: Settings › Help › How do I keep my things safe?
 walk: dark: Settings › Help › How do I get updates?
 walk: dark: Settings › Plenty Software
+looks at the screen: 1543; shard 2 of 2 walked 11 of the 21 top-level Settings rows it saw
+82 screenshots, 0 problems: out/report.md
 ```
