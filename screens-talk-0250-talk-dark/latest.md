@@ -1,10 +1,10 @@
 # screens-talk-0250-talk-dark: success
 
-- commit: 4d521c500b135e8dcbb40ba90b34c0a3776cd9f1
+- commit: 28161ea632cd17a89675063b0811252448dd2c3c
 - ref: talk-0250
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51963537182
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51984675734
 - pictures: in the run's downloads (14 days)
-- time: 2026-12-26T17:18:52Z
+- time: 2026-12-26T19:59:16Z
 
 ## Errors
 ```
@@ -19,7 +19,7 @@
 > Task :shell:syncDebugLibJars
 > Task :shell:bundleDebugAar
 > Task :shell:assembleDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798298564737.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798307518182.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/plenty-talk/plenty-talk/android/build/reports/problems/problems-report.html
 
@@ -29,7 +29,7 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 35s
+BUILD SUCCESSFUL in 48s
 172 actionable tasks: 172 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
 screenshots allowed (shared_prefs/Prefs.xml)
@@ -129,6 +129,6 @@ walk: dark: Settings › About › Made by, Plenty Software
 walk: dark: Settings › About › What's new
 walk: dark: Settings › About › Privacy
 walk: dark: Settings › Plenty Software
-looks at the screen: 1773; shard 2 of 2 walked 11 of the 22 top-level Settings rows it saw
+looks at the screen: 1771; shard 2 of 2 walked 11 of the 22 top-level Settings rows it saw
 93 screenshots, 0 problems: out/report.md
 ```
