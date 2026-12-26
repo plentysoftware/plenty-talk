@@ -1,35 +1,16 @@
-# screens-talk-0250-talk-tablet: failure
+# screens-talk-0250-talk-tablet: success
 
-- commit: 28161ea632cd17a89675063b0811252448dd2c3c
+- commit: ed478d17e0a4eef927e2b3d0c0f568bbb8619a94
 - ref: talk-0250
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51984675734
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/52009669973
 - pictures: in the run's downloads (14 days)
-- time: 2026-12-26T19:59:08Z
+- time: 2026-12-26T23:02:16Z
 
 ## Errors
 ```
-PROBLEM: tablet: Settings › Permissions › Texts, Not allowed: opened another app or Android's own screen, and the app came back on nothing, not Permissions (picture 079.png)
-PROBLEM: tablet: Settings › Permissions › Texts, Not allowed: the app couldn't be brought back to Settings › Permissions to carry on (picture 082.png)
-PROBLEM: tablet: Settings › Permissions: the walk lost its place: it was on , not Settings (picture 083.png)
-PROBLEM: tablet: Settings › Permissions: the app couldn't be brought back to Settings to carry on (picture 086.png)
-PROBLEM: tablet: the walk didn't come back to Settings (it ended on another app) (picture 087.png)
-PROBLEM: tablet: Settings › Make it yours: seen, never walked (picture 092.png)
-PROBLEM: tablet: Settings › Permissions › Notifications, Allowed: seen, never walked (picture 093.png)
-PROBLEM: tablet: Settings › Permissions › Nearby devices, Not allowed: seen, never walked (picture 094.png)
-PROBLEM: tablet: Settings › Permissions › App permissions: seen, never walked (picture 095.png)
-looks at the screen: 1343; shard 2 of 2 walked 7 of the 14 top-level Settings rows it saw
-95 screenshots, 9 problems: out/report.md
-Every problem found (9, each printed as PROBLEM when found):
-  1. tablet: Settings › Permissions › Texts, Not allowed: opened another app or Android's own screen, and the app came back on nothing, not Permissions (picture 079.png)
-  2. tablet: Settings › Permissions › Texts, Not allowed: the app couldn't be brought back to Settings › Permissions to carry on (picture 082.png)
-  3. tablet: Settings › Permissions: the walk lost its place: it was on , not Settings (picture 083.png)
-  4. tablet: Settings › Permissions: the app couldn't be brought back to Settings to carry on (picture 086.png)
 ```
 ## End of the log
 ```
-> Task :shell:copyDebugJniLibsProjectAndLocalJars
-> Task :shell:extractDebugAnnotations
-> Task :shell:extractDeepLinksForAarDebug
 > Task :shell:mergeDebugGeneratedProguardFiles
 > Task :shell:mergeDebugConsumerProguardFiles
 > Task :shell:prepareDebugArtProfile
@@ -38,7 +19,7 @@ Every problem found (9, each printed as PROBLEM when found):
 > Task :shell:syncDebugLibJars
 > Task :shell:bundleDebugAar
 > Task :shell:assembleDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798307518182.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798319983763.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/plenty-talk/plenty-talk/android/build/reports/problems/problems-report.html
 
@@ -48,7 +29,7 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 48s
+BUILD SUCCESSFUL in 37s
 172 actionable tasks: 172 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
 screenshots allowed (shared_prefs/Prefs.xml)
@@ -126,25 +107,28 @@ walk: tablet: Settings › Permissions
 walk: tablet: Settings › Permissions › Contacts, Not allowed
 walk: tablet: Settings › Permissions › Phone, Not allowed
 walk: tablet: Settings › Permissions › Texts, Not allowed
-PROBLEM: tablet: Settings › Permissions › Texts, Not allowed: opened another app or Android's own screen, and the app came back on nothing, not Permissions (picture 079.png)
-PROBLEM: tablet: Settings › Permissions › Texts, Not allowed: the app couldn't be brought back to Settings › Permissions to carry on (picture 082.png)
-PROBLEM: tablet: Settings › Permissions: the walk lost its place: it was on , not Settings (picture 083.png)
-PROBLEM: tablet: Settings › Permissions: the app couldn't be brought back to Settings to carry on (picture 086.png)
-PROBLEM: tablet: the walk didn't come back to Settings (it ended on another app) (picture 087.png)
-PROBLEM: tablet: Settings › Make it yours: seen, never walked (picture 092.png)
-PROBLEM: tablet: Settings › Permissions › Notifications, Allowed: seen, never walked (picture 093.png)
-PROBLEM: tablet: Settings › Permissions › Nearby devices, Not allowed: seen, never walked (picture 094.png)
-PROBLEM: tablet: Settings › Permissions › App permissions: seen, never walked (picture 095.png)
-looks at the screen: 1343; shard 2 of 2 walked 7 of the 14 top-level Settings rows it saw
-95 screenshots, 9 problems: out/report.md
-Every problem found (9, each printed as PROBLEM when found):
-  1. tablet: Settings › Permissions › Texts, Not allowed: opened another app or Android's own screen, and the app came back on nothing, not Permissions (picture 079.png)
-  2. tablet: Settings › Permissions › Texts, Not allowed: the app couldn't be brought back to Settings › Permissions to carry on (picture 082.png)
-  3. tablet: Settings › Permissions: the walk lost its place: it was on , not Settings (picture 083.png)
-  4. tablet: Settings › Permissions: the app couldn't be brought back to Settings to carry on (picture 086.png)
-  5. tablet: the walk didn't come back to Settings (it ended on another app) (picture 087.png)
-  6. tablet: Settings › Make it yours: seen, never walked (picture 092.png)
-  7. tablet: Settings › Permissions › Notifications, Allowed: seen, never walked (picture 093.png)
-  8. tablet: Settings › Permissions › Nearby devices, Not allowed: seen, never walked (picture 094.png)
-  9. tablet: Settings › Permissions › App permissions: seen, never walked (picture 095.png)
+walk: tablet: Settings › Permissions › Notifications, Allowed
+walk: tablet: Settings › Permissions › Nearby devices, Not allowed
+walk: tablet: Settings › Permissions › App permissions
+walk: tablet: Settings › Make it yours
+walk: tablet: Settings › Make it yours › Theme, True black
+walk: tablet: Settings › Make it yours › App colour
+walk: tablet: Settings › Make it yours › Accent
+walk: tablet: Settings › Make it yours › Same colours in every Plenty app
+walk: tablet: Settings › Make it yours › Style, Plenty
+walk: tablet: Settings › Make it yours › Corners, Round
+walk: tablet: Settings › Make it yours › Spacing, Normal
+walk: tablet: Settings › Make it yours › Names under the tabs, Always
+walk: tablet: Settings › Language and region
+walk: tablet: Settings › Language and region › Language, English
+walk: tablet: Settings › Language and region › Region, As the phone: Australia
+walk: tablet: Settings › About
+walk: tablet: Settings › About › App version, 0.25.0
+walk: tablet: Settings › About › Core version, 0.34.9
+walk: tablet: Settings › About › Made by, Plenty Software
+walk: tablet: Settings › About › What's new
+walk: tablet: Settings › About › Privacy
+walk: tablet: Settings › Plenty Software
+looks at the screen: 1565; shard 2 of 2 walked 11 of the 22 top-level Settings rows it saw
+93 screenshots, 0 problems: out/report.md
 ```

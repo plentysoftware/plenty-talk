@@ -2,19 +2,7 @@
 
 ## Problems
 
-- tablet: Settings › Permissions › Texts, Not allowed: opened another app or Android's own screen, and the app came back on nothing, not Permissions (picture 079.png) (shard 2)
-- tablet: Settings › Permissions › Texts, Not allowed: the app couldn't be brought back to Settings › Permissions to carry on (picture 082.png) (shard 2)
-- tablet: Settings › Permissions: the walk lost its place: it was on , not Settings (picture 083.png) (shard 2)
-- tablet: Settings › Permissions: the app couldn't be brought back to Settings to carry on (picture 086.png) (shard 2)
-- tablet: the walk didn't come back to Settings (it ended on another app) (picture 087.png) (shard 2)
-- tablet: Settings › Make it yours: seen, never walked (picture 092.png) (shard 2)
-- tablet: Settings › Permissions › Notifications, Allowed: seen, never walked (picture 093.png) (shard 2)
-- tablet: Settings › Permissions › Nearby devices, Not allowed: seen, never walked (picture 094.png) (shard 2)
-- tablet: Settings › Permissions › App permissions: seen, never walked (picture 095.png) (shard 2)
-- Settings › Make it yours: walked by no shard (the shards saw different Settings rows)
-- Settings › Language and region: walked by no shard (the shards saw different Settings rows)
-- Settings › About: walked by no shard (the shards saw different Settings rows)
-- Settings › Plenty Software: walked by no shard (the shards saw different Settings rows)
+None.
 
 # Shard 1 of 2
 ## tablet
@@ -339,26 +327,44 @@
   - Contacts, Not allowed: opened another app or Android's own screen
   - Phone, Not allowed: opened another app or Android's own screen
   - Texts, Not allowed: opened another app or Android's own screen
-  - (came back to , not Permissions)
-  - PROBLEM: tablet: Settings › Permissions › Texts, Not allowed: opened another app or Android's own screen, and the app came back on nothing, not Permissions (picture 079.png)
-- `080.png` tablet: first open 1
-- `081.png` tablet: first open 1
-  - PROBLEM: tablet: Settings › Permissions › Texts, Not allowed: the app couldn't be brought back to Settings › Permissions to carry on (picture 082.png)
-  - (came back to , not Settings)
-  - PROBLEM: tablet: Settings › Permissions: the walk lost its place: it was on , not Settings (picture 083.png)
-- `084.png` tablet: first open 1
-- `085.png` tablet: first open 1
-  - PROBLEM: tablet: Settings › Permissions: the app couldn't be brought back to Settings to carry on (picture 086.png)
-  - PROBLEM: tablet: the walk didn't come back to Settings (it ended on another app) (picture 087.png)
-- `088.png` tablet: first open 1
-- `089.png` tablet: first open 1
-- `090.png` tablet: first open 1
-- `091.png` tablet: first open 1
-  - (the Back check: Sync with another device couldn't be opened again, so it wasn't checked)
-  - PROBLEM: tablet: Settings › Make it yours: seen, never walked (picture 092.png)
-  - PROBLEM: tablet: Settings › Permissions › Notifications, Allowed: seen, never walked (picture 093.png)
-  - PROBLEM: tablet: Settings › Permissions › Nearby devices, Not allowed: seen, never walked (picture 094.png)
-  - PROBLEM: tablet: Settings › Permissions › App permissions: seen, never walked (picture 095.png)
+  - Notifications, Allowed: opened another app or Android's own screen
+  - Nearby devices, Not allowed: opened another app or Android's own screen
+  - App permissions: opened another app or Android's own screen
+- `079.png` tablet: Settings › Make it yours
+  - Make it yours: opened Make it yours
+- `080.png` tablet: Settings › Make it yours › Theme, True black (over the page)
+  - Theme, True black: opened a dialog
+- `081.png` tablet: Settings › Make it yours › App colour (a list of 10)
+  - App colour: opened a list of 10 choices
+- `082.png` tablet: Settings › Make it yours › Accent (a list of 10)
+  - Accent: opened a list of 10 choices
+- `083.png` tablet: Settings › Make it yours › Same colours in every Plenty app (switched)
+  - Same colours in every Plenty app: switched, then back
+- `084.png` tablet: Settings › Make it yours › Style, Plenty (over the page)
+  - Style, Plenty: opened a dialog
+- `085.png` tablet: Settings › Make it yours › Corners, Round (over the page)
+  - Corners, Round: opened a dialog
+- `086.png` tablet: Settings › Make it yours › Spacing, Normal (over the page)
+  - Spacing, Normal: opened a dialog
+- `087.png` tablet: Settings › Make it yours › Names under the tabs, Always (over the page)
+  - Names under the tabs, Always: opened a dialog
+- `088.png` tablet: Settings › Language and region
+  - Language and region: opened Language and region
+- `089.png` tablet: Settings › Language and region › Language, English (over the page)
+  - Language, English: opened a dialog
+- `090.png` tablet: Settings › Language and region › Region, As the phone: Australia (a list of 14)
+  - Region, As the phone: Australia: opened a list of 14 choices
+- `091.png` tablet: Settings › About
+  - About: opened About
+- `092.png` tablet: Settings › About › App version, 0.25.0 (over the page)
+  - App version, 0.25.0: changed the page
+- `093.png` tablet: Settings › About › Core version, 0.34.9 (over the page)
+  - Core version, 0.34.9: changed the page
+  - Made by, Plenty Software: opened another app or Android's own screen
+  - What's new: opened another app or Android's own screen
+  - Privacy: opened another app or Android's own screen
+  - Plenty Software: opened another app or Android's own screen
+  - Back from Sync with another device: Sync with another device › Other ways to sync › Settings › Calls, then out of the app
 
 # Coverage
 
@@ -378,18 +384,18 @@
 - Accounts: shard 1
 - Notifications: shard 2
 - Permissions: shard 2
-- Make it yours: shard none
+- Make it yours: shard 2
 - Accessibility: shard 1
-- Language and region: shard none
+- Language and region: shard 2
 - Format: shard 1
 - Privacy and security: shard 1
 - Help: shard 1
-- About: shard none
-- Plenty Software: shard none
+- About: shard 2
+- Plenty Software: shard 2
 
-Every page walked (33): rows seen, walked, left on purpose:
+Every page walked (36): rows seen, walked, left on purpose:
 
-- tablet: Settings: 21 seen, 18 walked, 2 left
+- tablet: Settings: 24 seen, 22 walked, 2 left
 - tablet: Settings › Plenty Connect: 2 seen, 1 walked, 1 left
 - tablet: Settings › Your data: 6 seen, 4 walked, 2 left
 - tablet: Settings › Your data › Transfer between devices: 6 seen, 4 walked, 2 left
@@ -421,4 +427,7 @@ Every page walked (33): rows seen, walked, left on purpose:
 - tablet: Settings › Notifications: 4 seen, 3 walked, 1 left
 - tablet: Settings › Notifications › Sounds for people and groups: 1 seen, 0 walked, 1 left
 - tablet: Settings › Notifications › Muted conversations: 1 seen, 0 walked, 1 left
-- tablet: Settings › Permissions: 8 seen, 3 walked, 2 left
+- tablet: Settings › Permissions: 8 seen, 6 walked, 2 left
+- tablet: Settings › Make it yours: 19 seen, 8 walked, 11 left
+- tablet: Settings › Language and region: 17 seen, 2 walked, 15 left
+- tablet: Settings › About: 8 seen, 5 walked, 3 left
