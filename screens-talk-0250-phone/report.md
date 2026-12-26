@@ -1,0 +1,178 @@
+# Screens check: org.plentysoftware.phone.debug
+
+## Problems
+
+- shard 2 of 2 didn't finish (no exit.txt: its job was stopped or its emulator never started)
+- Settings › Other ways to sync: walked by no shard (the shards saw different Settings rows)
+- Settings › Recycle bin: walked by no shard (the shards saw different Settings rows)
+- Settings › Tabs: walked by no shard (the shards saw different Settings rows)
+- Settings › Calls and dialpad: walked by no shard (the shards saw different Settings rows)
+- Settings › Contacts: walked by no shard (the shards saw different Settings rows)
+- Settings › Accounts: walked by no shard (the shards saw different Settings rows)
+- Settings › Make it yours: walked by no shard (the shards saw different Settings rows)
+- Settings › Language and region: walked by no shard (the shards saw different Settings rows)
+- Settings › Privacy and security: walked by no shard (the shards saw different Settings rows)
+- Settings › Help: walked by no shard (the shards saw different Settings rows)
+- Settings › Plenty Software: walked by no shard (the shards saw different Settings rows)
+
+# Shard 1 of 2
+## normal
+
+- `001.png` normal: first open 1
+- `002.png` normal: first open 2
+- `003.png` normal: first open 3
+- `004.png` normal: Join Plenty Connect
+- `005.png` normal: Join Plenty Connect › why the camera
+  - (Android asked for the camera: Don't allow)
+- `006.png` normal: Join Plenty Connect, the camera refused or none
+  - Join Plenty Connect: Scan and Paste together; backed out to Plenty Connect
+- `007.png` normal: main screen
+- `008.png` normal: Settings
+  - (shard 1 of 2: walks Plenty Connect, Your data, Backups, Voicemail, Blocking and scams, Notifications, Permissions, Accessibility, Format, About of Settings' 21 rows)
+- `009.png` normal: Settings › Plenty Connect
+  - Plenty Connect: opened Plenty Connect
+- `010.png` normal: Settings › Plenty Connect › Join Plenty Connect
+  - Join Plenty Connect: opened Join Plenty Connect (walked on its own above), then back
+- `011.png` normal: Settings › Your data
+  - Your data: opened Your data
+- `012.png` normal: Settings › Your data › Choose what to export (over the page)
+  - Choose what to export: changed the page
+  - Choose what to import: opened another app or Android's own screen
+- `013.png` normal: Settings › Your data › Transfer between devices
+  - Transfer between devices: opened Move your data
+  - Save to a folder: opened another app or Android's own screen
+  - Share: opened another app or Android's own screen
+- `014.png` normal: Settings › Your data › Transfer between devices › Send to a device nearby (over the page)
+  - Send to a device nearby: opened a dialog
+  - From a file: opened another app or Android's own screen
+- `015.png` normal: Settings › Your data › What's stored (over the page)
+  - What's stored: opened a dialog
+- `016.png` normal: Settings › Backups
+  - Backups: opened Backups
+  - Backup folder, Not chosen: opened another app or Android's own screen
+- `017.png` normal: Settings › Backups › How often, Off (over the page)
+  - How often, Off: opened a dialog
+- `018.png` normal: Settings › Backups › Keep, The newest 7 (a list of 9)
+  - Keep, The newest 7: opened a list of 9 choices
+- `019.png` normal: Settings › Backups › Password for backups (over the page)
+  - Password for backups: opened a dialog
+  - Back up now, Never: opened another app or Android's own screen
+- `020.png` normal: Settings › Voicemail
+  - Voicemail: opened Voicemail
+- `021.png` normal: Settings › Voicemail › Voicemail messages
+  - Voicemail messages: opened Voicemail messages
+- `022.png` normal: Settings › Blocking and scams
+  - Blocking and scams: opened Blocking and scams
+- `023.png` normal: Settings › Blocking and scams › Blocked numbers
+  - Blocked numbers: opened Blocked numbers
+  - Import blocked numbers: opened another app or Android's own screen
+- `024.png` normal: Settings › Blocking and scams › Block numbers not in contacts (switched)
+  - Block numbers not in contacts: switched, then back
+- `025.png` normal: Settings › Blocking and scams › Block hidden numbers (switched)
+  - Block hidden numbers: switched, then back
+- `026.png` normal: Settings › Blocking and scams › Silence unknown callers (switched)
+  - Silence unknown callers: switched, then back
+- `027.png` normal: Settings › Blocking and scams › Check calls and texts for scams (switched)
+  - Check calls and texts for scams: switched, then back
+- `028.png` normal: Settings › Blocking and scams › Send scam numbers to voicemail (switched)
+  - Send scam numbers to voicemail: switched, then back
+- `029.png` normal: Settings › Notifications
+  - Notifications: opened Notifications
+  - Notification settings: opened another app or Android's own screen
+- `030.png` normal: Settings › Permissions
+  - Permissions: opened Permissions
+  - Contacts, Not allowed: opened another app or Android's own screen
+  - Phone, Not allowed: opened another app or Android's own screen
+  - Notifications, Allowed: opened another app or Android's own screen
+  - Nearby devices, Not allowed: opened another app or Android's own screen
+  - App permissions: opened another app or Android's own screen
+- `031.png` normal: Settings › Accessibility
+  - Accessibility: opened Accessibility
+- `032.png` normal: Settings › Accessibility › Text size, Normal (over the page)
+  - Text size, Normal: opened a dialog
+- `033.png` normal: Settings › Accessibility › Bold text. Heavier letters everywhere, easier to read. (switched)
+  - Bold text. Heavier letters everywhere, easier to read.: switched, then back
+- `034.png` normal: Settings › Accessibility › Bold text (switched)
+  - Bold text: switched, then back
+- `035.png` normal: Settings › Accessibility › High contrast (switched)
+  - High contrast: switched, then back
+- `036.png` normal: Settings › Accessibility › Easier reading spacing. More space between letters and lines. Can help with dyslexia. (switched)
+  - Easier reading spacing. More space between letters and lines. Can help with dyslexia.: switched, then back
+- `037.png` normal: Settings › Accessibility › Easier reading spacing (switched)
+  - Easier reading spacing: switched, then back
+- `038.png` normal: Settings › Accessibility › Show ticks on switches (switched)
+  - Show ticks on switches: switched, then back
+- `039.png` normal: Settings › Accessibility › Bigger buttons. Every button, tab and row at least finger-sized. (switched)
+  - Bigger buttons. Every button, tab and row at least finger-sized.: switched, then back
+- `040.png` normal: Settings › Accessibility › Bigger buttons (switched)
+  - Bigger buttons: switched, then back
+- `041.png` normal: Settings › Accessibility › No swiping. Nothing happens by swiping; use the buttons instead. (switched)
+  - No swiping. Nothing happens by swiping; use the buttons instead.: switched, then back
+- `042.png` normal: Settings › Accessibility › No swiping (switched)
+  - No swiping: switched, then back
+- `043.png` normal: Settings › Accessibility › Less motion (switched)
+  - Less motion: switched, then back
+- `044.png` normal: Settings › Accessibility › Messages stay longer. Short messages at the bottom of the screen stay longer. (switched)
+  - Messages stay longer. Short messages at the bottom of the screen stay longer.: switched, then back
+- `045.png` normal: Settings › Accessibility › Messages stay longer (switched)
+  - Messages stay longer: switched, then back
+  - Phone's accessibility settings: opened another app or Android's own screen
+- `046.png` normal: Settings › Format
+  - Format: opened Format
+- `047.png` normal: Settings › Format › Date format, Region default: 26/12/2026 (a list of 9)
+  - Date format, Region default: 26/12/2026: opened a list of 9 choices
+- `048.png` normal: Settings › Format › Time format, Region default: 12-hour (over the page)
+  - Time format, Region default: 12-hour: opened a dialog
+- `049.png` normal: Settings › About
+  - About: opened About
+- `050.png` normal: Settings › About › App version, 0.25.0 (over the page)
+  - App version, 0.25.0: changed the page
+- `051.png` normal: Settings › About › Core version, 0.34.9 (over the page)
+  - Core version, 0.34.9: changed the page
+  - Made by, Plenty Software: opened another app or Android's own screen
+  - What's new: opened another app or Android's own screen
+  - Privacy: opened another app or Android's own screen
+  - Back from Move your data: Move your data › Your data › Settings › Calls, then out of the app
+
+# Coverage
+
+21 top-level Settings rows, walked by 2 shards:
+
+- Plenty Connect: shard 1
+- Other ways to sync: shard none
+- Your data: shard 1
+- Backups: shard 1
+- Recycle bin: shard none
+- Tabs: shard none
+- Calls and dialpad: shard none
+- Voicemail: shard 1
+- Contacts: shard none
+- Blocking and scams: shard 1
+- Accounts: shard none
+- Notifications: shard 1
+- Permissions: shard 1
+- Make it yours: shard none
+- Accessibility: shard 1
+- Language and region: shard none
+- Format: shard 1
+- Privacy and security: shard none
+- Help: shard none
+- About: shard 1
+- Plenty Software: shard none
+
+Every page walked (14): rows seen, walked, left on purpose:
+
+- normal: Settings: 12 seen, 10 walked, 2 left
+- normal: Settings › Plenty Connect: 2 seen, 1 walked, 1 left
+- normal: Settings › Your data: 6 seen, 4 walked, 2 left
+- normal: Settings › Your data › Transfer between devices: 6 seen, 4 walked, 2 left
+- normal: Settings › Backups: 15 seen, 5 walked, 10 left
+- normal: Settings › Voicemail: 3 seen, 1 walked, 2 left
+- normal: Settings › Voicemail › Voicemail messages: 1 seen, 0 walked, 1 left
+- normal: Settings › Blocking and scams: 8 seen, 7 walked, 1 left
+- normal: Settings › Blocking and scams › Blocked numbers: 1 seen, 0 walked, 1 left
+- normal: Settings › Notifications: 2 seen, 1 walked, 1 left
+- normal: Settings › Permissions: 7 seen, 5 walked, 2 left
+- normal: Settings › Accessibility: 16 seen, 15 walked, 1 left
+- normal: Settings › Format: 12 seen, 2 walked, 10 left
+- normal: Settings › About: 8 seen, 5 walked, 3 left
