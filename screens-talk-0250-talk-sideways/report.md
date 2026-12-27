@@ -139,7 +139,6 @@ None.
 - `066.png` sideways: Settings › About › Core version, 0.34.9 (over the page)
   - Core version, 0.34.9: changed the page
   - Made by, Plenty Software: opened another app or Android's own screen
-  - (What's new did nothing: the list scrolled up, and it's tapped again)
   - What's new: opened another app or Android's own screen
   - Privacy: opened another app or Android's own screen
   - Back from Sync with another device: Sync with another device › Other ways to sync › Settings › Choose a call to see its details here., then out of the app
@@ -234,12 +233,12 @@ None.
   - No swiping. Nothing happens by swiping; use the buttons instead.: switched, then back
 - `043.png` sideways: Settings › Accessibility › No swiping (switched)
   - No swiping: switched, then back
-- `044.png` sideways: Settings › Accessibility › Messages stay longer. Short messages at the bottom of the screen stay longer. (switched)
-  - Messages stay longer. Short messages at the bottom of the screen stay longer.: switched, then back
-- `045.png` sideways: Settings › Accessibility › Messages stay longer (switched)
-  - Messages stay longer: switched, then back
-- `046.png` sideways: Settings › Accessibility › Less motion (switched)
+- `044.png` sideways: Settings › Accessibility › Less motion (switched)
   - Less motion: switched, then back
+- `045.png` sideways: Settings › Accessibility › Messages stay longer. Short messages at the bottom of the screen stay longer. (switched)
+  - Messages stay longer. Short messages at the bottom of the screen stay longer.: switched, then back
+- `046.png` sideways: Settings › Accessibility › Messages stay longer (switched)
+  - Messages stay longer: switched, then back
   - Phone's accessibility settings: opened another app or Android's own screen
 - `047.png` sideways: Settings › Privacy and security
   - Privacy and security: opened Privacy and security
@@ -369,8 +368,8 @@ None.
   - Region, As the phone: Australia: opened a dialog
 - `045.png` sideways: Settings › Format
   - Format: opened Format
-- `046.png` sideways: Settings › Format › Date format, Region default: 26/12/2026 (over the page)
-  - Date format, Region default: 26/12/2026: opened a dialog
+- `046.png` sideways: Settings › Format › Date format, Region default: 27/12/2026 (over the page)
+  - Date format, Region default: 27/12/2026: opened a dialog
 - `047.png` sideways: Settings › Format › Time format, Region default: 12-hour (over the page)
   - Time format, Region default: 12-hour: opened a dialog
   - Back from Quick replies: Quick replies › Messages › Settings › Choose a call to see its details here., then out of the app
