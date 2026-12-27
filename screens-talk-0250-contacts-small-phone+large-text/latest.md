@@ -1,10 +1,10 @@
 # screens-talk-0250-contacts-small-phone+large-text: success
 
-- commit: ed478d17e0a4eef927e2b3d0c0f568bbb8619a94
+- commit: 4a4ce006238bfb9fdaa821dcede8fea57fcbc372
 - ref: talk-0250
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/52009669973
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/52026107185
 - pictures: in the run's downloads (14 days)
-- time: 2026-12-26T23:03:16Z
+- time: 2026-12-27T01:27:46Z
 
 ## Errors
 ```
@@ -98,7 +98,7 @@ There are no .so files available to package in the APK for arm64-v8a.
 > Task :shell:syncDebugLibJars
 > Task :shell:bundleDebugAar
 > Task :shell:assembleDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798319983763.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798328521826.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/plenty-talk/plenty-talk/android/build/reports/problems/problems-report.html
 
@@ -108,7 +108,7 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 37s
+BUILD SUCCESSFUL in 29s
 172 actionable tasks: 172 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
 screenshots allowed (shared_prefs/Prefs.xml)
@@ -121,7 +121,7 @@ walk: small-phone+large-text: Settings › Permissions › Contacts, Not allowed
 walk: small-phone+large-text: Settings › Permissions › Notifications, Allowed
 walk: small-phone+large-text: Settings › Permissions › App permissions
 walk: small-phone+large-text: Settings › Format
-walk: small-phone+large-text: Settings › Format › Date format, Region default: 26/12/2026
+walk: small-phone+large-text: Settings › Format › Date format, Region default: 27/12/2026
 walk: small-phone+large-text: Settings › Format › Time format, Region default: 12-hour
 walk: small-phone+large-text: Settings › About
 walk: small-phone+large-text: Settings › About › App version, 0.25.0

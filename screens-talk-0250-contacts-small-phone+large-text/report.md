@@ -229,8 +229,8 @@ None.
   - App permissions: opened another app or Android's own screen
 - `012.png` small-phone+large-text: Settings › Format
   - Format: opened Format
-- `013.png` small-phone+large-text: Settings › Format › Date format, Region default: 26/12/2026 (a list of 9)
-  - Date format, Region default: 26/12/2026: opened a list of 9 choices
+- `013.png` small-phone+large-text: Settings › Format › Date format, Region default: 27/12/2026 (a list of 9)
+  - Date format, Region default: 27/12/2026: opened a list of 9 choices
 - `014.png` small-phone+large-text: Settings › Format › Time format, Region default: 12-hour (over the page)
   - Time format, Region default: 12-hour: opened a dialog
 - `015.png` small-phone+large-text: Settings › About
