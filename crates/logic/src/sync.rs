@@ -662,7 +662,7 @@ fn scan_some(
             .get(collection, &shared)
             .ok()
             .flatten()
-            .is_some_and(|r| !r.deleted && r.data == *data);
+            .is_some_and(|r| !r.deleted && same_here(collection, data, &r.data));
         if !same && st.put(collection, &shared, data.clone(), now).is_ok() {
             changed += 1;
         }
@@ -683,6 +683,30 @@ fn scan_some(
     ids.1.retain(|x| !x.starts_with(&prefix));
     ids.1.extend(seen.iter().map(|x| format!("{prefix}{x}")));
     changed
+}
+
+/// Whether Android's record here and the mirror's are the same thing, leaving out what only says where it sits on
+/// each phone: a contact's account (`source`, unless one of them is a private contact), a text's conversation number
+/// (`thread`) and a call's cached name (`name`). 0.25.0: two phones sent each other every contact, call and text on
+/// every round, each phone putting its own account, conversation number or name back.
+fn same_here(collection: &str, here: &Value, mirror: &Value) -> bool {
+    if here == mirror {
+        return true;
+    }
+    let field = match collection {
+        records::CONTACTS if !is_private_record(here) && !is_private_record(mirror) => "source",
+        records::CALLS => "name",
+        records::MESSAGES => "thread",
+        _ => return false,
+    };
+    let without = |v: &Value| {
+        let mut v = v.clone();
+        if let Some(m) = v.as_object_mut() {
+            m.remove(field);
+        }
+        v
+    };
+    without(here) == without(mirror)
 }
 
 fn removed_set(k: &Kept, collection: &str) -> std::collections::BTreeSet<String> {
@@ -769,7 +793,7 @@ pub fn incoming(
                     out.push(delete);
                 }
             }
-        } else if here != Some(&r.data) {
+        } else if !here.is_some_and(|h| same_here(collection, h, &r.data)) {
             out.push(Incoming::Write {
                 shared: r.id.clone(),
                 local,
@@ -3498,5 +3522,54 @@ mod tests {
         // nothing read: every link stays
         let kept = unlink_moved(&mut ids, &BTreeMap::new(), changes.clone(), &|_| false);
         assert_eq!(kept, changes);
+    }
+
+    #[test]
+    fn where_a_thing_sits_on_each_phone_is_never_sent_back_and_forth() {
+        let dir = tempfile::tempdir().unwrap();
+        let k = Kept::load(dir.path());
+        let st = k.store.as_ref().unwrap();
+        let mut ids = Ids::default();
+        let zara = |s: &str| json!({"name": {"display": "Zara"}, "phones": [], "source": s});
+        let text = |t: &str| json!({"thread": t, "addresses": ["0491570737"], "body": "Hi"});
+        let call = |n: &str| json!({"number": "0491570737", "name": n, "type": "missed"});
+        let cases = [
+            (records::CONTACTS, zara("DEVICE"), zara("Plenty")),
+            (records::MESSAGES, text("82"), text("1")),
+            (records::CALLS, call(""), call("Zara")),
+        ];
+        for (collection, here, mirror) in cases {
+            let shared = ids.shared(collection, "9");
+            st.put(collection, &shared, mirror, 1).unwrap();
+            let locals = BTreeMap::from([("9".to_string(), here)]);
+            assert_eq!(
+                scan(st, &mut ids, collection, &locals, 2),
+                0,
+                "{collection}: nothing to send"
+            );
+            assert!(
+                incoming(st, &ids, collection, &locals).is_empty(),
+                "{collection}: nothing to write"
+            );
+        }
+        // a contact made private (or private no longer) is a real change
+        let shared = ids.shared(records::CONTACTS, "9");
+        let private = zara(talk::takeover::PRIVATE_SOURCE);
+        let locals = BTreeMap::from([("9".to_string(), private)]);
+        assert_eq!(scan(st, &mut ids, records::CONTACTS, &locals, 3), 1);
+        let got = st.get(records::CONTACTS, &shared).unwrap().unwrap();
+        assert_eq!(got.data["source"], talk::takeover::PRIVATE_SOURCE);
+        // and so is anything else
+        let locals = BTreeMap::from([("9".to_string(), text("82"))]);
+        let mut changed = text("82");
+        changed["body"] = json!("Hello");
+        st.put(
+            records::MESSAGES,
+            &ids.shared(records::MESSAGES, "9"),
+            changed,
+            4,
+        )
+        .unwrap();
+        assert_eq!(incoming(st, &ids, records::MESSAGES, &locals).len(), 1);
     }
 }
