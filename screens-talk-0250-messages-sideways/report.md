@@ -2,10 +2,7 @@
 
 ## Problems
 
-- Settings › Recycle bin: walked by no shard (the shards saw different Settings rows)
-- Settings › Texts: walked by no shard (the shards saw different Settings rows)
-- Settings › Make it yours: walked by no shard (the shards saw different Settings rows)
-- Settings › Language and region: walked by no shard (the shards saw different Settings rows)
+None.
 
 # Shard 1 of 5
 ## sideways
@@ -164,18 +161,89 @@
   - Join Plenty Connect: Scan and Paste together; backed out to Plenty Connect
 - `007.png` sideways: main screen
 - `008.png` sideways: Settings
-  - (shard 3 of 5: walks Backups of Settings' 5 rows)
-- `009.png` sideways: Settings › Backups
-  - Backups: opened Backups
-  - Backup folder, Not chosen: opened another app or Android's own screen
-- `010.png` sideways: Settings › Backups › How often, Off (over the page)
-  - How often, Off: opened a dialog
-- `011.png` sideways: Settings › Backups › Keep, The newest 7 (over the page)
-  - Keep, The newest 7: opened a dialog
-- `012.png` sideways: Settings › Backups › Password for backups (over the page)
-  - Password for backups: opened a dialog
-  - Back up now, Never: opened another app or Android's own screen
-  - Back from Backups: Backups › Settings › Choose a conversation to read it here., then out of the app
+  - (shard 3 of 5: walks Recycle bin, Texts, Make it yours, Language and region of Settings' 20 rows)
+- `009.png` sideways: Settings › Recycle bin
+  - Recycle bin: opened Recycle bin
+- `010.png` sideways: Settings › Recycle bin › More options (over the page)
+  - More options: opened a dialog
+  - Use the recycle bin: already the chosen one: tapped again, nothing to change
+- `011.png` sideways: Settings › Texts
+  - Texts: opened Texts
+- `012.png` sideways: Settings › Texts › Show character count (switched)
+  - Show character count: switched, then back
+- `013.png` sideways: Settings › Texts › Use simple characters (switched)
+  - Use simple characters: switched, then back
+- `014.png` sideways: Settings › Texts › Enter key sends (switched)
+  - Enter key sends: switched, then back
+- `015.png` sideways: Settings › Texts › Delivery reports (switched)
+  - Delivery reports: switched, then back
+- `016.png` sideways: Settings › Texts › Send long texts as picture messages (switched)
+  - Send long texts as picture messages: switched, then back
+- `017.png` sideways: Settings › Texts › Send group texts as picture messages (switched)
+  - Send group texts as picture messages: switched, then back
+- `018.png` sideways: Settings › Texts › As big as my carrier allows (switched)
+  - As big as my carrier allows: switched, then back
+- `019.png` sideways: Settings › Texts › Message preview, First line (over the page)
+  - Message preview, First line: opened a dialog
+- `020.png` sideways: Settings › Texts › On the lock screen, Everything (as the phone's own setting allows) (over the page)
+  - On the lock screen, Everything (as the phone's own setting allows): opened a dialog
+- `021.png` sideways: Settings › Texts › Copy button for codes (switched)
+  - Copy button for codes: switched, then back
+- `022.png` sideways: Settings › Texts › Tidy away codes after a day (switched)
+  - Tidy away codes after a day: switched, then back
+- `023.png` sideways: Settings › Texts › Offer quick replies (switched)
+  - Offer quick replies: switched, then back
+- `024.png` sideways: Settings › Texts › Quick replies
+  - Quick replies: opened Quick replies
+- `025.png` sideways: Settings › Texts › Quick replies › Add (over the page)
+  - Add: changed the page
+- `026.png` sideways: Settings › Texts › Quick replies › On my way, (over the page)
+  - On my way,: opened a dialog
+- `027.png` sideways: Settings › Texts › Quick replies › Move down (over the page)
+  - Move down: changed the page
+- `028.png` sideways: Settings › Texts › Quick replies › Running late, be there soon, (over the page)
+  - Running late, be there soon,: opened a dialog
+- `029.png` sideways: Settings › Texts › Quick replies › Move up (over the page)
+  - Move up: changed the page
+- `030.png` sideways: Settings › Texts › Quick replies › Sounds good, (over the page)
+  - Sounds good,: changed the page
+- `031.png` sideways: Settings › Texts › Quick replies › Thanks!, (over the page)
+  - Thanks!,: opened a dialog
+- `032.png` sideways: Settings › Texts › Archived conversations
+  - Archived conversations: opened Archived conversations
+- `033.png` sideways: Settings › Texts › Keep chats archived (switched)
+  - Keep chats archived: switched, then back
+- `034.png` sideways: Settings › Texts › Use the recycle bin (switched)
+  - Use the recycle bin: switched, then back
+- `035.png` sideways: Settings › Make it yours
+  - Make it yours: opened Make it yours
+- `036.png` sideways: Settings › Make it yours › Theme, True black (over the page)
+  - Theme, True black: opened a dialog
+- `037.png` sideways: Settings › Make it yours › App colour (a list of 10)
+  - App colour: opened a list of 10 choices
+- `038.png` sideways: Settings › Make it yours › Accent (a list of 10)
+  - Accent: opened a list of 10 choices
+- `039.png` sideways: Settings › Make it yours › Same colours in every Plenty app (switched)
+  - Same colours in every Plenty app: switched, then back
+- `040.png` sideways: Settings › Make it yours › Style, Plenty (over the page)
+  - Style, Plenty: opened a dialog
+- `041.png` sideways: Settings › Make it yours › Corners, Round (over the page)
+  - Corners, Round: opened a dialog
+- `042.png` sideways: Settings › Make it yours › Spacing, Normal (over the page)
+  - Spacing, Normal: opened a dialog
+- `043.png` sideways: Settings › Make it yours › Names under the tabs, Always (over the page)
+  - Names under the tabs, Always: opened a dialog
+- `044.png` sideways: Settings › Language and region
+  - Language and region: opened Language and region
+- `045.png` sideways: Settings › Language and region › Language, English (over the page)
+  - Language, English: opened a dialog
+- `046.png` sideways: Settings › Language and region › Region, As the phone: Australia (over the page)
+  - Region, As the phone: Australia: opened a dialog
+  - Back from Quick replies: Quick replies › Texts › Settings › Choose a conversation to read it here., then out of the app
+
+### sideways: choices already chosen, tapped again (1)
+
+- sideways: Settings › Recycle bin › Use the recycle bin
 
 # Shard 4 of 5
 ## sideways
@@ -292,27 +360,27 @@
 - Plenty Connect: shard 2
 - Other ways to sync: shard 1
 - Your data: shard 4
-- Backups: shard 2, 3
-- Recycle bin: shard none
+- Backups: shard 2
+- Recycle bin: shard 3
 - Tabs: shard 1
-- Texts: shard none
+- Texts: shard 3
 - Contact list: shard 2
 - Blocking and scams: shard 4
 - Accounts: shard 5
 - Notifications: shard 1
 - Permissions: shard 4
-- Make it yours: shard none
+- Make it yours: shard 3
 - Accessibility: shard 2
-- Language and region: shard none
+- Language and region: shard 3
 - Format: shard 5
 - Privacy and security: shard 5
 - Help: shard 4
 - About: shard 1
 - Plenty Software: shard 5
 
-Every page walked (26): rows seen, walked, left on purpose:
+Every page walked (32): rows seen, walked, left on purpose:
 
-- sideways: Settings: 18 seen, 16 walked, 2 left
+- sideways: Settings: 22 seen, 20 walked, 2 left
 - sideways: Settings › Other ways to sync: 3 seen, 2 walked, 1 left
 - sideways: Settings › Other ways to sync › Sync with another device, Off: 2 seen, 1 walked, 1 left
 - sideways: Settings › Other ways to sync › Sync through a folder, Off: 3 seen, 2 walked, 1 left
@@ -328,6 +396,12 @@ Every page walked (26): rows seen, walked, left on purpose:
 - sideways: Settings › Contact list › People to check in on: 1 seen, 0 walked, 1 left
 - sideways: Settings › Contact list › Find duplicates: 1 seen, 0 walked, 1 left
 - sideways: Settings › Accessibility: 16 seen, 15 walked, 1 left
+- sideways: Settings › Recycle bin: 4 seen, 2 walked, 2 left
+- sideways: Settings › Texts: 17 seen, 16 walked, 1 left
+- sideways: Settings › Texts › Quick replies: 10 seen, 7 walked, 3 left
+- sideways: Settings › Texts › Archived conversations: 1 seen, 0 walked, 1 left
+- sideways: Settings › Make it yours: 19 seen, 8 walked, 11 left
+- sideways: Settings › Language and region: 3 seen, 2 walked, 1 left
 - sideways: Settings › Your data: 6 seen, 4 walked, 2 left
 - sideways: Settings › Your data › Transfer between devices: 6 seen, 4 walked, 2 left
 - sideways: Settings › Blocking and scams: 8 seen, 7 walked, 1 left
