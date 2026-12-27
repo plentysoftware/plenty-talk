@@ -312,6 +312,7 @@ None.
   - Core version, 0.34.9: changed the page
   - Made by, Plenty Software: opened another app or Android's own screen
   - What's new: opened another app or Android's own screen
+  - (Privacy did nothing: the list scrolled up, and it's tapped again)
   - Privacy: opened another app or Android's own screen
   - Back from Emergency contacts: Emergency contacts › Contacts › Settings › Calls, then out of the app
 
