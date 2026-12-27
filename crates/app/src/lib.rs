@@ -205,6 +205,10 @@ pub trait AppPhone {
     fn insert(&self, uri: &str, values: &serde_json::Map<String, serde_json::Value>) -> bool;
     /// Android's photo picker (never the file picker); `then` gets the picture's bytes, on another thread.
     fn pick_photo(&self, then: Box<dyn FnOnce(Option<Vec<u8>>) + Send>);
+    /// Several photos at once through Android's photo picker (at most `max`); none when the person backed out.
+    fn pick_photos(&self, _max: usize, then: Box<dyn FnOnce(Vec<Vec<u8>>) + Send>) {
+        self.pick_photo(Box::new(move |got| then(got.into_iter().collect())));
+    }
     /// Android's share sheet with a file.
     fn share_file(&self, name: &str, mime: &str, bytes: &[u8]) -> bool;
     /// A stream's bytes (a voicemail's recording, a picture message's part), at most `max`.
@@ -929,6 +933,8 @@ pub struct Ui {
     mms_downloading: std::collections::HashSet<i32>,
     /// The open conversation's newest message (its bubble's key), so the list goes to its end when it changes.
     conv_newest: Option<i32>,
+    /// What the Messages tab's search and chip find in the texts themselves (T1, 0.25.1).
+    finds: std::cell::RefCell<Finds>,
     /// The call whose SIM was asked for (a call in `choose_sim`), so it's asked once.
     sim_asked: Option<String>,
     over_lock: bool,
@@ -1498,6 +1504,7 @@ impl Ui {
             mms_waiting: std::collections::HashMap::new(),
             mms_downloading: std::collections::HashSet::new(),
             conv_newest: None,
+            finds: std::cell::RefCell::new(Finds::default()),
             over_lock: false,
             lock_under_call: false,
             more: more::More::default(),
@@ -1581,6 +1588,7 @@ fn load_conversations(phone: &dyn AppPhone, u: &mut Ui) {
         .query(&talk_logic::rows::conversations_query())
         .map(|r| talk_logic::rows::conversations_from_rows(&r, &canonical))
         .unwrap_or_default();
+    u.finds.borrow_mut().key.clear();
     u.forget_built();
 }
 
@@ -1856,6 +1864,41 @@ fn remember(u: &Ui, i: usize, key: String, rows: usize) {
 struct View {
     search: String,
     chip: i32,
+}
+
+/// What a search and a chip found in the texts themselves (T1, 0.25.1), for the search and chip in `key`: the
+/// conversations whose texts have the words in them, and the ones the chip picks (Starred, Pictures, Links).
+#[derive(Default)]
+struct Finds {
+    key: String,
+    words: std::collections::BTreeSet<i64>,
+    chip: std::collections::BTreeSet<i64>,
+}
+
+/// Reads what the Messages tab's search and chip find in the texts, unless it was read for them already.
+fn read_finds(phone: &dyn AppPhone, u: &Ui, v: &View) {
+    let key = format!("{}|{}", v.search, v.chip);
+    if u.finds.borrow().key == key {
+        return;
+    }
+    let threads = |q: plenty_shell::rows::Query| -> std::collections::BTreeSet<i64> {
+        phone
+            .query(&q)
+            .map(|r| talk_logic::rows::threads_from_rows(&r))
+            .unwrap_or_default()
+    };
+    let words = if v.search.is_empty() {
+        std::collections::BTreeSet::new()
+    } else {
+        threads(talk_logic::rows::texts_with_query(&v.search))
+    };
+    let chip = match v.chip {
+        3 => talk_logic::texting::starred_threads(&u.k),
+        4 => threads(talk_logic::rows::mms_threads_query()),
+        5 => threads(talk_logic::rows::texts_with_query("")),
+        _ => std::collections::BTreeSet::new(),
+    };
+    *u.finds.borrow_mut() = Finds { key, words, chip };
 }
 
 impl View {
@@ -2162,6 +2205,7 @@ fn draw_tab(win: &TalkWindow, phone: &dyn AppPhone, u: &Ui) {
             }
             let cc = phone.country_code();
             let scam = talk_logic::answers::ScamCheck::new(&u.k);
+            read_finds(phone, u, &View::of(win, 1));
             let shown = still_drawn(u, win, 1).unwrap_or_else(|| {
                 let convs = conv_lines(u, &View::of(win, 1), &scam, &cc, now, offset, page);
                 let n = convs.len();
@@ -2278,6 +2322,9 @@ fn conv_lines(
     offset: i64,
     page: usize,
 ) -> Vec<ConvLine> {
+    // drafts and group names (0.25.1), read once for the whole list
+    let drafts = talk_logic::texting::drafts(&u.k);
+    let group_names = talk_logic::texting::group_names(&u.k);
     conv_indexes_in(u, v)
         .into_iter()
         .take(page)
@@ -2291,9 +2338,16 @@ fn conv_lines(
                         .unwrap_or_else(|| talk::numbers::format_au(n))
                 })
                 .collect();
-            let title = names.join(", ");
-            // TD-02: nothing, the first line or all of it, as Settings › Messages says
-            let preview = talk_logic::people::preview(&u.k, &c.snippet);
+            let key = talk_logic::texting::draft_key(c.thread, &c.numbers);
+            let title = match group_names.get(&key) {
+                Some(name) if c.numbers.len() > 1 => name.clone(),
+                _ => names.join(", "),
+            };
+            // TD-02: nothing, the first line or all of it, as Settings › Messages says; a draft says so first
+            let preview = match drafts.get(&key) {
+                Some(d) => fill("talk_draft_line", &[d.lines().next().unwrap_or("")]),
+                None => talk_logic::people::preview(&u.k, &c.snippet),
+            };
             let (initial, colour, ink) = person_line(
                 u,
                 c.numbers.first().map(String::as_str).unwrap_or(""),
@@ -2487,7 +2541,15 @@ const CALL_CHIPS: [&str; 4] = [
 ];
 
 /// The Messages tab's chips (TD-04): All (the default), Unread and Read.
-const MESSAGE_CHIPS: [&str; 3] = ["talk_all", "talk_unread_chip", "talk_read_chip"];
+// with Starred, Pictures and Links (T1, 0.25.1)
+const MESSAGE_CHIPS: [&str; 6] = [
+    "talk_all",
+    "talk_unread_chip",
+    "talk_read_chip",
+    "talk_starred_chip",
+    "talk_pictures_chip",
+    "talk_links_chip",
+];
 
 /// The call lines the Calls tab shows now (its chip and the search), as places in `u.lines`.
 fn call_indexes(u: &Ui, win: &TalkWindow) -> Vec<usize> {
@@ -2534,6 +2596,7 @@ fn conv_indexes_in(u: &Ui, v: &View) -> Vec<usize> {
             .unwrap_or_default();
     let (search, chip) = (v.search.as_str(), v.chip);
     let pinned = talk_logic::pages::pinned_conversations(&u.k);
+    let finds = u.finds.borrow();
     let mut out: Vec<usize> = u
         .convs
         .iter()
@@ -2542,11 +2605,13 @@ fn conv_indexes_in(u: &Ui, v: &View) -> Vec<usize> {
         .filter(|(_, c)| match chip {
             1 => !c.read,
             2 => c.read,
+            3..=5 => finds.chip.contains(&c.thread),
             _ => true,
         })
         .filter(|(_, c)| {
             search.is_empty()
                 || c.snippet.to_lowercase().contains(search)
+                || finds.words.contains(&c.thread)
                 || c.numbers.iter().any(|n| {
                     u.name_for(n)
                         .is_some_and(|name| name.to_lowercase().contains(search))
@@ -2555,13 +2620,15 @@ fn conv_indexes_in(u: &Ui, v: &View) -> Vec<usize> {
         })
         .map(|(i, _)| i)
         .collect();
-    // unread conversations first until they're read (TD-03), then pinned ones (0.20.4), each still newest first
+    // the order chosen in Settings › Texts (T4, 0.25.1): unread first until they're read (TD-03, the default),
+    // newest first, or people in your contacts first; pinned ones near the top (0.20.4), each still newest first
+    let sort = u.k.text(talk_logic::texting::SORT);
     out.sort_by_key(|i| {
         let c = u.convs.get(*i);
-        (
-            c.is_none_or(|c| c.read),
-            !c.is_some_and(|c| pinned.contains(&c.thread)),
-        )
+        let unread = c.is_some_and(|c| !c.read);
+        let pin = c.is_some_and(|c| pinned.contains(&c.thread));
+        let known = c.is_some_and(|c| c.numbers.iter().all(|n| u.name_for(n).is_some()));
+        talk_logic::texting::sort_key(&sort, unread, pin, known)
     });
     out
 }
@@ -2659,6 +2726,19 @@ fn show_dialpad(win: &TalkWindow, u: &Ui) {
     win.set_dial_matches(model(matches));
 }
 
+/// A text went from the box: the box empties and the conversation's draft goes (by its thread and by its numbers,
+/// for one that had no thread yet).
+pub(crate) fn draft_sent(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, c: &Conversation) {
+    win.set_draft(SharedString::new());
+    let now = phone.now();
+    for key in [
+        talk_logic::texting::draft_key(c.thread, &c.numbers),
+        talk_logic::texting::draft_key(0, &c.numbers),
+    ] {
+        talk_logic::texting::set_draft(&u.k, &key, "", now);
+    }
+}
+
 /// A text or picture message on screen: when, mine, words, picture, id (picture messages' ids negative).
 type ShownText = (i64, bool, String, Option<slint::Image>, i64);
 
@@ -2671,6 +2751,9 @@ fn open_conversation(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, c: Conv
     if !same {
         win.set_conv_searching(false);
         win.set_conv_search(SharedString::new());
+        // its own draft, kept on this phone in the encrypted store (0.25.1)
+        let key = talk_logic::texting::draft_key(c.thread, &c.numbers);
+        win.set_draft(talk_logic::texting::draft(&u.k, &key).into());
     }
     let now = phone.now();
     let offset = phone.offset(now);
@@ -2770,6 +2853,11 @@ fn open_conversation(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, c: Conv
         .collect();
     let lines = talk_logic::sent::shown_lines(&statuses);
     let more = talk_logic::wordings::more(&u.k);
+    // starred texts show a star by their time (T7, 0.25.1)
+    let stars: std::collections::BTreeSet<i64> = talk_logic::texting::starred(&u.k)
+        .into_iter()
+        .map(|s| s.id)
+        .collect();
     let mut bubbles: Vec<Bubble> = shown
         .into_iter()
         .zip(lines)
@@ -2798,18 +2886,28 @@ fn open_conversation(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, c: Conv
             // the carrier's voicemail and missed-call notices say so by their time (0.24.8); what a voicemail says
             // in words shows on the Voicemail page only, never here (Declan, 25 Dec)
             let time = time_label(t.date, offset);
-            let notice = talk::notices::read_with(&t.body, &more);
-            let time = match notice.filter(|_| t.kind == 1) {
+            let carrier = talk::notices::read_with(&t.body, &more);
+            let time = match carrier.filter(|_| t.kind == 1) {
                 Some(n) if n.kind == talk::notices::Kind::Voicemail => {
                     format!("{time} · {}", w("talk_voicemail"))
                 }
                 Some(_) => format!("{time} · {}", w("talk_missed_call")),
                 None => time,
             };
+            let time = if stars.contains(&t.id) {
+                format!("★ {time}")
+            } else {
+                time
+            };
+            // Reply to this's quote line shows as a quote above the words; a few emoji alone show big (0.25.1)
+            let (quote, words) = talk_logic::texting::split_quote(&t.body)
+                .unwrap_or_else(|| (String::new(), t.body.clone()));
             Bubble {
                 has_picture: picture.is_some(),
                 picture: picture.unwrap_or_default(),
-                text: t.body.clone().into(),
+                big: talk_logic::texting::emoji_only(&words),
+                quote: quote.into(),
+                text: words.into(),
                 mine: t.kind != 1,
                 time: time.into(),
                 head: head.into(),
@@ -2855,7 +2953,26 @@ fn open_conversation(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, c: Conv
     let first = c.numbers.first().cloned().unwrap_or_default();
     let (_, colour, _) = person_line(u, &first, &title.join(", "));
     win.set_person_colour(colour);
-    win.set_conv_title(title.join(", ").into());
+    // a group's name on this phone (T23, 0.25.1), else everyone in it
+    let key = talk_logic::texting::draft_key(c.thread, &c.numbers);
+    let named = talk_logic::texting::group_name(&u.k, &key);
+    let group = c.numbers.len() > 1;
+    let shown_title = if group && !named.is_empty() {
+        named
+    } else {
+        title.join(", ")
+    };
+    win.set_conv_title(shown_title.into());
+    // the first time a group conversation opens as one group (group texts as picture messages, on by default):
+    // everyone in it sees each other's numbers, said once
+    if group
+        && !same
+        && u.k.on("send_group_message_mms")
+        && !talk_logic::texting::group_noted(&u.k, &key, now)
+    {
+        win.set_undo_label(SharedString::new());
+        win.set_message(w("talk_group_numbers_note").into());
+    }
     // the person's picture in the top bar (Plenty Core 0.34.1): their photo, else their initial on their colour
     let alone = c.numbers.len() == 1;
     let (initial, colour, ink) = person_line(u, &first, &title.join(", "));
@@ -5251,15 +5368,42 @@ fn wire(win: &TalkWindow, phone: Rc<dyn AppPhone>, u: Shared) {
     }));
     win.on_send_pressed(with!(|w, p, s| {
         let body = w.get_draft().to_string();
-        let to = s.thread.as_ref().and_then(|t| t.numbers.first().cloned());
-        if let (Some(to), false) = (to, body.trim().is_empty()) {
-            if p.send_text(&to, &body) {
-                w.set_draft(SharedString::new());
-                if let Some(t) = s.thread.clone() {
-                    open_conversation(&w, p, &mut s, t);
-                }
+        let Some(c) = s.thread.clone() else {
+            return;
+        };
+        if body.trim().is_empty() {
+            return;
+        }
+        // a group text (T23, 0.25.1): one picture message to everyone in it, so everyone sees the replies (on by
+        // default); with that off, a text to each person on their own
+        if c.numbers.len() > 1 {
+            if s.k.on("send_group_message_mms") {
+                more::send_group_text(&w, p, &mut s);
+            } else if c.numbers.iter().all(|n| p.send_text(n, &body)) {
+                draft_sent(&w, p, &mut s, &c);
+                open_conversation(&w, p, &mut s, c);
+            }
+            return;
+        }
+        if let Some(to) = c.numbers.first() {
+            if p.send_text(to, &body) {
+                draft_sent(&w, p, &mut s, &c);
+                open_conversation(&w, p, &mut s, c);
             }
         }
+    }));
+    // each change to the box: kept as the conversation's draft, and the counter near the end of a text (0.25.1)
+    win.on_draft_edited(with1!(|w, p, s, text: SharedString| {
+        if let Some(c) = s.thread.as_ref() {
+            let key = talk_logic::texting::draft_key(c.thread, &c.numbers);
+            talk_logic::texting::set_draft(&s.k, &key, &text, p.now());
+        }
+        let line = if s.k.on("show_character_counter") {
+            talk_logic::texting::counter_line(&text)
+        } else {
+            None
+        };
+        w.set_draft_counter(line.unwrap_or_default().into());
     }));
     win.on_conv_not_scam(with!(|w, p, s| {
         let n = s.thread.as_ref().and_then(|t| t.numbers.first().cloned());

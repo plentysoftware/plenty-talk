@@ -396,6 +396,7 @@ pub(crate) fn refresh(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, which:
         }
         kind::BLOCKED_WORDS => lists::blocked_words(&blocked_words(u)),
         kind::PIN_PICK => crate::people::pin_pick(u, &query),
+        kind::CARD_PICK => crate::people::card_pick(u, &query),
         kind::SPEED_PICK => crate::people::speed_pick(u, &query, &about),
         kind::ADD_TO => crate::people::add_to_pick(u, &query, &about),
         kind::CONFERENCE => {
@@ -873,6 +874,11 @@ pub(crate) fn act(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, what: &str
         }
         "pin" => {
             crate::people::pin(win, phone, u, arg);
+        }
+        // a contact picked to send as a card: back to the conversation, then sent there (0.25.1)
+        "send_card" => {
+            back(win, phone, u);
+            crate::more::send_card(win, phone, u, arg);
         }
         "mute" => {
             let mut p = arg.split(':');

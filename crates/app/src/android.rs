@@ -248,6 +248,18 @@ impl AppPhone for Android {
             );
         });
     }
+    fn pick_photos(&self, max: usize, then: Box<dyn FnOnce(Vec<Vec<u8>>) + Send>) {
+        let p: &'static ShellPhone = self.0;
+        let most = u32::try_from(max.max(2)).unwrap_or(2);
+        let _ = plenty_shell::files::pick(p, &plenty_shell::files::Pick::Images(most), move |got| {
+            let pictures = plenty_shell::files::many(got.as_deref())
+                .into_iter()
+                .filter_map(|address| plenty_shell::files::read(p, &address).ok())
+                .filter(|b| b.len() < 64 * 1024 * 1024)
+                .collect();
+            then(pictures);
+        });
+    }
     fn read_bytes(&self, uri: &str, max: i32) -> Option<Vec<u8>> {
         rows::read(self.0, uri, max).and_then(|t| talk_logic::rows::unbase64(&t))
     }
@@ -2704,6 +2716,36 @@ pub(crate) fn plan_texts(p: &ShellPhone, plan: &[(String, i64)]) {
     if plenty_shell::remind::plan_kind(p, talk_logic::checkin::REMINDER, &checkins).is_err() {
         p.log("checkin: couldn't be set");
     }
+    let reminders = text_reminders(p);
+    let kind = talk_logic::texting::REMIND_PREFIX;
+    if plenty_shell::remind::plan_kind(p, kind, &reminders).is_err() {
+        p.log("text reminders: couldn't be set");
+    }
+}
+
+/// The channel reminders about texts show on (T8, 0.25.1).
+const REMIND_CHANNEL: &str = "talk_remind";
+
+/// Every "Remind me about this" still to come: a notification at its time, with the text's words, that opens the
+/// conversation.
+fn text_reminders(p: &ShellPhone) -> Vec<plenty_shell::remind::Reminder> {
+    let k = kept(p);
+    let all = talk_logic::texting::reminders(&k, now());
+    if all.is_empty() {
+        return Vec::new();
+    }
+    let _ = plenty_shell::notify::channel(p, REMIND_CHANNEL, &w("talk_remind_channel"), true);
+    all.into_iter()
+        .map(|r| {
+            let note = talk_logic::texting::reminder_note(&r.id);
+            let mut x = plenty_shell::remind::Reminder::new(&r.id, r.at, note);
+            x.channel = REMIND_CHANNEL.into();
+            x.title = fill("talk_remind_title", &[&talk::numbers::format_au(&r.number)]);
+            x.text = r.body.chars().take(300).collect();
+            x.open = format!("text:{}", r.number);
+            x
+        })
+        .collect()
 }
 
 /// The channel the check-in reminders show on.

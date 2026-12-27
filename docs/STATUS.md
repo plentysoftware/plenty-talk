@@ -5,7 +5,9 @@
 ## 0.25.1 (in progress, branch `talk-0251` from `main` 693b36f, on Plenty Core 0.34.9 `2d2202d`)
 - Carried from the first 0.25.1 branch (012a710, merged in): voicemail wordings as data built into the app, with no fetch (TALK-06); "English only" for Turn into words (TALK-07); the link previews choice, tap to load by default; the contacts store move's plan, `move_now`, `shown` and "Bring in contacts from other apps" (off by default, a switch for each app or account and an all on / all off).
 - Fixed: rustfmt in `store_move.rs`. A conversation opens at its newest message and stays there as one comes or is sent (`conv-to-end`).
-- Next: the texting features check (inbox, 4-Apps/Talk), then the store move's run and sync relink, TALK-03, TALK-04 and My card. Core 0.35.0 comes in once it's released.
+- The texting features check (inbox, `4-Apps/Talk/20261228 Talk texting features check 1.0.0.md`), its build-now jobs, all on by default: React (the words iPhones and Google Messages show as a reaction), Reply to this (a quote line above the words), Star a text, Remind me about this (a notification that opens the conversation), Details, drafts kept in the encrypted store, the character counter near the end of a text, a few emoji alone shown big, several pictures in one message (up to 10), send a contact as a card, a group's name on this phone, group texts as one picture message to everyone (with that off, a text to each person), the Starred, Pictures and Links chips with search through every text, and Settings › Texts › Order of conversations.
+- Waiting on Core: voice messages (no audio encoder), choosing the SIM for texts (Core's SIM has no subscription id) and chat bubbles (Core's notifications have no bubble).
+- Next: the store move's run and sync relink, TALK-03 (without Connect 0.36.1's parts), TALK-04. My card is in 0.25.2. Core 0.35.0 comes in once it's released.
 
 ## What 0.25.0 brought
 Each round's detail: [HISTORY.md](HISTORY.md), "0.25.0's rounds".

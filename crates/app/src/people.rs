@@ -119,7 +119,7 @@ fn keep(phone: &dyn AppPhone, u: &mut Ui) {
 }
 
 /// Asks the date, then the time (starting from `at`), then does `then` with the moment.
-fn pick_when(
+pub(crate) fn pick_when(
     phone: &dyn AppPhone,
     at: i64,
     then: impl FnOnce(&TalkWindow, &dyn AppPhone, &mut Ui, i64) + Send + 'static,
@@ -226,7 +226,7 @@ pub(crate) fn schedule_draft(win: &TalkWindow, phone: &dyn AppPhone, _u: &mut Ui
 }
 
 /// "6 pm", "8:30 am": a quick time's hour.
-fn hour_words(phone: &dyn AppPhone, at: i64) -> String {
+pub(crate) fn hour_words(phone: &dyn AppPhone, at: i64) -> String {
     let (_, (h, m)) = scheduled::parts(at, phone.offset(at));
     let (twelve, half) = (
         if h % 12 == 0 { 12 } else { h % 12 },
@@ -295,6 +295,46 @@ pub(crate) fn pin_pick(u: &Ui, query: &str) -> talk_logic::lists::ListPage {
         // TH-03: a search that finds no one says so; "Everyone's pinned already." only when it's true
         empty: if q.is_empty() {
             w("talk_pin_nobody")
+        } else {
+            fill("talk_no_one_matches", &[query.trim()])
+        },
+        items,
+        ..talk_logic::lists::ListPage::default()
+    }
+}
+
+/// Pick a contact to send as a card in the open conversation (the + menu's Contact, 0.25.1), with a search.
+pub(crate) fn card_pick(u: &Ui, query: &str) -> talk_logic::lists::ListPage {
+    let surname = u.k.on("start_name_with_surname");
+    let q = query.trim().to_lowercase();
+    let items = u
+        .contacts
+        .iter()
+        .filter(|c| q.is_empty() || c.contact.display(surname).to_lowercase().contains(&q))
+        .map(|c| {
+            let name = c.contact.display(surname);
+            let number = c
+                .contact
+                .phones
+                .first()
+                .map(|p| p.value.clone())
+                .unwrap_or_default();
+            talk_logic::lists::Item {
+                tap: format!("send_card:{}", c.lookup),
+                title: name.clone(),
+                line: talk::numbers::format_au(&number),
+                person: name,
+                number,
+                ..talk_logic::lists::Item::default()
+            }
+        })
+        .collect();
+    talk_logic::lists::ListPage {
+        kind: kind::CARD_PICK.into(),
+        title: w("talk_send_contact"),
+        search_hint: w("talk_search_contacts"),
+        empty: if q.is_empty() {
+            w("talk_contacts_empty")
         } else {
             fill("talk_no_one_matches", &[query.trim()])
         },

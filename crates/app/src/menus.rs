@@ -150,6 +150,21 @@ pub(crate) fn run(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, what: &str
         "photos" => crate::more::attach_photo(phone),
         "camera" => crate::more::attach_camera(win, phone),
         "files" => crate::more::attach_file(phone),
+        "contact_card" => {
+            crate::lists::open(win, phone, u, talk_logic::lists::kind::CARD_PICK, "");
+        }
+        // a group's name on this phone (T23, 0.25.1)
+        "name_group" => {
+            if let Some(c) = u.thread.as_ref() {
+                let key = talk_logic::texting::draft_key(c.thread, &c.numbers);
+                let now = talk_logic::texting::group_name(&u.k, &key);
+                u.more.text_for = Some(format!("group_name:{key}"));
+                win.set_note_title(w("talk_name_group").into());
+                win.set_note_hint(w("talk_group_name_hint").into());
+                win.set_note_text(now.into());
+                win.set_dialog(3);
+            }
+        }
         "send_later" => crate::people::schedule_draft(win, phone, u),
         // a quick reply from More: into the box, as its chip does
         "reply" => {
@@ -496,6 +511,9 @@ fn conversation(phone: &dyn AppPhone, u: &Ui) -> Vec<MenuChoice> {
             MenuChoice::new(&w("talk_archive"), &format!("archive:{t}"), false)
         });
     }
+    if c.numbers.len() > 1 {
+        rows.push(MenuChoice::new(&w("talk_name_group"), "name_group", false));
+    }
     rows.push(MenuChoice::new(
         &w("talk_search_in_conversation"),
         "conv_search",
@@ -589,6 +607,7 @@ pub(crate) fn attach(win: &TalkWindow) {
             MenuChoice::new(&w("talk_photos"), "photos", false),
             MenuChoice::new(&w("talk_camera"), "camera", false),
             MenuChoice::new(&w("talk_files"), "files", false),
+            MenuChoice::new(&w("talk_contact_card"), "contact_card", false),
             // the clock's (0.24.8, the look audit: the message bar keeps only +, the box and Send)
             MenuChoice::new(&w("talk_send_later"), "send_later", false),
         ],

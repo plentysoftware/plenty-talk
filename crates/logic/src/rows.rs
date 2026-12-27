@@ -664,6 +664,36 @@ pub fn mms_thread_query(thread: i64) -> Query {
         .max(5000)
 }
 
+/// The texts whose words have `words` in them, or a link when `words` is empty (Search and the Links chip, T1,
+/// 0.25.1): their conversations, through [`threads_from_rows`].
+pub fn texts_with_query(words: &str) -> Query {
+    let q = if words.trim().is_empty() {
+        Query::new(plenty_shell::texting::address::SMS).filter(
+            "body LIKE ? OR body LIKE ? OR body LIKE ?",
+            &["%http://%", "%https://%", "%www.%"],
+        )
+    } else {
+        let like = format!("%{}%", words.trim());
+        Query::new(plenty_shell::texting::address::SMS).filter("body LIKE ?", &[like.as_str()])
+    };
+    q.columns(&["thread_id"]).max(20_000)
+}
+
+/// Every conversation with a picture message in it (the Pictures chip, T1, 0.25.1).
+pub fn mms_threads_query() -> Query {
+    Query::new(plenty_shell::texting::address::MMS)
+        .columns(&["thread_id"])
+        .max(20_000)
+}
+
+/// The conversations in [`texts_with_query`]'s or [`mms_threads_query`]'s rows.
+pub fn threads_from_rows(rows: &[Row]) -> std::collections::BTreeSet<i64> {
+    rows.iter()
+        .map(|r| n(r, "thread_id"))
+        .filter(|t| *t > 0)
+        .collect()
+}
+
 /// Picture messages from [`mms_thread_query`]'s rows.
 pub fn mms_from_rows(rows: &[Row]) -> Vec<MmsRow> {
     rows.iter()

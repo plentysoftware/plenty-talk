@@ -171,6 +171,8 @@ pub mod kind {
     pub const BLOCKED_WORDS: &str = "blocked_words";
     /// Pick someone to pin.
     pub const PIN_PICK: &str = "pin_pick";
+    /// Pick a contact to send as a card in the open conversation (0.25.1).
+    pub const CARD_PICK: &str = "card_pick";
     /// Pick someone for a speed dial key.
     pub const SPEED_PICK: &str = "speed_pick";
     /// Pick someone to add a number to.

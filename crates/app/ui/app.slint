@@ -21,7 +21,7 @@ export struct ContactLine { selected: bool, title: string, line: string, initial
 // `notice`: the app's own word about a picture message not downloaded (0.25.0), drawn as a centred card, never as a
 // bubble from the person; `status`: the line under a sent text ("Sent", "Delivered", or in red "Not sent · Tap to try
 // again" with `status-failed`).
-export struct Bubble { text: string, mine: bool, time: string, head: string, reactions: string, picture: image, has-picture: bool, key: int, scheduled: bool, notice: bool, notice-line: string, notice-action: string, notice-failed: bool, status: string, status-failed: bool }
+export struct Bubble { text: string, mine: bool, time: string, head: string, reactions: string, picture: image, has-picture: bool, key: int, scheduled: bool, notice: bool, notice-line: string, notice-action: string, notice-failed: bool, status: string, status-failed: bool, quote: string, big: bool }
 // A row on a contact's page: a group label, or a value with its kind and an action. The rows of a group share one
 // card (first and last round its corners, a thin line between rows); `text` puts a round Text button at its end (a
 // number), `switch` draws it as a switch, `on` or off (Emergency contact), `opens` gives it › (it opens a page).
@@ -228,6 +228,11 @@ export component TalkWindow inherits PlentyWindow {
     // the room a conversation has across, inside its margins (beside the tabs when the window's wide)
     out property <length> conv-room: (root.wide ? root.width - root.list-width - 1px : root.width) - 2 * PlentyTheme.page-pad;
     in-out property <string> draft;
+    // the counter under the box near the end of a text ("12 left · 2 texts"), and each change to the box, kept as the
+    // conversation's draft (0.25.1)
+    in property <string> draft-counter;
+    callback draft-edited(string);
+    changed draft => { root.draft-edited(self.draft); }
     in property <string> draft-hint;
     in property <string> conv-warning;
     in property <string> w-scam-line;
@@ -944,7 +949,10 @@ export component TalkWindow inherits PlentyWindow {
                         VerticalLayout {
                             padding: 10px;
                             if b.has-picture: Image { source: b.picture; width: 220px; height: 220px * self.source.height / max(1, self.source.width); image-fit: contain; accessible-role: image; accessible-label: root.w-picture; }
-                            if b.text != "": Text { text: b.text; color: #FFFFFF; wrap: word-wrap; font-size: 1rem; }
+                            // Reply to this's quote, above the words (0.25.1)
+                            if b.quote != "": Text { text: "“" + b.quote + "”"; color: #FFFFFFB0; wrap: word-wrap; font-size: 0.857rem; }
+                            // a few emoji alone show big, as other apps show them
+                            if b.text != "": Text { text: b.text; color: #FFFFFF; wrap: word-wrap; font-size: b.big ? 2.5rem : 1rem; }
                             Text { text: b.time + (b.reactions != "" ? "  " + b.reactions : ""); color: #FFFFFFB0; font-size: 0.714rem; horizontal-alignment: end; }
                         }
                     }
@@ -1015,7 +1023,12 @@ export component TalkWindow inherits PlentyWindow {
             spacing: 8px;
             // the + in the light icon colour on the page, never white on white (TF-05); it asks what to add (DB-06)
             if root.can-text: IconButton { icon: @image-url("../../../plenty-core/crates/plenty-ui/ui/icons/plus.svg"); label: root.w-add-picture; tint: PlentyTheme.text; clicked => { root.attach-pressed(); } }
-            TextBox { horizontal-stretch: 1; hint: root.draft-hint; text <=> root.draft; }
+            VerticalLayout {
+                horizontal-stretch: 1;
+                spacing: 2px;
+                if root.draft-counter != "": Text { text: root.draft-counter; color: PlentyTheme.quiet; font-size: 0.786rem; horizontal-alignment: end; }
+                TextBox { hint: root.draft-hint; text <=> root.draft; }
+            }
             // 0.24.8: Send later is in the + menu (the look audit: the clock crowded the box)
             RoundCallButton { icon: @image-url("../../../plenty-core/crates/plenty-ui/ui/icons/send.svg"); label: root.w-send; size: 52px; clicked => { root.send-pressed(); } }
         }

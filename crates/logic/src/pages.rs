@@ -258,7 +258,7 @@ pub fn page(f: Flavour, k: &Kept, id: &str) -> Option<Page> {
                 ),
                 // TD-02: what the messages list shows of each conversation's last text
                 section(None, {
-                    let mut rows = vec![preview_row(k), lock_screen_row(k)];
+                    let mut rows = vec![preview_row(k), sort_row(k), lock_screen_row(k)];
                     if LINK_PREVIEWS_SHOWN {
                         rows.push(link_previews_row(k));
                     }
@@ -920,6 +920,12 @@ pub fn chosen(k: &mut Kept, key: &str, v: &plenty_ui::settings::Value) -> bool {
             k.set(MAIN, NEW_CONTACTS_TO, json!(t));
             true
         }
+        (crate::texting::SORT, plenty_ui::settings::Value::Text(t))
+            if matches!(t.as_str(), "unread" | "newest" | "people") =>
+        {
+            k.set(MAIN, crate::texting::SORT, json!(t));
+            true
+        }
         (talk::settings::LINK_PREVIEWS, plenty_ui::settings::Value::Text(t))
             if matches!(t.as_str(), "tap" | "contacts" | "everyone") =>
         {
@@ -1006,6 +1012,28 @@ fn preview_row(k: &Kept) -> Row {
             (v(PREVIEW_NONE), w("talk_preview_none")),
             (v(PREVIEW_FIRST), w("talk_preview_first")),
             (v(PREVIEW_WHOLE), w("talk_preview_whole")),
+        ],
+        chosen: v(&now),
+    }
+}
+
+/// The order of conversations (T4, 0.25.1): unread first (TD-03, the default), newest first, or people in your
+/// contacts first.
+fn sort_row(k: &Kept) -> Row {
+    use crate::texting::{SORT, SORT_NEWEST, SORT_PEOPLE, SORT_UNREAD};
+    let v = |s: &str| plenty_ui::settings::Value::Text(s.into());
+    let now = k
+        .get(MAIN, SORT)
+        .and_then(|x| x.as_str().map(str::to_string))
+        .unwrap_or_else(|| SORT_UNREAD.to_string());
+    Row::Choice {
+        title: w("talk_sort"),
+        info: Some(w("talk_sort_info")),
+        key: SORT,
+        options: vec![
+            (v(SORT_UNREAD), w("talk_sort_unread")),
+            (v(SORT_NEWEST), w("talk_sort_newest")),
+            (v(SORT_PEOPLE), w("talk_sort_people")),
         ],
         chosen: v(&now),
     }

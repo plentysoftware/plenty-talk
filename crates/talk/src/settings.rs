@@ -85,12 +85,14 @@ pub fn all() -> Vec<Setting> {
         s(MAIN, "auto_backup", json!(false), All),
         s(MAIN, "auto_backup_contact_sources", json!([]), All),
         // texts (Fossify Messages)
-        s(MAIN, "show_character_counter", json!(false), Texts),
+        // on since 0.25.1 (the texting features check: shown only near the end of a text)
+        s(MAIN, "show_character_counter", json!(true), Texts),
         s(MAIN, "use_simple_characters", json!(false), Texts),
         s(MAIN, "send_on_enter", json!(false), Texts),
         s(MAIN, "enable_delivery_reports", json!(true), Texts),
         s(MAIN, "send_long_message_mms", json!(false), Texts),
-        s(MAIN, "send_group_message_mms", json!(false), Texts),
+        // on since 0.25.1: a group text is one group conversation, as every other app (the texting features check)
+        s(MAIN, "send_group_message_mms", json!(true), Texts),
         s(MAIN, "mms_file_size_limit", json!(FILE_SIZE_200_KB), Texts),
         s(
             MAIN,
@@ -120,6 +122,8 @@ pub fn all() -> Vec<Setting> {
         // the first line since 0.24.8 (Declan, 25 Dec: the last message's first line under the name, as Fossify)
         s(MAIN, MESSAGE_PREVIEW, json!(PREVIEW_FIRST), Texts),
         s(MAIN, QUICK_REPLIES_ON, json!(true), Texts),
+        // the order of conversations (T4, 0.25.1): unread first, as before
+        s(MAIN, "talk_sort", json!("unread"), Texts),
     ]
 }
 

@@ -1011,12 +1011,28 @@ fn receive_nearby(win: &TalkWindow, code: &str) {
     });
 }
 
-/// A text's actions (0.20.4's long press on a message): Copy, Forward, Delete. `key`: the SMS id (a picture
-/// message's is below 0).
-/// A text's menu: Copy, Forward, Delete, and for one that came in and isn't read as the carrier's notice, "This is a
-/// voicemail notice" (0.25.1, TALK-06), so texts worded like it show in Voicemail.
+/// A text's menu: Copy, Forward, Delete; then React, Reply to this, Star, Remind me about this and Details (0.25.1,
+/// the texting features check); and for one that came in and isn't read as the carrier's notice, "This is a
+/// voicemail notice" (TALK-06), so texts worded like it show in Voicemail. `key`: the SMS id (a picture message's is
+/// below 0).
 pub(crate) fn message_actions(win: &TalkWindow, u: &mut Ui, key: i32, text: String, came_in: bool) {
-    let mut options = vec![tw("talk_copy_text"), tw("talk_forward"), tw("talk_delete")];
+    let id = i64::from(key);
+    let starred = talk_logic::texting::is_starred(&u.k, id);
+    let star_word = if starred {
+        "talk_unstar_text"
+    } else {
+        "talk_star_text"
+    };
+    let mut options = vec![
+        tw("talk_copy_text"),
+        tw("talk_forward"),
+        tw("talk_delete"),
+        tw("talk_react"),
+        tw("talk_reply_to_this"),
+        tw(star_word),
+        tw("talk_remind_me"),
+        tw("talk_details"),
+    ];
     let more = talk_logic::wordings::more(&u.k);
     let teachable = came_in && talk::notices::read_with(&text, &more).is_none();
     if teachable {
@@ -1036,7 +1052,34 @@ pub(crate) fn message_actions(win: &TalkWindow, u: &mut Ui, key: i32, text: Stri
                 s.more.forward = Some(text);
                 crate::lists::open(w, p, s, talk_logic::lists::kind::NEW_CONVERSATION, "");
             }
-            2 => delete_text(w, p, s, i64::from(key)),
+            2 => delete_text(w, p, s, id),
+            3 => react(w, text),
+            4 => {
+                let draft = w.get_draft().to_string();
+                let line = talk_logic::texting::quote_line(&text);
+                w.set_draft(format!("{line}{draft}").into());
+            }
+            5 => {
+                let s_text = talk_logic::texting::Starred {
+                    id,
+                    thread: s.thread.as_ref().map_or(0, |c| c.thread),
+                    body: text,
+                    date: text_date(p, s, id),
+                };
+                let kept = talk_logic::texting::star(&s.k, &s_text, !starred, p.now());
+                w.set_undo_label(SharedString::new());
+                let said = match (kept, starred) {
+                    (false, _) => "talk_not_saved",
+                    (true, false) => "talk_starred_done",
+                    (true, true) => "talk_unstarred_done",
+                };
+                w.set_message(tw(said).into());
+                if let Some(c) = s.thread.clone() {
+                    crate::open_conversation(w, p, s, c);
+                }
+            }
+            6 => remind_ask(w, p, id, text),
+            7 => details(w, p, s, id, &text),
             _ => {
                 let taught = talk_logic::wordings::teach(&mut s.k, &text);
                 if taught {
@@ -1052,6 +1095,123 @@ pub(crate) fn message_actions(win: &TalkWindow, u: &mut Ui, key: i32, text: Stri
             }
         },
     );
+}
+
+/// React: Love, Like, Dislike, Laugh, Emphasise or Question, sent as the words iPhones and Google Messages show as a
+/// reaction (0.25.1); it goes into the box, so it's seen before it's sent.
+fn react(win: &TalkWindow, text: String) {
+    let options: Vec<String> = talk_logic::texting::REACTIONS
+        .iter()
+        .map(|(word, _)| tw(word))
+        .collect();
+    crate::shared_rows::choose(win, &tw("talk_react"), options, move |w, _p, _s, i| {
+        if let Some((_, verb)) = talk_logic::texting::REACTIONS.get(i) {
+            w.set_draft(talk_logic::texting::reaction_text(verb, &text).into());
+            w.set_undo_label(SharedString::new());
+            w.set_message(tw("talk_react_note").into());
+        }
+    });
+}
+
+/// A text in the open conversation by its id (none for a picture message, whose id is below 0).
+fn text_of(phone: &dyn AppPhone, u: &Ui, id: i64) -> Option<(talk::records::Text, i64)> {
+    let thread = u.thread.as_ref()?.thread;
+    if id <= 0 || thread <= 0 {
+        return None;
+    }
+    let rows = phone.query(&talk_logic::rows::thread_texts_query(thread))?;
+    let delivery = talk_logic::rows::text_delivery(&rows);
+    let t = talk_logic::rows::texts_from_rows(&rows)
+        .into_iter()
+        .find(|t| t.id == id)?;
+    let status = delivery.get(&id).copied().unwrap_or(-1);
+    Some((t, status))
+}
+
+/// When a text was sent or came (now, when it can't be found).
+fn text_date(phone: &dyn AppPhone, u: &Ui, id: i64) -> i64 {
+    text_of(phone, u, id)
+        .map_or_else(|| phone.now(), |(t, _)| t.date)
+}
+
+/// Details: what it is, when it was sent or came, and how many texts it took (0.25.1).
+fn details(win: &TalkWindow, phone: &dyn AppPhone, u: &Ui, id: i64, text: &str) {
+    let found = text_of(phone, u, id);
+    let when = found
+        .as_ref()
+        .map(|(t, _)| crate::lists::when_words(phone, t.date))
+        .unwrap_or_default();
+    let delivered = match &found {
+        Some((t, 0)) if t.kind == 2 => tw("talk_status_delivered"),
+        _ => String::new(),
+    };
+    let mine = found.as_ref().is_some_and(|(t, _)| t.kind != 1);
+    let lines = talk_logic::texting::details_lines(&talk_logic::texting::Details {
+        mine,
+        when: &when,
+        delivered: &delivered,
+        sim: "",
+        picture: id < 0,
+        body: text,
+    });
+    let items: Vec<crate::MenuItem> = lines
+        .into_iter()
+        .map(|l| crate::MenuItem {
+            title: l.into(),
+            line: SharedString::new(),
+            ticked: false,
+            danger: false,
+        })
+        .collect();
+    crate::open_centred(win, &tw("talk_details"), items, |_| {});
+}
+
+/// Remind me about this: when (later today, tonight, tomorrow morning, or a date and time), then a notification at
+/// that time that opens the conversation (T8, 0.25.1).
+fn remind_ask(win: &TalkWindow, phone: &dyn AppPhone, id: i64, text: String) {
+    let quick = talk_logic::scheduled::quick_times(phone.now(), |x| phone.offset(x));
+    let mut options: Vec<String> = quick
+        .iter()
+        .map(|(key, at)| fill(key, &[&crate::people::hour_words(phone, *at)]))
+        .collect();
+    options.push(tw("talk_schedule_pick"));
+    let times: Vec<i64> = quick.iter().map(|(_, at)| *at).collect();
+    crate::shared_rows::choose(
+        win,
+        &tw("talk_remind_when"),
+        options,
+        move |w, p, s, i| match times.get(i).copied() {
+            Some(at) => remind_at(w, p, s, id, &text, at),
+            None => {
+                let start = (p.now() / 3_600_000 + 2) * 3_600_000;
+                crate::people::pick_when(p, start, move |w, p, s, at| {
+                    remind_at(w, p, s, id, &text, at);
+                });
+            }
+        },
+    );
+}
+
+/// The reminder kept, and every reminder set again.
+fn remind_at(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, id: i64, text: &str, at: i64) {
+    let Some(c) = u.thread.clone() else {
+        return;
+    };
+    let r = talk_logic::texting::Reminder {
+        thread: c.thread,
+        number: c.numbers.first().cloned().unwrap_or_default(),
+        body: text.to_string(),
+        at,
+        ..talk_logic::texting::Reminder::default()
+    };
+    win.set_undo_label(SharedString::new());
+    if talk_logic::texting::remind(&u.k, id, &r, phone.now()) {
+        crate::people::plan(phone, u);
+        let when = talk_logic::lists::mid_sentence(&crate::lists::when_words(phone, at));
+        win.set_message(fill("talk_remind_done", &[&when]).into());
+    } else {
+        win.set_message(tw("talk_not_saved").into());
+    }
 }
 
 /// Deletes one text: to the bin (when it's on) with Undo, then from Android's store.
@@ -1216,36 +1376,103 @@ pub(crate) fn open_vcard(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, byt
     crate::lists::open(win, phone, u, talk_logic::lists::kind::VCARD, "");
 }
 
-/// Sends a picture (with the words typed, if any) as a picture message in the conversation on screen: kept in
-/// Android's store first (in the outbox), then handed to Android to send.
+/// Sends a picture (with the words typed, if any) as a picture message in the conversation on screen.
 pub(crate) fn send_picture(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, bytes: &[u8]) {
-    let Some(c) = u.thread.clone() else {
-        return;
-    };
+    send_pictures(win, phone, u, &[bytes.to_vec()]);
+}
+
+/// The most pictures one picture message carries (0.25.1: several at once; each is made smaller to share the
+/// carrier's limit).
+const PICTURES_MAX: usize = 10;
+
+/// Sends one or several pictures (with the words typed, if any) as one picture message in the conversation on
+/// screen; each picture is made smaller to its share of the carrier's limit.
+pub(crate) fn send_pictures(
+    win: &TalkWindow,
+    phone: &dyn AppPhone,
+    u: &mut Ui,
+    pictures: &[Vec<u8>],
+) {
     let carrier_max =
         u.k.get(talk::settings::MESSAGE_EXTRAS, "mms_carrier_max")
             .and_then(|v| v.as_i64());
-    let jpeg = match edit::picture_for_message(bytes, talk::mms::picture_limit(carrier_max)) {
-        Ok(j) => j,
-        Err(problem) => {
-            win.set_message(problem.into());
-            return;
-        }
-    };
-    let words = win.get_draft().to_string();
-    let mut parts = Vec::new();
-    if !words.trim().is_empty() {
+    let n = pictures.len().clamp(1, PICTURES_MAX);
+    let limit = talk::mms::picture_limit(carrier_max) / n;
+    let mut parts = words_part(win);
+    for (i, bytes) in pictures.iter().take(PICTURES_MAX).enumerate() {
+        let jpeg = match edit::picture_for_message(bytes, limit) {
+            Ok(j) => j,
+            Err(problem) => {
+                win.set_message(problem.into());
+                return;
+            }
+        };
         parts.push(talk::mms::Part {
-            content_type: "text/plain".into(),
-            name: "text_0.txt".into(),
-            data: words.trim().as_bytes().to_vec(),
+            content_type: "image/jpeg".into(),
+            name: format!("image_{i}.jpg"),
+            data: jpeg,
         });
     }
+    let sent = send_parts(win, phone, u, &parts);
+    if !sent {
+        win.set_message(tw("talk_picture_not_sent").into());
+    } else if pictures.len() > PICTURES_MAX {
+        win.set_undo_label(SharedString::new());
+        win.set_message(fill("talk_pictures_too_many", &[&PICTURES_MAX.to_string()]).into());
+    }
+}
+
+/// The words typed, as a picture message's first part (none when the box is empty).
+fn words_part(win: &TalkWindow) -> Vec<talk::mms::Part> {
+    let words = win.get_draft().to_string();
+    if words.trim().is_empty() {
+        return Vec::new();
+    }
+    vec![talk::mms::Part {
+        content_type: "text/plain".into(),
+        name: "text_0.txt".into(),
+        data: words.trim().as_bytes().to_vec(),
+    }]
+}
+
+/// A contact's card (vCard) sent as a picture message in the conversation on screen, with the words typed
+/// (0.25.1).
+pub(crate) fn send_card(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, lookup: &str) {
+    let Some(pc) = u.contacts.iter().find(|c| c.lookup == lookup).cloned() else {
+        return;
+    };
+    let card = talk::vcard::write(std::slice::from_ref(&pc.contact), false);
+    let mut parts = words_part(win);
     parts.push(talk::mms::Part {
-        content_type: "image/jpeg".into(),
-        name: "image_0.jpg".into(),
-        data: jpeg,
+        content_type: "text/x-vcard".into(),
+        name: "contact.vcf".into(),
+        data: card.into_bytes(),
     });
+    if !send_parts(win, phone, u, &parts) {
+        win.set_undo_label(SharedString::new());
+        win.set_message(tw("talk_contact_not_sent").into());
+    }
+}
+
+/// A group text as one picture message to everyone in it (group texts as picture messages, on by default since
+/// 0.25.1), so everyone sees the replies. False when it couldn't be handed to Android.
+pub(crate) fn send_group_text(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui) -> bool {
+    let parts = words_part(win);
+    !parts.is_empty() && send_parts(win, phone, u, &parts)
+}
+
+/// Sends `parts` as one picture message to everyone in the conversation on screen: kept in Android's store first
+/// (in the outbox), then handed to Android to send. On its way, the box empties and the conversation is drawn
+/// again; false when it couldn't be kept or handed on.
+pub(crate) fn send_parts(
+    win: &TalkWindow,
+    phone: &dyn AppPhone,
+    u: &mut Ui,
+    parts: &[talk::mms::Part],
+) -> bool {
+    let Some(c) = u.thread.clone() else {
+        return false;
+    };
     let now = phone.now();
     let transaction = format!("T{now:x}");
     let thread = if c.thread > 0 {
@@ -1260,8 +1487,7 @@ pub(crate) fn send_picture(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, b
         )
     });
     let Some(row) = row else {
-        win.set_message(tw("talk_picture_not_sent").into());
-        return;
+        return false;
     };
     for n in &c.numbers {
         phone.insert(
@@ -1279,17 +1505,17 @@ pub(crate) fn send_picture(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, b
             }
         }
     }
-    let pdu = talk::mms::send_req(&transaction, &c.numbers, "", &parts);
-    if phone.send_mms(&pdu, &row) {
-        win.set_draft(SharedString::new());
-        let mut c = c;
-        if c.thread <= 0 {
-            c.thread = thread.unwrap_or(0);
-        }
-        crate::open_conversation(win, phone, u, c);
-    } else {
-        win.set_message(tw("talk_picture_not_sent").into());
+    let pdu = talk::mms::send_req(&transaction, &c.numbers, "", parts);
+    if !phone.send_mms(&pdu, &row) {
+        return false;
     }
+    crate::draft_sent(win, phone, u, &c);
+    let mut c = c;
+    if c.thread <= 0 {
+        c.thread = thread.unwrap_or(0);
+    }
+    crate::open_conversation(win, phone, u, c);
+    true
 }
 
 /// A picture chosen or taken goes into the conversation on screen as a picture message.
@@ -1312,9 +1538,20 @@ fn picture_then() -> Box<dyn FnOnce(Option<Vec<u8>>) + Send> {
     })
 }
 
-/// The + menu's Photos: Android's photo picker.
+/// The + menu's Photos: Android's photo picker, several at once (0.25.1), into one picture message.
 pub(crate) fn attach_photo(phone: &dyn AppPhone) {
-    phone.pick_photo(picture_then());
+    phone.pick_photos(
+        PICTURES_MAX,
+        Box::new(|got| {
+            let pictures: Vec<Vec<u8>> = got.into_iter().filter(|b| edit::is_picture(b)).collect();
+            if pictures.is_empty() {
+                return;
+            }
+            let _ = slint::invoke_from_event_loop(move || {
+                with_app(|w, p, s| send_pictures(w, p, s, &pictures));
+            });
+        }),
+    );
 }
 
 /// The + menu's Camera: the phone's own camera app. Android lets an app that lists the camera open the camera app
@@ -1584,6 +1821,15 @@ pub(crate) fn wire(win: &TalkWindow, phone: Rc<dyn AppPhone>, u: Shared) {
             Some(f) => {
                 if let Some(i) = f.strip_prefix("reply:").and_then(|i| i.parse().ok()) {
                     crate::lists::change_reply(&w, p, &mut s, i, &text);
+                } else if let Some(key) = f.strip_prefix("group_name:") {
+                    // a group's name on this phone (T23, 0.25.1): only you see it
+                    if talk_logic::texting::set_group_name(&s.k, key, &text, p.now()) {
+                        w.set_undo_label(SharedString::new());
+                        w.set_message(tw("talk_group_named").into());
+                    }
+                    if let Some(c) = s.thread.clone() {
+                        crate::open_conversation(&w, p, &mut s, c);
+                    }
                 }
             }
             None => crate::lists::save_note(&w, p, &mut s),
