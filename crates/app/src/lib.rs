@@ -2681,8 +2681,7 @@ fn open_conversation(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, c: Conv
     let texts = talk_logic::rows::texts_from_rows(&text_rows);
     // the line under each sent text (0.25.0): its box and its delivery report
     let delivery = talk_logic::rows::text_delivery(&text_rows);
-    let boxes: std::collections::HashMap<i64, i64> =
-        texts.iter().map(|t| (t.id, t.kind)).collect();
+    let boxes: std::collections::HashMap<i64, i64> = texts.iter().map(|t| (t.id, t.kind)).collect();
     let list: Vec<(i64, String)> = texts.iter().map(|t| (t.id, t.body.clone())).collect();
     let found = talk::texts::collect(&list);
     // picture messages, merged in by time (the newest 40 with their pictures)
@@ -5205,12 +5204,20 @@ fn wire(win: &TalkWindow, phone: Rc<dyn AppPhone>, u: Shared) {
         // a picture message not fetched yet: Download, or Try again after it failed (0.25.0: the tap did nothing
         // when the download couldn't start); the row says "Downloading…" while it's fetched, or why it failed
         if let Some((location, transaction)) = s.mms_waiting.get(&b.key).cloned() {
-            s.k.set(talk_logic::sent::MMS_FAILED, &transaction, serde_json::Value::Null);
+            s.k.set(
+                talk_logic::sent::MMS_FAILED,
+                &transaction,
+                serde_json::Value::Null,
+            );
             if p.fetch_mms(&location, &transaction) {
                 s.mms_downloading.insert(b.key);
             } else {
                 let why = talk_logic::sent::mms_reason(None);
-                s.k.set(talk_logic::sent::MMS_FAILED, &transaction, serde_json::json!(why));
+                s.k.set(
+                    talk_logic::sent::MMS_FAILED,
+                    &transaction,
+                    serde_json::json!(why),
+                );
             }
             save(p, &mut s);
             if let Some(t) = s.thread.clone() {

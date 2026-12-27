@@ -713,7 +713,7 @@ impl AppPhone for Android {
         let mut v = Map::new();
         v.insert("type".into(), json!(texting::sms_box::OUTBOX));
         let _ = rows::update(self.0, &row, &v, "", &[]);
-        let _ = plenty_shell::notify::cancel(self.0, &not_sent_note(to));
+        let _ = plenty_shell::notify::cancel(self.0, not_sent_note(to));
         let k = kept(self.0);
         let sent = texting::send(
             self.0,
@@ -961,7 +961,7 @@ fn telecom_hook(e: &Event, p: &ShellPhone) -> Option<String> {
                 if !went {
                     not_sent(p, &s.id);
                 } else if let Some(to) = text_address(p, &s.id) {
-                    let _ = plenty_shell::notify::cancel(p, &not_sent_note(&to));
+                    let _ = plenty_shell::notify::cancel(p, not_sent_note(&to));
                 }
             }
             None
@@ -981,7 +981,7 @@ fn telecom_hook(e: &Event, p: &ShellPhone) -> Option<String> {
                 if d.delivered() == Delivered::Yes {
                     v.insert("type".into(), json!(texting::sms_box::SENT));
                     if let Some(to) = text_address(p, &d.id) {
-                        let _ = plenty_shell::notify::cancel(p, &not_sent_note(&to));
+                        let _ = plenty_shell::notify::cancel(p, not_sent_note(&to));
                     }
                 }
                 let _ = rows::update(p, &d.id, &v, "", &[]);
