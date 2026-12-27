@@ -1,17 +1,24 @@
-# screens-talk-0250-phone-small-phone+large-text: success
+# screens-talk-0250-phone-small-phone+large-text: failure
 
-- commit: 445735ef3fe28ff46cd91a30852b2d0f893c49ad
+- commit: e16000d816d785760dd28ea17af21f6331975648
 - ref: talk-0250
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/52055108679
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/52103574802
 - pictures: in the run's downloads (14 days)
-- time: 2026-12-27T06:39:49Z
+- time: 2026-12-27T13:24:56Z
 
 ## Errors
 ```
+PROBLEM: small-phone+large-text: Settings › Privacy and security › Hide from screenshots: seen, never walked (picture 030.png)
+looks at the screen: 893; shard 2 of 4 walked 6 of the 21 top-level Settings rows it saw
+30 screenshots, 1 problems: out/report.md
+Every problem found (1, each printed as PROBLEM when found):
+  1. small-phone+large-text: Settings › Privacy and security › Hide from screenshots: seen, never walked (picture 030.png)
+=== shard 3 of 4
+    Building x86_64 (x86_64-linux-android)
+    Updating crates.io index
 ```
 ## End of the log
 ```
-> Task :app:generateTalkDebugRFile
 > Task :app:compileTalkDebugKotlin NO-SOURCE
 > Task :app:javaPreCompileTalkDebug
 > Task :app:compileTalkDebugJavaWithJavac
@@ -79,7 +86,7 @@ There are no .so files available to package in the APK for arm64-v8a.
 > Task :shell:syncDebugLibJars
 > Task :shell:bundleDebugAar
 > Task :shell:assembleDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798344988000.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798372204364.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/plenty-talk/plenty-talk/android/build/reports/problems/problems-report.html
 
@@ -89,46 +96,47 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 35s
+BUILD SUCCESSFUL in 45s
 172 actionable tasks: 172 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
 screenshots allowed (shared_prefs/Prefs.xml)
-walk: small-phone+large-text: Settings › Plenty Connect
-walk: small-phone+large-text: Settings › Plenty Connect › Join Plenty Connect
-walk: small-phone+large-text: Settings › Contacts
-walk: small-phone+large-text: Settings › Contacts › Tapping a contact, Opens their page
-walk: small-phone+large-text: Settings › Contacts › Use nickname first
-walk: small-phone+large-text: Settings › Contacts › Name to show, First name
-walk: small-phone+large-text: Settings › Contacts › Import contacts from a file
-walk: small-phone+large-text: Settings › Contacts › Merge duplicate contacts
-walk: small-phone+large-text: Settings › Contacts › Show private contacts
-walk: small-phone+large-text: Settings › Contacts › Start names with surname
-walk: small-phone+large-text: Settings › Contacts › Format phone numbers
-walk: small-phone+large-text: Settings › Contacts › Only contacts with numbers
-walk: small-phone+large-text: Settings › Contacts › Show contact photos
-walk: small-phone+large-text: Settings › Contacts › Show numbers in the list
-walk: small-phone+large-text: Settings › Contacts › Emergency contacts
-walk: small-phone+large-text: Settings › Contacts › Emergency contacts › Emergency information on your phone
-walk: small-phone+large-text: Settings › Contacts › People to check in on
-walk: small-phone+large-text: Settings › Contacts › Birthdays in Plenty Calendar
-walk: small-phone+large-text: Settings › Contacts › Find duplicates
-walk: small-phone+large-text: Settings › Notifications
-walk: small-phone+large-text: Settings › Notifications › Notification settings
-walk: small-phone+large-text: Settings › Permissions
-walk: small-phone+large-text: Settings › Permissions › Contacts, Not allowed
-walk: small-phone+large-text: Settings › Permissions › Phone, Not allowed
-walk: small-phone+large-text: Settings › Permissions › Notifications, Allowed
-walk: small-phone+large-text: Settings › Permissions › Nearby devices, Not allowed
-walk: small-phone+large-text: Settings › Permissions › App permissions
-walk: small-phone+large-text: Settings › Format
-walk: small-phone+large-text: Settings › Format › Date format, Region default: 27/12/2026
-walk: small-phone+large-text: Settings › Format › Time format, Region default: 12-hour
-walk: small-phone+large-text: Settings › About
-walk: small-phone+large-text: Settings › About › App version, 0.25.0
-walk: small-phone+large-text: Settings › About › Core version, 0.34.9
-walk: small-phone+large-text: Settings › About › Made by, Plenty Software
-walk: small-phone+large-text: Settings › About › What's new
-walk: small-phone+large-text: Settings › About › Privacy
-looks at the screen: 1061; shard 3 of 3 walked 6 of the 21 top-level Settings rows it saw
-33 screenshots, 0 problems: out/report.md
+walk: small-phone+large-text: Settings › Backups
+walk: small-phone+large-text: Settings › Backups › Backup folder, Not chosen
+walk: small-phone+large-text: Settings › Backups › How often, Off
+walk: small-phone+large-text: Settings › Backups › Keep, The newest 7
+walk: small-phone+large-text: Settings › Backups › Password for backups
+walk: small-phone+large-text: Settings › Backups › Back up now, Never
+walk: small-phone+large-text: Settings › Tabs
+walk: small-phone+large-text: Settings › Tabs › Show the Calls tab
+walk: small-phone+large-text: Settings › Tabs › Show the Contacts tab
+walk: small-phone+large-text: Settings › Tabs › Open on, The tab used last
+walk: small-phone+large-text: Settings › Blocking and scams
+walk: small-phone+large-text: Settings › Blocking and scams › Blocked numbers
+walk: small-phone+large-text: Settings › Blocking and scams › Import blocked numbers
+walk: small-phone+large-text: Settings › Blocking and scams › Block numbers not in contacts
+walk: small-phone+large-text: Settings › Blocking and scams › Block hidden numbers
+walk: small-phone+large-text: Settings › Blocking and scams › Silence unknown callers
+walk: small-phone+large-text: Settings › Blocking and scams › Check calls and texts for scams
+walk: small-phone+large-text: Settings › Blocking and scams › Send scam numbers to voicemail
+walk: small-phone+large-text: Settings › Accessibility
+walk: small-phone+large-text: Settings › Accessibility › Text size, Normal
+walk: small-phone+large-text: Settings › Accessibility › Bold text. Heavier letters everywhere, easier to read.
+walk: small-phone+large-text: Settings › Accessibility › Easier reading spacing
+walk: small-phone+large-text: Settings › Accessibility › Bold text
+walk: small-phone+large-text: Settings › Accessibility › High contrast
+walk: small-phone+large-text: Settings › Accessibility › Easier reading spacing. More space between letters and lines. Can help with dyslexia.
+walk: small-phone+large-text: Settings › Accessibility › Show ticks on switches
+walk: small-phone+large-text: Settings › Accessibility › Bigger buttons. Every button, tab and row at least finger-sized.
+walk: small-phone+large-text: Settings › Accessibility › Bigger buttons
+walk: small-phone+large-text: Settings › Accessibility › No swiping. Nothing happens by swiping; use the buttons instead.
+walk: small-phone+large-text: Settings › Accessibility › No swiping
+walk: small-phone+large-text: Settings › Accessibility › Less motion
+walk: small-phone+large-text: Settings › Accessibility › Messages stay longer. Short messages at the bottom of the screen stay longer.
+walk: small-phone+large-text: Settings › Accessibility › Messages stay longer
+walk: small-phone+large-text: Settings › Accessibility › Phone's accessibility settings
+walk: small-phone+large-text: Settings › Language and region
+walk: small-phone+large-text: Settings › Language and region › Language, English
+walk: small-phone+large-text: Settings › Language and region › Region, As the phone: Australia
+looks at the screen: 848; shard 4 of 4 walked 5 of the 21 top-level Settings rows it saw
+41 screenshots, 0 problems: out/report.md
 ```
