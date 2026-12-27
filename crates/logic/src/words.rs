@@ -483,6 +483,7 @@ const WORDS: &[(&str, &str)] = &[
     ("talk_status_delivered", "Delivered"),
     ("talk_status_failed", "Not sent · Tap to try again"),
     ("talk_resending", "Sending again…"),
+    ("talk_texts_log", "Sending texts and picture messages, latest last:"),
     ("talk_dnd", "Do Not Disturb"),
     ("talk_pinned_dnd", "Pinned people count as starred contacts. If Do Not Disturb lets starred contacts through, their calls and texts still reach you, and Android lets a second call from the same number within 15 minutes ring if you allow repeat callers."),
     ("talk_pinned_dnd_texts", "Pinned people count as starred contacts. If Do Not Disturb lets starred contacts through, their texts still reach you."),

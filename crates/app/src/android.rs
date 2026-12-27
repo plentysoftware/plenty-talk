@@ -517,7 +517,7 @@ impl AppPhone for Android {
     }
     fn feedback_details(&self) -> String {
         let a = plenty_shell::crash::about(self.0);
-        plenty_ui::feedback::details(
+        let details = plenty_ui::feedback::details(
             &a.name,
             Some(&a.version),
             None,
@@ -525,7 +525,14 @@ impl AppPhone for Android {
             a.api,
             &a.maker,
             &a.model,
-        )
+        );
+        // the texts' own log: codes, SIM and reasons, never a number or words (0.25.0)
+        let path = self.0.files().map(|d| d.join(talk_logic::sent::LOG_FILE));
+        let log = path.and_then(|p| std::fs::read_to_string(p).ok());
+        match log.filter(|l| !l.trim().is_empty()) {
+            Some(l) => format!("{details}\n\n{}\n{l}", w("talk_texts_log")),
+            None => details,
+        }
     }
     fn lock_screen(&self, choice: &str) {
         lock_words(self.0, choice);
@@ -698,7 +705,7 @@ impl AppPhone for Android {
         let sub = mms_notice_sub(self.0, transaction);
         let started = texting::download_mms(self.0, location, sub, transaction);
         let line = format!("mms: download asked, SIM {sub}, started {started}");
-        self.0.log(&line);
+        texts_log(self.0, &line);
         started
     }
     fn resend_text(&self, id: i64, to: &str, body: &str) -> bool {
@@ -719,7 +726,7 @@ impl AppPhone for Android {
             },
         );
         let line = format!("texts: one sent again, handed on {sent}");
-        self.0.log(&line);
+        texts_log(self.0, &line);
         sent
     }
     fn has_app(&self, package: &str) -> bool {
@@ -935,7 +942,7 @@ fn telecom_hook(e: &Event, p: &ShellPhone) -> Option<String> {
             // text went only when every part did (0.25.0: "Not sent" for texts that arrived)
             let went = part_answer(&s.id, s.last, s.code);
             let line = format!("texts: sent answer {}, last part {}", s.code, s.last);
-            p.log(&line);
+            texts_log(p, &line);
             if let (Some(went), true) = (went, s.id.starts_with("content://")) {
                 let mut v = Map::new();
                 v.insert(
@@ -1010,9 +1017,11 @@ fn telecom_hook(e: &Event, p: &ShellPhone) -> Option<String> {
                         p.log("mms: its notice couldn't be kept");
                     }
                 }
-                if n.location.is_empty()
-                    || !texting::download_mms(p, &n.location, sub, &n.transaction)
-                {
+                let started = !n.location.is_empty()
+                    && texting::download_mms(p, &n.location, sub, &n.transaction);
+                let line = format!("mms: a notice came, SIM {sub}, started {started}");
+                texts_log(p, &line);
+                if !started {
                     let why = talk_logic::sent::mms_reason(None);
                     mms_failed(p, &n.transaction, &n.from, why);
                 }
@@ -1063,9 +1072,9 @@ fn telecom_hook(e: &Event, p: &ShellPhone) -> Option<String> {
                 // its notice stays, saying why and Try again; the notice says what to do (Android's own code, when
                 // Plenty Core passes it on)
                 let code = v.get("code").and_then(|x| x.as_i64());
-                p.log(&format!(
-                    "mms: a picture message couldn't be fetched, code {code:?}"
-                ));
+                let http = v.get("http").and_then(|x| x.as_i64());
+                let line = format!("mms: download answer, code {code:?}, http {http:?}");
+                texts_log(p, &line);
                 let why = match code {
                     Some(c) => talk_logic::sent::mms_reason(Some(c)),
                     None => "talk_mms_why_other",
@@ -1331,6 +1340,20 @@ fn part_answer(id: &str, last: bool, code: i64) -> Option<bool> {
     parts.part(id, last, code)
 }
 
+/// A line for the phone's log and the texts' own log (`talk_logic::sent::LOG_FILE`, in Send feedback's details), so
+/// why a text or a picture message didn't go can be shared without a cable (0.25.0).
+fn texts_log(p: &ShellPhone, line: &str) {
+    p.log(line);
+    let Some(dir) = p.files() else {
+        return;
+    };
+    let path = dir.join(talk_logic::sent::LOG_FILE);
+    let old = std::fs::read_to_string(&path).unwrap_or_default();
+    let at = now();
+    let offset = plenty_shell::zone::PhoneZone::new(p).offset(at);
+    let _ = std::fs::write(&path, talk_logic::sent::log_with(&old, line, at, offset));
+}
+
 /// The SIM a picture message's notice came to (its row's `sub_id`), or -1 for the phone's own choice.
 fn mms_notice_sub(p: &ShellPhone, transaction: &str) -> i64 {
     let q = Query::new(texting::address::MMS)
@@ -1409,7 +1432,7 @@ fn mms_failed(p: &ShellPhone, transaction: &str, from: &str, why: &str) {
     let mut k = kept(p);
     k.set(talk_logic::sent::MMS_FAILED, transaction, json!(why));
     let _ = k.save();
-    p.log(&format!("mms: not downloaded ({why})"));
+    texts_log(p, &format!("mms: not downloaded: {}", w(why)));
     crate::texts_changed();
     crate::conversation_changed();
     picture_failed(p, from, why);

@@ -127,6 +127,42 @@ pub fn mms_reason(code: Option<i64>) -> &'static str {
     }
 }
 
+/// The file in the app's own folder with the last [`LOG_LINES`] things said about sending texts and downloading
+/// picture messages (codes, SIM, reasons; never a number or words), added to Send feedback's details when they're
+/// ticked, so Declan can share why something didn't go.
+pub const LOG_FILE: &str = "texts-log.txt";
+
+/// How many lines the texts' log keeps.
+pub const LOG_LINES: usize = 60;
+
+/// The texts' log with `line` added at `at_ms` (the phone's zone `offset_ms` ahead of UTC), the oldest lines dropped.
+pub fn log_with(old: &str, line: &str, at_ms: i64, offset_ms: i64) -> String {
+    let new = format!("{} {line}", stamp(at_ms.saturating_add(offset_ms)));
+    let mut lines: Vec<&str> = old.lines().filter(|l| !l.trim().is_empty()).collect();
+    lines.push(&new);
+    let from = lines.len().saturating_sub(LOG_LINES);
+    let kept: Vec<&str> = lines.into_iter().skip(from).collect();
+    kept.join("\n") + "\n"
+}
+
+/// A time as "2026-12-27 19:55:02" (UTC of the time given).
+fn stamp(ms: i64) -> String {
+    let secs = ms.div_euclid(1000);
+    let (days, rest) = (secs.div_euclid(86_400), secs.rem_euclid(86_400));
+    // days since 1970 to a date (Howard Hinnant's civil_from_days)
+    let z = days + 719_468;
+    let era = z.div_euclid(146_097);
+    let doe = z.rem_euclid(146_097);
+    let yoe = (doe - doe / 1460 + doe / 36_524 - doe / 146_096) / 365;
+    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+    let mp = (5 * doy + 2) / 153;
+    let day = doy - (153 * mp + 2) / 5 + 1;
+    let month = if mp < 10 { mp + 3 } else { mp - 9 };
+    let year = yoe + era * 400 + i64::from(month <= 2);
+    let (h, m, s) = (rest / 3600, rest % 3600 / 60, rest % 60);
+    format!("{year:04}-{month:02}-{day:02} {h:02}:{m:02}:{s:02}")
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -186,6 +222,23 @@ mod tests {
         assert_eq!(shown_lines(&all), want);
         assert_eq!(line(Status::Failed), ("talk_status_failed", true));
         assert!(!line(Status::Sent).1);
+    }
+
+    #[test]
+    fn the_texts_log_keeps_the_last_lines_with_their_time() {
+        // 27 Dec 2026, 09:55:02 UTC; Brisbane is 10 hours ahead
+        let at = 1_798_365_302_000;
+        let one = log_with("", "mms: asked", at, 36_000_000);
+        assert_eq!(one, "2026-12-27 19:55:02 mms: asked\n");
+        assert_eq!(stamp(0), "1970-01-01 00:00:00");
+        assert_eq!(stamp(951_782_400_000), "2000-02-29 00:00:00");
+        let mut log = String::new();
+        for i in 0..100 {
+            log = log_with(&log, &format!("line {i}"), at, 0);
+        }
+        assert_eq!(log.lines().count(), LOG_LINES);
+        assert!(log.ends_with("line 99\n"));
+        assert!(log.starts_with("2026-12-27 09:55:02 line 40"));
     }
 
     #[test]

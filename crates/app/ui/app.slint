@@ -935,23 +935,28 @@ export component TalkWindow inherits PlentyWindow {
                 }
                 // the line under a sent text, as Google Messages and Signal (0.25.0): the newest one's, and every
                 // failed one's in red with the alert icon, a tap sends it again
-                if !b.notice && b.status != "": HorizontalLayout {
+                if !b.notice && b.status != "" && !b.status-failed: HorizontalLayout {
+                    alignment: end;
+                    padding-top: 2px;
+                    Text { text: b.status; color: PlentyTheme.quiet; font-size: 0.786rem; wrap: word-wrap; }
+                }
+                if !b.notice && b.status-failed: HorizontalLayout {
                     alignment: end;
                     padding-top: 2px;
                     Rectangle {
-                        accessible-role: b.status-failed ? AccessibleRole.button : AccessibleRole.text;
+                        accessible-role: button;
                         accessible-label: b.status;
-                        accessible-action-default => { if b.status-failed { root.status-tapped(i); } }
+                        accessible-action-default => { root.status-tapped(i); }
                         HorizontalLayout {
                             spacing: 4px;
-                            min-height: b.status-failed ? PlentyTheme.touch : 0px;
-                            if b.status-failed: VerticalLayout {
+                            min-height: PlentyTheme.touch;
+                            VerticalLayout {
                                 alignment: center;
                                 Image { source: @image-url("../../../plenty-core/crates/plenty-ui/ui/icons/warning.svg"); colorize: PlentyTheme.danger; width: 16px; height: 16px; accessible-role: none; }
                             }
-                            Text { text: b.status; color: b.status-failed ? PlentyTheme.danger : PlentyTheme.quiet; font-size: 0.786rem; font-weight: b.status-failed ? 700 : 400; vertical-alignment: center; wrap: word-wrap; accessible-role: none; }
+                            Text { text: b.status; color: PlentyTheme.danger; font-size: 0.786rem; font-weight: 700; vertical-alignment: center; wrap: word-wrap; accessible-role: none; }
                         }
-                        if b.status-failed: TouchArea { clicked => { root.status-tapped(i); } }
+                        TouchArea { clicked => { root.status-tapped(i); } }
                     }
                 }
             }
