@@ -2,7 +2,7 @@
 
 **Version 0.24.9 (beta), the new look begins, released 26 Dec 2026** (tag `v0.24.9`, `main` 7cd0fa8; Talk 38; Phone, Messages and Contacts 36), on Plenty Core 0.34.8 (`c192a27`). Every earlier release, and each round's notes: [HISTORY.md](HISTORY.md).
 
-## 0.25.0 (release round, branch `talk-0250`, on Plenty Core 0.34.9 `v0.34.9` d7c4493): the foundations
+## 0.25.0 (release round, branch `talk-0250`, on Plenty Core 0.34.9 with the walker fix, 2d2202d): the foundations
 Version codes: Talk 39; Phone, Messages and Contacts 37. Each round's detail: [HISTORY.md](HISTORY.md), "0.25.0's rounds".
 - **Onto Core 0.34.9:** Core's App lock over everything (the call screen never covered); one sync, deletes everywhere; home and away addresses; lived-in pictures; the bin as Core's lazy list with select mode; `fill_connect_live` (Core fixed its redraw loop, so Talk's `BUILDING_CONNECT` guard is gone).
 - **Declan's phone findings:** an unanswered outgoing call is never missed; pinned people scroll with the list; no more doubled contacts (Plenty's mark on every raw contact); the contacts card says Allow or Try again, and "Adding N contacts…" while it works; Empty bin in the background.

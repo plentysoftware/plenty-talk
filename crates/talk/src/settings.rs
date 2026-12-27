@@ -252,7 +252,10 @@ mod tests {
         assert_eq!(default_of(MAIN, MESSAGE_PREVIEW), Some(json!("first")));
         assert_eq!(default_of(MAIN, QUICK_REPLIES_ON), Some(json!(true)));
         // on by default (Declan, 27 Dec): a report that the text arrived takes back a carrier's false "Not sent"
-        assert_eq!(default_of(MAIN, "enable_delivery_reports"), Some(json!(true)));
+        assert_eq!(
+            default_of(MAIN, "enable_delivery_reports"),
+            Some(json!(true))
+        );
         // no key twice
         let all = all();
         for (i, a) in all.iter().enumerate() {
