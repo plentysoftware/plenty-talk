@@ -644,10 +644,7 @@ mod tests {
             day_range(Some((2026, 12, 3)), Some((2026, 12, 3)), utc),
             (third, third + day)
         );
-        assert_eq!(
-            day_range(Some((2026, 12, 3)), None, utc),
-            (third, i64::MAX)
-        );
+        assert_eq!(day_range(Some((2026, 12, 3)), None, utc), (third, i64::MAX));
         assert_eq!(
             day_range(None, Some((2026, 12, 4)), utc),
             (0, third + 2 * day)
