@@ -1,133 +1,133 @@
 # household: failure
 
-- commit: 7cd0fa82f32f746c6ddb82718f4a4d217527b5c9
+- commit: 693b36f9652e2bf6988416d46e797cc8bbe6c4c1
 - ref: main
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/51931711225
-- time: 2026-12-26T10:46:37Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/52167883011
+- time: 2026-12-27T20:37:37Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
-walk: normal: Settings › Make it yours › App colour
-walk: normal: Settings › Make it yours › Accent
-walk: normal: Settings › Make it yours › Same colours in every Plenty app
-walk: normal: Settings › Make it yours › Style, Plenty
-walk: normal: Settings › Make it yours › Corners, Round
-walk: normal: Settings › Make it yours › Spacing, Normal
-walk: normal: Settings › Make it yours › Names under the tabs, Always
-walk: normal: Settings › Language and region
-walk: normal: Settings › Language and region › Language, English
-walk: normal: Settings › Language and region › Region, As the phone: Australia
-=== shard 2 of 4
-screenshots allowed (shared_prefs/Prefs.xml)
-walk: normal: Settings › Plenty Connect
-walk: normal: Settings › Plenty Connect › Sync now
-walk: normal: Settings › Plenty Connect › Sync in the background, Every 15 minutes
-walk: normal: Settings › Plenty Connect › Everything this phone sends to the server and gets back is encrypted with the server's own key, which came in the QR code. Each request is also signed with this phone's key, so no one else can pretend to be it.
-walk: normal: Settings › Plenty Connect › Contacts
-walk: normal: Settings › Plenty Connect › Texts
-walk: normal: Settings › Your data
-walk: normal: Settings › Your data › Choose what to export
-walk: normal: Settings › Your data › Choose what to import
-walk: normal: Settings › Your data › Transfer between devices
-walk: normal: Settings › Your data › Transfer between devices › Save to a folder
-walk: normal: Settings › Your data › Transfer between devices › Share
-walk: normal: Settings › Your data › Transfer between devices › Send to a device nearby
-walk: normal: Settings › Your data › Transfer between devices › From a file
-walk: normal: Settings › Your data › What's stored
-walk: normal: Settings › Voicemail
-walk: normal: Settings › Voicemail › Voicemail messages
-walk: normal: Settings › Accounts
-walk: normal: Settings › Accounts › This phone, 0 shown
-walk: normal: Settings › Accounts › This phone, Hidden
-walk: normal: Settings › Accounts › New contacts go to, This phone
-walk: normal: Settings › Permissions
-=== shard 3 of 4
-screenshots allowed (shared_prefs/Prefs.xml)
-walk: normal: Settings › Other ways to sync
-walk: normal: Settings › Other ways to sync › Sync with another device, Off
-walk: normal: Settings › Other ways to sync › Sync with another device, Off › Pair a device
-walk: normal: Settings › Other ways to sync › Sync through a folder, Off
-walk: normal: Settings › Other ways to sync › Sync through a folder, Off › Choose folder, None
-walk: normal: Settings › Other ways to sync › Sync through a folder, Off › Lock the sync files, With the backup password
-walk: normal: Settings › Tabs
-walk: normal: Settings › Tabs › Show the Calls tab
-walk: normal: Settings › Tabs › Show the Messages tab
-walk: normal: Settings › Tabs › Show the Contacts tab
-walk: normal: Settings › Tabs › Open on, The tab used last
-walk: normal: Settings › Messages
-walk: normal: Settings › Messages › Show character count
-walk: normal: Settings › Messages › Use simple characters
-walk: normal: Settings › Messages › Enter key sends
-walk: normal: Settings › Messages › Delivery reports
-walk: normal: Settings › Messages › Send long texts as picture messages
-walk: normal: Settings › Messages › Send group texts as picture messages
-walk: normal: Settings › Messages › As big as my carrier allows
-walk: normal: Settings › Messages › Message preview, First line
-walk: normal: Settings › Messages › On the lock screen, Everything (as the phone's own setting allows)
-walk: normal: Settings › Messages › Copy button for codes
-walk: normal: Settings › Messages › Tidy away codes after a day
-walk: normal: Settings › Messages › Offer quick replies
-walk: normal: Settings › Messages › Quick replies
-walk: normal: Settings › Messages › Quick replies › Add
-walk: normal: Settings › Messages › Quick replies › On my way,
-walk: normal: Settings › Messages › Quick replies › Running late, be there soon,
-walk: normal: Settings › Messages › Quick replies › Move down
-walk: normal: Settings › Messages › Quick replies › Move up
-walk: normal: Settings › Messages › Quick replies › Sounds good,
-walk: normal: Settings › Messages › Quick replies › Thanks!,
-walk: normal: Settings › Messages › Archived conversations
-walk: normal: Settings › Messages › Keep chats archived
-walk: normal: Settings › Messages › Use the recycle bin
-walk: normal: Settings › Notifications
-walk: normal: Settings › Notifications › Sounds for people and groups
-walk: normal: Settings › Notifications › Muted conversations
-walk: normal: Settings › Notifications › Notification settings
-walk: normal: Settings › Accessibility
-walk: normal: Settings › Accessibility › Text size, Normal
-walk: normal: Settings › Accessibility › Bold text. Heavier letters everywhere, easier to read.
-walk: normal: Settings › Accessibility › Bold text
-walk: normal: Settings › Accessibility › High contrast
-walk: normal: Settings › Accessibility › Easier reading spacing. More space between letters and lines. Can help with dyslexia.
-walk: normal: Settings › Accessibility › Easier reading spacing
-walk: normal: Settings › Accessibility › Show ticks on switches
-walk: normal: Settings › Accessibility › Bigger buttons. Every button, tab and row at least finger-sized.
-walk: normal: Settings › Accessibility › Bigger buttons
-walk: normal: Settings › Accessibility › No swiping. Nothing happens by swiping; use the buttons instead.
-=== shard 4 of 4
-screenshots allowed (shared_prefs/Prefs.xml)
-walk: normal: Settings › Recycle bin
-walk: normal: Settings › Recycle bin › Use the recycle bin
-walk: normal: Settings › Contacts
-walk: normal: Settings › Contacts › Tapping a contact, Opens their page
-walk: normal: Settings › Contacts › Use nickname first
-walk: normal: Settings › Contacts › Name to show, First name
-walk: normal: Settings › Contacts › Import contacts from a file
-walk: normal: Settings › Contacts › Merge duplicate contacts
-walk: normal: Settings › Contacts › Show private contacts
-walk: normal: Settings › Contacts › Start names with surname
-walk: normal: Settings › Contacts › Format phone numbers
-walk: normal: Settings › Contacts › Only contacts with numbers
-walk: normal: Settings › Contacts › Show contact photos
-walk: normal: Settings › Contacts › Show numbers in the list
-walk: normal: Settings › Contacts › Emergency contacts
-walk: normal: Settings › Contacts › Emergency contacts › Emergency information on your phone
-walk: normal: Settings › Contacts › People to check in on
-walk: normal: Settings › Contacts › Birthdays in Plenty Calendar
-walk: normal: Settings › Contacts › Find duplicates
-walk: normal: Settings › Privacy and security
-walk: normal: Settings › Privacy and security › App lock, Off
-walk: normal: Settings › Privacy and security › Hide from screenshots
-walk: normal: Settings › Plenty Software
-looks at the screen: 700; shard 4 of 4 walked 4 of the 22 top-level Settings rows it saw
-27 screenshots, 0 problems: out/report.md
-screenshots allowed (shared_prefs/Prefs.xml)
-walk: normal: Settings › Recycle bin
-walk: normal: Settings › Recycle bin › Use the recycle bin
-walk: normal: Settings › Contacts
-walk: normal: Settings › Contacts › Tapping a contact, Opens their page
-walk: normal: Settings › Contacts › Use nickname first
-walk: normal: Settings › Contacts › Name to show, First name
+  Downloaded webpki-roots v1.0.12
+  Downloaded regex-syntax v0.8.12
+  Downloaded rust-embed v8.14.0
+  Downloaded fearless_simd v1.4.0
+  Downloaded regex-automata v0.4.19
+  Downloaded rustix v1.1.7
+  Downloaded toml v0.5.11
+  Downloaded femtovg v0.28.0
+  Downloaded skia-safe v0.157.0
+  Downloaded read-fonts v0.46.0
+  Downloaded read-fonts v0.47.0
+  Downloaded pxfm v0.2.4
+  Downloaded weezl v0.2.1
+  Downloaded tinyvec v1.13.3
+  Downloaded webbrowser v1.2.9
+  Downloaded utf_types v1.0.0
+  Downloaded whisper-rs v0.16.0
+  Downloaded rustls v0.23.49
+  Downloaded linux-raw-sys v0.4.15
+  Downloaded ring v0.17.14
+  Downloaded linux-raw-sys v0.9.4
+  Downloaded libsqlite3-sys v0.39.1
+  Downloaded linux-raw-sys v0.12.1
+  Downloaded icu_segmenter_data v2.3.0
+  Downloaded windows v0.62.2
+  Downloaded icu_segmenter v2.3.0
+   Compiling proc-macro2 v1.0.113
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling libc v0.2.192
+   Compiling cfg-if v1.0.5
+   Compiling autocfg v1.5.2
+   Compiling libm v0.2.16
+   Compiling version_check v0.9.5
+   Compiling syn v3.0.11
+   Compiling syn v2.0.119
+   Compiling typenum v1.20.1
+   Compiling subtle v2.6.1
+   Compiling serde_core v1.0.230
+   Compiling cmov v0.5.4
+   Compiling ctutils v0.4.9
+   Compiling rand_core v0.10.1
+   Compiling generic-array v0.14.7
+   Compiling getrandom v0.4.4
+   Compiling num-traits v0.2.19
+   Compiling memchr v2.8.4
+   Compiling synstructure v0.14.0
+   Compiling stable_deref_trait v1.2.1
+   Compiling cpufeatures v0.3.2
+   Compiling crc32fast v1.5.6
+   Compiling zeroize_derive v1.5.0
+   Compiling log v0.4.35
+   Compiling thiserror v2.0.24
+   Compiling zeroize v1.9.2
+   Compiling smallvec v1.16.7
+   Compiling zerofrom-derive v0.1.8
+   Compiling yoke-derive v0.8.4
+   Compiling zerovec-derive v0.11.7
+   Compiling displaydoc v0.2.7
+   Compiling bytemuck_derive v1.12.1
+   Compiling hybrid-array v0.4.16
+   Compiling zerofrom v0.1.8
+   Compiling yoke v0.8.4
+   Compiling thiserror-impl v2.0.24
+   Compiling bitflags v2.13.2
+   Compiling const-oid v0.10.3
+   Compiling crypto-common v0.2.2
+   Compiling block-buffer v0.12.3
+   Compiling zerovec v0.11.9
+   Compiling zmij v1.0.23
+   Compiling serde_derive v1.0.230
+   Compiling shlex v2.0.1
+   Compiling jobserver v0.1.36
+   Compiling find-msvc-tools v0.1.18
+   Compiling tinystr v0.8.5
+   Compiling foldhash v0.2.0
+   Compiling cc v1.16.0
+   Compiling digest v0.11.3
+   Compiling bytemuck v1.25.2
+   Compiling getrandom v0.2.17
+   Compiling rustversion v1.0.23
+   Compiling serde v1.0.230
+   Compiling libloading v0.8.9
+   Compiling simd-adler32 v0.3.10
+   Compiling rand_core v0.6.4
+   Compiling hashbrown v0.17.2
+   Compiling adler2 v2.0.1
+   Compiling pkg-config v0.3.34
+   Compiling crypto-common v0.1.7
+   Compiling portable-atomic v1.15.0
+   Compiling rustc-hash v2.1.5
+   Compiling semver v1.0.28
+   Compiling miniz_oxide v0.9.1
+   Compiling icu_locale_fallback_data v2.3.0
+   Compiling critical-section v1.2.0
+   Compiling unicase v2.10.0
+   Compiling flate2 v1.2.0
+   Compiling winnow v1.0.5
+   Compiling toml_datetime v1.1.3+spec-1.1.0
+   Compiling itoa v1.0.19
+   Compiling toml_writer v1.2.0+spec-1.1.0
+   Compiling cpubits v0.1.1
+   Compiling once_cell v1.21.4
+   Compiling writeable v0.6.4
+   Compiling toml_parser v1.1.7+spec-1.1.0
+   Compiling base64ct v1.8.3
+   Compiling equivalent v1.0.3
+   Compiling pulldown-cmark v0.13.6
+   Compiling serde_json v1.0.157
+   Compiling glob v0.3.4
+   Compiling icu_properties_data v2.3.0
+   Compiling pem-rfc7468 v1.0.0
+   Compiling clang-sys v1.9.1
+   Compiling hmac v0.13.0
+   Compiling icu_normalizer_data v2.3.0
+   Compiling der v0.8.3
+   Compiling crypto-bigint v0.7.12
+   Compiling ff v0.14.0
+   Compiling thiserror v1.0.69
+   Compiling heck v0.5.0
 ```
