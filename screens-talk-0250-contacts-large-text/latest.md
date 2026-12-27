@@ -1,41 +1,30 @@
-# screens-talk-0250-contacts-large-text: success
+# screens-talk-0250-contacts-large-text: failure
 
-- commit: 445735ef3fe28ff46cd91a30852b2d0f893c49ad
+- commit: e16000d816d785760dd28ea17af21f6331975648
 - ref: talk-0250
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/52055108679
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/52103574802
 - pictures: in the run's downloads (14 days)
-- time: 2026-12-27T06:40:39Z
+- time: 2026-12-27T13:25:30Z
 
 ## Errors
 ```
+PROBLEM: large-text: Settings › Privacy and security › Hide from screenshots: seen, never walked (picture 028.png)
+looks at the screen: 863; shard 3 of 4 walked 5 of the 18 top-level Settings rows it saw
+28 screenshots, 1 problems: out/report.md
+Every problem found (1, each printed as PROBLEM when found):
+  1. large-text: Settings › Privacy and security › Hide from screenshots: seen, never walked (picture 028.png)
+=== shard 4 of 4
+    Building x86_64 (x86_64-linux-android)
+    Updating crates.io index
+--
+PROBLEM: large-text: Back from Emergency contacts came to Contacts again (Emergency contacts › Contacts › Settings › Contacts): Back only ever goes up a page (the Back rule, Plenty Core 0.34.7) (picture 041.png)
+looks at the screen: 907; shard 4 of 4 walked 5 of the 18 top-level Settings rows it saw
+41 screenshots, 1 problems: out/report.md
+Every problem found (1, each printed as PROBLEM when found):
+  1. large-text: Back from Emergency contacts came to Contacts again (Emergency contacts › Contacts › Settings › Contacts): Back only ever goes up a page (the Back rule, Plenty Core 0.34.7) (picture 041.png)
 ```
 ## End of the log
 ```
-Unable to strip the following libraries, packaging them as they are: libc++_shared.so, libplenty_talk.so. Run with --info option to learn more.
-
-> Task :app:validateSigningPhoneDebug
-> Task :app:writePhoneDebugAppMetadata
-> Task :app:writePhoneDebugSigningConfigVersions
-
-> Task :app:packagePhoneDebug
-There are no .so files available to package in the APK for armeabi-v7a.
-There are no .so files available to package in the APK for arm64-v8a.
-
-> Task :app:createPhoneDebugApkListingFileRedirect
-> Task :app:assemblePhoneDebug
-> Task :app:preTalkDebugBuild UP-TO-DATE
-> Task :app:mergeTalkDebugNativeDebugMetadata NO-SOURCE
-> Task :app:generateTalkDebugResValues
-> Task :app:generateTalkDebugResources
-> Task :app:packageTalkDebugResources
-> Task :app:processTalkDebugNavigationResources
-> Task :app:parseTalkDebugLocalResources
-> Task :app:generateTalkDebugRFile
-> Task :app:compileTalkDebugKotlin NO-SOURCE
-> Task :app:javaPreCompileTalkDebug
-> Task :app:compileTalkDebugJavaWithJavac
-> Task :app:generateTalkDebugAssets UP-TO-DATE
-> Task :app:mergeTalkDebugAssets
 > Task :app:compressTalkDebugAssets
 > Task :app:generateTalkDebugGlobalSynthetics
 > Task :app:checkTalkDebugDuplicateClasses
@@ -98,7 +87,7 @@ There are no .so files available to package in the APK for arm64-v8a.
 > Task :shell:syncDebugLibJars
 > Task :shell:bundleDebugAar
 > Task :shell:assembleDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798344988000.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798372204364.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/plenty-talk/plenty-talk/android/build/reports/problems/problems-report.html
 
@@ -108,27 +97,52 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 35s
+BUILD SUCCESSFUL in 45s
 172 actionable tasks: 172 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
 screenshots allowed (shared_prefs/Prefs.xml)
-walk: large-text: Settings › Plenty Connect
-walk: large-text: Settings › Plenty Connect › Join Plenty Connect
+walk: large-text: Settings › Recycle bin
+walk: large-text: Settings › Recycle bin › More options
+walk: large-text: Settings › Recycle bin › Use the recycle bin
+walk: large-text: Settings › Contacts
+walk: large-text: Settings › Contacts › Tapping a contact, Opens their page
+walk: large-text: Settings › Contacts › Use nickname first
+walk: large-text: Settings › Contacts › Name to show, First name
+walk: large-text: Settings › Contacts › Import contacts from a file
+walk: large-text: Settings › Contacts › Merge duplicate contacts
+walk: large-text: Settings › Contacts › Show private contacts
+walk: large-text: Settings › Contacts › Start names with surname
+walk: large-text: Settings › Contacts › Format phone numbers
+walk: large-text: Settings › Contacts › Only contacts with numbers
+walk: large-text: Settings › Contacts › Show contact photos
+walk: large-text: Settings › Contacts › Show numbers in the list
+walk: large-text: Settings › Contacts › Emergency contacts
+walk: large-text: Settings › Contacts › Emergency contacts › Emergency information on your phone
+walk: large-text: Settings › Contacts › People to check in on
+walk: large-text: Settings › Contacts › Birthdays in Plenty Calendar
+walk: large-text: Settings › Contacts › Find duplicates
 walk: large-text: Settings › Notifications
 walk: large-text: Settings › Notifications › Notification settings
-walk: large-text: Settings › Permissions
-walk: large-text: Settings › Permissions › Contacts, Not allowed
-walk: large-text: Settings › Permissions › Notifications, Allowed
-walk: large-text: Settings › Permissions › App permissions
-walk: large-text: Settings › Format
-walk: large-text: Settings › Format › Date format, Region default: 27/12/2026
-walk: large-text: Settings › Format › Time format, Region default: 12-hour
-walk: large-text: Settings › About
-walk: large-text: Settings › About › App version, 0.25.0
-walk: large-text: Settings › About › Core version, 0.34.9
-walk: large-text: Settings › About › Made by, Plenty Software
-walk: large-text: Settings › About › What's new
-walk: large-text: Settings › About › Privacy
-looks at the screen: 653; shard 3 of 3 walked 5 of the 18 top-level Settings rows it saw
-17 screenshots, 0 problems: out/report.md
+walk: large-text: Settings › Accessibility
+walk: large-text: Settings › Accessibility › Text size, Normal
+walk: large-text: Settings › Accessibility › Bold text. Heavier letters everywhere, easier to read.
+walk: large-text: Settings › Accessibility › Bold text
+walk: large-text: Settings › Accessibility › High contrast
+walk: large-text: Settings › Accessibility › Easier reading spacing. More space between letters and lines. Can help with dyslexia.
+walk: large-text: Settings › Accessibility › Easier reading spacing
+walk: large-text: Settings › Accessibility › Show ticks on switches
+walk: large-text: Settings › Accessibility › Bigger buttons. Every button, tab and row at least finger-sized.
+walk: large-text: Settings › Accessibility › Bigger buttons
+walk: large-text: Settings › Accessibility › No swiping. Nothing happens by swiping; use the buttons instead.
+walk: large-text: Settings › Accessibility › No swiping
+walk: large-text: Settings › Accessibility › Less motion
+walk: large-text: Settings › Accessibility › Messages stay longer. Short messages at the bottom of the screen stay longer.
+walk: large-text: Settings › Accessibility › Messages stay longer
+walk: large-text: Settings › Accessibility › Phone's accessibility settings
+walk: large-text: Settings › Plenty Software
+PROBLEM: large-text: Back from Emergency contacts came to Contacts again (Emergency contacts › Contacts › Settings › Contacts): Back only ever goes up a page (the Back rule, Plenty Core 0.34.7) (picture 041.png)
+looks at the screen: 907; shard 4 of 4 walked 5 of the 18 top-level Settings rows it saw
+41 screenshots, 1 problems: out/report.md
+Every problem found (1, each printed as PROBLEM when found):
+  1. large-text: Back from Emergency contacts came to Contacts again (Emergency contacts › Contacts › Settings › Contacts): Back only ever goes up a page (the Back rule, Plenty Core 0.34.7) (picture 041.png)
 ```
