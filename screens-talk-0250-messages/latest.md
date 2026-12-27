@@ -1,16 +1,31 @@
-# screens-talk-0250-messages: failure
+# screens-talk-0250-messages: success
 
-- commit: 5cf3d2dd15c63aa715b36697870e8c2bbbda7ae2
+- commit: ddde9342b389c949c7113469426036d25ada4194
 - ref: talk-0250
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/52125186056
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/52130283660
 - pictures: in the run's downloads (14 days)
-- time: 2026-12-27T15:29:27Z
+- time: 2026-12-27T18:31:18Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
+> Task :app:generateTalkDebugResValues
+> Task :app:generateTalkDebugResources
+> Task :app:packageTalkDebugResources
+> Task :app:processTalkDebugNavigationResources
+> Task :app:parseTalkDebugLocalResources
+> Task :app:generateTalkDebugRFile
+> Task :app:compileTalkDebugKotlin NO-SOURCE
+> Task :app:javaPreCompileTalkDebug
+> Task :app:compileTalkDebugJavaWithJavac
+> Task :app:generateTalkDebugAssets UP-TO-DATE
+> Task :app:mergeTalkDebugAssets
+> Task :app:compressTalkDebugAssets
+> Task :app:generateTalkDebugGlobalSynthetics
+> Task :app:checkTalkDebugDuplicateClasses
+> Task :app:desugarTalkDebugFileDependencies
 > Task :app:mergeExtDexTalkDebug
 > Task :app:mergeLibDexTalkDebug
 > Task :app:checkTalkDebugAarMetadata
@@ -69,7 +84,7 @@ There are no .so files available to package in the APK for arm64-v8a.
 > Task :shell:syncDebugLibJars
 > Task :shell:bundleDebugAar
 > Task :shell:assembleDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798383079903.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798386063621.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/plenty-talk/plenty-talk/android/build/reports/problems/problems-report.html
 
@@ -79,56 +94,41 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 33s
+BUILD SUCCESSFUL in 41s
 172 actionable tasks: 172 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
 screenshots allowed (shared_prefs/Prefs.xml)
-walk: normal: Settings › Other ways to sync
-walk: normal: Settings › Other ways to sync › Sync with another device, Off
-walk: normal: Settings › Other ways to sync › Sync with another device, Off › Pair a device
-walk: normal: Settings › Other ways to sync › Sync through a folder, Off
-walk: normal: Settings › Other ways to sync › Sync through a folder, Off › Choose folder, None
-walk: normal: Settings › Other ways to sync › Sync through a folder, Off › Lock the sync files, With the backup password
-walk: normal: Settings › Recycle bin
-walk: normal: Settings › Recycle bin › More options
-walk: normal: Settings › Recycle bin › Use the recycle bin
-walk: normal: Settings › Contact list
-walk: normal: Settings › Contact list › Tapping a contact, Opens their page
-walk: normal: Settings › Contact list › Use nickname first
-walk: normal: Settings › Contact list › Name to show, First name
-walk: normal: Settings › Contact list › Import contacts from a file
-walk: normal: Settings › Contact list › Merge duplicate contacts
-walk: normal: Settings › Contact list › Show private contacts
-walk: normal: Settings › Contact list › Start names with surname
-walk: normal: Settings › Contact list › Format phone numbers
-walk: normal: Settings › Contact list › Only contacts with numbers
-walk: normal: Settings › Contact list › Show contact photos
-walk: normal: Settings › Contact list › Show numbers in the list
-walk: normal: Settings › Contact list › Emergency contacts
-walk: normal: Settings › Contact list › Emergency contacts › Emergency information on your phone
-walk: normal: Settings › Contact list › People to check in on
-walk: normal: Settings › Contact list › Birthdays in Plenty Calendar
-walk: normal: Settings › Contact list › Find duplicates
-walk: normal: Settings › Notifications
-walk: normal: Settings › Notifications › Sounds for people and groups
-walk: normal: Settings › Notifications › Muted conversations
-walk: normal: Settings › Notifications › Notification settings
-walk: normal: Settings › Make it yours
-walk: normal: Settings › Make it yours › Theme, True black
-walk: normal: Settings › Make it yours › App colour
-walk: normal: Settings › Make it yours › Accent
-walk: normal: Settings › Make it yours › Same colours in every Plenty app
-walk: normal: Settings › Make it yours › Style, Plenty
-walk: normal: Settings › Make it yours › Corners, Round
-walk: normal: Settings › Make it yours › Spacing, Normal
-walk: normal: Settings › Make it yours › Names under the tabs, Always
-walk: normal: Settings › Help
-walk: normal: Settings › Help › How do I make Talk my phone and texting app?
-walk: normal: Settings › Help › Where are my calls, texts and contacts?
-walk: normal: Settings › Help › How does the scam check work?
-walk: normal: Settings › Help › Is it really free? What's the catch?
-walk: normal: Settings › Help › Do I need a server or an account?
-walk: normal: Settings › Help › How do I keep my things safe?
-walk: normal: Settings › Help › How do I get updates?
-walk: normal: Settings › Help › More help on the web
+walk: normal: Settings › Plenty Connect
+walk: normal: Settings › Plenty Connect › Join Plenty Connect
+walk: normal: Settings › Tabs
+walk: normal: Settings › Tabs › Show the Messages tab
+walk: normal: Settings › Tabs › Show the Contacts tab
+walk: normal: Settings › Tabs › Open on, The tab used last
+walk: normal: Settings › Accounts
+walk: normal: Settings › Accounts › This phone, 0 shown
+walk: normal: Settings › Accounts › This phone, Hidden
+walk: normal: Settings › Accounts › New contacts go to, This phone
+walk: normal: Settings › Permissions
+walk: normal: Settings › Permissions › Contacts, Not allowed
+walk: normal: Settings › Permissions › Texts, Not allowed
+walk: normal: Settings › Permissions › Notifications, Allowed
+walk: normal: Settings › Permissions › App permissions
+walk: normal: Settings › Accessibility
+walk: normal: Settings › Accessibility › Text size, Normal
+walk: normal: Settings › Accessibility › Bold text. Heavier letters everywhere, easier to read.
+walk: normal: Settings › Accessibility › Bold text
+walk: normal: Settings › Accessibility › High contrast
+walk: normal: Settings › Accessibility › Easier reading spacing. More space between letters and lines. Can help with dyslexia.
+walk: normal: Settings › Accessibility › Easier reading spacing
+walk: normal: Settings › Accessibility › Show ticks on switches
+walk: normal: Settings › Accessibility › Bigger buttons. Every button, tab and row at least finger-sized.
+walk: normal: Settings › Accessibility › Bigger buttons
+walk: normal: Settings › Accessibility › No swiping. Nothing happens by swiping; use the buttons instead.
+walk: normal: Settings › Accessibility › No swiping
+walk: normal: Settings › Accessibility › Less motion
+walk: normal: Settings › Accessibility › Messages stay longer. Short messages at the bottom of the screen stay longer.
+walk: normal: Settings › Accessibility › Messages stay longer
+walk: normal: Settings › Accessibility › Phone's accessibility settings
+looks at the screen: 666; shard 4 of 4 walked 5 of the 20 top-level Settings rows it saw
+34 screenshots, 0 problems: out/report.md
 ```
