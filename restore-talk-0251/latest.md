@@ -1,134 +1,138 @@
-# restore-talk-0251: cancelled
+# restore-talk-0251: failure
 
-- commit: 445735ef3fe28ff46cd91a30852b2d0f893c49ad
+- commit: 7fc7960c78e19a84d4c496b08fccdce685451174
 - ref: talk-0251
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/52072573385
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/52073466403
 - pictures: in the run's downloads (14 days)
-- time: 2026-12-27T07:12:17Z
+- time: 2026-12-27T07:14:43Z
 
 ## Errors
 ```
+error: could not compile `plenty-talk` (lib) due to 1 previous error
+note: If the build failed due to a missing target, you can run this command:
+note: 
+note:     rustup target install x86_64-linux-android
 ```
 ## End of the log
 ```
-> Task :app:mapPhoneDebugSourceSetPaths
-> Task :app:compilePhoneDebugNavigationResources
-> Task :app:mergePhoneDebugResources
-> Task :app:createPhoneDebugCompatibleScreenManifests
-> Task :app:extractDeepLinksPhoneDebug
+   Compiling futures-executor v0.3.34
+   Compiling skia-bindings v0.157.0
+   Compiling idna v1.1.0
+   Compiling i18n-embed-impl v0.8.4
+   Compiling x25519-dalek v3.0.0
+   Compiling rustls-webpki v0.103.17
+   Compiling symphonia-common v0.6.1
+   Compiling icu_segmenter v2.3.0
+   Compiling ndk-sys v0.6.0+11769913
+   Compiling num_enum v0.7.6
+   Compiling aead v0.6.1
+   Compiling const-field-offset-macro v0.2.1 (/home/runner/work/plenty-talk/slint/helper_crates/const-field-offset/macro)
+   Compiling jni-macros v0.22.5
+   Compiling const-field-offset v0.2.1 (/home/runner/work/plenty-talk/slint/helper_crates/const-field-offset)
+   Compiling chacha20poly1305 v0.11.0
+   Compiling parley_engine v0.13.0
+   Compiling ndk v0.9.0
+   Compiling rustls v0.23.49
+   Compiling x-wing v0.1.1
+   Compiling swash v0.2.11
+   Compiling url v2.5.9
+   Compiling futures v0.3.34
+   Compiling rspolib v0.1.2
+   Compiling whisper-rs-sys v0.15.0
+   Compiling jni v0.22.5
+   Compiling fluent v0.17.0
+   Compiling rust-embed v8.14.0
+   Compiling webpki-roots v1.0.12
+   Compiling jni v0.21.1
+   Compiling turboshake v0.7.1
+   Compiling strum v0.28.0
+   Compiling plenty-crypto v0.34.9 (/home/runner/work/plenty-talk/plenty-talk/plenty-core/crates/plenty-crypto)
+   Compiling p384 v0.14.0
+   Compiling p521 v0.14.1
+   Compiling rust-embed-utils v8.14.0
+   Compiling lyon_extra v1.1.0
+   Compiling vtable-macro v0.5.2 (/home/runner/work/plenty-talk/slint/helper_crates/vtable/macro)
+   Compiling hpke v0.15.3
+   Compiling i-slint-compiler v1.20.0 (/home/runner/work/plenty-talk/slint/internal/compiler)
+   Compiling android-activity v0.6.2
+   Compiling vtable v0.5.2 (/home/runner/work/plenty-talk/slint/helper_crates/vtable)
+   Compiling ureq v3.6.1
+   Compiling i18n-embed v0.16.0
+   Compiling cookie-factory v0.3.3
+   Compiling parley v0.13.0
+   Compiling rand v0.10.5
+   Compiling salsa20 v0.11.0
+   Compiling pbkdf2 v0.13.0
+   Compiling secrecy v0.10.3
+   Compiling i-slint-core-macros v1.20.0 (/home/runner/work/plenty-talk/slint/internal/core-macros)
+   Compiling proc-macro-error3 v3.2.0
+   Compiling age-core v0.13.0
+   Compiling i18n-embed-fl v0.10.1
+   Compiling scrypt v0.12.0
+   Compiling i-slint-core v1.20.0 (/home/runner/work/plenty-talk/slint/internal/core)
+   Compiling skia-safe v0.157.0
+   Compiling plenty-sync v0.34.9 (/home/runner/work/plenty-talk/plenty-talk/plenty-core/crates/plenty-sync)
+   Compiling symphonia-bundle-flac v0.6.1
+   Compiling symphonia-format-isomp4 v0.6.1
+   Compiling symphonia-codec-aac v0.6.1
+   Compiling symphonia-format-riff v0.6.1
+   Compiling symphonia-bundle-mp3 v0.6.1
+   Compiling symphonia-codec-pcm v0.6.1
+   Compiling aes v0.9.4
+   Compiling ecb v0.2.1
+   Compiling cbc v0.2.1
+   Compiling md-5 v0.11.0
+   Compiling zip v9.10.1
+   Compiling lopdf v0.48.0
+   Compiling symphonia v0.6.1
+   Compiling age v0.13.0
+   Compiling accesskit_android v0.9.1 (/home/runner/work/plenty-talk/plenty-talk/plenty-core/vendor/accesskit_android-0.9.1)
+warning: unused `std::result::Result` that must be used
+   --> /home/runner/work/plenty-talk/slint/internal/renderers/skia/opengl_surface.rs:702:9
+    |
+702 |         gr_context.flush_and_submit();
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: this `Result` may be an `Err` variant, which should be handled
+    = note: `#[warn(unused_must_use)]` (part of `#[warn(unused)]`) on by default
+help: if you wish to disregard this recommendation, use `let _ = ...` to ignore the value
+    |
+702 |         let _ = gr_context.flush_and_submit();
+    |         +++++++
 
-> Task :app:processPhoneDebugMainManifest
-/home/runner/work/plenty-talk/plenty-talk/android/app/src/main/AndroidManifest.xml:40:9-42 Warning:
-	android:extractNativeLibs should not be specified in this source AndroidManifest.xml file. See https://d.android.com/guide/topics/manifest/application-element#extractNativeLibs for more information.
-The AGP Upgrade Assistant can remove the attribute from the AndroidManifest.xml file and update the build file accordingly. See https://d.android.com/studio/build/agp-upgrade-assistant for more information.
+warning: `i-slint-renderer-skia` (lib) generated 1 warning
+   Compiling i-slint-backend-selector v1.20.0 (/home/runner/work/plenty-talk/slint/internal/backends/selector)
+   Compiling plenty-privacy v0.34.9 (/home/runner/work/plenty-talk/plenty-talk/plenty-core/crates/plenty-privacy)
+   Compiling plenty-audio v0.34.9 (/home/runner/work/plenty-talk/plenty-talk/plenty-core/crates/plenty-audio)
+   Compiling plenty-ui v0.34.9 (/home/runner/work/plenty-talk/plenty-talk/plenty-core/crates/plenty-ui)
+   Compiling plenty-backup v0.34.9 (/home/runner/work/plenty-talk/plenty-talk/plenty-core/crates/plenty-backup)
+   Compiling slint-build v1.20.0 (/home/runner/work/plenty-talk/slint/api/rs/build)
+   Compiling plenty-store v0.34.9 (/home/runner/work/plenty-talk/plenty-talk/plenty-core/crates/plenty-store)
+   Compiling plenty-talk v0.25.0 (/home/runner/work/plenty-talk/plenty-talk/crates/app)
+   Compiling plenty-shell v0.34.9 (/home/runner/work/plenty-talk/plenty-talk/plenty-core/crates/plenty-shell)
+   Compiling slint-macros v1.20.0 (/home/runner/work/plenty-talk/slint/api/rs/macros)
+   Compiling talk v0.25.0 (/home/runner/work/plenty-talk/plenty-talk/crates/talk)
+   Compiling slint v1.20.0 (/home/runner/work/plenty-talk/slint/api/rs/slint)
+   Compiling whisper-rs v0.16.0
+   Compiling plenty-transcribe v0.34.9 (/home/runner/work/plenty-talk/plenty-talk/plenty-core/crates/plenty-transcribe)
+   Compiling talk-logic v0.25.0 (/home/runner/work/plenty-talk/plenty-talk/crates/logic)
+error[E0502]: cannot borrow `u.k` as mutable because it is also borrowed as immutable
+   --> src/lists.rs:340:13
+    |
+326 |     let names = |n: &str| u.name_for(n);
+    |                 --------- - first borrow occurs due to use of `*u` in closure
+    |                 |
+    |                 immutable borrow occurs here
+...
+340 |             u.k.reread(talk_logic::wordings::FILE);
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ mutable borrow occurs here
+...
+353 |                 &names,
+    |                 ------ immutable borrow later used here
 
-> Task :app:processPhoneDebugManifest
-> Task :app:processPhoneDebugManifestForPackage
-> Task :app:processPhoneDebugResources
-> Task :app:dexBuilderPhoneDebug
-> Task :app:mergeProjectDexPhoneDebug
-> Task :app:mergePhoneDebugJniLibFolders
-> Task :app:mergePhoneDebugNativeLibs
-
-> Task :app:stripPhoneDebugDebugSymbols
-Unable to strip the following libraries, packaging them as they are: libc++_shared.so, libplenty_talk.so. Run with --info option to learn more.
-
-> Task :app:validateSigningPhoneDebug
-> Task :app:writePhoneDebugAppMetadata
-> Task :app:writePhoneDebugSigningConfigVersions
-
-> Task :app:packagePhoneDebug
-There are no .so files available to package in the APK for armeabi-v7a.
-There are no .so files available to package in the APK for arm64-v8a.
-
-> Task :app:createPhoneDebugApkListingFileRedirect
-> Task :app:assemblePhoneDebug
-> Task :app:preTalkDebugBuild UP-TO-DATE
-> Task :app:mergeTalkDebugNativeDebugMetadata NO-SOURCE
-> Task :app:generateTalkDebugResValues
-> Task :app:generateTalkDebugResources
-> Task :app:packageTalkDebugResources
-> Task :app:processTalkDebugNavigationResources
-> Task :app:parseTalkDebugLocalResources
-> Task :app:generateTalkDebugRFile
-> Task :app:compileTalkDebugKotlin NO-SOURCE
-> Task :app:javaPreCompileTalkDebug
-> Task :app:compileTalkDebugJavaWithJavac
-> Task :app:generateTalkDebugAssets UP-TO-DATE
-> Task :app:mergeTalkDebugAssets
-> Task :app:compressTalkDebugAssets
-> Task :app:generateTalkDebugGlobalSynthetics
-> Task :app:checkTalkDebugDuplicateClasses
-> Task :app:desugarTalkDebugFileDependencies
-> Task :app:mergeExtDexTalkDebug
-> Task :app:mergeLibDexTalkDebug
-> Task :app:checkTalkDebugAarMetadata
-> Task :app:mapTalkDebugSourceSetPaths
-> Task :app:compileTalkDebugNavigationResources
-> Task :app:mergeTalkDebugResources
-> Task :app:createTalkDebugCompatibleScreenManifests
-> Task :app:extractDeepLinksTalkDebug
-
-> Task :app:processTalkDebugMainManifest
-/home/runner/work/plenty-talk/plenty-talk/android/app/src/talk/AndroidManifest.xml:30:5-75 Warning:
-	Element uses-permission#android.permission.READ_PHONE_STATE at AndroidManifest.xml:30:5-75 duplicated with element declared at AndroidManifest.xml:6:5-75
-/home/runner/work/plenty-talk/plenty-talk/android/app/src/main/AndroidManifest.xml:40:9-42 Warning:
-	android:extractNativeLibs should not be specified in this source AndroidManifest.xml file. See https://d.android.com/guide/topics/manifest/application-element#extractNativeLibs for more information.
-The AGP Upgrade Assistant can remove the attribute from the AndroidManifest.xml file and update the build file accordingly. See https://d.android.com/studio/build/agp-upgrade-assistant for more information.
-
-> Task :app:processTalkDebugManifest
-/home/runner/work/plenty-talk/plenty-talk/android/app/build/intermediates/merged_manifest/talkDebug/processTalkDebugMainManifest/AndroidManifest.xml:17:5-75 Warning:
-	Element uses-permission#android.permission.READ_PHONE_STATE at AndroidManifest.xml:17:5-75 duplicated with element declared at AndroidManifest.xml:16:5-75
-/home/runner/work/plenty-talk/plenty-talk/android/app/build/intermediates/merged_manifest/talkDebug/processTalkDebugMainManifest/AndroidManifest.xml:17:5-75 Warning:
-	Element uses-permission#android.permission.READ_PHONE_STATE at AndroidManifest.xml:17:5-75 duplicated with element declared at AndroidManifest.xml:16:5-75
-
-> Task :app:processTalkDebugManifestForPackage
-> Task :app:processTalkDebugResources
-> Task :app:dexBuilderTalkDebug
-> Task :app:mergeProjectDexTalkDebug
-> Task :app:compressTalkDebugJavaRes NO-SOURCE
-> Task :app:mergeTalkDebugJavaResource
-> Task :app:mergeTalkDebugJniLibFolders
-> Task :app:mergeTalkDebugNativeLibs
-
-> Task :app:stripTalkDebugDebugSymbols
-Unable to strip the following libraries, packaging them as they are: libc++_shared.so, libplenty_talk.so. Run with --info option to learn more.
-
-> Task :app:validateSigningTalkDebug
-> Task :app:writeTalkDebugAppMetadata
-> Task :app:writeTalkDebugSigningConfigVersions
-
-> Task :app:packageTalkDebug
-There are no .so files available to package in the APK for armeabi-v7a.
-There are no .so files available to package in the APK for arm64-v8a.
-
-> Task :app:createTalkDebugApkListingFileRedirect
-> Task :app:assembleTalkDebug
-> Task :app:assembleDebug
-> Task :shell:checkDebugAarMetadata
-> Task :shell:stripDebugDebugSymbols NO-SOURCE
-> Task :shell:copyDebugJniLibsProjectAndLocalJars
-> Task :shell:extractDebugAnnotations
-> Task :shell:extractDeepLinksForAarDebug
-> Task :shell:mergeDebugGeneratedProguardFiles
-> Task :shell:mergeDebugConsumerProguardFiles
-> Task :shell:prepareDebugArtProfile
-> Task :shell:prepareLintJarForPublish
-> Task :shell:mergeDebugJavaResource
-> Task :shell:syncDebugLibJars
-> Task :shell:bundleDebugAar
-> Task :shell:assembleDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798355462947.json
-
-[Incubating] Problems report is available at: file:///home/runner/work/plenty-talk/plenty-talk/android/build/reports/problems/problems-report.html
-
-Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
-
-You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
-
-For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
-
-BUILD SUCCESSFUL in 38s
-172 actionable tasks: 172 executed
-Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
+For more information about this error, try `rustc --explain E0502`.
+error: could not compile `plenty-talk` (lib) due to 1 previous error
+note: If the build failed due to a missing target, you can run this command:
+note: 
+note:     rustup target install x86_64-linux-android
 ```
