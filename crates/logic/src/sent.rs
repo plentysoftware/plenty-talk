@@ -2,11 +2,10 @@
 //! sent" came up for texts the other person got, and a picture message that didn't come looked like a text from
 //! them).
 //!
-//! - **A text went** when Android's answer for each of its parts is `Activity.RESULT_OK` (-1) or
-//!   `SmsManager.RESULT_ERROR_NONE` (0, "no error", which some phones and carriers give for SMS over IMS). Only the
-//!   error codes (1 and up) are a failure. A long text is sent in parts: it went only when every part did, and the
-//!   answer is known when its last part's comes ([`Parts`]). A delivery report that says it arrived puts right any
-//!   "not sent" before it.
+//! - **A text went** when Android's answer for each of its parts is `Activity.RESULT_OK` (-1). Anything else is a
+//!   failure, 0 included: the 6a with no SIM answers 0 (27 Dec), so 0 is never taken as sent. A long text is sent in
+//!   parts: it went only when every part did, and the answer is known when its last part's comes ([`Parts`]). A
+//!   delivery report that says it arrived, or a later OK, puts right any "not sent" before it.
 //! - **Under the newest text sent, and under any that failed:** "Sending…", "Sent", "Delivered" (only when a
 //!   delivery report really came) or, in red, "Not sent · Tap to try again" ([`status`], [`line`]).
 //! - **A picture message that didn't come:** what Android's answer means, in words ([`mms_reason`]).
@@ -49,7 +48,7 @@ pub const STATUS_COMPLETE: i64 = 0;
 
 /// Whether Android's answer for one part of a sent text means it went.
 pub fn sent_ok(code: i64) -> bool {
-    code == -1 || code == 0
+    code == -1
 }
 
 /// A text's line from its box and its delivery status; `None` for a text that came in.
@@ -168,10 +167,10 @@ mod tests {
     use super::*;
 
     #[test]
-    fn only_an_error_code_is_a_failure() {
+    fn only_result_ok_is_sent() {
         assert!(sent_ok(-1), "Activity.RESULT_OK");
-        assert!(sent_ok(0), "SmsManager.RESULT_ERROR_NONE");
-        for code in [1, 2, 3, 4, 5, 6, 7, 8, 100] {
+        // the 6a with no SIM answers 0
+        for code in [0, 1, 2, 3, 4, 5, 6, 7, 8, 100] {
             assert!(!sent_ok(code), "{code}");
         }
     }
@@ -180,7 +179,7 @@ mod tests {
     fn a_long_text_went_only_when_every_part_did() {
         let mut p = Parts::default();
         assert_eq!(p.part("content://sms/1", true, -1), Some(true));
-        assert_eq!(p.part("content://sms/1", true, 0), Some(true));
+        assert_eq!(p.part("content://sms/1", true, 0), Some(false));
         // three parts, the middle one failed
         assert_eq!(p.part("content://sms/2", false, -1), None);
         assert_eq!(p.part("content://sms/2", false, 1), None);
