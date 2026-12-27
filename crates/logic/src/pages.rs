@@ -257,7 +257,13 @@ pub fn page(f: Flavour, k: &Kept, id: &str) -> Option<Page> {
                     ],
                 ),
                 // TD-02: what the messages list shows of each conversation's last text
-                section(None, vec![preview_row(k), lock_screen_row(k)]),
+                section(None, {
+                    let mut rows = vec![preview_row(k), lock_screen_row(k)];
+                    if LINK_PREVIEWS_SHOWN {
+                        rows.push(link_previews_row(k));
+                    }
+                    rows
+                }),
                 section(
                     None,
                     vec![
@@ -914,6 +920,12 @@ pub fn chosen(k: &mut Kept, key: &str, v: &plenty_ui::settings::Value) -> bool {
             k.set(MAIN, NEW_CONTACTS_TO, json!(t));
             true
         }
+        (talk::settings::LINK_PREVIEWS, plenty_ui::settings::Value::Text(t))
+            if matches!(t.as_str(), "tap" | "contacts" | "everyone") =>
+        {
+            k.set(MAIN, talk::settings::LINK_PREVIEWS, json!(t));
+            true
+        }
         ("unlock_timeout_duration_ms", plenty_ui::settings::Value::Int(ms)) => {
             let mut l = lock(k);
             l.after_ms = (*ms).max(0);
@@ -950,6 +962,33 @@ fn lock_screen_row(k: &Kept) -> Row {
         chosen: v(&lock_screen(k)),
     }
 }
+
+/// Link previews (T3, PRIV-05; Declan, 27 Dec): "Don't load automatically (tap to load)", the default; "Load
+/// automatically for people in my contacts"; "Load automatically for everyone (not recommended)", with why. Shown
+/// once Plenty Core 0.35.1's preview card draws the previews ([`LINK_PREVIEWS_SHOWN`]).
+pub fn link_previews_row(k: &Kept) -> Row {
+    use talk::settings as ts;
+    let v = |s: &str| plenty_ui::settings::Value::Text(s.into());
+    let now = k
+        .get(MAIN, ts::LINK_PREVIEWS)
+        .and_then(|x| x.as_str().map(str::to_string))
+        .unwrap_or_else(|| ts::LINKS_TAP.to_string());
+    Row::Choice {
+        title: w("talk_link_previews"),
+        info: Some(w("talk_link_previews_info")),
+        key: ts::LINK_PREVIEWS,
+        options: vec![
+            (v(ts::LINKS_TAP), w("talk_links_tap")),
+            (v(ts::LINKS_CONTACTS), w("talk_links_contacts")),
+            (v(ts::LINKS_EVERYONE), w("talk_links_everyone")),
+        ],
+        chosen: v(&now),
+    }
+}
+
+/// Whether Settings › Messages shows [`link_previews_row`]: not until the previews are drawn (Plenty Core 0.35.1's
+/// preview card), so the choice never promises what the app doesn't do yet.
+pub const LINK_PREVIEWS_SHOWN: bool = false;
 
 /// Message preview (TD-02): None, First line (the default since 0.24.8), Whole message.
 fn preview_row(k: &Kept) -> Row {
@@ -1414,6 +1453,33 @@ mod tests {
             &V::Text("first".into())
         ));
         assert_eq!(crate::people::preview(&k, "a\nb"), "a");
+        // link previews: tap to load unless chosen, and never anything else
+        let Row::Choice {
+            chosen: V::Text(t),
+            options,
+            ..
+        } = link_previews_row(&k)
+        else {
+            panic!("a choice");
+        };
+        assert_eq!((t.as_str(), options.len()), ("tap", 3));
+        assert!(!chosen(
+            &mut k,
+            talk::settings::LINK_PREVIEWS,
+            &V::Text("all".into())
+        ));
+        assert!(chosen(
+            &mut k,
+            talk::settings::LINK_PREVIEWS,
+            &V::Text("contacts".into())
+        ));
+        let Row::Choice {
+            chosen: V::Text(t), ..
+        } = link_previews_row(&k)
+        else {
+            panic!("a choice");
+        };
+        assert_eq!(t, "contacts");
         // the rows are on their pages
         let messages = titles(&page(Flavour::Messages, &k, ids::MESSAGES).unwrap());
         assert!(messages.contains(&w("talk_message_preview")));

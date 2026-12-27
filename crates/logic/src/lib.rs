@@ -16,6 +16,8 @@
 //!   private contacts; Plenty Core's `shared_contacts` syncs them.
 //! - [`speech`]: voicemail's Turn into words, on the phone (Plenty Core's transcription, FUTO's English-74).
 //! - [`sent`]: whether a text went, the line under it, and why a picture message didn't come.
+//! - [`store_move`]: contacts into Plenty's encrypted store: the one-time bring-in's plan and the two choices.
+//! - [`wordings`]: the carrier's voicemail wordings that aren't built in: Plenty's list online and the taught ones.
 //! - [`emergency`]: emergency numbers are never blocked, and nothing is blocked for a day after an emergency call.
 //! - [`bulk`]: thousands deleted at once in batches, with the words for how far it's got (0.24.8).
 #![cfg_attr(
@@ -47,8 +49,10 @@ pub mod select;
 pub mod sent;
 pub mod shared;
 pub mod speech;
+pub mod store_move;
 pub mod sync;
 pub mod takeover;
+pub mod wordings;
 pub mod words;
 
 pub use talk::flavour::Flavour;

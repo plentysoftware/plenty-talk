@@ -280,11 +280,13 @@ pub struct NoticeText {
     pub notice: talk::notices::Notice,
 }
 
-/// The query for the texts that came in with any of [`talk::notices::HINTS`] in them, newest first: the ones that
-/// may be the carrier's notices.
-pub fn notices_query() -> plenty_shell::rows::Query {
+/// The query for the texts that came in with any of [`talk::notices::HINTS`] in them, or the first words of a wording
+/// that isn't built in (`more`, [`crate::wordings::hints`]), newest first: the ones that may be the carrier's notices.
+pub fn notices_query(more: &[String]) -> plenty_shell::rows::Query {
     let likes: Vec<String> = talk::notices::HINTS
         .iter()
+        .map(|h| h.to_string())
+        .chain(more.iter().cloned())
         .map(|h| format!("%{h}%"))
         .collect();
     let args: Vec<&str> = likes.iter().map(String::as_str).collect();
@@ -297,13 +299,15 @@ pub fn notices_query() -> plenty_shell::rows::Query {
 }
 
 /// The carrier's notices among [`notices_query`]'s rows. `offset`: the phone's time zone offset at a moment (ms).
+/// `more`: the wordings that aren't built in ([`crate::wordings::more`]).
 pub fn notices_from_rows(
     rows: &[plenty_shell::rows::Row],
     offset: &dyn Fn(i64) -> i64,
+    more: &[talk::notices::More],
 ) -> Vec<NoticeText> {
     rows.iter()
         .filter_map(|r| {
-            let notice = talk::notices::read(&text(r, "body"))?;
+            let notice = talk::notices::read_with(&text(r, "body"), more)?;
             let came = num(r, "date");
             let off = offset(came);
             let year = talk::notices::year_of(came + off);
@@ -2062,7 +2066,7 @@ mod tests {
             notice_row(3, "You missed a call from 0491 570 157.", came - 60_000, 1),
         ];
         let sydney = |_: i64| 11 * 3_600_000;
-        let ns = notices_from_rows(&rows, &sydney);
+        let ns = notices_from_rows(&rows, &sydney, &[]);
         assert_eq!(ns.len(), 2, "an ordinary text isn't a notice");
         // the call's own time from the notice: 3:18 pm Sydney, two minutes before the text came
         assert_eq!(ns[0].date, came - 2 * 60_000);
@@ -2098,9 +2102,12 @@ mod tests {
         let page = voicemail("101", "", &m, &ns, &|_| None, &names, &when, "alex");
         assert_eq!(page.items.len(), 1);
         // the query asks only for texts that came in with a notice's words
-        let q = notices_query().to_json();
+        let q = notices_query(&[]).to_json();
         assert!(q.contains("type = 1 AND (body LIKE ?"), "{q}");
         assert!(q.contains("%voicemail%"), "{q}");
+        // and a taught wording's first words
+        let q = notices_query(&["telco:".into()]).to_json();
+        assert!(q.contains("%telco:%"), "{q}");
     }
 
     #[test]

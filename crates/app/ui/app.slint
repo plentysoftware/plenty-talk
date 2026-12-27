@@ -205,6 +205,18 @@ export component TalkWindow inherits PlentyWindow {
     in property <string> conv-title;
     in property <string> conv-line;
     in property <[Bubble]> bubbles;
+    // bumped by Rust when a conversation opens or its newest message changes: the list goes to its end (0.25.1)
+    in property <int> conv-to-end;
+    // the passes left: a long conversation's height is only known once its last rows are drawn, so the list is sent to
+    // its end a few times, 50 ms apart
+    property <int> conv-end-passes;
+    property <int> conv-end-tick;
+    changed conv-to-end => { root.conv-end-passes = 8; }
+    Timer {
+        interval: 50ms;
+        running: root.conv-end-passes > 0;
+        triggered => { root.conv-end-tick += 1; root.conv-end-passes -= 1; }
+    }
     in property <[string]> quick-replies;
     // 0.24.8 (the look audit: the last chip was cut by the screen's edge): the replies in at most two rows that fit,
     // by their place in quick-replies, and More (all of them in a menu) when some didn't
@@ -873,6 +885,10 @@ export component TalkWindow inherits PlentyWindow {
         }
         ListView {
             vertical-stretch: 1;
+            // opened at the newest message, and kept there as one comes or is sent
+            property <int> end-tick: root.conv-end-tick;
+            changed end-tick => { self.content-y = min(0px, self.visible-height - self.content-height); }
+            init => { root.conv-end-passes = 8; }
             for b[i] in root.bubbles: VerticalLayout {
                 padding-left: 12px;
                 padding-right: 12px;

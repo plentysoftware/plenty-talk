@@ -2,6 +2,11 @@
 
 **Version 0.25.0 (beta), the foundations, released 28 Dec 2026** (tag `v0.25.0`; Talk 39; Phone, Messages and Contacts 37), on Plenty Core 0.34.9 with the walker fix (`2d2202d`). Every earlier release, and each round's notes: [HISTORY.md](HISTORY.md).
 
+## 0.25.1 (in progress, branch `talk-0251` from `main` 693b36f, on Plenty Core 0.34.9 `2d2202d`)
+- Carried from the first 0.25.1 branch (012a710, merged in): voicemail wordings as data built into the app, with no fetch (TALK-06); "English only" for Turn into words (TALK-07); the link previews choice, tap to load by default; the contacts store move's plan, `move_now`, `shown` and "Bring in contacts from other apps" (off by default, a switch for each app or account and an all on / all off).
+- Fixed: rustfmt in `store_move.rs`. A conversation opens at its newest message and stays there as one comes or is sent (`conv-to-end`).
+- Next: the texting features check (inbox, 4-Apps/Talk), then the store move's run and sync relink, TALK-03, TALK-04 and My card. Core 0.35.0 comes in once it's released.
+
 ## What 0.25.0 brought
 Each round's detail: [HISTORY.md](HISTORY.md), "0.25.0's rounds".
 - **Onto Core 0.34.9:** Core's App lock over everything (the call screen never covered); one sync, deletes everywhere; home and away addresses; lived-in pictures; the bin as Core's lazy list with select mode; `fill_connect_live` (Core fixed its redraw loop, so Talk's `BUILDING_CONNECT` guard is gone).

@@ -927,6 +927,8 @@ pub struct Ui {
     mms_waiting: std::collections::HashMap<i32, (String, String)>,
     /// The picture messages being downloaded after a tap (their bubble's key), shown as "Downloading…".
     mms_downloading: std::collections::HashSet<i32>,
+    /// The open conversation's newest message (its bubble's key), so the list goes to its end when it changes.
+    conv_newest: Option<i32>,
     /// The call whose SIM was asked for (a call in `choose_sim`), so it's asked once.
     sim_asked: Option<String>,
     over_lock: bool,
@@ -1495,6 +1497,7 @@ impl Ui {
             sim_asked: None,
             mms_waiting: std::collections::HashMap::new(),
             mms_downloading: std::collections::HashSet::new(),
+            conv_newest: None,
             over_lock: false,
             lock_under_call: false,
             more: more::More::default(),
@@ -1546,7 +1549,10 @@ fn load_contacts(phone: &dyn AppPhone, u: &mut Ui) {
 /// The contacts as read, with the private ones (only in Plenty apps, the household's "Family" among them, as
 /// 0.20.4), in the list's order, each number's contact found once.
 fn keep_contacts(u: &mut Ui, mut list: Vec<PhoneContact>) {
-    if u.k.on("show_private_contacts") {
+    // once the contacts live in Plenty's store (0.25.1): Plenty's own, never the originals or the copies for others
+    let moved = talk_logic::store_move::moved(&u.k);
+    talk_logic::store_move::shown(&u.k, &mut list);
+    if moved || u.k.on("show_private_contacts") {
         if let Some(st) = &u.k.store {
             list.extend(talk_logic::shared::phone_contacts(st));
         }
@@ -2763,6 +2769,7 @@ fn open_conversation(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, c: Conv
         })
         .collect();
     let lines = talk_logic::sent::shown_lines(&statuses);
+    let more = talk_logic::wordings::more(&u.k);
     let mut bubbles: Vec<Bubble> = shown
         .into_iter()
         .zip(lines)
@@ -2791,7 +2798,8 @@ fn open_conversation(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, c: Conv
             // the carrier's voicemail and missed-call notices say so by their time (0.24.8); what a voicemail says
             // in words shows on the Voicemail page only, never here (Declan, 25 Dec)
             let time = time_label(t.date, offset);
-            let time = match talk::notices::read(&t.body).filter(|_| t.kind == 1) {
+            let notice = talk::notices::read_with(&t.body, &more);
+            let time = match notice.filter(|_| t.kind == 1) {
                 Some(n) if n.kind == talk::notices::Kind::Voicemail => {
                     format!("{time} · {}", w("talk_voicemail"))
                 }
@@ -2864,6 +2872,12 @@ fn open_conversation(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, c: Conv
     win.set_conv_has_photo(photo.is_some());
     win.set_conv_photo(photo.unwrap_or_default());
     win.set_conv_line(talk::numbers::format_au(&first).into());
+    // a new conversation, or a newer message in this one: the list goes to its end (0.25.1, Declan's 6a)
+    let newest = bubbles.last().map(|b| b.key);
+    if !same || newest != u.conv_newest {
+        win.set_conv_to_end(win.get_conv_to_end().wrapping_add(1));
+    }
+    u.conv_newest = newest;
     win.set_bubbles(model(bubbles));
     // 0.20.4's five until the person changes the list; none when quick replies are off (DA-04)
     let replies = if u.k.on(talk::settings::QUICK_REPLIES_ON) {
@@ -5213,7 +5227,7 @@ fn wire(win: &TalkWindow, phone: Rc<dyn AppPhone>, u: Shared) {
             }
             return;
         }
-        more::message_actions(&w, &mut s, b.key, b.text.to_string());
+        more::message_actions(&w, &mut s, b.key, b.text.to_string(), !b.mine);
     }));
     // a text that didn't go: sent again (0.25.0, "Not sent · Tap to try again")
     win.on_status_tapped(with1!(|w, p, s, i: i32| {
