@@ -1,10 +1,10 @@
 # screens-talk-0250-talk-sideways: success
 
-- commit: 4a4ce006238bfb9fdaa821dcede8fea57fcbc372
+- commit: 445735ef3fe28ff46cd91a30852b2d0f893c49ad
 - ref: talk-0250
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/52026107185
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/52055108679
 - pictures: in the run's downloads (14 days)
-- time: 2026-12-27T01:25:10Z
+- time: 2026-12-27T06:39:28Z
 
 ## Errors
 ```
@@ -68,7 +68,7 @@ There are no .so files available to package in the APK for arm64-v8a.
 > Task :shell:syncDebugLibJars
 > Task :shell:bundleDebugAar
 > Task :shell:assembleDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798328521826.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798344988000.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/plenty-talk/plenty-talk/android/build/reports/problems/problems-report.html
 
@@ -78,7 +78,7 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 29s
+BUILD SUCCESSFUL in 35s
 172 actionable tasks: 172 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
 screenshots allowed (shared_prefs/Prefs.xml)
@@ -129,6 +129,6 @@ walk: sideways: Settings › Language and region › Region, As the phone: Austr
 walk: sideways: Settings › Format
 walk: sideways: Settings › Format › Date format, Region default: 27/12/2026
 walk: sideways: Settings › Format › Time format, Region default: 12-hour
-looks at the screen: 1231; shard 3 of 3 walked 6 of the 22 top-level Settings rows it saw
+looks at the screen: 1250; shard 3 of 3 walked 6 of the 22 top-level Settings rows it saw
 47 screenshots, 0 problems: out/report.md
 ```
