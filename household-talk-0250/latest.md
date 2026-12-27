@@ -1,9 +1,9 @@
-# household-talk-0250: failure
+# household-talk-0250: success
 
-- commit: ed478d17e0a4eef927e2b3d0c0f568bbb8619a94
+- commit: 7f97f23ea4eeab520e72df4e73069e2150178484
 - ref: talk-0250
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/52009673263
-- time: 2026-12-26T22:53:41Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/52021404837
+- time: 2026-12-27T00:24:43Z
 
 ## Errors
 ```
@@ -91,7 +91,7 @@ walk: normal: Settings › Accessibility › Messages stay longer. Short message
 walk: normal: Settings › Accessibility › Messages stay longer
 walk: normal: Settings › Accessibility › Phone's accessibility settings
 walk: normal: Settings › Format
-walk: normal: Settings › Format › Date format, Region default: 26/12/2026
+walk: normal: Settings › Format › Date format, Region default: 27/12/2026
 walk: normal: Settings › Format › Time format, Region default: 12-hour
 walk: normal: Settings › Help
 walk: normal: Settings › Help › How do I make Talk my phone and texting app?
@@ -109,7 +109,7 @@ walk: normal: Settings › About › Core version, 0.34.9
 walk: normal: Settings › About › Made by, Plenty Software
 walk: normal: Settings › About › What's new
 walk: normal: Settings › About › Privacy
-looks at the screen: 1117; shard 4 of 5 walked 6 of the 22 top-level Settings rows it saw
+looks at the screen: 1114; shard 4 of 5 walked 6 of the 22 top-level Settings rows it saw
 65 screenshots, 0 problems: out-reinstall/report.md
 === shard 5 of 5
 screenshots allowed (shared_prefs/Prefs.xml)
@@ -119,7 +119,7 @@ walk: normal: Settings › Recycle bin › Use the recycle bin
 walk: normal: Settings › Language and region
 walk: normal: Settings › Language and region › Language, English
 walk: normal: Settings › Language and region › Region, As the phone: Australia
-looks at the screen: 362; shard 5 of 5 walked 2 of the 22 top-level Settings rows it saw
+looks at the screen: 370; shard 5 of 5 walked 2 of the 22 top-level Settings rows it saw
 13 screenshots, 0 problems: out/report.md
 screenshots allowed (shared_prefs/Prefs.xml)
 walk: normal: Settings › Recycle bin
@@ -128,6 +128,6 @@ walk: normal: Settings › Recycle bin › Use the recycle bin
 walk: normal: Settings › Language and region
 walk: normal: Settings › Language and region › Language, English
 walk: normal: Settings › Language and region › Region, As the phone: Australia
-looks at the screen: 366; shard 5 of 5 walked 2 of the 22 top-level Settings rows it saw
+looks at the screen: 363; shard 5 of 5 walked 2 of the 22 top-level Settings rows it saw
 13 screenshots, 0 problems: out-reinstall/report.md
 ```

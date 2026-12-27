@@ -2,10 +2,9 @@
 
 ## Problems
 
-- Settings › Recycle bin: walked by no shard (the shards saw different Settings rows)
-- Settings › Language and region: walked by no shard (the shards saw different Settings rows)
+None.
 
-# Shard 1 of 4
+# Shard 1 of 5
 ## normal
 
 - `001.png` normal: joining
@@ -85,7 +84,7 @@
   - Find duplicates: opened Find duplicates
   - Back from Emergency contacts: Emergency contacts › Contacts › Settings › Calls, then out of the app
 
-# Shard 2 of 4
+# Shard 2 of 5
 ## normal
 
 - `001.png` normal: joining
@@ -185,7 +184,7 @@
   - Plenty Software: opened another app or Android's own screen
   - Back from Move your data: Move your data › Your data › Settings › Calls, then out of the app
 
-# Shard 3 of 4
+# Shard 3 of 5
 ## normal
 
 - `001.png` normal: joining
@@ -248,7 +247,7 @@
   - Hide from screenshots: switched, then back
   - Back from Sync with another device: Sync with another device › Other ways to sync › Settings › Calls, then out of the app
 
-# Shard 4 of 4
+# Shard 4 of 5
 ## normal
 
 - `001.png` normal: joining
@@ -384,15 +383,46 @@
   - Privacy: opened another app or Android's own screen
   - Back from Quick replies: Quick replies › Messages › Settings › Calls, then out of the app
 
+# Shard 5 of 5
+## normal
+
+- `001.png` normal: joining
+- `002.png` normal: first open 1
+- `003.png` normal: first open 2
+- `004.png` normal: first open 3
+- `005.png` normal: main screen
+- `006.png` normal: the Messages tab
+  - Messages tab: pictured
+- `007.png` normal: the Contacts tab
+  - Contacts tab: pictured
+- `008.png` normal: Settings
+  - (shard 5 of 5: walks Recycle bin, Language and region of Settings' 22 rows)
+- `009.png` normal: Settings › Recycle bin
+  - Recycle bin: opened Recycle bin
+- `010.png` normal: Settings › Recycle bin › More options (over the page)
+  - More options: opened a dialog
+  - Use the recycle bin: already the chosen one: tapped again, nothing to change
+- `011.png` normal: Settings › Language and region
+  - Language and region: opened Language and region
+- `012.png` normal: Settings › Language and region › Language, English (over the page)
+  - Language, English: opened a dialog
+- `013.png` normal: Settings › Language and region › Region, As the phone: Australia (a list of 9)
+  - Region, As the phone: Australia: opened a list of 9 choices
+  - Back from Recycle bin: Recycle bin › Settings › Calls, then out of the app
+
+### normal: choices already chosen, tapped again (1)
+
+- normal: Settings › Recycle bin › Use the recycle bin
+
 # Coverage
 
-22 top-level Settings rows, walked by 4 shards:
+22 top-level Settings rows, walked by 5 shards:
 
 - Plenty Connect: shard 1
 - Other ways to sync: shard 3
 - Your data: shard 2
 - Backups: shard 1
-- Recycle bin: shard none
+- Recycle bin: shard 5
 - Tabs: shard 1
 - Calls and dialpad: shard 2
 - Voicemail: shard 3
@@ -404,16 +434,16 @@
 - Permissions: shard 2
 - Make it yours: shard 3
 - Accessibility: shard 4
-- Language and region: shard none
+- Language and region: shard 5
 - Format: shard 4
 - Privacy and security: shard 3
 - Help: shard 4
 - About: shard 4
 - Plenty Software: shard 2
 
-Every page walked (34): rows seen, walked, left on purpose:
+Every page walked (36): rows seen, walked, left on purpose:
 
-- normal: Settings: 22 seen, 20 walked, 2 left
+- normal: Settings: 24 seen, 22 walked, 2 left
 - normal: Settings › Plenty Connect: 9 seen, 5 walked, 4 left
 - normal: Settings › Backups: 15 seen, 5 walked, 10 left
 - normal: Settings › Tabs: 5 seen, 4 walked, 1 left
@@ -447,16 +477,17 @@ Every page walked (34): rows seen, walked, left on purpose:
 - normal: Settings › Format: 12 seen, 2 walked, 10 left
 - normal: Settings › Help: 11 seen, 9 walked, 2 left
 - normal: Settings › About: 8 seen, 5 walked, 3 left
+- normal: Settings › Recycle bin: 4 seen, 2 walked, 2 left
+- normal: Settings › Language and region: 12 seen, 2 walked, 10 left
 
 # After a reinstall, joined again
 # Screens check: org.plentysoftware.talk.debug
 
 ## Problems
 
-- Settings › Recycle bin: walked by no shard (the shards saw different Settings rows)
-- Settings › Language and region: walked by no shard (the shards saw different Settings rows)
+None.
 
-# Shard 1 of 4
+# Shard 1 of 5
 ## normal
 
 - `001.png` normal: joining
@@ -536,7 +567,7 @@ Every page walked (34): rows seen, walked, left on purpose:
   - Find duplicates: opened Find duplicates
   - Back from Emergency contacts: Emergency contacts › Contacts › Settings › Calls, then out of the app
 
-# Shard 2 of 4
+# Shard 2 of 5
 ## normal
 
 - `001.png` normal: joining
@@ -636,7 +667,7 @@ Every page walked (34): rows seen, walked, left on purpose:
   - Plenty Software: opened another app or Android's own screen
   - Back from Move your data: Move your data › Your data › Settings › Calls, then out of the app
 
-# Shard 3 of 4
+# Shard 3 of 5
 ## normal
 
 - `001.png` normal: joining
@@ -699,7 +730,7 @@ Every page walked (34): rows seen, walked, left on purpose:
   - Hide from screenshots: switched, then back
   - Back from Sync with another device: Sync with another device › Other ways to sync › Settings › Calls, then out of the app
 
-# Shard 4 of 4
+# Shard 4 of 5
 ## normal
 
 - `001.png` normal: joining
@@ -801,8 +832,8 @@ Every page walked (34): rows seen, walked, left on purpose:
   - Phone's accessibility settings: opened another app or Android's own screen
 - `051.png` normal: Settings › Format
   - Format: opened Format
-- `052.png` normal: Settings › Format › Date format, Region default: 26/12/2026 (a list of 9)
-  - Date format, Region default: 26/12/2026: opened a list of 9 choices
+- `052.png` normal: Settings › Format › Date format, Region default: 27/12/2026 (a list of 9)
+  - Date format, Region default: 27/12/2026: opened a list of 9 choices
 - `053.png` normal: Settings › Format › Time format, Region default: 12-hour (over the page)
   - Time format, Region default: 12-hour: opened a dialog
 - `054.png` normal: Settings › Help
@@ -835,15 +866,46 @@ Every page walked (34): rows seen, walked, left on purpose:
   - Privacy: opened another app or Android's own screen
   - Back from Quick replies: Quick replies › Messages › Settings › Calls, then out of the app
 
+# Shard 5 of 5
+## normal
+
+- `001.png` normal: joining
+- `002.png` normal: first open 1
+- `003.png` normal: first open 2
+- `004.png` normal: first open 3
+- `005.png` normal: main screen
+- `006.png` normal: the Messages tab
+  - Messages tab: pictured
+- `007.png` normal: the Contacts tab
+  - Contacts tab: pictured
+- `008.png` normal: Settings
+  - (shard 5 of 5: walks Recycle bin, Language and region of Settings' 22 rows)
+- `009.png` normal: Settings › Recycle bin
+  - Recycle bin: opened Recycle bin
+- `010.png` normal: Settings › Recycle bin › More options (over the page)
+  - More options: opened a dialog
+  - Use the recycle bin: already the chosen one: tapped again, nothing to change
+- `011.png` normal: Settings › Language and region
+  - Language and region: opened Language and region
+- `012.png` normal: Settings › Language and region › Language, English (over the page)
+  - Language, English: opened a dialog
+- `013.png` normal: Settings › Language and region › Region, As the phone: Australia (a list of 9)
+  - Region, As the phone: Australia: opened a list of 9 choices
+  - Back from Recycle bin: Recycle bin › Settings › Calls, then out of the app
+
+### normal: choices already chosen, tapped again (1)
+
+- normal: Settings › Recycle bin › Use the recycle bin
+
 # Coverage
 
-22 top-level Settings rows, walked by 4 shards:
+22 top-level Settings rows, walked by 5 shards:
 
 - Plenty Connect: shard 1
 - Other ways to sync: shard 3
 - Your data: shard 2
 - Backups: shard 1
-- Recycle bin: shard none
+- Recycle bin: shard 5
 - Tabs: shard 1
 - Calls and dialpad: shard 2
 - Voicemail: shard 3
@@ -855,16 +917,16 @@ Every page walked (34): rows seen, walked, left on purpose:
 - Permissions: shard 2
 - Make it yours: shard 3
 - Accessibility: shard 4
-- Language and region: shard none
+- Language and region: shard 5
 - Format: shard 4
 - Privacy and security: shard 3
 - Help: shard 4
 - About: shard 4
 - Plenty Software: shard 2
 
-Every page walked (34): rows seen, walked, left on purpose:
+Every page walked (36): rows seen, walked, left on purpose:
 
-- normal: Settings: 22 seen, 20 walked, 2 left
+- normal: Settings: 24 seen, 22 walked, 2 left
 - normal: Settings › Plenty Connect: 9 seen, 5 walked, 4 left
 - normal: Settings › Backups: 15 seen, 5 walked, 10 left
 - normal: Settings › Tabs: 5 seen, 4 walked, 1 left
@@ -898,6 +960,8 @@ Every page walked (34): rows seen, walked, left on purpose:
 - normal: Settings › Format: 12 seen, 2 walked, 10 left
 - normal: Settings › Help: 11 seen, 9 walked, 2 left
 - normal: Settings › About: 8 seen, 5 walked, 3 left
+- normal: Settings › Recycle bin: 4 seen, 2 walked, 2 left
+- normal: Settings › Language and region: 12 seen, 2 walked, 10 left
 
 ## Server log (shard 1)
 ```
