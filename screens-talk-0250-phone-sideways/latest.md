@@ -1,10 +1,10 @@
 # screens-talk-0250-phone-sideways: success
 
-- commit: ed478d17e0a4eef927e2b3d0c0f568bbb8619a94
+- commit: 4a4ce006238bfb9fdaa821dcede8fea57fcbc372
 - ref: talk-0250
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/52009669973
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/52026107185
 - pictures: in the run's downloads (14 days)
-- time: 2026-12-26T23:02:41Z
+- time: 2026-12-27T01:26:18Z
 
 ## Errors
 ```
@@ -79,7 +79,7 @@ There are no .so files available to package in the APK for arm64-v8a.
 > Task :shell:syncDebugLibJars
 > Task :shell:bundleDebugAar
 > Task :shell:assembleDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798319983763.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798328521826.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/plenty-talk/plenty-talk/android/build/reports/problems/problems-report.html
 
@@ -89,7 +89,7 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 37s
+BUILD SUCCESSFUL in 29s
 172 actionable tasks: 172 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
 screenshots allowed (shared_prefs/Prefs.xml)
@@ -121,7 +121,7 @@ walk: sideways: Settings › Permissions › Notifications, Allowed
 walk: sideways: Settings › Permissions › Nearby devices, Not allowed
 walk: sideways: Settings › Permissions › App permissions
 walk: sideways: Settings › Format
-walk: sideways: Settings › Format › Date format, Region default: 26/12/2026
+walk: sideways: Settings › Format › Date format, Region default: 27/12/2026
 walk: sideways: Settings › Format › Time format, Region default: 12-hour
 walk: sideways: Settings › About
 walk: sideways: Settings › About › App version, 0.25.0
@@ -129,6 +129,6 @@ walk: sideways: Settings › About › Core version, 0.34.9
 walk: sideways: Settings › About › Made by, Plenty Software
 walk: sideways: Settings › About › What's new
 walk: sideways: Settings › About › Privacy
-looks at the screen: 1237; shard 3 of 3 walked 6 of the 21 top-level Settings rows it saw
+looks at the screen: 1242; shard 3 of 3 walked 6 of the 21 top-level Settings rows it saw
 33 screenshots, 0 problems: out/report.md
 ```

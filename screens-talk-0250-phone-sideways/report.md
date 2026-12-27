@@ -300,8 +300,8 @@ None.
   - App permissions: opened another app or Android's own screen
 - `028.png` sideways: Settings › Format
   - Format: opened Format
-- `029.png` sideways: Settings › Format › Date format, Region default: 26/12/2026 (over the page)
-  - Date format, Region default: 26/12/2026: opened a dialog
+- `029.png` sideways: Settings › Format › Date format, Region default: 27/12/2026 (over the page)
+  - Date format, Region default: 27/12/2026: opened a dialog
 - `030.png` sideways: Settings › Format › Time format, Region default: 12-hour (over the page)
   - Time format, Region default: 12-hour: opened a dialog
 - `031.png` sideways: Settings › About
