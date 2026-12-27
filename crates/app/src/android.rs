@@ -1396,6 +1396,8 @@ impl talk_logic::sync::Stores for Hook<'_> {
 
 /// One write into Android's stores at a time (a round's, a waiting one's, another device's).
 static WRITING: std::sync::Mutex<()> = std::sync::Mutex::new(());
+/// Set while Allow or Try again adds the contacts that waited: the card says "Adding…" meanwhile (0.25.0).
+static ADDING: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 
 /// What the phone lets the app write now: contacts, calls (the phone role), texts (the texting role).
 fn allowed(p: &ShellPhone) -> [bool; 3] {
@@ -1438,15 +1440,27 @@ fn write_waiting(p: &ShellPhone) -> usize {
 /// Writes the contacts that waited now, whatever the hour's rest ([`talk_logic::sync::should_write`]): the words for
 /// the page, "10 contacts added", or why they're still waiting.
 fn write_contacts_now(p: &ShellPhone) -> String {
+    let redraw = || {
+        if let Some(app) = talk_sync(p) {
+            plenty_sync::round::refresh_waiting(app.as_ref());
+        }
+    };
+    ADDING.store(true, std::sync::atomic::Ordering::SeqCst);
+    redraw();
+    let words = write_contacts(p);
+    ADDING.store(false, std::sync::atomic::Ordering::SeqCst);
+    redraw();
+    words
+}
+
+/// [`write_contacts_now`]'s work.
+fn write_contacts(p: &ShellPhone) -> String {
     let before = talk_logic::sync::waiting(&kept(p)).contacts;
     if let Ok(_one) = WRITING.lock() {
         let mut k = kept(p);
         let home = talk_sync(p).is_none_or(|a| a.home());
         talk_logic::sync::write_back_all_for(&mut k, &Hook(p), home);
         talk_logic::sync::wrote_with(&mut k, allowed(p), now());
-    }
-    if let Some(app) = talk_sync(p) {
-        plenty_sync::round::refresh_waiting(app.as_ref());
     }
     let after = talk_logic::sync::waiting(&kept(p));
     let added = before.saturating_sub(after.contacts);
@@ -2134,12 +2148,16 @@ fn sync_page(p: &ShellPhone, id: &str) -> Option<plenty_ui::settings::Page> {
         // in place of the status card's sentence. The permission is read now, each time the page is drawn.
         let waits = talk_logic::sync::waiting(&k);
         let why = talk_logic::sync::refused_why(&k);
-        let contacts_card = talk_logic::pages::waiting_section(
-            waits.contacts,
-            flavour(p).name(),
-            allowed(p)[0],
-            why.as_deref(),
-        );
+        let contacts_card = if ADDING.load(std::sync::atomic::Ordering::SeqCst) {
+            talk_logic::pages::adding_section(waits.contacts)
+        } else {
+            talk_logic::pages::waiting_section(
+                waits.contacts,
+                flavour(p).name(),
+                allowed(p)[0],
+                why.as_deref(),
+            )
+        };
         if contacts_card.is_some() && waits.calls + waits.texts == 0 {
             connect.waiting_for = None;
         }
@@ -2301,12 +2319,15 @@ fn sync_action(
         // the contacts card (0.25.0): Allow asks Android (or opens App info, where Android won't ask again), and
         // once allowed what waited goes in at once and the page says how many
         talk_logic::pages::CONTACTS_ALLOW => {
+            // "Adding…" from now, so the page drawn on coming back from Android's question never shows the old card
+            ADDING.store(true, std::sync::atomic::Ordering::SeqCst);
             let need = plenty_shell::permission::Need::Contacts;
             plenty_shell::permission::fix(p, need, move |yes| {
                 std::thread::spawn(move || {
                     let words = if yes {
                         write_contacts_now(p)
                     } else {
+                        ADDING.store(false, std::sync::atomic::Ordering::SeqCst);
                         String::new()
                     };
                     done(words);
@@ -2314,6 +2335,7 @@ fn sync_action(
             });
         }
         talk_logic::pages::CONTACTS_TRY_AGAIN => {
+            ADDING.store(true, std::sync::atomic::Ordering::SeqCst);
             std::thread::spawn(move || done(write_contacts_now(p)));
         }
         "phone_sync_now" | "folder_sync_now" => {

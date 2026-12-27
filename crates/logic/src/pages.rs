@@ -1110,6 +1110,22 @@ pub fn waiting_section(
     })
 }
 
+/// The contacts card while they go in, after Allow or Try again (0.25.0): "Adding 6,604 contacts…", nothing to tap,
+/// never the last try's "couldn't be added". `None` when no contact waits.
+pub fn adding_section(waiting: usize) -> Option<Section> {
+    let title = match waiting {
+        0 => return None,
+        1 => w("talk_contacts_adding_one"),
+        n => crate::fill("talk_contacts_adding", &[&crate::bulk::count(n)]),
+    };
+    Some(Section {
+        label: Some(title),
+        rows: vec![Row::Note {
+            text: w("talk_contacts_adding_line"),
+        }],
+    })
+}
+
 /// "Couldn't add 10 contacts: <Android's reason>. Try again", when Try again didn't bring them in.
 pub fn refused_words(n: usize, why: Option<&str>) -> String {
     let why = why.unwrap_or("Android refused them").trim_end_matches('.');
@@ -1492,6 +1508,14 @@ mod tests {
         assert!(matches!(&again.rows[1], Row::Action { id, .. } if *id == CONTACTS_TRY_AGAIN));
         assert!(matches!(&again.rows[0], Row::Note { text } if text.ends_with("no")));
         assert_eq!(contacts_added(10), "10 contacts added");
+        assert!(adding_section(0).is_none());
+        let adding = adding_section(6604).unwrap();
+        assert_eq!(adding.label.as_deref(), Some("Adding 6,604 contacts…"));
+        assert!(!adding.rows.iter().any(|r| matches!(r, Row::Action { .. })));
+        assert_eq!(
+            adding_section(1).unwrap().label.as_deref(),
+            Some("Adding 1 contact…")
+        );
         assert_eq!(
             refused_words(10, Some("SecurityException: denied.")),
             "Couldn't add 10 contacts: SecurityException: denied. Try again"
