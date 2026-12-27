@@ -222,6 +222,7 @@ None.
 - `010.png` sideways: Settings › Notifications
   - Notifications: opened Notifications
   - Notification settings: opened another app or Android's own screen
+  - (Permissions did nothing: the list scrolled up, and it's tapped again)
 - `011.png` sideways: Settings › Permissions
   - Permissions: opened Permissions
   - Contacts, Not allowed: opened another app or Android's own screen
