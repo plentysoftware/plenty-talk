@@ -935,6 +935,8 @@ pub struct Ui {
     conv_newest: Option<i32>,
     /// What the Messages tab's search and chip find in the texts themselves (T1, 0.25.1).
     finds: std::cell::RefCell<Finds>,
+    /// The Dates chip's days (milliseconds, the end not included).
+    dates: Option<(i64, i64)>,
     /// The call whose SIM was asked for (a call in `choose_sim`), so it's asked once.
     sim_asked: Option<String>,
     over_lock: bool,
@@ -1505,6 +1507,7 @@ impl Ui {
             mms_downloading: std::collections::HashSet::new(),
             conv_newest: None,
             finds: std::cell::RefCell::new(Finds::default()),
+            dates: None,
             over_lock: false,
             lock_under_call: false,
             more: more::More::default(),
@@ -1877,7 +1880,7 @@ struct Finds {
 
 /// Reads what the Messages tab's search and chip find in the texts, unless it was read for them already.
 fn read_finds(phone: &dyn AppPhone, u: &Ui, v: &View) {
-    let key = format!("{}|{}", v.search, v.chip);
+    let key = format!("{}|{}|{:?}", v.search, v.chip, u.dates);
     if u.finds.borrow().key == key {
         return;
     }
@@ -1896,6 +1899,14 @@ fn read_finds(phone: &dyn AppPhone, u: &Ui, v: &View) {
         3 => talk_logic::texting::starred_threads(&u.k),
         4 => threads(talk_logic::rows::mms_threads_query()),
         5 => threads(talk_logic::rows::texts_with_query("")),
+        6 => match u.dates {
+            Some((from, to)) => {
+                let mut both = threads(talk_logic::rows::texts_between_query(from, to));
+                both.extend(threads(talk_logic::rows::mms_between_query(from, to)));
+                both
+            }
+            None => std::collections::BTreeSet::new(),
+        },
         _ => std::collections::BTreeSet::new(),
     };
     *u.finds.borrow_mut() = Finds { key, words, chip };
@@ -2542,14 +2553,19 @@ const CALL_CHIPS: [&str; 4] = [
 
 /// The Messages tab's chips (TD-04): All (the default), Unread and Read.
 // with Starred, Pictures and Links (T1, 0.25.1)
-const MESSAGE_CHIPS: [&str; 6] = [
+// and Dates (from a day, up to a day, or between two)
+const MESSAGE_CHIPS: [&str; 7] = [
     "talk_all",
     "talk_unread_chip",
     "talk_read_chip",
     "talk_starred_chip",
     "talk_pictures_chip",
     "talk_links_chip",
+    "talk_dates_chip",
 ];
+
+/// The Dates chip's place in [`MESSAGE_CHIPS`].
+const DATES_CHIP: i32 = 6;
 
 /// The call lines the Calls tab shows now (its chip and the search), as places in `u.lines`.
 fn call_indexes(u: &Ui, win: &TalkWindow) -> Vec<usize> {
@@ -2605,7 +2621,7 @@ fn conv_indexes_in(u: &Ui, v: &View) -> Vec<usize> {
         .filter(|(_, c)| match chip {
             1 => !c.read,
             2 => c.read,
-            3..=5 => finds.chip.contains(&c.thread),
+            3..=6 => finds.chip.contains(&c.thread),
             _ => true,
         })
         .filter(|(_, c)| {
@@ -2724,6 +2740,72 @@ fn show_dialpad(win: &TalkWindow, u: &Ui) {
         SharedString::new()
     });
     win.set_dial_matches(model(matches));
+}
+
+/// The Dates chip (T1, 0.25.1): from a day, up to a day, between two days, or any date again.
+fn ask_dates(win: &TalkWindow, phone: &dyn AppPhone) {
+    let options = talk_logic::texting::DATE_CHOICES
+        .iter()
+        .map(|k| w(k))
+        .collect();
+    let now = phone.now();
+    let (today, _) = talk_logic::scheduled::parts(now, phone.offset(now));
+    shared_rows::choose(
+        win,
+        &w("talk_dates_title"),
+        options,
+        move |w, p, s, i| match i {
+            0 => pick_day(p, today, |w, p, u, d| show_dates(w, p, u, Some(d), None)),
+            1 => pick_day(p, today, |w, p, u, d| show_dates(w, p, u, None, Some(d))),
+            2 => pick_day(p, today, move |w, p, _u, first| {
+                w.set_undo_label(SharedString::new());
+                w.set_message(talk_logic::w("talk_dates_last_day").into());
+                pick_day(p, today, move |w, p, u, last| {
+                    show_dates(w, p, u, Some(first), Some(last));
+                });
+            }),
+            _ => {
+                s.dates = None;
+                w.set_chip(0);
+                show_tab(w, p, s);
+            }
+        },
+    );
+}
+
+/// Android's date picker, open on `today`; `then` gets the day picked (nothing when it's closed).
+fn pick_day(
+    phone: &dyn AppPhone,
+    today: (i32, u32, u32),
+    then: impl FnOnce(&TalkWindow, &dyn AppPhone, &mut Ui, (i32, u32, u32)) + Send + 'static,
+) {
+    phone.pick_date(
+        today,
+        Box::new(move |d| {
+            if let Some(d) = d {
+                people::later(move |w, p, u| then(w, p, u, d));
+            }
+        }),
+    );
+}
+
+/// The Messages tab with only the conversations that have texts in those days (the days the other way round if the
+/// last was picked first).
+fn show_dates(
+    win: &TalkWindow,
+    phone: &dyn AppPhone,
+    u: &mut Ui,
+    first: Option<(i32, u32, u32)>,
+    last: Option<(i32, u32, u32)>,
+) {
+    let (first, last) = match (first, last) {
+        (Some(a), Some(b)) if b < a => (Some(b), Some(a)),
+        other => other,
+    };
+    let offset = |x: i64| phone.offset(x);
+    u.dates = Some(talk_logic::texting::day_range(first, last, offset));
+    win.set_chip(DATES_CHIP);
+    show_tab(win, phone, u);
 }
 
 /// A text went from the box: the box empties and the conversation's draft goes (by its thread and by its numbers,
@@ -5054,6 +5136,14 @@ fn wire(win: &TalkWindow, phone: Rc<dyn AppPhone>, u: Shared) {
         show_tab(&w, p, &s);
     }));
     win.on_chip_chosen(with1!(|w, p, s, i: i32| {
+        // Messages' Dates chip asks which days first; until they're picked, All stays
+        if w.get_tab_kind() == 1 && i == DATES_CHIP {
+            if s.dates.is_none() {
+                w.set_chip(0);
+            }
+            ask_dates(&w, p);
+            return;
+        }
         w.set_chip(i);
         show_tab(&w, p, &s);
     }));

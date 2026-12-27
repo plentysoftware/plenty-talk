@@ -34,7 +34,7 @@ fn say(win: &TalkWindow, words: &str) {
 }
 
 /// Later, on the screen's thread (the pickers answer on Android's main thread).
-fn later(f: impl FnOnce(&TalkWindow, &dyn AppPhone, &mut Ui) + Send + 'static) {
+pub(crate) fn later(f: impl FnOnce(&TalkWindow, &dyn AppPhone, &mut Ui) + Send + 'static) {
     let _ = slint::invoke_from_event_loop(move || with_app(f));
 }
 

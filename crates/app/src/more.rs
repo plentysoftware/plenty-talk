@@ -1130,8 +1130,7 @@ fn text_of(phone: &dyn AppPhone, u: &Ui, id: i64) -> Option<(talk::records::Text
 
 /// When a text was sent or came (now, when it can't be found).
 fn text_date(phone: &dyn AppPhone, u: &Ui, id: i64) -> i64 {
-    text_of(phone, u, id)
-        .map_or_else(|| phone.now(), |(t, _)| t.date)
+    text_of(phone, u, id).map_or_else(|| phone.now(), |(t, _)| t.date)
 }
 
 /// Details: what it is, when it was sent or came, and how many texts it took (0.25.1).

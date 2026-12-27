@@ -679,6 +679,26 @@ pub fn texts_with_query(words: &str) -> Query {
     q.columns(&["thread_id"]).max(20_000)
 }
 
+/// The texts sent or that came from `from` up to `to` (milliseconds, `to` not included; the Dates chip, T1, 0.25.1):
+/// their conversations, through [`threads_from_rows`].
+pub fn texts_between_query(from: i64, to: i64) -> Query {
+    let (a, b) = (from.to_string(), to.to_string());
+    Query::new(plenty_shell::texting::address::SMS)
+        .filter("date >= ? AND date < ?", &[a.as_str(), b.as_str()])
+        .columns(&["thread_id"])
+        .max(20_000)
+}
+
+/// The picture messages in the same days as [`texts_between_query`] (Android keeps their dates in seconds).
+pub fn mms_between_query(from: i64, to: i64) -> Query {
+    let a = (from / 1000).to_string();
+    let b = to.saturating_add(999).div_euclid(1000).to_string();
+    Query::new(plenty_shell::texting::address::MMS)
+        .filter("date >= ? AND date < ?", &[a.as_str(), b.as_str()])
+        .columns(&["thread_id"])
+        .max(20_000)
+}
+
 /// Every conversation with a picture message in it (the Pictures chip, T1, 0.25.1).
 pub fn mms_threads_query() -> Query {
     Query::new(plenty_shell::texting::address::MMS)

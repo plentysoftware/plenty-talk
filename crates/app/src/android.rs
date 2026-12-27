@@ -251,14 +251,15 @@ impl AppPhone for Android {
     fn pick_photos(&self, max: usize, then: Box<dyn FnOnce(Vec<Vec<u8>>) + Send>) {
         let p: &'static ShellPhone = self.0;
         let most = u32::try_from(max.max(2)).unwrap_or(2);
-        let _ = plenty_shell::files::pick(p, &plenty_shell::files::Pick::Images(most), move |got| {
-            let pictures = plenty_shell::files::many(got.as_deref())
-                .into_iter()
-                .filter_map(|address| plenty_shell::files::read(p, &address).ok())
-                .filter(|b| b.len() < 64 * 1024 * 1024)
-                .collect();
-            then(pictures);
-        });
+        let _ =
+            plenty_shell::files::pick(p, &plenty_shell::files::Pick::Images(most), move |got| {
+                let pictures = plenty_shell::files::many(got.as_deref())
+                    .into_iter()
+                    .filter_map(|address| plenty_shell::files::read(p, &address).ok())
+                    .filter(|b| b.len() < 64 * 1024 * 1024)
+                    .collect();
+                then(pictures);
+            });
     }
     fn read_bytes(&self, uri: &str, max: i32) -> Option<Vec<u8>> {
         rows::read(self.0, uri, max).and_then(|t| talk_logic::rows::unbase64(&t))

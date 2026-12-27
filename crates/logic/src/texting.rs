@@ -9,6 +9,7 @@
 use serde_json::{json, Value};
 
 use crate::kept::Kept;
+use crate::scheduled::moment;
 
 /// The store's collections for these (this phone's own; not in [`crate::sync::COLLECTIONS`]).
 pub mod coll {
@@ -128,7 +129,8 @@ pub fn emoji_only(body: &str) -> bool {
 }
 
 /// The GSM 7-bit alphabet's characters (one each; the extension's take two).
-const GSM: &str = "@£$¥èéùìòÇ\nØø\rÅåΔ_ΦΓΛΩΠΨΣΘΞÆæßÉ !\"#¤%&'()*+,-./0123456789:;<=>?¡ABCDEFGHIJKLMNOPQRSTUVWXYZ\
+const GSM: &str =
+    "@£$¥èéùìòÇ\nØø\rÅåΔ_ΦΓΛΩΠΨΣΘΞÆæßÉ !\"#¤%&'()*+,-./0123456789:;<=>?¡ABCDEFGHIJKLMNOPQRSTUVWXYZ\
                    ÄÖÑÜ§¿abcdefghijklmnopqrstuvwxyzäöñüà";
 const GSM_EXTRA: &str = "^{}\\[~]|€\u{c}";
 
@@ -224,7 +226,8 @@ pub fn set_draft(k: &Kept, key: &str, text: &str, now: i64) -> bool {
     if draft(k, key) == text {
         return true;
     }
-    st.put(coll::DRAFT, key, json!({ "text": text }), now).is_ok()
+    st.put(coll::DRAFT, key, json!({ "text": text }), now)
+        .is_ok()
 }
 
 /// Every draft, by conversation key (the Messages list's "Draft: …").
@@ -334,7 +337,8 @@ pub fn remind(k: &Kept, text_id: i64, r: &Reminder, now: i64) -> bool {
         return false;
     };
     let data = json!({ "thread": r.thread, "number": r.number, "body": r.body, "at": r.at });
-    st.put(coll::REMIND, &text_id.to_string(), data, now).is_ok()
+    st.put(coll::REMIND, &text_id.to_string(), data, now)
+        .is_ok()
 }
 
 /// Every reminder still to come, soonest first (those more than a day past are let go).
@@ -383,8 +387,13 @@ pub fn set_group_name(k: &Kept, key: &str, name: &str, now: i64) -> bool {
         return false;
     };
     let name: String = name.trim().chars().take(60).collect();
-    st.put(coll::GROUP, key, json!({ "name": name, "noted": true }), now)
-        .is_ok()
+    st.put(
+        coll::GROUP,
+        key,
+        json!({ "name": name, "noted": true }),
+        now,
+    )
+    .is_ok()
 }
 
 /// Whether the "everyone sees each other's numbers" note was shown for this group; notes it as shown.
@@ -405,7 +414,12 @@ pub fn group_noted(k: &Kept, key: &str, now: i64) -> bool {
         .as_ref()
         .and_then(|r| field(r, "name"))
         .unwrap_or_default();
-    let _ = st.put(coll::GROUP, key, json!({ "name": name, "noted": true }), now);
+    let _ = st.put(
+        coll::GROUP,
+        key,
+        json!({ "name": name, "noted": true }),
+        now,
+    );
     false
 }
 
@@ -477,6 +491,26 @@ pub fn details_lines(d: &Details) -> Vec<String> {
     out
 }
 
+/// The Dates chip's choices (T1, 0.25.1), in the order they're shown.
+pub const DATE_CHOICES: [&str; 4] = [
+    "talk_dates_from",
+    "talk_dates_up_to",
+    "talk_dates_between",
+    "talk_dates_any",
+];
+
+/// The Messages tab's Dates chip: from the start of `first` (none: from the start) to the end of `last` (none: up to
+/// now), in milliseconds with the end not included. Both days count.
+pub fn day_range(
+    first: Option<(i32, u32, u32)>,
+    last: Option<(i32, u32, u32)>,
+    offset: impl Fn(i64) -> i64 + Copy,
+) -> (i64, i64) {
+    let start = |d: (i32, u32, u32)| moment(d, (0, 0), offset);
+    let end = |d: (i32, u32, u32)| moment(d, (23, 59), offset) + 60_000;
+    (first.map_or(0, start), last.map_or(i64::MAX, end))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -530,7 +564,10 @@ mod tests {
         assert_eq!(counter_line("hello"), None);
         assert_eq!(counter_line(""), None);
         assert_eq!(counter_line(&"a".repeat(150)).unwrap(), "10 left");
-        assert_eq!(counter_line(&"a".repeat(161)).unwrap(), "145 left · 2 texts");
+        assert_eq!(
+            counter_line(&"a".repeat(161)).unwrap(),
+            "145 left · 2 texts"
+        );
     }
 
     #[test]
@@ -545,7 +582,10 @@ mod tests {
         );
         assert!(set_draft(&k, &key, "Half a thought", 1));
         assert_eq!(draft(&k, &key), "Half a thought");
-        assert_eq!(drafts(&k).get("t7").map(String::as_str), Some("Half a thought"));
+        assert_eq!(
+            drafts(&k).get("t7").map(String::as_str),
+            Some("Half a thought")
+        );
         assert!(set_draft(&k, &key, " ", 2));
         assert_eq!(draft(&k, &key), "");
         assert!(set_draft(&k, &key, "", 3));
@@ -577,7 +617,10 @@ mod tests {
         assert_eq!(all[0].body, "Bring the esky");
         // a day past, it's let go
         assert!(reminders(&k, 10_000_000_000 + 86_400_001).is_empty());
-        assert_eq!(reminder_note("talk-remind-42"), reminder_note("talk-remind-42"));
+        assert_eq!(
+            reminder_note("talk-remind-42"),
+            reminder_note("talk-remind-42")
+        );
         assert!(reminder_note("talk-remind-42") >= 3_000_000);
 
         let g = draft_key(9, &[]);
@@ -585,8 +628,36 @@ mod tests {
         assert!(group_noted(&k, &g, 8));
         assert!(set_group_name(&k, &g, "Netball mums", 9));
         assert_eq!(group_name(&k, &g), "Netball mums");
-        assert_eq!(group_names(&k).get("t9").map(String::as_str), Some("Netball mums"));
+        assert_eq!(
+            group_names(&k).get("t9").map(String::as_str),
+            Some("Netball mums")
+        );
         assert!(group_noted(&k, &g, 10));
+    }
+
+    #[test]
+    fn a_days_range_takes_in_both_days() {
+        let utc = |_: i64| 0;
+        let day = 86_400_000;
+        let third = 1_796_256_000_000;
+        assert_eq!(
+            day_range(Some((2026, 12, 3)), Some((2026, 12, 3)), utc),
+            (third, third + day)
+        );
+        assert_eq!(
+            day_range(Some((2026, 12, 3)), None, utc),
+            (third, i64::MAX)
+        );
+        assert_eq!(
+            day_range(None, Some((2026, 12, 4)), utc),
+            (0, third + 2 * day)
+        );
+        // Sydney in summer, 11 hours ahead: the day starts 11 hours before UTC's
+        let sydney = |_: i64| 11 * 3_600_000;
+        assert_eq!(
+            day_range(Some((2026, 12, 3)), None, sydney).0,
+            third - 11 * 3_600_000
+        );
     }
 
     #[test]
