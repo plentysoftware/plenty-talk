@@ -1545,7 +1545,10 @@ fn load_contacts(phone: &dyn AppPhone, u: &mut Ui) {
 /// The contacts as read, with the private ones (only in Plenty apps, the household's "Family" among them, as
 /// 0.20.4), in the list's order, each number's contact found once.
 fn keep_contacts(u: &mut Ui, mut list: Vec<PhoneContact>) {
-    if u.k.on("show_private_contacts") {
+    // once the contacts live in Plenty's store (0.25.1): Plenty's own, never the originals or the copies for others
+    let moved = talk_logic::store_move::moved(&u.k);
+    talk_logic::store_move::shown(&u.k, &mut list);
+    if moved || u.k.on("show_private_contacts") {
         if let Some(st) = &u.k.store {
             list.extend(talk_logic::shared::phone_contacts(st));
         }
