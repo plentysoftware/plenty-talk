@@ -1,16 +1,23 @@
-# screens-talk-0250-phone-small-phone: success
+# screens-talk-0250-phone-small-phone: failure
 
-- commit: 445735ef3fe28ff46cd91a30852b2d0f893c49ad
+- commit: e16000d816d785760dd28ea17af21f6331975648
 - ref: talk-0250
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/52055108679
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/52103574802
 - pictures: in the run's downloads (14 days)
-- time: 2026-12-27T06:39:45Z
+- time: 2026-12-27T13:24:54Z
 
 ## Errors
 ```
+PROBLEM: small-phone: Settings › Privacy and security › Hide from screenshots: seen, never walked (picture 077.png)
+looks at the screen: 1458; shard 3 of 3 walked 9 of the 21 top-level Settings rows it saw
+77 screenshots, 1 problems: out/report.md
+Every problem found (1, each printed as PROBLEM when found):
+  1. small-phone: Settings › Privacy and security › Hide from screenshots: seen, never walked (picture 077.png)
 ```
 ## End of the log
 ```
+
+> Task :app:validateSigningTalkDebug
 > Task :app:writeTalkDebugAppMetadata
 > Task :app:writeTalkDebugSigningConfigVersions
 
@@ -34,7 +41,7 @@ There are no .so files available to package in the APK for arm64-v8a.
 > Task :shell:syncDebugLibJars
 > Task :shell:bundleDebugAar
 > Task :shell:assembleDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798344988000.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798372204364.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/plenty-talk/plenty-talk/android/build/reports/problems/problems-report.html
 
@@ -44,7 +51,7 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 35s
+BUILD SUCCESSFUL in 45s
 172 actionable tasks: 172 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
 screenshots allowed (shared_prefs/Prefs.xml)
@@ -54,9 +61,6 @@ walk: small-phone: Settings › Other ways to sync › Sync with another device,
 walk: small-phone: Settings › Other ways to sync › Sync through a folder, Off
 walk: small-phone: Settings › Other ways to sync › Sync through a folder, Off › Choose folder, None
 walk: small-phone: Settings › Other ways to sync › Sync through a folder, Off › Lock the sync files, With the backup password
-walk: small-phone: Settings › Recycle bin
-walk: small-phone: Settings › Recycle bin › More options
-walk: small-phone: Settings › Recycle bin › Use the recycle bin
 walk: small-phone: Settings › Tabs
 walk: small-phone: Settings › Tabs › Show the Calls tab
 walk: small-phone: Settings › Tabs › Show the Contacts tab
@@ -99,10 +103,6 @@ walk: small-phone: Settings › Contacts › Emergency contacts › Emergency in
 walk: small-phone: Settings › Contacts › People to check in on
 walk: small-phone: Settings › Contacts › Birthdays in Plenty Calendar
 walk: small-phone: Settings › Contacts › Find duplicates
-walk: small-phone: Settings › Accounts
-walk: small-phone: Settings › Accounts › This phone, 0 shown
-walk: small-phone: Settings › Accounts › This phone, Hidden
-walk: small-phone: Settings › Accounts › New contacts go to, This phone
 walk: small-phone: Settings › Make it yours
 walk: small-phone: Settings › Make it yours › Theme, True black
 walk: small-phone: Settings › Make it yours › App colour
@@ -112,12 +112,8 @@ walk: small-phone: Settings › Make it yours › Style, Plenty
 walk: small-phone: Settings › Make it yours › Corners, Round
 walk: small-phone: Settings › Make it yours › Spacing, Normal
 walk: small-phone: Settings › Make it yours › Names under the tabs, Always
-walk: small-phone: Settings › Language and region
-walk: small-phone: Settings › Language and region › Language, English
-walk: small-phone: Settings › Language and region › Region, As the phone: Australia
 walk: small-phone: Settings › Privacy and security
 walk: small-phone: Settings › Privacy and security › App lock, Off
-walk: small-phone: Settings › Privacy and security › Hide from screenshots
 walk: small-phone: Settings › Help
 walk: small-phone: Settings › Help › How do I make Talk my phone and texting app?
 walk: small-phone: Settings › Help › Where are my calls, texts and contacts?
@@ -128,7 +124,16 @@ walk: small-phone: Settings › Help › Do I need a server or an account?
 walk: small-phone: Settings › Help › How do I keep my things safe?
 walk: small-phone: Settings › Help › How do I get updates?
 walk: small-phone: Settings › Help › More help on the web
+walk: small-phone: Settings › About
+walk: small-phone: Settings › About › App version, 0.25.0
+walk: small-phone: Settings › About › Core version, 0.34.9
+walk: small-phone: Settings › About › Made by, Plenty Software
+walk: small-phone: Settings › About › What's new
+walk: small-phone: Settings › About › Privacy
 walk: small-phone: Settings › Plenty Software
-looks at the screen: 1539; shard 2 of 2 walked 11 of the 21 top-level Settings rows it saw
-83 screenshots, 0 problems: out/report.md
+PROBLEM: small-phone: Settings › Privacy and security › Hide from screenshots: seen, never walked (picture 077.png)
+looks at the screen: 1458; shard 3 of 3 walked 9 of the 21 top-level Settings rows it saw
+77 screenshots, 1 problems: out/report.md
+Every problem found (1, each printed as PROBLEM when found):
+  1. small-phone: Settings › Privacy and security › Hide from screenshots: seen, never walked (picture 077.png)
 ```
