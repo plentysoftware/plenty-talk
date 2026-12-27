@@ -21,17 +21,18 @@ permissions:
   contents: write
 jobs:
   screens:
-    uses: plentysoftware/plenty-core/.github/workflows/app-screens.yml@d7c44934bf49b73251554e1299c901d23c376170 # the app's plenty-core commit
+    uses: plentysoftware/plenty-core/.github/workflows/app-screens.yml@2d2202d9b7297949970e5fcdf4fbdd6786659c59 # the app's plenty-core commit
     with:
       apps: '[{"name": "talk", "package": "org.plentysoftware.talk.debug"}, {"name": "phone", "package": "org.plentysoftware.phone.debug"}, {"name": "messages", "package": "org.plentysoftware.messages.debug"}, {"name": "contacts", "package": "org.plentysoftware.contacts.debug"}]'
       variants: '["normal", "large-text", "small-phone", "small-phone+large-text", "tablet", "sideways", "dark"]'
       # sideways in three shards like the large-text screens (0.24.9: its first shard took 80 of its 120 minutes on
       # 0.24.8, and Plenty Core 0.34.7's walk adds Back from the deepest page and the layout rules; the Carry list's row 78)
       long-variants: '["large-text", "small-phone+large-text", "sideways"]'
-      # 0.25.0: three shards for each screen and four for the long ones (the longest job took 68 minutes on 0.25.0's
-      # round against Core 0.34.9's 70-minute walk budget, walk-timeout minus 20); the longest is kept well under 60
-      shards: 3
-      long-shards: 4
+      # 0.25.0: four shards for each screen and five for the long ones (the longest job took 68 minutes with two and
+      # three, then 58 with three and four, against Core 0.34.9's 70-minute walk budget, walk-timeout minus 20); the
+      # longest is kept well under 60
+      shards: 4
+      long-shards: 5
       rust-env: GGML_NATIVE=OFF
       extra-apt: cmake libclang-dev
       # whisper.cpp needs the NDK's C++ library beside the app's (without it all four apps crash at start)

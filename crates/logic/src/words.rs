@@ -5,6 +5,8 @@ const WORDS: &[(&str, &str)] = &[
     // tabs and screens
     ("talk_calls", "Calls"),
     ("talk_messages", "Messages"),
+    ("talk_texts_page", "Texts"),
+    ("talk_contact_list_page", "Contact list"),
     ("talk_contacts", "Contacts"),
     ("talk_dialpad", "Dialpad"),
     ("talk_voicemail", "Voicemail"),

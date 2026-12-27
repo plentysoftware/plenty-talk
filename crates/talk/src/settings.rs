@@ -88,7 +88,7 @@ pub fn all() -> Vec<Setting> {
         s(MAIN, "show_character_counter", json!(false), Texts),
         s(MAIN, "use_simple_characters", json!(false), Texts),
         s(MAIN, "send_on_enter", json!(false), Texts),
-        s(MAIN, "enable_delivery_reports", json!(false), Texts),
+        s(MAIN, "enable_delivery_reports", json!(true), Texts),
         s(MAIN, "send_long_message_mms", json!(false), Texts),
         s(MAIN, "send_group_message_mms", json!(false), Texts),
         s(MAIN, "mms_file_size_limit", json!(FILE_SIZE_200_KB), Texts),
@@ -251,6 +251,8 @@ mod tests {
         assert_eq!(default_of(MAIN, NAME_SHOWN), Some(json!("first")));
         assert_eq!(default_of(MAIN, MESSAGE_PREVIEW), Some(json!("first")));
         assert_eq!(default_of(MAIN, QUICK_REPLIES_ON), Some(json!(true)));
+        // on by default (Declan, 27 Dec): a report that the text arrived takes back a carrier's false "Not sent"
+        assert_eq!(default_of(MAIN, "enable_delivery_reports"), Some(json!(true)));
         // no key twice
         let all = all();
         for (i, a) in all.iter().enumerate() {

@@ -48,9 +48,12 @@ pub fn app(f: Flavour) -> App {
         rows.push(page_row("talk_voicemail", "voicemail", ids::VOICEMAIL));
     }
     if f.texting() {
-        rows.push(page_row("talk_messages", "message", ids::MESSAGES));
+        // "Texts", never "Messages": the Messages app's own screen and Talk's tab are called that, and Back from
+        // Quick replies, through a page of the same name, looked like going round (Screens' Back rule, 27 Dec)
+        rows.push(page_row("talk_texts_page", "message", ids::MESSAGES));
     }
-    rows.push(page_row("talk_contacts", "person", ids::CONTACTS));
+    // "Contact list", never "Contacts", for the same reason as "Texts"
+    rows.push(page_row("talk_contact_list_page", "person", ids::CONTACTS));
     rows.push(page_row("talk_blocking", "block", ids::BLOCKING));
     rows.push(page_row("talk_accounts", "people", ids::ACCOUNTS));
     App {
@@ -238,7 +241,7 @@ pub fn page(f: Flavour, k: &Kept, id: &str) -> Option<Page> {
             ],
         ),
         ids::MESSAGES if f.texting() => (
-            "talk_messages",
+            "talk_texts_page",
             "talk_messages_line",
             vec![
                 section(
@@ -275,7 +278,7 @@ pub fn page(f: Flavour, k: &Kept, id: &str) -> Option<Page> {
             ],
         ),
         ids::CONTACTS => (
-            "talk_contacts",
+            "talk_contact_list_page",
             "talk_contacts_line",
             vec![
                 section(
@@ -1296,12 +1299,12 @@ mod tests {
         assert!(page(Flavour::Phone, &k, ids::MESSAGES).is_none());
         assert!(page(Flavour::Talk, &k, ids::CALLS).is_some());
         let contacts = titles(&main(Flavour::Contacts));
-        assert!(contacts.contains(&w("talk_contacts")));
+        assert!(contacts.contains(&w("talk_contact_list_page")));
         assert!(!contacts.contains(&w("talk_tabs")));
         assert!(!contacts.contains(&w("talk_calls_and_dialpad")));
         let talk = titles(&main(Flavour::Talk));
         assert!(talk.contains(&w("talk_voicemail")));
-        assert!(talk.contains(&w("talk_messages")));
+        assert!(talk.contains(&w("talk_texts_page")));
     }
 
     #[test]
