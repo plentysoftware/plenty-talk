@@ -251,6 +251,7 @@ None.
   - Core version, 0.34.9: changed the page
   - Made by, Plenty Software: opened another app or Android's own screen
   - What's new: opened another app or Android's own screen
+  - (Privacy did nothing: the list scrolled up, and it's tapped again)
   - Privacy: opened another app or Android's own screen
   - Back from Move your data: Move your data › Your data › Settings › Messages, then out of the app
 
@@ -309,8 +310,8 @@ None.
   - Notification settings: opened another app or Android's own screen
 - `026.png` large-text: Settings › Format
   - Format: opened Format
-- `027.png` large-text: Settings › Format › Date format, Region default: 26/12/2026 (a list of 9)
-  - Date format, Region default: 26/12/2026: opened a list of 9 choices
+- `027.png` large-text: Settings › Format › Date format, Region default: 27/12/2026 (a list of 9)
+  - Date format, Region default: 27/12/2026: opened a list of 9 choices
 - `028.png` large-text: Settings › Format › Time format, Region default: 12-hour (over the page)
   - Time format, Region default: 12-hour: opened a dialog
   - Plenty Software: opened another app or Android's own screen
