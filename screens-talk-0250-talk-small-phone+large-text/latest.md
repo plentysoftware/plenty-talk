@@ -1,18 +1,16 @@
-# screens-talk-0250-talk-small-phone+large-text: failure
+# screens-talk-0250-talk-small-phone+large-text: success
 
-- commit: 5cf3d2dd15c63aa715b36697870e8c2bbbda7ae2
+- commit: ddde9342b389c949c7113469426036d25ada4194
 - ref: talk-0250
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/52125186056
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/52130283660
 - pictures: in the run's downloads (14 days)
-- time: 2026-12-27T15:28:51Z
+- time: 2026-12-27T18:30:40Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
-> Task :app:assemblePhoneDebug
-> Task :app:preTalkDebugBuild UP-TO-DATE
 > Task :app:mergeTalkDebugNativeDebugMetadata NO-SOURCE
 > Task :app:generateTalkDebugResValues
 > Task :app:generateTalkDebugResources
@@ -87,7 +85,7 @@ There are no .so files available to package in the APK for arm64-v8a.
 > Task :shell:syncDebugLibJars
 > Task :shell:bundleDebugAar
 > Task :shell:assembleDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798383079903.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798386063621.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/plenty-talk/plenty-talk/android/build/reports/problems/problems-report.html
 
@@ -97,7 +95,7 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 33s
+BUILD SUCCESSFUL in 41s
 172 actionable tasks: 172 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
 screenshots allowed (shared_prefs/Prefs.xml)
@@ -131,4 +129,6 @@ walk: small-phone+large-text: Settings › Notifications › Notification settin
 walk: small-phone+large-text: Settings › Format
 walk: small-phone+large-text: Settings › Format › Date format, Region default: 27/12/2026
 walk: small-phone+large-text: Settings › Format › Time format, Region default: 12-hour
+looks at the screen: 954; shard 5 of 5 walked 4 of the 22 top-level Settings rows it saw
+33 screenshots, 0 problems: out/report.md
 ```
