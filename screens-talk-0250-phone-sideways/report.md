@@ -2,21 +2,7 @@
 
 ## Problems
 
-- shard 2 of 5 didn't finish (no exit.txt: its job was stopped or its emulator never started)
-- shard 3 of 5 didn't finish (no exit.txt: its job was stopped or its emulator never started)
-- shard 4 of 5 didn't finish (no exit.txt: its job was stopped or its emulator never started)
-- Settings › Plenty Connect: walked by no shard (the shards saw different Settings rows)
-- Settings › Your data: walked by no shard (the shards saw different Settings rows)
-- Settings › Backups: walked by no shard (the shards saw different Settings rows)
-- Settings › Recycle bin: walked by no shard (the shards saw different Settings rows)
-- Settings › Calls and dialpad: walked by no shard (the shards saw different Settings rows)
-- Settings › Voicemail: walked by no shard (the shards saw different Settings rows)
-- Settings › Contact list: walked by no shard (the shards saw different Settings rows)
-- Settings › Notifications: walked by no shard (the shards saw different Settings rows)
-- Settings › Make it yours: walked by no shard (the shards saw different Settings rows)
-- Settings › Accessibility: walked by no shard (the shards saw different Settings rows)
-- Settings › Language and region: walked by no shard (the shards saw different Settings rows)
-- Settings › About: walked by no shard (the shards saw different Settings rows)
+None.
 
 # Shard 1 of 5
 ## sideways
@@ -66,6 +52,236 @@
 - `024.png` sideways: Settings › Privacy and security › Hide from screenshots (switched)
   - Hide from screenshots: switched, then back
   - Back from Sync with another device: Sync with another device › Other ways to sync › Settings › Choose a call to see its details here., then out of the app
+
+# Shard 2 of 5
+## sideways
+
+- `001.png` sideways: first open 1
+- `002.png` sideways: first open 2
+- `003.png` sideways: first open 3
+- `004.png` sideways: Join Plenty Connect
+- `005.png` sideways: Join Plenty Connect › why the camera
+  - (Android asked for the camera: Don't allow)
+- `006.png` sideways: Join Plenty Connect, the camera refused or none
+  - Join Plenty Connect: Scan and Paste together; backed out to Plenty Connect
+- `007.png` sideways: main screen
+- `008.png` sideways: Settings
+  - (shard 2 of 5: walks Recycle bin, Voicemail, Accessibility, Language and region of Settings' 21 rows)
+- `009.png` sideways: Settings › Recycle bin
+  - Recycle bin: opened Recycle bin
+- `010.png` sideways: Settings › Recycle bin › More options (over the page)
+  - More options: opened a dialog
+  - Use the recycle bin: already the chosen one: tapped again, nothing to change
+- `011.png` sideways: Settings › Voicemail
+  - Voicemail: opened Voicemail
+- `012.png` sideways: Settings › Voicemail › Voicemail messages
+  - Voicemail messages: opened Voicemail messages
+- `013.png` sideways: Settings › Accessibility
+  - Accessibility: opened Accessibility
+- `014.png` sideways: Settings › Accessibility › Text size, Normal (over the page)
+  - Text size, Normal: opened a dialog
+- `015.png` sideways: Settings › Accessibility › Bold text. Heavier letters everywhere, easier to read. (switched)
+  - Bold text. Heavier letters everywhere, easier to read.: switched, then back
+- `016.png` sideways: Settings › Accessibility › Bold text (switched)
+  - Bold text: switched, then back
+- `017.png` sideways: Settings › Accessibility › High contrast (switched)
+  - High contrast: switched, then back
+- `018.png` sideways: Settings › Accessibility › Easier reading spacing. More space between letters and lines. Can help with dyslexia. (switched)
+  - Easier reading spacing. More space between letters and lines. Can help with dyslexia.: switched, then back
+- `019.png` sideways: Settings › Accessibility › Easier reading spacing (switched)
+  - Easier reading spacing: switched, then back
+- `020.png` sideways: Settings › Accessibility › Show ticks on switches (switched)
+  - Show ticks on switches: switched, then back
+- `021.png` sideways: Settings › Accessibility › Bigger buttons. Every button, tab and row at least finger-sized. (switched)
+  - Bigger buttons. Every button, tab and row at least finger-sized.: switched, then back
+- `022.png` sideways: Settings › Accessibility › Bigger buttons (switched)
+  - Bigger buttons: switched, then back
+- `023.png` sideways: Settings › Accessibility › No swiping. Nothing happens by swiping; use the buttons instead. (switched)
+  - No swiping. Nothing happens by swiping; use the buttons instead.: switched, then back
+- `024.png` sideways: Settings › Accessibility › No swiping (switched)
+  - No swiping: switched, then back
+- `025.png` sideways: Settings › Accessibility › Less motion (switched)
+  - Less motion: switched, then back
+- `026.png` sideways: Settings › Accessibility › Messages stay longer. Short messages at the bottom of the screen stay longer. (switched)
+  - Messages stay longer. Short messages at the bottom of the screen stay longer.: switched, then back
+- `027.png` sideways: Settings › Accessibility › Messages stay longer (switched)
+  - Messages stay longer: switched, then back
+  - Phone's accessibility settings: opened another app or Android's own screen
+- `028.png` sideways: Settings › Language and region
+  - Language and region: opened Language and region
+- `029.png` sideways: Settings › Language and region › Language, English (over the page)
+  - Language, English: opened a dialog
+- `030.png` sideways: Settings › Language and region › Region, As the phone: Australia (over the page)
+  - Region, As the phone: Australia: opened a dialog
+  - Back from Voicemail messages: Voicemail messages › Voicemail › Settings › Choose a call to see its details here., then out of the app
+
+### sideways: choices already chosen, tapped again (1)
+
+- sideways: Settings › Recycle bin › Use the recycle bin
+
+# Shard 3 of 5
+## sideways
+
+- `001.png` sideways: first open 1
+- `002.png` sideways: first open 2
+- `003.png` sideways: first open 3
+- `004.png` sideways: Join Plenty Connect
+- `005.png` sideways: Join Plenty Connect › why the camera
+  - (Android asked for the camera: Don't allow)
+- `006.png` sideways: Join Plenty Connect, the camera refused or none
+  - Join Plenty Connect: Scan and Paste together; backed out to Plenty Connect
+- `007.png` sideways: main screen
+- `008.png` sideways: Settings
+  - (shard 3 of 5: walks Calls and dialpad, Notifications, Make it yours, About of Settings' 21 rows)
+- `009.png` sideways: Settings › Calls and dialpad
+  - Calls and dialpad: opened Calls and dialpad
+- `010.png` sideways: Settings › Calls and dialpad › Show "Needs you" (switched)
+  - Show "Needs you": switched, then back
+- `011.png` sideways: Settings › Calls and dialpad › Group calls from the same person (switched)
+  - Group calls from the same person: switched, then back
+- `012.png` sideways: Settings › Calls and dialpad › Ask before calling (switched)
+  - Ask before calling: switched, then back
+- `013.png` sideways: Settings › Calls and dialpad › Turn the screen off at your ear (switched)
+  - Turn the screen off at your ear: switched, then back
+- `014.png` sideways: Settings › Calls and dialpad › Tap to answer (switched)
+  - Tap to answer: switched, then back
+- `015.png` sideways: Settings › Calls and dialpad › Incoming calls full screen (switched)
+  - Incoming calls full screen: switched, then back
+- `016.png` sideways: Settings › Calls and dialpad › Speed dial
+  - Speed dial: opened Speed dial
+- `017.png` sideways: Settings › Calls and dialpad › Speed dial › Set (over the page)
+  - Set: changed the page
+- `018.png` sideways: Settings › Calls and dialpad › Speed dial › 2, Not set
+  - 2, Not set: opened Speed dial 2
+- `019.png` sideways: Settings › Calls and dialpad › Speed dial › 3, Not set
+  - 3, Not set: opened Speed dial 3
+- `020.png` sideways: Settings › Calls and dialpad › Speed dial › 4, Not set
+  - 4, Not set: opened Speed dial 4
+- `021.png` sideways: Settings › Calls and dialpad › Speed dial › 5, Not set
+  - 5, Not set: opened Speed dial 5
+- `022.png` sideways: Settings › Calls and dialpad › Speed dial › 6, Not set
+  - 6, Not set: opened Speed dial 6
+- `023.png` sideways: Settings › Calls and dialpad › Speed dial › 7, Not set
+  - 7, Not set: opened Speed dial 7
+- `024.png` sideways: Settings › Calls and dialpad › Speed dial › 8, Not set
+  - 8, Not set: opened Speed dial 8
+- `025.png` sideways: Settings › Calls and dialpad › Speed dial › 9, Not set
+  - 9, Not set: opened Speed dial 9
+- `026.png` sideways: Settings › Calls and dialpad › Open the dialpad when the app opens (switched)
+  - Open the dialpad when the app opens: switched, then back
+- `027.png` sideways: Settings › Calls and dialpad › Hide dialpad numbers (switched)
+  - Hide dialpad numbers: switched, then back
+- `028.png` sideways: Settings › Calls and dialpad › Vibrate on key press (switched)
+  - Vibrate on key press: switched, then back
+- `029.png` sideways: Settings › Calls and dialpad › Key tones (switched)
+  - Key tones: switched, then back
+- `030.png` sideways: Settings › Notifications
+  - Notifications: opened Notifications
+  - Notification settings: opened another app or Android's own screen
+- `031.png` sideways: Settings › Make it yours
+  - Make it yours: opened Make it yours
+- `032.png` sideways: Settings › Make it yours › Theme, True black (over the page)
+  - Theme, True black: opened a dialog
+- `033.png` sideways: Settings › Make it yours › App colour (a list of 10)
+  - App colour: opened a list of 10 choices
+- `034.png` sideways: Settings › Make it yours › Accent (a list of 10)
+  - Accent: opened a list of 10 choices
+- `035.png` sideways: Settings › Make it yours › Same colours in every Plenty app (switched)
+  - Same colours in every Plenty app: switched, then back
+- `036.png` sideways: Settings › Make it yours › Style, Plenty (over the page)
+  - Style, Plenty: opened a dialog
+- `037.png` sideways: Settings › Make it yours › Corners, Round (over the page)
+  - Corners, Round: opened a dialog
+- `038.png` sideways: Settings › Make it yours › Spacing, Normal (over the page)
+  - Spacing, Normal: opened a dialog
+- `039.png` sideways: Settings › Make it yours › Names under the tabs, Always (over the page)
+  - Names under the tabs, Always: opened a dialog
+- `040.png` sideways: Settings › About
+  - About: opened About
+- `041.png` sideways: Settings › About › App version, 0.25.0 (over the page)
+  - App version, 0.25.0: changed the page
+- `042.png` sideways: Settings › About › Core version, 0.34.9 (over the page)
+  - Core version, 0.34.9: changed the page
+  - Made by, Plenty Software: opened another app or Android's own screen
+  - What's new: opened another app or Android's own screen
+  - Privacy: opened another app or Android's own screen
+  - Back from Speed dial: Speed dial › Calls and dialpad › Settings › Choose a call to see its details here., then out of the app
+
+# Shard 4 of 5
+## sideways
+
+- `001.png` sideways: first open 1
+- `002.png` sideways: first open 2
+- `003.png` sideways: first open 3
+- `004.png` sideways: Join Plenty Connect
+- `005.png` sideways: Join Plenty Connect › why the camera
+  - (Android asked for the camera: Don't allow)
+- `006.png` sideways: Join Plenty Connect, the camera refused or none
+  - Join Plenty Connect: Scan and Paste together; backed out to Plenty Connect
+- `007.png` sideways: main screen
+- `008.png` sideways: Settings
+  - (shard 4 of 5: walks Plenty Connect, Your data, Backups, Contact list of Settings' 21 rows)
+- `009.png` sideways: Settings › Plenty Connect
+  - Plenty Connect: opened Plenty Connect
+- `010.png` sideways: Settings › Plenty Connect › Join Plenty Connect
+  - Join Plenty Connect: opened Join Plenty Connect (walked on its own above), then back
+- `011.png` sideways: Settings › Your data
+  - Your data: opened Your data
+- `012.png` sideways: Settings › Your data › Choose what to export (over the page)
+  - Choose what to export: changed the page
+  - Choose what to import: opened another app or Android's own screen
+- `013.png` sideways: Settings › Your data › Transfer between devices
+  - Transfer between devices: opened Move your data
+  - Save to a folder: opened another app or Android's own screen
+  - Share: opened another app or Android's own screen
+- `014.png` sideways: Settings › Your data › Transfer between devices › Send to a device nearby (over the page)
+  - Send to a device nearby: opened a dialog
+  - From a file: opened another app or Android's own screen
+- `015.png` sideways: Settings › Your data › What's stored (over the page)
+  - What's stored: opened a dialog
+- `016.png` sideways: Settings › Backups
+  - Backups: opened Backups
+  - Backup folder, Not chosen: opened another app or Android's own screen
+- `017.png` sideways: Settings › Backups › How often, Off (over the page)
+  - How often, Off: opened a dialog
+- `018.png` sideways: Settings › Backups › Keep, The newest 7 (over the page)
+  - Keep, The newest 7: opened a dialog
+- `019.png` sideways: Settings › Backups › Password for backups (over the page)
+  - Password for backups: opened a dialog
+  - Back up now, Never: opened another app or Android's own screen
+- `020.png` sideways: Settings › Contact list
+  - Contact list: opened Contact list
+- `021.png` sideways: Settings › Contact list › Tapping a contact, Opens their page (over the page)
+  - Tapping a contact, Opens their page: opened a dialog
+- `022.png` sideways: Settings › Contact list › Use nickname first (switched)
+  - Use nickname first: switched, then back
+- `023.png` sideways: Settings › Contact list › Name to show, First name (over the page)
+  - Name to show, First name: opened a dialog
+  - Import contacts from a file: opened another app or Android's own screen
+- `024.png` sideways: Settings › Contact list › Merge duplicate contacts (switched)
+  - Merge duplicate contacts: switched, then back
+- `025.png` sideways: Settings › Contact list › Show private contacts (switched)
+  - Show private contacts: switched, then back
+- `026.png` sideways: Settings › Contact list › Start names with surname (switched)
+  - Start names with surname: switched, then back
+- `027.png` sideways: Settings › Contact list › Format phone numbers (switched)
+  - Format phone numbers: switched, then back
+- `028.png` sideways: Settings › Contact list › Only contacts with numbers (switched)
+  - Only contacts with numbers: switched, then back
+- `029.png` sideways: Settings › Contact list › Show contact photos (switched)
+  - Show contact photos: switched, then back
+- `030.png` sideways: Settings › Contact list › Show numbers in the list (switched)
+  - Show numbers in the list: switched, then back
+- `031.png` sideways: Settings › Contact list › Emergency contacts
+  - Emergency contacts: opened Emergency contacts
+  - Emergency information on your phone: opened another app or Android's own screen
+- `032.png` sideways: Settings › Contact list › People to check in on
+  - People to check in on: opened People to check in on
+- `033.png` sideways: Settings › Contact list › Birthdays in Plenty Calendar (over the page)
+  - Birthdays in Plenty Calendar: opened a dialog
+- `034.png` sideways: Settings › Contact list › Find duplicates
+  - Find duplicates: opened Find duplicates
+  - Back from Move your data: Move your data › Your data › Settings › Choose a call to see its details here., then out of the app
 
 # Shard 5 of 5
 ## sideways
@@ -135,37 +351,55 @@
 
 21 top-level Settings rows, walked by 5 shards:
 
-- Plenty Connect: shard none
+- Plenty Connect: shard 4
 - Other ways to sync: shard 1
-- Your data: shard none
-- Backups: shard none
-- Recycle bin: shard none
+- Your data: shard 4
+- Backups: shard 4
+- Recycle bin: shard 2
 - Tabs: shard 1
-- Calls and dialpad: shard none
-- Voicemail: shard none
-- Contact list: shard none
+- Calls and dialpad: shard 3
+- Voicemail: shard 2
+- Contact list: shard 4
 - Blocking and scams: shard 5
 - Accounts: shard 1
-- Notifications: shard none
+- Notifications: shard 3
 - Permissions: shard 5
-- Make it yours: shard none
-- Accessibility: shard none
-- Language and region: shard none
+- Make it yours: shard 3
+- Accessibility: shard 2
+- Language and region: shard 2
 - Format: shard 5
 - Privacy and security: shard 1
 - Help: shard 5
-- About: shard none
+- About: shard 3
 - Plenty Software: shard 5
 
-Every page walked (12): rows seen, walked, left on purpose:
+Every page walked (30): rows seen, walked, left on purpose:
 
-- sideways: Settings: 11 seen, 9 walked, 2 left
+- sideways: Settings: 23 seen, 21 walked, 2 left
 - sideways: Settings › Other ways to sync: 3 seen, 2 walked, 1 left
 - sideways: Settings › Other ways to sync › Sync with another device, Off: 2 seen, 1 walked, 1 left
 - sideways: Settings › Other ways to sync › Sync through a folder, Off: 3 seen, 2 walked, 1 left
 - sideways: Settings › Tabs: 4 seen, 3 walked, 1 left
 - sideways: Settings › Accounts: 4 seen, 3 walked, 1 left
 - sideways: Settings › Privacy and security: 19 seen, 2 walked, 17 left
+- sideways: Settings › Recycle bin: 4 seen, 2 walked, 2 left
+- sideways: Settings › Voicemail: 3 seen, 1 walked, 2 left
+- sideways: Settings › Voicemail › Voicemail messages: 1 seen, 0 walked, 1 left
+- sideways: Settings › Accessibility: 16 seen, 15 walked, 1 left
+- sideways: Settings › Language and region: 3 seen, 2 walked, 1 left
+- sideways: Settings › Calls and dialpad: 14 seen, 11 walked, 3 left
+- sideways: Settings › Calls and dialpad › Speed dial: 10 seen, 9 walked, 1 left
+- sideways: Settings › Notifications: 2 seen, 1 walked, 1 left
+- sideways: Settings › Make it yours: 19 seen, 8 walked, 11 left
+- sideways: Settings › About: 8 seen, 5 walked, 3 left
+- sideways: Settings › Plenty Connect: 2 seen, 1 walked, 1 left
+- sideways: Settings › Your data: 6 seen, 4 walked, 2 left
+- sideways: Settings › Your data › Transfer between devices: 6 seen, 4 walked, 2 left
+- sideways: Settings › Backups: 6 seen, 5 walked, 1 left
+- sideways: Settings › Contact list: 16 seen, 15 walked, 1 left
+- sideways: Settings › Contact list › Emergency contacts: 2 seen, 1 walked, 1 left
+- sideways: Settings › Contact list › People to check in on: 1 seen, 0 walked, 1 left
+- sideways: Settings › Contact list › Find duplicates: 1 seen, 0 walked, 1 left
 - sideways: Settings › Blocking and scams: 8 seen, 7 walked, 1 left
 - sideways: Settings › Blocking and scams › Blocked numbers: 1 seen, 0 walked, 1 left
 - sideways: Settings › Permissions: 7 seen, 5 walked, 2 left
