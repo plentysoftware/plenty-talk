@@ -393,6 +393,11 @@ pub trait AppPhone {
     fn fetch_mms(&self, _location: &str, _transaction: &str) -> bool {
         false
     }
+    /// Sends again a text that didn't go (0.25.0, "Not sent · Tap to try again"): its row back in the outbox, and
+    /// handed to Android again. False when it couldn't start.
+    fn resend_text(&self, _id: i64, _to: &str, _body: &str) -> bool {
+        false
+    }
     /// Places a call with a SIM ("" for the phone's own choice).
     fn place_call_on(&self, number: &str, _sim: &str) -> bool {
         self.place_call(number)
@@ -927,6 +932,8 @@ pub struct Ui {
     /// The open conversation's picture messages not fetched yet, by their bubble's key: (carrier address,
     /// transaction id), for "Tap to download".
     mms_waiting: std::collections::HashMap<i32, (String, String)>,
+    /// The picture messages being downloaded after a tap (their bubble's key), shown as "Downloading…".
+    mms_downloading: std::collections::HashSet<i32>,
     /// The call whose SIM was asked for (a call in `choose_sim`), so it's asked once.
     sim_asked: Option<String>,
     over_lock: bool,
@@ -1494,6 +1501,7 @@ impl Ui {
             ringing_shown: None,
             sim_asked: None,
             mms_waiting: std::collections::HashMap::new(),
+            mms_downloading: std::collections::HashSet::new(),
             over_lock: false,
             lock_under_call: false,
             more: more::More::default(),
@@ -2667,10 +2675,14 @@ fn open_conversation(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, c: Conv
     }
     let now = phone.now();
     let offset = phone.offset(now);
-    let texts = phone
+    let text_rows = phone
         .query(&talk_logic::rows::thread_texts_query(c.thread))
-        .map(|r| talk_logic::rows::texts_from_rows(&r))
         .unwrap_or_default();
+    let texts = talk_logic::rows::texts_from_rows(&text_rows);
+    // the line under each sent text (0.25.0): its box and its delivery report
+    let delivery = talk_logic::rows::text_delivery(&text_rows);
+    let boxes: std::collections::HashMap<i64, i64> =
+        texts.iter().map(|t| (t.id, t.kind)).collect();
     let list: Vec<(i64, String)> = texts.iter().map(|t| (t.id, t.body.clone())).collect();
     let found = talk::texts::collect(&list);
     // picture messages, merged in by time (the newest 40 with their pictures)
@@ -2689,12 +2701,31 @@ fn open_conversation(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, c: Conv
         .map(|t| (t.date, t.kind != 1, t.body.clone(), None, t.id))
         .collect();
     u.mms_waiting.clear();
+    // a picture message not downloaded yet is the app's own notice, never a bubble from the person (0.25.0,
+    // Declan): what it is, why it failed if it did, and Download or Try again
+    u.k.reread(talk_logic::sent::MMS_FAILED);
+    let mut notices: std::collections::HashMap<i64, (String, String, bool)> =
+        std::collections::HashMap::new();
     for m in mms.iter().skip(skip) {
         if let Some(w8) = &m.waiting {
             // not fetched yet: a tap fetches it
-            u.mms_waiting
-                .insert(i32::try_from(-m.id).unwrap_or(0), w8.clone());
-            shown.push((m.date, false, w("talk_mms_waiting"), None, -m.id));
+            let key = i32::try_from(-m.id).unwrap_or(0);
+            u.mms_waiting.insert(key, w8.clone());
+            let why = u.k.get(talk_logic::sent::MMS_FAILED, &w8.1);
+            let why = why.as_ref().and_then(|v| v.as_str()).map(w);
+            let notice = match why {
+                Some(why) => (
+                    format!("{} · {why}", w("talk_mms_failed")),
+                    w("talk_mms_try_again"),
+                    true,
+                ),
+                None if u.mms_downloading.contains(&key) => {
+                    (w("talk_mms_downloading"), String::new(), false)
+                }
+                None => (w("talk_mms_waiting"), w("talk_mms_download"), false),
+            };
+            notices.insert(-m.id, notice);
+            shown.push((m.date, false, String::new(), None, -m.id));
             continue;
         }
         let parts = phone
@@ -2731,15 +2762,32 @@ fn open_conversation(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, c: Conv
         .into_iter()
         .filter(|x| x.thread == c.thread || (x.thread == 0 && x.numbers == c.numbers))
         .collect();
+    // the newest sent text's line, and every failed one's
+    let statuses: Vec<Option<talk_logic::sent::Status>> = shown
+        .iter()
+        .map(|x| {
+            let in_box = boxes.get(&x.4).copied().filter(|_| x.1 && x.4 > 0)?;
+            talk_logic::sent::status(in_box, delivery.get(&x.4).copied().unwrap_or(-1))
+        })
+        .collect();
+    let lines = talk_logic::sent::shown_lines(&statuses);
     let mut bubbles: Vec<Bubble> = shown
         .into_iter()
-        .map(|(date, mine, body, picture, id)| {
+        .zip(lines)
+        .map(|((date, mine, body, picture, id), line)| {
             let t = talk::records::Text {
                 id,
                 date,
                 body,
                 kind: if mine { 2 } else { 1 },
                 ..talk::records::Text::default()
+            };
+            let notice = notices.contains_key(&t.id);
+            let (notice_line, notice_action, notice_failed) =
+                notices.get(&t.id).cloned().unwrap_or_default();
+            let status = match line.map(talk_logic::sent::line) {
+                Some((key, failed)) => (w(key), failed),
+                None => (String::new(), false),
             };
             let day = day_label(t.date, now, offset);
             let head = if day != last {
@@ -2773,6 +2821,12 @@ fn open_conversation(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, c: Conv
                     .into(),
                 key: i32::try_from(t.id).unwrap_or(0),
                 scheduled: false,
+                notice,
+                notice_line: notice_line.into(),
+                notice_action: notice_action.into(),
+                notice_failed,
+                status: status.0.into(),
+                status_failed: status.1,
             }
         })
         .collect();
@@ -4344,6 +4398,20 @@ pub(crate) fn texts_changed() {
     });
 }
 
+/// A sent text's answer or a picture message's download came in (0.25.0): the open conversation is drawn again,
+/// so its line ("Sent", "Delivered", "Not sent") and its notices show at once.
+pub(crate) fn conversation_changed() {
+    let _ = slint::invoke_from_event_loop(|| {
+        more::with_app(|w, p, s| {
+            if w.get_screen() == screen::CONVERSATION {
+                if let Some(t) = s.thread.clone() {
+                    open_conversation(w, p, s, t);
+                }
+            }
+        });
+    });
+}
+
 /// The app came back to the front: a new intent (a link, a notification, a share while it was open) is followed.
 pub(crate) fn resumed() {
     more::with_app(|win, phone, u| {
@@ -5134,15 +5202,40 @@ fn wire(win: &TalkWindow, phone: Rc<dyn AppPhone>, u: Shared) {
             menus::menu(&w, &b.text, rows);
             return;
         }
-        // a picture message not fetched yet ("Tap to download")
+        // a picture message not fetched yet: Download, or Try again after it failed (0.25.0: the tap did nothing
+        // when the download couldn't start); the row says "Downloading…" while it's fetched, or why it failed
         if let Some((location, transaction)) = s.mms_waiting.get(&b.key).cloned() {
+            s.k.set(talk_logic::sent::MMS_FAILED, &transaction, serde_json::Value::Null);
             if p.fetch_mms(&location, &transaction) {
-                w.set_undo_label(SharedString::new());
-                w.set_message(talk_logic::w("talk_mms_fetching").into());
+                s.mms_downloading.insert(b.key);
+            } else {
+                let why = talk_logic::sent::mms_reason(None);
+                s.k.set(talk_logic::sent::MMS_FAILED, &transaction, serde_json::json!(why));
+            }
+            save(p, &mut s);
+            if let Some(t) = s.thread.clone() {
+                open_conversation(&w, p, &mut s, t);
             }
             return;
         }
         more::message_actions(&w, &mut s, b.key, b.text.to_string());
+    }));
+    // a text that didn't go: sent again (0.25.0, "Not sent · Tap to try again")
+    win.on_status_tapped(with1!(|w, p, s, i: i32| {
+        let Some(b) = w.get_bubbles().row_data(i as usize) else {
+            return;
+        };
+        let to = s.thread.as_ref().and_then(|t| t.numbers.first().cloned());
+        let (Some(to), true) = (to, b.status_failed && b.mine) else {
+            return;
+        };
+        if p.resend_text(i64::from(b.key), &to, &b.text) {
+            w.set_undo_label(SharedString::new());
+            w.set_message(talk_logic::w("talk_resending").into());
+        }
+        if let Some(t) = s.thread.clone() {
+            open_conversation(&w, p, &mut s, t);
+        }
     }));
     win.on_schedule_pressed(with!(|w, p, s| {
         people::schedule_draft(&w, p, &mut s);

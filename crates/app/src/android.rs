@@ -694,7 +694,33 @@ impl AppPhone for Android {
         }
     }
     fn fetch_mms(&self, location: &str, transaction: &str) -> bool {
-        texting::download_mms(self.0, location, -1, transaction)
+        // the SIM it came to, from its notice (0.25.0: the tap asked the phone's default, -1)
+        let sub = mms_notice_sub(self.0, transaction);
+        let started = texting::download_mms(self.0, location, sub, transaction);
+        let line = format!("mms: download asked, SIM {sub}, started {started}");
+        self.0.log(&line);
+        started
+    }
+    fn resend_text(&self, id: i64, to: &str, body: &str) -> bool {
+        let row = format!("content://sms/{id}");
+        let mut v = Map::new();
+        v.insert("type".into(), json!(texting::sms_box::OUTBOX));
+        let _ = rows::update(self.0, &row, &v, "", &[]);
+        let _ = plenty_shell::notify::cancel(self.0, &not_sent_note(to));
+        let k = kept(self.0);
+        let sent = texting::send(
+            self.0,
+            &Outgoing {
+                address: to.into(),
+                body: body.into(),
+                sub: -1,
+                id: row,
+                delivery: k.on("enable_delivery_reports"),
+            },
+        );
+        let line = format!("texts: one sent again, handed on {sent}");
+        self.0.log(&line);
+        sent
     }
     fn has_app(&self, package: &str) -> bool {
         plenty_shell::family::app_label(self.0, package).is_some()
@@ -905,20 +931,30 @@ fn telecom_hook(e: &Event, p: &ShellPhone) -> Option<String> {
         }
         "sms_sent" => {
             let s: Sent = telecom::parse(&e.json);
-            if s.last && s.id.starts_with("content://") {
+            // Android's own code, never Core's "ok" (which counted RESULT_ERROR_NONE, 0, as a failure); a long
+            // text went only when every part did (0.25.0: "Not sent" for texts that arrived)
+            let went = part_answer(&s.id, s.last, s.code);
+            let line = format!("texts: sent answer {}, last part {}", s.code, s.last);
+            p.log(&line);
+            if let (Some(went), true) = (went, s.id.starts_with("content://")) {
                 let mut v = Map::new();
                 v.insert(
                     "type".into(),
-                    json!(if s.ok {
+                    json!(if went {
                         texting::sms_box::SENT
                     } else {
                         texting::sms_box::FAILED
                     }),
                 );
                 let _ = rows::update(p, &s.id, &v, "", &[]);
-                // a text that didn't go is said, never silent (Fossify's "Message not sent")
-                if !s.ok {
+                crate::texts_changed();
+                crate::conversation_changed();
+                // a text that didn't go is said, never silent (Fossify's "Message not sent"); one that went after
+                // all takes back any "Not sent" said before
+                if !went {
                     not_sent(p, &s.id);
+                } else if let Some(to) = text_address(p, &s.id) {
+                    let _ = plenty_shell::notify::cancel(p, &not_sent_note(&to));
                 }
             }
             None
@@ -934,7 +970,16 @@ fn telecom_hook(e: &Event, p: &ShellPhone) -> Option<String> {
                     Delivered::Failed => texting_status::FAILED,
                 };
                 v.insert("status".into(), json!(status));
+                // it arrived: never "not sent", whatever the sent answer said
+                if d.delivered() == Delivered::Yes {
+                    v.insert("type".into(), json!(texting::sms_box::SENT));
+                    if let Some(to) = text_address(p, &d.id) {
+                        let _ = plenty_shell::notify::cancel(p, &not_sent_note(&to));
+                    }
+                }
                 let _ = rows::update(p, &d.id, &v, "", &[]);
+                crate::texts_changed();
+                crate::conversation_changed();
             }
             None
         }
@@ -968,8 +1013,8 @@ fn telecom_hook(e: &Event, p: &ShellPhone) -> Option<String> {
                 if n.location.is_empty()
                     || !texting::download_mms(p, &n.location, sub, &n.transaction)
                 {
-                    p.log("mms: a notice couldn't be fetched");
-                    picture_failed(p, &n.from);
+                    let why = talk_logic::sent::mms_reason(None);
+                    mms_failed(p, &n.transaction, &n.from, why);
                 }
             }
             None
@@ -1005,6 +1050,9 @@ fn telecom_hook(e: &Event, p: &ShellPhone) -> Option<String> {
                 };
                 // the message (or nothing, blocked) in its notice's place
                 forget_mms_notice(p, &download_id);
+                let mut k = kept(p);
+                k.set(talk_logic::sent::MMS_FAILED, &download_id, json!(null));
+                let _ = k.save();
                 if a.notify {
                     show_text(p, &k, &t, contact, &a, thread, row.as_deref());
                 }
@@ -1012,11 +1060,18 @@ fn telecom_hook(e: &Event, p: &ShellPhone) -> Option<String> {
                 let ack = talk::mms::notify_resp(&m.transaction);
                 let _ = texting::send_mms(p, &talk_logic::rows::base64_of(&ack), sub, "ack");
             } else {
-                p.log("mms: a picture message couldn't be fetched");
-                // its notice stays as "Tap to download"; the sender is told it didn't come
-                if let Some(from) = mms_notice_sender(p, &download_id) {
-                    picture_failed(p, &from);
-                }
+                // its notice stays, saying why and Try again; the notice says what to do (Android's own code, when
+                // Plenty Core passes it on)
+                let code = v.get("code").and_then(|x| x.as_i64());
+                p.log(&format!(
+                    "mms: a picture message couldn't be fetched, code {code:?}"
+                ));
+                let why = match code {
+                    Some(c) => talk_logic::sent::mms_reason(Some(c)),
+                    None => "talk_mms_why_other",
+                };
+                let from = mms_notice_sender(p, &download_id).unwrap_or_default();
+                mms_failed(p, &download_id, &from, why);
             }
             None
         }
@@ -1024,7 +1079,8 @@ fn telecom_hook(e: &Event, p: &ShellPhone) -> Option<String> {
             let s: Sent = telecom::parse(&e.json);
             if s.id.starts_with("content://mms") {
                 let mut v = Map::new();
-                v.insert("msg_box".into(), json!(if s.ok { 2 } else { 5 }));
+                let went = talk_logic::sent::sent_ok(s.code);
+                v.insert("msg_box".into(), json!(if went { 2 } else { 5 }));
                 let _ = rows::update(p, &s.id, &v, "", &[]);
             }
             None
@@ -1265,6 +1321,40 @@ fn not_sent(p: &ShellPhone, row: &str) {
 }
 
 /// The not-sent notice's number for a person (one per person, apart from their texts' notice).
+/// The answers for long texts' parts until each one's last part's comes (0.25.0, [`talk_logic::sent::Parts`]).
+static PARTS: std::sync::Mutex<Option<talk_logic::sent::Parts>> = std::sync::Mutex::new(None);
+
+/// One part's sent answer: `Some(went)` once the text's last part's is in.
+fn part_answer(id: &str, last: bool, code: i64) -> Option<bool> {
+    let mut parts = PARTS.lock().ok()?;
+    let parts = parts.get_or_insert_with(Default::default);
+    parts.part(id, last, code)
+}
+
+/// The SIM a picture message's notice came to (its row's `sub_id`), or -1 for the phone's own choice.
+fn mms_notice_sub(p: &ShellPhone, transaction: &str) -> i64 {
+    let q = Query::new(texting::address::MMS)
+        .columns(&["sub_id"])
+        .filter(MMS_NOTICE_ROWS, &[transaction])
+        .max(1);
+    let row = rows::query(p, &q).and_then(|r| r.into_iter().next());
+    match row.as_ref().and_then(|r| r.get("sub_id")) {
+        Some(serde_json::Value::Number(n)) => n.as_i64().unwrap_or(-1),
+        Some(serde_json::Value::String(s)) => s.parse().unwrap_or(-1),
+        _ => -1,
+    }
+}
+
+/// A text row's number, to put its notice right.
+fn text_address(p: &ShellPhone, row: &str) -> Option<String> {
+    let q = Query::new(row).columns(&["address"]).max(1);
+    let r = rows::query(p, &q)?.into_iter().next()?;
+    r.get("address")
+        .and_then(|v| v.as_str())
+        .map(str::to_string)
+        .filter(|a| !a.is_empty())
+}
+
 fn not_sent_note(address: &str) -> i32 {
     text_note(&format!("not sent {address}"))
 }
@@ -1313,7 +1403,19 @@ mod texting_status {
 }
 
 /// A picture message the carrier offered but that couldn't be downloaded: said, so it's never missed silently.
-fn picture_failed(p: &ShellPhone, from: &str) {
+/// A picture message that couldn't be downloaded (0.25.0): why is kept by its transaction id, so its row in the
+/// conversation says so with Try again, and the notice says what to do.
+fn mms_failed(p: &ShellPhone, transaction: &str, from: &str, why: &str) {
+    let mut k = kept(p);
+    k.set(talk_logic::sent::MMS_FAILED, transaction, json!(why));
+    let _ = k.save();
+    p.log(&format!("mms: not downloaded ({why})"));
+    crate::texts_changed();
+    crate::conversation_changed();
+    picture_failed(p, from, why);
+}
+
+fn picture_failed(p: &ShellPhone, from: &str, why: &str) {
     if from.is_empty() {
         return;
     }
@@ -1323,7 +1425,7 @@ fn picture_failed(p: &ShellPhone, from: &str) {
         id: text_note(from),
         channel: text_channel(p, &k, from),
         title,
-        text: w("talk_picture_not_downloaded"),
+        text: fill("talk_mms_failed_note", &[&w(why)]),
         open: format!("text:{from}"),
         ..plenty_shell::notify::Notice::default()
     };

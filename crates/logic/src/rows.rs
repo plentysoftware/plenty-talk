@@ -944,6 +944,7 @@ pub fn thread_texts_query(thread: i64) -> Query {
             "date",
             "read",
             "sub_id",
+            "status",
         ])
         .filter("thread_id = ?", &[t.as_str()])
         .order("date ASC")
@@ -999,6 +1000,21 @@ pub fn texts_from_rows(rows: &[Row]) -> Vec<Text> {
             date: n(r, "date"),
             read: n(r, "read") == 1,
             sim: n(r, "sub_id"),
+        })
+        .collect()
+}
+
+/// Each text's delivery status by its id (`status`: -1 none, 0 arrived, 32 pending, 64 failed), from
+/// [`thread_texts_query`]'s rows; -1 where the row doesn't say (0.25.0, the line under a sent text).
+pub fn text_delivery(rows: &[Row]) -> std::collections::HashMap<i64, i64> {
+    rows.iter()
+        .map(|r| {
+            let status = match r.get("status") {
+                Some(Value::Number(x)) => x.as_i64(),
+                Some(Value::String(x)) => x.parse().ok(),
+                _ => None,
+            };
+            (n(r, "_id"), status.unwrap_or(-1))
         })
         .collect()
 }

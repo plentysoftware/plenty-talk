@@ -18,7 +18,10 @@ export struct ConvLine { selected: bool, title: string, snippet: string, time: s
 // A contact in Contacts (head: the letter label above it when it starts a letter).
 export struct ContactLine { selected: bool, title: string, line: string, initial: string, colour: color, ink: color, head: string, emergency: bool }
 // A text in a conversation.
-export struct Bubble { text: string, mine: bool, time: string, head: string, reactions: string, picture: image, has-picture: bool, key: int, scheduled: bool }
+// `notice`: the app's own word about a picture message not downloaded (0.25.0), drawn as a centred card, never as a
+// bubble from the person; `status`: the line under a sent text ("Sent", "Delivered", or in red "Not sent · Tap to try
+// again" with `status-failed`).
+export struct Bubble { text: string, mine: bool, time: string, head: string, reactions: string, picture: image, has-picture: bool, key: int, scheduled: bool, notice: bool, notice-line: string, notice-action: string, notice-failed: bool, status: string, status-failed: bool }
 // A row on a contact's page: a group label, or a value with its kind and an action. The rows of a group share one
 // card (first and last round its corners, a thin line between rows); `text` puts a round Text button at its end (a
 // number), `switch` draws it as a switch, `on` or off (Emergency contact), `opens` gives it › (it opens a page).
@@ -222,6 +225,8 @@ export component TalkWindow inherits PlentyWindow {
     callback send-pressed();
     callback schedule-pressed();
     callback bubble-tapped(int);
+    // "Not sent · Tap to try again" under a text that didn't go (0.25.0)
+    callback status-tapped(int);
     in property <string> w-schedule;
     callback attach-pressed();
     in property <bool> can-text;
@@ -874,7 +879,43 @@ export component TalkWindow inherits PlentyWindow {
                 padding-top: 4px;
                 // day headings as centred pills; a bubble at most 75% of the page wide (handover page 56)
                 if b.head != "": DayPill { label: b.head; }
-                HorizontalLayout {
+                // a picture message not downloaded yet: the app's notice, centred, a card with an icon and a button
+                // (0.25.0, Declan: it looked like a text from the person telling him to tap it)
+                if b.notice: HorizontalLayout {
+                    alignment: center;
+                    padding-top: 4px;
+                    padding-bottom: 4px;
+                    Rectangle {
+                        max-width: max(260px, (root.beside ? root.width - root.list-width : root.width) * 0.85);
+                        border-radius: PlentyTheme.bubble-corner;
+                        background: b.notice-failed ? PlentyTheme.card : PlentyTheme.accent-tint;
+                        border-width: 1px;
+                        border-color: b.notice-failed ? PlentyTheme.danger : PlentyTheme.line;
+                        VerticalLayout {
+                            padding: 12px;
+                            spacing: 8px;
+                            HorizontalLayout {
+                                spacing: 10px;
+                                VerticalLayout {
+                                    alignment: start;
+                                    Image {
+                                        source: b.notice-failed ? @image-url("../../../plenty-core/crates/plenty-ui/ui/icons/warning.svg") : @image-url("../../../plenty-core/crates/plenty-ui/ui/icons/photos.svg");
+                                        colorize: b.notice-failed ? PlentyTheme.danger : PlentyTheme.text;
+                                        width: 22px; height: 22px; accessible-role: none;
+                                    }
+                                }
+                                Text { horizontal-stretch: 1; text: b.notice-line; color: b.notice-failed ? PlentyTheme.danger : PlentyTheme.text; wrap: word-wrap; font-size: 1rem; vertical-alignment: center; }
+                            }
+                            HorizontalLayout {
+                                alignment: space-between;
+                                spacing: 8px;
+                                Text { text: b.time; color: PlentyTheme.quiet; font-size: 0.714rem; vertical-alignment: center; }
+                                Button { label: b.notice-action != "" ? b.notice-action : root.w-picture; main: true; busy: b.notice-action == ""; enabled: b.notice-action != ""; clicked => { root.bubble-tapped(i); } }
+                            }
+                        }
+                    }
+                }
+                if !b.notice: HorizontalLayout {
                     alignment: b.mine ? end : start;
                     Rectangle {
                         max-width: max(220px, (root.beside ? root.width - root.list-width : root.width) * 0.75);
@@ -890,6 +931,27 @@ export component TalkWindow inherits PlentyWindow {
                             if b.text != "": Text { text: b.text; color: #FFFFFF; wrap: word-wrap; font-size: 1rem; }
                             Text { text: b.time + (b.reactions != "" ? "  " + b.reactions : ""); color: #FFFFFFB0; font-size: 0.714rem; horizontal-alignment: end; }
                         }
+                    }
+                }
+                // the line under a sent text, as Google Messages and Signal (0.25.0): the newest one's, and every
+                // failed one's in red with the alert icon, a tap sends it again
+                if !b.notice && b.status != "": HorizontalLayout {
+                    alignment: end;
+                    padding-top: 2px;
+                    Rectangle {
+                        accessible-role: b.status-failed ? AccessibleRole.button : AccessibleRole.text;
+                        accessible-label: b.status;
+                        accessible-action-default => { if b.status-failed { root.status-tapped(i); } }
+                        HorizontalLayout {
+                            spacing: 4px;
+                            min-height: b.status-failed ? PlentyTheme.touch : 0px;
+                            if b.status-failed: VerticalLayout {
+                                alignment: center;
+                                Image { source: @image-url("../../../plenty-core/crates/plenty-ui/ui/icons/warning.svg"); colorize: PlentyTheme.danger; width: 16px; height: 16px; accessible-role: none; }
+                            }
+                            Text { text: b.status; color: b.status-failed ? PlentyTheme.danger : PlentyTheme.quiet; font-size: 0.786rem; font-weight: b.status-failed ? 700 : 400; vertical-alignment: center; wrap: word-wrap; accessible-role: none; }
+                        }
+                        if b.status-failed: TouchArea { clicked => { root.status-tapped(i); } }
                     }
                 }
             }
