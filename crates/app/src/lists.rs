@@ -323,6 +323,7 @@ pub(crate) fn refresh(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, which:
     let query = win.get_list_search().to_string();
     // scheduled texts may have gone in the background
     u.k.reread(talk_logic::scheduled::FILE);
+    u.k.reread(talk_logic::wordings::FILE);
     let names = |n: &str| u.name_for(n);
     let page = match which {
         kind::VOICEMAIL => {
@@ -337,7 +338,6 @@ pub(crate) fn refresh(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, which:
             // the carrier's voicemail and missed-call texts (0.24.8), where there's no visual voicemail
             let offset = |at: i64| phone.offset(at);
             // and the wordings that aren't built in (TALK-06): taught here, or from Plenty's list online
-            u.k.reread(talk_logic::wordings::FILE);
             let more = talk_logic::wordings::more(&u.k);
             let hints = talk_logic::wordings::hints(&more);
             let notices = phone

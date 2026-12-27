@@ -162,6 +162,26 @@ pub const PREVIEW_NONE: &str = "none";
 pub const PREVIEW_FIRST: &str = "first";
 /// The whole message.
 pub const PREVIEW_WHOLE: &str = "whole";
+/// Link previews in a conversation (T3, PRIV-05; Declan, 27 Dec): [`LINKS_TAP`] (the default: every link says "Tap
+/// to load preview"), [`LINKS_CONTACTS`] or [`LINKS_EVERYONE`] (not recommended).
+pub const LINK_PREVIEWS: &str = "talk_link_previews";
+/// Never by themselves: tap to load.
+pub const LINKS_TAP: &str = "tap";
+/// By themselves for texts from people in your contacts.
+pub const LINKS_CONTACTS: &str = "contacts";
+/// By themselves for everyone.
+pub const LINKS_EVERYONE: &str = "everyone";
+
+/// Whether a link's preview loads by itself under the [`LINK_PREVIEWS`] choice, in a text from someone in your
+/// contacts (`known`) or not. Anything else chosen, or nothing, is tap to load.
+pub fn loads_by_itself(chosen: Option<&str>, known: bool) -> bool {
+    match chosen {
+        Some(LINKS_EVERYONE) => true,
+        Some(LINKS_CONTACTS) => known,
+        _ => false,
+    }
+}
+
 /// Quick replies offered at all (DA-04; on by default).
 pub const QUICK_REPLIES_ON: &str = "talk_quick_replies_on";
 /// Nearby devices was asked for once, when the sound chooser first had a Bluetooth device (0.24.2; this phone's own).
@@ -285,5 +305,15 @@ mod tests {
         assert!(!text_ok("talk_start_tab", "HOME"));
         assert_eq!(files(false).len(), 4);
         assert_eq!(files(true).last(), Some(&MESSAGE_EXTRAS));
+    }
+
+    #[test]
+    fn link_previews_never_load_by_themselves_unless_chosen() {
+        assert!(!loads_by_itself(None, true));
+        assert!(!loads_by_itself(Some(LINKS_TAP), true));
+        assert!(!loads_by_itself(Some("odd"), true));
+        assert!(loads_by_itself(Some(LINKS_CONTACTS), true));
+        assert!(!loads_by_itself(Some(LINKS_CONTACTS), false));
+        assert!(loads_by_itself(Some(LINKS_EVERYONE), false));
     }
 }
