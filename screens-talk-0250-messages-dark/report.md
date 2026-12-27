@@ -124,8 +124,8 @@ None.
   - Phone's accessibility settings: opened another app or Android's own screen
 - `056.png` dark: Settings › Format
   - Format: opened Format
-- `057.png` dark: Settings › Format › Date format, Region default: 26/12/2026 (a list of 9)
-  - Date format, Region default: 26/12/2026: opened a list of 9 choices
+- `057.png` dark: Settings › Format › Date format, Region default: 27/12/2026 (a list of 9)
+  - Date format, Region default: 27/12/2026: opened a list of 9 choices
 - `058.png` dark: Settings › Format › Time format, Region default: 12-hour (over the page)
   - Time format, Region default: 12-hour: opened a dialog
 - `059.png` dark: Settings › Privacy and security
