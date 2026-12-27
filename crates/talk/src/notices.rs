@@ -330,13 +330,15 @@ fn number_at(text: &str) -> Option<(usize, usize)> {
 /// "missed", "words": "…"}]}`), the usable ones only.
 pub fn from_list(doc: &serde_json::Value) -> Vec<More> {
     let mut out = Vec::new();
-    for w in doc["wordings"].as_array().into_iter().flatten() {
-        let kind = match w["kind"].as_str() {
+    let all = doc.get("wordings").and_then(serde_json::Value::as_array);
+    for w in all.into_iter().flatten() {
+        let kind = match w.get("kind").and_then(serde_json::Value::as_str) {
             Some("voicemail") => Kind::Voicemail,
             Some("missed") => Kind::Missed,
             _ => continue,
         };
-        let words = w["words"].as_str().unwrap_or("");
+        let words = w.get("words").and_then(serde_json::Value::as_str);
+        let words = words.unwrap_or("");
         if usable(words) {
             out.push(More {
                 kind,
@@ -630,19 +632,24 @@ mod tests {
     fn a_wording_from_the_list_or_taught_here_is_read_too() {
         let body = "Telco: 0491 570 006 rang and left a message. Dial 101.";
         assert_eq!(read(body), None, "no hint word, not built in");
-        let taught = teach(body).unwrap();
-        assert_eq!(taught, "Telco: {caller}{rest}");
-        let more = [More {
-            kind: Kind::Voicemail,
-            words: taught,
-        }];
-        let n = read_with(body, &more).unwrap();
-        assert_eq!(n.kind, Kind::Voicemail);
-        assert_eq!(n.caller, "0491 570 006");
+        let taught = teach(body);
+        assert_eq!(taught.as_deref(), Some("Telco: {caller}{rest}"));
+        let more: Vec<More> = taught
+            .into_iter()
+            .map(|words| More {
+                kind: Kind::Voicemail,
+                words,
+            })
+            .collect();
+        let n = read_with(body, &more);
+        assert_eq!(n.as_ref().map(|n| n.kind), Some(Kind::Voicemail));
+        assert_eq!(n.map(|n| n.caller).as_deref(), Some("0491 570 006"));
         assert_eq!(read_with("Telco: your bill is ready", &more), None);
         // a notice that starts with the number keeps the words after it
-        let first = teach("0491 570 110 rang you, no message left").unwrap();
-        assert_eq!(first, "{caller} rang you, no message{rest}");
+        assert_eq!(
+            teach("0491 570 110 rang you, no message left").as_deref(),
+            Some("{caller} rang you, no message{rest}")
+        );
         // too little to know it by
         assert_eq!(teach("Hi"), None);
         assert!(!usable("{caller}{rest}"));
@@ -658,20 +665,23 @@ mod tests {
             {"kind": "other", "words": "Something else entirely {rest}"},
             {"words": "No kind given here {rest}"}
         ]});
-        let got = from_list(&doc);
-        assert_eq!(got.len(), 2);
-        assert_eq!(got[1].kind, Kind::Missed);
+        let kinds: Vec<Kind> = from_list(&doc).iter().map(|m| m.kind).collect();
+        assert_eq!(kinds, [Kind::Voicemail, Kind::Missed]);
         assert!(from_list(&serde_json::json!({})).is_empty());
     }
 
     #[test]
     fn the_list_in_the_repo_is_every_built_in_wording_and_reads() {
-        let doc: serde_json::Value =
-            serde_json::from_str(include_str!("../../../data/voicemail-wordings.json")).unwrap();
+        let text = include_str!("../../../data/voicemail-wordings.json");
+        let doc: serde_json::Value = serde_json::from_str(text).unwrap_or_default();
         let got = from_list(&doc);
-        assert_eq!(got.len(), doc["wordings"].as_array().unwrap().len());
+        assert_eq!(got.len(), WORDINGS.len());
         for w in WORDINGS {
-            assert!(got.iter().any(|m| m.words == w.words), "{} is in the list", w.words);
+            assert!(
+                got.iter().any(|m| m.words == w.words),
+                "{} is in the list",
+                w.words
+            );
         }
     }
 }

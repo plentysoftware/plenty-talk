@@ -1457,7 +1457,12 @@ mod tests {
         ));
         assert_eq!(crate::people::preview(&k, "a\nb"), "a");
         // link previews: tap to load unless chosen, and never anything else
-        let Row::Choice { chosen: V::Text(t), options, .. } = link_previews_row(&k) else {
+        let Row::Choice {
+            chosen: V::Text(t),
+            options,
+            ..
+        } = link_previews_row(&k)
+        else {
             panic!("a choice");
         };
         assert_eq!((t.as_str(), options.len()), ("tap", 3));
@@ -1471,7 +1476,10 @@ mod tests {
             talk::settings::LINK_PREVIEWS,
             &V::Text("contacts".into())
         ));
-        let Row::Choice { chosen: V::Text(t), .. } = link_previews_row(&k) else {
+        let Row::Choice {
+            chosen: V::Text(t), ..
+        } = link_previews_row(&k)
+        else {
             panic!("a choice");
         };
         assert_eq!(t, "contacts");

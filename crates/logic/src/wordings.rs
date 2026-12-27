@@ -45,10 +45,11 @@ pub fn more(k: &Kept) -> Vec<More> {
     all
 }
 
-/// Whether the list online is due a check (a week since the last, or the clock went back).
+/// Whether the list online is due a check (never checked, a week since the last, or the clock went back).
 pub fn due(k: &Kept, now: i64) -> bool {
-    let at = k.get(FILE, "checked").and_then(|v| v.as_i64());
-    let at = at.unwrap_or(0);
+    let Some(at) = k.get(FILE, "checked").and_then(|v| v.as_i64()) else {
+        return true;
+    };
     now - at >= EVERY_MS || now < at
 }
 

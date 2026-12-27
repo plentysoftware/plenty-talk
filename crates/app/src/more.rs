@@ -1015,13 +1015,7 @@ fn receive_nearby(win: &TalkWindow, code: &str) {
 /// message's is below 0).
 /// A text's menu: Copy, Forward, Delete, and for one that came in and isn't read as the carrier's notice, "This is a
 /// voicemail notice" (0.25.1, TALK-06), so texts worded like it show in Voicemail.
-pub(crate) fn message_actions(
-    win: &TalkWindow,
-    u: &mut Ui,
-    key: i32,
-    text: String,
-    came_in: bool,
-) {
+pub(crate) fn message_actions(win: &TalkWindow, u: &mut Ui, key: i32, text: String, came_in: bool) {
     let mut options = vec![tw("talk_copy_text"), tw("talk_forward"), tw("talk_delete")];
     let more = talk_logic::wordings::more(&u.k);
     let teachable = came_in && talk::notices::read_with(&text, &more).is_none();
