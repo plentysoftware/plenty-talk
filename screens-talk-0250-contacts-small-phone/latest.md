@@ -1,20 +1,21 @@
-# screens-talk-0250-contacts-small-phone: success
+# screens-talk-0250-contacts-small-phone: failure
 
-- commit: 445735ef3fe28ff46cd91a30852b2d0f893c49ad
+- commit: e16000d816d785760dd28ea17af21f6331975648
 - ref: talk-0250
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/52055108679
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/52103574802
 - pictures: in the run's downloads (14 days)
-- time: 2026-12-27T06:40:43Z
+- time: 2026-12-27T13:25:33Z
 
 ## Errors
 ```
+PROBLEM: small-phone: Settings › Privacy and security › Hide from screenshots: seen, never walked (picture 052.png)
+looks at the screen: 1155; shard 3 of 3 walked 8 of the 18 top-level Settings rows it saw
+52 screenshots, 1 problems: out/report.md
+Every problem found (1, each printed as PROBLEM when found):
+  1. small-phone: Settings › Privacy and security › Hide from screenshots: seen, never walked (picture 052.png)
 ```
 ## End of the log
 ```
-> Task :app:createTalkDebugCompatibleScreenManifests
-> Task :app:extractDeepLinksTalkDebug
-
-> Task :app:processTalkDebugMainManifest
 /home/runner/work/plenty-talk/plenty-talk/android/app/src/talk/AndroidManifest.xml:30:5-75 Warning:
 	Element uses-permission#android.permission.READ_PHONE_STATE at AndroidManifest.xml:30:5-75 duplicated with element declared at AndroidManifest.xml:6:5-75
 /home/runner/work/plenty-talk/plenty-talk/android/app/src/main/AndroidManifest.xml:40:9-42 Warning:
@@ -63,7 +64,7 @@ There are no .so files available to package in the APK for arm64-v8a.
 > Task :shell:syncDebugLibJars
 > Task :shell:bundleDebugAar
 > Task :shell:assembleDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798344988000.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798372204364.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/plenty-talk/plenty-talk/android/build/reports/problems/problems-report.html
 
@@ -73,7 +74,7 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 35s
+BUILD SUCCESSFUL in 45s
 172 actionable tasks: 172 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
 screenshots allowed (shared_prefs/Prefs.xml)
@@ -105,12 +106,6 @@ walk: small-phone: Settings › Blocking and scams › Blocked numbers
 walk: small-phone: Settings › Blocking and scams › Import blocked numbers
 walk: small-phone: Settings › Blocking and scams › Block numbers not in contacts
 walk: small-phone: Settings › Blocking and scams › Block hidden numbers
-walk: small-phone: Settings › Notifications
-walk: small-phone: Settings › Notifications › Notification settings
-walk: small-phone: Settings › Permissions
-walk: small-phone: Settings › Permissions › Contacts, Not allowed
-walk: small-phone: Settings › Permissions › Notifications, Allowed
-walk: small-phone: Settings › Permissions › App permissions
 walk: small-phone: Settings › Make it yours
 walk: small-phone: Settings › Make it yours › Theme, True black
 walk: small-phone: Settings › Make it yours › App colour
@@ -119,9 +114,16 @@ walk: small-phone: Settings › Make it yours › Same colours in every Plenty a
 walk: small-phone: Settings › Make it yours › Style, Plenty
 walk: small-phone: Settings › Make it yours › Corners, Round
 walk: small-phone: Settings › Make it yours › Spacing, Normal
-walk: small-phone: Settings › Language and region
-walk: small-phone: Settings › Language and region › Language, English
-walk: small-phone: Settings › Language and region › Region, As the phone: Australia
+walk: small-phone: Settings › Privacy and security
+walk: small-phone: Settings › Privacy and security › App lock, Off
+walk: small-phone: Settings › Help
+walk: small-phone: Settings › Help › How do I make Talk my phone and texting app?
+walk: small-phone: Settings › Help › Where are my calls, texts and contacts?
+walk: small-phone: Settings › Help › Is it really free? What's the catch?
+walk: small-phone: Settings › Help › Do I need a server or an account?
+walk: small-phone: Settings › Help › How do I keep my things safe?
+walk: small-phone: Settings › Help › How do I get updates?
+walk: small-phone: Settings › Help › More help on the web
 walk: small-phone: Settings › About
 walk: small-phone: Settings › About › App version, 0.25.0
 walk: small-phone: Settings › About › Core version, 0.34.9
@@ -129,6 +131,9 @@ walk: small-phone: Settings › About › Made by, Plenty Software
 walk: small-phone: Settings › About › What's new
 walk: small-phone: Settings › About › Privacy
 walk: small-phone: Settings › Plenty Software
-looks at the screen: 1185; shard 2 of 2 walked 9 of the 18 top-level Settings rows it saw
-47 screenshots, 0 problems: out/report.md
+PROBLEM: small-phone: Settings › Privacy and security › Hide from screenshots: seen, never walked (picture 052.png)
+looks at the screen: 1155; shard 3 of 3 walked 8 of the 18 top-level Settings rows it saw
+52 screenshots, 1 problems: out/report.md
+Every problem found (1, each printed as PROBLEM when found):
+  1. small-phone: Settings › Privacy and security › Hide from screenshots: seen, never walked (picture 052.png)
 ```
