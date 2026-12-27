@@ -108,8 +108,8 @@ None.
   - Phone's accessibility settings: opened another app or Android's own screen
 - `046.png` normal: Settings › Format
   - Format: opened Format
-- `047.png` normal: Settings › Format › Date format, Region default: 26/12/2026 (a list of 9)
-  - Date format, Region default: 26/12/2026: opened a list of 9 choices
+- `047.png` normal: Settings › Format › Date format, Region default: 27/12/2026 (a list of 9)
+  - Date format, Region default: 27/12/2026: opened a list of 9 choices
 - `048.png` normal: Settings › Format › Time format, Region default: 12-hour (over the page)
   - Time format, Region default: 12-hour: opened a dialog
 - `049.png` normal: Settings › About
