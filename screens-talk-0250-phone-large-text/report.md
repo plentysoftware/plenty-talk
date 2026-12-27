@@ -300,8 +300,8 @@ None.
   - App permissions: opened another app or Android's own screen
 - `028.png` large-text: Settings › Format
   - Format: opened Format
-- `029.png` large-text: Settings › Format › Date format, Region default: 26/12/2026 (a list of 9)
-  - Date format, Region default: 26/12/2026: opened a list of 9 choices
+- `029.png` large-text: Settings › Format › Date format, Region default: 27/12/2026 (a list of 9)
+  - Date format, Region default: 27/12/2026: opened a list of 9 choices
 - `030.png` large-text: Settings › Format › Time format, Region default: 12-hour (over the page)
   - Time format, Region default: 12-hour: opened a dialog
 - `031.png` large-text: Settings › About
