@@ -1,16 +1,34 @@
-# screens-talk-0250-messages-dark: success
+# screens-talk-0250-messages-dark: failure
 
-- commit: 445735ef3fe28ff46cd91a30852b2d0f893c49ad
+- commit: e16000d816d785760dd28ea17af21f6331975648
 - ref: talk-0250
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/52055108679
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/52103574802
 - pictures: in the run's downloads (14 days)
-- time: 2026-12-27T06:40:31Z
+- time: 2026-12-27T13:25:25Z
 
 ## Errors
 ```
+PROBLEM: dark: Settings › Privacy and security › Hide from screenshots: seen, never walked (picture 065.png)
+looks at the screen: 1261; shard 2 of 3 walked 8 of the 20 top-level Settings rows it saw
+65 screenshots, 1 problems: out/report.md
+Every problem found (1, each printed as PROBLEM when found):
+  1. dark: Settings › Privacy and security › Hide from screenshots: seen, never walked (picture 065.png)
+=== shard 3 of 3
+    Building x86_64 (x86_64-linux-android)
+    Updating crates.io index
 ```
 ## End of the log
 ```
+
+> Task :app:processTalkDebugManifest
+/home/runner/work/plenty-talk/plenty-talk/android/app/build/intermediates/merged_manifest/talkDebug/processTalkDebugMainManifest/AndroidManifest.xml:17:5-75 Warning:
+	Element uses-permission#android.permission.READ_PHONE_STATE at AndroidManifest.xml:17:5-75 duplicated with element declared at AndroidManifest.xml:16:5-75
+/home/runner/work/plenty-talk/plenty-talk/android/app/build/intermediates/merged_manifest/talkDebug/processTalkDebugMainManifest/AndroidManifest.xml:17:5-75 Warning:
+	Element uses-permission#android.permission.READ_PHONE_STATE at AndroidManifest.xml:17:5-75 duplicated with element declared at AndroidManifest.xml:16:5-75
+
+> Task :app:processTalkDebugManifestForPackage
+> Task :app:processTalkDebugResources
+> Task :app:dexBuilderTalkDebug
 > Task :app:mergeProjectDexTalkDebug
 > Task :app:compressTalkDebugJavaRes NO-SOURCE
 > Task :app:mergeTalkDebugJavaResource
@@ -44,7 +62,7 @@ There are no .so files available to package in the APK for arm64-v8a.
 > Task :shell:syncDebugLibJars
 > Task :shell:bundleDebugAar
 > Task :shell:assembleDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798344988000.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798372204364.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/plenty-talk/plenty-talk/android/build/reports/problems/problems-report.html
 
@@ -54,16 +72,21 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 35s
+BUILD SUCCESSFUL in 45s
 172 actionable tasks: 172 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
 screenshots allowed (shared_prefs/Prefs.xml)
+walk: dark: Settings › Plenty Connect
+walk: dark: Settings › Plenty Connect › Join Plenty Connect
 walk: dark: Settings › Other ways to sync
 walk: dark: Settings › Other ways to sync › Sync with another device, Off
 walk: dark: Settings › Other ways to sync › Sync with another device, Off › Pair a device
 walk: dark: Settings › Other ways to sync › Sync through a folder, Off
 walk: dark: Settings › Other ways to sync › Sync through a folder, Off › Choose folder, None
 walk: dark: Settings › Other ways to sync › Sync through a folder, Off › Lock the sync files, With the backup password
+walk: dark: Settings › Recycle bin
+walk: dark: Settings › Recycle bin › More options
+walk: dark: Settings › Recycle bin › Use the recycle bin
 walk: dark: Settings › Tabs
 walk: dark: Settings › Tabs › Show the Messages tab
 walk: dark: Settings › Tabs › Show the Contacts tab
@@ -105,11 +128,6 @@ walk: dark: Settings › Notifications
 walk: dark: Settings › Notifications › Sounds for people and groups
 walk: dark: Settings › Notifications › Muted conversations
 walk: dark: Settings › Notifications › Notification settings
-walk: dark: Settings › Permissions
-walk: dark: Settings › Permissions › Contacts, Not allowed
-walk: dark: Settings › Permissions › Texts, Not allowed
-walk: dark: Settings › Permissions › Notifications, Allowed
-walk: dark: Settings › Permissions › App permissions
 walk: dark: Settings › Make it yours
 walk: dark: Settings › Make it yours › Theme, True black
 walk: dark: Settings › Make it yours › App colour
@@ -119,16 +137,6 @@ walk: dark: Settings › Make it yours › Style, Plenty
 walk: dark: Settings › Make it yours › Corners, Round
 walk: dark: Settings › Make it yours › Spacing, Normal
 walk: dark: Settings › Make it yours › Names under the tabs, Always
-walk: dark: Settings › Language and region
-walk: dark: Settings › Language and region › Language, English
-walk: dark: Settings › Language and region › Region, As the phone: Australia
-walk: dark: Settings › About
-walk: dark: Settings › About › App version, 0.25.0
-walk: dark: Settings › About › Core version, 0.34.9
-walk: dark: Settings › About › Made by, Plenty Software
-walk: dark: Settings › About › What's new
-walk: dark: Settings › About › Privacy
-walk: dark: Settings › Plenty Software
-looks at the screen: 1423; shard 2 of 2 walked 10 of the 20 top-level Settings rows it saw
-68 screenshots, 0 problems: out/report.md
+looks at the screen: 1256; shard 3 of 3 walked 8 of the 20 top-level Settings rows it saw
+65 screenshots, 0 problems: out/report.md
 ```
