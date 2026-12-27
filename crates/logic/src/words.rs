@@ -596,7 +596,6 @@ const WORDS: &[(&str, &str)] = &[
     ("talk_mute_hours", "%1$s hours"),
     // Privacy and security's Going online
     ("talk_online_connect", "Plenty Connect, only when you join it: your contacts, call history and texts sync through your household's server."),
-    ("talk_online_wordings", "GitHub, once a week: Plenty's list of the carriers' voicemail wordings, so new ones are read without an update. Nothing about you is sent."),
     ("talk_online_words", "FUTO's speech model, once, only when you say yes to Turn into words on a voicemail."),
     // 0.22.0: Accounts, Transfer between devices, joining by a pasted link
     ("talk_accounts_shown", "Show contacts from"),

@@ -39,26 +39,6 @@ fn kept(p: &ShellPhone) -> Kept {
     Kept::load(&talk_dir(p))
 }
 
-/// Plenty's list of the carriers' voicemail wordings, checked once a week in the background (TALK-06), so a new
-/// carrier's wording needs no app release. Contacts shows no texts, so it never asks.
-fn check_wordings(p: &'static ShellPhone) {
-    if flavour(p) == Flavour::Contacts {
-        return;
-    }
-    std::thread::spawn(move || {
-        let mut k = kept(p);
-        let now = self::now();
-        if !talk_logic::wordings::due(&k, now) {
-            return;
-        }
-        let url = talk_logic::wordings::URL;
-        let got = plenty_sync::http::fetch(url, talk_logic::wordings::MAX_BYTES).ok();
-        let n = talk_logic::wordings::checked(&mut k, got.as_deref(), now);
-        let _ = k.save();
-        p.log(&format!("voicemail wordings: {n} from Plenty's list"));
-    });
-}
-
 /// The SIM's own emergency numbers, beside the ones known everywhere (TALK-08): none yet, until Plenty Core reads
 /// Android's list (`TelephonyManager.isEmergencyNumber`).
 fn sim_emergency(_p: &ShellPhone) -> Vec<String> {
@@ -2528,7 +2508,6 @@ fn android_main(app: slint::android::AndroidApp) {
     // None of it is needed for the first screen, so it waits until that's drawn (Core 0.34.4's after_first_frame;
     // Core makes the data from the sync hook if a round needs it sooner).
     plenty_ui::first_frame::after_first_frame(move || {
-        check_wordings(phone);
         if let Some(app) = sync_app(phone) {
             plenty_shell::sync_job::register(app.clone());
             let _ = plenty_shell::background::cancel(

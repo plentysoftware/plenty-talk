@@ -1,22 +1,18 @@
-//! The carrier's voicemail and missed-call wordings that aren't built in (0.25.1, TALK-06): Plenty's list online
-//! (`data/voicemail-wordings.json` in Talk's repository), checked once a week so a new carrier's wording needs no
-//! app release, and the ones taught on this phone with a text's "This is a voicemail notice". Kept in the local
-//! file `voicemail-wordings` (`taught`, `online`, `checked`), never synced.
+//! The carrier's voicemail and missed-call wordings that aren't built into `talk::notices` (0.25.1, TALK-06): the
+//! list shipped inside the app (`data/voicemail-wordings.json` in Talk's repository, updated with each release, so a
+//! new wording is one line of data), and the ones taught on this phone with a text's "This is a voicemail notice",
+//! kept in the local file `voicemail-wordings` (`taught`), never synced. Nothing is fetched: Plenty apps go online
+//! only to the person's own server, or for something they tapped.
 
 use serde_json::{json, Value};
-use talk::notices::{self, Kind, More};
+use talk::notices::{self, Kind, More, WORDINGS};
 
 use crate::kept::Kept;
 
 /// The kept file.
 pub const FILE: &str = "voicemail-wordings";
-/// Plenty's list online.
-pub const URL: &str =
-    "https://raw.githubusercontent.com/plentysoftware/plenty-talk/main/data/voicemail-wordings.json";
-/// How often the list is checked: once a week.
-pub const EVERY_MS: i64 = 7 * 86_400_000;
-/// The most the list may be (a list bigger than this isn't Plenty's).
-pub const MAX_BYTES: u64 = 256 * 1024;
+/// The list shipped inside the app.
+const SHIPPED: &str = include_str!("../../../data/voicemail-wordings.json");
 
 fn kept_list(k: &Kept, key: &str) -> Vec<More> {
     k.get(FILE, key)
@@ -38,33 +34,19 @@ fn as_json(list: &[More]) -> Value {
     Value::Array(all)
 }
 
-/// Every wording that isn't built in: the taught ones first, then the list online's.
-pub fn more(k: &Kept) -> Vec<More> {
-    let mut all = kept_list(k, "taught");
-    all.extend(kept_list(k, "online"));
+/// The shipped list's wordings that aren't built in already.
+pub fn shipped() -> Vec<More> {
+    let doc: Value = serde_json::from_str(SHIPPED).unwrap_or_default();
+    let mut all = notices::from_list(&doc);
+    all.retain(|m| !WORDINGS.iter().any(|w| w.words == m.words));
     all
 }
 
-/// Whether the list online is due a check (never checked, a week since the last, or the clock went back).
-pub fn due(k: &Kept, now: i64) -> bool {
-    let Some(at) = k.get(FILE, "checked").and_then(|v| v.as_i64()) else {
-        return true;
-    };
-    now - at >= EVERY_MS || now < at
-}
-
-/// The list online was checked: what came (`None` when it couldn't be fetched). How many wordings it gave. A list
-/// that can't be read, or gives none, leaves the last one kept.
-pub fn checked(k: &mut Kept, body: Option<&[u8]>, now: i64) -> usize {
-    k.set(FILE, "checked", json!(now));
-    let Some(doc) = body.and_then(|b| serde_json::from_slice::<Value>(b).ok()) else {
-        return 0;
-    };
-    let got = notices::from_list(&doc);
-    if !got.is_empty() {
-        k.set(FILE, "online", as_json(&got));
-    }
-    got.len()
+/// Every wording that isn't built in: the taught ones first, then the shipped list's.
+pub fn more(k: &Kept) -> Vec<More> {
+    let mut all = kept_list(k, "taught");
+    all.extend(shipped());
+    all
 }
 
 /// "This is a voicemail notice" on a text: its wording is kept, so texts like it show in Voicemail. False when the
@@ -107,30 +89,28 @@ mod tests {
     use super::*;
 
     #[test]
-    fn taught_and_online_wordings_are_kept_and_read() {
+    fn taught_wordings_are_kept_and_read() {
         let dir = tempfile::tempdir().unwrap();
         let mut k = Kept::load(dir.path());
-        assert!(more(&k).is_empty());
-        assert!(due(&k, 1_000));
+        assert_eq!(more(&k), shipped());
         let body = "Telco: 0491 570 006 rang and left a message. Dial 101.";
         assert!(teach(&mut k, body));
         assert!(teach(&mut k, body), "taught twice is kept once");
         assert!(!teach(&mut k, "Hi"));
-        assert_eq!(more(&k).len(), 1);
+        assert_eq!(more(&k).len(), shipped().len() + 1);
         let n = notices::read_with(body, &more(&k)).unwrap();
         assert_eq!(n.caller, "0491 570 006");
-        // the list online
-        let list = br#"{"wordings": [{"kind": "missed", "words": "Telco missed {caller}{rest}"}]}"#;
-        assert_eq!(checked(&mut k, Some(list), 2_000), 1);
-        assert_eq!(more(&k).len(), 2);
-        assert!(!due(&k, 2_000 + EVERY_MS - 1));
-        assert!(due(&k, 2_000 + EVERY_MS));
-        assert!(due(&k, 1_000), "the clock went back");
-        // a broken list, or none, keeps the last one
-        assert_eq!(checked(&mut k, Some(b"not a list"), 3_000), 0);
-        assert_eq!(checked(&mut k, None, 3_000), 0);
-        assert_eq!(more(&k).len(), 2);
-        assert_eq!(hints(&more(&k)), vec!["telco:", "telco missed"]);
+        assert_eq!(hints(&more(&k)).first().map(String::as_str), Some("telco:"));
+    }
+
+    #[test]
+    fn the_shipped_list_reads_and_adds_nothing_built_in_twice() {
+        let doc: Value = serde_json::from_str(SHIPPED).unwrap();
+        assert!(!notices::from_list(&doc).is_empty());
+        for m in shipped() {
+            let built_in = WORDINGS.iter().any(|w| w.words == m.words);
+            assert!(!built_in, "{}", m.words);
+        }
     }
 
     #[test]

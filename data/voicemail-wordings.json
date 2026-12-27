@@ -1,5 +1,5 @@
 {
-  "about": "Carrier voicemail and missed-call notices Plenty Talk reads. Blanks: {caller}, {listen}, {count}, {date}, {time}, {rest}. Talk checks this list once a week; a new wording needs no app release.",
+  "about": "Carrier voicemail and missed-call notices Plenty Talk reads. Blanks: {caller}, {listen}, {count}, {date}, {time}, {rest}. Shipped inside the app and updated with each release; a new wording is one more entry here.",
   "carriers": "Common English wordings, first checked against one Australian carrier's notices. Carriers aren't named until someone confirms their wording.",
   "wordings": [
     {
