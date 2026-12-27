@@ -1,21 +1,24 @@
-# screens-talk-0250-messages-sideways: success
+# screens-talk-0250-messages-sideways: failure
 
-- commit: 445735ef3fe28ff46cd91a30852b2d0f893c49ad
+- commit: e16000d816d785760dd28ea17af21f6331975648
 - ref: talk-0250
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/52055108679
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/52103574802
 - pictures: in the run's downloads (14 days)
-- time: 2026-12-27T06:40:26Z
+- time: 2026-12-27T13:25:22Z
 
 ## Errors
 ```
+PROBLEM: sideways: Settings › Privacy and security › Hide from screenshots: seen, never walked (picture 038.png)
+looks at the screen: 972; shard 1 of 4 walked 3 of the 20 top-level Settings rows it saw
+38 screenshots, 1 problems: out/report.md
+Every problem found (1, each printed as PROBLEM when found):
+  1. sideways: Settings › Privacy and security › Hide from screenshots: seen, never walked (picture 038.png)
+=== shard 2 of 4
+    Building x86_64 (x86_64-linux-android)
+    Updating crates.io index
 ```
 ## End of the log
 ```
-
-> Task :app:createPhoneDebugApkListingFileRedirect
-> Task :app:assemblePhoneDebug
-> Task :app:preTalkDebugBuild UP-TO-DATE
-> Task :app:mergeTalkDebugNativeDebugMetadata NO-SOURCE
 > Task :app:generateTalkDebugResValues
 > Task :app:generateTalkDebugResources
 > Task :app:packageTalkDebugResources
@@ -89,7 +92,7 @@ There are no .so files available to package in the APK for arm64-v8a.
 > Task :shell:syncDebugLibJars
 > Task :shell:bundleDebugAar
 > Task :shell:assembleDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798344988000.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798372204364.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/plenty-talk/plenty-talk/android/build/reports/problems/problems-report.html
 
@@ -99,36 +102,41 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 35s
+BUILD SUCCESSFUL in 45s
 172 actionable tasks: 172 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
 screenshots allowed (shared_prefs/Prefs.xml)
-walk: sideways: Settings › Backups
-walk: sideways: Settings › Backups › Backup folder, Not chosen
-walk: sideways: Settings › Backups › How often, Off
-walk: sideways: Settings › Backups › Keep, The newest 7
-walk: sideways: Settings › Backups › Password for backups
-walk: sideways: Settings › Backups › Back up now, Never
-walk: sideways: Settings › Recycle bin
-walk: sideways: Settings › Recycle bin › More options
-walk: sideways: Settings › Recycle bin › Use the recycle bin
-walk: sideways: Settings › Blocking and scams
-walk: sideways: Settings › Blocking and scams › Blocked numbers
-walk: sideways: Settings › Blocking and scams › Import blocked numbers
-walk: sideways: Settings › Blocking and scams › Blocked words
-walk: sideways: Settings › Blocking and scams › Blocked words › Block
-walk: sideways: Settings › Blocking and scams › Block numbers not in contacts
-walk: sideways: Settings › Blocking and scams › Block hidden numbers
-walk: sideways: Settings › Blocking and scams › Check calls and texts for scams
-walk: sideways: Settings › Blocking and scams › Send scam numbers to voicemail
-walk: sideways: Settings › Notifications
-walk: sideways: Settings › Notifications › Sounds for people and groups
-walk: sideways: Settings › Notifications › Muted conversations
-walk: sideways: Settings › Notifications › Notification settings
-walk: sideways: Settings › Format
-walk: sideways: Settings › Format › Date format, Region default: 27/12/2026
-walk: sideways: Settings › Format › Time format, Region default: 12-hour
-walk: sideways: Settings › Plenty Software
-looks at the screen: 930; shard 3 of 3 walked 6 of the 20 top-level Settings rows it saw
-28 screenshots, 0 problems: out/report.md
+walk: sideways: Settings › Plenty Connect
+walk: sideways: Settings › Plenty Connect › Join Plenty Connect
+walk: sideways: Settings › Tabs
+walk: sideways: Settings › Tabs › Show the Messages tab
+walk: sideways: Settings › Tabs › Show the Contacts tab
+walk: sideways: Settings › Tabs › Open on, The tab used last
+walk: sideways: Settings › Accounts
+walk: sideways: Settings › Accounts › This phone, 0 shown
+walk: sideways: Settings › Accounts › This phone, Hidden
+walk: sideways: Settings › Accounts › New contacts go to, This phone
+walk: sideways: Settings › Permissions
+walk: sideways: Settings › Permissions › Contacts, Not allowed
+walk: sideways: Settings › Permissions › Texts, Not allowed
+walk: sideways: Settings › Permissions › Notifications, Allowed
+walk: sideways: Settings › Permissions › App permissions
+walk: sideways: Settings › Accessibility
+walk: sideways: Settings › Accessibility › Text size, Normal
+walk: sideways: Settings › Accessibility › Bold text. Heavier letters everywhere, easier to read.
+walk: sideways: Settings › Accessibility › Bold text
+walk: sideways: Settings › Accessibility › High contrast
+walk: sideways: Settings › Accessibility › Easier reading spacing. More space between letters and lines. Can help with dyslexia.
+walk: sideways: Settings › Accessibility › Easier reading spacing
+walk: sideways: Settings › Accessibility › Show ticks on switches
+walk: sideways: Settings › Accessibility › Bigger buttons. Every button, tab and row at least finger-sized.
+walk: sideways: Settings › Accessibility › Bigger buttons
+walk: sideways: Settings › Accessibility › No swiping. Nothing happens by swiping; use the buttons instead.
+walk: sideways: Settings › Accessibility › No swiping
+walk: sideways: Settings › Accessibility › Less motion
+walk: sideways: Settings › Accessibility › Messages stay longer. Short messages at the bottom of the screen stay longer.
+walk: sideways: Settings › Accessibility › Messages stay longer
+walk: sideways: Settings › Accessibility › Phone's accessibility settings
+looks at the screen: 819; shard 4 of 4 walked 5 of the 20 top-level Settings rows it saw
+34 screenshots, 0 problems: out/report.md
 ```
