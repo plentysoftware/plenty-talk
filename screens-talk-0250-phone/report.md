@@ -2,13 +2,7 @@
 
 ## Problems
 
-- shard 3 of 4 didn't finish (no exit.txt: its job was stopped or its emulator never started)
-- Settings › Your data: walked by no shard (the shards saw different Settings rows)
-- Settings › Recycle bin: walked by no shard (the shards saw different Settings rows)
-- Settings › Contact list: walked by no shard (the shards saw different Settings rows)
-- Settings › Notifications: walked by no shard (the shards saw different Settings rows)
-- Settings › Format: walked by no shard (the shards saw different Settings rows)
-- Settings › Help: walked by no shard (the shards saw different Settings rows)
+None.
 
 # Shard 1 of 4
 ## normal
@@ -152,6 +146,105 @@
   - Plenty Software: opened another app or Android's own screen
   - Back from Sync with another device: Sync with another device › Other ways to sync › Settings › Calls, then out of the app
 
+# Shard 3 of 4
+## normal
+
+- `001.png` normal: first open 1
+- `002.png` normal: first open 2
+- `003.png` normal: first open 3
+- `004.png` normal: Join Plenty Connect
+- `005.png` normal: Join Plenty Connect › why the camera
+  - (Android asked for the camera: Don't allow)
+- `006.png` normal: Join Plenty Connect, the camera refused or none
+  - Join Plenty Connect: Scan and Paste together; backed out to Plenty Connect
+- `007.png` normal: main screen
+- `008.png` normal: Settings
+  - (shard 3 of 4: walks Your data, Recycle bin, Contact list, Notifications, Format, Help of Settings' 21 rows)
+- `009.png` normal: Settings › Your data
+  - Your data: opened Your data
+- `010.png` normal: Settings › Your data › Choose what to export (over the page)
+  - Choose what to export: changed the page
+  - Choose what to import: opened another app or Android's own screen
+- `011.png` normal: Settings › Your data › Transfer between devices
+  - Transfer between devices: opened Move your data
+  - Save to a folder: opened another app or Android's own screen
+  - Share: opened another app or Android's own screen
+- `012.png` normal: Settings › Your data › Transfer between devices › Send to a device nearby (over the page)
+  - Send to a device nearby: opened a dialog
+  - From a file: opened another app or Android's own screen
+- `013.png` normal: Settings › Your data › What's stored (over the page)
+  - What's stored: opened a dialog
+- `014.png` normal: Settings › Recycle bin
+  - Recycle bin: opened Recycle bin
+- `015.png` normal: Settings › Recycle bin › More options (over the page)
+  - More options: opened a dialog
+  - Use the recycle bin: already the chosen one: tapped again, nothing to change
+- `016.png` normal: Settings › Contact list
+  - Contact list: opened Contact list
+- `017.png` normal: Settings › Contact list › Tapping a contact, Opens their page (over the page)
+  - Tapping a contact, Opens their page: opened a dialog
+- `018.png` normal: Settings › Contact list › Use nickname first (switched)
+  - Use nickname first: switched, then back
+- `019.png` normal: Settings › Contact list › Name to show, First name (over the page)
+  - Name to show, First name: opened a dialog
+  - Import contacts from a file: opened another app or Android's own screen
+- `020.png` normal: Settings › Contact list › Merge duplicate contacts (switched)
+  - Merge duplicate contacts: switched, then back
+- `021.png` normal: Settings › Contact list › Show private contacts (switched)
+  - Show private contacts: switched, then back
+- `022.png` normal: Settings › Contact list › Start names with surname (switched)
+  - Start names with surname: switched, then back
+- `023.png` normal: Settings › Contact list › Format phone numbers (switched)
+  - Format phone numbers: switched, then back
+- `024.png` normal: Settings › Contact list › Only contacts with numbers (switched)
+  - Only contacts with numbers: switched, then back
+- `025.png` normal: Settings › Contact list › Show contact photos (switched)
+  - Show contact photos: switched, then back
+- `026.png` normal: Settings › Contact list › Show numbers in the list (switched)
+  - Show numbers in the list: switched, then back
+- `027.png` normal: Settings › Contact list › Emergency contacts
+  - Emergency contacts: opened Emergency contacts
+  - Emergency information on your phone: opened another app or Android's own screen
+- `028.png` normal: Settings › Contact list › People to check in on
+  - People to check in on: opened People to check in on
+- `029.png` normal: Settings › Contact list › Birthdays in Plenty Calendar (over the page)
+  - Birthdays in Plenty Calendar: opened a dialog
+- `030.png` normal: Settings › Contact list › Find duplicates
+  - Find duplicates: opened Find duplicates
+- `031.png` normal: Settings › Notifications
+  - Notifications: opened Notifications
+  - Notification settings: opened another app or Android's own screen
+- `032.png` normal: Settings › Format
+  - Format: opened Format
+- `033.png` normal: Settings › Format › Date format, Region default: 27/12/2026 (a list of 9)
+  - Date format, Region default: 27/12/2026: opened a list of 9 choices
+- `034.png` normal: Settings › Format › Time format, Region default: 12-hour (over the page)
+  - Time format, Region default: 12-hour: opened a dialog
+- `035.png` normal: Settings › Help
+  - Help: opened Help
+- `036.png` normal: Settings › Help › How do I make Talk my phone and texting app? (over the page)
+  - How do I make Talk my phone and texting app?: changed the page
+- `037.png` normal: Settings › Help › Where are my calls, texts and contacts? (over the page)
+  - Where are my calls, texts and contacts?: changed the page
+- `038.png` normal: Settings › Help › How does the scam check work? (over the page)
+  - How does the scam check work?: changed the page
+- `039.png` normal: Settings › Help › Why can't I play my voicemail here? (over the page)
+  - Why can't I play my voicemail here?: changed the page
+  - More help on the web: opened another app or Android's own screen
+- `040.png` normal: Settings › Help › Is it really free? What's the catch? (over the page)
+  - Is it really free? What's the catch?: changed the page
+- `041.png` normal: Settings › Help › Do I need a server or an account? (over the page)
+  - Do I need a server or an account?: changed the page
+- `042.png` normal: Settings › Help › How do I keep my things safe? (over the page)
+  - How do I keep my things safe?: changed the page
+- `043.png` normal: Settings › Help › How do I get updates? (over the page)
+  - How do I get updates?: changed the page
+  - Back from Move your data: Move your data › Your data › Settings › Calls, then out of the app
+
+### normal: choices already chosen, tapped again (1)
+
+- normal: Settings › Recycle bin › Use the recycle bin
+
 # Shard 4 of 4
 ## normal
 
@@ -244,29 +337,29 @@
 
 - Plenty Connect: shard 1
 - Other ways to sync: shard 2
-- Your data: shard none
+- Your data: shard 3
 - Backups: shard 4
-- Recycle bin: shard none
+- Recycle bin: shard 3
 - Tabs: shard 4
 - Calls and dialpad: shard 1
 - Voicemail: shard 2
-- Contact list: shard none
+- Contact list: shard 3
 - Blocking and scams: shard 4
 - Accounts: shard 1
-- Notifications: shard none
+- Notifications: shard 3
 - Permissions: shard 1
 - Make it yours: shard 2
 - Accessibility: shard 4
 - Language and region: shard 4
-- Format: shard none
+- Format: shard 3
 - Privacy and security: shard 2
-- Help: shard none
+- Help: shard 3
 - About: shard 2
 - Plenty Software: shard 2
 
-Every page walked (20): rows seen, walked, left on purpose:
+Every page walked (30): rows seen, walked, left on purpose:
 
-- normal: Settings: 17 seen, 15 walked, 2 left
+- normal: Settings: 23 seen, 21 walked, 2 left
 - normal: Settings › Plenty Connect: 2 seen, 1 walked, 1 left
 - normal: Settings › Calls and dialpad: 14 seen, 11 walked, 3 left
 - normal: Settings › Calls and dialpad › Speed dial: 10 seen, 9 walked, 1 left
@@ -280,6 +373,16 @@ Every page walked (20): rows seen, walked, left on purpose:
 - normal: Settings › Make it yours: 19 seen, 8 walked, 11 left
 - normal: Settings › Privacy and security: 19 seen, 2 walked, 17 left
 - normal: Settings › About: 8 seen, 5 walked, 3 left
+- normal: Settings › Your data: 6 seen, 4 walked, 2 left
+- normal: Settings › Your data › Transfer between devices: 6 seen, 4 walked, 2 left
+- normal: Settings › Recycle bin: 4 seen, 2 walked, 2 left
+- normal: Settings › Contact list: 16 seen, 15 walked, 1 left
+- normal: Settings › Contact list › Emergency contacts: 2 seen, 1 walked, 1 left
+- normal: Settings › Contact list › People to check in on: 1 seen, 0 walked, 1 left
+- normal: Settings › Contact list › Find duplicates: 1 seen, 0 walked, 1 left
+- normal: Settings › Notifications: 2 seen, 1 walked, 1 left
+- normal: Settings › Format: 12 seen, 2 walked, 10 left
+- normal: Settings › Help: 11 seen, 9 walked, 2 left
 - normal: Settings › Backups: 15 seen, 5 walked, 10 left
 - normal: Settings › Tabs: 4 seen, 3 walked, 1 left
 - normal: Settings › Blocking and scams: 8 seen, 7 walked, 1 left
