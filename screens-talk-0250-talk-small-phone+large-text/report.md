@@ -368,8 +368,8 @@ None.
   - Region, As the phone: Australia: opened a list of 9 choices
 - `045.png` small-phone+large-text: Settings › Format
   - Format: opened Format
-- `046.png` small-phone+large-text: Settings › Format › Date format, Region default: 26/12/2026 (a list of 9)
-  - Date format, Region default: 26/12/2026: opened a list of 9 choices
+- `046.png` small-phone+large-text: Settings › Format › Date format, Region default: 27/12/2026 (a list of 9)
+  - Date format, Region default: 27/12/2026: opened a list of 9 choices
 - `047.png` small-phone+large-text: Settings › Format › Time format, Region default: 12-hour (over the page)
   - Time format, Region default: 12-hour: opened a dialog
   - Back from Quick replies: Quick replies › Messages › Settings › Calls, then out of the app
