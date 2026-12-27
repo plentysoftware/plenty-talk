@@ -46,7 +46,7 @@ Bundle 3 of the work plan after the redesign. Version codes: Talk 39; Phone, Mes
 
 **Version 0.24.0 (beta), the approved redesign, released 23 Dec 2026** (tag `v0.24.0`, `main` 9269db7; Talk 29; Phone, Messages and Contacts 27), on Plenty Core 0.34.1 (`v0.34.1`, ee91a1b). Release run 51197251841 green; all 12 APKs on the family key `1a5e1a45…d83b` (checked on the downloads). Update test on the Pixel 3a: Talk, Phone and Messages 0.23.0 → 0.24.0 in place (arm64), Talk opens (first frame 217 ms) with its settings kept, tabs switch (14 ms), no crash. Before it: 0.23.1 (21 Dec 2026, tag `v0.23.1`, `main` dd054b2).
 
-## 0.24.9 (in progress, branch `talk-0249` from `main` e4e8ff9, on Plenty Core 0.34.7 `1fec6ea`): step 1, onto Core 0.34.7
+## 0.24.9 (released 26 Dec 2026 as `v0.24.9`, `main` 7cd0fa8: branch `talk-0249` from `main` e4e8ff9, on Plenty Core 0.34.7 `1fec6ea`): step 1, onto Core 0.34.7
 Bundle 2 of the work plan after the redesign. Step 1 is everything Core 0.34.7's "What each app must do" says, for all four apps; step 2 (the new look, handover pages 51–98) waits for Core 0.34.8.
 - **Toolchain:** `rust-toolchain.toml` pins 1.101.0; Build, Household and Release install the pinned version.
 - **Restore** calls Core's `app-restore.yml` with `tools/restore.json` (Talk's own `tools/restore_check.py` is gone; Core's reads the spec). **Screens** runs on `1fec6ea`, with large text, small phone + large text and sideways in shards.

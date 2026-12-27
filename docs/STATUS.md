@@ -1,9 +1,9 @@
 # Plenty Talk, Phone, Messages and Contacts: status
 
-**Version 0.24.9 (beta), the new look begins, released 26 Dec 2026** (tag `v0.24.9`, `main` 7cd0fa8; Talk 38; Phone, Messages and Contacts 36), on Plenty Core 0.34.8 (`c192a27`). Every earlier release, and each round's notes: [HISTORY.md](HISTORY.md).
+**Version 0.25.0 (beta), the foundations, released 28 Dec 2026** (tag `v0.25.0`; Talk 39; Phone, Messages and Contacts 37), on Plenty Core 0.34.9 with the walker fix (`2d2202d`). Every earlier release, and each round's notes: [HISTORY.md](HISTORY.md).
 
-## 0.25.0 (release round, branch `talk-0250`, on Plenty Core 0.34.9 with the walker fix, 2d2202d): the foundations
-Version codes: Talk 39; Phone, Messages and Contacts 37. Each round's detail: [HISTORY.md](HISTORY.md), "0.25.0's rounds".
+## What 0.25.0 brought
+Each round's detail: [HISTORY.md](HISTORY.md), "0.25.0's rounds".
 - **Onto Core 0.34.9:** Core's App lock over everything (the call screen never covered); one sync, deletes everywhere; home and away addresses; lived-in pictures; the bin as Core's lazy list with select mode; `fill_connect_live` (Core fixed its redraw loop, so Talk's `BUILDING_CONNECT` guard is gone).
 - **Declan's phone findings:** an unanswered outgoing call is never missed; pinned people scroll with the list; no more doubled contacts (Plenty's mark on every raw contact); the contacts card says Allow or Try again, and "Adding N contacts…" while it works; Empty bin in the background.
 - **Safety:** emergency numbers can't be blocked, and every call rings for 24 hours after one (TALK-08); text back only where it's safe (TALK-05).
@@ -19,7 +19,7 @@ Calls, texts and contacts in one app (Talk), or apart (Phone, Messages, Contacts
 - Done here: 90 (`in_use`), 91 (no deletes switch), 92 (Core's App lock, the call screen held), 93 (no phone numbers in public pictures).
 - Not relevant: 60–62 (Connect's server and app), 75 (no scrolling popup of Talk's own), 76 (no icon files of its own), 80 (no ⓘ of its own), 82 (three tabs at most, no More).
 - Step 2 (bundle 3, on Core 0.35.0): 58, 59, 63, 68, 70–73. Later bundles: 64, 69 (4), 65 (5). Followed as rules: 66, 67, 78.
-- Still to do: 33 and 35 (Core's `app-household.yml` is one 240-minute job; Talk keeps its own Household in four shards until Core's is sharded).
+- Still to do: 33 and 35 (Core's `app-household.yml` is one 240-minute job; Talk keeps its own Household in twelve shards until Core's is sharded).
 
 ## Decisions made for Declan
 - **0.25.0:** bringing back what an older version kept off this phone shows only while there's some, one row per kind, with how many.
@@ -28,7 +28,7 @@ Calls, texts and contacts in one app (Talk), or apart (Phone, Messages, Contacts
 - Earlier decisions: [HISTORY.md](HISTORY.md), "Decisions made for Declan".
 
 ## Held
-- Restore promises stay out of public text until the restore check passes on this version.
+- Nothing held: the restore check passed on 0.25.0's release head.
 
 ## Test first
 1. App lock on, Lock again after 30 s: leave for a minute, come back: the PIN pad is up and nothing under it is read by TalkBack. A call while locked: the call screen, never the PIN pad; after the call the PIN pad.
