@@ -124,8 +124,8 @@ None.
   - Phone's accessibility settings: opened another app or Android's own screen
 - `056.png` tablet: Settings › Format
   - Format: opened Format
-- `057.png` tablet: Settings › Format › Date format, Region default: 26/12/2026 (a list of 10)
-  - Date format, Region default: 26/12/2026: opened a list of 10 choices
+- `057.png` tablet: Settings › Format › Date format, Region default: 27/12/2026 (a list of 10)
+  - Date format, Region default: 27/12/2026: opened a list of 10 choices
 - `058.png` tablet: Settings › Format › Time format, Region default: 12-hour (over the page)
   - Time format, Region default: 12-hour: opened a dialog
 - `059.png` tablet: Settings › Privacy and security
