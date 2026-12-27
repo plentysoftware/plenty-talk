@@ -336,9 +336,13 @@ pub(crate) fn refresh(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, which:
             };
             // the carrier's voicemail and missed-call texts (0.24.8), where there's no visual voicemail
             let offset = |at: i64| phone.offset(at);
+            // and the wordings that aren't built in (TALK-06): taught here, or from Plenty's list online
+            u.k.reread(talk_logic::wordings::FILE);
+            let more = talk_logic::wordings::more(&u.k);
+            let hints = talk_logic::wordings::hints(&more);
             let notices = phone
-                .query(&lists::notices_query())
-                .map(|r| lists::notices_from_rows(&r, &offset))
+                .query(&lists::notices_query(&hints))
+                .map(|r| lists::notices_from_rows(&r, &offset, &more))
                 .unwrap_or_default();
             lists::voicemail(
                 &phone.voicemail(),

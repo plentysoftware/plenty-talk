@@ -1,0 +1,46 @@
+{
+  "about": "Carrier voicemail and missed-call notices Plenty Talk reads. Blanks: {caller}, {listen}, {count}, {date}, {time}, {rest}. Talk checks this list once a week; a new wording needs no app release.",
+  "carriers": "Common English wordings, first checked against one Australian carrier's notices. Carriers aren't named until someone confirms their wording.",
+  "wordings": [
+    {
+      "kind": "voicemail",
+      "words": "You have a new voicemail from {caller}. Message was left on {date} at {time}. Call {listen} to listen."
+    },
+    {
+      "kind": "voicemail",
+      "words": "You have a new voicemail from {caller}.{rest}"
+    },
+    {
+      "kind": "voicemail",
+      "words": "You have a new voice message from {caller}.{rest}"
+    },
+    {
+      "kind": "voicemail",
+      "words": "New voicemail from {caller}{rest}"
+    },
+    {
+      "kind": "voicemail",
+      "words": "{caller} left you a voicemail{rest}"
+    },
+    {
+      "kind": "voicemail",
+      "words": "You have {count} new voicemail{rest}"
+    },
+    {
+      "kind": "voicemail",
+      "words": "You have {count} new voice message{rest}"
+    },
+    {
+      "kind": "missed",
+      "words": "You missed a call from {caller} on {date} at {time}. No message was left."
+    },
+    {
+      "kind": "missed",
+      "words": "You missed a call from {caller}{rest}"
+    },
+    {
+      "kind": "missed",
+      "words": "Missed call from {caller}{rest}"
+    }
+  ]
+}

@@ -718,6 +718,9 @@ pub fn ctx(
         Row::Note {
             text: w("talk_online_words"),
         },
+        Row::Note {
+            text: w("talk_online_wordings"),
+        },
     ];
     plenty_ui::shared::Ctx {
         app: app(f),
@@ -814,6 +817,9 @@ pub fn privacy(k: &Kept) -> Page {
         },
         Row::Note {
             text: w("talk_online_words"),
+        },
+        Row::Note {
+            text: w("talk_online_wordings"),
         },
     ];
     plenty_ui::settings::privacy(l.on, l.after_ms, hide_screens(k), &online)

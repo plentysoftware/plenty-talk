@@ -220,25 +220,131 @@ fn fits(parts: &[Part], text: &str, low: &str, at: usize, got: &mut Filled) -> b
 
 /// What a text says, when it's one of the carrier's notices ([`WORDINGS`]); `None` for any other text.
 pub fn read(body: &str) -> Option<Notice> {
+    read_with(body, &[])
+}
+
+/// A wording that isn't built in (0.25.1, TALK-06): one from Plenty's list online, which updates without an app
+/// release, or one taught on this phone with "This is a voicemail notice".
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct More {
+    /// What it says happened.
+    pub kind: Kind,
+    /// The words, with the same blanks as [`Wording::words`].
+    pub words: String,
+}
+
+/// [`read`], with `more` wordings tried after the built-in ones. The built-in ones need one of [`HINTS`]; the others
+/// don't (a carrier's own wording may say neither).
+pub fn read_with(body: &str, more: &[More]) -> Option<Notice> {
     let text = one_space(body);
     let low = text.to_ascii_lowercase();
-    if !HINTS.iter().any(|h| low.contains(h)) {
-        return None;
-    }
-    WORDINGS.iter().find_map(|wording| {
-        let ps = parts(wording.words)?;
+    let hinted = HINTS.iter().any(|h| low.contains(h));
+    let built_in = WORDINGS
+        .iter()
+        .filter(|_| hinted)
+        .map(|w| (w.kind, w.words));
+    let others = more.iter().map(|m| (m.kind, m.words.as_str()));
+    built_in.chain(others).find_map(|(kind, words)| {
+        let ps = parts(words)?;
         let mut got = Filled::default();
         if !fits(&ps, &text, &low, 0, &mut got) {
             return None;
         }
         Some(Notice {
-            kind: wording.kind,
+            kind,
             caller: got.caller,
             date: got.date,
             time: got.time,
             listen: got.listen,
         })
     })
+}
+
+/// Whether a wording can be used: its blanks are known and closed, and it has words enough of its own (at least 5
+/// letters) that it can't match any text at all.
+pub fn usable(words: &str) -> bool {
+    let Some(ps) = parts(words) else {
+        return false;
+    };
+    let letters: usize = ps
+        .iter()
+        .filter_map(|p| match p {
+            Part::Words(w) => Some(w.chars().filter(|c| c.is_alphabetic()).count()),
+            Part::Blank(_) => None,
+        })
+        .sum();
+    letters >= 5
+}
+
+/// A wording made from one notice the person points to (0.25.1, TALK-06, "This is a voicemail notice"): its words
+/// up to the first phone number (six digits or more), the number as `{caller}`, then `{rest}`. A notice that starts
+/// with the number keeps the four words after it; one with no number, its first five words. `None` when that leaves
+/// too little to know it by ([`usable`]).
+pub fn teach(body: &str) -> Option<String> {
+    let text: String = one_space(body)
+        .chars()
+        .filter(|c| !matches!(*c, '{' | '}'))
+        .collect();
+    let words = match number_at(&text) {
+        Some((start, end)) => {
+            let before = text.get(..start).unwrap_or("");
+            if before.trim().is_empty() {
+                let after: Vec<&str> = text.get(end..).unwrap_or("").split(' ').take(5).collect();
+                format!("{{caller}}{}{{rest}}", after.join(" "))
+            } else {
+                format!("{before}{{caller}}{{rest}}")
+            }
+        }
+        None => {
+            let first: Vec<&str> = text.split(' ').take(5).collect();
+            format!("{}{{rest}}", first.join(" "))
+        }
+    };
+    usable(&words).then_some(words)
+}
+
+/// Where the first phone number in `text` is (six digits or more), start and end.
+fn number_at(text: &str) -> Option<(usize, usize)> {
+    for (start, first) in text.char_indices() {
+        if !(first.is_ascii_digit() || matches!(first, '+' | '(')) {
+            continue;
+        }
+        let left = text.get(start..).unwrap_or("");
+        let mut run = 0;
+        for (i, c) in left.char_indices() {
+            if !fits_blank(Blank::Caller, c) {
+                break;
+            }
+            run = i + c.len_utf8();
+        }
+        let number = left.get(..run).unwrap_or("");
+        let number = number.trim_end_matches([' ', '-', '(']);
+        if number.chars().filter(char::is_ascii_digit).count() >= 6 {
+            return Some((start, start + number.len()));
+        }
+    }
+    None
+}
+
+/// The wordings in Plenty's list online (`data/voicemail-wordings.json`: `{"wordings": [{"kind": "voicemail" or
+/// "missed", "words": "…"}]}`), the usable ones only.
+pub fn from_list(doc: &serde_json::Value) -> Vec<More> {
+    let mut out = Vec::new();
+    for w in doc["wordings"].as_array().into_iter().flatten() {
+        let kind = match w["kind"].as_str() {
+            Some("voicemail") => Kind::Voicemail,
+            Some("missed") => Kind::Missed,
+            _ => continue,
+        };
+        let words = w["words"].as_str().unwrap_or("");
+        if usable(words) {
+            out.push(More {
+                kind,
+                words: words.to_string(),
+            });
+        }
+    }
+    out
 }
 
 /// A day and a time on the phone's clock.
@@ -518,5 +624,54 @@ mod tests {
         // 29 February 2028 and 1 March 2028
         assert_eq!(year_of(1_835_395_200_000), 2028);
         assert_eq!(year_of(1_835_481_600_000), 2028);
+    }
+
+    #[test]
+    fn a_wording_from_the_list_or_taught_here_is_read_too() {
+        let body = "Telco: 0491 570 006 rang and left a message. Dial 101.";
+        assert_eq!(read(body), None, "no hint word, not built in");
+        let taught = teach(body).unwrap();
+        assert_eq!(taught, "Telco: {caller}{rest}");
+        let more = [More {
+            kind: Kind::Voicemail,
+            words: taught,
+        }];
+        let n = read_with(body, &more).unwrap();
+        assert_eq!(n.kind, Kind::Voicemail);
+        assert_eq!(n.caller, "0491 570 006");
+        assert_eq!(read_with("Telco: your bill is ready", &more), None);
+        // a notice that starts with the number keeps the words after it
+        let first = teach("0491 570 110 rang you, no message left").unwrap();
+        assert_eq!(first, "{caller} rang you, no message{rest}");
+        // too little to know it by
+        assert_eq!(teach("Hi"), None);
+        assert!(!usable("{caller}{rest}"));
+        assert!(!usable("Voicemail {nope}"));
+    }
+
+    #[test]
+    fn the_list_online_gives_only_usable_wordings() {
+        let doc = serde_json::json!({"wordings": [
+            {"kind": "voicemail", "words": "Telco voicemail from {caller}{rest}"},
+            {"kind": "missed", "words": "Telco missed call {caller}{rest}"},
+            {"kind": "voicemail", "words": "{rest}"},
+            {"kind": "other", "words": "Something else entirely {rest}"},
+            {"words": "No kind given here {rest}"}
+        ]});
+        let got = from_list(&doc);
+        assert_eq!(got.len(), 2);
+        assert_eq!(got[1].kind, Kind::Missed);
+        assert!(from_list(&serde_json::json!({})).is_empty());
+    }
+
+    #[test]
+    fn the_list_in_the_repo_is_every_built_in_wording_and_reads() {
+        let doc: serde_json::Value =
+            serde_json::from_str(include_str!("../../../data/voicemail-wordings.json")).unwrap();
+        let got = from_list(&doc);
+        assert_eq!(got.len(), doc["wordings"].as_array().unwrap().len());
+        for w in WORDINGS {
+            assert!(got.iter().any(|m| m.words == w.words), "{} is in the list", w.words);
+        }
     }
 }

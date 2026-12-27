@@ -485,10 +485,13 @@ const WORDS: &[(&str, &str)] = &[
     ("talk_backup_locked_title", "This backup is locked"),
     ("talk_backup_locked_body", "Type the password it was locked with to bring it in."),
     // voicemail's Turn into words, on this phone
-    ("talk_turn_into_words", "Turn into words"),
+    ("talk_turn_into_words", "Turn into words (English only)"),
+    ("talk_voicemail_notice", "This is a voicemail notice"),
+    ("talk_voicemail_notice_taught", "Texts worded like this one now show in Voicemail"),
+    ("talk_voicemail_notice_not", "This text has too little in it to know others like it by"),
     ("talk_words_cant", "This phone's processor can't run the speech model, so its voicemail can't be turned into words here."),
     ("talk_words_model_title", "Download the speech model?"),
-    ("talk_words_model_body", "Voicemail is turned into words here on this phone, and nothing is sent anywhere. It needs FUTO's English speech model (%1$s), downloaded once from FUTO. Wi-Fi is best."),
+    ("talk_words_model_body", "Voicemail is turned into words here on this phone, and nothing is sent anywhere. It needs FUTO's English speech model (%1$s), downloaded once from FUTO, and understands English only. Wi-Fi is best."),
     ("talk_words_download", "Download"),
     ("talk_words_downloading", "Downloading the speech model…"),
     ("talk_words_working", "Turning into words…"),
@@ -593,6 +596,7 @@ const WORDS: &[(&str, &str)] = &[
     ("talk_mute_hours", "%1$s hours"),
     // Privacy and security's Going online
     ("talk_online_connect", "Plenty Connect, only when you join it: your contacts, call history and texts sync through your household's server."),
+    ("talk_online_wordings", "GitHub, once a week: Plenty's list of the carriers' voicemail wordings, so new ones are read without an update. Nothing about you is sent."),
     ("talk_online_words", "FUTO's speech model, once, only when you say yes to Turn into words on a voicemail."),
     // 0.22.0: Accounts, Transfer between devices, joining by a pasted link
     ("talk_accounts_shown", "Show contacts from"),

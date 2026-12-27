@@ -2731,6 +2731,7 @@ fn open_conversation(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, c: Conv
         .into_iter()
         .filter(|x| x.thread == c.thread || (x.thread == 0 && x.numbers == c.numbers))
         .collect();
+    let more = talk_logic::wordings::more(&u.k);
     let mut bubbles: Vec<Bubble> = shown
         .into_iter()
         .map(|(date, mine, body, picture, id)| {
@@ -2751,7 +2752,8 @@ fn open_conversation(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, c: Conv
             // the carrier's voicemail and missed-call notices say so by their time (0.24.8); what a voicemail says
             // in words shows on the Voicemail page only, never here (Declan, 25 Dec)
             let time = time_label(t.date, offset);
-            let time = match talk::notices::read(&t.body).filter(|_| t.kind == 1) {
+            let notice = talk::notices::read_with(&t.body, &more);
+            let time = match notice.filter(|_| t.kind == 1) {
                 Some(n) if n.kind == talk::notices::Kind::Voicemail => {
                     format!("{time} · {}", w("talk_voicemail"))
                 }
@@ -5142,7 +5144,7 @@ fn wire(win: &TalkWindow, phone: Rc<dyn AppPhone>, u: Shared) {
             }
             return;
         }
-        more::message_actions(&w, &mut s, b.key, b.text.to_string());
+        more::message_actions(&w, &mut s, b.key, b.text.to_string(), !b.mine);
     }));
     win.on_schedule_pressed(with!(|w, p, s| {
         people::schedule_draft(&w, p, &mut s);

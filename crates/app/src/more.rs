@@ -1013,8 +1013,21 @@ fn receive_nearby(win: &TalkWindow, code: &str) {
 
 /// A text's actions (0.20.4's long press on a message): Copy, Forward, Delete. `key`: the SMS id (a picture
 /// message's is below 0).
-pub(crate) fn message_actions(win: &TalkWindow, _u: &mut Ui, key: i32, text: String) {
-    let options = vec![tw("talk_copy_text"), tw("talk_forward"), tw("talk_delete")];
+/// A text's menu: Copy, Forward, Delete, and for one that came in and isn't read as the carrier's notice, "This is a
+/// voicemail notice" (0.25.1, TALK-06), so texts worded like it show in Voicemail.
+pub(crate) fn message_actions(
+    win: &TalkWindow,
+    u: &mut Ui,
+    key: i32,
+    text: String,
+    came_in: bool,
+) {
+    let mut options = vec![tw("talk_copy_text"), tw("talk_forward"), tw("talk_delete")];
+    let more = talk_logic::wordings::more(&u.k);
+    let teachable = came_in && talk::notices::read_with(&text, &more).is_none();
+    if teachable {
+        options.push(tw("talk_voicemail_notice"));
+    }
     crate::shared_rows::choose(
         win,
         &tw("talk_message"),
@@ -1029,7 +1042,20 @@ pub(crate) fn message_actions(win: &TalkWindow, _u: &mut Ui, key: i32, text: Str
                 s.more.forward = Some(text);
                 crate::lists::open(w, p, s, talk_logic::lists::kind::NEW_CONVERSATION, "");
             }
-            _ => delete_text(w, p, s, i64::from(key)),
+            2 => delete_text(w, p, s, i64::from(key)),
+            _ => {
+                let taught = talk_logic::wordings::teach(&mut s.k, &text);
+                if taught {
+                    crate::save(p, s);
+                }
+                w.set_undo_label(SharedString::new());
+                let said = if taught {
+                    "talk_voicemail_notice_taught"
+                } else {
+                    "talk_voicemail_notice_not"
+                };
+                w.set_message(tw(said).into());
+            }
         },
     );
 }
