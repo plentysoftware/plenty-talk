@@ -2593,7 +2593,11 @@ mod tests {
             &mut went,
         );
         assert_eq!(went.len(), 2);
-        assert_eq!(bin_went(&k, &ids, &went, now + 1), 1, "Sam isn't binned twice");
+        assert_eq!(
+            bin_went(&k, &ids, &went, now + 1),
+            1,
+            "Sam isn't binned twice"
+        );
         let binned = crate::bin::entries(&k, now + 2);
         let e = binned.iter().find(|e| e.id == "contact-4").unwrap();
         assert_eq!(e.title, "Jess Lee");

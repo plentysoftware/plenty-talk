@@ -660,8 +660,8 @@ pub(crate) fn bring_back(phone: &dyn AppPhone, u: &mut Ui, id: &str) -> bool {
     };
     // deleted in another app (0.25.1): back under its own Plenty id, written with the mark
     let now = phone.now();
-    let itself = e.kind == bin::kind::CONTACT
-        && talk_logic::sync::bring_back_record(&mut u.k, &e.data, now);
+    let itself =
+        e.kind == bin::kind::CONTACT && talk_logic::sync::bring_back_record(&mut u.k, &e.data, now);
     let ok = match e.kind.as_str() {
         _ if itself => {
             BROUGHT.store(true, std::sync::atomic::Ordering::SeqCst);
