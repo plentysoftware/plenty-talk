@@ -1,43 +1,16 @@
-# screens-talk-0251-talk: failure
+# screens-talk-0251-talk: success
 
-- commit: 4c185d481934f90cbb0d9dfe51273a783948f44c
+- commit: ebdcbdb3817eef8468b46d304fc9e37b6ce07ea4
 - ref: talk-0251
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/52179295055
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/52184218041
 - pictures: in the run's downloads (14 days)
-- time: 2026-12-27T23:05:43Z
+- time: 2026-12-28T01:54:53Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
-> Task :app:validateSigningPhoneDebug
-> Task :app:writePhoneDebugAppMetadata
-> Task :app:writePhoneDebugSigningConfigVersions
-
-> Task :app:packagePhoneDebug
-There are no .so files available to package in the APK for armeabi-v7a.
-There are no .so files available to package in the APK for arm64-v8a.
-
-> Task :app:createPhoneDebugApkListingFileRedirect
-> Task :app:assemblePhoneDebug
-> Task :app:preTalkDebugBuild UP-TO-DATE
-> Task :app:mergeTalkDebugNativeDebugMetadata NO-SOURCE
-> Task :app:generateTalkDebugResValues
-> Task :app:generateTalkDebugResources
-> Task :app:packageTalkDebugResources
-> Task :app:processTalkDebugNavigationResources
-> Task :app:parseTalkDebugLocalResources
-> Task :app:generateTalkDebugRFile
-> Task :app:compileTalkDebugKotlin NO-SOURCE
-> Task :app:javaPreCompileTalkDebug
-> Task :app:compileTalkDebugJavaWithJavac
-> Task :app:generateTalkDebugAssets UP-TO-DATE
-> Task :app:mergeTalkDebugAssets
-> Task :app:compressTalkDebugAssets
-> Task :app:generateTalkDebugGlobalSynthetics
-> Task :app:checkTalkDebugDuplicateClasses
-> Task :app:desugarTalkDebugFileDependencies
 > Task :app:mergeExtDexTalkDebug
 > Task :app:mergeLibDexTalkDebug
 > Task :app:checkTalkDebugAarMetadata
@@ -96,7 +69,7 @@ There are no .so files available to package in the APK for arm64-v8a.
 > Task :shell:syncDebugLibJars
 > Task :shell:bundleDebugAar
 > Task :shell:assembleDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798409916247.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798413326101.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/plenty-talk/plenty-talk/android/build/reports/problems/problems-report.html
 
@@ -106,29 +79,56 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 47s
+BUILD SUCCESSFUL in 44s
 172 actionable tasks: 172 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
 screenshots allowed (shared_prefs/Prefs.xml)
-walk: normal: Settings › Plenty Connect
-walk: normal: Settings › Plenty Connect › Join Plenty Connect
-walk: normal: Settings › Other ways to sync
-walk: normal: Settings › Other ways to sync › Sync with another device, Off
-walk: normal: Settings › Other ways to sync › Sync with another device, Off › Pair a device
-walk: normal: Settings › Other ways to sync › Sync through a folder, Off
-walk: normal: Settings › Other ways to sync › Sync through a folder, Off › Choose folder, None
-walk: normal: Settings › Other ways to sync › Sync through a folder, Off › Lock the sync files, With the backup password
-walk: normal: Settings › Voicemail
-walk: normal: Settings › Voicemail › Voicemail messages
-walk: normal: Settings › Accounts
-walk: normal: Settings › Accounts › This phone, 0 shown
-walk: normal: Settings › Accounts › This phone, Hidden
-walk: normal: Settings › Accounts › New contacts go to, This phone
-walk: normal: Settings › Permissions
-walk: normal: Settings › Permissions › Contacts, Not allowed
-walk: normal: Settings › Permissions › Phone, Not allowed
-walk: normal: Settings › Permissions › Texts, Not allowed
-walk: normal: Settings › Permissions › Notifications, Allowed
-walk: normal: Settings › Permissions › Nearby devices, Not allowed
-walk: normal: Settings › Permissions › App permissions
+walk: normal: Settings › Recycle bin
+walk: normal: Settings › Recycle bin › More options
+walk: normal: Settings › Recycle bin › Use the recycle bin
+walk: normal: Settings › Tabs
+walk: normal: Settings › Tabs › Show the Calls tab
+walk: normal: Settings › Tabs › Show the Messages tab
+walk: normal: Settings › Tabs › Show the Contacts tab
+walk: normal: Settings › Tabs › Open on, The tab used last
+walk: normal: Settings › Contact list
+walk: normal: Settings › Contact list › Tapping a contact, Opens their page
+walk: normal: Settings › Contact list › Use nickname first
+walk: normal: Settings › Contact list › Name to show, First name
+walk: normal: Settings › Contact list › Import contacts from a file
+walk: normal: Settings › Contact list › Merge duplicate contacts
+walk: normal: Settings › Contact list › Show private contacts
+walk: normal: Settings › Contact list › Start names with surname
+walk: normal: Settings › Contact list › Format phone numbers
+walk: normal: Settings › Contact list › Only contacts with numbers
+walk: normal: Settings › Contact list › Show contact photos
+walk: normal: Settings › Contact list › Show numbers in the list
+walk: normal: Settings › Contact list › Emergency contacts
+walk: normal: Settings › Contact list › Emergency contacts › Emergency information on your phone
+walk: normal: Settings › Contact list › People to check in on
+walk: normal: Settings › Contact list › Birthdays in Plenty Calendar
+walk: normal: Settings › Contact list › Find duplicates
+walk: normal: Settings › Notifications
+walk: normal: Settings › Notifications › Sounds for people and groups
+walk: normal: Settings › Notifications › Muted conversations
+walk: normal: Settings › Notifications › Notification settings
+walk: normal: Settings › Accessibility
+walk: normal: Settings › Accessibility › Text size, Normal
+walk: normal: Settings › Accessibility › Bold text. Heavier letters everywhere, easier to read.
+walk: normal: Settings › Accessibility › Bold text
+walk: normal: Settings › Accessibility › High contrast
+walk: normal: Settings › Accessibility › Easier reading spacing. More space between letters and lines. Can help with dyslexia.
+walk: normal: Settings › Accessibility › Easier reading spacing
+walk: normal: Settings › Accessibility › Show ticks on switches
+walk: normal: Settings › Accessibility › Bigger buttons. Every button, tab and row at least finger-sized.
+walk: normal: Settings › Accessibility › Bigger buttons
+walk: normal: Settings › Accessibility › No swiping. Nothing happens by swiping; use the buttons instead.
+walk: normal: Settings › Accessibility › No swiping
+walk: normal: Settings › Accessibility › Less motion
+walk: normal: Settings › Accessibility › Messages stay longer. Short messages at the bottom of the screen stay longer.
+walk: normal: Settings › Accessibility › Messages stay longer
+walk: normal: Settings › Accessibility › Phone's accessibility settings
+walk: normal: Settings › Plenty Software
+looks at the screen: 986; shard 4 of 4 walked 6 of the 22 top-level Settings rows it saw
+50 screenshots, 0 problems: out/report.md
 ```
