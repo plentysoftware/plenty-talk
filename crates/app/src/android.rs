@@ -2272,12 +2272,10 @@ fn sync_page(p: &ShellPhone, id: &str) -> Option<plenty_ui::settings::Page> {
         // the honest status, from Core's kept state (TALK-07): Syncing… while a round runs, what came down, the problem
         if let Some(app) = talk_sync(p) {
             // what waits, asked of the app now (Plenty Core 0.34.9), so a permission given meanwhile shows at once
-            plenty_ui::sync_status::fill_connect_live(
-                &mut connect,
-                &plenty_sync::state::SyncState::read(&app.dir),
-                n,
-                app.as_ref(),
-            );
+            // the server's held deletes said plainly, never a question this phone can't answer yet (0.25.1)
+            let mut state = plenty_sync::state::SyncState::read(&app.dir);
+            state.refused = talk_logic::pages::plain_refusals(std::mem::take(&mut state.refused));
+            plenty_ui::sync_status::fill_connect_live(&mut connect, &state, n, app.as_ref());
         }
         // contacts that can't go into the phone's contacts: a card with the one thing to do, at the top (0.25.0),
         // in place of the status card's sentence. The permission is read now, each time the page is drawn.

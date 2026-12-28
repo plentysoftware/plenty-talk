@@ -339,6 +339,22 @@ impl Ids {
             })
             .or_else(|| locals.contains_key(shared).then(|| shared.to_string()))
     }
+    /// The local id a record had here, from its link or from the id made from it; the shared id itself when
+    /// neither says (0.25.1, for the bin).
+    pub fn went_from(&self, collection: &str, shared: &str) -> String {
+        let prefix = format!("{collection}:");
+        self.0
+            .iter()
+            .find(|(k, v)| *v == shared && k.starts_with(&prefix))
+            .map(|(k, _)| k.trim_start_matches(&prefix).to_string())
+            .or_else(|| {
+                shared
+                    .strip_prefix(self.2.as_str())
+                    .filter(|_| !self.2.is_empty())
+                    .map(str::to_string)
+            })
+            .unwrap_or_else(|| shared.to_string())
+    }
     /// Links a shared id to the local id it moved to (0.25.0): the old link goes, so the record has one.
     pub fn relink(&mut self, collection: &str, old: Option<&str>, local: &str, shared: &str) {
         if let Some(old) = old.filter(|o| *o != local) {
@@ -637,6 +653,7 @@ pub fn scan(
         now,
         &|_| true,
         &mut std::collections::BTreeSet::new(),
+        &mut Vec::new(),
     )
 }
 
@@ -644,7 +661,9 @@ pub fn scan(
 /// four never deletes those: it only stops looking at them). A record this phone no longer has is deleted in the
 /// mirror, so Plenty Connect and the other devices delete it too (one sync: Declan, 26 Dec 2026; the Standard 5.0.0
 /// §6.7). `kept_off` is what a version before 0.25.0 kept off this phone (its "Deletes reach Plenty Connect" switch
-/// off): one here again (brought back, made again) isn't kept off any more.
+/// off): one here again (brought back, made again) isn't kept off any more. Each record deleted in the mirror
+/// goes in `went` (its shared id and what it was), for the recycle bin.
+#[allow(clippy::too_many_arguments)]
 fn scan_some(
     st: &Store,
     ids: &mut Ids,
@@ -653,6 +672,7 @@ fn scan_some(
     now: i64,
     may_delete: &dyn Fn(&Value) -> bool,
     kept_off: &mut std::collections::BTreeSet<String>,
+    went: &mut Vec<(String, Value)>,
 ) -> usize {
     let mut changed = 0;
     let mut seen: std::collections::HashSet<String> = std::collections::HashSet::new();
@@ -676,6 +696,7 @@ fn scan_some(
         }
         if st.delete(collection, &r.id, now).is_ok() {
             changed += 1;
+            went.push((r.id.clone(), r.data.clone()));
         }
     }
     // a record here again (brought back) isn't kept off any more
@@ -1741,6 +1762,68 @@ fn relink_removed(
     }
 }
 
+/// Contacts deleted outside Talk (in another app) into the recycle bin, each as its card with its Plenty id and
+/// record, so Bring back puts it back as itself (0.25.1). Never a private one, and never one Talk binned itself
+/// when it deleted it (that one's in the bin already, under its id here). How many went in.
+pub fn bin_went(k: &Kept, ids: &Ids, went: &[(String, Value)], now: i64) -> usize {
+    let binned: std::collections::HashSet<String> = k
+        .store
+        .as_ref()
+        .and_then(|st| st.bin(crate::bin::COLL).ok())
+        .unwrap_or_default()
+        .into_iter()
+        .map(|s| s.id)
+        .collect();
+    let mut n = 0;
+    for (shared, data) in went {
+        if is_private_record(data) {
+            continue;
+        }
+        let local = ids.went_from(records::CONTACTS, shared);
+        let kind = crate::bin::kind::CONTACT;
+        if binned.contains(&format!("{kind}-{local}")) {
+            continue;
+        }
+        let c = records::contact_from_record(&local, data);
+        let card = talk::vcard::write(std::slice::from_ref(&c), false);
+        let what = json!({ "vcard": card, "shared": shared, "record": data });
+        if crate::bin::put(k, kind, &local, &c.display(false), what, now).is_some() {
+            n += 1;
+        }
+    }
+    n
+}
+
+/// Brings a contact from the bin back as itself (0.25.1): one binned with its Plenty id and record (deleted in
+/// another app, [`bin_went`]) goes back in the mirror under its old id, unlinked from the contact it was here, so
+/// the next write back puts it in Android's contacts with Plenty's mark and Plenty Connect sees it kept, never a
+/// second one. False for one binned only as a card (the caller adds that from the card).
+pub fn bring_back_record(k: &mut Kept, data: &Value, now: i64) -> bool {
+    let shared = data.get("shared").and_then(Value::as_str);
+    let (Some(shared), Some(record)) = (shared, data.get("record")) else {
+        return false;
+    };
+    let Some(st) = &k.store else {
+        return false;
+    };
+    // the mirror's own copy back from its bin when it's there (its server version kept), else the binned one
+    let there = matches!(st.get(records::CONTACTS, shared), Ok(Some(_)));
+    let back = if there {
+        st.put_back(records::CONTACTS, shared)
+    } else {
+        st.put(records::CONTACTS, shared, record.clone(), now)
+    };
+    if back.is_err() {
+        return false;
+    }
+    let mut ids = Ids::load(k);
+    let local = ids.went_from(records::CONTACTS, shared);
+    ids.drop_link(records::CONTACTS, &local);
+    ids.save(k);
+    let _ = k.save();
+    true
+}
+
 /// Step 1 for every collection that lives in Android's stores.
 pub fn scan_all(k: &mut Kept, s: &dyn Stores) -> usize {
     scan_all_for(k, s, true)
@@ -1765,7 +1848,22 @@ pub fn scan_all_for(k: &mut Kept, s: &dyn Stores, android: bool) -> usize {
             // again here (back from the bin, typed in again) takes its old id back, so Plenty Connect never gets it
             // twice
             relink_removed(st, &mut ids, c, &here, &mut gone);
-            changed += scan_some(st, &mut ids, c, &here, s.now(), &may_delete, &mut gone);
+            let mut went = Vec::new();
+            changed += scan_some(
+                st,
+                &mut ids,
+                c,
+                &here,
+                s.now(),
+                &may_delete,
+                &mut gone,
+                &mut went,
+            );
+            // Declan, 28 Dec 2026: contacts deleted in another app wait in the recycle bin, never only on a
+            // settings button
+            if *c == records::CONTACTS && android && k.on("use_recycle_bin") {
+                bin_went(k, &ids, &went, s.now());
+            }
         }
         if gone != had {
             keep_removed(k, c, &gone);
@@ -2455,6 +2553,61 @@ mod tests {
         assert!(*fake.longest.borrow() <= rows::OPS_MAX);
         assert!(refused_names(&k).is_empty());
         assert_eq!(waiting(&k).contacts, 0);
+    }
+
+    #[test]
+    fn contacts_deleted_in_another_app_wait_in_the_bin_and_come_back_as_themselves() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut k = Kept::load(dir.path());
+        let now = 1_000;
+        let jess = json!({"name": {"given": "Jess", "family": "Lee"}, "phones": [{"number": "0491570156", "type": "mobile"}]});
+        let sam = json!({"name": {"given": "Sam", "family": "Ng"}, "phones": []});
+        let mut ids = Ids::load(&k);
+        ids.link(records::CONTACTS, "4", "other-4");
+        ids.link(records::CONTACTS, "5", "other-5");
+        let here = BTreeMap::from([("4".to_string(), jess), ("5".to_string(), sam)]);
+        let mut went = Vec::new();
+        let st = k.store.as_ref().unwrap();
+        scan_some(
+            st,
+            &mut ids,
+            records::CONTACTS,
+            &here,
+            now,
+            &|_| true,
+            &mut Default::default(),
+            &mut went,
+        );
+        assert!(went.is_empty());
+        // Talk deleted Sam itself (binned under its id here), then every contact went in another app
+        let sam_card = json!({"vcard": ""});
+        crate::bin::put(&k, crate::bin::kind::CONTACT, "5", "Sam Ng", sam_card, now);
+        scan_some(
+            st,
+            &mut ids,
+            records::CONTACTS,
+            &BTreeMap::new(),
+            now + 1,
+            &|_| true,
+            &mut Default::default(),
+            &mut went,
+        );
+        assert_eq!(went.len(), 2);
+        assert_eq!(bin_went(&k, &ids, &went, now + 1), 1, "Sam isn't binned twice");
+        let binned = crate::bin::entries(&k, now + 2);
+        let e = binned.iter().find(|e| e.id == "contact-4").unwrap();
+        assert_eq!(e.title, "Jess Lee");
+        assert_eq!(e.data["shared"], "other-4");
+        // brought back: in the mirror again under its own id and unlinked, so it's written fresh with the mark
+        ids.save(&mut k);
+        assert!(bring_back_record(&mut k, &e.data, now + 3));
+        let st = k.store.as_ref().unwrap();
+        let back = st.get(records::CONTACTS, "other-4").unwrap();
+        assert!(!back.unwrap().deleted);
+        let (ids, none) = (Ids::load(&k), BTreeMap::new());
+        assert_eq!(ids.local(records::CONTACTS, "other-4", &none), None);
+        // one Talk binned as a card comes back from its card, as before
+        assert!(!bring_back_record(&mut k, &json!({"vcard": ""}), now + 3));
     }
 
     #[test]

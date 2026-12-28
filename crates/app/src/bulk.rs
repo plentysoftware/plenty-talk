@@ -532,6 +532,7 @@ pub(crate) fn bin_job(
                 failed += 1;
             }
         }
+        crate::more::write_brought(phone);
         u.more.bin_sel.end();
         if back {
             crate::reload(win, phone, u);

@@ -1235,6 +1235,29 @@ pub fn sure_words(id: &str) -> Option<(String, String, String)> {
     Some((title, crate::fill(body, &server), w(button)))
 }
 
+/// What Plenty Connect refused, as the status says it (0.25.1): its mass-delete brake's question ("This phone
+/// wants to delete 4000 of 6913 contacts. Go ahead?"), one per held change, can't be answered from this phone
+/// until Talk takes Plenty Core 0.35.0's brake, so it's said once, plainly, with nothing asked. Each other refusal
+/// is kept, once.
+pub fn plain_refusals(refused: Vec<String>) -> Vec<String> {
+    let mut out: Vec<String> = Vec::new();
+    for r in refused {
+        let held = r
+            .strip_prefix("This phone wants to delete ")
+            .and_then(|rest| rest.split_once(' '))
+            .and_then(|(n, _)| n.replace(',', "").parse::<usize>().ok());
+        let line = match held {
+            Some(1) => w("talk_deletes_waiting_one"),
+            Some(n) => crate::fill("talk_deletes_waiting", &[&crate::bulk::count(n)]),
+            None => r,
+        };
+        if !out.contains(&line) {
+            out.push(line);
+        }
+    }
+    out
+}
+
 /// Bringing back more than one thing from the recycle bin asks first (Declan, 28 Dec 2026): "Bring back 214
 /// contacts?", by what they all are.
 pub fn restore_sure(kinds: &[&str]) -> String {
@@ -1321,6 +1344,16 @@ pub fn toggled(f: Flavour, k: &mut Kept, key: &str, on: bool) -> bool {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn the_servers_held_deletes_are_said_plainly_never_asked() {
+        let held = "This phone wants to delete 4000 of 6913 contacts. Go ahead?".to_string();
+        let other = "That arrived with nothing in it.".to_string();
+        let said = super::plain_refusals(vec![held.clone(), held, other.clone(), other]);
+        let waiting = "4,000 deletes are waiting on your server. Nothing has been removed";
+        assert_eq!(said, [waiting, "That arrived with nothing in it."]);
+        assert!(!said.iter().any(|l| l.contains('?')));
+    }
+
     use super::*;
 
     #[test]

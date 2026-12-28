@@ -449,6 +449,8 @@ const WORDS: &[(&str, &str)] = &[
     ("talk_restore_sure_things", "Bring back %1$s things?"),
     ("talk_restore_sure_body", "They go back where they were before they were deleted"),
     ("talk_restore_sure_yes", "Bring back"),
+    ("talk_deletes_waiting", "%1$s deletes are waiting on your server. Nothing has been removed"),
+    ("talk_deletes_waiting_one", "1 delete is waiting on your server. Nothing has been removed"),
     ("talk_contacts_names_more", "%1$s and %2$s more"),
     ("talk_contacts_try_again", "Try again"),
     ("talk_contacts_couldnt", "%1$s contacts couldn't be saved to this phone's contact list. They're safe in Plenty. Try again"),

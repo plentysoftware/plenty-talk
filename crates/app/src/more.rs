@@ -641,12 +641,32 @@ pub(crate) fn delete_contact_quiet(
     Ok(bin_id)
 }
 
+/// A contact came back from the bin as itself ([`talk_logic::sync::bring_back_record`]) and waits for the write
+/// back that puts it in Android's contacts ([`write_brought`]).
+static BROUGHT: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+/// After bringing things back: contacts that came back as themselves go into Android's contacts now, in one write
+/// on its own thread (0.25.1).
+pub(crate) fn write_brought(phone: &dyn AppPhone) {
+    if BROUGHT.swap(false, std::sync::atomic::Ordering::SeqCst) {
+        let _ = phone.shared_action(talk_logic::pages::CONTACTS_TRY_AGAIN, 0, Box::new(|_| {}));
+    }
+}
+
 /// Brings a thing back from the bin into Android's store.
 pub(crate) fn bring_back(phone: &dyn AppPhone, u: &mut Ui, id: &str) -> bool {
     let Some(e) = bin::take(&u.k, id) else {
         return false;
     };
+    // deleted in another app (0.25.1): back under its own Plenty id, written with the mark
+    let now = phone.now();
+    let itself = e.kind == bin::kind::CONTACT
+        && talk_logic::sync::bring_back_record(&mut u.k, &e.data, now);
     let ok = match e.kind.as_str() {
+        _ if itself => {
+            BROUGHT.store(true, std::sync::atomic::Ordering::SeqCst);
+            true
+        }
         bin::kind::CONTACT => {
             let card = e.data.get("vcard").and_then(|v| v.as_str()).unwrap_or("");
             let cs = talk::vcard::read(card);
@@ -1795,6 +1815,7 @@ pub(crate) fn wire(win: &TalkWindow, phone: Rc<dyn AppPhone>, u: Shared) {
     win.on_undo(with!(|w, p, s| {
         if let Some(id) = s.more.undo.take() {
             if bring_back(p, &mut s, &id) {
+                write_brought(p);
                 crate::reload(&w, p, &mut s);
                 w.set_undo_label(SharedString::new());
             }
@@ -1893,6 +1914,7 @@ pub(crate) fn wire(win: &TalkWindow, phone: Rc<dyn AppPhone>, u: Shared) {
         let id = s.more.bin.get(i as usize).map(|e| e.id.clone());
         if let Some(id) = id {
             let ok = bring_back(p, &mut s, &id);
+            write_brought(p);
             crate::reload(&w, p, &mut s);
             show_bin(&w, p, &mut s);
             w.set_undo_label(SharedString::new());
