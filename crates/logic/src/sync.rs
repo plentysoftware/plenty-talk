@@ -993,6 +993,8 @@ fn write_back_counting(
 ) -> usize {
     let mut done = 0;
     let mut refused: Option<String> = None;
+    // the contacts Android wouldn't take, by name, for the page's card (0.25.1: never Android's own words)
+    let mut refused_names: Vec<String> = Vec::new();
     let both = s.holds_both();
     // the groups (read once for every contact) and each number's conversation (once per number)
     let mut groups: Option<BTreeMap<String, i64>> = None;
@@ -1109,7 +1111,9 @@ fn write_back_counting(
                         if marked.is_none() {
                             ops.push(rows::mark_op(Some(raw.as_str()), shared));
                         }
-                        let ok = s.batch_why(&ops).map_err(|e| refused = Some(e)).is_ok();
+                        let ok = batch_in_parts(s, &ops)
+                            .map_err(|e| refused = Some(e))
+                            .is_ok();
                         if let (true, Some(l)) = (ok, here_now.as_ref()) {
                             set_colour(k, s, l, c.colour.as_deref());
                         }
@@ -1119,7 +1123,11 @@ fn write_back_counting(
                         let a = account.get_or_insert_with(|| s.contact_account());
                         let acct = (a.0.as_str(), a.1.as_str());
                         let ops = rows::insert_ops_marked(&c, groups, acct, shared);
-                        match s.batch_why(&ops).map_err(|e| refused = Some(e)).ok() {
+                        let made = batch_in_parts(s, &ops);
+                        if let Err(e) = &made {
+                            refused = Some(e.clone());
+                        }
+                        match made.ok() {
                             Some(uris) => {
                                 let raw_id = uris
                                     .first()
@@ -1145,6 +1153,7 @@ fn write_back_counting(
                 };
                 if !ok {
                     waiting.add(collection);
+                    refused_names.push(c.display(false));
                 }
                 done += usize::from(ok);
             }
@@ -1282,8 +1291,37 @@ fn write_back_counting(
             s.log(&format!("sync: contacts refused: {why}"));
         }
         k.set(IDS_FILE, "refused_why", json!(refused));
+        refused_names.retain(|n| !n.trim().is_empty());
+        refused_names.truncate(NAMES_KEPT);
+        k.set(IDS_FILE, "refused_names", json!(refused_names));
     }
     done
+}
+
+/// How many of the refused contacts' names are kept for the page's card.
+const NAMES_KEPT: usize = 3;
+
+/// One contact's operations, in parts Android takes ([`rows::OPS_MAX`] each, never more than one contact): the
+/// first part makes or changes the raw contact (with Plenty's mark), and each later part is rebased onto it. Android's
+/// words when it refuses, for the log only.
+fn batch_in_parts(s: &dyn Stores, ops: &[Op]) -> Result<Vec<String>, String> {
+    let (first, rest) = ops.split_at(ops.len().min(rows::OPS_MAX));
+    let uris = s.batch_why(first)?;
+    if rest.is_empty() {
+        return Ok(uris);
+    }
+    let raw = uris.first().map(|u| last_id(u)).unwrap_or_default();
+    for part in rows::rebased(rest, &raw).chunks(rows::OPS_MAX) {
+        s.batch_why(part)?;
+    }
+    Ok(uris)
+}
+
+/// The names of the contacts Android wouldn't take in the last round (at most three), for the page's card.
+pub fn refused_names(k: &Kept) -> Vec<String> {
+    k.get(IDS_FILE, "refused_names")
+        .and_then(|v| serde_json::from_value(v).ok())
+        .unwrap_or_default()
 }
 
 /// Why Android refused the contacts that wait, in its own words (digits hidden), when it said.
@@ -2085,6 +2123,10 @@ mod tests {
         contacts_added: RefCell<usize>,
         /// Android refuses contacts (no permission to write them).
         no_contacts: bool,
+        /// Android refuses a batch longer than this (500 between yield points); 0 for no limit.
+        ops_max: usize,
+        /// The longest batch Android was given.
+        longest: RefCell<usize>,
         /// The phone adds calls and texts together (Plenty Core 0.34.6).
         bulk: bool,
         lines: RefCell<Vec<String>>,
@@ -2146,8 +2188,13 @@ mod tests {
             self.texts.borrow_mut().push(values.clone());
             Some(format!("content://sms/{}", self.texts.borrow().len()))
         }
-        fn batch(&self, _ops: &[Op]) -> Option<Vec<String>> {
+        fn batch(&self, ops: &[Op]) -> Option<Vec<String>> {
             if self.no_contacts {
+                return None;
+            }
+            let longest = (*self.longest.borrow()).max(ops.len());
+            *self.longest.borrow_mut() = longest;
+            if self.ops_max > 0 && ops.len() > self.ops_max {
                 return None;
             }
             *self.contacts_added.borrow_mut() += 1;
@@ -2314,6 +2361,73 @@ mod tests {
         assert_eq!(write_back_all(&mut k, &fake), 1);
         assert_eq!(fake.texts.borrow()[0]["thread_id"], 3);
         assert_eq!(Ids::load(&k).shared(records::MESSAGES, "sms1"), "sms55");
+    }
+
+    #[test]
+    fn big_contacts_and_many_go_in_parts_android_takes() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut k = Kept::load(dir.path());
+        let fake = Fake {
+            ops_max: 500,
+            ..Fake::default()
+        };
+        let st = k.store.as_ref().unwrap();
+        // one contact with hundreds of numbers, emails and addresses (Declan's 9a: over Android's 500)
+        let phones: Vec<Value> = (0..300)
+            .map(|i| json!({"number": format!("04915{i:05}"), "type": "mobile"}))
+            .collect();
+        let emails: Vec<Value> = (0..200)
+            .map(|i| json!({"address": format!("sam{i}@example.org"), "type": "home"}))
+            .collect();
+        let addresses: Vec<Value> = (0..60)
+            .map(|i| json!({"street": format!("{i} Example Street"), "city": "Exampleton"}))
+            .collect();
+        st.put(
+            records::CONTACTS,
+            "big-1",
+            json!({"name": {"given": "Sam", "family": "Testperson"}, "phones": phones, "emails": emails, "addresses": addresses}),
+            1,
+        )
+        .unwrap();
+        // and a 300-contact bring-in
+        for i in 0..300 {
+            st.put(
+                records::CONTACTS,
+                &format!("other-{i}"),
+                json!({"name": {"given": "Alex", "family": format!("Example{i}")}, "phones": [{"number": format!("04911{i:05}")}]}),
+                1,
+            )
+            .unwrap();
+        }
+        assert_eq!(write_back_all(&mut k, &fake), 301);
+        assert!(*fake.longest.borrow() <= rows::OPS_MAX);
+        assert!(refused_names(&k).is_empty());
+        assert_eq!(waiting(&k).contacts, 0);
+    }
+
+    #[test]
+    fn refused_contacts_are_named_never_androids_words() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut k = Kept::load(dir.path());
+        let fake = Fake {
+            no_contacts: true,
+            ..Fake::default()
+        };
+        k.store
+            .as_ref()
+            .unwrap()
+            .put(
+                records::CONTACTS,
+                "other-4",
+                json!({"name": {"given": "Jess", "family": "Lee"}, "phones": []}),
+                1,
+            )
+            .unwrap();
+        assert_eq!(write_back_all(&mut k, &fake), 0);
+        assert_eq!(refused_names(&k), ["Jess Lee"]);
+        // Android's words go to the log only
+        let lines = fake.lines.borrow();
+        assert!(lines.iter().any(|l| l.starts_with("sync: contacts refused")));
     }
 
     #[test]
@@ -3140,7 +3254,7 @@ mod tests {
         };
         let said = waiting_words_for(ten, "Plenty Talk", true).unwrap();
         assert!(!said.contains("Allow"), "{said}");
-        assert!(said.starts_with("10 contacts from Plenty Connect couldn't be added"));
+        assert!(said.starts_with("10 contacts from Plenty Connect couldn't be saved"));
         let asked = waiting_words_for(ten, "Plenty Talk", false).unwrap();
         assert!(asked.contains("Allow Plenty Talk"), "{asked}");
     }

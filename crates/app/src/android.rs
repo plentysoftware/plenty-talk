@@ -1606,9 +1606,8 @@ fn write_contacts(p: &ShellPhone) -> String {
     if after.contacts == 0 || added > 0 {
         talk_logic::pages::contacts_added(added)
     } else {
-        let why = talk_logic::sync::refused_why(&kept(p));
         if allowed(p)[0] {
-            talk_logic::pages::refused_words(after.contacts, why.as_deref())
+            talk_logic::pages::refused_words(after.contacts)
         } else {
             let app = flavour(p).name();
             talk_logic::sync::waiting_words_for(after, app, false).unwrap_or_default()
@@ -2283,7 +2282,7 @@ fn sync_page(p: &ShellPhone, id: &str) -> Option<plenty_ui::settings::Page> {
         // contacts that can't go into the phone's contacts: a card with the one thing to do, at the top (0.25.0),
         // in place of the status card's sentence. The permission is read now, each time the page is drawn.
         let waits = talk_logic::sync::waiting(&k);
-        let why = talk_logic::sync::refused_why(&k);
+        let names = talk_logic::sync::refused_names(&k);
         let contacts_card = if ADDING.load(std::sync::atomic::Ordering::SeqCst) {
             talk_logic::pages::adding_section(waits.contacts)
         } else {
@@ -2291,7 +2290,7 @@ fn sync_page(p: &ShellPhone, id: &str) -> Option<plenty_ui::settings::Page> {
                 waits.contacts,
                 flavour(p).name(),
                 allowed(p)[0],
-                why.as_deref(),
+                &names,
             )
         };
         if contacts_card.is_some() && waits.calls + waits.texts == 0 {
@@ -2329,15 +2328,8 @@ fn sync_page(p: &ShellPhone, id: &str) -> Option<plenty_ui::settings::Page> {
                 },
             );
         }
-        // every delete reaches the household (one sync, 0.25.0): only bringing back what an older version kept off
-        // this phone is left, where there's some
-        if connect.joined {
-            let kinds: Vec<&str> = connect.kinds.iter().map(|(c, _, _)| c.as_str()).collect();
-            if let Some(section) = talk_logic::pages::kept_off_section(&k, &kinds) {
-                let at = page.sections.len().saturating_sub(1);
-                page.sections.insert(at, section);
-            }
-        }
+        // no "Bring back" rows here (Declan, 28 Dec: one tap brought back every contact he'd deleted): bringing
+        // things back is only in the recycle bin, one at a time or chosen, asked first for more than one
         // joining is by the server's code (scan) or a join link pasted (the page says both)
         return Some(page);
     }
@@ -2431,24 +2423,6 @@ fn sync_action(
                 ));
                 // kept ones go up again now; either way the status is put right by a round
                 let _ = plenty_shell::sync_job::run_now(p, plenty_sync::round::Why::SyncNow);
-                done(String::new());
-            });
-        }
-        id if talk_logic::pages::bring_back_kind(id).is_some() => {
-            let kind = talk_logic::pages::bring_back_kind(id).unwrap_or_default();
-            std::thread::spawn(move || {
-                let n = {
-                    let mut k = kept(p);
-                    talk_logic::sync::bring_back(&mut k, kind)
-                };
-                p.log(&format!("sync: {kind}: {n} brought back"));
-                // written from the mirror now, or by the next round if the phone doesn't allow it yet
-                if let Ok(_one) = WRITING.lock() {
-                    let mut k = kept(p);
-                    let home = talk_sync(p).is_none_or(|a| a.home());
-                    talk_logic::sync::write_back_all_for(&mut k, &Hook(p), home);
-                    talk_logic::sync::wrote_with(&mut k, allowed(p), now());
-                }
                 done(String::new());
             });
         }

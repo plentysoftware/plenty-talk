@@ -452,7 +452,36 @@ pub fn data_rows(c: &Contact, groups: &BTreeMap<String, i64>) -> Vec<Map<String,
             out.push(data_values(mime::GROUP, &[("data1", json!(id))]));
         }
     }
-    out
+    // the same row twice is never wanted, and a contact doubled over many syncs could carry hundreds (0.25.1)
+    let mut once: Vec<Map<String, Value>> = Vec::with_capacity(out.len());
+    for v in out {
+        if !once.contains(&v) {
+            once.push(v);
+        }
+    }
+    once
+}
+
+/// The most operations Talk gives Android in one batch. Android takes at most 500 between yield points, and Plenty
+/// Core 0.34.9's batch sets none, so a contact with many rows is written in parts (0.25.1, Declan's 9a: "Too many
+/// content provider operations between yield points").
+pub const OPS_MAX: usize = 100;
+
+/// A contact's later parts, once its first part has made the raw contact `raw_id`: each row that pointed back at
+/// the batch's new raw contact gets its id instead.
+pub fn rebased(ops: &[Op], raw_id: &str) -> Vec<Op> {
+    let id = raw_id.parse::<i64>().unwrap_or(0);
+    ops.iter()
+        .map(|o| {
+            let mut o = o.clone();
+            let back = |(col, at): &(String, usize)| col == "raw_contact_id" && *at == 0;
+            if o.back.iter().any(back) {
+                o.back.retain(|x| !back(x));
+                o.values.insert("raw_contact_id".into(), json!(id));
+            }
+            o
+        })
+        .collect()
 }
 
 /// The batch that adds a new contact on this phone (no account: Android's own "this phone").
@@ -503,7 +532,8 @@ pub fn insert_ops_marked(
     shared: &str,
 ) -> Vec<Op> {
     let mut ops = insert_ops_in(c, groups, account);
-    ops.push(mark_op(None, shared));
+    // right after the raw contact, so a contact written in parts is found by its mark if a later part fails
+    ops.insert(1.min(ops.len()), mark_op(None, shared));
     ops
 }
 
@@ -1219,6 +1249,58 @@ mod tests {
     }
 
     use super::*;
+
+    /// A contact with every kind of row, many of them, and a photo.
+    fn big_contact(n: usize) -> Contact {
+        let labelled = |value: String| Labelled {
+            value,
+            kind: 2,
+            label: String::new(),
+        };
+        Contact {
+            given: "Sam".into(),
+            family: "Testperson".into(),
+            phones: (0..n).map(|i| labelled(format!("04915{i:05}"))).collect(),
+            emails: (0..n)
+                .map(|i| labelled(format!("sam{i}@example.org")))
+                .collect(),
+            addresses: (0..n / 2)
+                .map(|i| Address {
+                    street: format!("{i} Example Street"),
+                    city: "Exampleton".into(),
+                    ..Address::default()
+                })
+                .collect(),
+            photo: Some(vec![0xFF; 200_000]),
+            ..Contact::default()
+        }
+    }
+
+    #[test]
+    fn a_big_contact_is_written_in_parts_android_takes() {
+        let c = big_contact(250);
+        let ops = insert_ops_marked(&c, &BTreeMap::new(), ("", ""), "other-1");
+        assert!(ops.len() > 500, "{}", ops.len());
+        // the mark goes with the raw contact, in the first part
+        assert_eq!(ops[1].values["mimetype"], mime::MARK);
+        let parts: Vec<Vec<Op>> = ops
+            .get(OPS_MAX..)
+            .unwrap()
+            .chunks(OPS_MAX)
+            .map(|p| rebased(p, "40"))
+            .collect();
+        assert!(parts.iter().all(|p| p.len() <= OPS_MAX));
+        for op in parts.iter().flatten() {
+            assert!(op.back.is_empty());
+            assert_eq!(op.values["raw_contact_id"], 40);
+        }
+        // the same number twice is one row
+        let mut twice = big_contact(1);
+        twice.phones.push(twice.phones[0].clone());
+        let rows = data_rows(&twice, &BTreeMap::new());
+        let phones = rows.iter().filter(|r| r["mimetype"] == mime::PHONE).count();
+        assert_eq!(phones, 1);
+    }
 
     #[test]
     fn links_from_other_apps() {

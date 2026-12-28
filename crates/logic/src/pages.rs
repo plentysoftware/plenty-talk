@@ -1130,7 +1130,7 @@ pub fn waiting_section(
     waiting: usize,
     app: &str,
     allowed: bool,
-    why: Option<&str>,
+    names: &[String],
 ) -> Option<Section> {
     if waiting == 0 {
         return None;
@@ -1144,10 +1144,12 @@ pub fn waiting_section(
             crate::fill(key, &[&n])
         }
     };
-    // Android's own words (Plenty Core 0.34.9's `batch_why`), never a permission guess
-    let refused = match why {
-        Some(why) => crate::fill("talk_contacts_refused_said", &[why.trim_end_matches('.')]),
-        None => crate::fill("talk_contacts_refused_line", &[app]),
+    // plain words, never Android's own (0.25.1: Declan's 9a showed "OperationApplicationException…"); the
+    // contacts by name where they're known, and Android's words in the log only
+    let refused = match named(names, waiting) {
+        Some(who) if one => crate::fill("talk_contacts_refused_named_one", &[&who]),
+        Some(who) => crate::fill("talk_contacts_refused_named", &[&who]),
+        None => pick("talk_contacts_refused_line"),
     };
     let (title, line, button, id) = if allowed {
         (
@@ -1196,10 +1198,76 @@ pub fn adding_section(waiting: usize) -> Option<Section> {
     })
 }
 
-/// "Couldn't add 10 contacts: <Android's reason>. Try again", when Try again didn't bring them in.
-pub fn refused_words(n: usize, why: Option<&str>) -> String {
-    let why = why.unwrap_or("Android refused them").trim_end_matches('.');
-    crate::fill("talk_contacts_couldnt", &[&crate::bulk::count(n), why])
+/// "2 contacts couldn't be saved to this phone's contact list. They're safe in Plenty. Try again", when Try again
+/// didn't bring them in (never Android's own words, 0.25.1).
+pub fn refused_words(n: usize) -> String {
+    if n == 1 {
+        w("talk_contacts_couldnt_one")
+    } else {
+        crate::fill("talk_contacts_couldnt", &[&crate::bulk::count(n)])
+    }
+}
+
+/// Disconnect this app and Leave the server, asked first (Declan, 28 Dec 2026: no one-tap action in Settings that
+/// changes everything at once): the question, what happens, and the red button. `None` for every other row.
+pub fn sure_words(id: &str) -> Option<(String, String, String)> {
+    let all = match id {
+        "leave" => false,
+        "leave_all" => true,
+        _ => return None,
+    };
+    let server = ["Plenty Connect"];
+    let title = if all {
+        crate::fill("plenty_connect_leave_all_title", &server)
+    } else {
+        crate::fill("talk_leave_sure", &server)
+    };
+    let body = if all {
+        "plenty_connect_leave_all_confirm"
+    } else {
+        "plenty_connect_leave_confirm"
+    };
+    let button = if all {
+        "plenty_connect_leave_all"
+    } else {
+        "plenty_connect_leave"
+    };
+    Some((title, crate::fill(body, &server), w(button)))
+}
+
+/// Bringing back more than one thing from the recycle bin asks first (Declan, 28 Dec 2026): "Bring back 214
+/// contacts?", by what they all are.
+pub fn restore_sure(kinds: &[&str]) -> String {
+    use crate::bin::kind;
+    let n = crate::bulk::count(kinds.len());
+    let all = |k: &str| kinds.iter().all(|x| *x == k);
+    let key = if all(kind::CONTACT) {
+        "talk_restore_sure_contacts"
+    } else if all(kind::CALL) {
+        "talk_restore_sure_calls"
+    } else if all(kind::TEXT) {
+        "talk_restore_sure_texts"
+    } else {
+        "talk_restore_sure_things"
+    };
+    crate::fill(key, &[&n])
+}
+
+/// The refused contacts' names for the card: "Sam Lee", "Sam Lee and Jess Ng", "Sam Lee, Jess Ng and 3 more";
+/// `None` when none are known. `total`: how many were refused.
+fn named(names: &[String], total: usize) -> Option<String> {
+    let (last, first) = names.split_last()?;
+    let more = total.saturating_sub(names.len());
+    if more > 0 {
+        let all = names.join(", ");
+        let words = crate::fill("talk_contacts_names_more", &[&all, &more.to_string()]);
+        return Some(words);
+    }
+    if first.is_empty() {
+        return Some(last.clone());
+    }
+    let words = crate::fill("talk_contacts_names_two", &[&first.join(", "), last]);
+    Some(words)
 }
 
 /// "10 contacts added", once they're in.
@@ -1595,15 +1663,22 @@ mod tests {
 
     #[test]
     fn contacts_waiting_is_an_action_not_a_sentence() {
-        assert!(waiting_section(0, "Plenty Talk", false, None).is_none());
-        let ask = waiting_section(10, "Plenty Talk", false, None).unwrap();
+        assert!(waiting_section(0, "Plenty Talk", false, &[]).is_none());
+        let ask = waiting_section(10, "Plenty Talk", false, &[]).unwrap();
         assert_eq!(ask.label.as_deref(), Some("10 contacts can't be added yet"));
         assert!(matches!(&ask.rows[1], Row::Action { id, .. } if *id == CONTACTS_ALLOW));
-        let why = Some("IllegalArgumentException: no.");
-        let again = waiting_section(1, "Plenty Talk", true, why).unwrap();
-        assert_eq!(again.label.as_deref(), Some("1 contact couldn't be added"));
+        let again = waiting_section(1, "Plenty Talk", true, &[]).unwrap();
+        assert_eq!(
+            again.label.as_deref(),
+            Some("1 contact couldn't be saved to this phone's contact list")
+        );
         assert!(matches!(&again.rows[1], Row::Action { id, .. } if *id == CONTACTS_TRY_AGAIN));
-        assert!(matches!(&again.rows[0], Row::Note { text } if text.ends_with("no")));
+        assert!(matches!(&again.rows[0], Row::Note { text } if text == "It's safe in Plenty"));
+        let names = ["Sam Lee".to_string(), "Jess Ng".to_string()];
+        let two = waiting_section(2, "Plenty Talk", true, &names).unwrap();
+        assert!(matches!(&two.rows[0], Row::Note { text } if text == "Sam Lee and Jess Ng are safe in Plenty"));
+        let five = waiting_section(5, "Plenty Talk", true, &names).unwrap();
+        assert!(matches!(&five.rows[0], Row::Note { text } if text == "Sam Lee, Jess Ng and 3 more are safe in Plenty"));
         assert_eq!(contacts_added(10), "10 contacts added");
         assert!(adding_section(0).is_none());
         let adding = adding_section(6604).unwrap();
@@ -1614,8 +1689,18 @@ mod tests {
             Some("Adding 1 contact…")
         );
         assert_eq!(
-            refused_words(10, Some("SecurityException: denied.")),
-            "Couldn't add 10 contacts: SecurityException: denied. Try again"
+            refused_words(2),
+            "2 contacts couldn't be saved to this phone's contact list. They're safe in Plenty. Try again"
         );
+        assert!(!refused_words(1).contains("Exception"));
+        // what changes everything at once asks first
+        let (title, body, _) = sure_words("leave_all").unwrap();
+        assert_eq!(title, "Leave Plenty Connect?");
+        assert!(body.contains("Plenty Connect"));
+        assert!(sure_words("leave").is_some());
+        assert!(sure_words("sync_now").is_none());
+        let contacts = ["contact"; 214];
+        assert_eq!(restore_sure(&contacts), "Bring back 214 contacts?");
+        assert_eq!(restore_sure(&["call", "text"]), "Bring back 2 things?");
     }
 }

@@ -104,6 +104,11 @@ fn confirmed(w: &TalkWindow, p: &dyn AppPhone, s: &mut Ui, then: &str) {
             let then = c.trim_start_matches("action:").to_string();
             shared_action(w, p, s, &then);
         }
+        c if c.starts_with("sync:") => {
+            if let Some((row, id)) = c.trim_start_matches("sync:").split_once(':') {
+                let _ = p.shared_action(id, row.parse().unwrap_or(0), settings_done());
+            }
+        }
         "clear_calls" => {
             crate::lists::clear_calls(w, p, s);
             crate::show_settings(w, s);
@@ -740,16 +745,9 @@ pub(crate) fn open_bin(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui) {
     show_bin(win, phone, u);
 }
 
-/// A Settings row that opens one of the apps' screens or files.
-pub(crate) fn settings_action(
-    win: &TalkWindow,
-    phone: &dyn AppPhone,
-    u: &mut Ui,
-    id: &str,
-    row: usize,
-) {
-    // the shared sync, backup and data rows: done on the phone, the words shown when it's finished
-    let done: Box<dyn FnOnce(String) + Send> = Box::new(|said| {
+/// When a shared sync, backup or data row is done on the phone: the words it says, and Settings drawn again.
+fn settings_done() -> Box<dyn FnOnce(String) + Send> {
+    Box::new(|said| {
         let _ = slint::invoke_from_event_loop(move || {
             with_app(|w, _p, s| {
                 if crate::shared_rows::brought_in(w, &said) {
@@ -764,7 +762,19 @@ pub(crate) fn settings_action(
                 }
             });
         });
-    });
+    })
+}
+
+/// A Settings row that opens one of the apps' screens or files.
+pub(crate) fn settings_action(
+    win: &TalkWindow,
+    phone: &dyn AppPhone,
+    u: &mut Ui,
+    id: &str,
+    row: usize,
+) {
+    // the shared sync, backup and data rows: done on the phone, the words shown when it's finished
+    let done = settings_done();
     // Settings › Plenty Connect's Join Plenty Connect: Plenty Core's one join flow
     if id == plenty_ui::join_start::JOIN_ID {
         crate::open_join(win, phone, u);
@@ -782,6 +792,12 @@ pub(crate) fn settings_action(
         return;
     }
     if crate::people::settings_action(win, phone, u, id) {
+        return;
+    }
+    // Disconnect this app and Leave the server: asked first (Declan, 28 Dec: no one-tap action in Settings that
+    // changes everything at once)
+    if let Some((title, body, button)) = talk_logic::pages::sure_words(id) {
+        ask_confirm(win, format!("sync:{row}:{id}"), &title, &body, &button);
         return;
     }
     if phone.shared_action(id, row, done) {
@@ -1934,7 +1950,32 @@ pub(crate) fn wire(win: &TalkWindow, phone: Rc<dyn AppPhone>, u: Shared) {
     }));
     win.on_bin_restore_chosen(with!(|w, p, s| {
         let ids = bin_chosen(&s);
-        crate::bulk::bin_job(&w, p, &mut s, ids, true);
+        // more than one asks first (Declan, 28 Dec: "Bring back 214 contacts?")
+        if ids.len() < 2 {
+            crate::bulk::bin_job(&w, p, &mut s, ids, true);
+            return;
+        }
+        let kinds: Vec<&str> = s
+            .more
+            .bin
+            .iter()
+            .filter(|e| ids.contains(&e.id))
+            .map(|e| e.kind.as_str())
+            .collect();
+        let title = talk_logic::pages::restore_sure(&kinds);
+        crate::open_confirm(
+            &w,
+            &title,
+            &tw("talk_restore_sure_body"),
+            &tw("talk_restore_sure_yes"),
+            plenty_ui::words::word("cancel"),
+            false,
+            move |sure| {
+                if sure {
+                    with_app(|w, p, s| crate::bulk::bin_job(w, p, s, ids, true));
+                }
+            },
+        );
     }));
     win.on_bin_delete_chosen(with!(|w, p, s| {
         ask_bin_delete(&w, bin_chosen(&s));
