@@ -14,6 +14,9 @@ pub const CONTACTS_AUTHORITY: &str = "com.android.contacts";
 pub const DATA: &str = "content://com.android.contacts/data";
 /// Raw contacts.
 pub const RAW: &str = "content://com.android.contacts/raw_contacts";
+/// [`RAW`] as a sync adapter: a delete takes the row away for good instead of marking it deleted (0.25.1).
+pub const RAW_AS_SYNC: &str =
+    "content://com.android.contacts/raw_contacts?caller_is_syncadapter=true";
 /// Contact groups.
 pub const GROUPS: &str = "content://com.android.contacts/groups";
 /// Contacts.

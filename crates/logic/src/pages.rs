@@ -1676,9 +1676,13 @@ mod tests {
         assert!(matches!(&again.rows[0], Row::Note { text } if text == "It's safe in Plenty"));
         let names = ["Sam Lee".to_string(), "Jess Ng".to_string()];
         let two = waiting_section(2, "Plenty Talk", true, &names).unwrap();
-        assert!(matches!(&two.rows[0], Row::Note { text } if text == "Sam Lee and Jess Ng are safe in Plenty"));
+        assert!(
+            matches!(&two.rows[0], Row::Note { text } if text == "Sam Lee and Jess Ng are safe in Plenty")
+        );
         let five = waiting_section(5, "Plenty Talk", true, &names).unwrap();
-        assert!(matches!(&five.rows[0], Row::Note { text } if text == "Sam Lee, Jess Ng and 3 more are safe in Plenty"));
+        assert!(
+            matches!(&five.rows[0], Row::Note { text } if text == "Sam Lee, Jess Ng and 3 more are safe in Plenty")
+        );
         assert_eq!(contacts_added(10), "10 contacts added");
         assert!(adding_section(0).is_none());
         let adding = adding_section(6604).unwrap();

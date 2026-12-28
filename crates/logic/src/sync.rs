@@ -822,10 +822,36 @@ fn cell(r: &Row, key: &str) -> Option<String> {
 
 /// Where Plenty's mark for this record is in Android's contacts now ([`rows::mime::MARK`], 0.25.0): its raw
 /// contact and the contact that raw contact is part of.
+///
+/// 0.25.1 (Declan's 9a): a raw contact Android has as deleted (all contacts deleted in another app, waiting for the
+/// sync adapter to take them away) is never written to: it's taken away for good, as the sync adapter, and the
+/// contact is made fresh, so it's neither lost nor made twice.
 fn find_marked(s: &dyn Stores, shared: &str) -> Option<(String, String)> {
     let rows = s.query(&rows::marked_query(shared))?;
-    rows.iter()
-        .find_map(|r| Some((cell(r, "raw_contact_id")?, cell(r, "contact_id")?)))
+    let mut found = None;
+    for r in &rows {
+        let (Some(raw), Some(cid)) = (cell(r, "raw_contact_id"), cell(r, "contact_id")) else {
+            continue;
+        };
+        if raw_is_live(s, &raw) {
+            found = found.or(Some((raw, cid)));
+        } else {
+            let gone = s.delete(rows::RAW_AS_SYNC, "_id = ? AND deleted = 1", &[raw.as_str()]);
+            s.log(&format!("sync: deleted raw contact {raw} taken away: {gone}"));
+        }
+    }
+    found
+}
+
+/// Whether Android still has a raw contact, not deleted.
+fn raw_is_live(s: &dyn Stores, raw: &str) -> bool {
+    s.query(
+        &Query::new(rows::RAW)
+            .columns(&["_id"])
+            .filter("_id = ? AND deleted = 0", &[raw])
+            .max(1),
+    )
+    .is_some_and(|r| !r.is_empty())
 }
 
 /// 0.25.0 (Declan's doubles): a contact linked to a contact id Android no longer has (it joined, split or synced it
@@ -2127,6 +2153,10 @@ mod tests {
         ops_max: usize,
         /// The longest batch Android was given.
         longest: RefCell<usize>,
+        /// Plenty's mark is on raw contact 40, which Android has as deleted (deleted in another app).
+        dead_mark: bool,
+        /// What was deleted, by address.
+        deleted: RefCell<Vec<String>>,
         /// The phone adds calls and texts together (Plenty Core 0.34.6).
         bulk: bool,
         lines: RefCell<Vec<String>>,
@@ -2137,6 +2167,17 @@ mod tests {
             5000
         }
         fn query(&self, q: &Query) -> Option<Vec<Row>> {
+            let filter = q.filter.clone().unwrap_or_default();
+            let mark = q.args.iter().any(|a| a == rows::mime::MARK);
+            if self.dead_mark && q.uri == rows::DATA && mark {
+                let mut r = Map::new();
+                r.insert("raw_contact_id".into(), json!(40));
+                r.insert("contact_id".into(), json!(4));
+                return Some(vec![r]);
+            }
+            if self.dead_mark && q.uri == rows::RAW && filter.contains("deleted = 0") {
+                return Some(Vec::new());
+            }
             if q.uri == plenty_shell::texting::address::SMS {
                 return Some(
                     self.texts
@@ -2200,7 +2241,8 @@ mod tests {
             *self.contacts_added.borrow_mut() += 1;
             Some(vec![format!("{}/40", rows::RAW)])
         }
-        fn delete(&self, _uri: &str, _f: &str, _a: &[&str]) -> bool {
+        fn delete(&self, uri: &str, _f: &str, _a: &[&str]) -> bool {
+            self.deleted.borrow_mut().push(uri.to_string());
             false
         }
         fn thread_for(&self, _n: &str) -> Option<i64> {
@@ -2406,6 +2448,32 @@ mod tests {
     }
 
     #[test]
+    fn a_contact_deleted_behind_talks_back_is_made_fresh_once() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut k = Kept::load(dir.path());
+        // Declan's 9a: every contact deleted in another app, its raw contact waiting to be taken away
+        let fake = Fake {
+            dead_mark: true,
+            ..Fake::default()
+        };
+        k.store
+            .as_ref()
+            .unwrap()
+            .put(
+                records::CONTACTS,
+                "other-4",
+                json!({"name": {"given": "Jess", "family": "Lee"}, "phones": []}),
+                1,
+            )
+            .unwrap();
+        assert_eq!(write_back_all(&mut k, &fake), 1);
+        // the deleted raw contact is taken away for good, and the contact made once, fresh
+        assert_eq!(fake.deleted.borrow().as_slice(), [rows::RAW_AS_SYNC]);
+        assert_eq!(*fake.contacts_added.borrow(), 1);
+        assert!(refused_names(&k).is_empty());
+    }
+
+    #[test]
     fn refused_contacts_are_named_never_androids_words() {
         let dir = tempfile::tempdir().unwrap();
         let mut k = Kept::load(dir.path());
@@ -2427,7 +2495,9 @@ mod tests {
         assert_eq!(refused_names(&k), ["Jess Lee"]);
         // Android's words go to the log only
         let lines = fake.lines.borrow();
-        assert!(lines.iter().any(|l| l.starts_with("sync: contacts refused")));
+        assert!(lines
+            .iter()
+            .any(|l| l.starts_with("sync: contacts refused")));
     }
 
     #[test]
