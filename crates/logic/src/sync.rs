@@ -1330,15 +1330,19 @@ const NAMES_KEPT: usize = 3;
 /// One contact's operations, in parts Android takes ([`rows::OPS_MAX`] each, never more than one contact): the
 /// first part makes or changes the raw contact (with Plenty's mark), and each later part is rebased onto it. Android's
 /// words when it refuses, for the log only.
+///
+/// A part that fails says, for the log only, how big the contact was and which part it was (counts, never a name).
 fn batch_in_parts(s: &dyn Stores, ops: &[Op]) -> Result<Vec<String>, String> {
+    let parts = ops.len().div_ceil(rows::OPS_MAX).max(1);
+    let why = |n: usize, e: String| format!("{e} (part {n} of {parts}, {} changes)", ops.len());
     let (first, rest) = ops.split_at(ops.len().min(rows::OPS_MAX));
-    let uris = s.batch_why(first)?;
+    let uris = s.batch_why(first).map_err(|e| why(1, e))?;
     if rest.is_empty() {
         return Ok(uris);
     }
     let raw = uris.first().map(|u| last_id(u)).unwrap_or_default();
-    for part in rows::rebased(rest, &raw).chunks(rows::OPS_MAX) {
-        s.batch_why(part)?;
+    for (i, part) in rows::rebased(rest, &raw).chunks(rows::OPS_MAX).enumerate() {
+        s.batch_why(part).map_err(|e| why(i + 2, e))?;
     }
     Ok(uris)
 }
