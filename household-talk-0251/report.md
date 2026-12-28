@@ -2,7 +2,10 @@
 
 ## Problems
 
-None.
+- shard 8 of 12 didn't finish (no exit.txt: its job was stopped or its emulator never started)
+- Settings › Backups: walked by no shard (the shards saw different Settings rows)
+- Settings › Calls and dialpad: walked by no shard (the shards saw different Settings rows)
+- Settings › Texts: walked by no shard (the shards saw different Settings rows)
 
 # Shard 1 of 12
 ## normal
@@ -293,8 +296,8 @@ None.
   - Notification settings: opened another app or Android's own screen
 - `021.png` normal: Settings › Format
   - Format: opened Format
-- `022.png` normal: Settings › Format › Date format, Region default: 27/12/2026 (a list of 9)
-  - Date format, Region default: 27/12/2026: opened a list of 9 choices
+- `022.png` normal: Settings › Format › Date format, Region default: 28/12/2026 (a list of 9)
+  - Date format, Region default: 28/12/2026: opened a list of 9 choices
 - `023.png` normal: Settings › Format › Time format, Region default: 12-hour (over the page)
   - Time format, Region default: 12-hour: opened a dialog
   - Back from Blocked numbers: Blocked numbers › Blocking and scams › Settings › Calls, then out of the app
@@ -337,124 +340,6 @@ None.
 ### normal: choices already chosen, tapped again (1)
 
 - normal: Settings › Recycle bin › Use the recycle bin
-
-# Shard 8 of 12
-## normal
-
-- `001.png` normal: joining
-- `002.png` normal: first open 1
-- `003.png` normal: first open 2
-- `004.png` normal: first open 3
-- `005.png` normal: main screen
-- `006.png` normal: the Messages tab
-  - Messages tab: pictured
-- `007.png` normal: the Contacts tab
-  - Contacts tab: pictured
-- `008.png` normal: Settings
-  - (shard 8 of 12: walks Backups, Calls and dialpad, Texts of Settings' 22 rows)
-- `009.png` normal: Settings › Backups
-  - Backups: opened Backups
-  - Backup folder, Not chosen: opened another app or Android's own screen
-- `010.png` normal: Settings › Backups › How often, Off (over the page)
-  - How often, Off: opened a dialog
-- `011.png` normal: Settings › Backups › Keep, The newest 7 (a list of 9)
-  - Keep, The newest 7: opened a list of 9 choices
-- `012.png` normal: Settings › Backups › Password for backups (over the page)
-  - Password for backups: opened a dialog
-  - Back up now, Never: opened another app or Android's own screen
-- `013.png` normal: Settings › Calls and dialpad
-  - Calls and dialpad: opened Calls and dialpad
-- `014.png` normal: Settings › Calls and dialpad › Show "Needs you" (switched)
-  - Show "Needs you": switched, then back
-- `015.png` normal: Settings › Calls and dialpad › Group calls from the same person (switched)
-  - Group calls from the same person: switched, then back
-- `016.png` normal: Settings › Calls and dialpad › Ask before calling (switched)
-  - Ask before calling: switched, then back
-- `017.png` normal: Settings › Calls and dialpad › Turn the screen off at your ear (switched)
-  - Turn the screen off at your ear: switched, then back
-- `018.png` normal: Settings › Calls and dialpad › Tap to answer (switched)
-  - Tap to answer: switched, then back
-- `019.png` normal: Settings › Calls and dialpad › Incoming calls full screen (switched)
-  - Incoming calls full screen: switched, then back
-- `020.png` normal: Settings › Calls and dialpad › Speed dial
-  - Speed dial: opened Speed dial
-- `021.png` normal: Settings › Calls and dialpad › Speed dial › Set (over the page)
-  - Set: changed the page
-- `022.png` normal: Settings › Calls and dialpad › Speed dial › 2, Not set
-  - 2, Not set: opened Speed dial 2
-- `023.png` normal: Settings › Calls and dialpad › Speed dial › 3, Not set
-  - 3, Not set: opened Speed dial 3
-- `024.png` normal: Settings › Calls and dialpad › Speed dial › 4, Not set
-  - 4, Not set: opened Speed dial 4
-- `025.png` normal: Settings › Calls and dialpad › Speed dial › 5, Not set
-  - 5, Not set: opened Speed dial 5
-- `026.png` normal: Settings › Calls and dialpad › Speed dial › 6, Not set
-  - 6, Not set: opened Speed dial 6
-- `027.png` normal: Settings › Calls and dialpad › Speed dial › 7, Not set
-  - 7, Not set: opened Speed dial 7
-- `028.png` normal: Settings › Calls and dialpad › Speed dial › 8, Not set
-  - 8, Not set: opened Speed dial 8
-- `029.png` normal: Settings › Calls and dialpad › Speed dial › 9, Not set
-  - 9, Not set: opened Speed dial 9
-- `030.png` normal: Settings › Calls and dialpad › Open the dialpad when the app opens (switched)
-  - Open the dialpad when the app opens: switched, then back
-- `031.png` normal: Settings › Calls and dialpad › Hide dialpad numbers (switched)
-  - Hide dialpad numbers: switched, then back
-- `032.png` normal: Settings › Calls and dialpad › Vibrate on key press (switched)
-  - Vibrate on key press: switched, then back
-- `033.png` normal: Settings › Calls and dialpad › Key tones (switched)
-  - Key tones: switched, then back
-- `034.png` normal: Settings › Texts
-  - Texts: opened Texts
-- `035.png` normal: Settings › Texts › Show character count (switched)
-  - Show character count: switched, then back
-- `036.png` normal: Settings › Texts › Use simple characters (switched)
-  - Use simple characters: switched, then back
-- `037.png` normal: Settings › Texts › Enter key sends (switched)
-  - Enter key sends: switched, then back
-- `038.png` normal: Settings › Texts › Delivery reports (switched)
-  - Delivery reports: switched, then back
-- `039.png` normal: Settings › Texts › Send long texts as picture messages (switched)
-  - Send long texts as picture messages: switched, then back
-- `040.png` normal: Settings › Texts › Send group texts as picture messages (switched)
-  - Send group texts as picture messages: switched, then back
-- `041.png` normal: Settings › Texts › As big as my carrier allows (switched)
-  - As big as my carrier allows: switched, then back
-- `042.png` normal: Settings › Texts › Message preview, First line (over the page)
-  - Message preview, First line: opened a dialog
-- `043.png` normal: Settings › Texts › Order of conversations, Unread first (over the page)
-  - Order of conversations, Unread first: opened a dialog
-- `044.png` normal: Settings › Texts › On the lock screen, Everything (as the phone's own setting allows) (over the page)
-  - On the lock screen, Everything (as the phone's own setting allows): opened a dialog
-- `045.png` normal: Settings › Texts › Copy button for codes (switched)
-  - Copy button for codes: switched, then back
-- `046.png` normal: Settings › Texts › Tidy away codes after a day (switched)
-  - Tidy away codes after a day: switched, then back
-- `047.png` normal: Settings › Texts › Offer quick replies (switched)
-  - Offer quick replies: switched, then back
-- `048.png` normal: Settings › Texts › Quick replies
-  - Quick replies: opened Quick replies
-- `049.png` normal: Settings › Texts › Quick replies › Add (over the page)
-  - Add: changed the page
-- `050.png` normal: Settings › Texts › Quick replies › On my way, (over the page)
-  - On my way,: changed the page
-- `051.png` normal: Settings › Texts › Quick replies › Running late, be there soon, (over the page)
-  - Running late, be there soon,: changed the page
-- `052.png` normal: Settings › Texts › Quick replies › Move down (over the page)
-  - Move down: changed the page
-- `053.png` normal: Settings › Texts › Quick replies › Move up (over the page)
-  - Move up: changed the page
-- `054.png` normal: Settings › Texts › Quick replies › Sounds good, (over the page)
-  - Sounds good,: opened a dialog
-- `055.png` normal: Settings › Texts › Quick replies › Thanks!, (over the page)
-  - Thanks!,: changed the page
-- `056.png` normal: Settings › Texts › Archived conversations
-  - Archived conversations: opened Archived conversations
-- `057.png` normal: Settings › Texts › Keep chats archived (switched)
-  - Keep chats archived: switched, then back
-- `058.png` normal: Settings › Texts › Use the recycle bin (switched)
-  - Use the recycle bin: switched, then back
-  - Back from Speed dial: Speed dial › Calls and dialpad › Settings › Calls, then out of the app
 
 # Shard 9 of 12
 ## normal
@@ -532,12 +417,12 @@ None.
 - Plenty Connect: shard 3
 - Other ways to sync: shard 3
 - Your data: shard 2
-- Backups: shard 8
+- Backups: shard none
 - Recycle bin: shard 7
 - Tabs: shard 7
-- Calls and dialpad: shard 8
+- Calls and dialpad: shard none
 - Voicemail: shard 7
-- Texts: shard 8
+- Texts: shard none
 - Contact list: shard 5
 - Blocking and scams: shard 6
 - Accounts: shard 3
@@ -552,9 +437,9 @@ None.
 - About: shard 4
 - Plenty Software: shard 2
 
-Every page walked (36): rows seen, walked, left on purpose:
+Every page walked (30): rows seen, walked, left on purpose:
 
-- normal: Settings: 24 seen, 22 walked, 2 left
+- normal: Settings: 21 seen, 19 walked, 2 left
 - normal: Settings › Language and region: 12 seen, 2 walked, 10 left
 - normal: Settings › Your data: 6 seen, 4 walked, 2 left
 - normal: Settings › Your data › Transfer between devices: 6 seen, 4 walked, 2 left
@@ -583,12 +468,6 @@ Every page walked (36): rows seen, walked, left on purpose:
 - normal: Settings › Tabs: 5 seen, 4 walked, 1 left
 - normal: Settings › Voicemail: 3 seen, 1 walked, 2 left
 - normal: Settings › Voicemail › Voicemail messages: 1 seen, 0 walked, 1 left
-- normal: Settings › Backups: 15 seen, 5 walked, 10 left
-- normal: Settings › Calls and dialpad: 14 seen, 11 walked, 3 left
-- normal: Settings › Calls and dialpad › Speed dial: 10 seen, 9 walked, 1 left
-- normal: Settings › Texts: 18 seen, 17 walked, 1 left
-- normal: Settings › Texts › Quick replies: 10 seen, 7 walked, 3 left
-- normal: Settings › Texts › Archived conversations: 1 seen, 0 walked, 1 left
 - normal: Settings › Permissions: 8 seen, 6 walked, 2 left
 
 # After a reinstall, joined again
@@ -596,7 +475,26 @@ Every page walked (36): rows seen, walked, left on purpose:
 
 ## Problems
 
-None.
+- shard 3 of 12 didn't finish (no exit.txt: its job was stopped or its emulator never started)
+- shard 4 of 12 didn't finish (no exit.txt: its job was stopped or its emulator never started)
+- shard 5 of 12 didn't finish (no exit.txt: its job was stopped or its emulator never started)
+- shard 6 of 12 didn't finish (no exit.txt: its job was stopped or its emulator never started)
+- shard 8 of 12 didn't finish (no exit.txt: its job was stopped or its emulator never started)
+- Settings › Plenty Connect: walked by no shard (the shards saw different Settings rows)
+- Settings › Other ways to sync: walked by no shard (the shards saw different Settings rows)
+- Settings › Backups: walked by no shard (the shards saw different Settings rows)
+- Settings › Calls and dialpad: walked by no shard (the shards saw different Settings rows)
+- Settings › Texts: walked by no shard (the shards saw different Settings rows)
+- Settings › Contact list: walked by no shard (the shards saw different Settings rows)
+- Settings › Blocking and scams: walked by no shard (the shards saw different Settings rows)
+- Settings › Accounts: walked by no shard (the shards saw different Settings rows)
+- Settings › Notifications: walked by no shard (the shards saw different Settings rows)
+- Settings › Make it yours: walked by no shard (the shards saw different Settings rows)
+- Settings › Accessibility: walked by no shard (the shards saw different Settings rows)
+- Settings › Format: walked by no shard (the shards saw different Settings rows)
+- Settings › Privacy and security: walked by no shard (the shards saw different Settings rows)
+- Settings › Help: walked by no shard (the shards saw different Settings rows)
+- Settings › About: walked by no shard (the shards saw different Settings rows)
 
 # Shard 1 of 12
 ## normal
@@ -651,248 +549,6 @@ None.
   - Plenty Software: opened another app or Android's own screen
   - Back from Move your data: Move your data › Your data › Settings › Calls, then out of the app
 
-# Shard 3 of 12
-## normal
-
-- `001.png` normal: joining
-- `002.png` normal: first open 1
-- `003.png` normal: first open 2
-- `004.png` normal: first open 3
-- `005.png` normal: main screen
-- `006.png` normal: the Messages tab
-  - Messages tab: pictured
-- `007.png` normal: the Contacts tab
-  - Contacts tab: pictured
-- `008.png` normal: Settings
-  - (shard 3 of 12: walks Plenty Connect, Other ways to sync, Accounts of Settings' 22 rows)
-- `009.png` normal: Settings › Plenty Connect
-  - Plenty Connect: opened Plenty Connect
-- `010.png` normal: Settings › Plenty Connect › Sync now (over the page)
-  - Sync now: changed the page
-- `011.png` normal: Settings › Plenty Connect › Sync in the background, Every 15 minutes (over the page)
-  - Sync in the background, Every 15 minutes: opened a dialog
-- `012.png` normal: Settings › Plenty Connect › Everything this phone sends to the server and gets back is encrypted with the server's own key, which came in the QR code. Each request is also signed with this phone's key, so no one else can pretend to be it. (over the page)
-  - Everything this phone sends to the server and gets back is encrypted with the server's own key, which came in the QR code. Each request is also signed with this phone's key, so no one else can pretend to be it.: changed the page
-- `013.png` normal: Settings › Plenty Connect › Contacts (switched)
-  - Contacts: switched, then back
-- `014.png` normal: Settings › Plenty Connect › Texts (switched)
-  - Texts: switched, then back
-- `015.png` normal: Settings › Other ways to sync
-  - Other ways to sync: opened Other ways to sync
-- `016.png` normal: Settings › Other ways to sync › Sync with another device, Off
-  - Sync with another device, Off: opened Sync with another device
-- `017.png` normal: Settings › Other ways to sync › Sync with another device, Off › Pair a device
-  - Pair a device: opened Pair a device
-- `018.png` normal: Settings › Other ways to sync › Sync through a folder, Off
-  - Sync through a folder, Off: opened Sync through a folder
-  - Choose folder, None: opened another app or Android's own screen
-- `019.png` normal: Settings › Other ways to sync › Sync through a folder, Off › Lock the sync files, With the backup password (over the page)
-  - Lock the sync files, With the backup password: opened a dialog
-- `020.png` normal: Settings › Accounts
-  - Accounts: opened Accounts
-- `021.png` normal: Settings › Accounts › This phone, 0 shown (over the page)
-  - This phone, 0 shown: changed the page
-- `022.png` normal: Settings › Accounts › This phone, Hidden (over the page)
-  - This phone, Hidden: changed the page
-- `023.png` normal: Settings › Accounts › New contacts go to, This phone (over the page)
-  - New contacts go to, This phone: opened a dialog
-  - Back from Sync with another device: Sync with another device › Other ways to sync › Settings › Calls, then out of the app
-
-# Shard 4 of 12
-## normal
-
-- `001.png` normal: joining
-- `002.png` normal: first open 1
-- `003.png` normal: first open 2
-- `004.png` normal: first open 3
-- `005.png` normal: main screen
-- `006.png` normal: the Messages tab
-  - Messages tab: pictured
-- `007.png` normal: the Contacts tab
-  - Contacts tab: pictured
-- `008.png` normal: Settings
-  - (shard 4 of 12: walks Accessibility, Help, About of Settings' 22 rows)
-- `009.png` normal: Settings › Accessibility
-  - Accessibility: opened Accessibility
-- `010.png` normal: Settings › Accessibility › Text size, Normal (over the page)
-  - Text size, Normal: opened a dialog
-- `011.png` normal: Settings › Accessibility › Bold text. Heavier letters everywhere, easier to read. (switched)
-  - Bold text. Heavier letters everywhere, easier to read.: switched, then back
-- `012.png` normal: Settings › Accessibility › Bold text (switched)
-  - Bold text: switched, then back
-- `013.png` normal: Settings › Accessibility › High contrast (switched)
-  - High contrast: switched, then back
-- `014.png` normal: Settings › Accessibility › Easier reading spacing. More space between letters and lines. Can help with dyslexia. (switched)
-  - Easier reading spacing. More space between letters and lines. Can help with dyslexia.: switched, then back
-- `015.png` normal: Settings › Accessibility › Easier reading spacing (switched)
-  - Easier reading spacing: switched, then back
-- `016.png` normal: Settings › Accessibility › Show ticks on switches (switched)
-  - Show ticks on switches: switched, then back
-- `017.png` normal: Settings › Accessibility › Bigger buttons. Every button, tab and row at least finger-sized. (switched)
-  - Bigger buttons. Every button, tab and row at least finger-sized.: switched, then back
-- `018.png` normal: Settings › Accessibility › Bigger buttons (switched)
-  - Bigger buttons: switched, then back
-- `019.png` normal: Settings › Accessibility › No swiping. Nothing happens by swiping; use the buttons instead. (switched)
-  - No swiping. Nothing happens by swiping; use the buttons instead.: switched, then back
-- `020.png` normal: Settings › Accessibility › No swiping (switched)
-  - No swiping: switched, then back
-- `021.png` normal: Settings › Accessibility › Less motion (switched)
-  - Less motion: switched, then back
-- `022.png` normal: Settings › Accessibility › Messages stay longer. Short messages at the bottom of the screen stay longer. (switched)
-  - Messages stay longer. Short messages at the bottom of the screen stay longer.: switched, then back
-- `023.png` normal: Settings › Accessibility › Messages stay longer (switched)
-  - Messages stay longer: switched, then back
-  - Phone's accessibility settings: opened another app or Android's own screen
-- `024.png` normal: Settings › Help
-  - Help: opened Help
-- `025.png` normal: Settings › Help › How do I make Talk my phone and texting app? (over the page)
-  - How do I make Talk my phone and texting app?: changed the page
-- `026.png` normal: Settings › Help › Where are my calls, texts and contacts? (over the page)
-  - Where are my calls, texts and contacts?: changed the page
-- `027.png` normal: Settings › Help › How does the scam check work? (over the page)
-  - How does the scam check work?: changed the page
-- `028.png` normal: Settings › Help › Why can't I play my voicemail here? (over the page)
-  - Why can't I play my voicemail here?: changed the page
-  - More help on the web: opened another app or Android's own screen
-- `029.png` normal: Settings › Help › Is it really free? What's the catch? (over the page)
-  - Is it really free? What's the catch?: changed the page
-- `030.png` normal: Settings › Help › Do I need a server or an account? (over the page)
-  - Do I need a server or an account?: changed the page
-- `031.png` normal: Settings › Help › How do I keep my things safe? (over the page)
-  - How do I keep my things safe?: changed the page
-- `032.png` normal: Settings › Help › How do I get updates? (over the page)
-  - How do I get updates?: changed the page
-- `033.png` normal: Settings › About
-  - About: opened About
-- `034.png` normal: Settings › About › App version, 0.25.0 (over the page)
-  - App version, 0.25.0: changed the page
-- `035.png` normal: Settings › About › Core version, 0.34.9 (over the page)
-  - Core version, 0.34.9: changed the page
-  - Made by, Plenty Software: opened another app or Android's own screen
-  - What's new: opened another app or Android's own screen
-  - Privacy: opened another app or Android's own screen
-  - Back from Accessibility: Accessibility › Settings › Calls, then out of the app
-
-# Shard 5 of 12
-## normal
-
-- `001.png` normal: joining
-- `002.png` normal: first open 1
-- `003.png` normal: first open 2
-- `004.png` normal: first open 3
-- `005.png` normal: main screen
-- `006.png` normal: the Messages tab
-  - Messages tab: pictured
-- `007.png` normal: the Contacts tab
-  - Contacts tab: pictured
-- `008.png` normal: Settings
-  - (shard 5 of 12: walks Contact list, Make it yours, Privacy and security of Settings' 22 rows)
-- `009.png` normal: Settings › Contact list
-  - Contact list: opened Contact list
-- `010.png` normal: Settings › Contact list › Tapping a contact, Opens their page (over the page)
-  - Tapping a contact, Opens their page: opened a dialog
-- `011.png` normal: Settings › Contact list › Use nickname first (switched)
-  - Use nickname first: switched, then back
-- `012.png` normal: Settings › Contact list › Name to show, First name (over the page)
-  - Name to show, First name: opened a dialog
-  - Import contacts from a file: opened another app or Android's own screen
-- `013.png` normal: Settings › Contact list › Merge duplicate contacts (switched)
-  - Merge duplicate contacts: switched, then back
-- `014.png` normal: Settings › Contact list › Show private contacts (switched)
-  - Show private contacts: switched, then back
-- `015.png` normal: Settings › Contact list › Start names with surname (switched)
-  - Start names with surname: switched, then back
-- `016.png` normal: Settings › Contact list › Format phone numbers (switched)
-  - Format phone numbers: switched, then back
-- `017.png` normal: Settings › Contact list › Only contacts with numbers (switched)
-  - Only contacts with numbers: switched, then back
-- `018.png` normal: Settings › Contact list › Show contact photos (switched)
-  - Show contact photos: switched, then back
-- `019.png` normal: Settings › Contact list › Show numbers in the list (switched)
-  - Show numbers in the list: switched, then back
-- `020.png` normal: Settings › Contact list › Emergency contacts
-  - Emergency contacts: opened Emergency contacts
-  - Emergency information on your phone: opened another app or Android's own screen
-- `021.png` normal: Settings › Contact list › People to check in on
-  - People to check in on: opened People to check in on
-- `022.png` normal: Settings › Contact list › Birthdays in Plenty Calendar (over the page)
-  - Birthdays in Plenty Calendar: opened a dialog
-- `023.png` normal: Settings › Contact list › Find duplicates
-  - Find duplicates: opened Find duplicates
-- `024.png` normal: Settings › Make it yours
-  - Make it yours: opened Make it yours
-- `025.png` normal: Settings › Make it yours › Theme, True black (over the page)
-  - Theme, True black: opened a dialog
-- `026.png` normal: Settings › Make it yours › App colour (a list of 10)
-  - App colour: opened a list of 10 choices
-- `027.png` normal: Settings › Make it yours › Accent (a list of 10)
-  - Accent: opened a list of 10 choices
-- `028.png` normal: Settings › Make it yours › Same colours in every Plenty app (switched)
-  - Same colours in every Plenty app: switched, then back
-- `029.png` normal: Settings › Make it yours › Style, Plenty (over the page)
-  - Style, Plenty: opened a dialog
-- `030.png` normal: Settings › Make it yours › Corners, Round (over the page)
-  - Corners, Round: opened a dialog
-- `031.png` normal: Settings › Make it yours › Spacing, Normal (over the page)
-  - Spacing, Normal: opened a dialog
-- `032.png` normal: Settings › Make it yours › Names under the tabs, Always (over the page)
-  - Names under the tabs, Always: opened a dialog
-- `033.png` normal: Settings › Privacy and security
-  - Privacy and security: opened Privacy and security
-- `034.png` normal: Settings › Privacy and security › App lock, Off (a list of 16)
-  - App lock, Off: opened a list of 16 choices
-- `035.png` normal: Settings › Privacy and security › Hide from screenshots (switched)
-  - Hide from screenshots: switched, then back
-  - Back from Emergency contacts: Emergency contacts › Contact list › Settings › Calls, then out of the app
-
-# Shard 6 of 12
-## normal
-
-- `001.png` normal: joining
-- `002.png` normal: first open 1
-- `003.png` normal: first open 2
-- `004.png` normal: first open 3
-- `005.png` normal: main screen
-- `006.png` normal: the Messages tab
-  - Messages tab: pictured
-- `007.png` normal: the Contacts tab
-  - Contacts tab: pictured
-- `008.png` normal: Settings
-  - (shard 6 of 12: walks Blocking and scams, Notifications, Format of Settings' 22 rows)
-- `009.png` normal: Settings › Blocking and scams
-  - Blocking and scams: opened Blocking and scams
-- `010.png` normal: Settings › Blocking and scams › Blocked numbers
-  - Blocked numbers: opened Blocked numbers
-  - Import blocked numbers: opened another app or Android's own screen
-- `011.png` normal: Settings › Blocking and scams › Blocked words
-  - Blocked words: opened Blocked words
-- `012.png` normal: Settings › Blocking and scams › Blocked words › Block (over the page)
-  - Block: changed the page
-- `013.png` normal: Settings › Blocking and scams › Block numbers not in contacts (switched)
-  - Block numbers not in contacts: switched, then back
-- `014.png` normal: Settings › Blocking and scams › Block hidden numbers (switched)
-  - Block hidden numbers: switched, then back
-- `015.png` normal: Settings › Blocking and scams › Silence unknown callers (switched)
-  - Silence unknown callers: switched, then back
-- `016.png` normal: Settings › Blocking and scams › Check calls and texts for scams (switched)
-  - Check calls and texts for scams: switched, then back
-- `017.png` normal: Settings › Blocking and scams › Send scam numbers to voicemail (switched)
-  - Send scam numbers to voicemail: switched, then back
-- `018.png` normal: Settings › Notifications
-  - Notifications: opened Notifications
-- `019.png` normal: Settings › Notifications › Sounds for people and groups
-  - Sounds for people and groups: opened Sounds for people and groups
-- `020.png` normal: Settings › Notifications › Muted conversations
-  - Muted conversations: opened Muted conversations
-  - Notification settings: opened another app or Android's own screen
-- `021.png` normal: Settings › Format
-  - Format: opened Format
-- `022.png` normal: Settings › Format › Date format, Region default: 27/12/2026 (a list of 9)
-  - Date format, Region default: 27/12/2026: opened a list of 9 choices
-- `023.png` normal: Settings › Format › Time format, Region default: 12-hour (over the page)
-  - Time format, Region default: 12-hour: opened a dialog
-  - Back from Blocked numbers: Blocked numbers › Blocking and scams › Settings › Calls, then out of the app
-
 # Shard 7 of 12
 ## normal
 
@@ -931,124 +587,6 @@ None.
 ### normal: choices already chosen, tapped again (1)
 
 - normal: Settings › Recycle bin › Use the recycle bin
-
-# Shard 8 of 12
-## normal
-
-- `001.png` normal: joining
-- `002.png` normal: first open 1
-- `003.png` normal: first open 2
-- `004.png` normal: first open 3
-- `005.png` normal: main screen
-- `006.png` normal: the Messages tab
-  - Messages tab: pictured
-- `007.png` normal: the Contacts tab
-  - Contacts tab: pictured
-- `008.png` normal: Settings
-  - (shard 8 of 12: walks Backups, Calls and dialpad, Texts of Settings' 22 rows)
-- `009.png` normal: Settings › Backups
-  - Backups: opened Backups
-  - Backup folder, Not chosen: opened another app or Android's own screen
-- `010.png` normal: Settings › Backups › How often, Off (over the page)
-  - How often, Off: opened a dialog
-- `011.png` normal: Settings › Backups › Keep, The newest 7 (a list of 9)
-  - Keep, The newest 7: opened a list of 9 choices
-- `012.png` normal: Settings › Backups › Password for backups (over the page)
-  - Password for backups: opened a dialog
-  - Back up now, Never: opened another app or Android's own screen
-- `013.png` normal: Settings › Calls and dialpad
-  - Calls and dialpad: opened Calls and dialpad
-- `014.png` normal: Settings › Calls and dialpad › Show "Needs you" (switched)
-  - Show "Needs you": switched, then back
-- `015.png` normal: Settings › Calls and dialpad › Group calls from the same person (switched)
-  - Group calls from the same person: switched, then back
-- `016.png` normal: Settings › Calls and dialpad › Ask before calling (switched)
-  - Ask before calling: switched, then back
-- `017.png` normal: Settings › Calls and dialpad › Turn the screen off at your ear (switched)
-  - Turn the screen off at your ear: switched, then back
-- `018.png` normal: Settings › Calls and dialpad › Tap to answer (switched)
-  - Tap to answer: switched, then back
-- `019.png` normal: Settings › Calls and dialpad › Incoming calls full screen (switched)
-  - Incoming calls full screen: switched, then back
-- `020.png` normal: Settings › Calls and dialpad › Speed dial
-  - Speed dial: opened Speed dial
-- `021.png` normal: Settings › Calls and dialpad › Speed dial › Set (over the page)
-  - Set: changed the page
-- `022.png` normal: Settings › Calls and dialpad › Speed dial › 2, Not set
-  - 2, Not set: opened Speed dial 2
-- `023.png` normal: Settings › Calls and dialpad › Speed dial › 3, Not set
-  - 3, Not set: opened Speed dial 3
-- `024.png` normal: Settings › Calls and dialpad › Speed dial › 4, Not set
-  - 4, Not set: opened Speed dial 4
-- `025.png` normal: Settings › Calls and dialpad › Speed dial › 5, Not set
-  - 5, Not set: opened Speed dial 5
-- `026.png` normal: Settings › Calls and dialpad › Speed dial › 6, Not set
-  - 6, Not set: opened Speed dial 6
-- `027.png` normal: Settings › Calls and dialpad › Speed dial › 7, Not set
-  - 7, Not set: opened Speed dial 7
-- `028.png` normal: Settings › Calls and dialpad › Speed dial › 8, Not set
-  - 8, Not set: opened Speed dial 8
-- `029.png` normal: Settings › Calls and dialpad › Speed dial › 9, Not set
-  - 9, Not set: opened Speed dial 9
-- `030.png` normal: Settings › Calls and dialpad › Open the dialpad when the app opens (switched)
-  - Open the dialpad when the app opens: switched, then back
-- `031.png` normal: Settings › Calls and dialpad › Hide dialpad numbers (switched)
-  - Hide dialpad numbers: switched, then back
-- `032.png` normal: Settings › Calls and dialpad › Vibrate on key press (switched)
-  - Vibrate on key press: switched, then back
-- `033.png` normal: Settings › Calls and dialpad › Key tones (switched)
-  - Key tones: switched, then back
-- `034.png` normal: Settings › Texts
-  - Texts: opened Texts
-- `035.png` normal: Settings › Texts › Show character count (switched)
-  - Show character count: switched, then back
-- `036.png` normal: Settings › Texts › Use simple characters (switched)
-  - Use simple characters: switched, then back
-- `037.png` normal: Settings › Texts › Enter key sends (switched)
-  - Enter key sends: switched, then back
-- `038.png` normal: Settings › Texts › Delivery reports (switched)
-  - Delivery reports: switched, then back
-- `039.png` normal: Settings › Texts › Send long texts as picture messages (switched)
-  - Send long texts as picture messages: switched, then back
-- `040.png` normal: Settings › Texts › Send group texts as picture messages (switched)
-  - Send group texts as picture messages: switched, then back
-- `041.png` normal: Settings › Texts › As big as my carrier allows (switched)
-  - As big as my carrier allows: switched, then back
-- `042.png` normal: Settings › Texts › Message preview, First line (over the page)
-  - Message preview, First line: opened a dialog
-- `043.png` normal: Settings › Texts › Order of conversations, Unread first (over the page)
-  - Order of conversations, Unread first: opened a dialog
-- `044.png` normal: Settings › Texts › On the lock screen, Everything (as the phone's own setting allows) (over the page)
-  - On the lock screen, Everything (as the phone's own setting allows): opened a dialog
-- `045.png` normal: Settings › Texts › Copy button for codes (switched)
-  - Copy button for codes: switched, then back
-- `046.png` normal: Settings › Texts › Tidy away codes after a day (switched)
-  - Tidy away codes after a day: switched, then back
-- `047.png` normal: Settings › Texts › Offer quick replies (switched)
-  - Offer quick replies: switched, then back
-- `048.png` normal: Settings › Texts › Quick replies
-  - Quick replies: opened Quick replies
-- `049.png` normal: Settings › Texts › Quick replies › Add (over the page)
-  - Add: changed the page
-- `050.png` normal: Settings › Texts › Quick replies › On my way, (over the page)
-  - On my way,: changed the page
-- `051.png` normal: Settings › Texts › Quick replies › Running late, be there soon, (over the page)
-  - Running late, be there soon,: changed the page
-- `052.png` normal: Settings › Texts › Quick replies › Move down (over the page)
-  - Move down: changed the page
-- `053.png` normal: Settings › Texts › Quick replies › Move up (over the page)
-  - Move up: changed the page
-- `054.png` normal: Settings › Texts › Quick replies › Sounds good, (over the page)
-  - Sounds good,: opened a dialog
-- `055.png` normal: Settings › Texts › Quick replies › Thanks!, (over the page)
-  - Thanks!,: changed the page
-- `056.png` normal: Settings › Texts › Archived conversations
-  - Archived conversations: opened Archived conversations
-- `057.png` normal: Settings › Texts › Keep chats archived (switched)
-  - Keep chats archived: switched, then back
-- `058.png` normal: Settings › Texts › Use the recycle bin (switched)
-  - Use the recycle bin: switched, then back
-  - Back from Speed dial: Speed dial › Calls and dialpad › Settings › Calls, then out of the app
 
 # Shard 9 of 12
 ## normal
@@ -1123,66 +661,39 @@ None.
 
 22 top-level Settings rows, walked by 12 shards:
 
-- Plenty Connect: shard 3
-- Other ways to sync: shard 3
+- Plenty Connect: shard none
+- Other ways to sync: shard none
 - Your data: shard 2
-- Backups: shard 8
+- Backups: shard none
 - Recycle bin: shard 7
 - Tabs: shard 7
-- Calls and dialpad: shard 8
+- Calls and dialpad: shard none
 - Voicemail: shard 7
-- Texts: shard 8
-- Contact list: shard 5
-- Blocking and scams: shard 6
-- Accounts: shard 3
-- Notifications: shard 6
+- Texts: shard none
+- Contact list: shard none
+- Blocking and scams: shard none
+- Accounts: shard none
+- Notifications: shard none
 - Permissions: shard 11
-- Make it yours: shard 5
-- Accessibility: shard 4
+- Make it yours: shard none
+- Accessibility: shard none
 - Language and region: shard 1
-- Format: shard 6
-- Privacy and security: shard 5
-- Help: shard 4
-- About: shard 4
+- Format: shard none
+- Privacy and security: shard none
+- Help: shard none
+- About: shard none
 - Plenty Software: shard 2
 
-Every page walked (36): rows seen, walked, left on purpose:
+Every page walked (9): rows seen, walked, left on purpose:
 
-- normal: Settings: 24 seen, 22 walked, 2 left
+- normal: Settings: 9 seen, 7 walked, 2 left
 - normal: Settings › Language and region: 12 seen, 2 walked, 10 left
 - normal: Settings › Your data: 6 seen, 4 walked, 2 left
 - normal: Settings › Your data › Transfer between devices: 6 seen, 4 walked, 2 left
-- normal: Settings › Plenty Connect: 9 seen, 5 walked, 4 left
-- normal: Settings › Other ways to sync: 3 seen, 2 walked, 1 left
-- normal: Settings › Other ways to sync › Sync with another device, Off: 2 seen, 1 walked, 1 left
-- normal: Settings › Other ways to sync › Sync through a folder, Off: 3 seen, 2 walked, 1 left
-- normal: Settings › Accounts: 4 seen, 3 walked, 1 left
-- normal: Settings › Accessibility: 16 seen, 15 walked, 1 left
-- normal: Settings › Help: 11 seen, 9 walked, 2 left
-- normal: Settings › About: 8 seen, 5 walked, 3 left
-- normal: Settings › Contact list: 16 seen, 15 walked, 1 left
-- normal: Settings › Contact list › Emergency contacts: 2 seen, 1 walked, 1 left
-- normal: Settings › Contact list › People to check in on: 1 seen, 0 walked, 1 left
-- normal: Settings › Contact list › Find duplicates: 1 seen, 0 walked, 1 left
-- normal: Settings › Make it yours: 19 seen, 8 walked, 11 left
-- normal: Settings › Privacy and security: 19 seen, 2 walked, 17 left
-- normal: Settings › Blocking and scams: 9 seen, 8 walked, 1 left
-- normal: Settings › Blocking and scams › Blocked numbers: 1 seen, 0 walked, 1 left
-- normal: Settings › Blocking and scams › Blocked words: 2 seen, 1 walked, 1 left
-- normal: Settings › Notifications: 4 seen, 3 walked, 1 left
-- normal: Settings › Notifications › Sounds for people and groups: 1 seen, 0 walked, 1 left
-- normal: Settings › Notifications › Muted conversations: 1 seen, 0 walked, 1 left
-- normal: Settings › Format: 12 seen, 2 walked, 10 left
 - normal: Settings › Recycle bin: 4 seen, 2 walked, 2 left
 - normal: Settings › Tabs: 5 seen, 4 walked, 1 left
 - normal: Settings › Voicemail: 3 seen, 1 walked, 2 left
 - normal: Settings › Voicemail › Voicemail messages: 1 seen, 0 walked, 1 left
-- normal: Settings › Backups: 15 seen, 5 walked, 10 left
-- normal: Settings › Calls and dialpad: 14 seen, 11 walked, 3 left
-- normal: Settings › Calls and dialpad › Speed dial: 10 seen, 9 walked, 1 left
-- normal: Settings › Texts: 18 seen, 17 walked, 1 left
-- normal: Settings › Texts › Quick replies: 10 seen, 7 walked, 3 left
-- normal: Settings › Texts › Archived conversations: 1 seen, 0 walked, 1 left
 - normal: Settings › Permissions: 8 seen, 6 walked, 2 left
 
 ## Server log (shard 1)
