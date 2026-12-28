@@ -1,15 +1,20 @@
 # household-talk-0251: failure
 
-- commit: ffab0ab0e120186f1d2efec8c7e18101c982dcd1
+- commit: 056813d721480da00b3c70519712c7a4ac1f41c7
 - ref: talk-0251
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/52235768318
-- time: 2026-12-28T06:38:34Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/52240983871
+- time: 2026-12-28T07:47:07Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
+walk: normal: Settings › Blocking and scams › Block hidden numbers
+walk: normal: Settings › Blocking and scams › Silence unknown callers
+walk: normal: Settings › Blocking and scams › Check calls and texts for scams
+walk: normal: Settings › Blocking and scams › Send scam numbers to voicemail
+=== shard 7 of 5
 screenshots allowed (shared_prefs/Prefs.xml)
 walk: normal: Settings › Recycle bin
 walk: normal: Settings › Recycle bin › More options
@@ -21,7 +26,7 @@ walk: normal: Settings › Tabs › Show the Contacts tab
 walk: normal: Settings › Tabs › Open on, The tab used last
 walk: normal: Settings › Voicemail
 walk: normal: Settings › Voicemail › Voicemail messages
-looks at the screen: 457; shard 7 of 12 walked 3 of the 22 top-level Settings rows it saw
+looks at the screen: 460; shard 7 of 12 walked 3 of the 22 top-level Settings rows it saw
 17 screenshots, 0 problems: out/report.md
 screenshots allowed (shared_prefs/Prefs.xml)
 walk: normal: Settings › Recycle bin
@@ -90,17 +95,17 @@ walk: normal: Settings › Texts › Keep chats archived
 walk: normal: Settings › Texts › Use the recycle bin
 === shard 9 of 5
 screenshots allowed (shared_prefs/Prefs.xml)
-looks at the screen: 164; shard 9 of 12 walked 0 of the 22 top-level Settings rows it saw
+looks at the screen: 167; shard 9 of 12 walked 0 of the 22 top-level Settings rows it saw
 8 screenshots, 0 problems: out/report.md
 screenshots allowed (shared_prefs/Prefs.xml)
-looks at the screen: 167; shard 9 of 12 walked 0 of the 22 top-level Settings rows it saw
+looks at the screen: 164; shard 9 of 12 walked 0 of the 22 top-level Settings rows it saw
 8 screenshots, 0 problems: out-reinstall/report.md
 === shard 10 of 5
 screenshots allowed (shared_prefs/Prefs.xml)
 looks at the screen: 167; shard 10 of 12 walked 0 of the 22 top-level Settings rows it saw
 8 screenshots, 0 problems: out/report.md
 screenshots allowed (shared_prefs/Prefs.xml)
-looks at the screen: 164; shard 10 of 12 walked 0 of the 22 top-level Settings rows it saw
+looks at the screen: 167; shard 10 of 12 walked 0 of the 22 top-level Settings rows it saw
 8 screenshots, 0 problems: out-reinstall/report.md
 === shard 11 of 5
 screenshots allowed (shared_prefs/Prefs.xml)
@@ -111,7 +116,7 @@ walk: normal: Settings › Permissions › Texts, Not allowed
 walk: normal: Settings › Permissions › Notifications, Allowed
 walk: normal: Settings › Permissions › Nearby devices, Not allowed
 walk: normal: Settings › Permissions › App permissions
-looks at the screen: 376; shard 11 of 12 walked 1 of the 22 top-level Settings rows it saw
+looks at the screen: 375; shard 11 of 12 walked 1 of the 22 top-level Settings rows it saw
 9 screenshots, 0 problems: out/report.md
 screenshots allowed (shared_prefs/Prefs.xml)
 walk: normal: Settings › Permissions
@@ -125,9 +130,4 @@ looks at the screen: 376; shard 11 of 12 walked 1 of the 22 top-level Settings r
 9 screenshots, 0 problems: out-reinstall/report.md
 === shard 12 of 5
 screenshots allowed (shared_prefs/Prefs.xml)
-looks at the screen: 164; shard 12 of 12 walked 0 of the 22 top-level Settings rows it saw
-8 screenshots, 0 problems: out/report.md
-screenshots allowed (shared_prefs/Prefs.xml)
-looks at the screen: 164; shard 12 of 12 walked 0 of the 22 top-level Settings rows it saw
-8 screenshots, 0 problems: out-reinstall/report.md
 ```
