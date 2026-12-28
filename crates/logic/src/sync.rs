@@ -836,8 +836,14 @@ fn find_marked(s: &dyn Stores, shared: &str) -> Option<(String, String)> {
         if raw_is_live(s, &raw) {
             found = found.or(Some((raw, cid)));
         } else {
-            let gone = s.delete(rows::RAW_AS_SYNC, "_id = ? AND deleted = 1", &[raw.as_str()]);
-            s.log(&format!("sync: deleted raw contact {raw} taken away: {gone}"));
+            let gone = s.delete(
+                rows::RAW_AS_SYNC,
+                "_id = ? AND deleted = 1",
+                &[raw.as_str()],
+            );
+            s.log(&format!(
+                "sync: deleted raw contact {raw} taken away: {gone}"
+            ));
         }
     }
     found
