@@ -118,30 +118,24 @@ None.
   - Simple mode. Off by default. Bigger and calmer; nothing important goes: switched, then back
 - `057.png` sideways: Settings › Accessibility › Simple mode (switched)
   - Simple mode: switched, then back
-- `058.png` sideways: Settings › Accessibility › While Simple mode is on, these are reached from Settings instead of the main screens. Nothing is taken away. (over the page)
-  - While Simple mode is on, these are reached from Settings instead of the main screens. Nothing is taken away.: changed the page
-- `059.png` sideways: Settings › Accessibility › Lock Simple mode. Needs your PIN to turn off (switched)
-  - Lock Simple mode. Needs your PIN to turn off: switched, then back
-- `060.png` sideways: Settings › Accessibility › Lock Simple mode (switched)
-  - Lock Simple mode: switched, then back
   - Phone's accessibility settings: opened another app or Android's own screen
-- `061.png` sideways: Settings › Help
+- `058.png` sideways: Settings › Help
   - Help: opened Help
-- `062.png` sideways: Settings › Help › How do I make Talk my phone and texting app? (over the page)
+- `059.png` sideways: Settings › Help › How do I make Talk my phone and texting app? (over the page)
   - How do I make Talk my phone and texting app?: changed the page
-- `063.png` sideways: Settings › Help › Where are my calls, texts and contacts? (over the page)
+- `060.png` sideways: Settings › Help › Where are my calls, texts and contacts? (over the page)
   - Where are my calls, texts and contacts?: changed the page
-- `064.png` sideways: Settings › Help › How does the scam check work? (over the page)
+- `061.png` sideways: Settings › Help › How does the scam check work? (over the page)
   - How does the scam check work?: changed the page
-- `065.png` sideways: Settings › Help › Why can't I play my voicemail here? (over the page)
+- `062.png` sideways: Settings › Help › Why can't I play my voicemail here? (over the page)
   - Why can't I play my voicemail here?: changed the page
-- `066.png` sideways: Settings › Help › Is it really free? What's the catch? (over the page)
+- `063.png` sideways: Settings › Help › Is it really free? What's the catch? (over the page)
   - Is it really free? What's the catch?: changed the page
-- `067.png` sideways: Settings › Help › Do I need a server or an account? (over the page)
+- `064.png` sideways: Settings › Help › Do I need a server or an account? (over the page)
   - Do I need a server or an account?: changed the page
-- `068.png` sideways: Settings › Help › How do I keep my things safe? (over the page)
+- `065.png` sideways: Settings › Help › How do I keep my things safe? (over the page)
   - How do I keep my things safe?: changed the page
-- `069.png` sideways: Settings › Help › How do I get updates? (over the page)
+- `066.png` sideways: Settings › Help › How do I get updates? (over the page)
   - How do I get updates?: changed the page
   - More help on the web: opened another app or Android's own screen
   - Back from Sync with another device: Sync with another device › Other ways to sync › Settings › Choose a call to see its details here., then out of the app
@@ -233,8 +227,8 @@ None.
   - Notification settings: opened another app or Android's own screen
 - `025.png` sideways: Settings › About
   - About: opened About
-- `026.png` sideways: Settings › About › App version, 0.25.1 (over the page)
-  - App version, 0.25.1: changed the page
+- `026.png` sideways: Settings › About › App version, 0.25.2 (over the page)
+  - App version, 0.25.2: changed the page
 - `027.png` sideways: Settings › About › Core version, 0.35.0 (over the page)
   - Core version, 0.35.0: changed the page
   - Made by, Plenty Software: opened another app or Android's own screen
@@ -400,7 +394,7 @@ Every page walked (30): rows seen, walked, left on purpose:
 - sideways: Settings › Calls and dialpad: 14 seen, 11 walked, 3 left
 - sideways: Settings › Calls and dialpad › Speed dial: 10 seen, 9 walked, 1 left
 - sideways: Settings › Accounts: 4 seen, 3 walked, 1 left
-- sideways: Settings › Accessibility: 21 seen, 20 walked, 1 left
+- sideways: Settings › Accessibility: 18 seen, 17 walked, 1 left
 - sideways: Settings › Help: 11 seen, 9 walked, 2 left
 - sideways: Settings › Permissions: 7 seen, 5 walked, 2 left
 - sideways: Settings › Format: 3 seen, 2 walked, 1 left
