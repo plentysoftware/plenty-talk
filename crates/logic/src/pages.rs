@@ -1734,7 +1734,10 @@ mod tests {
             panic!("still a fixed row");
         };
         assert_eq!(value, "2 in this app");
-        assert!(info.as_deref().unwrap().contains("Scheduled texts, Name this group"));
+        assert!(info
+            .as_deref()
+            .unwrap()
+            .contains("Scheduled texts, Name this group"));
         // Phone moves nothing: Core's own words stay
         let mut q = p.clone();
         shorten_simple_moves(&mut q, Flavour::Phone);
