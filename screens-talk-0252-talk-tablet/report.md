@@ -127,14 +127,13 @@ None.
   - Names under the tabs, Always: opened a dialog
 - `034.png` tablet: Settings › About
   - About: opened About
-- `035.png` tablet: Settings › About › App version, 0.25.1 (over the page)
-  - App version, 0.25.1: changed the page
+- `035.png` tablet: Settings › About › App version, 0.25.2 (over the page)
+  - App version, 0.25.2: changed the page
 - `036.png` tablet: Settings › About › Core version, 0.35.0 (over the page)
   - Core version, 0.35.0: changed the page
   - Made by, Plenty Software: opened another app or Android's own screen
 - `037.png` tablet: Settings › About › What's new (over the page)
   - What's new: changed the page
-  - Privacy: opened another app or Android's own screen
   - (came back to About, not Settings)
   - (Back brought the walk to Settings again: carrying on)
   - Back from Voicemail messages: Voicemail messages › Voicemail › Settings › Calls, then out of the app
@@ -461,7 +460,7 @@ Every page walked (36): rows seen, walked, left on purpose:
 - tablet: Settings › Notifications › Sounds for people and groups: 1 seen, 0 walked, 1 left
 - tablet: Settings › Notifications › Muted conversations: 1 seen, 0 walked, 1 left
 - tablet: Settings › Make it yours: 19 seen, 8 walked, 11 left
-- tablet: Settings › About: 8 seen, 5 walked, 3 left
+- tablet: Settings › About: 7 seen, 4 walked, 3 left
 - tablet: Settings › Your data: 6 seen, 4 walked, 2 left
 - tablet: Settings › Your data › Transfer between devices: 6 seen, 4 walked, 2 left
 - tablet: Settings › Backups: 15 seen, 5 walked, 10 left
