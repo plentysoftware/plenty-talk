@@ -1,16 +1,40 @@
-# screens-talk-0253-talk-small-phone: success
+# screens-talk-0253-talk-small-phone: failure
 
-- commit: 489ee63bd172b80345efc81a2c65d331660268f4
+- commit: 7a6eed72aa45abb52e273adaa48dfc9490f4b3e1
 - ref: talk-0253
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/52617485919
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/52627724893
 - pictures: in the run's downloads (14 days)
-- time: 2026-12-29T22:32:20Z
+- time: 2026-12-29T23:15:16Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
+> Task :app:assemblePhoneDebug
+> Task :app:preTalkDebugBuild UP-TO-DATE
+> Task :app:mergeTalkDebugNativeDebugMetadata NO-SOURCE
+> Task :app:generateTalkDebugResValues
+> Task :app:generateTalkDebugResources
+> Task :app:packageTalkDebugResources
+> Task :app:processTalkDebugNavigationResources
+> Task :app:parseTalkDebugLocalResources
+> Task :app:generateTalkDebugRFile
+> Task :app:compileTalkDebugKotlin NO-SOURCE
+> Task :app:javaPreCompileTalkDebug
+> Task :app:compileTalkDebugJavaWithJavac
+> Task :app:generateTalkDebugAssets UP-TO-DATE
+> Task :app:mergeTalkDebugAssets
+> Task :app:compressTalkDebugAssets
+> Task :app:generateTalkDebugGlobalSynthetics
+> Task :app:checkTalkDebugDuplicateClasses
+> Task :app:desugarTalkDebugFileDependencies
+> Task :app:mergeExtDexTalkDebug
+> Task :app:mergeLibDexTalkDebug
+> Task :app:checkTalkDebugAarMetadata
+> Task :app:mapTalkDebugSourceSetPaths
+> Task :app:compileTalkDebugNavigationResources
+> Task :app:mergeTalkDebugResources
 > Task :app:createTalkDebugCompatibleScreenManifests
 > Task :app:extractDeepLinksTalkDebug
 
@@ -63,7 +87,7 @@ There are no .so files available to package in the APK for arm64-v8a.
 > Task :shell:syncDebugLibJars
 > Task :shell:bundleDebugAar
 > Task :shell:assembleDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798579889586.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798584210640.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/plenty-talk/plenty-talk/android/build/reports/problems/problems-report.html
 
@@ -73,62 +97,38 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 30s
+BUILD SUCCESSFUL in 46s
 172 actionable tasks: 172 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
 screenshots allowed (shared_prefs/Prefs.xml)
-walk: small-phone: Settings › Plenty Connect
-walk: small-phone: Settings › Plenty Connect › Join Plenty Connect
-walk: small-phone: Settings › Other ways to sync
-walk: small-phone: Settings › Other ways to sync › Sync with another device, Off
-walk: small-phone: Settings › Other ways to sync › Sync with another device, Off › Pair a device
-walk: small-phone: Settings › Other ways to sync › Sync through a folder, Off
-walk: small-phone: Settings › Other ways to sync › Sync through a folder, Off › Choose folder, None
-walk: small-phone: Settings › Other ways to sync › Sync through a folder, Off › Lock the sync files, With the backup password
-walk: small-phone: Settings › Recycle bin
-walk: small-phone: Settings › Recycle bin › More options
-walk: small-phone: Settings › Recycle bin › Use the recycle bin
-walk: small-phone: Settings › Calls and dialpad
-walk: small-phone: Settings › Calls and dialpad › Show "Needs you"
-walk: small-phone: Settings › Calls and dialpad › Group calls from the same person
-walk: small-phone: Settings › Calls and dialpad › Ask before calling
-walk: small-phone: Settings › Calls and dialpad › Turn the screen off at your ear
-walk: small-phone: Settings › Calls and dialpad › Tap to answer
-walk: small-phone: Settings › Calls and dialpad › Incoming calls full screen
-walk: small-phone: Settings › Calls and dialpad › Speed dial
-walk: small-phone: Settings › Calls and dialpad › Speed dial › Set
-walk: small-phone: Settings › Calls and dialpad › Speed dial › 2, Not set
-walk: small-phone: Settings › Calls and dialpad › Speed dial › 3, Not set
-walk: small-phone: Settings › Calls and dialpad › Speed dial › 4, Not set
-walk: small-phone: Settings › Calls and dialpad › Speed dial › 5, Not set
-walk: small-phone: Settings › Calls and dialpad › Speed dial › 6, Not set
-walk: small-phone: Settings › Calls and dialpad › Speed dial › 7, Not set
-walk: small-phone: Settings › Calls and dialpad › Speed dial › 8, Not set
-walk: small-phone: Settings › Calls and dialpad › Speed dial › 9, Not set
-walk: small-phone: Settings › Calls and dialpad › Open the dialpad when the app opens
-walk: small-phone: Settings › Calls and dialpad › Hide dialpad numbers
-walk: small-phone: Settings › Calls and dialpad › Vibrate on key press
-walk: small-phone: Settings › Calls and dialpad › Key tones
-walk: small-phone: Settings › Contact list
-walk: small-phone: Settings › Contact list › Tapping a contact, Opens their page
-walk: small-phone: Settings › Contact list › Use nickname first
-walk: small-phone: Settings › Contact list › Name to show, First name
-walk: small-phone: Settings › Contact list › Import contacts from a file
-walk: small-phone: Settings › Contact list › Merge duplicate contacts
-walk: small-phone: Settings › Contact list › Show private contacts
-walk: small-phone: Settings › Contact list › Start names with surname
-walk: small-phone: Settings › Contact list › Format phone numbers
-walk: small-phone: Settings › Contact list › Only contacts with numbers
-walk: small-phone: Settings › Contact list › Show contact photos
-walk: small-phone: Settings › Contact list › Show numbers in the list
-walk: small-phone: Settings › Contact list › Emergency contacts
-walk: small-phone: Settings › Contact list › Emergency contacts › Emergency information on your phone
-walk: small-phone: Settings › Contact list › People to check in on
-walk: small-phone: Settings › Contact list › Birthdays in Plenty Calendar
-walk: small-phone: Settings › Contact list › Find duplicates
-walk: small-phone: Settings › Format
-walk: small-phone: Settings › Format › Date format, Use device default (29/12/2026)
-walk: small-phone: Settings › Format › Time format, Use device default (12-hour)
-looks at the screen: 1167; shard 4 of 4 walked 6 of the 22 top-level Settings rows it saw
-58 screenshots, 0 problems: out/report.md
+walk: small-phone: Settings › Voicemail
+walk: small-phone: Settings › Voicemail › Voicemail messages
+walk: small-phone: Settings › Blocking and scams
+walk: small-phone: Settings › Blocking and scams › Blocked numbers
+walk: small-phone: Settings › Blocking and scams › Import blocked numbers
+walk: small-phone: Settings › Blocking and scams › Blocked words
+walk: small-phone: Settings › Blocking and scams › Blocked words › Block
+walk: small-phone: Settings › Blocking and scams › Block numbers not in contacts
+walk: small-phone: Settings › Blocking and scams › Block hidden numbers
+walk: small-phone: Settings › Blocking and scams › Silence unknown callers
+walk: small-phone: Settings › Blocking and scams › Check calls and texts for scams
+walk: small-phone: Settings › Blocking and scams › Send scam numbers to voicemail
+walk: small-phone: Settings › Notifications
+walk: small-phone: Settings › Notifications › Sounds for people and groups
+walk: small-phone: Settings › Notifications › Muted conversations
+walk: small-phone: Settings › Notifications › Notification settings
+walk: small-phone: Settings › Make it yours
+walk: small-phone: Settings › Make it yours › Theme, True black
+walk: small-phone: Settings › Make it yours › App colour
+walk: small-phone: Settings › Make it yours › Accent
+walk: small-phone: Settings › Make it yours › Same colours in every Plenty app
+walk: small-phone: Settings › Make it yours › Style, Plenty
+walk: small-phone: Settings › Make it yours › Corners, Round
+walk: small-phone: Settings › Make it yours › Spacing, Normal
+walk: small-phone: Settings › Make it yours › Names under the tabs, Always
+walk: small-phone: Settings › About
+walk: small-phone: Settings › About › App version, 0.25.3
+walk: small-phone: Settings › About › Core version, 0.35.0
+walk: small-phone: Settings › About › Made by, Plenty Software
+walk: small-phone: Settings › About › What's new
 ```
