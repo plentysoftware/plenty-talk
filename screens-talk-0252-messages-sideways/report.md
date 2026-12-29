@@ -113,18 +113,24 @@ None.
   - Simple mode. Off by default. Bigger and calmer; nothing important goes: switched, then back
 - `055.png` sideways: Settings › Accessibility › Simple mode (switched)
   - Simple mode: switched, then back
+- `056.png` sideways: Settings › Accessibility › While Simple mode is on, these are reached from Settings instead of the main screens. Nothing is taken away. (over the page)
+  - While Simple mode is on, these are reached from Settings instead of the main screens. Nothing is taken away.: changed the page
+- `057.png` sideways: Settings › Accessibility › Lock Simple mode. Needs your PIN to turn off (switched)
+  - Lock Simple mode. Needs your PIN to turn off: switched, then back
+- `058.png` sideways: Settings › Accessibility › Lock Simple mode (switched)
+  - Lock Simple mode: switched, then back
   - Phone's accessibility settings: opened another app or Android's own screen
-- `056.png` sideways: Settings › Format
+- `059.png` sideways: Settings › Format
   - Format: opened Format
-- `057.png` sideways: Settings › Format › Date format, Use device default (29/12/2026) (over the page)
+- `060.png` sideways: Settings › Format › Date format, Use device default (29/12/2026) (over the page)
   - Date format, Use device default (29/12/2026): opened a dialog
-- `058.png` sideways: Settings › Format › Time format, Use device default (12-hour) (over the page)
+- `061.png` sideways: Settings › Format › Time format, Use device default (12-hour) (over the page)
   - Time format, Use device default (12-hour): opened a dialog
-- `059.png` sideways: Settings › Privacy and security
+- `062.png` sideways: Settings › Privacy and security
   - Privacy and security: opened Privacy and security
-- `060.png` sideways: Settings › Privacy and security › App lock, Off (a list of 16)
+- `063.png` sideways: Settings › Privacy and security › App lock, Off (a list of 16)
   - App lock, Off: opened a list of 16 choices
-- `061.png` sideways: Settings › Privacy and security › Hide from screenshots (switched)
+- `064.png` sideways: Settings › Privacy and security › Hide from screenshots (switched)
   - Hide from screenshots: switched, then back
   - Back from Sync with another device: Sync with another device › Other ways to sync › Settings › Choose a conversation to read it here., then out of the app
 - adb's own failures, tried again: 0
@@ -294,8 +300,8 @@ None.
   - Names under the tabs, Always: opened a dialog
 - `040.png` sideways: Settings › About
   - About: opened About
-- `041.png` sideways: Settings › About › App version, 0.25.1 (over the page)
-  - App version, 0.25.1: changed the page
+- `041.png` sideways: Settings › About › App version, 0.25.2 (over the page)
+  - App version, 0.25.2: changed the page
 - `042.png` sideways: Settings › About › Core version, 0.35.0 (over the page)
   - Core version, 0.35.0: changed the page
   - Made by, Plenty Software: opened another app or Android's own screen
@@ -399,7 +405,7 @@ Every page walked (32): rows seen, walked, left on purpose:
 - sideways: Settings › Texts: 18 seen, 17 walked, 1 left
 - sideways: Settings › Texts › Quick replies: 10 seen, 7 walked, 3 left
 - sideways: Settings › Texts › Archived conversations: 1 seen, 0 walked, 1 left
-- sideways: Settings › Accessibility: 18 seen, 17 walked, 1 left
+- sideways: Settings › Accessibility: 21 seen, 20 walked, 1 left
 - sideways: Settings › Format: 3 seen, 2 walked, 1 left
 - sideways: Settings › Privacy and security: 19 seen, 2 walked, 17 left
 - sideways: Settings › Permissions: 5 seen, 4 walked, 1 left
