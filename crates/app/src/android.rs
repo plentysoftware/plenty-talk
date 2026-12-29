@@ -2385,8 +2385,7 @@ fn sync_page(p: &ShellPhone, id: &str) -> Option<plenty_ui::settings::Page> {
         }
         // deletes waiting on the brake (Plenty Core 0.35.0, ENG-10: this phone's or the server's), each kind's line
         // and one answer that asks Go ahead or Keep them; never a question in the status the phone can't answer
-        let held = talk_sync(p)
-            .map_or_else(Vec::new, |a| plenty_sync::brake::waiting(&a.client));
+        let held = talk_sync(p).map_or_else(Vec::new, |a| plenty_sync::brake::waiting(&a.client));
         if let Some(section) = talk_logic::pages::brake_section(&held) {
             page.sections.insert(1.min(page.sections.len()), section);
         }

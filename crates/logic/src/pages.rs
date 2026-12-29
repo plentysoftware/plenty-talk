@@ -1827,7 +1827,10 @@ mod tests {
         assert!(matches!(&s.rows[0], Row::Note { text } if text == line));
         assert!(matches!(&s.rows[1], Row::Action { id, .. } if *id == BRAKE_ANSWER));
         let (_, body, go, keep) = plenty_ui::brake::question(&held, &brake_things(&held.c));
-        assert_eq!(body, "This phone wants to delete 4,000 of 6,913 contacts. Go ahead?");
+        assert_eq!(
+            body,
+            "This phone wants to delete 4,000 of 6,913 contacts. Go ahead?"
+        );
         assert_eq!((go.as_str(), keep.as_str()), ("Go ahead", "Keep them"));
         // Leave the server: keep my data or delete it, delete asked again (Plenty Core 0.35.0)
         let c = leave_choice();

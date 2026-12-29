@@ -1805,7 +1805,12 @@ pub fn unbin_kept(k: &Kept) -> usize {
     crate::bin::entries(k, 0)
         .into_iter()
         .filter(|e| e.kind == crate::bin::kind::CONTACT)
-        .filter(|e| e.data.get("shared").and_then(Value::as_str).is_some_and(live))
+        .filter(|e| {
+            e.data
+                .get("shared")
+                .and_then(Value::as_str)
+                .is_some_and(live)
+        })
         .filter(|e| crate::bin::forget(k, &e.id))
         .count()
 }
@@ -2640,8 +2645,13 @@ mod tests {
         assert!(!bring_back_record(&mut k, &json!({"vcard": ""}), now + 3));
         // Keep them brought one back on this phone: it leaves the bin, the card Talk binned itself stays
         let st = k.store.as_ref().unwrap();
-        st.put(records::CONTACTS, "other-6", json!({"name": {"given": "Ali"}}), now)
-            .unwrap();
+        st.put(
+            records::CONTACTS,
+            "other-6",
+            json!({"name": {"given": "Ali"}}),
+            now,
+        )
+        .unwrap();
         let ali = json!({"vcard": "", "shared": "other-6", "record": {}});
         crate::bin::put(&k, crate::bin::kind::CONTACT, "6", "Ali", ali, now);
         assert_eq!(unbin_kept(&k), 1);
