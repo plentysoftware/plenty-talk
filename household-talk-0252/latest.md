@@ -1,9 +1,9 @@
 # household-talk-0252: success
 
-- commit: 67011e410e9115ba90696c53396bf43631bd4b5a
+- commit: 1b304b48c7a6c56e844161dae032ca8c175373dc
 - ref: talk-0252
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/52531397385
-- time: 2026-12-29T15:24:39Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/52565086872
+- time: 2026-12-29T17:59:33Z
 
 ## Errors
 ```
@@ -49,7 +49,7 @@ walk: normal: Settings › Contact list › Emergency contacts › Emergency inf
 walk: normal: Settings › Contact list › People to check in on
 walk: normal: Settings › Contact list › Birthdays in Plenty Calendar
 walk: normal: Settings › Contact list › Find duplicates
-looks at the screen: 918; shard 7 of 12 walked 3 of the 22 top-level Settings rows it saw
+looks at the screen: 919; shard 7 of 12 walked 3 of the 22 top-level Settings rows it saw
 48 screenshots, 0 problems: out-reinstall/report.md
 === shard 8 of 5
 screenshots allowed (shared_prefs/Prefs.xml)
@@ -90,7 +90,7 @@ looks at the screen: 562; shard 8 of 12 walked 3 of the 22 top-level Settings ro
 21 screenshots, 0 problems: out-reinstall/report.md
 === shard 9 of 5
 screenshots allowed (shared_prefs/Prefs.xml)
-looks at the screen: 168; shard 9 of 12 walked 0 of the 22 top-level Settings rows it saw
+looks at the screen: 172; shard 9 of 12 walked 0 of the 22 top-level Settings rows it saw
 8 screenshots, 0 problems: out/report.md
 screenshots allowed (shared_prefs/Prefs.xml)
 looks at the screen: 172; shard 9 of 12 walked 0 of the 22 top-level Settings rows it saw
@@ -125,7 +125,7 @@ looks at the screen: 381; shard 11 of 12 walked 1 of the 22 top-level Settings r
 9 screenshots, 0 problems: out-reinstall/report.md
 === shard 12 of 5
 screenshots allowed (shared_prefs/Prefs.xml)
-looks at the screen: 172; shard 12 of 12 walked 0 of the 22 top-level Settings rows it saw
+looks at the screen: 168; shard 12 of 12 walked 0 of the 22 top-level Settings rows it saw
 8 screenshots, 0 problems: out/report.md
 screenshots allowed (shared_prefs/Prefs.xml)
 looks at the screen: 172; shard 12 of 12 walked 0 of the 22 top-level Settings rows it saw
