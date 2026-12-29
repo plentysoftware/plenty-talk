@@ -1,16 +1,26 @@
-# screens-talk-0251-phone-small-phone+large-text: success
+# screens-talk-0251-phone-small-phone+large-text: failure
 
-- commit: 3bf3cce15cf20ac2bdb65f02755a2a8bb41906b2
+- commit: d969780e156cf6f742f7a91c5dd9f123cdbadeff
 - ref: talk-0251
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/52256642171
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/52481536929
 - pictures: in the run's downloads (14 days)
-- time: 2026-12-28T11:10:00Z
+- time: 2026-12-29T09:21:11Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
+
+> Task :app:validateSigningPhoneDebug
+> Task :app:writePhoneDebugAppMetadata
+> Task :app:writePhoneDebugSigningConfigVersions
+
+> Task :app:packagePhoneDebug
+There are no .so files available to package in the APK for armeabi-v7a.
+There are no .so files available to package in the APK for arm64-v8a.
+
+> Task :app:createPhoneDebugApkListingFileRedirect
 > Task :app:assemblePhoneDebug
 > Task :app:preTalkDebugBuild UP-TO-DATE
 > Task :app:mergeTalkDebugNativeDebugMetadata NO-SOURCE
@@ -87,7 +97,7 @@ There are no .so files available to package in the APK for arm64-v8a.
 > Task :shell:syncDebugLibJars
 > Task :shell:bundleDebugAar
 > Task :shell:assembleDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798446695897.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798533013714.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/plenty-talk/plenty-talk/android/build/reports/problems/problems-report.html
 
@@ -97,10 +107,22 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 37s
+BUILD SUCCESSFUL in 30s
 172 actionable tasks: 172 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
 screenshots allowed (shared_prefs/Prefs.xml)
+walk: small-phone+large-text: Settings › Plenty Connect
+walk: small-phone+large-text: Settings › Plenty Connect › Join Plenty Connect
+walk: small-phone+large-text: Settings › Backups
+walk: small-phone+large-text: Settings › Backups › Backup folder, Not chosen
+walk: small-phone+large-text: Settings › Backups › How often, Off
+walk: small-phone+large-text: Settings › Backups › Keep, The newest 7
+walk: small-phone+large-text: Settings › Backups › Password for backups
+walk: small-phone+large-text: Settings › Backups › Back up now, Never
+walk: small-phone+large-text: Settings › Tabs
+walk: small-phone+large-text: Settings › Tabs › Show the Calls tab
+walk: small-phone+large-text: Settings › Tabs › Show the Contacts tab
+walk: small-phone+large-text: Settings › Tabs › Open on, The tab used last
 walk: small-phone+large-text: Settings › Blocking and scams
 walk: small-phone+large-text: Settings › Blocking and scams › Blocked numbers
 walk: small-phone+large-text: Settings › Blocking and scams › Import blocked numbers
@@ -109,26 +131,4 @@ walk: small-phone+large-text: Settings › Blocking and scams › Block hidden n
 walk: small-phone+large-text: Settings › Blocking and scams › Silence unknown callers
 walk: small-phone+large-text: Settings › Blocking and scams › Check calls and texts for scams
 walk: small-phone+large-text: Settings › Blocking and scams › Send scam numbers to voicemail
-walk: small-phone+large-text: Settings › Permissions
-walk: small-phone+large-text: Settings › Permissions › Contacts, Not allowed
-walk: small-phone+large-text: Settings › Permissions › Phone, Not allowed
-walk: small-phone+large-text: Settings › Permissions › Notifications, Allowed
-walk: small-phone+large-text: Settings › Permissions › Nearby devices, Not allowed
-walk: small-phone+large-text: Settings › Permissions › App permissions
-walk: small-phone+large-text: Settings › Format
-walk: small-phone+large-text: Settings › Format › Date format, Region default: 28/12/2026
-walk: small-phone+large-text: Settings › Format › Time format, Region default: 12-hour
-walk: small-phone+large-text: Settings › Help
-walk: small-phone+large-text: Settings › Help › How do I make Talk my phone and texting app?
-walk: small-phone+large-text: Settings › Help › Where are my calls, texts and contacts?
-walk: small-phone+large-text: Settings › Help › How does the scam check work?
-walk: small-phone+large-text: Settings › Help › Why can't I play my voicemail here?
-walk: small-phone+large-text: Settings › Help › How do I keep my things safe?
-walk: small-phone+large-text: Settings › Help › Is it really free? What's the catch?
-walk: small-phone+large-text: Settings › Help › Do I need a server or an account?
-walk: small-phone+large-text: Settings › Help › How do I get updates?
-walk: small-phone+large-text: Settings › Help › More help on the web
-walk: small-phone+large-text: Settings › Plenty Software
-looks at the screen: 775; shard 5 of 5 walked 5 of the 21 top-level Settings rows it saw
-28 screenshots, 0 problems: out/report.md
 ```
