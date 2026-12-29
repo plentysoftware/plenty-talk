@@ -75,13 +75,11 @@ pub fn add_change_history(page: &mut Page) {
         summary: None,
     };
     let at = page.sections.len().saturating_sub(1);
-    page.sections.insert(
-        at,
-        Section {
-            label: None,
-            rows: vec![row],
-        },
-    );
+    let section = Section {
+        label: None,
+        rows: vec![row],
+    };
+    page.sections.insert(at, section);
 }
 
 /// Your data › Change history (0.25.4): the bulk deletes of the last 7 days still in the bin, each brought back by

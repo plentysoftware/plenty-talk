@@ -563,7 +563,7 @@ pub(crate) fn undo_import(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, ad
             .map(|(i, _)| i)
             .collect()
     };
-    let these = rows(u);
+    let these = rows(&*u);
     if these.is_empty() {
         win.set_undo_label(SharedString::new());
         return;
@@ -576,7 +576,7 @@ pub(crate) fn undo_import(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, ad
             crate::open_confirm(win, &title, &body, &yes, &no, gone, move |ok| {
                 if ok {
                     crate::more::with_app(|w, p, s| {
-                        let these = rows(s);
+                        let these = rows(&*s);
                         delete_contacts(w, p, s, &these);
                     });
                 }
