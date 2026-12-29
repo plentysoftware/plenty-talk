@@ -342,8 +342,8 @@ None.
   - Hide from screenshots: switched, then back
 - `046.png` normal: Settings › About
   - About: opened About
-- `047.png` normal: Settings › About › App version, 0.25.1 (over the page)
-  - App version, 0.25.1: changed the page
+- `047.png` normal: Settings › About › App version, 0.25.2 (over the page)
+  - App version, 0.25.2: changed the page
 - `048.png` normal: Settings › About › Core version, 0.35.0 (over the page)
   - Core version, 0.35.0: changed the page
   - Made by, Plenty Software: opened another app or Android's own screen
