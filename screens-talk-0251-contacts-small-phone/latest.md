@@ -1,16 +1,46 @@
-# screens-talk-0251-contacts-small-phone: success
+# screens-talk-0251-contacts-small-phone: failure
 
-- commit: 3bf3cce15cf20ac2bdb65f02755a2a8bb41906b2
+- commit: d969780e156cf6f742f7a91c5dd9f123cdbadeff
 - ref: talk-0251
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/52256642171
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/52481536929
 - pictures: in the run's downloads (14 days)
-- time: 2026-12-28T11:10:55Z
+- time: 2026-12-29T09:22:08Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
+> Task :app:processPhoneDebugManifestForPackage
+> Task :app:processPhoneDebugResources
+> Task :app:dexBuilderPhoneDebug
+> Task :app:mergeProjectDexPhoneDebug
+> Task :app:mergePhoneDebugJniLibFolders
+> Task :app:mergePhoneDebugNativeLibs
+
+> Task :app:stripPhoneDebugDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libc++_shared.so, libplenty_talk.so. Run with --info option to learn more.
+
+> Task :app:validateSigningPhoneDebug
+> Task :app:writePhoneDebugAppMetadata
+> Task :app:writePhoneDebugSigningConfigVersions
+
+> Task :app:packagePhoneDebug
+There are no .so files available to package in the APK for armeabi-v7a.
+There are no .so files available to package in the APK for arm64-v8a.
+
+> Task :app:createPhoneDebugApkListingFileRedirect
+> Task :app:assemblePhoneDebug
+> Task :app:preTalkDebugBuild UP-TO-DATE
+> Task :app:mergeTalkDebugNativeDebugMetadata NO-SOURCE
+> Task :app:generateTalkDebugResValues
+> Task :app:generateTalkDebugResources
+> Task :app:packageTalkDebugResources
+> Task :app:processTalkDebugNavigationResources
+> Task :app:parseTalkDebugLocalResources
+> Task :app:generateTalkDebugRFile
+> Task :app:compileTalkDebugKotlin NO-SOURCE
+> Task :app:javaPreCompileTalkDebug
 > Task :app:compileTalkDebugJavaWithJavac
 > Task :app:generateTalkDebugAssets UP-TO-DATE
 > Task :app:mergeTalkDebugAssets
@@ -76,7 +106,7 @@ There are no .so files available to package in the APK for arm64-v8a.
 > Task :shell:syncDebugLibJars
 > Task :shell:bundleDebugAar
 > Task :shell:assembleDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798446695897.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798533013714.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/plenty-talk/plenty-talk/android/build/reports/problems/problems-report.html
 
@@ -86,49 +116,19 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 37s
+BUILD SUCCESSFUL in 30s
 172 actionable tasks: 172 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
 screenshots allowed (shared_prefs/Prefs.xml)
-walk: small-phone: Settings › Recycle bin
-walk: small-phone: Settings › Recycle bin › More options
-walk: small-phone: Settings › Recycle bin › Use the recycle bin
-walk: small-phone: Settings › Contact list
-walk: small-phone: Settings › Contact list › Tapping a contact, Opens their page
-walk: small-phone: Settings › Contact list › Use nickname first
-walk: small-phone: Settings › Contact list › Name to show, First name
-walk: small-phone: Settings › Contact list › Import contacts from a file
-walk: small-phone: Settings › Contact list › Merge duplicate contacts
-walk: small-phone: Settings › Contact list › Show private contacts
-walk: small-phone: Settings › Contact list › Start names with surname
-walk: small-phone: Settings › Contact list › Format phone numbers
-walk: small-phone: Settings › Contact list › Only contacts with numbers
-walk: small-phone: Settings › Contact list › Show contact photos
-walk: small-phone: Settings › Contact list › Show numbers in the list
-walk: small-phone: Settings › Contact list › Emergency contacts
-walk: small-phone: Settings › Contact list › Emergency contacts › Emergency information on your phone
-walk: small-phone: Settings › Contact list › People to check in on
-walk: small-phone: Settings › Contact list › Birthdays in Plenty Calendar
-walk: small-phone: Settings › Contact list › Find duplicates
-walk: small-phone: Settings › Notifications
-walk: small-phone: Settings › Notifications › Notification settings
-walk: small-phone: Settings › Accessibility
-walk: small-phone: Settings › Accessibility › Text size, Normal
-walk: small-phone: Settings › Accessibility › Bold text. Heavier letters everywhere, easier to read.
-walk: small-phone: Settings › Accessibility › Bold text
-walk: small-phone: Settings › Accessibility › High contrast
-walk: small-phone: Settings › Accessibility › Easier reading spacing. More space between letters and lines. Can help with dyslexia.
-walk: small-phone: Settings › Accessibility › Easier reading spacing
-walk: small-phone: Settings › Accessibility › Show ticks on switches
-walk: small-phone: Settings › Accessibility › Bigger buttons. Every button, tab and row at least finger-sized.
-walk: small-phone: Settings › Accessibility › Bigger buttons
-walk: small-phone: Settings › Accessibility › No swiping. Nothing happens by swiping; use the buttons instead.
-walk: small-phone: Settings › Accessibility › No swiping
-walk: small-phone: Settings › Accessibility › Less motion
-walk: small-phone: Settings › Accessibility › Messages stay longer. Short messages at the bottom of the screen stay longer.
-walk: small-phone: Settings › Accessibility › Messages stay longer
-walk: small-phone: Settings › Accessibility › Phone's accessibility settings
-walk: small-phone: Settings › Plenty Software
-looks at the screen: 802; shard 4 of 4 walked 5 of the 18 top-level Settings rows it saw
-40 screenshots, 0 problems: out/report.md
+walk: small-phone: Settings › Your data
+walk: small-phone: Settings › Your data › Choose what to export
+walk: small-phone: Settings › Your data › Choose what to import
+walk: small-phone: Settings › Your data › Transfer between devices
+walk: small-phone: Settings › Your data › Transfer between devices › Save to a folder
+walk: small-phone: Settings › Your data › Transfer between devices › Share
+walk: small-phone: Settings › Your data › Transfer between devices › Send to a device nearby
+walk: small-phone: Settings › Your data › Transfer between devices › From a file
+walk: small-phone: Settings › Your data › What's stored
+walk: small-phone: Settings › Backups
+walk: small-phone: Settings › Backups › Backup folder, Not chosen
 ```
