@@ -287,8 +287,8 @@ None.
   - Simple mode. Off by default. Bigger and calmer; nothing important goes: switched, then back
 - `072.png` normal: Settings › Accessibility › Simple mode (switched)
   - Simple mode: switched, then back
-- `073.png` normal: Settings › Accessibility › While Simple mode is on, these are reached from Settings instead of the main screens. Nothing is taken away. (over the page)
-  - While Simple mode is on, these are reached from Settings instead of the main screens. Nothing is taken away.: changed the page
+- `073.png` normal: Settings › Accessibility › While Simple mode is on, these are reached from Settings instead of the main screens: Scheduled texts, Name this group. Nothing is taken away (over the page)
+  - While Simple mode is on, these are reached from Settings instead of the main screens: Scheduled texts, Name this group. Nothing is taken away: changed the page
 - `074.png` normal: Settings › Accessibility › Lock Simple mode. Needs your PIN to turn off (switched)
   - Lock Simple mode. Needs your PIN to turn off: switched, then back
   - Phone's accessibility settings: opened another app or Android's own screen
