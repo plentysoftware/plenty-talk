@@ -1,14 +1,16 @@
-**Plenty Talk, Phone, Messages and Contacts 0.25.2 (beta): tidier contacts, and two versions side by side**
+**Plenty Talk, Phone, Messages and Contacts 0.25.3 (beta): quicker to come back to, and your data locked on this phone**
 
 All four apps update together, in place. Your contacts, calls and texts stay where they always were, in Android's own lists.
 
-**Contacts**
-- **Old deleted contacts are tidied away.** Android keeps a hidden copy of every contact deleted from Plenty's account until that account says it's done with it. Plenty Talk never said so, and a phone whose contacts were deleted and brought in again could carry thousands. Each sync now takes them away. Your contacts, and anything waiting for your answer, are untouched.
-- **Lists stay quick.** The lists read in a fraction of a second, even with thousands of those old copies on the phone.
+**Quicker**
+- **Coming back is quicker.** When you go back to the app, your lists show straight away, and the checks and syncing that can wait start just after. Before, they all ran at once and slowed the first screen.
 
-**Plenty Connect**
-- **Two versions, you choose.** When a contact was changed on two phones while one was offline, Settings › Plenty Connect lists it under Sync clashes. Choose a version shows both side by side, with what's different marked. Keep mine, Keep theirs, or Keep both.
-- **Your household's choices.** When you join, your household's formats, units and theme go onto the settings you hadn't changed yourself. Anything you chose stays as you set it.
+**Privacy and security**
+- **Lock the data on this phone.** What Talk keeps for itself (the recycle bin, colours, private contacts, drafts and what it keeps to sync) is sealed with a key only this phone holds. It's on once you join Plenty Connect, and you can turn it on or off in Settings › Privacy and security. Turning it off asks first.
+- **Nothing is mistaken for deleted.** If the key ever can't be opened, Talk leaves your data alone and doesn't sync until it can, so nothing is read as deleted or sent away.
+
+**Simple mode**
+- **Simpler texting.** With Simple mode on, Schedule and Name this group leave a conversation's menu. Both are still in Settings › Texts, under Scheduled texts and Group names. Settings › Accessibility says what moved.
 
 **Also**
-- **What's new.** After each update, a short page shows what changed, before the app opens. Every version is in Settings › About › What's new.
+- **Emptied means gone.** Emptying the recycle bin also clears the older copies kept for changes, after a week at most.

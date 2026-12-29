@@ -1,5 +1,15 @@
 [
   {
+    "version": "0.25.3",
+    "date": "30 December 2026",
+    "items": [
+      {"icon": "bolt", "title": "Quicker to come back to", "line": "Opening the app again shows your lists at once, with the rest done just after"},
+      {"icon": "lock", "title": "Lock the data on this phone", "line": "On once you join Plenty Connect, in Privacy and security. Turning it off asks first"},
+      {"icon": "simple", "title": "Simple mode, simpler", "line": "Scheduled texts and group names move to Settings, under Texts"},
+      {"icon": "bin", "title": "Emptied means gone", "line": "Emptying the recycle bin also clears old copies kept for changes"}
+    ]
+  },
+  {
     "version": "0.25.2",
     "date": "30 December 2026",
     "items": [
