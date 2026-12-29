@@ -167,7 +167,7 @@ None.
   - Save to a folder: opened another app or Android's own screen
   - Share: opened another app or Android's own screen
 - `014.png` small-phone: Settings › Your data › Transfer between devices › Send to a device nearby (over the page)
-  - Send to a device nearby: changed the page
+  - Send to a device nearby: opened a dialog
   - From a file: opened another app or Android's own screen
 - `015.png` small-phone: Settings › Your data › What's stored (over the page)
   - What's stored: opened a dialog
