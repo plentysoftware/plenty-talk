@@ -82,8 +82,8 @@ None.
   - Spacing, Normal: opened a dialog
 - `021.png` small-phone: Settings › About
   - About: opened About
-- `022.png` small-phone: Settings › About › App version, 0.25.1 (over the page)
-  - App version, 0.25.1: changed the page
+- `022.png` small-phone: Settings › About › App version, 0.25.2 (over the page)
+  - App version, 0.25.2: changed the page
 - `023.png` small-phone: Settings › About › Core version, 0.35.0 (over the page)
   - Core version, 0.35.0: changed the page
   - Made by, Plenty Software: opened another app or Android's own screen
