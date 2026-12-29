@@ -89,14 +89,19 @@ fn apply_data_lock(p: &'static ShellPhone) {
                 });
             }
             Err(e) => {
-                p.log(&format!("data lock: the key didn't open, nothing sealed: {e}"));
+                p.log(&format!(
+                    "data lock: the key didn't open, nothing sealed: {e}"
+                ));
                 return;
             }
         }
     }
     match plenty_shell::secret::apply_data_lock(p, store, on) {
         Ok(n) => {
-            p.log(&format!("data lock: {}, {n} changed", if on { "on" } else { "off" }));
+            p.log(&format!(
+                "data lock: {}, {n} changed",
+                if on { "on" } else { "off" }
+            ));
             if !on {
                 talk_logic::kept::use_data_key(None);
                 if let Some(app) = talk_sync(p) {

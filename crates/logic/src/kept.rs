@@ -34,8 +34,7 @@ pub mod coll {
 /// Lock the data on this phone (Plenty Core 0.35.0, C4; Talk 0.25.3): the data key, once this app has it, for every
 /// store opened after (the screen's, the background hooks', the sync's), so none of them reads a sealed thing as
 /// missing. Never kept anywhere but in memory.
-static DATA_KEY: std::sync::Mutex<Option<plenty_crypto::keys::Key>> =
-    std::sync::Mutex::new(None);
+static DATA_KEY: std::sync::Mutex<Option<plenty_crypto::keys::Key>> = std::sync::Mutex::new(None);
 
 /// Keeps the data key for every store opened from now on (None forgets it, once the data is plain again).
 pub fn use_data_key(key: Option<plenty_crypto::keys::Key>) {
