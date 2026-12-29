@@ -1,16 +1,18 @@
-# screens-talk-0251-messages-sideways: success
+# screens-talk-0251-messages-sideways: failure
 
-- commit: 3bf3cce15cf20ac2bdb65f02755a2a8bb41906b2
+- commit: d969780e156cf6f742f7a91c5dd9f123cdbadeff
 - ref: talk-0251
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/52256642171
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/52481536929
 - pictures: in the run's downloads (14 days)
-- time: 2026-12-28T11:10:38Z
+- time: 2026-12-29T09:21:50Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
+> Task :app:processPhoneDebugManifestForPackage
+> Task :app:processPhoneDebugResources
 > Task :app:dexBuilderPhoneDebug
 > Task :app:mergeProjectDexPhoneDebug
 > Task :app:mergePhoneDebugJniLibFolders
@@ -104,7 +106,7 @@ There are no .so files available to package in the APK for arm64-v8a.
 > Task :shell:syncDebugLibJars
 > Task :shell:bundleDebugAar
 > Task :shell:assembleDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798446695897.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798533013714.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/plenty-talk/plenty-talk/android/build/reports/problems/problems-report.html
 
@@ -114,21 +116,19 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 37s
+BUILD SUCCESSFUL in 30s
 172 actionable tasks: 172 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
 screenshots allowed (shared_prefs/Prefs.xml)
-walk: sideways: Settings › Accounts
-walk: sideways: Settings › Accounts › This phone, 0 shown
-walk: sideways: Settings › Accounts › This phone, Hidden
-walk: sideways: Settings › Accounts › New contacts go to, This phone
-walk: sideways: Settings › Format
-walk: sideways: Settings › Format › Date format, Region default: 28/12/2026
-walk: sideways: Settings › Format › Time format, Region default: 12-hour
-walk: sideways: Settings › Privacy and security
-walk: sideways: Settings › Privacy and security › App lock, Off
-walk: sideways: Settings › Privacy and security › Hide from screenshots
-walk: sideways: Settings › Plenty Software
-looks at the screen: 614; shard 5 of 5 walked 4 of the 20 top-level Settings rows it saw
-18 screenshots, 0 problems: out/report.md
+walk: sideways: Settings › Backups
+walk: sideways: Settings › Backups › Backup folder, Not chosen
+walk: sideways: Settings › Backups › How often, Off
+walk: sideways: Settings › Backups › Keep, The newest 7
+walk: sideways: Settings › Backups › Password for backups
+walk: sideways: Settings › Backups › Back up now, Never
+walk: sideways: Settings › Blocking and scams
+walk: sideways: Settings › Blocking and scams › Blocked numbers
+walk: sideways: Settings › Blocking and scams › Import blocked numbers
+walk: sideways: Settings › Blocking and scams › Blocked words
+walk: sideways: Settings › Blocking and scams › Blocked words › Block
 ```
