@@ -26,14 +26,13 @@ None.
   - Hide from screenshots: switched, then back
 - `012.png` tablet: Settings › About
   - About: opened About
-- `013.png` tablet: Settings › About › App version, 0.25.1 (over the page)
-  - App version, 0.25.1: changed the page
+- `013.png` tablet: Settings › About › App version, 0.25.2 (over the page)
+  - App version, 0.25.2: changed the page
 - `014.png` tablet: Settings › About › Core version, 0.35.0 (over the page)
   - Core version, 0.35.0: changed the page
   - Made by, Plenty Software: opened another app or Android's own screen
 - `015.png` tablet: Settings › About › What's new (over the page)
   - What's new: changed the page
-  - Privacy: opened another app or Android's own screen
   - (came back to About, not Settings)
   - (Back brought the walk to Settings again: carrying on)
   - Back from Privacy and security: Privacy and security › Settings › Calls, then out of the app
@@ -372,7 +371,7 @@ Every page walked (30): rows seen, walked, left on purpose:
 
 - tablet: Settings: 23 seen, 21 walked, 2 left
 - tablet: Settings › Privacy and security: 19 seen, 2 walked, 17 left
-- tablet: Settings › About: 8 seen, 5 walked, 3 left
+- tablet: Settings › About: 7 seen, 4 walked, 3 left
 - tablet: Settings › Backups: 15 seen, 5 walked, 10 left
 - tablet: Settings › Voicemail: 3 seen, 1 walked, 2 left
 - tablet: Settings › Voicemail › Voicemail messages: 1 seen, 0 walked, 1 left
