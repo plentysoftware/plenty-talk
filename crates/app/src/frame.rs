@@ -86,7 +86,10 @@ mod tests {
         new_window();
         let (tx, rx) = mpsc::channel();
         after(move || tx.send(1).unwrap_or(()));
-        assert!(rx.recv_timeout(Duration::from_millis(300)).is_err(), "waited");
+        assert!(
+            rx.recv_timeout(Duration::from_millis(300)).is_err(),
+            "waited"
+        );
         drawn();
         assert_eq!(rx.recv_timeout(Duration::from_secs(5)), Ok(1));
     }
