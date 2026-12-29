@@ -3810,6 +3810,7 @@ fn show_settings(win: &TalkWindow, u: &mut Ui) {
     };
     // Lock the data on this phone, in Privacy and security (Plenty Core 0.35.0, C4; 0.25.3)
     talk_logic::pages::add_data_lock(&mut p, u.f, &u.k, u.phone.joined());
+    talk_logic::pages::shorten_simple_moves(&mut p, u.f);
     // calls over the lock screen, when Android has it off (Plenty Core 0.34.5)
     let p = if p.id == plenty_ui::settings::ids::NOTIFICATIONS {
         talk_logic::pages::with_full_screen_row(p, u.f, u.phone.full_screen_allowed())
@@ -3890,6 +3891,9 @@ fn settings_search(win: &TalkWindow, u: &mut Ui, query: &str) {
         &talk_logic::pages::accounts_of(&u.contacts),
     ));
     pages.push(permissions_page(u.f, u.phone.as_ref()));
+    for p in &mut pages {
+        talk_logic::pages::shorten_simple_moves(p, u.f);
+    }
     let p = plenty_ui::settings::results(&pages, query);
     u.settings_rows = p.sections.iter().map(|s| s.rows.clone()).collect();
     win.set_settings_sections(settings_sections(&p));

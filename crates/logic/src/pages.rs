@@ -674,6 +674,32 @@ pub fn simple_moves(f: Flavour) -> Vec<String> {
     }
 }
 
+/// Accessibility's What moves to Settings (Plenty Core 0.35.0, C3): Core shows the names on the right, and at large
+/// text on a small phone "Scheduled texts, Name this group" pushed the row past the page's margin (0.25.3). Here the
+/// right says how many, as Core's "Nothing in this app" does, and its ⓘ names them. Other pages are left as they are.
+pub fn shorten_simple_moves(page: &mut Page, f: Flavour) {
+    let moves = simple_moves(f);
+    if moves.is_empty() || page.id != plenty_ui::settings::ids::ACCESSIBILITY {
+        return;
+    }
+    let title = w("plenty_core_simple_moves");
+    for section in &mut page.sections {
+        for row in &mut section.rows {
+            if let Row::Fixed {
+                title: t,
+                info,
+                value,
+            } = row
+            {
+                if *t == title {
+                    *value = crate::fill("talk_simple_moves_count", &[&moves.len().to_string()]);
+                    *info = Some(crate::fill("talk_simple_moves_info", &[&moves.join(", ")]));
+                }
+            }
+        }
+    }
+}
+
 /// Whether Simple mode is on (its less-used extras are then only in Settings).
 pub fn simple(k: &Kept) -> bool {
     shared(k).choices.simple_mode
@@ -1686,6 +1712,33 @@ mod tests {
         let rows = other.sections.len();
         add_data_lock(&mut other, Flavour::Talk, &k, true);
         assert_eq!(other.sections.len(), rows, "only Privacy and security");
+    }
+
+    #[test]
+    fn what_moves_says_how_many_and_its_info_names_them() {
+        let mut p = Page {
+            id: plenty_ui::settings::ids::ACCESSIBILITY.into(),
+            title: String::new(),
+            description: String::new(),
+            sections: vec![Section {
+                label: None,
+                rows: vec![Row::Fixed {
+                    title: w("plenty_core_simple_moves"),
+                    info: None,
+                    value: "Scheduled texts, Name this group".into(),
+                }],
+            }],
+        };
+        shorten_simple_moves(&mut p, Flavour::Talk);
+        let Row::Fixed { value, info, .. } = &p.sections[0].rows[0] else {
+            panic!("still a fixed row");
+        };
+        assert_eq!(value, "2 in this app");
+        assert!(info.as_deref().unwrap().contains("Scheduled texts, Name this group"));
+        // Phone moves nothing: Core's own words stay
+        let mut q = p.clone();
+        shorten_simple_moves(&mut q, Flavour::Phone);
+        assert_eq!(q, p);
     }
 
     #[test]
