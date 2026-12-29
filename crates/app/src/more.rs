@@ -74,8 +74,8 @@ pub(crate) fn with_app(f: impl FnOnce(&TalkWindow, &dyn AppPhone, &mut Ui)) {
     }
 }
 
-/// Leave the server, asked as a choice: Leave and keep my data, Leave and delete my data (asked again: "Are you
-/// sure?"), or Cancel. Back is Cancel.
+/// Leave the server, asked as a choice: Leave and delete my data (red, asked again: "Are you sure?"), Leave and
+/// keep my data, or Cancel. Back is Cancel.
 fn leave_server(win: &TalkWindow, row: usize) {
     let c = talk_logic::pages::leave_choice();
     let cancel = plenty_ui::words::word("cancel");
@@ -84,28 +84,32 @@ fn leave_server(win: &TalkWindow, row: usize) {
         win,
         &c.title,
         &c.body,
-        &c.keep,
+        &c.delete,
         cancel,
         true,
         None,
         "",
-        &c.delete,
+        &c.keep,
         "",
-        Box::new(move |keep, _, _, delete_it| {
-            if delete_it {
-                with_app(|w, _p, _s| {
-                    let cancel = plenty_ui::words::word("cancel");
-                    crate::open_confirm(w, &st, &sb, &del, cancel, true, move |yes| {
-                        if yes {
-                            with_app(|_w, p, _s| {
-                                let _ = p.shared_action("leave_delete", row, settings_done());
-                            });
-                        }
-                    });
-                });
-            } else if keep {
+        Box::new(move |delete_it, _, _, keep| {
+            if keep {
                 with_app(|_w, p, _s| {
                     let _ = p.shared_action("leave_keep", row, settings_done());
+                });
+            } else if delete_it {
+                // asked once the first question has closed: a question opened from inside another's answer stops
+                // the app (Slint, 6a on 29 Dec: "Callback Handler set while called")
+                let _ = slint::invoke_from_event_loop(move || {
+                    with_app(|w, _p, _s| {
+                        let cancel = plenty_ui::words::word("cancel");
+                        crate::open_confirm(w, &st, &sb, &del, cancel, true, move |yes| {
+                            if yes {
+                                with_app(|_w, p, _s| {
+                                    let _ = p.shared_action("leave_delete", row, settings_done());
+                                });
+                            }
+                        });
+                    });
                 });
             }
         }),

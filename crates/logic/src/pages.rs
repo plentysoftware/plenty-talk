@@ -1277,14 +1277,14 @@ pub fn brake_section(held: &[plenty_sync::brake::Held]) -> Option<Section> {
     })
 }
 
-/// Leave the server's choice (Plenty Core 0.35.0's words): the question, Leave and keep my data (the main,
-/// red answer), Leave and delete my data (the middle one), and for delete the second question: "Are you sure?",
-/// what happens, and its red button.
+/// Leave the server's choice (Plenty Core 0.35.0's words): the question, Leave and delete my data (the main,
+/// red answer, asked again), Leave and keep my data (the other one), and for delete the second question: "Are you
+/// sure?" and what happens.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct LeaveChoice {
     /// "Leave Plenty Connect?"
     pub title: String,
-    /// What leaving does, and what keeping the data means.
+    /// What leaving does.
     pub body: String,
     /// "Leave, keep my data".
     pub keep: String,
@@ -1301,11 +1301,7 @@ pub fn leave_choice() -> LeaveChoice {
     let server = ["Plenty Connect"];
     LeaveChoice {
         title: crate::fill("plenty_connect_leave_all_title", &server),
-        body: format!(
-            "{} {}",
-            crate::fill("plenty_connect_leave_all_confirm", &server),
-            w("plenty_connect_leave_keep_info")
-        ),
+        body: crate::fill("plenty_connect_leave_all_confirm", &server),
         keep: w("plenty_connect_leave_keep"),
         delete: w("plenty_connect_leave_delete"),
         sure_title: w("plenty_connect_leave_sure_title"),
