@@ -668,6 +668,27 @@ pub fn set_shared(k: &mut Kept, key: &str, v: &plenty_ui::settings::Value) -> bo
     true
 }
 
+/// At joining (Plenty Core 0.35.0, the privacy pages): the household's defaults (time and date format, units,
+/// currency, theme) onto the shared settings still at Use device default, kept as `set_shared` keeps each; the
+/// person's own choices stay. Gives the keys changed.
+pub fn at_join(k: &mut Kept, hello: &serde_json::Value) -> Vec<&'static str> {
+    let mut s = shared(k);
+    let changed = plenty_ui::household::at_join(&mut s, hello);
+    let mut prefs = s.to_prefs();
+    let f = k.files.entry(MAIN.to_string()).or_default();
+    for key in &changed {
+        match prefs.remove(*key) {
+            Some(x) => {
+                f.insert((*key).to_string(), x);
+            }
+            None => {
+                f.remove(*key);
+            }
+        }
+    }
+    changed
+}
+
 /// Your data › Reset all settings: the shared settings (Make it yours, Accessibility, Language and region, Format)
 /// back as they started; everything else (the app's own settings, App lock, its data) stays.
 pub fn reset_shared(k: &mut Kept) {
@@ -1277,6 +1298,112 @@ pub fn brake_section(held: &[plenty_sync::brake::Held]) -> Option<Section> {
     })
 }
 
+/// Waiting for you's Choose a version: the newest sync clash opens, side by side (Plenty Core 0.35.0, K8).
+pub const CLASH_OPEN: &str = "clash_open";
+
+/// A clash's name and kind, for its line and its question ("Nan", "contact").
+pub fn clash_name(c: &plenty_sync::clash::Clash) -> (String, String) {
+    let text = |k: &str| {
+        c.mine
+            .get(k)
+            .or_else(|| c.theirs.get(k))
+            .and_then(Value::as_str)
+            .unwrap_or_default()
+            .trim()
+            .to_string()
+    };
+    let (name, kind) = match c.c.as_str() {
+        talk::records::CONTACTS => {
+            let full = format!("{} {}", text("given"), text("family"));
+            (full.trim().to_string(), "talk_clash_contact")
+        }
+        talk::records::CALLS => (text("number"), "talk_clash_call"),
+        _ => (text("address"), "talk_clash_text"),
+    };
+    let name = if name.is_empty() {
+        w("talk_clash_no_name")
+    } else {
+        name
+    };
+    (name, w(kind))
+}
+
+/// The clashes under Waiting for you: each one's line, then Choose a version for the newest. None without any.
+pub fn clash_section(clashes: &[plenty_sync::clash::Clash]) -> Option<Section> {
+    if clashes.is_empty() {
+        return None;
+    }
+    let mut rows: Vec<Row> = clashes
+        .iter()
+        .map(|c| {
+            let (name, kind) = clash_name(c);
+            let (title, line) = plenty_ui::clash::waiting_line(&name, &kind);
+            Row::Note {
+                text: format!("{title}: {line}"),
+            }
+        })
+        .collect();
+    rows.push(Row::Action {
+        title: w("talk_clash_choose"),
+        info: None,
+        id: CLASH_OPEN,
+        value: None,
+        danger: false,
+        icon: None,
+    });
+    Some(Section {
+        label: Some(w("plenty_core_clash_group")),
+        rows,
+    })
+}
+
+/// A field's label in a clash ("" leaves it out: ids, sync's own fields, pictures).
+pub fn clash_label(key: &str) -> String {
+    let k = match key {
+        "prefix" => "talk_title",
+        "given" => "talk_first_name",
+        "middle" => "talk_middle_name",
+        "family" => "talk_surname",
+        "suffix" => "talk_suffix",
+        "nickname" => "talk_nickname",
+        "phones" => "talk_phone_numbers",
+        "emails" => "talk_emails",
+        "addresses" => "talk_addresses",
+        "dates" => "talk_dates",
+        "company" => "talk_company",
+        "job" => "talk_job_title",
+        "websites" => "talk_website",
+        "relation" => "talk_relationship",
+        "notes" => "talk_notes",
+        "groups" => "talk_groups",
+        "body" => "talk_clash_words",
+        _ => return String::new(),
+    };
+    w(k)
+}
+
+/// The clash as the person reads it: a list of numbers, emails or addresses shown by their values, never as data.
+pub fn clash_view(c: &plenty_sync::clash::Clash) -> plenty_sync::clash::Clash {
+    fn plain(v: &Value) -> Value {
+        match v {
+            Value::Array(a) => {
+                let values = a.iter().map(|x| x.get("value").unwrap_or(x).clone());
+                Value::Array(values.collect())
+            }
+            other => other.clone(),
+        }
+    }
+    let flat = |v: &Value| match v.as_object() {
+        Some(o) => Value::Object(o.iter().map(|(k, x)| (k.clone(), plain(x))).collect()),
+        None => v.clone(),
+    };
+    plenty_sync::clash::Clash {
+        mine: flat(&c.mine),
+        theirs: flat(&c.theirs),
+        ..c.clone()
+    }
+}
+
 /// Leave the server's choice (Plenty Core 0.35.0's words): the question, Leave and delete my data (the main,
 /// red answer, asked again), Leave and keep my data (the other one), and for delete the second question: "Are you
 /// sure?" and what happens.
@@ -1463,6 +1590,55 @@ mod tests {
         let d = tempfile::tempdir().unwrap();
         let k = Kept::load(d.path());
         (d, k)
+    }
+
+    #[test]
+    fn a_clash_is_named_listed_and_shown_by_its_values() {
+        let clash = plenty_sync::clash::Clash {
+            c: talk::records::CONTACTS.into(),
+            id: "p1-7".into(),
+            mine: json!({ "given": "Nan", "family": "Testperson", "id": "7",
+                "phones": [{ "value": "0400 000 001", "kind": 2, "label": "" }] }),
+            theirs: json!({ "given": "Nan", "family": "Testperson", "id": "7",
+                "phones": [{ "value": "0400 000 002", "kind": 2, "label": "" }] }),
+            at: 0,
+        };
+        assert_eq!(
+            clash_name(&clash),
+            ("Nan Testperson".into(), w("talk_clash_contact"))
+        );
+        let sec = clash_section(std::slice::from_ref(&clash)).unwrap();
+        assert_eq!(sec.rows.len(), 2, "its line, then Choose a version");
+        let (mine, theirs) = plenty_ui::clash::sides(&clash_view(&clash), "", "", &clash_label);
+        let phones = |s: &plenty_ui::clash::Side| {
+            s.lines
+                .iter()
+                .find(|l| l.label == w("talk_phone_numbers"))
+                .cloned()
+                .unwrap()
+        };
+        assert_eq!(phones(&mine).value, "0400 000 001");
+        assert_eq!(phones(&theirs).value, "0400 000 002");
+        assert!(phones(&mine).changed);
+        assert!(mine.lines.iter().all(|l| !l.label.is_empty()), "no id shown");
+        assert!(clash_section(&[]).is_none());
+        for key in ["talk_clash_choose", "talk_clash_no_name"] {
+            assert!(crate::words::has(key), "{key}");
+        }
+    }
+
+    #[test]
+    fn joining_brings_the_households_defaults_onto_what_was_left_at_device_default() {
+        let (_d, mut k) = kept();
+        let defaults = json!({ "units": "imperial", "theme": "device" });
+        let hello = json!({ "household": { "defaults": defaults } });
+        let changed = at_join(&mut k, &hello);
+        assert!(!changed.is_empty(), "the household's units");
+        for key in &changed {
+            assert!(k.files[MAIN].contains_key(*key), "{key} kept in Prefs");
+        }
+        // nothing from the household: nothing changes
+        assert!(at_join(&mut k, &json!({})).is_empty());
     }
 
     #[test]

@@ -57,7 +57,6 @@ pub(crate) fn done(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui) {
     talk_logic::news::seen(&mut u.k, talk_logic::VERSION);
     crate::save(phone, u);
     win.set_whats_new(0);
-    win.invoke_take_back_focus();
 }
 
 /// Settings › About › What's new: every version, newest first.

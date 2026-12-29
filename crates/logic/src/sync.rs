@@ -870,6 +870,9 @@ fn find_marked(s: &dyn Stores, shared: &str) -> Option<(String, String)> {
     found
 }
 
+/// The raw contacts [`purge_deleted`] takes away: deleted ones in Plenty's account.
+pub const DELETED_IN_OURS: &str = "deleted = 1 AND account_type = ?";
+
 /// Takes away, as the Plenty account's sync adapter, the raw contacts Android keeps as deleted in that account
 /// (0.25.2). Android keeps a deleted raw contact until its account's sync adapter has synced the delete and takes
 /// it away; Talk never did, so a phone whose contacts were deleted and brought in again (Declan's 9a, the 6a's
@@ -878,7 +881,7 @@ fn find_marked(s: &dyn Stores, shared: &str) -> Option<(String, String)> {
 pub fn purge_deleted(s: &dyn Stores) -> bool {
     let gone = s.delete(
         rows::RAW_AS_SYNC,
-        "deleted = 1 AND account_type = ?",
+        DELETED_IN_OURS,
         &[plenty_shell::accounts::TYPE],
     );
     if gone {
@@ -2698,7 +2701,7 @@ mod tests {
         scan_all_for(&mut k, &fake, true);
         let purge = (
             rows::RAW_AS_SYNC.to_string(),
-            "deleted = 1 AND account_type = ?".to_string(),
+            DELETED_IN_OURS.to_string(),
             vec![plenty_shell::accounts::TYPE.to_string()],
         );
         assert!(fake.deleted_where.borrow().contains(&purge));
@@ -2729,7 +2732,19 @@ mod tests {
             .unwrap();
         assert_eq!(write_back_all(&mut k, &fake), 1);
         // the deleted raw contact is taken away for good, and the contact made once, fresh
-        assert_eq!(fake.deleted.borrow().as_slice(), [rows::RAW_AS_SYNC]);
+        let own: Vec<_> = fake
+            .deleted_where
+            .borrow()
+            .iter()
+            .filter(|d| d.1 != DELETED_IN_OURS)
+            .cloned()
+            .collect();
+        assert_eq!(
+            own.len(),
+            1,
+            "its own raw contact, beside the scan's tidy-up"
+        );
+        assert_eq!(own[0].0, rows::RAW_AS_SYNC);
         assert_eq!(*fake.contacts_added.borrow(), 1);
         assert!(refused_names(&k).is_empty());
     }

@@ -5,12 +5,12 @@
 // they don't have. Made only of plenty-ui pieces (plenty.slint and people.slint).
 import { PlentyTheme, PlentyWindow, FirstOpen, Point, TopBar, BottomBar, Tab, Card, Row, Button, MainAction, IconButton, Chip, EmptyScreen, SectionTitle, SettingsPage, SettingsList, SettingsSectionData, SettingsRowData, Dialog, Message, NeedsYou, NeedRow, TextBox, WarningCard } from "@plenty/plenty.slint";
 import { FormScreen, RecycleBin, BinItem, SwatchPicker, SwitchRow, ColourPicker, Choice, QrCode, JoinScreen } from "@plenty/plenty.slint";
-import { WhatsNewRow, WhatsNewScreen } from "@plenty/plenty.slint";
+import { WhatsNewRow, WhatsNewScreen, ClashLine, ClashSide, ClashCompare } from "@plenty/plenty.slint";
 import { PlentyJoin, HelpScreen, HelpItem, FeedbackScreen, PlentyAskHost, PlentyQrHost, PlentyLockHost, ContactActions, DayPill, HistoryList, HistoryDay, HistoryItem } from "@plenty/plenty.slint";
 import { BarKind, TopAction, SelectBar, MenuItem, GroupedItem, MenuPlace, PlentyMenuHost, PlentyBackdrop, PlentyChooseHost, PlentyChooseKind, PlentyChooseRow } from "@plenty/plenty.slint";
 import { Person, PinnedPeople, PinnedPerson, PeopleRow, RoundCallButton, CallGrid, CallKey, CallCard, CallScreen, CallBar, DialPad, DialMatch, HeaderCard, HeaderShortcut } from "@plenty/people.slint";
 import { ListView, ScrollView } from "std-widgets.slint";
-export { WhatsNewRow }
+export { WhatsNewRow, ClashLine, ClashSide }
 export { TopAction, BarKind, MenuItem, GroupedItem, MenuPlace, PlentyMenuHost, PlentyBackdrop, PlentyChooseHost, PlentyChooseKind, PlentyChooseRow, BinItem, PlentyTheme, PlentyJoin, PlentyAskHost, PlentyQrHost, PlentyLockHost, HelpItem, SettingsSectionData, SettingsRowData, Point, Tab, NeedRow, PinnedPerson, CallKey, HeaderShortcut, DialMatch, HistoryDay, HistoryItem }
 
 // A line in Calls: who, how many, the direction and time, the call note, the scam label.
@@ -415,6 +415,20 @@ export component TalkWindow inherits PlentyWindow {
     in property <string> wn-every-title;
     in property <[WhatsNewRow]> wn-every-rows;
     callback wn-done();
+    // a sync clash side by side (0.25.2, Plenty Core 0.35.0's ClashCompare), over everything until it's settled
+    in-out property <bool> clash-open;
+    in property <string> clash-title;
+    in property <string> clash-explain;
+    in property <ClashSide> clash-mine;
+    in property <ClashSide> clash-theirs;
+    in-out property <int> clash-chosen;
+    in property <string> clash-chosen-label;
+    in property <string> clash-after;
+    in property <string> clash-keep-label;
+    in property <string> clash-both-label;
+    callback clash-picked(int);
+    callback clash-keep(int);
+    callback clash-keep-both();
     // the colour dialog (handover §6.3), driven by Plenty Core's colour_glue
     in-out property <int> dialog;
     in property <string> colour-title;
@@ -567,14 +581,18 @@ export component TalkWindow inherits PlentyWindow {
     // it off while the call screen is up, so a call can always be answered
     callback call-screen(bool);
 
-    depth: (PlentyJoin.open ? 1 : 0) + (root.ask-open ? 1 : 0) + (root.whats-new != 0 ? 1 : 0) + (root.dialog != 0 ? 1 : 0) + (root.edit-asking ? 1 : 0) + (root.selecting && root.screen == 3 ? 1 : 0) + (root.bin-selecting && root.screen == 10 ? 1 : 0) + (root.screen >= 4 && root.screen != 7 ? 1 : 0) + (root.screen == 7 && !root.call-ringing ? 1 : 0) + (root.screen == 2 ? 1 : 0);
+    depth: (PlentyJoin.open ? 1 : 0) + (root.ask-open ? 1 : 0) + (root.whats-new != 0 ? 1 : 0) + (root.clash-open ? 1 : 0) + (root.dialog != 0 ? 1 : 0) + (root.edit-asking ? 1 : 0) + (root.selecting && root.screen == 3 ? 1 : 0) + (root.bin-selecting && root.screen == 10 ? 1 : 0) + (root.screen >= 4 && root.screen != 7 ? 1 : 0) + (root.screen == 7 && !root.call-ringing ? 1 : 0) + (root.screen == 2 ? 1 : 0);
     // a screen changed: the text box that had the focus may be gone with the old screen, and then Back closed the
     // app (New contact's Back, a conversation's Back, Pixel 18 Dec): the window takes the focus back, so Back arrives
     // and the call screen opening or closing tells Rust, which holds App lock off while it's up
     changed screen => { self.take-back-focus(); root.call-screen(self.screen == 7); }
+    // What's new opened or closed: Back still arrives (the window takes the focus back)
+    changed whats-new => { self.take-back-focus(); }
+    changed clash-open => { self.take-back-focus(); }
     go-back => {
         if (PlentyJoin.open) { PlentyJoin.tapped("back"); }
         else if (root.ask-open) { root.ask-cancel(); }
+        else if (root.clash-open) { root.clash-open = false; }
         else if (root.whats-new == 2) { root.whats-new = 1; }
         else if (root.whats-new == 1) { root.wn-done(); }
         else if (root.whats-new != 0) { root.whats-new = 0; }
@@ -1257,6 +1275,27 @@ export component TalkWindow inherits PlentyWindow {
         delete-chosen => { root.bin-delete-chosen(); }
     }
 
+    if root.clash-open: Rectangle {
+        background: PlentyTheme.page;
+        VerticalLayout {
+            TopBar { title: root.clash-title; back: true; go-back => { root.clash-open = false; } }
+            ClashCompare {
+                vertical-stretch: 1;
+                title: root.clash-title;
+                explain: root.clash-explain;
+                mine: root.clash-mine;
+                theirs: root.clash-theirs;
+                chosen <=> root.clash-chosen;
+                chosen-label: root.clash-chosen-label;
+                after: root.clash-after;
+                keep-label: root.clash-keep-label;
+                both-label: root.clash-both-label;
+                picked(i) => { root.clash-picked(i); }
+                keep(i) => { root.clash-keep(i); }
+                keep-both => { root.clash-keep-both(); }
+            }
+        }
+    }
     if root.whats-new == 1: WhatsNewScreen {
         logo: root.logo;
         has-logo: true;
@@ -1267,20 +1306,20 @@ export component TalkWindow inherits PlentyWindow {
         skipped-title: root.wn-skipped-title;
         skipped-line: root.wn-skipped-line;
         done => { root.wn-done(); }
-        open-skipped => { root.whats-new = 2; root.take-back-focus(); }
+        open-skipped => { root.whats-new = 2; }
         go-back => { root.wn-done(); }
     }
     if root.whats-new == 2: WhatsNewScreen {
         title: root.wn-skipped-title;
         rows: root.wn-skipped-rows;
         every: true;
-        go-back => { root.whats-new = 1; root.take-back-focus(); }
+        go-back => { root.whats-new = 1; }
     }
     if root.whats-new == 3: WhatsNewScreen {
         title: root.wn-every-title;
         rows: root.wn-every-rows;
         every: true;
-        go-back => { root.whats-new = 0; root.take-back-focus(); }
+        go-back => { root.whats-new = 0; }
     }
     if root.dialog == 1: Dialog {
         title: root.colour-title;

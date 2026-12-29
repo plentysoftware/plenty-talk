@@ -473,6 +473,9 @@ pub trait AppPhone {
     fn open_or_ask_need(&self, need: Need, then: Box<dyn FnOnce(bool) + Send>) {
         self.fix_need(need, then);
     }
+    /// Settles the sync clash shown (0.25.2, Plenty Core 0.35.0's `clash::settle`): 0 keeps this phone's version,
+    /// 1 the other one, 2 both; Android's sync does it off the screen's thread and closes the clash once it's done.
+    fn settle_clash(&self, _keep: i32) {}
     /// The phone's region ("AU"), "" when it can't be read.
     fn region(&self) -> String {
         String::new()
@@ -669,7 +672,8 @@ fn seed(phone: &dyn AppPhone, u: &mut Ui, sizes: &str) {
     if let Some(n) = sizes.strip_prefix("gone:") {
         let n = n.trim().parse::<usize>().unwrap_or(0).min(5000);
         let groups = std::collections::BTreeMap::new();
-        let account = (plenty_shell::accounts::NAME, plenty_shell::accounts::TYPE);
+        use plenty_shell::accounts;
+        let account = (accounts::NAME, accounts::TYPE);
         let added = (0..n)
             .filter(|i| {
                 let person = talk::records::Contact {
@@ -4455,6 +4459,38 @@ fn after_join(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui) {
     }
 }
 
+/// A sync clash, side by side, over everything (0.25.2): Core's words, this phone's version chosen to start.
+pub(crate) fn open_clash(
+    win: &TalkWindow,
+    explain: &str,
+    mine: plenty_ui::clash::Side,
+    theirs: plenty_ui::clash::Side,
+) {
+    let side = |s: plenty_ui::clash::Side| ClashSide {
+        who: s.who.into(),
+        lines: model(
+            s.lines
+                .into_iter()
+                .map(|l| ClashLine {
+                    label: l.label.into(),
+                    value: l.value.into(),
+                    changed: l.changed,
+                })
+                .collect(),
+        ),
+    };
+    win.set_clash_title(w("plenty_core_clash_title").into());
+    win.set_clash_explain(explain.into());
+    win.set_clash_mine(side(mine));
+    win.set_clash_theirs(side(theirs));
+    win.set_clash_chosen(0);
+    win.set_clash_chosen_label(w("plenty_core_clash_this_one").into());
+    win.set_clash_after(w("plenty_core_clash_after").into());
+    win.set_clash_keep_label(plenty_ui::clash::keep_label(0).into());
+    win.set_clash_both_label(w("plenty_core_clash_keep_both").into());
+    win.set_clash_open(true);
+}
+
 /// The page the call screen goes back to is remembered (never the call screen itself).
 fn leave_for_call(win: &TalkWindow, u: &mut Ui) {
     let here = win.get_screen();
@@ -5994,6 +6030,18 @@ fn wire(win: &TalkWindow, phone: Rc<dyn AppPhone>, u: Shared) {
     }));
     win.on_wn_done(with!(|w, p, s| {
         news::done(&w, p, &mut s);
+    }));
+    win.on_clash_picked(with1!(|w, p, s, chosen: i32| {
+        let _ = (&p, &s);
+        w.set_clash_keep_label(plenty_ui::clash::keep_label(chosen).into());
+    }));
+    win.on_clash_keep(with1!(|w, p, s, chosen: i32| {
+        let _ = (&w, &s);
+        p.settle_clash(chosen.clamp(0, 1));
+    }));
+    win.on_clash_keep_both(with!(|w, p, s| {
+        let _ = (&w, &s);
+        p.settle_clash(2);
     }));
 
     // Back from a sub-screen

@@ -803,6 +803,10 @@ impl AppPhone for Android {
     ) {
         plenty_shell::permission::open_or_ask(self.0, need, then);
     }
+    fn settle_clash(&self, keep: i32) {
+        let p = self.0;
+        std::thread::spawn(move || settle_clash(p, keep));
+    }
     fn region(&self) -> String {
         plenty_shell::phone::country(self.0).unwrap_or_default()
     }
@@ -2152,6 +2156,69 @@ impl plenty_sync::round::SyncApp for TalkSync {
 }
 
 /// Talk's data for the round, made once (the screen, the background job and the door share it).
+/// The clash shown (its kind and id), so the one settled is the one the person read.
+static CLASH_SHOWN: std::sync::Mutex<Option<(String, String)>> = std::sync::Mutex::new(None);
+
+/// Opens the newest sync clash side by side (0.25.2, Plenty Core 0.35.0, K8). Off the screen's thread.
+fn open_newest_clash(p: &'static ShellPhone) {
+    let Some(app) = talk_sync(p) else {
+        return;
+    };
+    let Some(clash) = plenty_sync::clash::all(&app.client).into_iter().next() else {
+        return;
+    };
+    let (name, kind) = talk_logic::pages::clash_name(&clash);
+    let explain = plenty_ui::clash::explain(&name, &kind);
+    let view = talk_logic::pages::clash_view(&clash);
+    let (mine, theirs) = plenty_ui::clash::sides(&view, "", "", &talk_logic::pages::clash_label);
+    if let Ok(mut shown) = CLASH_SHOWN.lock() {
+        *shown = Some((clash.c.clone(), clash.id.clone()));
+    }
+    let _ = slint::invoke_from_event_loop(move || {
+        crate::more::with_app(|w, _p, _s| crate::open_clash(w, &explain, mine, theirs));
+    });
+}
+
+/// Keeps the version chosen for the clash shown (0 this phone's, 1 the other, 2 both), then closes it and shows
+/// Plenty Connect's page again. Off the screen's thread.
+fn settle_clash(p: &'static ShellPhone, keep: i32) {
+    use plenty_sync::clash::Keep;
+    let shown = CLASH_SHOWN.lock().ok().and_then(|s| s.clone());
+    let (Some(app), Some((c, id))) = (talk_sync(p), shown) else {
+        return;
+    };
+    let all = plenty_sync::clash::all(&app.client);
+    let Some(clash) = all.iter().find(|x| x.c == c && x.id == id) else {
+        return;
+    };
+    let keep = match keep {
+        1 => Keep::Theirs,
+        2 => Keep::Both,
+        _ => Keep::Mine,
+    };
+    let failed = match plenty_sync::clash::settle(&app.client, &*app, clash, keep) {
+        Ok(_) => false,
+        Err(e) => {
+            p.log(&format!("clash: couldn't keep it: {}", e.code));
+            true
+        }
+    };
+    if keep != Keep::Mine {
+        let _ = plenty_shell::sync_job::run_now(p, plenty_sync::round::Why::SyncNow);
+    }
+    let _ = slint::invoke_from_event_loop(move || {
+        crate::more::with_app(|w, _p, s| {
+            w.set_clash_open(false);
+            if failed {
+                w.set_message(talk_logic::w("plenty_move_failed").into());
+            }
+            if w.get_screen() == crate::screen::SETTINGS {
+                crate::show_settings(w, s);
+            }
+        });
+    });
+}
+
 /// The first kind whose deletes wait on the brake (Plenty Core 0.35.0), with the app's sync.
 fn brake_first(p: &ShellPhone) -> Option<(std::sync::Arc<TalkSync>, plenty_sync::brake::Held)> {
     let app = talk_sync(p)?;
@@ -2271,8 +2338,16 @@ fn join_with(
     let c = &app.client;
     c.join(link, &plenty_shell::phone::device_name(p), name)
         .map_err(|e| e.message)?;
-    if let Err(e) = c.hello() {
-        p.log(&format!("join: joined, hello said {}", e.code));
+    match c.hello() {
+        // the household's defaults onto the settings still at Use device default (Plenty Core 0.35.0), once
+        Ok(hello) => {
+            let mut k = kept(p);
+            let changed = talk_logic::pages::at_join(&mut k, &hello);
+            if !changed.is_empty() && k.save().is_ok() {
+                p.log(&format!("join: the household's defaults, {}", changed.len()));
+            }
+        }
+        Err(e) => p.log(&format!("join: joined, hello said {}", e.code)),
     }
     plenty_sync::state::SyncState::update(&app.dir, |s| {
         s.removed = false;
@@ -2389,6 +2464,12 @@ fn sync_page(p: &ShellPhone, id: &str) -> Option<plenty_ui::settings::Page> {
         if let Some(section) = talk_logic::pages::brake_section(&held) {
             page.sections.insert(1.min(page.sections.len()), section);
         }
+        // things changed on two phones while one was offline (Plenty Core 0.35.0, K8): each one's line, and
+        // Choose a version for the newest
+        let clashes = talk_sync(p).map_or_else(Vec::new, |a| plenty_sync::clash::all(&a.client));
+        if let Some(section) = talk_logic::pages::clash_section(&clashes) {
+            page.sections.insert(1.min(page.sections.len()), section);
+        }
         // no "Bring back" rows here (Declan, 28 Dec: one tap brought back every contact he'd deleted): bringing
         // things back is only in the recycle bin, one at a time or chosen, asked first for more than one
         // joining is by the server's code (scan) or a join link pasted (the page says both)
@@ -2459,6 +2540,12 @@ fn sync_action(
         }
         // the brake's question (Plenty Core 0.35.0, ENG-10): Core's red dialog for the first kind waiting, Go ahead
         // or Keep them (Back is Keep them, the safe choice)
+        talk_logic::pages::CLASH_OPEN => {
+            std::thread::spawn(move || {
+                open_newest_clash(p);
+                done(String::new());
+            });
+        }
         talk_logic::pages::BRAKE_ANSWER => {
             std::thread::spawn(move || {
                 if let Some((_, h)) = brake_first(p) {
