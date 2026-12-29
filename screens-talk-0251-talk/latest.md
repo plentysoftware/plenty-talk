@@ -1,22 +1,16 @@
 # screens-talk-0251-talk: success
 
-- commit: 3bf3cce15cf20ac2bdb65f02755a2a8bb41906b2
+- commit: d969780e156cf6f742f7a91c5dd9f123cdbadeff
 - ref: talk-0251
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/52256642171
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/52481536929
 - pictures: in the run's downloads (14 days)
-- time: 2026-12-28T11:09:19Z
+- time: 2026-12-29T09:20:19Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
-> Task :app:mergeExtDexTalkDebug
-> Task :app:mergeLibDexTalkDebug
-> Task :app:checkTalkDebugAarMetadata
-> Task :app:mapTalkDebugSourceSetPaths
-> Task :app:compileTalkDebugNavigationResources
-> Task :app:mergeTalkDebugResources
 > Task :app:createTalkDebugCompatibleScreenManifests
 > Task :app:extractDeepLinksTalkDebug
 
@@ -69,7 +63,7 @@ There are no .so files available to package in the APK for arm64-v8a.
 > Task :shell:syncDebugLibJars
 > Task :shell:bundleDebugAar
 > Task :shell:assembleDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798446695897.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798533013714.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/plenty-talk/plenty-talk/android/build/reports/problems/problems-report.html
 
@@ -79,18 +73,42 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 37s
+BUILD SUCCESSFUL in 30s
 172 actionable tasks: 172 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
 screenshots allowed (shared_prefs/Prefs.xml)
+walk: normal: Settings › Plenty Connect
+walk: normal: Settings › Plenty Connect › Join Plenty Connect
+walk: normal: Settings › Other ways to sync
+walk: normal: Settings › Other ways to sync › Sync with another device, Off
+walk: normal: Settings › Other ways to sync › Sync with another device, Off › Pair a device
+walk: normal: Settings › Other ways to sync › Sync through a folder, Off
+walk: normal: Settings › Other ways to sync › Sync through a folder, Off › Choose folder, None
+walk: normal: Settings › Other ways to sync › Sync through a folder, Off › Lock the sync files, With the backup password
 walk: normal: Settings › Recycle bin
 walk: normal: Settings › Recycle bin › More options
 walk: normal: Settings › Recycle bin › Use the recycle bin
-walk: normal: Settings › Tabs
-walk: normal: Settings › Tabs › Show the Calls tab
-walk: normal: Settings › Tabs › Show the Messages tab
-walk: normal: Settings › Tabs › Show the Contacts tab
-walk: normal: Settings › Tabs › Open on, The tab used last
+walk: normal: Settings › Calls and dialpad
+walk: normal: Settings › Calls and dialpad › Show "Needs you"
+walk: normal: Settings › Calls and dialpad › Group calls from the same person
+walk: normal: Settings › Calls and dialpad › Ask before calling
+walk: normal: Settings › Calls and dialpad › Turn the screen off at your ear
+walk: normal: Settings › Calls and dialpad › Tap to answer
+walk: normal: Settings › Calls and dialpad › Incoming calls full screen
+walk: normal: Settings › Calls and dialpad › Speed dial
+walk: normal: Settings › Calls and dialpad › Speed dial › Set
+walk: normal: Settings › Calls and dialpad › Speed dial › 2, Not set
+walk: normal: Settings › Calls and dialpad › Speed dial › 3, Not set
+walk: normal: Settings › Calls and dialpad › Speed dial › 4, Not set
+walk: normal: Settings › Calls and dialpad › Speed dial › 5, Not set
+walk: normal: Settings › Calls and dialpad › Speed dial › 6, Not set
+walk: normal: Settings › Calls and dialpad › Speed dial › 7, Not set
+walk: normal: Settings › Calls and dialpad › Speed dial › 8, Not set
+walk: normal: Settings › Calls and dialpad › Speed dial › 9, Not set
+walk: normal: Settings › Calls and dialpad › Open the dialpad when the app opens
+walk: normal: Settings › Calls and dialpad › Hide dialpad numbers
+walk: normal: Settings › Calls and dialpad › Vibrate on key press
+walk: normal: Settings › Calls and dialpad › Key tones
 walk: normal: Settings › Contact list
 walk: normal: Settings › Contact list › Tapping a contact, Opens their page
 walk: normal: Settings › Contact list › Use nickname first
@@ -108,27 +126,9 @@ walk: normal: Settings › Contact list › Emergency contacts › Emergency inf
 walk: normal: Settings › Contact list › People to check in on
 walk: normal: Settings › Contact list › Birthdays in Plenty Calendar
 walk: normal: Settings › Contact list › Find duplicates
-walk: normal: Settings › Notifications
-walk: normal: Settings › Notifications › Sounds for people and groups
-walk: normal: Settings › Notifications › Muted conversations
-walk: normal: Settings › Notifications › Notification settings
-walk: normal: Settings › Accessibility
-walk: normal: Settings › Accessibility › Text size, Normal
-walk: normal: Settings › Accessibility › Bold text. Heavier letters everywhere, easier to read.
-walk: normal: Settings › Accessibility › Bold text
-walk: normal: Settings › Accessibility › High contrast
-walk: normal: Settings › Accessibility › Easier reading spacing. More space between letters and lines. Can help with dyslexia.
-walk: normal: Settings › Accessibility › Easier reading spacing
-walk: normal: Settings › Accessibility › Show ticks on switches
-walk: normal: Settings › Accessibility › Bigger buttons. Every button, tab and row at least finger-sized.
-walk: normal: Settings › Accessibility › Bigger buttons
-walk: normal: Settings › Accessibility › No swiping. Nothing happens by swiping; use the buttons instead.
-walk: normal: Settings › Accessibility › No swiping
-walk: normal: Settings › Accessibility › Less motion
-walk: normal: Settings › Accessibility › Messages stay longer. Short messages at the bottom of the screen stay longer.
-walk: normal: Settings › Accessibility › Messages stay longer
-walk: normal: Settings › Accessibility › Phone's accessibility settings
-walk: normal: Settings › Plenty Software
-looks at the screen: 987; shard 4 of 4 walked 6 of the 22 top-level Settings rows it saw
-50 screenshots, 0 problems: out/report.md
+walk: normal: Settings › Format
+walk: normal: Settings › Format › Date format, Use device default (29/12/2026)
+walk: normal: Settings › Format › Time format, Use device default (12-hour)
+looks at the screen: 1169; shard 4 of 4 walked 6 of the 22 top-level Settings rows it saw
+58 screenshots, 0 problems: out/report.md
 ```
