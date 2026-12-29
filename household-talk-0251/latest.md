@@ -1,22 +1,15 @@
-# household-talk-0251: failure
+# household-talk-0251: success
 
 - commit: 139d4c6da6c9f0631dba43507d4dc6aa1476befe
 - ref: talk-0251
 - run: https://github.com/plentysoftware/plenty-talk/actions/runs/52491744561
-- time: 2026-12-29T11:22:47Z
+- time: 2026-12-29T11:55:44Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
-48 screenshots, 0 problems: out/report.md
-screenshots allowed (shared_prefs/Prefs.xml)
-walk: normal: Settings › Backups
-walk: normal: Settings › Backups › Backup folder, Not chosen
-walk: normal: Settings › Backups › How often, Off
-walk: normal: Settings › Backups › Keep, The newest 7
-walk: normal: Settings › Backups › Password for backups
 walk: normal: Settings › Backups › Back up now, Never
 walk: normal: Settings › Calls and dialpad
 walk: normal: Settings › Calls and dialpad › Show "Needs you"
@@ -111,7 +104,6 @@ looks at the screen: 168; shard 10 of 12 walked 0 of the 22 top-level Settings r
 8 screenshots, 0 problems: out-reinstall/report.md
 === shard 11 of 5
 screenshots allowed (shared_prefs/Prefs.xml)
-PROBLEM: normal: no Settings button on the main screen (picture 004.png)
 walk: normal: Settings › Permissions
 walk: normal: Settings › Permissions › Contacts, Not allowed
 walk: normal: Settings › Permissions › Phone, Not allowed
@@ -119,10 +111,18 @@ walk: normal: Settings › Permissions › Texts, Not allowed
 walk: normal: Settings › Permissions › Notifications, Allowed
 walk: normal: Settings › Permissions › Nearby devices, Not allowed
 walk: normal: Settings › Permissions › App permissions
-looks at the screen: 379; shard 11 of 12 walked 1 of the 22 top-level Settings rows it saw
-9 screenshots, 1 problems: out/report.md
-Every problem found (1, each printed as PROBLEM when found):
-  1. normal: no Settings button on the main screen (picture 004.png)
+looks at the screen: 377; shard 11 of 12 walked 1 of the 22 top-level Settings rows it saw
+9 screenshots, 0 problems: out/report.md
+screenshots allowed (shared_prefs/Prefs.xml)
+walk: normal: Settings › Permissions
+walk: normal: Settings › Permissions › Contacts, Not allowed
+walk: normal: Settings › Permissions › Phone, Not allowed
+walk: normal: Settings › Permissions › Texts, Not allowed
+walk: normal: Settings › Permissions › Notifications, Allowed
+walk: normal: Settings › Permissions › Nearby devices, Not allowed
+walk: normal: Settings › Permissions › App permissions
+looks at the screen: 380; shard 11 of 12 walked 1 of the 22 top-level Settings rows it saw
+9 screenshots, 0 problems: out-reinstall/report.md
 === shard 12 of 5
 screenshots allowed (shared_prefs/Prefs.xml)
 looks at the screen: 168; shard 12 of 12 walked 0 of the 22 top-level Settings rows it saw

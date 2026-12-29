@@ -2,7 +2,7 @@
 
 ## Problems
 
-- normal: no Settings button on the main screen (picture 004.png) (shard 11)
+None.
 
 # Shard 1 of 12
 ## normal
@@ -517,11 +517,13 @@
 
 - `001.png` normal: joining
 - `002.png` normal: first open 1
-- `003.png` normal: main screen
-  - PROBLEM: normal: no Settings button on the main screen (picture 004.png)
-- `005.png` normal: first open 1
-- `006.png` normal: first open 2
-- `007.png` normal: first open 3
+- `003.png` normal: first open 2
+- `004.png` normal: first open 3
+- `005.png` normal: main screen
+- `006.png` normal: the Messages tab
+  - Messages tab: pictured
+- `007.png` normal: the Contacts tab
+  - Contacts tab: pictured
 - `008.png` normal: Settings
   - (shard 11 of 12: walks Permissions of Settings' 22 rows)
 - `009.png` normal: Settings › Permissions
@@ -622,8 +624,7 @@ Every page walked (36): rows seen, walked, left on purpose:
 
 ## Problems
 
-- shard 11 of 12 didn't finish (no exit.txt: its job was stopped or its emulator never started)
-- Settings › Permissions: walked by no shard (the shards saw different Settings rows)
+None.
 
 # Shard 1 of 12
 ## normal
@@ -1133,6 +1134,31 @@ Every page walked (36): rows seen, walked, left on purpose:
   - (shard 10 of 12: walks none of Settings' 22 rows)
 - adb's own failures, tried again: 0
 
+# Shard 11 of 12
+## normal
+
+- `001.png` normal: joining
+- `002.png` normal: first open 1
+- `003.png` normal: first open 2
+- `004.png` normal: first open 3
+- `005.png` normal: main screen
+- `006.png` normal: the Messages tab
+  - Messages tab: pictured
+- `007.png` normal: the Contacts tab
+  - Contacts tab: pictured
+- `008.png` normal: Settings
+  - (shard 11 of 12: walks Permissions of Settings' 22 rows)
+- `009.png` normal: Settings › Permissions
+  - Permissions: opened Permissions
+  - Contacts, Not allowed: opened another app or Android's own screen
+  - Phone, Not allowed: opened another app or Android's own screen
+  - Texts, Not allowed: opened another app or Android's own screen
+  - Notifications, Allowed: opened another app or Android's own screen
+  - Nearby devices, Not allowed: opened another app or Android's own screen
+  - App permissions: opened another app or Android's own screen
+  - Back from Permissions: Permissions › Settings › Calls, then out of the app
+- adb's own failures, tried again: 0
+
 # Shard 12 of 12
 ## normal
 
@@ -1166,7 +1192,7 @@ Every page walked (36): rows seen, walked, left on purpose:
 - Blocking and scams: shard 8
 - Accounts: shard 4
 - Notifications: shard 5
-- Permissions: shard none
+- Permissions: shard 11
 - Make it yours: shard 5
 - Accessibility: shard 3
 - Language and region: shard 3
@@ -1176,9 +1202,9 @@ Every page walked (36): rows seen, walked, left on purpose:
 - About: shard 6
 - Plenty Software: shard 3
 
-Every page walked (35): rows seen, walked, left on purpose:
+Every page walked (36): rows seen, walked, left on purpose:
 
-- normal: Settings: 23 seen, 21 walked, 2 left
+- normal: Settings: 24 seen, 22 walked, 2 left
 - normal: Settings › Plenty Connect: 12 seen, 8 walked, 4 left
 - normal: Settings › Your data: 6 seen, 4 walked, 2 left
 - normal: Settings › Your data › Transfer between devices: 6 seen, 4 walked, 2 left
@@ -1213,6 +1239,7 @@ Every page walked (35): rows seen, walked, left on purpose:
 - normal: Settings › Blocking and scams: 9 seen, 8 walked, 1 left
 - normal: Settings › Blocking and scams › Blocked numbers: 1 seen, 0 walked, 1 left
 - normal: Settings › Blocking and scams › Blocked words: 2 seen, 1 walked, 1 left
+- normal: Settings › Permissions: 8 seen, 6 walked, 2 left
 
 ## Server log (shard 1)
 ```
