@@ -1,39 +1,16 @@
-# screens-talk-0252-talk-sideways: failure
+# screens-talk-0252-talk-sideways: success
 
-- commit: 509877164b631d471be2b56e355d5b953f119a1e
+- commit: 67011e410e9115ba90696c53396bf43631bd4b5a
 - ref: talk-0252
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/52527875138
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/52531393172
 - pictures: in the run's downloads (14 days)
-- time: 2026-12-29T13:32:12Z
+- time: 2026-12-29T15:41:19Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
-> Task :app:processPhoneDebugManifest
-> Task :app:processPhoneDebugManifestForPackage
-> Task :app:processPhoneDebugResources
-> Task :app:dexBuilderPhoneDebug
-> Task :app:mergeProjectDexPhoneDebug
-> Task :app:mergePhoneDebugJniLibFolders
-> Task :app:mergePhoneDebugNativeLibs
-
-> Task :app:stripPhoneDebugDebugSymbols
-Unable to strip the following libraries, packaging them as they are: libc++_shared.so, libplenty_talk.so. Run with --info option to learn more.
-
-> Task :app:validateSigningPhoneDebug
-> Task :app:writePhoneDebugAppMetadata
-> Task :app:writePhoneDebugSigningConfigVersions
-
-> Task :app:packagePhoneDebug
-There are no .so files available to package in the APK for armeabi-v7a.
-There are no .so files available to package in the APK for arm64-v8a.
-
-> Task :app:createPhoneDebugApkListingFileRedirect
-> Task :app:assemblePhoneDebug
-> Task :app:preTalkDebugBuild UP-TO-DATE
-> Task :app:mergeTalkDebugNativeDebugMetadata NO-SOURCE
 > Task :app:generateTalkDebugResValues
 > Task :app:generateTalkDebugResources
 > Task :app:packageTalkDebugResources
@@ -107,7 +84,7 @@ There are no .so files available to package in the APK for arm64-v8a.
 > Task :shell:syncDebugLibJars
 > Task :shell:bundleDebugAar
 > Task :shell:assembleDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798550252054.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798551516095.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/plenty-talk/plenty-talk/android/build/reports/problems/problems-report.html
 
@@ -117,7 +94,7 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 40s
+BUILD SUCCESSFUL in 49s
 172 actionable tasks: 172 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
 screenshots allowed (shared_prefs/Prefs.xml)
@@ -131,4 +108,27 @@ walk: sideways: Settings › Contact list › Tapping a contact, Opens their pag
 walk: sideways: Settings › Contact list › Use nickname first
 walk: sideways: Settings › Contact list › Name to show, First name
 walk: sideways: Settings › Contact list › Import contacts from a file
+walk: sideways: Settings › Contact list › Merge duplicate contacts
+walk: sideways: Settings › Contact list › Show private contacts
+walk: sideways: Settings › Contact list › Start names with surname
+walk: sideways: Settings › Contact list › Format phone numbers
+walk: sideways: Settings › Contact list › Only contacts with numbers
+walk: sideways: Settings › Contact list › Show contact photos
+walk: sideways: Settings › Contact list › Show numbers in the list
+walk: sideways: Settings › Contact list › Emergency contacts
+walk: sideways: Settings › Contact list › Emergency contacts › Emergency information on your phone
+walk: sideways: Settings › Contact list › People to check in on
+walk: sideways: Settings › Contact list › Birthdays in Plenty Calendar
+walk: sideways: Settings › Contact list › Find duplicates
+walk: sideways: Settings › Notifications
+walk: sideways: Settings › Notifications › Sounds for people and groups
+walk: sideways: Settings › Notifications › Muted conversations
+walk: sideways: Settings › Notifications › Notification settings
+walk: sideways: Settings › About
+walk: sideways: Settings › About › App version, 0.25.1
+walk: sideways: Settings › About › Core version, 0.35.0
+walk: sideways: Settings › About › Made by, Plenty Software
+walk: sideways: Settings › About › What's new
+looks at the screen: 1143; shard 5 of 5 walked 4 of the 22 top-level Settings rows it saw
+35 screenshots, 0 problems: out/report.md
 ```
