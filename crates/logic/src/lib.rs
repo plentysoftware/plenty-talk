@@ -47,6 +47,7 @@ pub mod lists;
 pub mod news;
 pub mod pages;
 pub mod people;
+pub mod ring;
 pub mod rows;
 pub mod scheduled;
 pub mod select;
