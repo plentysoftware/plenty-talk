@@ -143,6 +143,11 @@ pub trait AppPhone {
     fn send_text(&self, to: &str, body: &str) -> bool;
     /// Opens a web address.
     fn open_link(&self, link: &str);
+    /// Hands `uri` to another app (TALK-04, Plenty Core 0.35.0's `apps::hand_to`): the first of `prefer` (Plenty
+    /// apps) that's on the phone, else whatever app Android offers for it.
+    fn hand_to(&self, _prefer: &[&str], uri: &str) {
+        self.open_link(uri);
+    }
     /// Asks for permissions the screen needs now.
     fn ask(&self, permissions: &[&str]);
     /// This phone's address on the Wi-Fi and the app's package, for Transfer between devices' Send to a device
@@ -461,6 +466,11 @@ pub trait AppPhone {
     /// `then` gets whether it's allowed, on any thread.
     fn fix_need(&self, _need: Need, then: Box<dyn FnOnce(bool) + Send>) {
         then(false);
+    }
+    /// A Permissions row's ask (Plenty Core 0.35.0, `permission::open_or_ask`): Android's question, or the closest
+    /// switch, while it isn't allowed; Android's page for it once it is.
+    fn open_or_ask_need(&self, need: Need, then: Box<dyn FnOnce(bool) + Send>) {
+        self.fix_need(need, then);
     }
     /// The phone's region ("AU"), "" when it can't be read.
     fn region(&self) -> String {
@@ -3930,23 +3940,20 @@ fn permissions_page(f: Flavour, phone: &dyn AppPhone) -> plenty_ui::settings::Pa
 /// False when it isn't one.
 pub(crate) fn permission_tapped(f: Flavour, phone: &dyn AppPhone, id: &str) -> bool {
     if id == NEARBY_ROW && f.calls() {
-        if phone.need_state(Need::NearbyDevices) == NeedState::Granted {
-            phone.open_system("app");
-        } else {
-            // Android's question, or (refused twice) the closest switch, watched; the page shows the answer
-            phone.fix_need(
-                Need::NearbyDevices,
-                Box::new(|_allowed| {
-                    let _ = slint::invoke_from_event_loop(|| {
-                        more::with_app(|w, _p, s| {
-                            if w.get_screen() == screen::SETTINGS {
-                                show_settings(w, s);
-                            }
-                        });
+        // Android's question, or (refused twice) the closest switch, watched; once allowed, Android's own page for
+        // it; the page shows the answer
+        phone.open_or_ask_need(
+            Need::NearbyDevices,
+            Box::new(|_allowed| {
+                let _ = slint::invoke_from_event_loop(|| {
+                    more::with_app(|w, _p, s| {
+                        if w.get_screen() == screen::SETTINGS {
+                            show_settings(w, s);
+                        }
                     });
-                }),
-            );
-        }
+                });
+            }),
+        );
         return true;
     }
     let Some((_, _, _, perms)) = needs(f).into_iter().find(|n| n.0 == id) else {
@@ -5600,7 +5607,7 @@ fn wire(win: &TalkWindow, phone: Rc<dyn AppPhone>, u: Shared) {
                 .map(|ch| if ch == ' ' { '+' } else { ch })
                 .filter(|ch| !matches!(ch, '&' | '#' | '?'))
                 .collect();
-            p.open_link(&format!("geo:0,0?q={q}"));
+            p.hand_to(&["org.plentysoftware.maps"], &format!("geo:0,0?q={q}"));
         } else if let Some(g) = a.strip_prefix("group:") {
             lists::open(&w, p, &mut s, talk_logic::lists::kind::GROUP, g);
         } else if let Some(at) = a.strip_prefix("line:") {
@@ -5898,6 +5905,12 @@ fn wire(win: &TalkWindow, phone: Rc<dyn AppPhone>, u: Shared) {
             if let Some(plenty_ui::settings::Row::Toggle { key, .. }) =
                 row.as_ref().map(|x| x.base().clone())
             {
+                // Instant sync, Only on Wi-Fi and Only while charging (Plenty Core 0.35.0): the shell answers them,
+                // before any switch of the app's own
+                if plenty_ui::sync_needs::toggled(key, on) {
+                    show_settings(&w, &mut s);
+                    return;
+                }
                 if shared_rows::toggled(&w, phone.as_ref(), key, on) {
                     return;
                 }

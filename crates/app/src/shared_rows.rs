@@ -402,6 +402,16 @@ pub(crate) fn password_done(win: &TalkWindow, phone: &dyn AppPhone, text: &str) 
         later(|win, _phone, u| refresh(win, u));
         return;
     }
+    // a new password that seals data is at least 8 characters (the family rule, Plenty Core 0.35.0's
+    // open_new_password): asked again, saying why
+    let new = asking(|a| a.password.clone());
+    if new == "set" || new == "folder" {
+        if let Err(problem) = plenty_ui::protect::long_enough(text) {
+            win.set_pw_problem(problem.into());
+            win.set_pw_text(SharedString::new());
+            return;
+        }
+    }
     win.set_dialog(0);
     win.set_pw_text(SharedString::new());
     let what = asking(|a| std::mem::take(&mut a.password));

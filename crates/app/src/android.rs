@@ -39,10 +39,10 @@ fn kept(p: &ShellPhone) -> Kept {
     Kept::load(&talk_dir(p))
 }
 
-/// The SIM's own emergency numbers, beside the ones known everywhere (TALK-08): none yet, until Plenty Core reads
-/// Android's list (`TelephonyManager.isEmergencyNumber`).
-fn sim_emergency(_p: &ShellPhone) -> Vec<String> {
-    Vec::new()
+/// The SIM's own emergency numbers, beside the ones known everywhere (TALK-08): Android's list for this SIM and
+/// country, read by Plenty Core 0.35.0 (`telecom::emergency_numbers`, with 000, 112 and 911 always in it).
+fn sim_emergency(p: &ShellPhone) -> Vec<String> {
+    telecom::emergency_numbers(p)
 }
 
 fn flavour(p: &ShellPhone) -> Flavour {
@@ -220,6 +220,14 @@ impl AppPhone for Android {
     }
     fn open_link(&self, link: &str) {
         let _ = plenty_shell::files::open_link(self.0, link);
+    }
+    fn hand_to(&self, prefer: &[&str], uri: &str) {
+        let title = w("plenty_core_open_with");
+        let view = "android.intent.action.VIEW";
+        let handed = plenty_shell::apps::hand_to(self.0, prefer, view, uri, "", &title);
+        if handed == plenty_shell::apps::Handed::Nothing {
+            self.0.log("hand to: nothing could open it");
+        }
     }
     fn ask(&self, permissions: &[&str]) {
         let _ = plenty_shell::permission::ask(self.0, permissions);
@@ -788,6 +796,13 @@ impl AppPhone for Android {
     fn fix_need(&self, need: plenty_shell::permission::Need, then: Box<dyn FnOnce(bool) + Send>) {
         plenty_shell::permission::fix(self.0, need, then);
     }
+    fn open_or_ask_need(
+        &self,
+        need: plenty_shell::permission::Need,
+        then: Box<dyn FnOnce(bool) + Send>,
+    ) {
+        plenty_shell::permission::open_or_ask(self.0, need, then);
+    }
     fn region(&self) -> String {
         plenty_shell::phone::country(self.0).unwrap_or_default()
     }
@@ -817,7 +832,8 @@ fn emergency_day(p: &ShellPhone, number: &str) -> bool {
     let dir = talk_dir(p);
     let sim = sim_emergency(p);
     let t = now();
-    let mut last = emergency::last(&dir);
+    // the app's own time, or the shell's (Plenty Core 0.35.0: kept as any call to one goes out), the later
+    let mut last = emergency::last(&dir).max(telecom::last_emergency_call(p));
     if !emergency::let_ring(number, &sim, last, t) {
         if let Some(at) = emergency::newest_in_log(&telecom::call_log(p, 100), &sim) {
             let _ = emergency::called(&dir, at);
@@ -972,7 +988,11 @@ fn telecom_hook(e: &Event, p: &ShellPhone) -> Option<String> {
                 // a text that didn't go is said, never silent (Fossify's "Message not sent"); one that went after
                 // all takes back any "Not sent" said before
                 if !went {
-                    not_sent(p, &s.id);
+                    // why, in Android's own terms put plainly (Plenty Core 0.35.0); a long text whose last part
+                    // went but an earlier one didn't has no code to say
+                    let why = (!talk_logic::sent::sent_ok(s.code))
+                        .then(|| telecom::why_not_sent(s.code, s.http, false));
+                    not_sent(p, &s.id, why);
                 } else if let Some(to) = text_address(p, &s.id) {
                     let _ = plenty_shell::notify::cancel(p, not_sent_note(&to));
                 }
@@ -1084,13 +1104,18 @@ fn telecom_hook(e: &Event, p: &ShellPhone) -> Option<String> {
             } else {
                 // its notice stays, saying why and Try again; the notice says what to do (Android's own code, when
                 // Plenty Core passes it on)
-                let code = v.get("code").and_then(|x| x.as_i64());
-                let http = v.get("http").and_then(|x| x.as_i64());
-                let line = format!("mms: download answer, code {code:?}, http {http:?}");
+                // Plenty Core 0.35.0's MmsDownloaded and words for Android's code (why_not_sent's own)
+                let d: telecom::MmsDownloaded = telecom::parse(&e.json);
+                let answered = v.get("code").is_some();
+                let line = format!("mms: download answer, code {}, http {}", d.code, d.http);
                 texts_log(p, &line);
-                let why = match code {
-                    Some(c) => talk_logic::sent::mms_reason(Some(c)),
-                    None => "talk_mms_why_other",
+                if let Some(said) = d.why_not() {
+                    texts_log(p, &format!("mms: {said}"));
+                }
+                let why = if answered {
+                    telecom::failure_key(d.code, true)
+                } else {
+                    "talk_mms_why_other"
                 };
                 let from = mms_notice_sender(p, &download_id).unwrap_or_default();
                 mms_failed(p, &download_id, &from, why);
@@ -1296,7 +1321,7 @@ fn replied(p: &ShellPhone, note: i32, to: &str, words: &str) {
 
 /// A text that didn't send (Fossify's "Message not sent"): a message notice that opens the conversation, its words
 /// as a line from this phone. `row` is the text's row in Android's store.
-fn not_sent(p: &ShellPhone, row: &str) {
+fn not_sent(p: &ShellPhone, row: &str, why: Option<String>) {
     let q = Query::new(row)
         .columns(&["address", "body", "thread_id"])
         .max(1);
@@ -1316,7 +1341,10 @@ fn not_sent(p: &ShellPhone, row: &str) {
     let thread = text("thread_id").parse::<i64>().ok();
     let k = kept(p);
     let person = person_for(contact_of(p, &to), &to);
-    let line = fill("talk_not_sent_line", &[body.as_str()]);
+    let mut line = fill("talk_not_sent_line", &[body.as_str()]);
+    if let Some(why) = why.filter(|w| !w.is_empty()) {
+        line = format!("{line}\n{why}");
+    }
     let notice = plenty_shell::notify::Notice {
         id: not_sent_note(&to),
         channel: text_channel(p, &k, &to),
@@ -1922,6 +1950,27 @@ impl plenty_model::source::SyncSource for TalkSync {
     fn stays_here(&self, change: &plenty_model::record::Change) -> bool {
         self.store.stays_here(change)
     }
+    // the brake on mass deletes and Keep them (Plenty Core 0.35.0): the mirror counts, keeps back and writes back
+    // as Core's store does; the write back into Android's own lists follows the round
+    fn count(&self, collection: &str) -> Option<usize> {
+        self.store.count(collection)
+    }
+    fn keep_back(
+        &self,
+        collection: &str,
+        id: &str,
+        mark: u64,
+    ) -> Result<bool, plenty_model::source::SourceError> {
+        self.store.keep_back(collection, id, mark)
+    }
+    fn write_back(
+        &self,
+        collection: &str,
+        id: &str,
+        data: &serde_json::Value,
+    ) -> Result<bool, plenty_model::source::SourceError> {
+        self.store.write_back(collection, id, data)
+    }
 }
 
 /// Talk's restore, noting when anything came back (so it's written into Android's stores after the round).
@@ -2103,6 +2152,14 @@ impl plenty_sync::round::SyncApp for TalkSync {
 }
 
 /// Talk's data for the round, made once (the screen, the background job and the door share it).
+/// The first kind whose deletes wait on the brake (Plenty Core 0.35.0), with the app's sync.
+fn brake_first(p: &ShellPhone) -> Option<(std::sync::Arc<TalkSync>, plenty_sync::brake::Held)> {
+    let app = talk_sync(p)?;
+    let all = plenty_sync::brake::waiting(&app.client);
+    let first = all.into_iter().next()?;
+    Some((app, first))
+}
+
 fn talk_sync(p: &ShellPhone) -> Option<std::sync::Arc<TalkSync>> {
     static SYNC: std::sync::OnceLock<Option<std::sync::Arc<TalkSync>>> = std::sync::OnceLock::new();
     SYNC.get_or_init(|| TalkSync::new(p).map(std::sync::Arc::new))
@@ -2326,6 +2383,13 @@ fn sync_page(p: &ShellPhone, id: &str) -> Option<plenty_ui::settings::Page> {
                 },
             );
         }
+        // deletes waiting on the brake (Plenty Core 0.35.0, ENG-10: this phone's or the server's), each kind's line
+        // and one answer that asks Go ahead or Keep them; never a question in the status the phone can't answer
+        let held = talk_sync(p)
+            .map_or_else(Vec::new, |a| plenty_sync::brake::waiting(&a.client));
+        if let Some(section) = talk_logic::pages::brake_section(&held) {
+            page.sections.insert(1.min(page.sections.len()), section);
+        }
         // no "Bring back" rows here (Declan, 28 Dec: one tap brought back every contact he'd deleted): bringing
         // things back is only in the recycle bin, one at a time or chosen, asked first for more than one
         // joining is by the server's code (scan) or a join link pasted (the page says both)
@@ -2393,6 +2457,80 @@ fn sync_action(
             // the round starts now, on a thread; the page shows Syncing… from Core's state until it ends
             let _ = plenty_shell::sync_job::run_now(p, plenty_sync::round::Why::SyncNow);
             done(w("plenty_connect_syncing"));
+        }
+        // the brake's question (Plenty Core 0.35.0, ENG-10): Core's red dialog for the first kind waiting, Go ahead
+        // or Keep them (Back is Keep them, the safe choice)
+        talk_logic::pages::BRAKE_ANSWER => {
+            std::thread::spawn(move || {
+                if let Some((_, h)) = brake_first(p) {
+                    let things = talk_logic::pages::brake_things(&h.c);
+                    let (title, body, go, keep) = plenty_ui::brake::question(&h, &things);
+                    let _ = slint::invoke_from_event_loop(move || {
+                        crate::more::with_app(|w, _p, _s| {
+                            crate::open_confirm(w, &title, &body, &go, &keep, true, |yes| {
+                                let id = if yes { "brake_go" } else { "brake_keep" };
+                                crate::more::with_app(|_w, p, _s| {
+                                    let _ = p.shared_action(id, 0, crate::more::settings_done());
+                                });
+                            });
+                        });
+                    });
+                }
+                done(String::new());
+            });
+        }
+        // Go ahead: that kind's deletes go through for the hour, here and on the server; a round sends them now
+        "brake_go" => {
+            std::thread::spawn(move || {
+                if let Some((app, h)) = brake_first(p) {
+                    if let Err(e) = plenty_sync::brake::go_ahead(&app.client, &h) {
+                        p.log(&format!("brake: go ahead: {}", e.code));
+                    }
+                }
+                let _ = plenty_shell::sync_job::run_now(p, plenty_sync::round::Why::SyncNow);
+                done(w("plenty_connect_syncing"));
+            });
+        }
+        // Keep them: every waiting delete of that kind comes back here (out of the mirror's bin, then into Android's
+        // own lists) and the server keeps its copies; what came back is said
+        "brake_keep" => {
+            std::thread::spawn(move || {
+                let mut said = String::new();
+                if let Some((app, h)) = brake_first(p) {
+                    match plenty_sync::brake::keep_them(&app.client, app.as_ref(), &h) {
+                        Ok(n) => {
+                            // back into Android's own lists now, then out of the recycle bin
+                            let _ = write_contacts_now(p);
+                            let unbinned = talk_logic::sync::unbin_kept(&kept(p));
+                            p.log(&format!("brake: kept {n}, {unbinned} out of the bin"));
+                            let things = talk_logic::pages::brake_things(&h.c);
+                            said = plenty_ui::brake::kept(n, &things);
+                        }
+                        Err(e) => p.log(&format!("brake: keep them: {}", e.code)),
+                    }
+                }
+                done(said);
+            });
+        }
+        // Leave the server (Plenty Core 0.35.0): every phone of yours off the household, your data kept on the
+        // server or deleted in 30 days
+        "leave_keep" | "leave_delete" => {
+            let delete = id == "leave_delete";
+            std::thread::spawn(move || {
+                let mut said = String::new();
+                if let Some(app) = talk_sync(p) {
+                    match app.client.leave_server(delete) {
+                        Ok(_) => plenty_sync::round::SyncApp::left(app.as_ref()),
+                        // only a server that answers and says no keeps the phone joined: its own words
+                        Err(e) => {
+                            p.log(&format!("leave: {}", e.code));
+                            said = fill("plenty_connect_leave_failed", &[e.message.as_str()]);
+                        }
+                    }
+                }
+                let _ = plenty_shell::sync_job::ensure(p);
+                done(said);
+            });
         }
         "leave" | "leave_all" => {
             let all = id == "leave_all";

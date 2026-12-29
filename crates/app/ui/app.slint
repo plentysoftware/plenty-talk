@@ -723,6 +723,8 @@ export component TalkWindow inherits PlentyWindow {
                             selected: c.selected; selected-word: root.w-selected;
                             action => { root.call-back(i); }
                         }
+                        // room under the last row for the round + (Plenty Core 0.35.0)
+                        if i == root.calls.length - 1: Rectangle { height: PlentyTheme.room-under-action; }
                     }
                 }
                 if root.empty-line == "" && root.tab-kind == 1: ListView {
@@ -749,6 +751,8 @@ export component TalkWindow inherits PlentyWindow {
                             held => { root.conversation-held(i); }
                             selected: m.selected; selected-word: root.w-selected;
                         }
+                        // room under the last row for the round + (Plenty Core 0.35.0)
+                        if i == root.conversations.length - 1: Rectangle { height: PlentyTheme.room-under-action; }
                     }
                 }
                 if root.empty-line == "" && root.tab-kind == 2: ListView {
@@ -778,6 +782,8 @@ export component TalkWindow inherits PlentyWindow {
                             held => { root.contact-held(i); }
                             selected: p.selected; selected-word: root.w-selected;
                         }
+                        // room under the last row for the round + (Plenty Core 0.35.0)
+                        if i == root.contacts.length - 1: Rectangle { height: PlentyTheme.room-under-action; }
                     }
                 }
             }

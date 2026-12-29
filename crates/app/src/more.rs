@@ -74,6 +74,44 @@ pub(crate) fn with_app(f: impl FnOnce(&TalkWindow, &dyn AppPhone, &mut Ui)) {
     }
 }
 
+/// Leave the server, asked as a choice: Leave and keep my data, Leave and delete my data (asked again: "Are you
+/// sure?"), or Cancel. Back is Cancel.
+fn leave_server(win: &TalkWindow, row: usize) {
+    let c = talk_logic::pages::leave_choice();
+    let cancel = plenty_ui::words::word("cancel");
+    let (st, sb, del) = (c.sure_title.clone(), c.sure_body.clone(), c.delete.clone());
+    crate::plenty_ask_open(
+        win,
+        &c.title,
+        &c.body,
+        &c.keep,
+        cancel,
+        true,
+        None,
+        "",
+        &c.delete,
+        "",
+        Box::new(move |keep, _, _, delete_it| {
+            if delete_it {
+                with_app(|w, _p, _s| {
+                    let cancel = plenty_ui::words::word("cancel");
+                    crate::open_confirm(w, &st, &sb, &del, cancel, true, move |yes| {
+                        if yes {
+                            with_app(|_w, p, _s| {
+                                let _ = p.shared_action("leave_delete", row, settings_done());
+                            });
+                        }
+                    });
+                });
+            } else if keep {
+                with_app(|_w, p, _s| {
+                    let _ = p.shared_action("leave_keep", row, settings_done());
+                });
+            }
+        }),
+    );
+}
+
 /// A question with one red answer (Delete the conversation, Clear call history, Empty the recycle bin, Delete
 /// several, Reset all settings) in Plenty Core's dialog (`open_confirm`), drawn by PlentyWindow over everything with
 /// the page under it out of the accessibility tree. Asking again while one is open answers the first as Cancel, and
@@ -766,7 +804,7 @@ pub(crate) fn open_bin(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui) {
 }
 
 /// When a shared sync, backup or data row is done on the phone: the words it says, and Settings drawn again.
-fn settings_done() -> Box<dyn FnOnce(String) + Send> {
+pub(crate) fn settings_done() -> Box<dyn FnOnce(String) + Send> {
     Box::new(|said| {
         let _ = slint::invoke_from_event_loop(move || {
             with_app(|w, _p, s| {
@@ -812,6 +850,11 @@ pub(crate) fn settings_action(
         return;
     }
     if crate::people::settings_action(win, phone, u, id) {
+        return;
+    }
+    // Leave the server: keep my data or delete it (Plenty Core 0.35.0), delete asked again
+    if id == "leave_all" {
+        leave_server(win, row);
         return;
     }
     // Disconnect this app and Leave the server: asked first (Declan, 28 Dec: no one-tap action in Settings that

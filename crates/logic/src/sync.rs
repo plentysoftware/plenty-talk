@@ -1794,6 +1794,22 @@ pub fn bin_went(k: &Kept, ids: &Ids, went: &[(String, Value)], now: i64) -> usiz
     n
 }
 
+/// After Keep them (Plenty Core 0.35.0's brake): contacts that came back on this phone are taken out of the
+/// recycle bin, where they waited as deleted in another app ([`bin_went`]), so the bin never offers what's
+/// already here. How many.
+pub fn unbin_kept(k: &Kept) -> usize {
+    let Some(st) = &k.store else {
+        return 0;
+    };
+    let live = |id: &str| matches!(st.get(records::CONTACTS, id), Ok(Some(r)) if !r.deleted);
+    crate::bin::entries(k, 0)
+        .into_iter()
+        .filter(|e| e.kind == crate::bin::kind::CONTACT)
+        .filter(|e| e.data.get("shared").and_then(Value::as_str).is_some_and(live))
+        .filter(|e| crate::bin::forget(k, &e.id))
+        .count()
+}
+
 /// Brings a contact from the bin back as itself (0.25.1): one binned with its Plenty id and record (deleted in
 /// another app, [`bin_went`]) goes back in the mirror under its old id, unlinked from the contact it was here, so
 /// the next write back puts it in Android's contacts with Plenty's mark and Plenty Connect sees it kept, never a
@@ -2186,6 +2202,15 @@ impl SyncSource for Source<'_> {
     }
     fn stays_here(&self, change: &Change) -> bool {
         self.0.stays_here(change)
+    }
+    fn count(&self, collection: &str) -> Option<usize> {
+        self.0.count(collection)
+    }
+    fn keep_back(&self, collection: &str, id: &str, mark: u64) -> Result<bool, SourceError> {
+        self.0.keep_back(collection, id, mark)
+    }
+    fn write_back(&self, collection: &str, id: &str, data: &Value) -> Result<bool, SourceError> {
+        self.0.write_back(collection, id, data)
     }
 }
 
@@ -2604,7 +2629,8 @@ mod tests {
         assert_eq!(e.data["shared"], "other-4");
         // brought back: in the mirror again under its own id and unlinked, so it's written fresh with the mark
         ids.save(&mut k);
-        assert!(bring_back_record(&mut k, &e.data, now + 3));
+        let back = crate::bin::take(&k, "contact-4").unwrap();
+        assert!(bring_back_record(&mut k, &back.data, now + 3));
         let st = k.store.as_ref().unwrap();
         let back = st.get(records::CONTACTS, "other-4").unwrap();
         assert!(!back.unwrap().deleted);
@@ -2612,6 +2638,18 @@ mod tests {
         assert_eq!(ids.local(records::CONTACTS, "other-4", &none), None);
         // one Talk binned as a card comes back from its card, as before
         assert!(!bring_back_record(&mut k, &json!({"vcard": ""}), now + 3));
+        // Keep them brought one back on this phone: it leaves the bin, the card Talk binned itself stays
+        let st = k.store.as_ref().unwrap();
+        st.put(records::CONTACTS, "other-6", json!({"name": {"given": "Ali"}}), now)
+            .unwrap();
+        let ali = json!({"vcard": "", "shared": "other-6", "record": {}});
+        crate::bin::put(&k, crate::bin::kind::CONTACT, "6", "Ali", ali, now);
+        assert_eq!(unbin_kept(&k), 1);
+        let left: Vec<String> = crate::bin::entries(&k, now)
+            .into_iter()
+            .map(|e| e.id)
+            .collect();
+        assert_eq!(left, ["contact-5"]);
     }
 
     #[test]

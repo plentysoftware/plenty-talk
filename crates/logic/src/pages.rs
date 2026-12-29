@@ -1216,6 +1216,7 @@ pub fn sure_words(id: &str) -> Option<(String, String, String)> {
         "leave_all" => true,
         _ => return None,
     };
+    // Leave the server is a choice ([`leave_choice`]); these are its question's words
     let server = ["Plenty Connect"];
     let title = if all {
         crate::fill("plenty_connect_leave_all_title", &server)
@@ -1233,6 +1234,83 @@ pub fn sure_words(id: &str) -> Option<(String, String, String)> {
         "plenty_connect_leave"
     };
     Some((title, crate::fill(body, &server), w(button)))
+}
+
+/// The Plenty Connect page's answer to deletes waiting on the brake (Plenty Core 0.35.0, ENG-10).
+pub const BRAKE_ANSWER: &str = "brake_answer";
+
+/// The app's plural word for a kind, for the brake's words ("contacts", "calls", "texts"); "" for another kind
+/// (Core then uses the collection's name).
+pub fn brake_things(c: &str) -> String {
+    match c {
+        talk::records::CONTACTS => w("talk_brake_contacts"),
+        talk::records::CALLS => w("talk_brake_calls"),
+        talk::records::MESSAGES => w("talk_brake_texts"),
+        _ => String::new(),
+    }
+}
+
+/// Deletes waiting for the person (this phone's brake or the server's), under Waiting for you: each kind's line
+/// ("2,400 contacts wait for your answer before they're deleted") and one Answer, which asks Core's question
+/// (Go ahead or Keep them) for the first. Nothing when none wait, so the page never asks what it can't answer.
+pub fn brake_section(held: &[plenty_sync::brake::Held]) -> Option<Section> {
+    if held.is_empty() {
+        return None;
+    }
+    let mut rows: Vec<Row> = held
+        .iter()
+        .map(|h| Row::Note {
+            text: plenty_ui::brake::waiting_line(h, &brake_things(&h.c)),
+        })
+        .collect();
+    rows.push(Row::Action {
+        title: w("talk_brake_answer"),
+        info: None,
+        id: BRAKE_ANSWER,
+        value: None,
+        danger: false,
+        icon: None,
+    });
+    Some(Section {
+        label: Some(w("plenty_core_connect_waiting_you")),
+        rows,
+    })
+}
+
+/// Leave the server's choice (Plenty Core 0.35.0's words): the question, Leave and keep my data (the main,
+/// red answer), Leave and delete my data (the middle one), and for delete the second question: "Are you sure?",
+/// what happens, and its red button.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct LeaveChoice {
+    /// "Leave Plenty Connect?"
+    pub title: String,
+    /// What leaving does, and what keeping the data means.
+    pub body: String,
+    /// "Leave, keep my data".
+    pub keep: String,
+    /// "Leave, delete my data".
+    pub delete: String,
+    /// "Are you sure?"
+    pub sure_title: String,
+    /// The data goes in 30 days.
+    pub sure_body: String,
+}
+
+/// [`LeaveChoice`]'s words.
+pub fn leave_choice() -> LeaveChoice {
+    let server = ["Plenty Connect"];
+    LeaveChoice {
+        title: crate::fill("plenty_connect_leave_all_title", &server),
+        body: format!(
+            "{} {}",
+            crate::fill("plenty_connect_leave_all_confirm", &server),
+            w("plenty_connect_leave_keep_info")
+        ),
+        keep: w("plenty_connect_leave_keep"),
+        delete: w("plenty_connect_leave_delete"),
+        sure_title: w("plenty_connect_leave_sure_title"),
+        sure_body: crate::fill("plenty_connect_leave_sure", &server),
+    }
 }
 
 /// What Plenty Connect refused, as the status says it (0.25.1): its mass-delete brake's question ("This phone
@@ -1736,6 +1814,30 @@ mod tests {
         assert!(body.contains("Plenty Connect"));
         assert!(sure_words("leave").is_some());
         assert!(sure_words("sync_now").is_none());
+        // deletes waiting on the brake: each kind's line and one Answer, nothing when none wait
+        let held = plenty_sync::brake::Held {
+            c: "contacts".into(),
+            count: 4000,
+            total: 6913,
+            hold: Some("del_abcdefgh".into()),
+        };
+        assert!(brake_section(&[]).is_none());
+        let s = brake_section(std::slice::from_ref(&held)).unwrap();
+        let line = "4,000 contacts wait for your answer before they're deleted";
+        assert!(matches!(&s.rows[0], Row::Note { text } if text == line));
+        assert!(matches!(&s.rows[1], Row::Action { id, .. } if *id == BRAKE_ANSWER));
+        let (_, body, go, keep) = plenty_ui::brake::question(&held, &brake_things(&held.c));
+        assert_eq!(body, "This phone wants to delete 4,000 of 6,913 contacts. Go ahead?");
+        assert_eq!((go.as_str(), keep.as_str()), ("Go ahead", "Keep them"));
+        // Leave the server: keep my data or delete it, delete asked again (Plenty Core 0.35.0)
+        let c = leave_choice();
+        assert_eq!(c.title, "Leave Plenty Connect?");
+        assert_eq!(
+            (c.keep.as_str(), c.delete.as_str()),
+            ("Leave, keep my data", "Leave, delete my data")
+        );
+        assert_eq!(c.sure_title, "Are you sure?");
+        assert!(c.sure_body.contains("30 days"));
         let contacts = ["contact"; 214];
         assert_eq!(restore_sure(&contacts), "Bring back 214 contacts?");
         assert_eq!(restore_sure(&["call", "text"]), "Bring back 2 things?");

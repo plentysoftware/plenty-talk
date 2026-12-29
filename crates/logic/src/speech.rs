@@ -121,6 +121,9 @@ pub fn words_of(
     engine.load(model)?;
     let stop = Arc::new(AtomicBool::new(false));
     let mut words = String::new();
+    // TALK-07 (Plenty Core 0.35.0): a line the model wasn't sure of is left out, so a made-up line never reads as
+    // what someone said; with nothing sure, only that something was said
+    let mut unsure = false;
     for p in pieces {
         let start = words
             .char_indices()
@@ -139,6 +142,10 @@ pub fn words_of(
             if line.is_empty() {
                 continue;
             }
+            if !s.sure(plenty_transcribe::runner::SHOW_FLOOR) {
+                unsure = true;
+                continue;
+            }
             if !words.is_empty() {
                 words.push(' ');
             }
@@ -146,7 +153,11 @@ pub fn words_of(
         }
     }
     if words.is_empty() {
-        Err(w("talk_words_none"))
+        Err(w(if unsure {
+            "talk_words_unsure"
+        } else {
+            "talk_words_none"
+        }))
     } else {
         Ok(words)
     }
@@ -165,6 +176,8 @@ mod tests {
     struct Fake {
         loaded: bool,
         prompts: Vec<String>,
+        /// How sure the model says it is (thousandths).
+        sure: Option<u16>,
     }
 
     impl Engine for Fake {
@@ -187,6 +200,7 @@ mod tests {
                 start_ms: 0,
                 end_ms: 1000,
                 text: format!(" Piece\n{} ", self.prompts.len()),
+                confidence: self.sure,
             }])
         }
     }
@@ -210,6 +224,7 @@ mod tests {
         let mut e = Fake {
             loaded: false,
             prompts: Vec::new(),
+            sure: Some(900),
         };
         let words = words_of(&mut e, Path::new("m.bin"), &talking(60), 8000, 1, 3).unwrap();
         assert!(e.loaded);
@@ -224,10 +239,22 @@ mod tests {
     }
 
     #[test]
+    fn words_the_model_isnt_sure_of_are_never_shown() {
+        let mut e = Fake {
+            loaded: false,
+            prompts: Vec::new(),
+            sure: Some(200),
+        };
+        let said = words_of(&mut e, Path::new("m.bin"), &talking(20), 8000, 1, 1);
+        assert_eq!(said, Err(w("talk_words_unsure")));
+    }
+
+    #[test]
     fn quiet_has_no_words() {
         let mut e = Fake {
             loaded: false,
             prompts: Vec::new(),
+            sure: None,
         };
         assert!(words_of(&mut e, Path::new("m.bin"), &[0i16; 80_000], 8000, 1, 1).is_err());
         assert!(!e.loaded, "the model isn't loaded for nothing");

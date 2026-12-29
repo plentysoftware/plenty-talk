@@ -75,10 +75,10 @@ pub fn screen(
         return ScreenAnswer::default();
     }
     let hidden = hidden || talk::numbers::hidden(number);
+    // a rejected call always goes in the call log (Plenty Core 0.35.0, TALK-08): nothing more to say
     let rejected = ScreenAnswer {
         block: true,
-        silence: false,
-        skip_log: false,
+        ..ScreenAnswer::default()
     };
     if hidden && k.on("block_hidden_numbers") {
         return rejected;
@@ -91,9 +91,8 @@ pub fn screen(
     }
     if !known && k.on("plenty_silence_unknown") {
         return ScreenAnswer {
-            block: false,
             silence: true,
-            skip_log: false,
+            ..ScreenAnswer::default()
         };
     }
     ScreenAnswer::default()
@@ -555,9 +554,8 @@ mod tests {
         assert_eq!(
             screen(&k, "0400", false, false, &clear, false),
             ScreenAnswer {
-                block: false,
                 silence: true,
-                skip_log: false
+                ..ScreenAnswer::default()
             }
         );
         assert_eq!(
@@ -567,12 +565,16 @@ mod tests {
         k.set(MAIN, "block_hidden_numbers", json!(true));
         assert!(screen(&k, "", true, false, &clear, false).block);
         // a rejected call always goes in the call log (TALK-08), so a call back is never lost
-        assert!(!screen(&k, "", true, false, &clear, false).skip_log);
+        assert!(!screen(&k, "", true, false, &clear, false)
+            .to_json()
+            .contains("skip"));
         let scam = Verdict::Scam(scam::Why::Reported);
         assert!(!screen(&k, "0400", false, true, &scam, false).block);
         k.set(MAIN, talk::settings::SCAM_BLOCK, json!(true));
         assert!(screen(&k, "0400", false, true, &scam, false).block);
-        assert!(!screen(&k, "0400", false, true, &scam, false).skip_log);
+        assert!(!screen(&k, "0400", false, true, &scam, false)
+            .to_json()
+            .contains("skip"));
     }
 
     #[test]
