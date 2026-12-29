@@ -1,22 +1,16 @@
 # screens-talk-0251-talk-dark: success
 
-- commit: 3bf3cce15cf20ac2bdb65f02755a2a8bb41906b2
+- commit: d969780e156cf6f742f7a91c5dd9f123cdbadeff
 - ref: talk-0251
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/52256642171
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/52481536929
 - pictures: in the run's downloads (14 days)
-- time: 2026-12-28T11:09:43Z
+- time: 2026-12-29T09:20:54Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
-> Task :app:mergeExtDexTalkDebug
-> Task :app:mergeLibDexTalkDebug
-> Task :app:checkTalkDebugAarMetadata
-> Task :app:mapTalkDebugSourceSetPaths
-> Task :app:compileTalkDebugNavigationResources
-> Task :app:mergeTalkDebugResources
 > Task :app:createTalkDebugCompatibleScreenManifests
 > Task :app:extractDeepLinksTalkDebug
 
@@ -69,7 +63,7 @@ There are no .so files available to package in the APK for arm64-v8a.
 > Task :shell:syncDebugLibJars
 > Task :shell:bundleDebugAar
 > Task :shell:assembleDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798446695897.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798533013714.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/plenty-talk/plenty-talk/android/build/reports/problems/problems-report.html
 
@@ -79,18 +73,42 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 37s
+BUILD SUCCESSFUL in 30s
 172 actionable tasks: 172 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
 screenshots allowed (shared_prefs/Prefs.xml)
+walk: dark: Settings › Plenty Connect
+walk: dark: Settings › Plenty Connect › Join Plenty Connect
+walk: dark: Settings › Other ways to sync
+walk: dark: Settings › Other ways to sync › Sync with another device, Off
+walk: dark: Settings › Other ways to sync › Sync with another device, Off › Pair a device
+walk: dark: Settings › Other ways to sync › Sync through a folder, Off
+walk: dark: Settings › Other ways to sync › Sync through a folder, Off › Choose folder, None
+walk: dark: Settings › Other ways to sync › Sync through a folder, Off › Lock the sync files, With the backup password
 walk: dark: Settings › Recycle bin
 walk: dark: Settings › Recycle bin › More options
 walk: dark: Settings › Recycle bin › Use the recycle bin
-walk: dark: Settings › Tabs
-walk: dark: Settings › Tabs › Show the Calls tab
-walk: dark: Settings › Tabs › Show the Messages tab
-walk: dark: Settings › Tabs › Show the Contacts tab
-walk: dark: Settings › Tabs › Open on, The tab used last
+walk: dark: Settings › Calls and dialpad
+walk: dark: Settings › Calls and dialpad › Show "Needs you"
+walk: dark: Settings › Calls and dialpad › Group calls from the same person
+walk: dark: Settings › Calls and dialpad › Ask before calling
+walk: dark: Settings › Calls and dialpad › Turn the screen off at your ear
+walk: dark: Settings › Calls and dialpad › Tap to answer
+walk: dark: Settings › Calls and dialpad › Incoming calls full screen
+walk: dark: Settings › Calls and dialpad › Speed dial
+walk: dark: Settings › Calls and dialpad › Speed dial › Set
+walk: dark: Settings › Calls and dialpad › Speed dial › 2, Not set
+walk: dark: Settings › Calls and dialpad › Speed dial › 3, Not set
+walk: dark: Settings › Calls and dialpad › Speed dial › 4, Not set
+walk: dark: Settings › Calls and dialpad › Speed dial › 5, Not set
+walk: dark: Settings › Calls and dialpad › Speed dial › 6, Not set
+walk: dark: Settings › Calls and dialpad › Speed dial › 7, Not set
+walk: dark: Settings › Calls and dialpad › Speed dial › 8, Not set
+walk: dark: Settings › Calls and dialpad › Speed dial › 9, Not set
+walk: dark: Settings › Calls and dialpad › Open the dialpad when the app opens
+walk: dark: Settings › Calls and dialpad › Hide dialpad numbers
+walk: dark: Settings › Calls and dialpad › Vibrate on key press
+walk: dark: Settings › Calls and dialpad › Key tones
 walk: dark: Settings › Contact list
 walk: dark: Settings › Contact list › Tapping a contact, Opens their page
 walk: dark: Settings › Contact list › Use nickname first
@@ -108,27 +126,9 @@ walk: dark: Settings › Contact list › Emergency contacts › Emergency infor
 walk: dark: Settings › Contact list › People to check in on
 walk: dark: Settings › Contact list › Birthdays in Plenty Calendar
 walk: dark: Settings › Contact list › Find duplicates
-walk: dark: Settings › Notifications
-walk: dark: Settings › Notifications › Sounds for people and groups
-walk: dark: Settings › Notifications › Muted conversations
-walk: dark: Settings › Notifications › Notification settings
-walk: dark: Settings › Accessibility
-walk: dark: Settings › Accessibility › Text size, Normal
-walk: dark: Settings › Accessibility › Bold text. Heavier letters everywhere, easier to read.
-walk: dark: Settings › Accessibility › Bold text
-walk: dark: Settings › Accessibility › High contrast
-walk: dark: Settings › Accessibility › Easier reading spacing. More space between letters and lines. Can help with dyslexia.
-walk: dark: Settings › Accessibility › Easier reading spacing
-walk: dark: Settings › Accessibility › Show ticks on switches
-walk: dark: Settings › Accessibility › Bigger buttons. Every button, tab and row at least finger-sized.
-walk: dark: Settings › Accessibility › Bigger buttons
-walk: dark: Settings › Accessibility › No swiping. Nothing happens by swiping; use the buttons instead.
-walk: dark: Settings › Accessibility › No swiping
-walk: dark: Settings › Accessibility › Less motion
-walk: dark: Settings › Accessibility › Messages stay longer. Short messages at the bottom of the screen stay longer.
-walk: dark: Settings › Accessibility › Messages stay longer
-walk: dark: Settings › Accessibility › Phone's accessibility settings
-walk: dark: Settings › Plenty Software
-looks at the screen: 985; shard 4 of 4 walked 6 of the 22 top-level Settings rows it saw
-50 screenshots, 0 problems: out/report.md
+walk: dark: Settings › Format
+walk: dark: Settings › Format › Date format, Use device default (29/12/2026)
+walk: dark: Settings › Format › Time format, Use device default (12-hour)
+looks at the screen: 1167; shard 4 of 4 walked 6 of the 22 top-level Settings rows it saw
+58 screenshots, 0 problems: out/report.md
 ```
