@@ -294,8 +294,8 @@ None.
   - Names under the tabs, Always: opened a dialog
 - `040.png` small-phone+large-text: Settings › About
   - About: opened About
-- `041.png` small-phone+large-text: Settings › About › App version, 0.25.1 (over the page)
-  - App version, 0.25.1: changed the page
+- `041.png` small-phone+large-text: Settings › About › App version, 0.25.2 (over the page)
+  - App version, 0.25.2: changed the page
 - `042.png` small-phone+large-text: Settings › About › Core version, 0.35.0 (over the page)
   - Core version, 0.35.0: changed the page
   - Made by, Plenty Software: opened another app or Android's own screen
