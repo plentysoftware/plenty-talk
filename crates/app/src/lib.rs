@@ -3861,6 +3861,11 @@ fn settings_search(win: &TalkWindow, u: &mut Ui, query: &str) {
     ] {
         pages.extend(talk_logic::pages::page(u.f, &u.k, id));
     }
+    // Lock the data on this phone is found by search too
+    let joined = u.phone.joined();
+    for p in &mut pages {
+        talk_logic::pages::add_data_lock(p, u.f, &u.k, joined);
+    }
     let cx = settings_ctx(u);
     for id in [
         sids::MAKE_IT_YOURS,
