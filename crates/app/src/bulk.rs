@@ -519,7 +519,9 @@ pub(crate) fn bin_job(
             };
             bin::bring_back_rows(k, &rest, &put, &mut on)
         } else {
-            bin::forget_all(k, &rest, &mut on)
+            let gone = bin::forget_all(k, &rest, &mut on);
+            bin::tidy_history(k, phone.now());
+            gone
         };
         (done, rest.len() - done)
     });

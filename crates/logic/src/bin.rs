@@ -104,6 +104,16 @@ pub fn forget(k: &Kept, id: &str) -> bool {
         .is_some_and(|st| st.forget(COLL, id).is_ok())
 }
 
+/// After the bin is emptied (Plenty Core 0.35.0): the change history lets go of versions older than Keep changes
+/// for (Core's default, 7 days), so what was emptied doesn't stay in it for good. How many versions went.
+pub fn tidy_history(k: &Kept, now: i64) -> usize {
+    let keep = plenty_store::history::keep_ms(plenty_model::limits::HISTORY_DEFAULT_HOURS);
+    k.store
+        .as_ref()
+        .and_then(|st| st.tidy_history(now, keep).ok())
+        .unwrap_or(0)
+}
+
 /// Empties the bin; how many went.
 pub fn empty(k: &Kept) -> usize {
     let Some(st) = k.store.as_ref() else {
