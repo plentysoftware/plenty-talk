@@ -1,16 +1,37 @@
-# screens-talk-0251-messages-dark: success
+# screens-talk-0251-messages-dark: failure
 
-- commit: 3bf3cce15cf20ac2bdb65f02755a2a8bb41906b2
+- commit: d969780e156cf6f742f7a91c5dd9f123cdbadeff
 - ref: talk-0251
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/52256642171
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/52481536929
 - pictures: in the run's downloads (14 days)
-- time: 2026-12-28T11:10:42Z
+- time: 2026-12-29T09:21:54Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
+> Task :app:processPhoneDebugResources
+> Task :app:dexBuilderPhoneDebug
+> Task :app:mergeProjectDexPhoneDebug
+> Task :app:mergePhoneDebugJniLibFolders
+> Task :app:mergePhoneDebugNativeLibs
+
+> Task :app:stripPhoneDebugDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libc++_shared.so, libplenty_talk.so. Run with --info option to learn more.
+
+> Task :app:validateSigningPhoneDebug
+> Task :app:writePhoneDebugAppMetadata
+> Task :app:writePhoneDebugSigningConfigVersions
+
+> Task :app:packagePhoneDebug
+There are no .so files available to package in the APK for armeabi-v7a.
+There are no .so files available to package in the APK for arm64-v8a.
+
+> Task :app:createPhoneDebugApkListingFileRedirect
+> Task :app:assemblePhoneDebug
+> Task :app:preTalkDebugBuild UP-TO-DATE
+> Task :app:mergeTalkDebugNativeDebugMetadata NO-SOURCE
 > Task :app:generateTalkDebugResValues
 > Task :app:generateTalkDebugResources
 > Task :app:packageTalkDebugResources
@@ -84,7 +105,7 @@ There are no .so files available to package in the APK for arm64-v8a.
 > Task :shell:syncDebugLibJars
 > Task :shell:bundleDebugAar
 > Task :shell:assembleDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798446695897.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798533013714.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/plenty-talk/plenty-talk/android/build/reports/problems/problems-report.html
 
@@ -94,41 +115,20 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 37s
+BUILD SUCCESSFUL in 30s
 172 actionable tasks: 172 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
 screenshots allowed (shared_prefs/Prefs.xml)
 walk: dark: Settings › Plenty Connect
 walk: dark: Settings › Plenty Connect › Join Plenty Connect
-walk: dark: Settings › Tabs
-walk: dark: Settings › Tabs › Show the Messages tab
-walk: dark: Settings › Tabs › Show the Contacts tab
-walk: dark: Settings › Tabs › Open on, The tab used last
-walk: dark: Settings › Accounts
-walk: dark: Settings › Accounts › This phone, 0 shown
-walk: dark: Settings › Accounts › This phone, Hidden
-walk: dark: Settings › Accounts › New contacts go to, This phone
-walk: dark: Settings › Permissions
-walk: dark: Settings › Permissions › Contacts, Not allowed
-walk: dark: Settings › Permissions › Texts, Not allowed
-walk: dark: Settings › Permissions › Notifications, Allowed
-walk: dark: Settings › Permissions › App permissions
-walk: dark: Settings › Accessibility
-walk: dark: Settings › Accessibility › Text size, Normal
-walk: dark: Settings › Accessibility › Bold text. Heavier letters everywhere, easier to read.
-walk: dark: Settings › Accessibility › Bold text
-walk: dark: Settings › Accessibility › High contrast
-walk: dark: Settings › Accessibility › Easier reading spacing. More space between letters and lines. Can help with dyslexia.
-walk: dark: Settings › Accessibility › Easier reading spacing
-walk: dark: Settings › Accessibility › Show ticks on switches
-walk: dark: Settings › Accessibility › Bigger buttons. Every button, tab and row at least finger-sized.
-walk: dark: Settings › Accessibility › Bigger buttons
-walk: dark: Settings › Accessibility › No swiping. Nothing happens by swiping; use the buttons instead.
-walk: dark: Settings › Accessibility › No swiping
-walk: dark: Settings › Accessibility › Less motion
-walk: dark: Settings › Accessibility › Messages stay longer. Short messages at the bottom of the screen stay longer.
-walk: dark: Settings › Accessibility › Messages stay longer
-walk: dark: Settings › Accessibility › Phone's accessibility settings
-looks at the screen: 664; shard 4 of 4 walked 5 of the 20 top-level Settings rows it saw
-34 screenshots, 0 problems: out/report.md
+walk: dark: Settings › Your data
+walk: dark: Settings › Your data › Choose what to export
+walk: dark: Settings › Your data › Choose what to import
+walk: dark: Settings › Your data › Transfer between devices
+walk: dark: Settings › Your data › Transfer between devices › Save to a folder
+walk: dark: Settings › Your data › Transfer between devices › Share
+walk: dark: Settings › Your data › Transfer between devices › Send to a device nearby
+walk: dark: Settings › Your data › Transfer between devices › From a file
+walk: dark: Settings › Your data › What's stored
+walk: dark: Settings › Recycle bin
 ```
