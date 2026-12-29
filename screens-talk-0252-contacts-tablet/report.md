@@ -82,14 +82,13 @@ None.
   - Spacing, Normal: opened a dialog
 - `021.png` tablet: Settings › About
   - About: opened About
-- `022.png` tablet: Settings › About › App version, 0.25.1 (over the page)
-  - App version, 0.25.1: changed the page
+- `022.png` tablet: Settings › About › App version, 0.25.2 (over the page)
+  - App version, 0.25.2: changed the page
 - `023.png` tablet: Settings › About › Core version, 0.35.0 (over the page)
   - Core version, 0.35.0: changed the page
   - Made by, Plenty Software: opened another app or Android's own screen
 - `024.png` tablet: Settings › About › What's new (over the page)
   - What's new: changed the page
-  - Privacy: opened another app or Android's own screen
   - (came back to About, not Settings)
   - (Back brought the walk to Settings again: carrying on)
   - Back from Accounts: Accounts › Settings › Contacts, then out of the app
@@ -301,7 +300,7 @@ Every page walked (25): rows seen, walked, left on purpose:
 - tablet: Settings › Accounts: 4 seen, 3 walked, 1 left
 - tablet: Settings › Notifications: 2 seen, 1 walked, 1 left
 - tablet: Settings › Make it yours: 18 seen, 7 walked, 11 left
-- tablet: Settings › About: 8 seen, 5 walked, 3 left
+- tablet: Settings › About: 7 seen, 4 walked, 3 left
 - tablet: Settings › Your data: 6 seen, 4 walked, 2 left
 - tablet: Settings › Your data › Transfer between devices: 6 seen, 4 walked, 2 left
 - tablet: Settings › Backups: 15 seen, 5 walked, 10 left
