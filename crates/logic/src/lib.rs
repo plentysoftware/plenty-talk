@@ -43,6 +43,7 @@ pub mod family;
 pub mod family_extras;
 pub mod kept;
 pub mod lists;
+pub mod news;
 pub mod pages;
 pub mod people;
 pub mod rows;

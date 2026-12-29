@@ -842,6 +842,11 @@ pub(crate) fn settings_action(
         crate::open_join(win, phone, u);
         return;
     }
+    // About › What's new: every version, in the app (0.25.2; Core's own row opens the releases on GitHub)
+    if id == "whats_new" {
+        crate::news::open_every(win, u);
+        return;
+    }
     if crate::shared_rows::action(win, phone, u, id) {
         return;
     }

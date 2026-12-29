@@ -2,16 +2,19 @@
 # Screens' timing check (0.23.1, Declan's TF-02 and TF-03; Plenty Standard 4.3.0 §0b): on the emulator, with 1,500
 # made-up contacts and 2,000 made-up calls, how long the app takes to show its first frame (cold, and coming back
 # after Back) and to switch tabs. The times are written to the job's summary, and the check fails above the limits:
-#   a warm first frame (coming back after Back) over 1,000 ms, or a tab switch over 300 ms.
+#   a warm first frame (coming back after Back) over 1,000 ms, a tab switch over 300 ms, or reading the lists on a
+#   warm start over 2,000 ms with thousands of deleted raw contacts on the phone (0.25.2).
 # The cold start is reported, not limited (the emulator draws in software).
 # The app logs "time: <what> <ms> ms" once the frame after it is drawn; the first frame is timed from Android's
 # START line to that frame, both read from the log's own clock.
-#   screens_timing.sh <package> [contacts] [calls]
+#   screens_timing.sh <package> [contacts] [calls] [deleted raw contacts]
 set -euo pipefail
 pkg="${1:?the package of the app}"
 contacts="${2:-1500}"
 calls="${3:-2000}"
+gone="${4:-3000}"
 warm_limit=1000
+read_limit=2000
 tab_limit=300
 summary="${GITHUB_STEP_SUMMARY:-/dev/stdout}"
 act="$(adb shell cmd package resolve-activity --brief "$pkg" | tail -1 | tr -d '\r')"
@@ -46,6 +49,19 @@ echo "${seeded#*seed: }"
 wait_line 'time: lists filled' 120 >/dev/null || { echo "the lists were never filled"; exit 1; }
 sleep 3
 
+# thousands of deleted raw contacts (0.25.2: the 6a had 7,665 after every contact was deleted and brought in again;
+# Declan's 9a likely as many): made in Plenty's account and deleted as another app deletes them
+adb shell am force-stop "$pkg"
+sleep 2
+adb logcat -c
+adb shell am start -n "$act" --es plenty_open "seed:gone:$gone" >/dev/null
+gone_line="$(wait_line 'seed: gone [0-9]+' 600)" || { echo "the app didn't make the deleted raw contacts"; exit 1; }
+echo "${gone_line#*seed: }"
+kept_deleted="$(adb shell content query --uri content://com.android.contacts/raw_contacts --projection _id --where deleted=1 | grep -c '_id=' || true)"
+echo "Android keeps $kept_deleted raw contacts as deleted"
+wait_line 'time: lists filled' 120 >/dev/null || true
+sleep 3
+
 # one start: the ms from Android's START to the app's first drawn frame
 start_ms() {
   adb logcat -c
@@ -67,11 +83,14 @@ for _ in 1 2 3; do
   sleep 2
 done
 warm=()
+reads=()
 for _ in 1 2 3; do
   adb shell input keyevent BACK
   sleep 3
   warm+=("$(start_ms || echo 99999)")
   wait_line 'time: lists filled' 60 >/dev/null || true
+  read_line="$(adb logcat -d | grep -oE 'time: lists read in [0-9]+' | tail -1 || true)"
+  reads+=("${read_line##* }")
   sleep 2
   # the app's own times for this start (how the first frame's time is made up)
   warm_lines="$(adb logcat -d | grep -oE 'time: .*' | head -12 || true)"
@@ -79,6 +98,8 @@ for _ in 1 2 3; do
   printf 'warm start: %s\n' "$(tr '\n' ';' <<<"$warm_lines")"
 done
 cold_m="$(printf '%s\n' "${cold[@]}" | median)"
+for i in "${!reads[@]}"; do [ -n "${reads[$i]}" ] || reads[i]=99999; done
+read_m="$(printf '%s\n' "${reads[@]}" | median)"
 warm_m="$(printf '%s\n' "${warm[@]}" | median)"
 
 # tab switches: each tab at the bottom, three rounds. The tabs are found by their names in Android's accessibility
@@ -127,7 +148,12 @@ done
   echo "|---|---|---|---|"
   echo "| Cold start, first frame | ${cold[*]} | $cold_m | (reported) |"
   echo "| Back, then open (warm), first frame | ${warm[*]} | $warm_m | $warm_limit |"
+  echo "| Warm start, lists read ($kept_deleted deleted raw contacts) | ${reads[*]} | $read_m | $read_limit |"
 } >>"$summary"
+if [ "$read_m" -gt "$read_limit" ]; then
+  echo "reading the lists took $read_m ms with $kept_deleted deleted raw contacts, over $read_limit ms"
+  fail=1
+fi
 if [ "$warm_m" -gt "$warm_limit" ]; then
   echo "warm first frame $warm_m ms is over $warm_limit ms"
   fail=1
@@ -150,6 +176,6 @@ done
   echo '```'
   echo
 } >>"$summary"
-echo "cold: ${cold[*]} (median $cold_m); warm: ${warm[*]} (median $warm_m)"
+echo "cold: ${cold[*]} (median $cold_m); warm: ${warm[*]} (median $warm_m); lists read: ${reads[*]} (median $read_m)"
 for tab in $tab_rows; do echo "tab $tab: ${tab_times[$tab]}"; done
 exit "$fail"

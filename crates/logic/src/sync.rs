@@ -870,6 +870,23 @@ fn find_marked(s: &dyn Stores, shared: &str) -> Option<(String, String)> {
     found
 }
 
+/// Takes away, as the Plenty account's sync adapter, the raw contacts Android keeps as deleted in that account
+/// (0.25.2). Android keeps a deleted raw contact until its account's sync adapter has synced the delete and takes
+/// it away; Talk never did, so a phone whose contacts were deleted and brought in again (Declan's 9a, the 6a's
+/// 7,665) carried every one. Talk notes a delete by the contact's absence from what's here, never by these rows,
+/// so taking them away loses nothing. Whether Android took them.
+pub fn purge_deleted(s: &dyn Stores) -> bool {
+    let gone = s.delete(
+        rows::RAW_AS_SYNC,
+        "deleted = 1 AND account_type = ?",
+        &[plenty_shell::accounts::TYPE],
+    );
+    if gone {
+        s.log("sync: deleted raw contacts in Plenty's account taken away");
+    }
+    gone
+}
+
 /// Whether Android still has a raw contact, not deleted.
 fn raw_is_live(s: &dyn Stores, raw: &str) -> bool {
     s.query(
@@ -1890,6 +1907,11 @@ pub fn scan_all_for(k: &mut Kept, s: &dyn Stores, android: bool) -> usize {
             keep_removed(k, c, &gone);
         }
     }
+    // the sync adapter's tidy-up (0.25.2): what was deleted in Plenty's account has been noted above (by its
+    // absence from what's here), so Android's deleted raw contacts there are taken away for good
+    if android {
+        purge_deleted(s);
+    }
     // each contact shared as its groups are, each group as itself (0.20.4's `shareFor`)
     if let Some(st) = &k.store {
         for (local, share) in shares(k, s) {
@@ -2295,6 +2317,8 @@ mod tests {
         dead_mark: bool,
         /// What was deleted, by address.
         deleted: RefCell<Vec<String>>,
+        /// Each delete's address, filter and arguments.
+        deleted_where: RefCell<Vec<(String, String, Vec<String>)>>,
         /// The phone adds calls and texts together (Plenty Core 0.34.6).
         bulk: bool,
         lines: RefCell<Vec<String>>,
@@ -2379,8 +2403,12 @@ mod tests {
             *self.contacts_added.borrow_mut() += 1;
             Some(vec![format!("{}/40", rows::RAW)])
         }
-        fn delete(&self, uri: &str, _f: &str, _a: &[&str]) -> bool {
+        fn delete(&self, uri: &str, f: &str, a: &[&str]) -> bool {
             self.deleted.borrow_mut().push(uri.to_string());
+            let args = a.iter().map(|x| (*x).to_string()).collect();
+            self.deleted_where
+                .borrow_mut()
+                .push((uri.to_string(), f.to_string(), args));
             false
         }
         fn thread_for(&self, _n: &str) -> Option<i64> {
@@ -2660,6 +2688,24 @@ mod tests {
             .map(|e| e.id)
             .collect();
         assert_eq!(left, ["contact-5"]);
+    }
+
+    #[test]
+    fn deleted_raw_contacts_in_plentys_account_are_taken_away_after_a_scan() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut k = Kept::load(dir.path());
+        let fake = Fake::default();
+        scan_all_for(&mut k, &fake, true);
+        let purge = (
+            rows::RAW_AS_SYNC.to_string(),
+            "deleted = 1 AND account_type = ?".to_string(),
+            vec![plenty_shell::accounts::TYPE.to_string()],
+        );
+        assert!(fake.deleted_where.borrow().contains(&purge));
+        // only where this app writes Android's lists (another of the four leaves them to it)
+        let other = Fake::default();
+        scan_all_for(&mut k, &other, false);
+        assert!(other.deleted_where.borrow().is_empty());
     }
 
     #[test]

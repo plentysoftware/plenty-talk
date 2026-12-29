@@ -58,6 +58,7 @@ mod lists;
 mod menus;
 mod more;
 mod nav;
+mod news;
 mod people;
 mod selecting;
 mod shared_rows;
@@ -661,6 +662,30 @@ fn seed(phone: &dyn AppPhone, u: &mut Ui, sizes: &str) {
     }
     if sizes == SEED_LIVED {
         seed_lived(phone, u);
+        return;
+    }
+    // deleted raw contacts for the timing check (0.25.2; the 6a had 7,665, Declan's 9a likely thousands): made-up
+    // contacts in Plenty's account, then deleted as another app deletes them, so Android keeps each as deleted
+    if let Some(n) = sizes.strip_prefix("gone:") {
+        let n = n.trim().parse::<usize>().unwrap_or(0).min(5000);
+        let groups = std::collections::BTreeMap::new();
+        let account = (plenty_shell::accounts::NAME, plenty_shell::accounts::TYPE);
+        let added = (0..n)
+            .filter(|i| {
+                let person = talk::records::Contact {
+                    given: "Gone".into(),
+                    family: format!("Testperson{i}"),
+                    ..talk::records::Contact::default()
+                };
+                let ops = talk_logic::rows::insert_ops_in(&person, &groups, account);
+                phone.batch(talk_logic::rows::CONTACTS_AUTHORITY, &ops)
+            })
+            .count();
+        let raw = talk_logic::rows::RAW;
+        // only the ones just made: the phone's own contacts in Plenty's account stay
+        let made = "account_type = ? AND display_name LIKE 'Gone Testperson%'";
+        let deleted = phone.delete_rows(raw, made, &[account.1]);
+        phone.log(&format!("seed: gone {added} contacts, deleted {deleted}"));
         return;
     }
     // a full bin for Screens' select-all and Empty bin steps (0.25.0): made-up calls, nothing to bring back
@@ -1693,6 +1718,9 @@ fn load_later(phone: &dyn AppPhone, u: &mut Ui) {
         wanted,
         before.clone(),
         Box::new(move |rows: ListRows| {
+            // how long Android's lists took to read, apart from any wait to draw them (0.25.2: "lists filled"
+            // counts the wait behind an open conversation too, 34 s on the 6a with nothing slow)
+            let read = clock.elapsed().as_millis();
             let fresh = fresh_from(&rows, offset, group);
             // nothing changed since the last load (most starts): nothing written again; a load that read no list
             // (nothing it may read) leaves the kept copy as it was
@@ -1703,7 +1731,9 @@ fn load_later(phone: &dyn AppPhone, u: &mut Ui) {
                 keep_lists(dir, &fresh);
             }
             let failed = rows.failed;
-            let _ = slint::invoke_from_event_loop(move || arrived(fresh, clock, quiet, failed));
+            let _ = slint::invoke_from_event_loop(move || {
+                arrived(fresh, clock, quiet, failed, Some(read));
+            });
         }),
     );
 }
@@ -1711,9 +1741,18 @@ fn load_later(phone: &dyn AppPhone, u: &mut Ui) {
 /// A load arrived: taken in and drawn when the tabs are in front (a person's page or a list holds places in the
 /// lists, so it waits until they're closed).
 /// `quiet`: the start's or coming back's load; when it found nothing changed, nothing is drawn again (no row moves).
-fn arrived(fresh: Fresh, clock: std::time::Instant, quiet: bool, failed: usize) {
+fn arrived(
+    fresh: Fresh,
+    clock: std::time::Instant,
+    quiet: bool,
+    failed: usize,
+    read: Option<u128>,
+) {
     let mut slot = Some(fresh);
     more::with_app(|win, phone, u| {
+        if let Some(ms) = read {
+            phone.log(&format!("time: lists read in {ms} ms"));
+        }
         let s = win.get_screen();
         if u.k.opened && s != screen::TABS && s != screen::DEFAULT && s != screen::HELP {
             return;
@@ -1757,7 +1796,7 @@ fn arrived(fresh: Fresh, clock: std::time::Instant, quiet: bool, failed: usize) 
     });
     if let Some(fresh) = slot {
         slint::Timer::single_shot(std::time::Duration::from_millis(400), move || {
-            arrived(fresh, clock, quiet, failed);
+            arrived(fresh, clock, quiet, failed, None);
         });
     }
 }
@@ -4898,6 +4937,10 @@ pub fn run(win: &TalkWindow, phone: Rc<dyn AppPhone>, opened: Option<String>) {
                 win.set_screen(screen::DIALPAD);
             }
         }
+        // What's new, once after an update, over the first screen (0.25.2); never on a new install or first open
+        if s.k.opened && opened.is_none() {
+            news::at_start(win, phone.as_ref(), &mut s);
+        }
         if let Some(place) = opened.as_deref() {
             if s.k.opened {
                 go_to(win, phone.as_ref(), &mut s, place);
@@ -5948,6 +5991,9 @@ fn wire(win: &TalkWindow, phone: Rc<dyn AppPhone>, u: Shared) {
     }));
     win.on_pw_cancelled(with!(|w, p, s| {
         shared_rows::password_cancelled(&w, p, &mut s);
+    }));
+    win.on_wn_done(with!(|w, p, s| {
+        news::done(&w, p, &mut s);
     }));
 
     // Back from a sub-screen

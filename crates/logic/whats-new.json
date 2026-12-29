@@ -1,0 +1,23 @@
+[
+  {
+    "version": "0.25.1",
+    "date": "29 December 2026",
+    "items": [
+      {"icon": "people", "title": "Contacts you can trust", "line": "They go in reliably, and ones deleted in another app wait in the recycle bin"},
+      {"icon": "shield", "title": "Big deletes ask first", "line": "Go ahead or keep them, before thousands go at once"},
+      {"icon": "message", "title": "More for texts", "line": "React, reply, star, and send up to 10 pictures at once"},
+      {"icon": "plenty-connect", "title": "Leave is a choice", "line": "Keep your data on the server, or delete it"},
+      {"icon": "info", "title": "Why a text didn't go", "line": "Said in plain words under Not sent"}
+    ]
+  },
+  {
+    "version": "0.25.0",
+    "date": "28 December 2026",
+    "items": [
+      {"icon": "sos", "title": "Emergency services can ring back", "line": "Nothing is blocked or silenced for 24 hours after you call 000"},
+      {"icon": "lock", "title": "App lock covers everything", "line": "Nothing behind it can be seen or read out, and calls still come through"},
+      {"icon": "people", "title": "No more doubled contacts", "line": "Talk finds its own copy when Android moves a contact"},
+      {"icon": "bin", "title": "A recycle bin for thousands", "line": "Bring back or delete many things at once"}
+    ]
+  }
+]
