@@ -37,6 +37,7 @@ pub mod backups;
 pub mod bin;
 pub mod bulk;
 pub mod checkin;
+pub mod contact_history;
 pub mod edit;
 pub mod emergency;
 pub mod family;

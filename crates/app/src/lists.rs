@@ -524,6 +524,15 @@ pub(crate) fn refresh(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, which:
         kind::VCARD => lists::vcard(&u.more.list.vcard),
         kind::SPEED_DIAL => lists::speed_dial(&u.k.text("speed_dial")),
         kind::QUICK_REPLIES => lists::quick_replies(&replies(u)),
+        // a contact's Change history (0.25.4): the mirror's earlier versions, each with Bring back
+        talk_logic::contact_history::KIND => {
+            let Some(c) = u.contacts.iter().find(|c| c.lookup == about) else {
+                return;
+            };
+            let versions = talk_logic::contact_history::versions(&u.k, &c.contact.id);
+            let name = c.contact.display(u.k.on("start_name_with_surname"));
+            talk_logic::contact_history::page(&name, &versions, &when(phone))
+        }
         other => {
             let at = when(phone);
             match crate::people::page(phone, u, other, &about, &at) {
@@ -908,6 +917,12 @@ pub(crate) fn act(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, what: &str
             ) {
                 done(win, "talk_not_saved");
             }
+        }
+        // a contact's Change history › Bring back (0.25.4): one version, so one tap
+        "history_back" => {
+            let about = u.more.list.about.clone();
+            crate::more::bring_back_version(win, phone, u, &about, arg);
+            refresh(win, phone, u, &which);
         }
         // Add all: off the screen's thread, several to a write, the contacts read once at the end (0.24.8)
         "vcard_add_all" => crate::bulk::add_contacts(phone, u, u.more.list.vcard.clone()),

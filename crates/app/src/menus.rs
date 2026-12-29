@@ -65,6 +65,9 @@ pub(crate) fn run(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, what: &str
             let numbers: Vec<&str> = arg.split(',').filter(|n| !n.is_empty()).collect();
             say(win, &w(crate::block_key(phone, &numbers)));
         }
+        "contact_history" => {
+            crate::lists::open(win, phone, u, talk_logic::contact_history::KIND, arg);
+        }
         "delete_contact" => {
             if let Some(i) = u.person {
                 crate::more::delete_contact(win, phone, u, i);
@@ -587,6 +590,12 @@ pub(crate) fn person(win: &TalkWindow, u: &Ui) {
             false,
         ));
     }
+    // its earlier versions (0.25.4)
+    rows.push(MenuChoice::new(
+        &w("plenty_core_history_title"),
+        &format!("contact_history:{}", c.lookup),
+        false,
+    ));
     rows.push(MenuChoice::new(&w("talk_delete"), "delete_contact", true));
     menu(win, &win.get_person_title(), rows);
 }

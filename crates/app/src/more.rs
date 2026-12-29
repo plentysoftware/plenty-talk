@@ -612,6 +612,55 @@ fn save_edit(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui) {
     win.set_message(tw("talk_saved").into());
 }
 
+/// A contact's Change history › Bring back (0.25.4): the earlier version at place `at` written into Android's
+/// contacts (or the private contact), with its colour; its photo stays. The next sync sends it like any edit.
+pub(crate) fn bring_back_version(
+    win: &TalkWindow,
+    phone: &dyn AppPhone,
+    u: &mut Ui,
+    lookup: &str,
+    at: &str,
+) {
+    let Some(pc) = u.contacts.iter().find(|c| c.lookup == lookup).cloned() else {
+        return;
+    };
+    let version = at.parse::<usize>().ok().and_then(|i| {
+        talk_logic::contact_history::versions(&u.k, &pc.contact.id)
+            .into_iter()
+            .nth(i)
+    });
+    let Some(v) = version else {
+        return;
+    };
+    let mut c = v.contact;
+    c.id = pc.contact.id.clone();
+    c.photo = pc.contact.photo.clone();
+    let now = phone.now();
+    let ok = match talk_logic::shared::private_id(&pc.contact.id) {
+        Some(id) => {
+            u.k.store
+                .as_ref()
+                .is_some_and(|st| talk_logic::shared::save(st, id, &c, now))
+        }
+        None => pc.raw.first().is_some_and(|raw| {
+            let ops = talk_logic::rows::update_ops(raw, &c, &group_ids(phone));
+            phone.batch(talk_logic::rows::CONTACTS_AUTHORITY, &ops)
+        }),
+    };
+    win.set_undo_label(SharedString::new());
+    if !ok {
+        win.set_message(tw("talk_not_saved").into());
+        return;
+    }
+    if u.colours.get(lookup) != c.colour.as_ref() {
+        let _ = u.k.set_colour(lookup, c.colour.as_deref(), now);
+    }
+    crate::load_contacts(phone, u);
+    let name = c.display(u.k.on("start_name_with_surname"));
+    win.set_message(fill("talk_history_put_back", &[&name]).into());
+    phone.log("history: a contact's earlier version brought back");
+}
+
 /// Deletes contact `i`: to the bin (as a vCard with its photo and colour), with Undo.
 pub(crate) fn delete_contact(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, i: usize) {
     let Ok(bin_id) = delete_contact_quiet(phone, u, i) else {
