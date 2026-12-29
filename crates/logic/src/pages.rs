@@ -1620,7 +1620,10 @@ mod tests {
         assert_eq!(phones(&mine).value, "0400 000 001");
         assert_eq!(phones(&theirs).value, "0400 000 002");
         assert!(phones(&mine).changed);
-        assert!(mine.lines.iter().all(|l| !l.label.is_empty()), "no id shown");
+        assert!(
+            mine.lines.iter().all(|l| !l.label.is_empty()),
+            "no id shown"
+        );
         assert!(clash_section(&[]).is_none());
         for key in ["talk_clash_choose", "talk_clash_no_name"] {
             assert!(crate::words::has(key), "{key}");

@@ -2344,7 +2344,10 @@ fn join_with(
             let mut k = kept(p);
             let changed = talk_logic::pages::at_join(&mut k, &hello);
             if !changed.is_empty() && k.save().is_ok() {
-                p.log(&format!("join: the household's defaults, {}", changed.len()));
+                p.log(&format!(
+                    "join: the household's defaults, {}",
+                    changed.len()
+                ));
             }
         }
         Err(e) => p.log(&format!("join: joined, hello said {}", e.code)),
