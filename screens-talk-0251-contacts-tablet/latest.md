@@ -1,10 +1,10 @@
 # screens-talk-0251-contacts-tablet: failure
 
-- commit: d969780e156cf6f742f7a91c5dd9f123cdbadeff
+- commit: 67aa30b71b500170763f25578955de9120cd9dbe
 - ref: talk-0251
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/52481536929
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/52489967814
 - pictures: in the run's downloads (14 days)
-- time: 2026-12-29T09:22:16Z
+- time: 2026-12-29T09:32:23Z
 
 ## Errors
 ```
