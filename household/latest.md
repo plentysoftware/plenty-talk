@@ -1,9 +1,9 @@
 # household: failure
 
-- commit: 139d4c6da6c9f0631dba43507d4dc6aa1476befe
+- commit: 1b304b48c7a6c56e844161dae032ca8c175373dc
 - ref: main
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/52517007437
-- time: 2026-12-29T12:07:48Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/52594010823
+- time: 2026-12-29T19:14:58Z
 
 ## Errors
 ```
