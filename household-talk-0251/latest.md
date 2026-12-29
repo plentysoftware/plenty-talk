@@ -1,38 +1,28 @@
 # household-talk-0251: failure
 
-- commit: 3bf3cce15cf20ac2bdb65f02755a2a8bb41906b2
+- commit: d969780e156cf6f742f7a91c5dd9f123cdbadeff
 - ref: talk-0251
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/52256649516
-- time: 2026-12-28T11:09:01Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/52481543297
+- time: 2026-12-29T09:20:27Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
-walk: normal: Settings › Texts › Delivery reports
-walk: normal: Settings › Texts › Send long texts as picture messages
-walk: normal: Settings › Texts › Send group texts as picture messages
-walk: normal: Settings › Texts › As big as my carrier allows
-walk: normal: Settings › Texts › Message preview, First line
-walk: normal: Settings › Texts › Order of conversations, Unread first
-walk: normal: Settings › Texts › On the lock screen, Everything (as the phone's own setting allows)
-walk: normal: Settings › Texts › Copy button for codes
-walk: normal: Settings › Texts › Tidy away codes after a day
-walk: normal: Settings › Texts › Offer quick replies
-walk: normal: Settings › Texts › Quick replies
-walk: normal: Settings › Texts › Quick replies › Add
-walk: normal: Settings › Texts › Quick replies › On my way,
-walk: normal: Settings › Texts › Quick replies › Running late, be there soon,
-walk: normal: Settings › Texts › Quick replies › Move down
 walk: normal: Settings › Texts › Quick replies › Move up
 walk: normal: Settings › Texts › Quick replies › Sounds good,
 walk: normal: Settings › Texts › Quick replies › Thanks!,
 walk: normal: Settings › Texts › Archived conversations
 walk: normal: Settings › Texts › Keep chats archived
 walk: normal: Settings › Texts › Use the recycle bin
-looks at the screen: 920; shard 8 of 12 walked 3 of the 22 top-level Settings rows it saw
-58 screenshots, 0 problems: out/report.md
+walk: normal: Settings › About
+walk: normal: Settings › About › App version, 0.25.0
+walk: normal: Settings › About › Core version, 0.35.0
+walk: normal: Settings › About › Made by, Plenty Software
+walk: normal: Settings › About › What's new
+walk: normal: Settings › About › Privacy
+=== shard 7 of 5
 screenshots allowed (shared_prefs/Prefs.xml)
 walk: normal: Settings › Backups
 walk: normal: Settings › Backups › Backup folder, Not chosen
@@ -61,46 +51,56 @@ walk: normal: Settings › Calls and dialpad › Open the dialpad when the app o
 walk: normal: Settings › Calls and dialpad › Hide dialpad numbers
 walk: normal: Settings › Calls and dialpad › Vibrate on key press
 walk: normal: Settings › Calls and dialpad › Key tones
-walk: normal: Settings › Texts
-walk: normal: Settings › Texts › Show character count
-walk: normal: Settings › Texts › Use simple characters
-walk: normal: Settings › Texts › Enter key sends
-walk: normal: Settings › Texts › Delivery reports
-walk: normal: Settings › Texts › Send long texts as picture messages
-walk: normal: Settings › Texts › Send group texts as picture messages
-walk: normal: Settings › Texts › As big as my carrier allows
-walk: normal: Settings › Texts › Message preview, First line
-walk: normal: Settings › Texts › Order of conversations, Unread first
-walk: normal: Settings › Texts › On the lock screen, Everything (as the phone's own setting allows)
-walk: normal: Settings › Texts › Copy button for codes
-walk: normal: Settings › Texts › Tidy away codes after a day
-walk: normal: Settings › Texts › Offer quick replies
-walk: normal: Settings › Texts › Quick replies
-walk: normal: Settings › Texts › Quick replies › Add
-walk: normal: Settings › Texts › Quick replies › On my way,
-walk: normal: Settings › Texts › Quick replies › Running late, be there soon,
-walk: normal: Settings › Texts › Quick replies › Move down
-walk: normal: Settings › Texts › Quick replies › Move up
-walk: normal: Settings › Texts › Quick replies › Sounds good,
-walk: normal: Settings › Texts › Quick replies › Thanks!,
-walk: normal: Settings › Texts › Archived conversations
-walk: normal: Settings › Texts › Keep chats archived
-walk: normal: Settings › Texts › Use the recycle bin
-looks at the screen: 927; shard 8 of 12 walked 3 of the 22 top-level Settings rows it saw
-58 screenshots, 0 problems: out-reinstall/report.md
+walk: normal: Settings › Contact list
+walk: normal: Settings › Contact list › Tapping a contact, Opens their page
+walk: normal: Settings › Contact list › Use nickname first
+walk: normal: Settings › Contact list › Name to show, First name
+walk: normal: Settings › Contact list › Import contacts from a file
+walk: normal: Settings › Contact list › Merge duplicate contacts
+walk: normal: Settings › Contact list › Show private contacts
+walk: normal: Settings › Contact list › Start names with surname
+walk: normal: Settings › Contact list › Format phone numbers
+walk: normal: Settings › Contact list › Only contacts with numbers
+walk: normal: Settings › Contact list › Show contact photos
+walk: normal: Settings › Contact list › Show numbers in the list
+walk: normal: Settings › Contact list › Emergency contacts
+walk: normal: Settings › Contact list › Emergency contacts › Emergency information on your phone
+walk: normal: Settings › Contact list › People to check in on
+walk: normal: Settings › Contact list › Birthdays in Plenty Calendar
+walk: normal: Settings › Contact list › Find duplicates
+=== shard 8 of 5
+screenshots allowed (shared_prefs/Prefs.xml)
+walk: normal: Settings › Recycle bin
+walk: normal: Settings › Recycle bin › More options
+walk: normal: Settings › Recycle bin › Use the recycle bin
+walk: normal: Settings › Voicemail
+walk: normal: Settings › Voicemail › Voicemail messages
+walk: normal: Settings › Blocking and scams
+walk: normal: Settings › Blocking and scams › Blocked numbers
+walk: normal: Settings › Blocking and scams › Import blocked numbers
+walk: normal: Settings › Blocking and scams › Blocked words
+walk: normal: Settings › Blocking and scams › Blocked words › Block
+walk: normal: Settings › Blocking and scams › Block numbers not in contacts
+walk: normal: Settings › Blocking and scams › Block hidden numbers
+walk: normal: Settings › Blocking and scams › Silence unknown callers
+walk: normal: Settings › Blocking and scams › Check calls and texts for scams
+walk: normal: Settings › Blocking and scams › Send scam numbers to voicemail
+looks at the screen: 562; shard 8 of 12 walked 3 of the 22 top-level Settings rows it saw
+21 screenshots, 0 problems: out/report.md
+screenshots allowed (shared_prefs/Prefs.xml)
 === shard 9 of 5
 screenshots allowed (shared_prefs/Prefs.xml)
-looks at the screen: 164; shard 9 of 12 walked 0 of the 22 top-level Settings rows it saw
+looks at the screen: 168; shard 9 of 12 walked 0 of the 22 top-level Settings rows it saw
 8 screenshots, 0 problems: out/report.md
 screenshots allowed (shared_prefs/Prefs.xml)
-looks at the screen: 167; shard 9 of 12 walked 0 of the 22 top-level Settings rows it saw
+looks at the screen: 168; shard 9 of 12 walked 0 of the 22 top-level Settings rows it saw
 8 screenshots, 0 problems: out-reinstall/report.md
 === shard 10 of 5
 screenshots allowed (shared_prefs/Prefs.xml)
-looks at the screen: 164; shard 10 of 12 walked 0 of the 22 top-level Settings rows it saw
+looks at the screen: 168; shard 10 of 12 walked 0 of the 22 top-level Settings rows it saw
 8 screenshots, 0 problems: out/report.md
 screenshots allowed (shared_prefs/Prefs.xml)
-looks at the screen: 167; shard 10 of 12 walked 0 of the 22 top-level Settings rows it saw
+looks at the screen: 172; shard 10 of 12 walked 0 of the 22 top-level Settings rows it saw
 8 screenshots, 0 problems: out-reinstall/report.md
 === shard 11 of 5
 screenshots allowed (shared_prefs/Prefs.xml)
@@ -111,7 +111,7 @@ walk: normal: Settings › Permissions › Texts, Not allowed
 walk: normal: Settings › Permissions › Notifications, Allowed
 walk: normal: Settings › Permissions › Nearby devices, Not allowed
 walk: normal: Settings › Permissions › App permissions
-looks at the screen: 372; shard 11 of 12 walked 1 of the 22 top-level Settings rows it saw
+looks at the screen: 380; shard 11 of 12 walked 1 of the 22 top-level Settings rows it saw
 9 screenshots, 0 problems: out/report.md
 screenshots allowed (shared_prefs/Prefs.xml)
 walk: normal: Settings › Permissions
@@ -121,13 +121,13 @@ walk: normal: Settings › Permissions › Texts, Not allowed
 walk: normal: Settings › Permissions › Notifications, Allowed
 walk: normal: Settings › Permissions › Nearby devices, Not allowed
 walk: normal: Settings › Permissions › App permissions
-looks at the screen: 375; shard 11 of 12 walked 1 of the 22 top-level Settings rows it saw
+looks at the screen: 380; shard 11 of 12 walked 1 of the 22 top-level Settings rows it saw
 9 screenshots, 0 problems: out-reinstall/report.md
 === shard 12 of 5
 screenshots allowed (shared_prefs/Prefs.xml)
-PROBLEM: normal: no Settings button on the main screen (picture 004.png)
-looks at the screen: 171; shard 12 of 12 walked 0 of the 22 top-level Settings rows it saw
-8 screenshots, 1 problems: out/report.md
-Every problem found (1, each printed as PROBLEM when found):
-  1. normal: no Settings button on the main screen (picture 004.png)
+looks at the screen: 168; shard 12 of 12 walked 0 of the 22 top-level Settings rows it saw
+8 screenshots, 0 problems: out/report.md
+screenshots allowed (shared_prefs/Prefs.xml)
+looks at the screen: 172; shard 12 of 12 walked 0 of the 22 top-level Settings rows it saw
+8 screenshots, 0 problems: out-reinstall/report.md
 ```
