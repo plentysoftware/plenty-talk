@@ -1,23 +1,13 @@
 # screens-talk-0253-talk-large-text: failure
 
-- commit: 5d9ed944907767fd5085c27f1603968b4fbfc2e4
+- commit: 489ee63bd172b80345efc81a2c65d331660268f4
 - ref: talk-0253
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/52595568001
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/52617485919
 - pictures: in the run's downloads (14 days)
-- time: 2026-12-29T21:20:46Z
+- time: 2026-12-29T22:32:16Z
 
 ## Errors
 ```
-PROBLEM: large-text: large-text: Settings › Accessibility › Simple mode. Off by default. Bigger and calmer; nothing important goes (switched): Simple mode: its words touch the screen's right edge (x 12 to 320), outside the page's margins (picture 066.png)
-walk: large-text: Settings › Accessibility › Simple mode
-walk: large-text: Settings › Accessibility › Phone's accessibility settings
-looks at the screen: 1319; shard 1 of 5 walked 6 of the 22 top-level Settings rows it saw
-67 screenshots, 1 problems: out/report.md
-Every problem found (1, each printed as PROBLEM when found):
-  1. large-text: large-text: Settings › Accessibility › Simple mode. Off by default. Bigger and calmer; nothing important goes (switched): Simple mode: its words touch the screen's right edge (x 12 to 320), outside the page's margins (picture 066.png)
-=== shard 2 of 5
-    Building x86_64 (x86_64-linux-android)
-    Updating crates.io index
 ```
 ## End of the log
 ```
@@ -94,7 +84,7 @@ There are no .so files available to package in the APK for arm64-v8a.
 > Task :shell:syncDebugLibJars
 > Task :shell:bundleDebugAar
 > Task :shell:assembleDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798572520334.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798579889586.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/plenty-talk/plenty-talk/android/build/reports/problems/problems-report.html
 
@@ -104,7 +94,7 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 44s
+BUILD SUCCESSFUL in 30s
 172 actionable tasks: 172 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
 screenshots allowed (shared_prefs/Prefs.xml)
@@ -139,6 +129,6 @@ walk: large-text: Settings › About › App version, 0.25.2
 walk: large-text: Settings › About › Core version, 0.35.0
 walk: large-text: Settings › About › Made by, Plenty Software
 walk: large-text: Settings › About › What's new
-looks at the screen: 1053; shard 5 of 5 walked 4 of the 22 top-level Settings rows it saw
+looks at the screen: 1049; shard 5 of 5 walked 4 of the 22 top-level Settings rows it saw
 35 screenshots, 0 problems: out/report.md
 ```
