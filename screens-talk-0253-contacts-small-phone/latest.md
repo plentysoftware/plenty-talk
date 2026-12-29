@@ -1,10 +1,10 @@
 # screens-talk-0253-contacts-small-phone: failure
 
-- commit: 489ee63bd172b80345efc81a2c65d331660268f4
+- commit: 7a6eed72aa45abb52e273adaa48dfc9490f4b3e1
 - ref: talk-0253
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/52617485919
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/52627724893
 - pictures: in the run's downloads (14 days)
-- time: 2026-12-29T22:34:00Z
+- time: 2026-12-29T23:16:32Z
 
 ## Errors
 ```
