@@ -1,3 +1,3 @@
 # Pictures
 
-In the run's downloads (14 days): https://github.com/plentysoftware/plenty-talk/actions/runs/52531393172
+In the run's downloads (14 days): https://github.com/plentysoftware/plenty-talk/actions/runs/52565079362

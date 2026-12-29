@@ -1,10 +1,10 @@
 # screens-talk-0252-contacts-large-text: success
 
-- commit: 67011e410e9115ba90696c53396bf43631bd4b5a
+- commit: 1b304b48c7a6c56e844161dae032ca8c175373dc
 - ref: talk-0252
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/52531393172
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/52565079362
 - pictures: in the run's downloads (14 days)
-- time: 2026-12-29T15:42:35Z
+- time: 2026-12-29T18:35:14Z
 
 ## Errors
 ```
@@ -92,7 +92,7 @@ There are no .so files available to package in the APK for arm64-v8a.
 > Task :shell:syncDebugLibJars
 > Task :shell:bundleDebugAar
 > Task :shell:assembleDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798551516095.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798562328090.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/plenty-talk/plenty-talk/android/build/reports/problems/problems-report.html
 
@@ -102,7 +102,7 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 49s
+BUILD SUCCESSFUL in 38s
 172 actionable tasks: 172 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
 screenshots allowed (shared_prefs/Prefs.xml)
@@ -129,6 +129,6 @@ walk: large-text: Settings › Language and region › Region, As the phone: Aus
 walk: large-text: Settings › Privacy and security
 walk: large-text: Settings › Privacy and security › App lock, Off
 walk: large-text: Settings › Privacy and security › Hide from screenshots
-looks at the screen: 783; shard 5 of 5 walked 3 of the 18 top-level Settings rows it saw
+looks at the screen: 786; shard 5 of 5 walked 3 of the 18 top-level Settings rows it saw
 28 screenshots, 0 problems: out/report.md
 ```
