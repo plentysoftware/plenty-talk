@@ -1,5 +1,15 @@
 [
   {
+    "version": "0.25.2",
+    "date": "30 December 2026",
+    "items": [
+      {"icon": "people", "title": "Old deleted contacts tidied away", "line": "Thousands left behind by Android no longer build up on your phone"},
+      {"icon": "sync", "title": "Two versions, you choose", "line": "When a contact changed on two phones, see both side by side and keep one or both"},
+      {"icon": "sparkle", "title": "What's new", "line": "Shown once after each update, and every version in Settings, About"},
+      {"icon": "family", "title": "Your household's choices", "line": "Joining brings your household's formats and units, unless you chose your own"}
+    ]
+  },
+  {
     "version": "0.25.1",
     "date": "29 December 2026",
     "items": [

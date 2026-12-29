@@ -1,13 +1,15 @@
 # Plenty Talk, Phone, Messages and Contacts: status
 
-**Version 0.25.1 (beta), contacts you can trust, and more for texts: the release commit, 29 Dec 2026** (Talk 40; Phone, Messages and Contacts 38), on Plenty Core 0.35.0 (`83d2c2e`). Before it: 0.25.0, the foundations, released 28 Dec 2026 (tag `v0.25.0`; Talk 39; Phone, Messages and Contacts 37). Every earlier release, and each round's notes: [HISTORY.md](HISTORY.md).
+**Version 0.25.2 (beta), tidier contacts and two versions side by side: the release commit, 30 Dec 2026** (Talk 41; Phone, Messages and Contacts 39), on Plenty Core 0.35.0 (`83d2c2e`). Before it: 0.25.1, contacts you can trust and more for texts, released 29 Dec 2026 (Talk 40; Phone, Messages and Contacts 38). Every earlier release, and each round's notes: [HISTORY.md](HISTORY.md).
 
-## 0.25.2 (in progress, branch `talk-0252` from 139d4c6; all four checks green on 67011e4, 30 Dec)
+## 0.25.2 (release commit, branch `talk-0252` from `main` 139d4c6, on Plenty Core 0.35.0 `83d2c2e`)
+Version codes: Talk 41; Phone, Messages and Contacts 39. The release note: `.github/release-note.md`.
 - **The 34-second reload:** the time was the lists waiting behind an open conversation; the read itself took 215 ms with 7,665 deleted raw contacts. The read is now logged on its own ("time: lists read in N ms"). After each scan, Talk takes away Plenty's account's deleted raw contacts as the sync adapter: on the 6a one round took all 7,665 and kept all 62 live contacts. Screens' timing check adds 3,000 deleted raw contacts and fails if the warm read takes over 2,000 ms (it takes 179 to 220 ms).
 - **What's new** (`crates/logic/whats-new.json`): shown once after an update, with any skipped updates, and every version from Settings › About › What's new. A release can't go without its own notes.
 - **Sync clashes:** each clash is listed under Plenty Connect, and Choose a version opens the newest side by side (Keep mine, Keep theirs, Keep both).
 - **At Join,** the household's defaults go onto the settings still at Use device default.
-- **Still to do:** Lock the data on this phone, Undo and history, Simple mode's moves, Ring a phone and I'm OK (TALK-03), and the store move's run with the sync relink.
+- **Checked on the 6a with the brake (30 Dec, the test household, made-up contacts):** 55 contacts deleted in another app were held. Two rounds took their raw rows away while they waited, and Keep them still brought all 55 back with the same names. 70 more were held and taken away the same way; Go ahead sent all 70 deletes, and the next round brought nothing back.
+- **Next, 0.25.3:** Simple mode's moves (with Scheduled texts and Name this group given a home in Settings first), Lock the data on this phone (with no scan, no delete detection and no tidy-up while the store is locked), Undo and history for what Talk keeps in its own store, and Ring a phone and I'm OK (TALK-03, planned first).
 
 ## 0.25.1 (release commit, branch `talk-0251` from `main` 693b36f, on Plenty Core 0.35.0 `83d2c2e`)
 Version codes: Talk 40; Phone, Messages and Contacts 38. The release note: `.github/release-note.md`.
