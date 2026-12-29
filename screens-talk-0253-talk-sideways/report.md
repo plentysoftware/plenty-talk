@@ -2,205 +2,24 @@
 
 ## Problems
 
-None.
-
-# Shard 1 of 5
-## sideways
-
-- `001.png` sideways: first open 1
-- `002.png` sideways: first open 2
-- `003.png` sideways: first open 3
-- `004.png` sideways: Join Plenty Connect
-- `005.png` sideways: Join Plenty Connect › why the camera
-  - (Android asked for the camera: Don't allow)
-- `006.png` sideways: Join Plenty Connect, the camera refused or none
-  - Join Plenty Connect: Scan and Paste together; backed out to Plenty Connect
-- `007.png` sideways: main screen
-- `008.png` sideways: Settings
-  - (shard 1 of 5: walks Plenty Connect, Other ways to sync, Backups, Calls and dialpad, Blocking and scams, Accessibility of Settings' 22 rows)
-- `009.png` sideways: Settings › Plenty Connect
-  - Plenty Connect: opened Plenty Connect
-- `010.png` sideways: Settings › Plenty Connect › Join Plenty Connect
-  - Join Plenty Connect: opened Join Plenty Connect (walked on its own above), then back
-- `011.png` sideways: Settings › Other ways to sync
-  - Other ways to sync: opened Other ways to sync
-- `012.png` sideways: Settings › Other ways to sync › Sync with another device, Off
-  - Sync with another device, Off: opened Sync with another device
-- `013.png` sideways: Settings › Other ways to sync › Sync with another device, Off › Pair a device
-  - Pair a device: opened Pair a device
-- `014.png` sideways: Settings › Other ways to sync › Sync through a folder, Off
-  - Sync through a folder, Off: opened Sync through a folder
-  - Choose folder, None: opened another app or Android's own screen
-- `015.png` sideways: Settings › Other ways to sync › Sync through a folder, Off › Lock the sync files, With the backup password (over the page)
-  - Lock the sync files, With the backup password: opened a dialog
-- `016.png` sideways: Settings › Backups
-  - Backups: opened Backups
-  - Backup folder, Not chosen: opened another app or Android's own screen
-- `017.png` sideways: Settings › Backups › How often, Off (over the page)
-  - How often, Off: opened a dialog
-- `018.png` sideways: Settings › Backups › Keep, The newest 7 (over the page)
-  - Keep, The newest 7: opened a dialog
-- `019.png` sideways: Settings › Backups › Password for backups (over the page)
-  - Password for backups: opened a dialog
-  - Back up now, Never: opened another app or Android's own screen
-- `020.png` sideways: Settings › Calls and dialpad
-  - Calls and dialpad: opened Calls and dialpad
-- `021.png` sideways: Settings › Calls and dialpad › Show "Needs you" (switched)
-  - Show "Needs you": switched, then back
-- `022.png` sideways: Settings › Calls and dialpad › Group calls from the same person (switched)
-  - Group calls from the same person: switched, then back
-- `023.png` sideways: Settings › Calls and dialpad › Ask before calling (switched)
-  - Ask before calling: switched, then back
-- `024.png` sideways: Settings › Calls and dialpad › Turn the screen off at your ear (switched)
-  - Turn the screen off at your ear: switched, then back
-- `025.png` sideways: Settings › Calls and dialpad › Tap to answer (switched)
-  - Tap to answer: switched, then back
-- `026.png` sideways: Settings › Calls and dialpad › Incoming calls full screen (switched)
-  - Incoming calls full screen: switched, then back
-- `027.png` sideways: Settings › Calls and dialpad › Speed dial
-  - Speed dial: opened Speed dial
-- `028.png` sideways: Settings › Calls and dialpad › Speed dial › Set (over the page)
-  - Set: changed the page
-- `029.png` sideways: Settings › Calls and dialpad › Speed dial › 2, Not set
-  - 2, Not set: opened Speed dial 2
-- `030.png` sideways: Settings › Calls and dialpad › Speed dial › 3, Not set
-  - 3, Not set: opened Speed dial 3
-- `031.png` sideways: Settings › Calls and dialpad › Speed dial › 4, Not set
-  - 4, Not set: opened Speed dial 4
-- `032.png` sideways: Settings › Calls and dialpad › Speed dial › 5, Not set
-  - 5, Not set: opened Speed dial 5
-- `033.png` sideways: Settings › Calls and dialpad › Speed dial › 6, Not set
-  - 6, Not set: opened Speed dial 6
-- `034.png` sideways: Settings › Calls and dialpad › Speed dial › 7, Not set
-  - 7, Not set: opened Speed dial 7
-- `035.png` sideways: Settings › Calls and dialpad › Speed dial › 8, Not set
-  - 8, Not set: opened Speed dial 8
-- `036.png` sideways: Settings › Calls and dialpad › Speed dial › 9, Not set
-  - 9, Not set: opened Speed dial 9
-- `037.png` sideways: Settings › Calls and dialpad › Open the dialpad when the app opens (switched)
-  - Open the dialpad when the app opens: switched, then back
-- `038.png` sideways: Settings › Calls and dialpad › Hide dialpad numbers (switched)
-  - Hide dialpad numbers: switched, then back
-- `039.png` sideways: Settings › Calls and dialpad › Vibrate on key press (switched)
-  - Vibrate on key press: switched, then back
-- `040.png` sideways: Settings › Calls and dialpad › Key tones (switched)
-  - Key tones: switched, then back
-- `041.png` sideways: Settings › Blocking and scams
-  - Blocking and scams: opened Blocking and scams
-- `042.png` sideways: Settings › Blocking and scams › Blocked numbers
-  - Blocked numbers: opened Blocked numbers
-  - Import blocked numbers: opened another app or Android's own screen
-- `043.png` sideways: Settings › Blocking and scams › Blocked words
-  - Blocked words: opened Blocked words
-- `044.png` sideways: Settings › Blocking and scams › Blocked words › Block (over the page)
-  - Block: changed the page
-- `045.png` sideways: Settings › Blocking and scams › Block numbers not in contacts (switched)
-  - Block numbers not in contacts: switched, then back
-- `046.png` sideways: Settings › Blocking and scams › Block hidden numbers (switched)
-  - Block hidden numbers: switched, then back
-- `047.png` sideways: Settings › Blocking and scams › Silence unknown callers (switched)
-  - Silence unknown callers: switched, then back
-- `048.png` sideways: Settings › Blocking and scams › Check calls and texts for scams (switched)
-  - Check calls and texts for scams: switched, then back
-- `049.png` sideways: Settings › Blocking and scams › Send scam numbers to voicemail (switched)
-  - Send scam numbers to voicemail: switched, then back
-- `050.png` sideways: Settings › Accessibility
-  - Accessibility: opened Accessibility
-- `051.png` sideways: Settings › Accessibility › Text size, Normal (over the page)
-  - Text size, Normal: opened a dialog
-- `052.png` sideways: Settings › Accessibility › Bold text. Heavier letters everywhere, easier to read. (switched)
-  - Bold text. Heavier letters everywhere, easier to read.: switched, then back
-- `053.png` sideways: Settings › Accessibility › Bold text (switched)
-  - Bold text: switched, then back
-- `054.png` sideways: Settings › Accessibility › High contrast (switched)
-  - High contrast: switched, then back
-- `055.png` sideways: Settings › Accessibility › Easier reading spacing. More space between letters and lines. Can help with dyslexia. (switched)
-  - Easier reading spacing. More space between letters and lines. Can help with dyslexia.: switched, then back
-- `056.png` sideways: Settings › Accessibility › Easier reading spacing (switched)
-  - Easier reading spacing: switched, then back
-- `057.png` sideways: Settings › Accessibility › Show ticks on switches (switched)
-  - Show ticks on switches: switched, then back
-- `058.png` sideways: Settings › Accessibility › Bigger buttons. Every button, tab and row at least finger-sized. (switched)
-  - Bigger buttons. Every button, tab and row at least finger-sized.: switched, then back
-- `059.png` sideways: Settings › Accessibility › Bigger buttons (switched)
-  - Bigger buttons: switched, then back
-- `060.png` sideways: Settings › Accessibility › No swiping. Nothing happens by swiping; use the buttons instead. (switched)
-  - No swiping. Nothing happens by swiping; use the buttons instead.: switched, then back
-- `061.png` sideways: Settings › Accessibility › No swiping (switched)
-  - No swiping: switched, then back
-- `062.png` sideways: Settings › Accessibility › Less motion (switched)
-  - Less motion: switched, then back
-- `063.png` sideways: Settings › Accessibility › Messages stay longer. Short messages at the bottom of the screen stay longer. (switched)
-  - Messages stay longer. Short messages at the bottom of the screen stay longer.: switched, then back
-- `064.png` sideways: Settings › Accessibility › Messages stay longer (switched)
-  - Messages stay longer: switched, then back
-- `065.png` sideways: Settings › Accessibility › Simple mode. Off by default. Bigger and calmer; nothing important goes (switched)
-  - Simple mode. Off by default. Bigger and calmer; nothing important goes: switched, then back
-- `066.png` sideways: Settings › Accessibility › Simple mode (switched)
-  - Simple mode: switched, then back
-- `067.png` sideways: Settings › Accessibility › While Simple mode is on, these are reached from Settings instead of the main screens. Nothing is taken away. (over the page)
-  - While Simple mode is on, these are reached from Settings instead of the main screens. Nothing is taken away.: changed the page
-- `068.png` sideways: Settings › Accessibility › Lock Simple mode. Needs your PIN to turn off (switched)
-  - Lock Simple mode. Needs your PIN to turn off: switched, then back
-- `069.png` sideways: Settings › Accessibility › Lock Simple mode (switched)
-  - Lock Simple mode: switched, then back
-  - Phone's accessibility settings: opened another app or Android's own screen
-  - Back from Sync with another device: Sync with another device › Other ways to sync › Settings › Choose a call to see its details here., then out of the app
-- adb's own failures, tried again: 0
-
-# Shard 2 of 5
-## sideways
-
-- `001.png` sideways: first open 1
-- `002.png` sideways: first open 2
-- `003.png` sideways: first open 3
-- `004.png` sideways: Join Plenty Connect
-- `005.png` sideways: Join Plenty Connect › why the camera
-  - (Android asked for the camera: Don't allow)
-- `006.png` sideways: Join Plenty Connect, the camera refused or none
-  - Join Plenty Connect: Scan and Paste together; backed out to Plenty Connect
-- `007.png` sideways: main screen
-- `008.png` sideways: Settings
-  - (shard 2 of 5: walks Recycle bin, Accounts, Help, Plenty Software of Settings' 22 rows)
-- `009.png` sideways: Settings › Recycle bin
-  - Recycle bin: opened Recycle bin
-- `010.png` sideways: Settings › Recycle bin › More options (over the page)
-  - More options: opened a dialog
-  - Use the recycle bin: already the chosen one: tapped again, nothing to change
-- `011.png` sideways: Settings › Accounts
-  - Accounts: opened Accounts
-- `012.png` sideways: Settings › Accounts › This phone, 0 shown (over the page)
-  - This phone, 0 shown: changed the page
-- `013.png` sideways: Settings › Accounts › This phone, Hidden (over the page)
-  - This phone, Hidden: changed the page
-- `014.png` sideways: Settings › Accounts › New contacts go to, This phone (over the page)
-  - New contacts go to, This phone: opened a dialog
-- `015.png` sideways: Settings › Help
-  - Help: opened Help
-- `016.png` sideways: Settings › Help › How do I make Talk my phone and texting app? (over the page)
-  - How do I make Talk my phone and texting app?: changed the page
-- `017.png` sideways: Settings › Help › Where are my calls, texts and contacts? (over the page)
-  - Where are my calls, texts and contacts?: changed the page
-- `018.png` sideways: Settings › Help › How does the scam check work? (over the page)
-  - How does the scam check work?: changed the page
-- `019.png` sideways: Settings › Help › Why can't I play my voicemail here? (over the page)
-  - Why can't I play my voicemail here?: changed the page
-- `020.png` sideways: Settings › Help › Is it really free? What's the catch? (over the page)
-  - Is it really free? What's the catch?: changed the page
-- `021.png` sideways: Settings › Help › Do I need a server or an account? (over the page)
-  - Do I need a server or an account?: changed the page
-- `022.png` sideways: Settings › Help › How do I keep my things safe? (over the page)
-  - How do I keep my things safe?: changed the page
-- `023.png` sideways: Settings › Help › How do I get updates? (over the page)
-  - How do I get updates?: changed the page
-  - More help on the web: opened another app or Android's own screen
-  - Plenty Software: opened another app or Android's own screen
-  - Back from Recycle bin: Recycle bin › Settings › Choose a call to see its details here., then out of the app
-
-### sideways: choices already chosen, tapped again (1)
-
-- sideways: Settings › Recycle bin › Use the recycle bin
-- adb's own failures, tried again: 0
+- shard 1 of 5 didn't finish (no exit.txt: its job was stopped or its emulator never started)
+- shard 2 of 5 didn't finish (no exit.txt: its job was stopped or its emulator never started)
+- shard 4 of 5 didn't finish (no exit.txt: its job was stopped or its emulator never started)
+- Settings › Plenty Connect: walked by no shard (the shards saw different Settings rows)
+- Settings › Other ways to sync: walked by no shard (the shards saw different Settings rows)
+- Settings › Your data: walked by no shard (the shards saw different Settings rows)
+- Settings › Backups: walked by no shard (the shards saw different Settings rows)
+- Settings › Recycle bin: walked by no shard (the shards saw different Settings rows)
+- Settings › Calls and dialpad: walked by no shard (the shards saw different Settings rows)
+- Settings › Voicemail: walked by no shard (the shards saw different Settings rows)
+- Settings › Blocking and scams: walked by no shard (the shards saw different Settings rows)
+- Settings › Accounts: walked by no shard (the shards saw different Settings rows)
+- Settings › Make it yours: walked by no shard (the shards saw different Settings rows)
+- Settings › Accessibility: walked by no shard (the shards saw different Settings rows)
+- Settings › Format: walked by no shard (the shards saw different Settings rows)
+- Settings › Privacy and security: walked by no shard (the shards saw different Settings rows)
+- Settings › Help: walked by no shard (the shards saw different Settings rows)
+- Settings › Plenty Software: walked by no shard (the shards saw different Settings rows)
 
 # Shard 3 of 5
 ## sideways
@@ -287,77 +106,6 @@ None.
   - Back from Quick replies: Quick replies › Texts › Settings › Choose a call to see its details here., then out of the app
 - adb's own failures, tried again: 0
 
-# Shard 4 of 5
-## sideways
-
-- `001.png` sideways: first open 1
-- `002.png` sideways: first open 2
-- `003.png` sideways: first open 3
-- `004.png` sideways: Join Plenty Connect
-- `005.png` sideways: Join Plenty Connect › why the camera
-  - (Android asked for the camera: Don't allow)
-- `006.png` sideways: Join Plenty Connect, the camera refused or none
-  - Join Plenty Connect: Scan and Paste together; backed out to Plenty Connect
-- `007.png` sideways: main screen
-- `008.png` sideways: Settings
-  - (shard 4 of 5: walks Your data, Voicemail, Make it yours, Format, Privacy and security of Settings' 22 rows)
-- `009.png` sideways: Settings › Your data
-  - Your data: opened Your data
-- `010.png` sideways: Settings › Your data › Choose what to export (over the page)
-  - Choose what to export: changed the page
-  - Choose what to import: opened another app or Android's own screen
-- `011.png` sideways: Settings › Your data › Transfer between devices
-  - Transfer between devices: opened Move your data
-  - Save to a folder: opened another app or Android's own screen
-  - Share: opened another app or Android's own screen
-- `012.png` sideways: Settings › Your data › Transfer between devices › Send to a device nearby (over the page)
-  - Send to a device nearby: opened a dialog
-  - From a file: opened another app or Android's own screen
-- `013.png` sideways: Settings › Your data › What's stored (over the page)
-  - What's stored: opened a dialog
-- `014.png` sideways: Settings › Voicemail
-  - Voicemail: opened Voicemail
-- `015.png` sideways: Settings › Voicemail › Voicemail messages
-  - Voicemail messages: opened Voicemail messages
-- `016.png` sideways: Settings › Make it yours
-  - Make it yours: opened Make it yours
-- `017.png` sideways: Settings › Make it yours › Theme, True black (over the page)
-  - Theme, True black: opened a dialog
-- `018.png` sideways: Settings › Make it yours › App colour (a list of 10)
-  - App colour: opened a list of 10 choices
-- `019.png` sideways: Settings › Make it yours › Accent (a list of 10)
-  - Accent: opened a list of 10 choices
-- `020.png` sideways: Settings › Make it yours › Same colours in every Plenty app (switched)
-  - Same colours in every Plenty app: switched, then back
-- `021.png` sideways: Settings › Make it yours › Style, Plenty (over the page)
-  - Style, Plenty: opened a dialog
-- `022.png` sideways: Settings › Make it yours › Corners, Round (over the page)
-  - Corners, Round: opened a dialog
-- `023.png` sideways: Settings › Make it yours › Spacing, Normal (over the page)
-  - Spacing, Normal: opened a dialog
-- `024.png` sideways: Settings › Make it yours › Names under the tabs, Always (over the page)
-  - Names under the tabs, Always: opened a dialog
-- `025.png` sideways: Settings › Format
-  - Format: opened Format
-- `026.png` sideways: Settings › Format › Date format, Use device default (29/12/2026) (over the page)
-  - Date format, Use device default (29/12/2026): opened a dialog
-- `027.png` sideways: Settings › Format › Time format, Use device default (12-hour) (over the page)
-  - Time format, Use device default (12-hour): opened a dialog
-- `028.png` sideways: Settings › Privacy and security
-  - Privacy and security: opened Privacy and security
-- `029.png` sideways: Settings › Privacy and security › App lock, Off (a list of 16)
-  - App lock, Off: opened a list of 16 choices
-- `030.png` sideways: Settings › Privacy and security › Hide from screenshots (switched)
-  - Hide from screenshots: switched, then back
-- `031.png` sideways: Settings › Privacy and security › Lock the data on this phone. Off: this phone isn't joined (switched)
-  - Lock the data on this phone. Off: this phone isn't joined: switched, then back
-- `032.png` sideways: Settings › Privacy and security › Lock the data on this phone. On (over the page)
-  - Lock the data on this phone. On: opened a dialog
-- `033.png` sideways: Settings › Privacy and security › Lock the data on this phone (over the page)
-  - Lock the data on this phone: opened a dialog
-  - Back from Move your data: Move your data › Your data › Settings › Choose a call to see its details here., then out of the app
-- adb's own failures, tried again: 0
-
 # Shard 5 of 5
 ## sideways
 
@@ -439,46 +187,32 @@ None.
 
 22 top-level Settings rows, walked by 5 shards:
 
-- Plenty Connect: shard 1
-- Other ways to sync: shard 1
-- Your data: shard 4
-- Backups: shard 1
-- Recycle bin: shard 2
+- Plenty Connect: shard none
+- Other ways to sync: shard none
+- Your data: shard none
+- Backups: shard none
+- Recycle bin: shard none
 - Tabs: shard 5
-- Calls and dialpad: shard 1
-- Voicemail: shard 4
+- Calls and dialpad: shard none
+- Voicemail: shard none
 - Texts: shard 3
 - Contact list: shard 5
-- Blocking and scams: shard 1
-- Accounts: shard 2
+- Blocking and scams: shard none
+- Accounts: shard none
 - Notifications: shard 5
 - Permissions: shard 3
-- Make it yours: shard 4
-- Accessibility: shard 1
+- Make it yours: shard none
+- Accessibility: shard none
 - Language and region: shard 3
-- Format: shard 4
-- Privacy and security: shard 4
-- Help: shard 2
+- Format: shard none
+- Privacy and security: shard none
+- Help: shard none
 - About: shard 5
-- Plenty Software: shard 2
+- Plenty Software: shard none
 
-Every page walked (38): rows seen, walked, left on purpose:
+Every page walked (17): rows seen, walked, left on purpose:
 
-- sideways: Settings: 24 seen, 22 walked, 2 left
-- sideways: Settings › Plenty Connect: 2 seen, 1 walked, 1 left
-- sideways: Settings › Other ways to sync: 3 seen, 2 walked, 1 left
-- sideways: Settings › Other ways to sync › Sync with another device, Off: 2 seen, 1 walked, 1 left
-- sideways: Settings › Other ways to sync › Sync through a folder, Off: 3 seen, 2 walked, 1 left
-- sideways: Settings › Backups: 6 seen, 5 walked, 1 left
-- sideways: Settings › Calls and dialpad: 14 seen, 11 walked, 3 left
-- sideways: Settings › Calls and dialpad › Speed dial: 10 seen, 9 walked, 1 left
-- sideways: Settings › Blocking and scams: 9 seen, 8 walked, 1 left
-- sideways: Settings › Blocking and scams › Blocked numbers: 1 seen, 0 walked, 1 left
-- sideways: Settings › Blocking and scams › Blocked words: 2 seen, 1 walked, 1 left
-- sideways: Settings › Accessibility: 21 seen, 20 walked, 1 left
-- sideways: Settings › Recycle bin: 4 seen, 2 walked, 2 left
-- sideways: Settings › Accounts: 4 seen, 3 walked, 1 left
-- sideways: Settings › Help: 11 seen, 9 walked, 2 left
+- sideways: Settings: 7 seen, 7 walked, 0 left
 - sideways: Settings › Texts: 20 seen, 19 walked, 1 left
 - sideways: Settings › Texts › Quick replies: 10 seen, 7 walked, 3 left
 - sideways: Settings › Texts › Archived conversations: 1 seen, 0 walked, 1 left
@@ -486,13 +220,6 @@ Every page walked (38): rows seen, walked, left on purpose:
 - sideways: Settings › Texts › Group names: 1 seen, 0 walked, 1 left
 - sideways: Settings › Permissions: 8 seen, 6 walked, 2 left
 - sideways: Settings › Language and region: 3 seen, 2 walked, 1 left
-- sideways: Settings › Your data: 6 seen, 4 walked, 2 left
-- sideways: Settings › Your data › Transfer between devices: 6 seen, 4 walked, 2 left
-- sideways: Settings › Voicemail: 3 seen, 1 walked, 2 left
-- sideways: Settings › Voicemail › Voicemail messages: 1 seen, 0 walked, 1 left
-- sideways: Settings › Make it yours: 19 seen, 8 walked, 11 left
-- sideways: Settings › Format: 3 seen, 2 walked, 1 left
-- sideways: Settings › Privacy and security: 22 seen, 5 walked, 17 left
 - sideways: Settings › Tabs: 5 seen, 4 walked, 1 left
 - sideways: Settings › Contact list: 16 seen, 15 walked, 1 left
 - sideways: Settings › Contact list › Emergency contacts: 2 seen, 1 walked, 1 left
