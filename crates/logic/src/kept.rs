@@ -8,6 +8,8 @@ use std::collections::BTreeMap;
 use std::fs;
 use std::path::{Path, PathBuf};
 
+/// The data key's type (Plenty Core's), for the app.
+pub use plenty_crypto::keys::Key as DataKey;
 use plenty_store::Store;
 use serde_json::{json, Map, Value};
 use talk::groups::Groups;
@@ -27,6 +29,37 @@ pub mod coll {
     pub const SCAM: &str = "scam-reports";
     /// Private contacts (moved from 0.20.4's `local_contacts.db`), by id.
     pub const PRIVATE: &str = "private_contact";
+}
+
+/// Lock the data on this phone (Plenty Core 0.35.0, C4; Talk 0.25.3): the data key, once this app has it, for every
+/// store opened after (the screen's, the background hooks', the sync's), so none of them reads a sealed thing as
+/// missing. Never kept anywhere but in memory.
+static DATA_KEY: std::sync::Mutex<Option<plenty_crypto::keys::Key>> =
+    std::sync::Mutex::new(None);
+
+/// Keeps the data key for every store opened from now on (None forgets it, once the data is plain again).
+pub fn use_data_key(key: Option<plenty_crypto::keys::Key>) {
+    *DATA_KEY.lock().unwrap_or_else(|e| e.into_inner()) = key;
+}
+
+/// The data key, when this app has it.
+pub fn data_key() -> Option<plenty_crypto::keys::Key> {
+    DATA_KEY.lock().unwrap_or_else(|e| e.into_inner()).clone()
+}
+
+/// Whether a store has sealed things in it and no data key to read them (see [`Kept::locked_out`]); one that can't
+/// be counted counts as locked.
+pub fn store_locked_out(s: &Store) -> bool {
+    !s.data_locked() && s.data_counts().map_or(true, |(_, sealed)| sealed > 0)
+}
+
+/// Opens a store of Talk's with the data key on it, when this app has the key.
+pub fn open_store(path: &Path) -> Option<Store> {
+    let store = Store::open(path).ok()?;
+    if let Some(key) = data_key() {
+        let _ = store.set_data_key(Some(key));
+    }
+    Some(store)
 }
 
 /// Everything kept, loaded once.
@@ -77,11 +110,19 @@ impl Kept {
             opened: false,
             asked_default: false,
             took_over: false,
-            store: Store::open(&dir.join("store")).ok(),
+            store: open_store(&dir.join("store")),
             base: Value::Null,
         };
         k.take(v);
         k
+    }
+
+    /// Whether the store is locked to this copy (Lock the data on this phone, 0.25.3): things in it are sealed and
+    /// the data key isn't here, so nothing in it can be read. Then nothing is scanned, no delete is seen and nothing
+    /// is tidied away: a locked store is never read as "everything deleted". A store that can't be counted counts
+    /// as locked.
+    pub fn locked_out(&self) -> bool {
+        self.store.as_ref().is_some_and(store_locked_out)
     }
 
     /// Sets every field from the state as kept (`v`), and remembers it as what this copy last saw.

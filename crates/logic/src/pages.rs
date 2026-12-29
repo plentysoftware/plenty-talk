@@ -641,6 +641,29 @@ pub fn keep_lock(k: &mut Kept, lock: &plenty_ui::lock::Lock) {
     }
 }
 
+/// Lock the data on this phone (Plenty Core 0.35.0, C4; 0.25.3): the person's own choice, when they made one.
+pub fn data_lock_chosen(k: &Kept) -> Option<bool> {
+    k.get(MAIN, plenty_ui::data_lock::KEY)
+        .and_then(|v| v.as_bool())
+}
+
+/// Whether the data is locked on this phone: their choice, else on when joined to Plenty Connect.
+pub fn data_lock_on(k: &Kept, joined: bool) -> bool {
+    plenty_ui::data_lock::is_on(data_lock_chosen(k), joined)
+}
+
+/// Puts Lock the data on this phone into Privacy and security (straight after Hide from screenshots); other pages
+/// are left as they are.
+pub fn add_data_lock(page: &mut Page, f: Flavour, k: &Kept, joined: bool) {
+    if page.id != plenty_ui::settings::ids::PRIVACY {
+        return;
+    }
+    let on = data_lock_on(k, joined);
+    let chosen = data_lock_chosen(k).is_some();
+    let row = plenty_ui::data_lock::row(f.short_name(), on, joined, chosen);
+    plenty_ui::data_lock::add_to_privacy(page, row);
+}
+
 /// Simple mode's less-used extras (Plenty Core 0.35.0, C3; 0.25.3): a conversation's Scheduled texts and Name this
 /// group, both kept in Settings › Texts while Simple mode is on. Phone and Contacts, without texts, move nothing.
 pub fn simple_moves(f: Flavour) -> Vec<String> {
@@ -1645,6 +1668,24 @@ mod tests {
         for key in ["talk_clash_choose", "talk_clash_no_name"] {
             assert!(crate::words::has(key), "{key}");
         }
+    }
+
+    #[test]
+    fn the_data_lock_is_on_when_joined_and_the_persons_choice_stays() {
+        let (_d, mut k) = kept();
+        assert!(data_lock_on(&k, true), "on by default when joined");
+        assert!(!data_lock_on(&k, false), "off by default when not");
+        k.set(MAIN, plenty_ui::data_lock::KEY, json!(false));
+        assert!(!data_lock_on(&k, true), "their own choice is kept");
+        let mut p = privacy(&k);
+        let before = p.sections.iter().map(|s| s.rows.len()).sum::<usize>();
+        add_data_lock(&mut p, Flavour::Talk, &k, true);
+        let after = p.sections.iter().map(|s| s.rows.len()).sum::<usize>();
+        assert_eq!(after, before + 1, "the switch, once");
+        let mut other = page(Flavour::Talk, &k, ids::TABS).unwrap();
+        let rows = other.sections.len();
+        add_data_lock(&mut other, Flavour::Talk, &k, true);
+        assert_eq!(other.sections.len(), rows, "only Privacy and security");
     }
 
     #[test]

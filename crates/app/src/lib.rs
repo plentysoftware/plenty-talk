@@ -476,6 +476,11 @@ pub trait AppPhone {
     /// Settles the sync clash shown (0.25.2, Plenty Core 0.35.0's `clash::settle`): 0 keeps this phone's version,
     /// 1 the other one, 2 both; Android's sync does it off the screen's thread and closes the clash once it's done.
     fn settle_clash(&self, _keep: i32) {}
+    /// Lock the data on this phone (0.25.3): the data key ready before any store of Talk's is opened.
+    fn data_key_ready(&self) {}
+    /// Seals Talk's store when Lock the data on this phone is on, or opens it when it's off, off the screen's thread
+    /// (turning it on sets the key first, so [`Kept`]s opened after read what's sealed).
+    fn apply_data_lock(&self) {}
     /// The phone's region ("AU"), "" when it can't be read.
     fn region(&self) -> String {
         String::new()
@@ -3798,10 +3803,12 @@ fn show_settings(win: &TalkWindow, u: &mut Ui) {
             }),
         None => Some(talk_logic::pages::main(u.f)),
     };
-    let Some(p) = page else {
+    let Some(mut p) = page else {
         u.settings_stack.pop();
         return;
     };
+    // Lock the data on this phone, in Privacy and security (Plenty Core 0.35.0, C4; 0.25.3)
+    talk_logic::pages::add_data_lock(&mut p, u.f, &u.k, u.phone.joined());
     // calls over the lock screen, when Android has it off (Plenty Core 0.34.5)
     let p = if p.id == plenty_ui::settings::ids::NOTIFICATIONS {
         talk_logic::pages::with_full_screen_row(p, u.f, u.phone.full_screen_allowed())
@@ -4459,6 +4466,33 @@ fn after_join(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui) {
     }
 }
 
+/// Lock the data on this phone's switch (0.25.3): on at once; off asks first (Cancel is the safe choice), then the
+/// data is opened back to plain off the screen's thread. The choice is this phone's own.
+fn data_lock_toggled(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, on: bool) {
+    if on {
+        keep_data_lock(phone, u, true);
+        show_settings(win, u);
+        return;
+    }
+    let (title, body, off) = plenty_ui::data_lock::turn_off_question(u.f.short_name());
+    open_confirm(win, &title, &body, &off, &w("cancel"), true, move |yes| {
+        more::with_app(|w, p, u| {
+            if yes {
+                keep_data_lock(p, u, false);
+            }
+            show_settings(w, u);
+        });
+    });
+}
+
+/// Keeps the data lock's choice and seals or opens the data to match.
+fn keep_data_lock(phone: &dyn AppPhone, u: &mut Ui, on: bool) {
+    let key = plenty_ui::data_lock::KEY;
+    u.k.set(talk::settings::MAIN, key, serde_json::json!(on));
+    save(phone, u);
+    phone.apply_data_lock();
+}
+
 /// A sync clash, side by side, over everything (0.25.2): Core's words, this phone's version chosen to start.
 pub(crate) fn open_clash(
     win: &TalkWindow,
@@ -4803,6 +4837,7 @@ pub fn run(win: &TalkWindow, phone: Rc<dyn AppPhone>, opened: Option<String>) {
         .files()
         .unwrap_or_else(std::env::temp_dir)
         .join("talk");
+    phone.data_key_ready();
     let mut k = Kept::load(&dir);
     if let Some(app) = phone.app_dir() {
         let rep = talk_logic::takeover::run(&app, &mut k, phone.now());
@@ -4968,7 +5003,11 @@ pub fn run(win: &TalkWindow, phone: Rc<dyn AppPhone>, opened: Option<String>) {
             // the read (its permission checks, its thread) starts once the first frame is up (Core 0.34.4)
             plenty_ui::first_frame::after_first_frame(|| {
                 let _ = slint::invoke_from_event_loop(|| {
-                    more::with_app(|_win, phone, u| load_later(phone, u));
+                    more::with_app(|_win, phone, u| {
+                        load_later(phone, u);
+                        // Lock the data on this phone carried on (or started, once joined), off the screen's thread
+                        phone.apply_data_lock();
+                    });
                 });
             });
             win.set_screen(screen::TABS);
@@ -5995,6 +6034,10 @@ fn wire(win: &TalkWindow, phone: Rc<dyn AppPhone>, u: Shared) {
                     return;
                 }
                 if shared_rows::toggled(&w, phone.as_ref(), key, on) {
+                    return;
+                }
+                if key == plenty_ui::data_lock::KEY {
+                    data_lock_toggled(&w, phone.as_ref(), &mut s, on);
                     return;
                 }
                 if key == talk_logic::pages::SECURE_SCREEN {

@@ -1874,6 +1874,12 @@ pub fn scan_all(k: &mut Kept, s: &dyn Stores) -> usize {
 /// ([`syncs_android_stores`]); the others send only their own private contacts (with their colours and groups'
 /// sharing), and never delete a record of Android's.
 pub fn scan_all_for(k: &mut Kept, s: &dyn Stores, android: bool) -> usize {
+    // Lock the data on this phone without its key here (0.25.3): nothing is scanned, so nothing sealed is taken for
+    // deleted and nothing is tidied away
+    if k.locked_out() {
+        s.log("sync: the data is locked and its key isn't here: no scan");
+        return 0;
+    }
     let mut ids = Ids::load(k);
     let mut changed = 0;
     let may_delete = |data: &Value| android || is_private_record(data);
@@ -1943,6 +1949,10 @@ pub fn write_back_all(k: &mut Kept, s: &dyn Stores) -> usize {
 /// Step 3 for this app: the one that writes Android's stores writes everything that came in; the others only their
 /// private contacts (one made private on another phone included), leaving Android's to it.
 pub fn write_back_all_for(k: &mut Kept, s: &dyn Stores, android: bool) -> usize {
+    if k.locked_out() {
+        s.log("sync: the data is locked and its key isn't here: nothing written back");
+        return 0;
+    }
     let mut ids = Ids::load(k);
     let before = ids.clone();
     let mut waiting = Waiting::default();
@@ -2709,6 +2719,52 @@ mod tests {
         let other = Fake::default();
         scan_all_for(&mut k, &other, false);
         assert!(other.deleted_where.borrow().is_empty());
+    }
+
+    #[test]
+    fn a_locked_store_never_reads_as_everything_deleted() {
+        let dir = tempfile::tempdir().unwrap();
+        let key = plenty_crypto::keys::Key::from_slice(&[7u8; 32]).unwrap();
+        {
+            let k = Kept::load(dir.path());
+            k.store
+                .as_ref()
+                .unwrap()
+                .put(
+                    records::CONTACTS,
+                    "other-4",
+                    json!({"name": {"given": "Jess", "family": "Lee"}, "phones": []}),
+                    1,
+                )
+                .unwrap();
+            // Lock the data on this phone: everything sealed under this phone's key
+            k.store.as_ref().unwrap().lock_data(key.clone()).unwrap();
+        }
+        // opened again without the key (the Keystore didn't answer): locked out (the app-wide key is never set in
+        // tests, which share it)
+        let mut k = Kept::load(dir.path());
+        assert!(k.locked_out());
+        // Android's lists are empty: an unlocked scan would take every contact for deleted
+        let fake = Fake::default();
+        assert_eq!(scan_all_for(&mut k, &fake, true), 0);
+        assert_eq!(write_back_all(&mut k, &fake), 0);
+        assert!(
+            fake.deleted_where.borrow().is_empty(),
+            "nothing tidied away"
+        );
+        assert!(fake.deleted.borrow().is_empty(), "nothing deleted");
+        assert_eq!(
+            removed_here(&k, records::CONTACTS),
+            0,
+            "nothing taken for deleted"
+        );
+        assert_eq!(held_deletes(&k), 0);
+        // with the key, it's the store it was
+        let st = k.store.as_ref().unwrap();
+        st.set_data_key(Some(key)).unwrap();
+        assert!(!k.locked_out());
+        let back = st.get(records::CONTACTS, "other-4").unwrap();
+        assert!(back.is_some(), "still there, sealed");
     }
 
     #[test]

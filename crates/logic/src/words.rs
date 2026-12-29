@@ -464,6 +464,7 @@ const WORDS: &[(&str, &str)] = &[
     ("talk_group_names_note", "A group's name shows only on this phone"),
     ("talk_group_names_none", "No group conversations yet"),
     ("talk_group_no_name", "No name yet"),
+    ("talk_data_locked", "The data on this phone is locked and its key didn't open, so nothing was synced. Nothing is lost"),
     ("talk_deletes_waiting", "%1$s deletes are waiting on your server. Nothing has been removed"),
     ("talk_deletes_waiting_one", "1 delete is waiting on your server. Nothing has been removed"),
     ("talk_contacts_names_more", "%1$s and %2$s more"),

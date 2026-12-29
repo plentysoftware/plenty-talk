@@ -36,7 +36,83 @@ fn talk_dir(p: &ShellPhone) -> std::path::PathBuf {
 }
 
 fn kept(p: &ShellPhone) -> Kept {
+    ensure_data_key(p);
     Kept::load(&talk_dir(p))
+}
+
+/// Lock the data on this phone (Plenty Core 0.35.0, C4; 0.25.3): the data key for every store of Talk's opened from
+/// now on, once the lock is on or anything is sealed, before anything is read. Without it, a store with sealed
+/// things in it is locked out, and the scan and the round leave it alone.
+fn ensure_data_key(p: &ShellPhone) {
+    use std::sync::atomic::{AtomicBool, Ordering};
+    // the lock was off and nothing sealed when last looked: turning it on sets the key itself
+    static NOT_NEEDED: AtomicBool = AtomicBool::new(false);
+    if talk_logic::kept::data_key().is_some() || NOT_NEEDED.load(Ordering::Relaxed) {
+        return;
+    }
+    let k = Kept::load(&talk_dir(p));
+    let joined = client(p).is_some_and(|c| c.is_joined());
+    if !talk_logic::pages::data_lock_on(&k, joined) && !k.locked_out() {
+        NOT_NEEDED.store(true, Ordering::Relaxed);
+        return;
+    }
+    match plenty_shell::secret::data_key(p) {
+        Ok(key) => talk_logic::kept::use_data_key(Some(key)),
+        Err(e) => p.log(&format!("data lock: the key didn't open: {e}")),
+    }
+}
+
+/// Seals Talk's store when Lock the data on this phone is on, or opens it back to plain when it's off (Plenty Core's
+/// `apply_data_lock`, a step at a time, so stopping part-way loses nothing). Every long-lived store gets the key
+/// first; it's forgotten only once everything is plain again. Off the screen's thread.
+fn apply_data_lock(p: &'static ShellPhone) {
+    let joined = client(p).is_some_and(|c| c.is_joined());
+    let k = kept(p);
+    let on = talk_logic::pages::data_lock_on(&k, joined);
+    let Some(store) = k.store.as_ref() else {
+        return;
+    };
+    if on {
+        match plenty_shell::secret::data_key(p) {
+            Ok(key) => {
+                talk_logic::kept::use_data_key(Some(key.clone()));
+                if let Some(app) = talk_sync(p) {
+                    app.use_data_key(Some(key));
+                }
+                // the screen's own store reads what's sealed from now on
+                let _ = slint::invoke_from_event_loop(|| {
+                    crate::more::with_app(|_w, _p, u| {
+                        if let Some(st) = &u.k.store {
+                            let _ = st.set_data_key(talk_logic::kept::data_key());
+                        }
+                    });
+                });
+            }
+            Err(e) => {
+                p.log(&format!("data lock: the key didn't open, nothing sealed: {e}"));
+                return;
+            }
+        }
+    }
+    match plenty_shell::secret::apply_data_lock(p, store, on) {
+        Ok(n) => {
+            p.log(&format!("data lock: {}, {n} changed", if on { "on" } else { "off" }));
+            if !on {
+                talk_logic::kept::use_data_key(None);
+                if let Some(app) = talk_sync(p) {
+                    app.use_data_key(None);
+                }
+            }
+            let _ = slint::invoke_from_event_loop(move || {
+                crate::more::with_app(|_w, _p, u| {
+                    if let Some(st) = &u.k.store {
+                        let _ = st.set_data_key(talk_logic::kept::data_key());
+                    }
+                });
+            });
+        }
+        Err(e) => p.log(&format!("data lock: stopped part-way, nothing lost: {e}")),
+    }
 }
 
 /// The SIM's own emergency numbers, beside the ones known everywhere (TALK-08): Android's list for this SIM and
@@ -806,6 +882,20 @@ impl AppPhone for Android {
     fn settle_clash(&self, keep: i32) {
         let p = self.0;
         std::thread::spawn(move || settle_clash(p, keep));
+    }
+    fn data_key_ready(&self) {
+        ensure_data_key(self.0);
+    }
+    fn apply_data_lock(&self) {
+        let p = self.0;
+        // turning it on: the key on the screen's own store before anything is sealed
+        let joined = client(p).is_some_and(|c| c.is_joined());
+        if talk_logic::pages::data_lock_on(&Kept::load(&talk_dir(p)), joined) {
+            if let Ok(key) = plenty_shell::secret::data_key(p) {
+                talk_logic::kept::use_data_key(Some(key));
+            }
+        }
+        std::thread::spawn(move || apply_data_lock(p));
     }
     fn region(&self) -> String {
         plenty_shell::phone::country(self.0).unwrap_or_default()
@@ -1759,6 +1849,8 @@ pub(crate) struct TalkSync {
     store: plenty_store::Store,
     /// The family store (TALK-05) in the same store, offered to the other three through the door.
     extras: plenty_store::extras::OwnedExtras,
+    /// The family store's own handle, so Lock the data on this phone can set its key.
+    shared: std::sync::Arc<plenty_store::Store>,
     dir: PathBuf,
     restored: std::sync::atomic::AtomicBool,
 }
@@ -1778,19 +1870,26 @@ static EXCHANGING: std::sync::Mutex<()> = std::sync::Mutex::new(());
 const HOME_FOR_MS: i64 = 10 * 60 * 1000;
 
 impl TalkSync {
+    /// The data key on both of this sync's stores (Lock the data on this phone), or forgotten with None.
+    fn use_data_key(&self, key: Option<talk_logic::kept::DataKey>) {
+        let _ = self.store.set_data_key(key.clone());
+        let _ = self.shared.set_data_key(key);
+    }
+
     fn new(p: &ShellPhone) -> Option<TalkSync> {
         let client = client(p)?;
         let dir = p.files()?.join("talk");
-        let shared = std::sync::Arc::new(plenty_store::Store::open(&dir.join("store")).ok()?);
+        let shared = std::sync::Arc::new(talk_logic::kept::open_store(&dir.join("store"))?);
         let person = client.person_id();
-        let extras = plenty_store::extras::OwnedExtras::new(shared, person.as_deref());
+        let extras = plenty_store::extras::OwnedExtras::new(shared.clone(), person.as_deref());
         // made once (the round's data is kept for good), so the door's asks can hold it
         let fixed: &'static ShellPhone = Box::leak(Box::new(p.without_screen().ok()?));
         Some(TalkSync {
             phone: p.without_screen().ok()?,
             fixed,
             client,
-            store: plenty_store::Store::open(&dir.join("store")).ok()?,
+            store: talk_logic::kept::open_store(&dir.join("store"))?,
+            shared,
             extras,
             dir,
             restored: std::sync::atomic::AtomicBool::new(false),
@@ -2042,6 +2141,11 @@ impl plenty_sync::round::SyncApp for TalkSync {
         let p = &self.phone;
         let c = &self.client;
         let mut k = kept(p);
+        // Lock the data on this phone without its key (0.25.3): no round, so nothing sealed is sent as deleted
+        if k.locked_out() || talk_logic::kept::store_locked_out(&self.store) {
+            p.log("sync: the data is locked and its key isn't here: no round");
+            return Err(plenty_sync::SyncError::new("locked", w("talk_data_locked")));
+        }
         let hello = c.hello().ok();
         k.set(
             SYNC_FILE,
