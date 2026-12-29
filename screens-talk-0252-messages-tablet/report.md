@@ -336,14 +336,13 @@ None.
   - Hide from screenshots: switched, then back
 - `046.png` tablet: Settings › About
   - About: opened About
-- `047.png` tablet: Settings › About › App version, 0.25.1 (over the page)
-  - App version, 0.25.1: changed the page
+- `047.png` tablet: Settings › About › App version, 0.25.2 (over the page)
+  - App version, 0.25.2: changed the page
 - `048.png` tablet: Settings › About › Core version, 0.35.0 (over the page)
   - Core version, 0.35.0: changed the page
   - Made by, Plenty Software: opened another app or Android's own screen
 - `049.png` tablet: Settings › About › What's new (over the page)
   - What's new: changed the page
-  - Privacy: opened another app or Android's own screen
   - (came back to About, not Settings)
   - (Back brought the walk to Settings again: carrying on)
   - Back from Sync with another device: Sync with another device › Other ways to sync › Settings › Messages, then out of the app
@@ -407,4 +406,4 @@ Every page walked (32): rows seen, walked, left on purpose:
 - tablet: Settings › Texts › Archived conversations: 1 seen, 0 walked, 1 left
 - tablet: Settings › Accounts: 4 seen, 3 walked, 1 left
 - tablet: Settings › Privacy and security: 19 seen, 2 walked, 17 left
-- tablet: Settings › About: 8 seen, 5 walked, 3 left
+- tablet: Settings › About: 7 seen, 4 walked, 3 left
