@@ -1,16 +1,22 @@
-# screens-talk-0253-phone-large-text: success
+# screens-talk-0253-phone-large-text: failure
 
-- commit: 5d9ed944907767fd5085c27f1603968b4fbfc2e4
+- commit: 489ee63bd172b80345efc81a2c65d331660268f4
 - ref: talk-0253
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/52595568001
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/52617485919
 - pictures: in the run's downloads (14 days)
-- time: 2026-12-29T21:21:13Z
+- time: 2026-12-29T22:32:50Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
+> Task :app:mergePhoneDebugNativeLibs
+
+> Task :app:stripPhoneDebugDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libc++_shared.so, libplenty_talk.so. Run with --info option to learn more.
+
+> Task :app:validateSigningPhoneDebug
 > Task :app:writePhoneDebugAppMetadata
 > Task :app:writePhoneDebugSigningConfigVersions
 
@@ -95,7 +101,7 @@ There are no .so files available to package in the APK for arm64-v8a.
 > Task :shell:syncDebugLibJars
 > Task :shell:bundleDebugAar
 > Task :shell:assembleDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798572520334.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798579889586.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/plenty-talk/plenty-talk/android/build/reports/problems/problems-report.html
 
@@ -105,30 +111,24 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 44s
+BUILD SUCCESSFUL in 30s
 172 actionable tasks: 172 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
 screenshots allowed (shared_prefs/Prefs.xml)
-walk: large-text: Settings › Plenty Connect
-walk: large-text: Settings › Plenty Connect › Join Plenty Connect
-walk: large-text: Settings › Backups
-walk: large-text: Settings › Backups › Backup folder, Not chosen
-walk: large-text: Settings › Backups › How often, Off
-walk: large-text: Settings › Backups › Keep, The newest 7
-walk: large-text: Settings › Backups › Password for backups
-walk: large-text: Settings › Backups › Back up now, Never
-walk: large-text: Settings › Tabs
-walk: large-text: Settings › Tabs › Show the Calls tab
-walk: large-text: Settings › Tabs › Show the Contacts tab
-walk: large-text: Settings › Tabs › Open on, The tab used last
-walk: large-text: Settings › Blocking and scams
-walk: large-text: Settings › Blocking and scams › Blocked numbers
-walk: large-text: Settings › Blocking and scams › Import blocked numbers
-walk: large-text: Settings › Blocking and scams › Block numbers not in contacts
-walk: large-text: Settings › Blocking and scams › Block hidden numbers
-walk: large-text: Settings › Blocking and scams › Silence unknown callers
-walk: large-text: Settings › Blocking and scams › Check calls and texts for scams
-walk: large-text: Settings › Blocking and scams › Send scam numbers to voicemail
-looks at the screen: 682; shard 5 of 5 walked 4 of the 21 top-level Settings rows it saw
-25 screenshots, 0 problems: out/report.md
+walk: large-text: Settings › Your data
+walk: large-text: Settings › Your data › Choose what to export
+walk: large-text: Settings › Your data › Choose what to import
+walk: large-text: Settings › Your data › Transfer between devices
+walk: large-text: Settings › Your data › Transfer between devices › Save to a folder
+walk: large-text: Settings › Your data › Transfer between devices › Share
+walk: large-text: Settings › Your data › Transfer between devices › Send to a device nearby
+walk: large-text: Settings › Your data › Transfer between devices › From a file
+walk: large-text: Settings › Your data › What's stored
+walk: large-text: Settings › Voicemail
+walk: large-text: Settings › Voicemail › Voicemail messages
+walk: large-text: Settings › Make it yours
+walk: large-text: Settings › Make it yours › Theme, True black
+walk: large-text: Settings › Make it yours › App colour
+walk: large-text: Settings › Make it yours › Accent
+walk: large-text: Settings › Make it yours › Same colours in every Plenty app
 ```
