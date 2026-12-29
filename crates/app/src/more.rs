@@ -1915,7 +1915,10 @@ pub(crate) fn wire(win: &TalkWindow, phone: Rc<dyn AppPhone>, u: Shared) {
                         w.set_undo_label(SharedString::new());
                         w.set_message(tw("talk_group_named").into());
                     }
-                    if let Some(c) = s.thread.clone() {
+                    // named from Settings › Texts › Group names: that list again; else the conversation
+                    if w.get_screen() == crate::screen::LIST {
+                        crate::lists::show_again(&w, p, &mut s);
+                    } else if let Some(c) = s.thread.clone() {
                         crate::open_conversation(&w, p, &mut s, c);
                     }
                 }

@@ -918,6 +918,17 @@ pub(crate) fn page(
     let surname = u.k.on("start_name_with_surname");
     Some(match which {
         kind::SCHEDULED => list(u, when),
+        kind::SCHEDULED_ALL => {
+            u.k.reread(scheduled::FILE);
+            let all = scheduled::all(&u.k);
+            let names = |n: &str| u.name_for(n);
+            talk_logic::lists::scheduled_all(&all, &names, when)
+        }
+        kind::GROUP_NAMES => {
+            let named = talk_logic::texting::group_names(&u.k);
+            let names = |n: &str| u.name_for(n);
+            talk_logic::lists::group_names(&u.convs, &named, &names)
+        }
         kind::DUPLICATES => {
             let all: Vec<talk::records::Contact> =
                 u.contacts.iter().map(|c| c.contact.clone()).collect();
@@ -967,6 +978,8 @@ pub(crate) fn list_act(
             refresh(win, phone, u);
         }
         "scheduled" => crate::lists::open(win, phone, u, kind::SCHEDULED, arg),
+        // Settings › Texts › Group names' Name this group (0.25.3): the same box as a conversation's
+        "group_name" => crate::menus::name_group(win, u, arg),
         "dup" => crate::lists::open(win, phone, u, kind::DUPLICATE_KEEP, arg),
         "keep" => merge(win, phone, u, arg),
         "emergency_info" => phone.open_system("emergency_info"),
@@ -1079,6 +1092,9 @@ pub(crate) fn settings_action(
         "find_duplicates" => crate::lists::open(win, phone, u, kind::DUPLICATES, ""),
         "sounds" => crate::lists::open(win, phone, u, kind::SOUNDS, ""),
         "muted" => crate::lists::open(win, phone, u, kind::MUTED, ""),
+        // their homes in Settings (0.25.3), so Simple mode can move them out of a conversation's ⋮
+        kind::SCHEDULED_ALL => crate::lists::open(win, phone, u, kind::SCHEDULED_ALL, ""),
+        kind::GROUP_NAMES => crate::lists::open(win, phone, u, kind::GROUP_NAMES, ""),
         "android_notifications" => phone.open_system("notifications"),
         "full_screen" => phone.open_full_screen_page(),
         "birthdays" => {

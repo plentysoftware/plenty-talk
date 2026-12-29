@@ -153,6 +153,10 @@ pub mod kind {
     pub const QUICK_REPLIES: &str = "quick_replies";
     /// A conversation's scheduled texts.
     pub const SCHEDULED: &str = "scheduled";
+    /// Every scheduled text, from Settings › Texts (0.25.3: their home in Settings, so Simple mode can move them).
+    pub const SCHEDULED_ALL: &str = "scheduled_all";
+    /// Every group conversation and its name on this phone, from Settings › Texts (0.25.3).
+    pub const GROUP_NAMES: &str = "group_names";
     /// Find duplicates.
     pub const DUPLICATES: &str = "duplicates";
     /// One group of duplicates: which to keep.
@@ -1466,6 +1470,96 @@ pub fn mid_sentence(when: &str) -> String {
         }
     }
     when.to_string()
+}
+
+/// Every scheduled text, soonest first, from Settings › Texts (0.25.3): who it's to, its words and when it goes, with
+/// the same buttons as a conversation's list; a tap opens the conversation. New ones are written in a conversation.
+pub fn scheduled_all(
+    list: &[crate::scheduled::Scheduled],
+    names: &dyn Fn(&str) -> Option<String>,
+    when: &dyn Fn(i64) -> String,
+) -> ListPage {
+    let mut list = list.to_vec();
+    list.sort_by_key(|s| s.at);
+    let to = |s: &crate::scheduled::Scheduled| {
+        s.numbers
+            .iter()
+            .map(|n| names(n).unwrap_or_else(|| talk::numbers::format_au(n)))
+            .collect::<Vec<_>>()
+            .join(", ")
+    };
+    ListPage {
+        kind: kind::SCHEDULED_ALL.into(),
+        title: w("talk_scheduled"),
+        note: w("talk_scheduled_all_note"),
+        empty: w("talk_scheduled_none"),
+        items: list
+            .iter()
+            .map(|s| Item {
+                tap: if s.thread > 0 {
+                    format!("thread:{}", s.thread)
+                } else {
+                    String::new()
+                },
+                title: to(s),
+                line: format!(
+                    "{} · {}",
+                    s.body,
+                    fill("talk_sends_at", &[&mid_sentence(&when(s.at))])
+                ),
+                actions: vec![
+                    act("talk_change_time", &format!("sched_time:{}", s.id)),
+                    act("talk_send_now", &format!("sched_now:{}", s.id)),
+                    act("talk_cancel_text", &format!("sched_cancel:{}", s.id)),
+                    act("talk_change_words", &format!("sched_words:{}", s.id)),
+                ],
+                danger_last: true,
+                ..Item::default()
+            })
+            .collect(),
+        ..ListPage::default()
+    }
+}
+
+/// Every group conversation, from Settings › Texts (0.25.3): its name on this phone (or who's in it), who's in it,
+/// and Name this group; a tap opens the conversation.
+pub fn group_names(
+    convs: &[crate::rows::Conversation],
+    named: &std::collections::BTreeMap<String, String>,
+    names: &dyn Fn(&str) -> Option<String>,
+) -> ListPage {
+    ListPage {
+        kind: kind::GROUP_NAMES.into(),
+        title: w("talk_group_names"),
+        note: w("talk_group_names_note"),
+        empty: w("talk_group_names_none"),
+        items: convs
+            .iter()
+            .filter(|c| c.numbers.len() > 1)
+            .map(|c| {
+                let key = crate::texting::draft_key(c.thread, &c.numbers);
+                let people = c
+                    .numbers
+                    .iter()
+                    .map(|n| names(n).unwrap_or_else(|| talk::numbers::format_au(n)))
+                    .collect::<Vec<_>>()
+                    .join(", ");
+                let name = named.get(&key).filter(|n| !n.trim().is_empty());
+                Item {
+                    tap: format!("thread:{}", c.thread),
+                    title: name.cloned().unwrap_or_else(|| people.clone()),
+                    line: if name.is_some() {
+                        people
+                    } else {
+                        w("talk_group_no_name")
+                    },
+                    actions: vec![act("talk_name_group", &format!("group_name:{key}"))],
+                    ..Item::default()
+                }
+            })
+            .collect(),
+        ..ListPage::default()
+    }
 }
 
 /// Scheduled texts for a conversation (handover §5.5): each with Change the time, Send now, Cancel and Change the

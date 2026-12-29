@@ -157,12 +157,7 @@ pub(crate) fn run(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, what: &str
         "name_group" => {
             if let Some(c) = u.thread.as_ref() {
                 let key = talk_logic::texting::draft_key(c.thread, &c.numbers);
-                let now = talk_logic::texting::group_name(&u.k, &key);
-                u.more.text_for = Some(format!("group_name:{key}"));
-                win.set_note_title(w("talk_name_group").into());
-                win.set_note_hint(w("talk_group_name_hint").into());
-                win.set_note_text(now.into());
-                win.set_dialog(3);
+                name_group(win, u, &key);
             }
         }
         "send_later" => crate::people::schedule_draft(win, phone, u),
@@ -180,6 +175,16 @@ pub(crate) fn run(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, what: &str
         u.forget_built();
         crate::show_tab(win, phone, u);
     }
+}
+
+/// The box for a group's name on this phone (T23), from a conversation's ⋮ or Settings › Texts › Group names.
+pub(crate) fn name_group(win: &TalkWindow, u: &mut Ui, key: &str) {
+    let now = talk_logic::texting::group_name(&u.k, key);
+    u.more.text_for = Some(format!("group_name:{key}"));
+    win.set_note_title(w("talk_name_group").into());
+    win.set_note_hint(w("talk_group_name_hint").into());
+    win.set_note_text(now.into());
+    win.set_dialog(3);
 }
 
 /// Opens a held row's menu (Plenty Core's `open_hold`, titled with the row's name).
@@ -511,7 +516,9 @@ fn conversation(phone: &dyn AppPhone, u: &Ui) -> Vec<MenuChoice> {
             MenuChoice::new(&w("talk_archive"), &format!("archive:{t}"), false)
         });
     }
-    if c.numbers.len() > 1 {
+    // Simple mode keeps the less-used extras in Settings › Texts only (0.25.3)
+    let simple = talk_logic::pages::simple(&u.k);
+    if c.numbers.len() > 1 && !simple {
         rows.push(MenuChoice::new(&w("talk_name_group"), "name_group", false));
     }
     rows.push(MenuChoice::new(
@@ -519,7 +526,7 @@ fn conversation(phone: &dyn AppPhone, u: &Ui) -> Vec<MenuChoice> {
         "conv_search",
         false,
     ));
-    if t > 0 {
+    if t > 0 && !simple {
         rows.push(MenuChoice::new(
             &w("talk_scheduled"),
             &format!("scheduled:{t}"),

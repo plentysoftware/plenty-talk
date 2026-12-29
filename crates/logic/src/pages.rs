@@ -277,6 +277,8 @@ pub fn page(f: Flavour, k: &Kept, id: &str) -> Option<Page> {
                         toggle(k, "talk_quick_replies_on", talk::settings::QUICK_REPLIES_ON),
                         open_row("talk_quick_replies", "quick_replies"),
                         open_row("talk_archived", "archived"),
+                        open_row("talk_scheduled", crate::lists::kind::SCHEDULED_ALL),
+                        open_row("talk_group_names", crate::lists::kind::GROUP_NAMES),
                         toggle(k, "talk_keep_archived", "keep_conversations_archived"),
                         toggle(k, "talk_use_bin", "use_recycle_bin"),
                     ],
@@ -637,6 +639,21 @@ pub fn keep_lock(k: &mut Kept, lock: &plenty_ui::lock::Lock) {
     for (key, v) in lock.to_prefs() {
         f.insert(key, v);
     }
+}
+
+/// Simple mode's less-used extras (Plenty Core 0.35.0, C3; 0.25.3): a conversation's Scheduled texts and Name this
+/// group, both kept in Settings › Texts while Simple mode is on. Phone and Contacts, without texts, move nothing.
+pub fn simple_moves(f: Flavour) -> Vec<String> {
+    if f.texting() {
+        vec![w("talk_scheduled"), w("talk_name_group")]
+    } else {
+        Vec::new()
+    }
+}
+
+/// Whether Simple mode is on (its less-used extras are then only in Settings).
+pub fn simple(k: &Kept) -> bool {
+    shared(k).choices.simple_mode
 }
 
 /// The person's shared settings (look, accessibility, language and region), from 0.20.4's own `Prefs` keys.
@@ -1628,6 +1645,29 @@ mod tests {
         for key in ["talk_clash_choose", "talk_clash_no_name"] {
             assert!(crate::words::has(key), "{key}");
         }
+    }
+
+    #[test]
+    fn simple_mode_moves_only_what_has_a_home_in_settings() {
+        let (_d, mut k) = kept();
+        assert!(!simple(&k), "off by default");
+        assert!(simple_moves(Flavour::Phone).is_empty());
+        assert_eq!(simple_moves(Flavour::Talk).len(), 2);
+        // each one moved has its row in Settings › Texts
+        let texts = page(Flavour::Talk, &k, ids::MESSAGES).unwrap();
+        let rows: Vec<&str> = texts
+            .sections
+            .iter()
+            .flat_map(|s| &s.rows)
+            .filter_map(|r| match r.base() {
+                Row::Action { id, .. } => Some(*id),
+                _ => None,
+            })
+            .collect();
+        assert!(rows.contains(&crate::lists::kind::SCHEDULED_ALL));
+        assert!(rows.contains(&crate::lists::kind::GROUP_NAMES));
+        k.set(MAIN, plenty_ui::accessibility::SIMPLE_KEY, json!(true));
+        assert!(simple(&k));
     }
 
     #[test]

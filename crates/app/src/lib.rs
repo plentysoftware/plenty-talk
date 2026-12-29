@@ -4826,6 +4826,10 @@ pub fn run(win: &TalkWindow, phone: Rc<dyn AppPhone>, opened: Option<String>) {
         .collect();
     let tabs = f.shown_tabs(&hidden);
     let start = f.start_tab(Some(k.text("talk_start_tab").as_str()), None, &hidden);
+    // what Simple mode moves to Settings, said under Accessibility (Plenty Core 0.35.0, C3)
+    let moves = talk_logic::pages::simple_moves(f);
+    let named: Vec<&str> = moves.iter().map(String::as_str).collect();
+    plenty_ui::accessibility::set_simple_moves(&named);
     let u = Rc::new(RefCell::new(Ui::new(f, k, tabs.clone(), phone.clone())));
     // the person's own look (Make it yours, Accessibility), as 0.20.4 kept it
     apply_look(win, &u.borrow());
