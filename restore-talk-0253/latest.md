@@ -1,16 +1,33 @@
-# restore-talk-0253: success
+# restore-talk-0253: failure
 
-- commit: a0bf19994580bc52eda7aea354a0dff8ca2dc66c
+- commit: bfbc037d36715b7cf940ed5415bd7a72f1a37bad
 - ref: talk-0253
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/52578182211
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/52586040530
 - pictures: in the run's downloads (14 days)
-- time: 2026-12-29T17:55:34Z
+- time: 2026-12-29T18:35:29Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
+> Task :app:mapPhoneDebugSourceSetPaths
+> Task :app:compilePhoneDebugNavigationResources
+> Task :app:mergePhoneDebugResources
+> Task :app:createPhoneDebugCompatibleScreenManifests
+> Task :app:extractDeepLinksPhoneDebug
+
+> Task :app:processPhoneDebugMainManifest
+/home/runner/work/plenty-talk/plenty-talk/android/app/src/main/AndroidManifest.xml:40:9-42 Warning:
+	android:extractNativeLibs should not be specified in this source AndroidManifest.xml file. See https://d.android.com/guide/topics/manifest/application-element#extractNativeLibs for more information.
+The AGP Upgrade Assistant can remove the attribute from the AndroidManifest.xml file and update the build file accordingly. See https://d.android.com/studio/build/agp-upgrade-assistant for more information.
+
+> Task :app:processPhoneDebugManifest
+> Task :app:processPhoneDebugManifestForPackage
+> Task :app:processPhoneDebugResources
+> Task :app:dexBuilderPhoneDebug
+> Task :app:mergeProjectDexPhoneDebug
+> Task :app:mergePhoneDebugJniLibFolders
 > Task :app:mergePhoneDebugNativeLibs
 
 > Task :app:stripPhoneDebugDebugSymbols
@@ -101,7 +118,7 @@ There are no .so files available to package in the APK for arm64-v8a.
 > Task :shell:syncDebugLibJars
 > Task :shell:bundleDebugAar
 > Task :shell:assembleDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798566675594.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798569255174.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/plenty-talk/plenty-talk/android/build/reports/problems/problems-report.html
 
@@ -111,24 +128,7 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 33s
+BUILD SUCCESSFUL in 47s
 172 actionable tasks: 172 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
-screenshots allowed (shared_prefs/Prefs.xml)
-roles before: {'android.app.role.DIALER': 'com.google.android.dialer', 'android.app.role.SMS': 'com.google.android.apps.messaging'}
-sent: 7 records in contacts, calls, texts
-tapped Join
-joined screen: 'Joined The Testers. Your data will start syncing now.\n\n2 contacts, 2 calls and 3 texts from Plenty Connect are waiting. Make Plenty Talk your phone and texting app to bring them in.'
-tapped Got it
-tapped Not now on the roles step
-Settings › Plenty Connect: 'Waiting for you. The Testers · as Alex\nThis phone: Google sdk_gphone64_x86_64\nLast sync: just now\n2 contacts, 2 calls and 3 texts from Plenty Connect are waiting. Make Plenty Talk your phone and texting app to bring them in.'
-before the roles: contacts Mo Restoreby×0, Kit Restoreby×0; calls 0400700201@1797757200000×0, 0400700202@1797760800000×0; texts Restore check: are you home?×0, Restore check: back at six×0, Restore check: ladder please×0
-gave 2 roles and 10 permissions
-after the roles (12 s): contacts Mo Restoreby×1, Kit Restoreby×1; calls 0400700201@1797757200000×1, 0400700202@1797760800000×1; texts Restore check: are you home?×1, Restore check: back at six×1, Restore check: ladder please×1
-after another round: contacts Mo Restoreby×1, Kit Restoreby×1; calls 0400700201@1797757200000×1, 0400700202@1797760800000×1; texts Restore check: are you home?×1, Restore check: back at six×1, Restore check: ladder please×1
-first open again: data cleared, roles back with {'android.app.role.DIALER': 'com.google.android.dialer', 'android.app.role.SMS': 'com.google.android.apps.messaging'}
-default-app step: tapped 'Make it my phone and texting\xa0app'
-Android's questions on first open: ['Set Plenty Talk as your default phone app?', 'Set Plenty Talk as your default SMS app?']
-after the default-app step, held: {'android.app.role.DIALER': True, 'android.app.role.SMS': True}
-restore check: passed
 ```
