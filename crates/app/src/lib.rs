@@ -3801,6 +3801,13 @@ fn show_settings(win: &TalkWindow, u: &mut Ui) {
                 (id == talk_logic::pages::ids::ACCOUNTS).then(|| {
                     talk_logic::pages::accounts(&u.k, &talk_logic::pages::accounts_of(&u.contacts))
                 })
+            })
+            .or_else(|| {
+                (id == talk_logic::pages::ids::HISTORY).then(|| {
+                    let now = u.phone.now();
+                    let offset = u.phone.offset(now) / 60_000;
+                    talk_logic::pages::change_history(&u.k, now, offset)
+                })
             }),
         None => Some(talk_logic::pages::main(u.f)),
     };
@@ -3811,6 +3818,7 @@ fn show_settings(win: &TalkWindow, u: &mut Ui) {
     // Lock the data on this phone, in Privacy and security (Plenty Core 0.35.0, C4; 0.25.3)
     talk_logic::pages::add_data_lock(&mut p, u.f, &u.k, u.phone.joined());
     talk_logic::pages::shorten_simple_moves(&mut p, u.f);
+    talk_logic::pages::add_change_history(&mut p);
     // calls over the lock screen, when Android has it off (Plenty Core 0.34.5)
     let p = if p.id == plenty_ui::settings::ids::NOTIFICATIONS {
         talk_logic::pages::with_full_screen_row(p, u.f, u.phone.full_screen_allowed())
@@ -3891,8 +3899,12 @@ fn settings_search(win: &TalkWindow, u: &mut Ui, query: &str) {
         &talk_logic::pages::accounts_of(&u.contacts),
     ));
     pages.push(permissions_page(u.f, u.phone.as_ref()));
+    let now = u.phone.now();
+    let offset = u.phone.offset(now) / 60_000;
+    pages.push(talk_logic::pages::change_history(&u.k, now, offset));
     for p in &mut pages {
         talk_logic::pages::shorten_simple_moves(p, u.f);
+        talk_logic::pages::add_change_history(p);
     }
     let p = plenty_ui::settings::results(&pages, query);
     u.settings_rows = p.sections.iter().map(|s| s.rows.clone()).collect();

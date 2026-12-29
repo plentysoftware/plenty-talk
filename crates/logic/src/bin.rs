@@ -55,15 +55,27 @@ fn entry(s: Stored) -> Entry {
 
 /// Puts something in the bin. Its id is the kind and `id` (a second delete of the same thing replaces the first).
 pub fn put(k: &Kept, what: &str, id: &str, title: &str, data: Value, now: i64) -> Option<String> {
+    put_in(k, what, id, title, data, now, None)
+}
+
+/// [`put`], as part of a bulk delete named `batch` ([`new_batch`]), so Undo and Change history can bring back the
+/// lot (0.25.4).
+pub fn put_in(
+    k: &Kept,
+    what: &str,
+    id: &str,
+    title: &str,
+    data: Value,
+    now: i64,
+    batch: Option<&str>,
+) -> Option<String> {
     let st = k.store.as_ref()?;
     let bin_id = format!("{what}-{id}");
-    st.put(
-        COLL,
-        &bin_id,
-        json!({ "kind": what, "title": title, "data": data }),
-        now,
-    )
-    .ok()?;
+    let mut kept = json!({ "kind": what, "title": title, "data": data });
+    if let (Some(b), Some(o)) = (batch, kept.as_object_mut()) {
+        o.insert("batch".into(), json!(b));
+    }
+    st.put(COLL, &bin_id, kept, now).ok()?;
     st.delete(COLL, &bin_id, now).ok()?;
     Some(bin_id)
 }
@@ -107,7 +119,7 @@ pub fn forget(k: &Kept, id: &str) -> bool {
 /// After the bin is emptied (Plenty Core 0.35.0): the change history lets go of versions older than Keep changes
 /// for (Core's default, 7 days), so what was emptied doesn't stay in it for good. How many versions went.
 pub fn tidy_history(k: &Kept, now: i64) -> usize {
-    let keep = plenty_store::history::keep_ms(plenty_model::limits::HISTORY_DEFAULT_HOURS);
+    let keep = plenty_store::history::keep_ms(crate::pages::keep_hours(k));
     k.store
         .as_ref()
         .and_then(|st| st.tidy_history(now, keep).ok())
@@ -250,6 +262,103 @@ pub fn bring_in(k: &Kept, entries: &[Entry], now: i64) -> usize {
     added
 }
 
+/// A bulk delete's name (0.25.4), kept on everything it puts in the bin.
+pub fn new_batch(what: &str, now: i64) -> String {
+    format!("{what}:{now}")
+}
+
+/// How long Change history lists a bulk delete (what's in it stays in the bin its 30 days).
+pub const HISTORY_DAYS: i64 = 7;
+
+/// A bulk delete still in the bin (Change history, 0.25.4).
+#[derive(Debug, Clone, PartialEq)]
+pub struct Batch {
+    /// Its name ([`new_batch`]).
+    pub id: String,
+    /// What it deleted ([`kind`]).
+    pub kind: String,
+    /// How many of them are still in the bin.
+    pub count: usize,
+    /// When it was deleted (ms).
+    pub at: i64,
+}
+
+/// The bulk deletes of the last [`HISTORY_DAYS`] whose things are still in the bin, newest first.
+pub fn batches(k: &Kept, now: i64) -> Vec<Batch> {
+    let Some(st) = k.store.as_ref() else {
+        return Vec::new();
+    };
+    let _ = st.empty_bin(now, false);
+    let mut all: std::collections::BTreeMap<String, Batch> = std::collections::BTreeMap::new();
+    for s in st.bin(COLL).unwrap_or_default() {
+        let Some(b) = s.data.get("batch").and_then(Value::as_str) else {
+            continue;
+        };
+        let at = s.deleted_at.unwrap_or(0);
+        if now - at >= HISTORY_DAYS * 86_400_000 {
+            continue;
+        }
+        let what = s.data.get("kind").and_then(Value::as_str).unwrap_or("");
+        let e = all.entry(b.to_string()).or_insert_with(|| Batch {
+            id: b.to_string(),
+            kind: what.to_string(),
+            count: 0,
+            at,
+        });
+        e.count += 1;
+        e.at = e.at.max(at);
+    }
+    let mut v: Vec<Batch> = all.into_values().collect();
+    v.sort_by_key(|b| std::cmp::Reverse(b.at));
+    v
+}
+
+/// The bin ids of everything a bulk delete put there that's still in the bin.
+pub fn batch_ids(k: &Kept, batch: &str) -> Vec<String> {
+    k.store
+        .as_ref()
+        .and_then(|st| st.bin(COLL).ok())
+        .unwrap_or_default()
+        .into_iter()
+        .filter(|s| s.data.get("batch").and_then(Value::as_str) == Some(batch))
+        .map(|s| s.id)
+        .collect()
+}
+
+/// What a bulk delete is called in Change history ("Deleted 2,500 contacts").
+pub fn batch_title(b: &Batch) -> String {
+    let n = crate::bulk::count(b.count);
+    let (one, many) = match b.kind.as_str() {
+        kind::CONTACT => ("talk_history_contact", "talk_history_contacts"),
+        kind::CALL => ("talk_history_call", "talk_history_calls"),
+        _ => ("talk_history_text", "talk_history_texts"),
+    };
+    if b.count == 1 {
+        crate::w(one)
+    } else {
+        crate::fill(many, &[&n])
+    }
+}
+
+/// Undo for a bulk delete asks first when it's more than one thing (Declan: no one-tap bulk restore in any app):
+/// the question's title, words and yes ("Bring back 2,500 contacts?"). None for one thing, which comes back at once.
+pub fn undo_question(b: &Batch) -> Option<(String, String, String)> {
+    if b.count <= 1 {
+        return None;
+    }
+    let n = crate::bulk::count(b.count);
+    let key = match b.kind.as_str() {
+        kind::CONTACT => "talk_undo_contacts_q",
+        kind::CALL => "talk_undo_calls_q",
+        _ => "talk_undo_texts_q",
+    };
+    Some((
+        crate::fill(key, &[&n]),
+        crate::w("talk_undo_q_body"),
+        crate::w("plenty_core_history_bring_back"),
+    ))
+}
+
 /// The words for a kind in the bin's list ("Contact", "Call", "Text").
 pub fn kind_word(what: &str) -> String {
     crate::w(match what {
@@ -262,6 +371,37 @@ pub fn kind_word(what: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_bulk_delete_is_one_batch_and_its_undo_asks_first() {
+        let dir = tempfile::tempdir().unwrap();
+        let k = Kept::load(dir.path());
+        let now = 10 * 86_400_000;
+        let b = new_batch(kind::CONTACT, now);
+        for i in 0..2500 {
+            let id = i.to_string();
+            let _ = put_in(&k, kind::CONTACT, &id, "Testperson", json!({}), now, Some(&b));
+        }
+        // a single delete isn't a batch
+        let _ = put(&k, kind::CALL, "9", "Call", json!({}), now);
+        let all = batches(&k, now + 1000);
+        assert_eq!(all.len(), 1);
+        assert_eq!(all[0].count, 2500);
+        assert_eq!(batch_title(&all[0]), "Deleted 2,500 contacts");
+        assert_eq!(batch_ids(&k, &b).len(), 2500);
+        let (title, _, yes) = undo_question(&all[0]).unwrap();
+        assert_eq!(title, "Bring back 2,500 contacts?");
+        assert_eq!(yes, "Bring back");
+        // one thing comes back with one tap
+        let one = Batch {
+            count: 1,
+            ..all[0].clone()
+        };
+        assert!(undo_question(&one).is_none());
+        // after a week it's gone from Change history (still in the bin)
+        assert!(batches(&k, now + HISTORY_DAYS * 86_400_000).is_empty());
+        assert_eq!(batch_ids(&k, &b).len(), 2500);
+    }
 
     #[test]
     fn a_big_selection_comes_back_in_batches_and_what_android_refuses_stays() {

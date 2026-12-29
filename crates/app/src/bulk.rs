@@ -127,11 +127,13 @@ pub(crate) fn delete_contacts(win: &TalkWindow, phone: &dyn AppPhone, u: &Ui, ro
         .collect();
     let use_bin = u.k.on("use_recycle_bin");
     let of = list.len();
+    let batch = bin::new_batch(bin::kind::CONTACT, phone.now());
+    let in_work = batch.clone();
     // the lookup keys of those gone, for their colours once it's done
     let gone = std::sync::Arc::new(std::sync::Mutex::new(Vec::new()));
     let kept_gone = std::sync::Arc::clone(&gone);
     let work: Work = Box::new(move |phone, k, tell| {
-        let these = contacts_gone(phone, k, &list, use_bin, tell);
+        let these = contacts_gone(phone, k, &list, use_bin, &in_work, tell);
         let n = these.len();
         if let Ok(mut g) = kept_gone.lock() {
             *g = these;
@@ -148,7 +150,7 @@ pub(crate) fn delete_contacts(win: &TalkWindow, phone: &dyn AppPhone, u: &Ui, ro
         }
         crate::load_contacts(phone, u);
         crate::show_tab(win, phone, u);
-        win.set_undo_label(SharedString::new());
+        offer_undo(win, u, use_bin && done > 0, batch);
         win.set_message(deleted(done, of).into());
         phone.log(&format!("bulk: {done} of {of} contacts deleted"));
     });
@@ -161,6 +163,7 @@ fn contacts_gone(
     k: &Kept,
     list: &[GoneContact],
     use_bin: bool,
+    batch: &str,
     tell: &mut dyn FnMut(usize, usize),
 ) -> Vec<String> {
     let mut gone = Vec::new();
@@ -169,7 +172,7 @@ fn contacts_gone(
     let private: Vec<&GoneContact> = list.iter().filter(|c| c.private.is_some()).collect();
     let shared: Vec<&GoneContact> = list.iter().filter(|c| c.private.is_none()).collect();
     for c in private {
-        let binned = to_bin(phone, k, c, use_bin, now);
+        let binned = to_bin(phone, k, c, use_bin, now, batch);
         let id = c.private.as_deref().unwrap_or_default();
         let ok = match k.store.as_ref() {
             Some(st) => talk_logic::shared::delete(st, id, now),
@@ -189,7 +192,7 @@ fn contacts_gone(
         };
         let binned: Vec<Option<String>> = these
             .iter()
-            .map(|c| to_bin(phone, k, c, use_bin, now))
+            .map(|c| to_bin(phone, k, c, use_bin, now, batch))
             .collect();
         let ops: Vec<plenty_shell::rows::Op> = these
             .iter()
@@ -221,6 +224,7 @@ fn to_bin(
     c: &GoneContact,
     use_bin: bool,
     now: i64,
+    batch: &str,
 ) -> Option<String> {
     if !use_bin {
         return None;
@@ -230,13 +234,14 @@ fn to_bin(
         card.photo = crate::more::photo_of(phone, &card.id);
     }
     let vcard = talk::vcard::write(std::slice::from_ref(&card), false);
-    bin::put(
+    bin::put_in(
         k,
         bin::kind::CONTACT,
         &card.id,
         &c.title,
         serde_json::json!({ "vcard": vcard }),
         now,
+        Some(batch),
     )
 }
 
@@ -250,13 +255,16 @@ pub(crate) fn delete_conversations(
 ) {
     let use_bin = u.k.on("use_recycle_bin");
     let of = threads.len();
+    let batch = bin::new_batch(bin::kind::TEXT, phone.now());
+    let in_work = batch.clone();
     let work: Work = Box::new(move |phone, k, tell| {
         let mut gone = 0;
+        let b = Some(in_work.as_str());
         for part in batches(&[1].repeat(threads.len()), CHUNK) {
             let these = threads.get(part).unwrap_or_default();
             gone += these
                 .iter()
-                .filter(|t| crate::more::delete_conversation_in(phone, k, use_bin, **t))
+                .filter(|t| crate::more::delete_conversation_batch(phone, k, use_bin, **t, b))
                 .count();
             tell(gone, of);
         }
@@ -265,7 +273,7 @@ pub(crate) fn delete_conversations(
     let then: Then = Box::new(move |win, phone, u, gone, _failed| {
         crate::load_conversations(phone, u);
         crate::show_tab(win, phone, u);
-        win.set_undo_label(SharedString::new());
+        offer_undo(win, u, use_bin && gone > 0, batch);
         win.set_message(deleted(gone, of).into());
         phone.log(&format!("bulk: {gone} of {of} conversations deleted"));
     });
@@ -279,6 +287,9 @@ pub(crate) fn delete_conversations(
 pub(crate) fn add_contacts(phone: &dyn AppPhone, u: &Ui, list: Vec<Contact>) {
     let places = crate::more::add_places(u);
     let of = list.len();
+    // who's there already, so Undo takes away only what this added (0.25.4)
+    let before: std::collections::BTreeSet<String> =
+        u.contacts.iter().map(|c| c.lookup.clone()).collect();
     say(adding(0, of));
     run(
         phone,
@@ -319,7 +330,20 @@ pub(crate) fn add_contacts(phone: &dyn AppPhone, u: &Ui, list: Vec<Contact>) {
                         crate::more::colour_after_add(phone, u, c);
                     }
                     u.forget_built();
-                    win.set_undo_label(SharedString::new());
+                    let new: Vec<String> = talk_logic::bulk::imported(&before, &u.contacts)
+                        .into_iter()
+                        .filter_map(|i| u.contacts.get(i).map(|c| c.lookup.clone()))
+                        .collect();
+                    u.more.undo = None;
+                    u.more.undo_batch = None;
+                    let label = if added.is_empty() || new.is_empty() {
+                        u.more.undo_import = None;
+                        String::new()
+                    } else {
+                        u.more.undo_import = Some(new);
+                        talk_logic::w("talk_undo")
+                    };
+                    win.set_undo_label(label.into());
                     let n = talk_logic::bulk::count(added.len());
                     win.set_message(talk_logic::fill("talk_added", &[&n]).into());
                     phone.log(&format!("bulk: {} of {of} contacts added", added.len()));
@@ -446,15 +470,20 @@ impl GoneCall {
 pub(crate) fn delete_calls(win: &TalkWindow, phone: &dyn AppPhone, u: &Ui, calls: Vec<GoneCall>) {
     let use_bin = u.k.on("use_recycle_bin");
     let of = calls.len();
+    let batch = bin::new_batch(bin::kind::CALL, phone.now());
+    let in_work = batch.clone();
     let work: Work = Box::new(move |phone, k, tell| {
         let mut gone = 0;
         let now = phone.now();
+        let b = Some(in_work.as_str());
         for part in batches(&[1].repeat(calls.len()), CHUNK) {
             let these = calls.get(part).unwrap_or_default();
             let binned: Vec<String> = these
                 .iter()
                 .filter(|_| use_bin)
-                .filter_map(|c| bin::put(k, bin::kind::CALL, &c.id, &c.title, c.data.clone(), now))
+                .filter_map(|c| {
+                    bin::put_in(k, bin::kind::CALL, &c.id, &c.title, c.data.clone(), now, b)
+                })
                 .collect();
             let ids: Vec<String> = these.iter().map(|c| c.id.clone()).collect();
             if phone.delete_calls(&ids) {
@@ -471,7 +500,7 @@ pub(crate) fn delete_calls(win: &TalkWindow, phone: &dyn AppPhone, u: &Ui, calls
     let then: Then = Box::new(move |win, phone, u, gone, _failed| {
         crate::load_calls(phone, u);
         crate::show_tab(win, phone, u);
-        win.set_undo_label(SharedString::new());
+        offer_undo(win, u, use_bin && gone > 0, batch);
         win.set_message(if gone == 0 {
             talk_logic::w("talk_calls_not_deleted").into()
         } else {
@@ -480,6 +509,80 @@ pub(crate) fn delete_calls(win: &TalkWindow, phone: &dyn AppPhone, u: &Ui, calls
         phone.log(&format!("bulk: {gone} of {of} calls deleted"));
     });
     delete_in_bulk(win, phone, u, of, work, then);
+}
+
+/// After a bulk delete that went to the bin: Undo on the message brings the lot back (0.25.4).
+fn offer_undo(win: &TalkWindow, u: &mut Ui, binned: bool, batch: String) {
+    u.more.undo = None;
+    u.more.undo_import = None;
+    u.more.undo_batch = binned.then_some(batch);
+    let label = if binned {
+        talk_logic::w("talk_undo")
+    } else {
+        String::new()
+    };
+    win.set_undo_label(label.into());
+}
+
+/// Undo for a bulk delete, from its message or Change history (0.25.4): more than one thing asks first ("Bring back
+/// 2,500 contacts?"; Declan: no one-tap bulk restore in any app), then they come back through the bin's Bring back.
+pub(crate) fn undo_batch(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, batch: &str) {
+    let now = phone.now();
+    let Some(b) = bin::batches(&u.k, now).into_iter().find(|b| b.id == batch) else {
+        win.set_undo_label(SharedString::new());
+        win.set_message(talk_logic::w("talk_change_history_none").into());
+        return;
+    };
+    let id = b.id.clone();
+    let go = move |win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui| {
+        u.more.bin = bin::entries(&u.k, phone.now());
+        let ids = bin::batch_ids(&u.k, &id);
+        bin_job(win, phone, u, ids, true);
+    };
+    match bin::undo_question(&b) {
+        None => go(win, phone, u),
+        Some((title, body, yes)) => {
+            let no = talk_logic::w("cancel");
+            crate::open_confirm(win, &title, &body, &yes, &no, false, move |ok| {
+                if ok {
+                    crate::more::with_app(go);
+                }
+            });
+        }
+    }
+}
+
+/// Undo for a .vcf import (0.25.4): the contacts it added go to the bin (or for good, with the bin off), asking
+/// first when it's more than one ("Move 340 imported contacts to the bin?").
+pub(crate) fn undo_import(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, added: Vec<String>) {
+    let rows = move |u: &Ui| -> Vec<usize> {
+        u.contacts
+            .iter()
+            .enumerate()
+            .filter(|(_, c)| added.contains(&c.lookup))
+            .map(|(i, _)| i)
+            .collect()
+    };
+    let these = rows(u);
+    if these.is_empty() {
+        win.set_undo_label(SharedString::new());
+        return;
+    }
+    let use_bin = u.k.on("use_recycle_bin");
+    match talk_logic::bulk::undo_import_question(these.len(), use_bin) {
+        None => delete_contacts(win, phone, u, &these),
+        Some((title, body, yes, gone)) => {
+            let no = talk_logic::w("cancel");
+            crate::open_confirm(win, &title, &body, &yes, &no, gone, move |ok| {
+                if ok {
+                    crate::more::with_app(|w, p, s| {
+                        let these = rows(s);
+                        delete_contacts(w, p, s, &these);
+                    });
+                }
+            });
+        }
+    }
 }
 
 /// The recycle bin's big jobs (0.25.0; Declan: with a lot in the bin, Empty bin froze the app, as every thing was
@@ -539,7 +642,16 @@ pub(crate) fn bin_job(
         if back {
             crate::reload(win, phone, u);
         }
-        crate::more::show_bin(win, phone, u);
+        // Undo from a list or Change history stays there (0.25.4)
+        let on = win.get_screen();
+        if on == crate::screen::BIN {
+            crate::more::show_bin(win, phone, u);
+        } else {
+            u.more.bin = bin::entries(&u.k, phone.now());
+            if on == crate::screen::SETTINGS {
+                crate::show_settings(win, u);
+            }
+        }
         win.set_bin_busy(false);
         win.set_undo_label(SharedString::new());
         let said = if back {

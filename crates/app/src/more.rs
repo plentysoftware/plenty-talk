@@ -23,6 +23,10 @@ pub(crate) struct More {
     pub bin_sel: plenty_ui::select::Selection,
     /// What Undo brings back (a bin id).
     pub undo: Option<String>,
+    /// What Undo brings back after a bulk delete (its batch in the bin, 0.25.4).
+    pub undo_batch: Option<String>,
+    /// What Undo takes away after a .vcf import: the lookup keys of the contacts it added (0.25.4).
+    pub undo_import: Option<Vec<String>>,
     /// The list screen.
     pub list: crate::lists::Listing,
     /// What the text dialog is for besides a call's note: `reply:<place>` (changing a quick reply).
@@ -620,6 +624,8 @@ pub(crate) fn delete_contact(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui,
     crate::show_tab(win, phone, u);
     win.set_screen(screen::TABS);
     u.more.undo = bin_id.clone();
+    u.more.undo_batch = None;
+    u.more.undo_import = None;
     win.set_undo_label(
         if bin_id.is_some() {
             tw("talk_undo")
@@ -840,6 +846,17 @@ pub(crate) fn settings_action(
     // Settings › Plenty Connect's Join Plenty Connect: Plenty Core's one join flow
     if id == plenty_ui::join_start::JOIN_ID {
         crate::open_join(win, phone, u);
+        return;
+    }
+    // Your data › Change history: a bulk delete brought back, asking first when it's more than one (0.25.4)
+    if let Some(at) = talk_logic::pages::history_row(id) {
+        let batch = talk_logic::bin::batches(&u.k, phone.now())
+            .into_iter()
+            .nth(at)
+            .map(|b| b.id);
+        if let Some(batch) = batch {
+            crate::bulk::undo_batch(win, phone, u, &batch);
+        }
         return;
     }
     // About › What's new: every version, in the app (0.25.2; Core's own row opens the releases on GitHub)
@@ -1343,6 +1360,8 @@ fn delete_text(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, id: i64) {
         return;
     }
     u.more.undo = bin_id.clone();
+    u.more.undo_batch = None;
+    u.more.undo_import = None;
     win.set_undo_label(
         if bin_id.is_some() {
             tw("talk_undo")
@@ -1385,13 +1404,24 @@ pub(crate) fn delete_conversation_in(
     use_bin: bool,
     thread: i64,
 ) -> bool {
+    delete_conversation_batch(phone, k, use_bin, thread, None)
+}
+
+/// [`delete_conversation_in`], its texts in the bin as part of a bulk delete's `batch` (0.25.4).
+pub(crate) fn delete_conversation_batch(
+    phone: &dyn AppPhone,
+    k: &talk_logic::kept::Kept,
+    use_bin: bool,
+    thread: i64,
+    batch: Option<&str>,
+) -> bool {
     if use_bin {
         let texts = phone
             .query(&talk_logic::rows::thread_texts_query(thread))
             .map(|r| talk_logic::rows::texts_from_rows(&r))
             .unwrap_or_default();
         for t in &texts {
-            let _ = bin::put(
+            let _ = bin::put_in(
                 k,
                 bin::kind::TEXT,
                 &t.id.to_string(),
@@ -1404,6 +1434,7 @@ pub(crate) fn delete_conversation_in(
                     }
                 }),
                 phone.now(),
+                batch,
             );
         }
     }
@@ -1865,6 +1896,14 @@ pub(crate) fn wire(win: &TalkWindow, phone: Rc<dyn AppPhone>, u: Shared) {
         }
     }));
     win.on_undo(with!(|w, p, s| {
+        if let Some(batch) = s.more.undo_batch.take() {
+            crate::bulk::undo_batch(&w, p, &mut s, &batch);
+            return;
+        }
+        if let Some(added) = s.more.undo_import.take() {
+            crate::bulk::undo_import(&w, p, &mut s, added);
+            return;
+        }
         if let Some(id) = s.more.undo.take() {
             if bring_back(p, &mut s, &id) {
                 write_brought(p);

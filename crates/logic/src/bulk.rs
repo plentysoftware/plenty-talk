@@ -3,11 +3,13 @@
 //! and the screen says how far it's got in words. The app runs the batches on a thread of its own. Plenty Core
 //! 0.34.7's `plenty_shell::bulk` takes this over.
 
+use std::collections::BTreeSet;
 use std::ops::Range;
 
 use plenty_shell::rows::Op;
 
 use crate::fill;
+use crate::rows::PhoneContact;
 
 /// At most this many rows of one of Android's stores in one write.
 pub const CHUNK: usize = 400;
@@ -95,6 +97,40 @@ pub fn calls_deleted(n: usize) -> String {
     }
 }
 
+/// The contacts a .vcf import added (0.25.4): their places in `now`, those whose lookup key wasn't there before.
+pub fn imported(before: &BTreeSet<String>, now: &[PhoneContact]) -> Vec<usize> {
+    now.iter()
+        .enumerate()
+        .filter(|(_, c)| !c.lookup.is_empty() && !before.contains(&c.lookup))
+        .map(|(i, _)| i)
+        .collect()
+}
+
+/// Undo for a .vcf import (0.25.4): more than one contact asks first ("Move 340 imported contacts to the bin?"; with
+/// the recycle bin off, "Delete 340 imported contacts?"). The question's title, words, yes and whether it's a delete
+/// for good; None for one contact, which goes at once.
+pub fn undo_import_question(n: usize, use_bin: bool) -> Option<(String, String, String, bool)> {
+    if n <= 1 {
+        return None;
+    }
+    let c = count(n);
+    Some(if use_bin {
+        (
+            fill("talk_undo_import_q", &[&c]),
+            crate::w("talk_undo_import_body"),
+            crate::w("talk_move_to_bin"),
+            false,
+        )
+    } else {
+        (
+            fill("talk_undo_import_q_gone", &[&c]),
+            crate::w("talk_undo_import_body_gone"),
+            crate::w("delete"),
+            true,
+        )
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -115,6 +151,26 @@ mod tests {
         assert!(batches(&[], CHUNK).is_empty());
         let all: usize = batches(&[7; 999], CHUNK).iter().map(|r| r.len()).sum();
         assert_eq!(all, 999);
+    }
+
+    #[test]
+    fn an_import_undoes_only_what_it_added_and_asks_first() {
+        let c = |l: &str| crate::rows::PhoneContact {
+            contact: talk::records::Contact::default(),
+            lookup: l.into(),
+            raw: Vec::new(),
+            account_type: String::new(),
+        };
+        let before: std::collections::BTreeSet<String> = ["a".to_string()].into();
+        let now = [c("a"), c("b"), c(""), c("d")];
+        assert_eq!(imported(&before, &now), [1, 3]);
+        let (title, _, yes, gone) = undo_import_question(340, true).unwrap();
+        assert_eq!(title, "Move 340 imported contacts to the bin?");
+        assert_eq!((yes.as_str(), gone), ("Move to bin", false));
+        let (title, _, _, gone) = undo_import_question(2500, false).unwrap();
+        assert_eq!(title, "Delete 2,500 imported contacts?");
+        assert!(gone);
+        assert!(undo_import_question(1, true).is_none(), "one goes with one tap");
     }
 
     #[test]

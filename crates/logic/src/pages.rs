@@ -26,6 +26,114 @@ pub mod ids {
     pub const BLOCKING: &str = "talk_blocking";
     /// Accounts.
     pub const ACCOUNTS: &str = "talk_accounts";
+    /// Your data › Change history (0.25.4).
+    pub const HISTORY: &str = "talk_change_history";
+}
+
+/// Keep changes for (0.25.4): how long the change history keeps older versions, in hours.
+pub const KEEP_CHANGES: &str = "talk_keep_changes_hours";
+
+/// Keep changes for: the person's choice, else Plenty Core's default (7 days).
+pub fn keep_hours(k: &Kept) -> i64 {
+    let choices = plenty_ui::history::keep_choices();
+    k.get(MAIN, KEEP_CHANGES)
+        .and_then(|v| v.as_i64())
+        .filter(|h| choices.iter().any(|c| c.1 == *h))
+        .unwrap_or(plenty_model::limits::HISTORY_DEFAULT_HOURS)
+}
+
+/// The rows of Change history's bulk deletes, one each, the newest first (the page lists at most this many).
+pub const HISTORY_ROWS: [&str; 12] = [
+    "talk_history_0",
+    "talk_history_1",
+    "talk_history_2",
+    "talk_history_3",
+    "talk_history_4",
+    "talk_history_5",
+    "talk_history_6",
+    "talk_history_7",
+    "talk_history_8",
+    "talk_history_9",
+    "talk_history_10",
+    "talk_history_11",
+];
+
+/// Which bulk delete a Change history row is (its place in [`crate::bin::batches`]), or None for any other row.
+pub fn history_row(id: &str) -> Option<usize> {
+    HISTORY_ROWS.iter().position(|r| *r == id)
+}
+
+/// Puts Change history into Your data, before On this phone (0.25.4); other pages are left as they are.
+pub fn add_change_history(page: &mut Page) {
+    if page.id != plenty_ui::settings::ids::YOUR_DATA {
+        return;
+    }
+    let row = Row::Page {
+        title: w("plenty_core_history_title"),
+        icon: "history",
+        page: ids::HISTORY.into(),
+        summary: None,
+    };
+    let at = page.sections.len().saturating_sub(1);
+    page.sections.insert(
+        at,
+        Section {
+            label: None,
+            rows: vec![row],
+        },
+    );
+}
+
+/// Your data › Change history (0.25.4): the bulk deletes of the last 7 days still in the bin, each brought back by
+/// a tap (more than one thing asks first), and Keep changes for. `offset` is the phone's offset from UTC (minutes).
+pub fn change_history(k: &Kept, now: i64, offset: i64) -> Page {
+    let batches = crate::bin::batches(k, now);
+    let note = if batches.is_empty() {
+        "talk_change_history_none"
+    } else {
+        "talk_change_history_note"
+    };
+    let mut rows = vec![Row::Note { text: w(note) }];
+    for (b, id) in batches.iter().zip(HISTORY_ROWS) {
+        let when = plenty_ui::bin::line(b.at, now, offset, "d MMMM yyyy", false);
+        let action = Row::Action {
+            title: crate::bin::batch_title(b),
+            info: None,
+            id,
+            value: None,
+            danger: false,
+            icon: Some("undo"),
+        };
+        rows.push(action.lined(&when));
+    }
+    let hours = keep_hours(k);
+    let options = plenty_ui::history::keep_choices()
+        .into_iter()
+        .map(|(words, h, _)| (plenty_ui::settings::Value::Int(h), words))
+        .collect();
+    let keep = Row::Choice {
+        title: w("plenty_core_history_keep_title"),
+        info: Some(
+            plenty_ui::history::kept_for(hours)
+                .trim_end_matches('.')
+                .to_string(),
+        ),
+        key: KEEP_CHANGES,
+        options,
+        chosen: plenty_ui::settings::Value::Int(hours),
+    };
+    Page {
+        id: ids::HISTORY.into(),
+        title: w("plenty_core_history_title"),
+        description: String::new(),
+        sections: vec![
+            Section { label: None, rows },
+            Section {
+                label: None,
+                rows: vec![keep],
+            },
+        ],
+    }
 }
 
 fn page_row(title: &str, icon: &'static str, id: &str) -> Row {
@@ -1007,6 +1115,10 @@ pub fn chosen(k: &mut Kept, key: &str, v: &plenty_ui::settings::Value) -> bool {
             k.set(MAIN, NEW_CONTACTS_TO, json!(t));
             true
         }
+        (KEEP_CHANGES, plenty_ui::settings::Value::Int(h)) => {
+            k.set(MAIN, KEEP_CHANGES, json!(h));
+            true
+        }
         (crate::texting::SORT, plenty_ui::settings::Value::Text(t))
             if matches!(t.as_str(), "unread" | "newest" | "people") =>
         {
@@ -1712,6 +1824,37 @@ mod tests {
         let rows = other.sections.len();
         add_data_lock(&mut other, Flavour::Talk, &k, true);
         assert_eq!(other.sections.len(), rows, "only Privacy and security");
+    }
+
+    #[test]
+    fn change_history_lists_big_deletes_and_keeps_the_chosen_time() {
+        let (_d, mut k) = kept();
+        let now = 20 * 86_400_000;
+        let empty = change_history(&k, now, 0);
+        let first = &empty.sections[0].rows[0];
+        assert_eq!(first.title(), "No big deletes in the last 7 days");
+        let b = crate::bin::new_batch(crate::bin::kind::CALL, now);
+        for i in 0..3 {
+            let id = i.to_string();
+            let _ = crate::bin::put_in(&k, "call", &id, "Call", json!({}), now, Some(&b));
+        }
+        let p = change_history(&k, now + 1, 0);
+        let row = p.sections[0].rows[1].base().clone();
+        assert!(matches!(row, Row::Action { id: "talk_history_0", .. }));
+        assert_eq!(row.title(), "Deleted 3 calls");
+        assert_eq!(history_row("talk_history_0"), Some(0));
+        assert_eq!(history_row("bin"), None);
+        assert_eq!(keep_hours(&k), 168, "7 days to start");
+        assert!(chosen(&mut k, KEEP_CHANGES, &plenty_ui::settings::Value::Int(24)));
+        assert_eq!(keep_hours(&k), 24);
+        k.set(MAIN, KEEP_CHANGES, json!(5));
+        assert_eq!(keep_hours(&k), 168, "only one of the choices");
+        let mut data = plenty_ui::settings::your_data(Vec::new());
+        let n = data.sections.len();
+        add_change_history(&mut data);
+        assert_eq!(data.sections.len(), n + 1);
+        let at = &data.sections[n - 1].rows[0];
+        assert!(matches!(at, Row::Page { page, .. } if page == ids::HISTORY));
     }
 
     #[test]
