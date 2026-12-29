@@ -1,18 +1,16 @@
-# screens-talk-0251-talk-large-text: success
+# screens-talk-0251-talk-large-text: failure
 
-- commit: 3bf3cce15cf20ac2bdb65f02755a2a8bb41906b2
+- commit: d969780e156cf6f742f7a91c5dd9f123cdbadeff
 - ref: talk-0251
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/52256642171
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/52481536929
 - pictures: in the run's downloads (14 days)
-- time: 2026-12-28T11:09:23Z
+- time: 2026-12-29T09:20:24Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
-> Task :app:mergeTalkDebugNativeDebugMetadata NO-SOURCE
-> Task :app:generateTalkDebugResValues
 > Task :app:generateTalkDebugResources
 > Task :app:packageTalkDebugResources
 > Task :app:processTalkDebugNavigationResources
@@ -85,7 +83,7 @@ There are no .so files available to package in the APK for arm64-v8a.
 > Task :shell:syncDebugLibJars
 > Task :shell:bundleDebugAar
 > Task :shell:assembleDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798446695897.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798533013714.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/plenty-talk/plenty-talk/android/build/reports/problems/problems-report.html
 
@@ -95,16 +93,15 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 37s
+BUILD SUCCESSFUL in 30s
 172 actionable tasks: 172 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
 screenshots allowed (shared_prefs/Prefs.xml)
-walk: large-text: Settings › Backups
-walk: large-text: Settings › Backups › Backup folder, Not chosen
-walk: large-text: Settings › Backups › How often, Off
-walk: large-text: Settings › Backups › Keep, The newest 7
-walk: large-text: Settings › Backups › Password for backups
-walk: large-text: Settings › Backups › Back up now, Never
+walk: large-text: Settings › Tabs
+walk: large-text: Settings › Tabs › Show the Calls tab
+walk: large-text: Settings › Tabs › Show the Messages tab
+walk: large-text: Settings › Tabs › Show the Contacts tab
+walk: large-text: Settings › Tabs › Open on, The tab used last
 walk: large-text: Settings › Contact list
 walk: large-text: Settings › Contact list › Tapping a contact, Opens their page
 walk: large-text: Settings › Contact list › Use nickname first
@@ -126,9 +123,12 @@ walk: large-text: Settings › Notifications
 walk: large-text: Settings › Notifications › Sounds for people and groups
 walk: large-text: Settings › Notifications › Muted conversations
 walk: large-text: Settings › Notifications › Notification settings
-walk: large-text: Settings › Format
-walk: large-text: Settings › Format › Date format, Region default: 28/12/2026
-walk: large-text: Settings › Format › Time format, Region default: 12-hour
-looks at the screen: 964; shard 5 of 5 walked 4 of the 22 top-level Settings rows it saw
-33 screenshots, 0 problems: out/report.md
+walk: large-text: Settings › About
+walk: large-text: Settings › About › App version, 0.25.0
+walk: large-text: Settings › About › Core version, 0.35.0
+walk: large-text: Settings › About › Made by, Plenty Software
+walk: large-text: Settings › About › What's new
+walk: large-text: Settings › About › Privacy
+looks at the screen: 1009; shard 5 of 5 walked 4 of the 22 top-level Settings rows it saw
+34 screenshots, 0 problems: out/report.md
 ```
