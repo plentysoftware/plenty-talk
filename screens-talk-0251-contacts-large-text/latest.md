@@ -1,37 +1,16 @@
 # screens-talk-0251-contacts-large-text: failure
 
-- commit: 3bf3cce15cf20ac2bdb65f02755a2a8bb41906b2
+- commit: d969780e156cf6f742f7a91c5dd9f123cdbadeff
 - ref: talk-0251
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/52256642171
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/52481536929
 - pictures: in the run's downloads (14 days)
-- time: 2026-12-28T11:10:51Z
+- time: 2026-12-29T09:22:03Z
 
 ## Errors
 ```
-PROBLEM: large-text: Join Plenty Connect › Scan the QR code with the camera refused (or none) didn't say so (picture 005.png)
-PROBLEM: large-text: Join Plenty Connect › with the camera refused (or none), Paste and Join weren't there (picture 006.png)
-PROBLEM: large-text: no Settings button on the main screen (picture 009.png)
-large-text: no Settings to walk: this screen's walk ends here
-looks at the screen: 137; shard 1 of 5 walked 0 of the 0 top-level Settings rows it saw
-11 screenshots, 3 problems: out/report.md
-Every problem found (3, each printed as PROBLEM when found):
-  1. large-text: Join Plenty Connect › Scan the QR code with the camera refused (or none) didn't say so (picture 005.png)
-  2. large-text: Join Plenty Connect › with the camera refused (or none), Paste and Join weren't there (picture 006.png)
-  3. large-text: no Settings button on the main screen (picture 009.png)
-=== shard 2 of 5
 ```
 ## End of the log
 ```
-> Task :app:processPhoneDebugManifest
-> Task :app:processPhoneDebugManifestForPackage
-> Task :app:processPhoneDebugResources
-> Task :app:dexBuilderPhoneDebug
-> Task :app:mergeProjectDexPhoneDebug
-> Task :app:mergePhoneDebugJniLibFolders
-> Task :app:mergePhoneDebugNativeLibs
-
-> Task :app:stripPhoneDebugDebugSymbols
-Unable to strip the following libraries, packaging them as they are: libc++_shared.so, libplenty_talk.so. Run with --info option to learn more.
 
 > Task :app:validateSigningPhoneDebug
 > Task :app:writePhoneDebugAppMetadata
@@ -118,7 +97,7 @@ There are no .so files available to package in the APK for arm64-v8a.
 > Task :shell:syncDebugLibJars
 > Task :shell:bundleDebugAar
 > Task :shell:assembleDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798446695897.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798533013714.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/plenty-talk/plenty-talk/android/build/reports/problems/problems-report.html
 
@@ -128,18 +107,28 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 37s
+BUILD SUCCESSFUL in 30s
 172 actionable tasks: 172 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
 screenshots allowed (shared_prefs/Prefs.xml)
-walk: large-text: Settings › Recycle bin
-walk: large-text: Settings › Recycle bin › More options
-walk: large-text: Settings › Recycle bin › Use the recycle bin
-walk: large-text: Settings › Notifications
-walk: large-text: Settings › Notifications › Notification settings
-walk: large-text: Settings › Format
-walk: large-text: Settings › Format › Date format, Region default: 28/12/2026
-walk: large-text: Settings › Format › Time format, Region default: 12-hour
-looks at the screen: 462; shard 5 of 5 walked 3 of the 18 top-level Settings rows it saw
-13 screenshots, 0 problems: out/report.md
+walk: large-text: Settings › Contact list
+walk: large-text: Settings › Contact list › Tapping a contact, Opens their page
+walk: large-text: Settings › Contact list › Use nickname first
+walk: large-text: Settings › Contact list › Name to show, First name
+walk: large-text: Settings › Contact list › Import contacts from a file
+walk: large-text: Settings › Contact list › Merge duplicate contacts
+walk: large-text: Settings › Contact list › Show private contacts
+walk: large-text: Settings › Contact list › Start names with surname
+walk: large-text: Settings › Contact list › Format phone numbers
+walk: large-text: Settings › Contact list › Only contacts with numbers
+walk: large-text: Settings › Contact list › Show contact photos
+walk: large-text: Settings › Contact list › Show numbers in the list
+walk: large-text: Settings › Contact list › Emergency contacts
+walk: large-text: Settings › Contact list › Emergency contacts › Emergency information on your phone
+walk: large-text: Settings › Contact list › People to check in on
+walk: large-text: Settings › Contact list › Birthdays in Plenty Calendar
+walk: large-text: Settings › Contact list › Find duplicates
+walk: large-text: Settings › Language and region
+walk: large-text: Settings › Language and region › Language, English
+walk: large-text: Settings › Language and region › Region, As the phone: Australia
 ```
