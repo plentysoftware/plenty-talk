@@ -1,22 +1,16 @@
 # screens-talk-0251-talk-small-phone: success
 
-- commit: 3bf3cce15cf20ac2bdb65f02755a2a8bb41906b2
+- commit: d969780e156cf6f742f7a91c5dd9f123cdbadeff
 - ref: talk-0251
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/52256642171
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/52481536929
 - pictures: in the run's downloads (14 days)
-- time: 2026-12-28T11:09:27Z
+- time: 2026-12-29T09:20:28Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
-> Task :app:mergeExtDexTalkDebug
-> Task :app:mergeLibDexTalkDebug
-> Task :app:checkTalkDebugAarMetadata
-> Task :app:mapTalkDebugSourceSetPaths
-> Task :app:compileTalkDebugNavigationResources
-> Task :app:mergeTalkDebugResources
 > Task :app:createTalkDebugCompatibleScreenManifests
 > Task :app:extractDeepLinksTalkDebug
 
@@ -69,7 +63,7 @@ There are no .so files available to package in the APK for arm64-v8a.
 > Task :shell:syncDebugLibJars
 > Task :shell:bundleDebugAar
 > Task :shell:assembleDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798446695897.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798533013714.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/plenty-talk/plenty-talk/android/build/reports/problems/problems-report.html
 
@@ -79,18 +73,42 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 37s
+BUILD SUCCESSFUL in 30s
 172 actionable tasks: 172 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
 screenshots allowed (shared_prefs/Prefs.xml)
+walk: small-phone: Settings › Plenty Connect
+walk: small-phone: Settings › Plenty Connect › Join Plenty Connect
+walk: small-phone: Settings › Other ways to sync
+walk: small-phone: Settings › Other ways to sync › Sync with another device, Off
+walk: small-phone: Settings › Other ways to sync › Sync with another device, Off › Pair a device
+walk: small-phone: Settings › Other ways to sync › Sync through a folder, Off
+walk: small-phone: Settings › Other ways to sync › Sync through a folder, Off › Choose folder, None
+walk: small-phone: Settings › Other ways to sync › Sync through a folder, Off › Lock the sync files, With the backup password
 walk: small-phone: Settings › Recycle bin
 walk: small-phone: Settings › Recycle bin › More options
 walk: small-phone: Settings › Recycle bin › Use the recycle bin
-walk: small-phone: Settings › Tabs
-walk: small-phone: Settings › Tabs › Show the Calls tab
-walk: small-phone: Settings › Tabs › Show the Messages tab
-walk: small-phone: Settings › Tabs › Show the Contacts tab
-walk: small-phone: Settings › Tabs › Open on, The tab used last
+walk: small-phone: Settings › Calls and dialpad
+walk: small-phone: Settings › Calls and dialpad › Show "Needs you"
+walk: small-phone: Settings › Calls and dialpad › Group calls from the same person
+walk: small-phone: Settings › Calls and dialpad › Ask before calling
+walk: small-phone: Settings › Calls and dialpad › Turn the screen off at your ear
+walk: small-phone: Settings › Calls and dialpad › Tap to answer
+walk: small-phone: Settings › Calls and dialpad › Incoming calls full screen
+walk: small-phone: Settings › Calls and dialpad › Speed dial
+walk: small-phone: Settings › Calls and dialpad › Speed dial › Set
+walk: small-phone: Settings › Calls and dialpad › Speed dial › 2, Not set
+walk: small-phone: Settings › Calls and dialpad › Speed dial › 3, Not set
+walk: small-phone: Settings › Calls and dialpad › Speed dial › 4, Not set
+walk: small-phone: Settings › Calls and dialpad › Speed dial › 5, Not set
+walk: small-phone: Settings › Calls and dialpad › Speed dial › 6, Not set
+walk: small-phone: Settings › Calls and dialpad › Speed dial › 7, Not set
+walk: small-phone: Settings › Calls and dialpad › Speed dial › 8, Not set
+walk: small-phone: Settings › Calls and dialpad › Speed dial › 9, Not set
+walk: small-phone: Settings › Calls and dialpad › Open the dialpad when the app opens
+walk: small-phone: Settings › Calls and dialpad › Hide dialpad numbers
+walk: small-phone: Settings › Calls and dialpad › Vibrate on key press
+walk: small-phone: Settings › Calls and dialpad › Key tones
 walk: small-phone: Settings › Contact list
 walk: small-phone: Settings › Contact list › Tapping a contact, Opens their page
 walk: small-phone: Settings › Contact list › Use nickname first
@@ -108,27 +126,9 @@ walk: small-phone: Settings › Contact list › Emergency contacts › Emergenc
 walk: small-phone: Settings › Contact list › People to check in on
 walk: small-phone: Settings › Contact list › Birthdays in Plenty Calendar
 walk: small-phone: Settings › Contact list › Find duplicates
-walk: small-phone: Settings › Notifications
-walk: small-phone: Settings › Notifications › Sounds for people and groups
-walk: small-phone: Settings › Notifications › Muted conversations
-walk: small-phone: Settings › Notifications › Notification settings
-walk: small-phone: Settings › Accessibility
-walk: small-phone: Settings › Accessibility › Text size, Normal
-walk: small-phone: Settings › Accessibility › Bold text. Heavier letters everywhere, easier to read.
-walk: small-phone: Settings › Accessibility › Bold text
-walk: small-phone: Settings › Accessibility › High contrast
-walk: small-phone: Settings › Accessibility › Easier reading spacing. More space between letters and lines. Can help with dyslexia.
-walk: small-phone: Settings › Accessibility › Easier reading spacing
-walk: small-phone: Settings › Accessibility › Show ticks on switches
-walk: small-phone: Settings › Accessibility › Bigger buttons. Every button, tab and row at least finger-sized.
-walk: small-phone: Settings › Accessibility › Bigger buttons
-walk: small-phone: Settings › Accessibility › No swiping. Nothing happens by swiping; use the buttons instead.
-walk: small-phone: Settings › Accessibility › No swiping
-walk: small-phone: Settings › Accessibility › Less motion
-walk: small-phone: Settings › Accessibility › Messages stay longer. Short messages at the bottom of the screen stay longer.
-walk: small-phone: Settings › Accessibility › Messages stay longer
-walk: small-phone: Settings › Accessibility › Phone's accessibility settings
-walk: small-phone: Settings › Plenty Software
-looks at the screen: 987; shard 4 of 4 walked 6 of the 22 top-level Settings rows it saw
-50 screenshots, 0 problems: out/report.md
+walk: small-phone: Settings › Format
+walk: small-phone: Settings › Format › Date format, Use device default (29/12/2026)
+walk: small-phone: Settings › Format › Time format, Use device default (12-hour)
+looks at the screen: 1167; shard 4 of 4 walked 6 of the 22 top-level Settings rows it saw
+58 screenshots, 0 problems: out/report.md
 ```
