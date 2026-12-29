@@ -1,16 +1,24 @@
 # screens-talk-0253-talk-large-text: failure
 
-- commit: 489ee63bd172b80345efc81a2c65d331660268f4
+- commit: 7a6eed72aa45abb52e273adaa48dfc9490f4b3e1
 - ref: talk-0253
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/52617485919
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/52627724893
 - pictures: in the run's downloads (14 days)
-- time: 2026-12-29T22:32:16Z
+- time: 2026-12-29T23:15:13Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
+> Task :app:packagePhoneDebug
+There are no .so files available to package in the APK for armeabi-v7a.
+There are no .so files available to package in the APK for arm64-v8a.
+
+> Task :app:createPhoneDebugApkListingFileRedirect
+> Task :app:assemblePhoneDebug
+> Task :app:preTalkDebugBuild UP-TO-DATE
+> Task :app:mergeTalkDebugNativeDebugMetadata NO-SOURCE
 > Task :app:generateTalkDebugResValues
 > Task :app:generateTalkDebugResources
 > Task :app:packageTalkDebugResources
@@ -84,7 +92,7 @@ There are no .so files available to package in the APK for arm64-v8a.
 > Task :shell:syncDebugLibJars
 > Task :shell:bundleDebugAar
 > Task :shell:assembleDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798579889586.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798584210640.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/plenty-talk/plenty-talk/android/build/reports/problems/problems-report.html
 
@@ -94,7 +102,7 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 30s
+BUILD SUCCESSFUL in 46s
 172 actionable tasks: 172 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
 screenshots allowed (shared_prefs/Prefs.xml)
@@ -123,12 +131,4 @@ walk: large-text: Settings › Contact list › Find duplicates
 walk: large-text: Settings › Notifications
 walk: large-text: Settings › Notifications › Sounds for people and groups
 walk: large-text: Settings › Notifications › Muted conversations
-walk: large-text: Settings › Notifications › Notification settings
-walk: large-text: Settings › About
-walk: large-text: Settings › About › App version, 0.25.2
-walk: large-text: Settings › About › Core version, 0.35.0
-walk: large-text: Settings › About › Made by, Plenty Software
-walk: large-text: Settings › About › What's new
-looks at the screen: 1049; shard 5 of 5 walked 4 of the 22 top-level Settings rows it saw
-35 screenshots, 0 problems: out/report.md
 ```
