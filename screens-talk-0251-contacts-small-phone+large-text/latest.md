@@ -1,22 +1,16 @@
-# screens-talk-0251-contacts-small-phone+large-text: success
+# screens-talk-0251-contacts-small-phone+large-text: failure
 
-- commit: 3bf3cce15cf20ac2bdb65f02755a2a8bb41906b2
+- commit: d969780e156cf6f742f7a91c5dd9f123cdbadeff
 - ref: talk-0251
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/52256642171
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/52481536929
 - pictures: in the run's downloads (14 days)
-- time: 2026-12-28T11:11:00Z
+- time: 2026-12-29T09:22:12Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
-> Task :app:processPhoneDebugManifest
-> Task :app:processPhoneDebugManifestForPackage
-> Task :app:processPhoneDebugResources
-> Task :app:dexBuilderPhoneDebug
-> Task :app:mergeProjectDexPhoneDebug
-> Task :app:mergePhoneDebugJniLibFolders
 > Task :app:mergePhoneDebugNativeLibs
 
 > Task :app:stripPhoneDebugDebugSymbols
@@ -107,7 +101,7 @@ There are no .so files available to package in the APK for arm64-v8a.
 > Task :shell:syncDebugLibJars
 > Task :shell:bundleDebugAar
 > Task :shell:assembleDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798446695897.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798533013714.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/plenty-talk/plenty-talk/android/build/reports/problems/problems-report.html
 
@@ -117,18 +111,24 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 37s
+BUILD SUCCESSFUL in 30s
 172 actionable tasks: 172 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
 screenshots allowed (shared_prefs/Prefs.xml)
-walk: small-phone+large-text: Settings › Recycle bin
-walk: small-phone+large-text: Settings › Recycle bin › More options
-walk: small-phone+large-text: Settings › Recycle bin › Use the recycle bin
-walk: small-phone+large-text: Settings › Notifications
-walk: small-phone+large-text: Settings › Notifications › Notification settings
-walk: small-phone+large-text: Settings › Format
-walk: small-phone+large-text: Settings › Format › Date format, Region default: 28/12/2026
-walk: small-phone+large-text: Settings › Format › Time format, Region default: 12-hour
-looks at the screen: 463; shard 5 of 5 walked 3 of the 18 top-level Settings rows it saw
-13 screenshots, 0 problems: out/report.md
+walk: small-phone+large-text: Settings › Contact list
+walk: small-phone+large-text: Settings › Contact list › Tapping a contact, Opens their page
+walk: small-phone+large-text: Settings › Contact list › Use nickname first
+walk: small-phone+large-text: Settings › Contact list › Name to show, First name
+walk: small-phone+large-text: Settings › Contact list › Import contacts from a file
+walk: small-phone+large-text: Settings › Contact list › Merge duplicate contacts
+walk: small-phone+large-text: Settings › Contact list › Show private contacts
+walk: small-phone+large-text: Settings › Contact list › Start names with surname
+walk: small-phone+large-text: Settings › Contact list › Format phone numbers
+walk: small-phone+large-text: Settings › Contact list › Only contacts with numbers
+walk: small-phone+large-text: Settings › Contact list › Show contact photos
+walk: small-phone+large-text: Settings › Contact list › Show numbers in the list
+walk: small-phone+large-text: Settings › Contact list › Emergency contacts
+walk: small-phone+large-text: Settings › Contact list › Emergency contacts › Emergency information on your phone
+walk: small-phone+large-text: Settings › Contact list › People to check in on
+walk: small-phone+large-text: Settings › Contact list › Birthdays in Plenty Calendar
 ```
