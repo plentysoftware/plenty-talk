@@ -763,7 +763,7 @@ impl AppPhone for Android {
             *n = Some(plan.to_vec());
         }
         let p: &'static ShellPhone = self.0;
-        plenty_ui::first_frame::after_first_frame(move || {
+        crate::frame::after(move || {
             let Ok(mut n) = NEWEST.lock() else {
                 return;
             };
@@ -846,7 +846,7 @@ impl AppPhone for Android {
     fn lookup_names(&self, numbers: Vec<String>, done: crate::NamesThen) {
         let p: &'static ShellPhone = self.0;
         // on its own thread, once the first frame is up
-        plenty_ui::first_frame::after_first_frame(move || {
+        crate::frame::after(move || {
             let found = numbers
                 .into_iter()
                 .map(|n| {
@@ -861,12 +861,12 @@ impl AppPhone for Android {
     fn write_waiting(&self, done: Box<dyn FnOnce(usize) + Send>) {
         let p: &'static ShellPhone = self.0;
         // on its own thread, once the first frame is up (at once after that)
-        plenty_ui::first_frame::after_first_frame(move || done(write_waiting(p)));
+        crate::frame::after(move || done(write_waiting(p)));
     }
     fn share_extras(&self, done: Box<dyn FnOnce(usize) + Send>) {
         let p: &'static ShellPhone = self.0;
         // on its own thread, once the first frame is up (at once after that)
-        plenty_ui::first_frame::after_first_frame(move || {
+        crate::frame::after(move || {
             let taken = talk_sync(p).map_or(0, |t| t.exchange_extras(false));
             done(taken);
         });
@@ -2948,10 +2948,12 @@ fn android_main(app: slint::android::AndroidApp) {
     let Ok(phone) = ShellPhone::kept(&app2) else {
         return;
     };
+    // a new window (a warm start too): what follows waits for its own first frame
+    crate::frame::new_window();
     // Core's round gets Talk's data once; its repeat follows the kept choice (15 minutes). 0.22.0's own job stops.
     // None of it is needed for the first screen, so it waits until that's drawn (Core 0.34.4's after_first_frame;
     // Core makes the data from the sync hook if a round needs it sooner).
-    plenty_ui::first_frame::after_first_frame(move || {
+    crate::frame::after(move || {
         if let Some(app) = sync_app(phone) {
             plenty_shell::sync_job::register(app.clone());
             let _ = plenty_shell::background::cancel(

@@ -54,6 +54,7 @@ plenty_ui::share_menu_glue!(TalkWindow);
 #[cfg(target_os = "android")]
 mod backups;
 mod bulk;
+mod frame;
 mod lists;
 mod menus;
 mod more;
@@ -4800,6 +4801,7 @@ static SCREEN_UP: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool:
 /// Starts the app on its window. `opened`: where it was asked to open (see [`go_to`]).
 pub fn run(win: &TalkWindow, phone: Rc<dyn AppPhone>, opened: Option<String>) {
     SCREEN_UP.store(true, std::sync::atomic::Ordering::Relaxed);
+    frame::new_window();
     timing::start();
     let started = std::time::Instant::now();
     {
@@ -4810,10 +4812,9 @@ pub fn run(win: &TalkWindow, phone: Rc<dyn AppPhone>, opened: Option<String>) {
                 if let Some((what, ms)) = timing::drawn() {
                     p.log(&format!("time: {what} {ms} ms"));
                 }
-                // the first frame is up: Core's waiting start work goes (the sync job, the scheduled texts' alarms)
-                if !plenty_ui::first_frame::drawn() {
-                    plenty_ui::first_frame::first_frame_drawn();
-                }
+                // this window's first frame is up: the waiting start work goes (the sync job, the scheduled texts'
+                // alarms), on a warm start too (0.25.3)
+                frame::drawn();
                 if timing::take_whole_list() {
                     let _ = slint::invoke_from_event_loop(|| {
                         more::with_app(|win, phone, u| {
@@ -5005,8 +5006,8 @@ pub fn run(win: &TalkWindow, phone: Rc<dyn AppPhone>, opened: Option<String>) {
             lists_from_cache(phone.as_ref(), &mut s);
             s.loads.quiet = true;
             show_tab(win, phone.as_ref(), &s);
-            // the read (its permission checks, its thread) starts once the first frame is up (Core 0.34.4)
-            plenty_ui::first_frame::after_first_frame(|| {
+            // the read (its permission checks, its thread) starts once this window's first frame is up
+            frame::after(|| {
                 let _ = slint::invoke_from_event_loop(|| {
                     more::with_app(|_win, phone, u| {
                         load_later(phone, u);
