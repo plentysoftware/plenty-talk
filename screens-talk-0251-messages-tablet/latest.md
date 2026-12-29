@@ -1,16 +1,41 @@
-# screens-talk-0251-messages-tablet: success
+# screens-talk-0251-messages-tablet: failure
 
-- commit: 3bf3cce15cf20ac2bdb65f02755a2a8bb41906b2
+- commit: d969780e156cf6f742f7a91c5dd9f123cdbadeff
 - ref: talk-0251
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/52256642171
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/52481536929
 - pictures: in the run's downloads (14 days)
-- time: 2026-12-28T11:10:34Z
+- time: 2026-12-29T09:21:46Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
+The AGP Upgrade Assistant can remove the attribute from the AndroidManifest.xml file and update the build file accordingly. See https://d.android.com/studio/build/agp-upgrade-assistant for more information.
+
+> Task :app:processPhoneDebugManifest
+> Task :app:processPhoneDebugManifestForPackage
+> Task :app:processPhoneDebugResources
+> Task :app:dexBuilderPhoneDebug
+> Task :app:mergeProjectDexPhoneDebug
+> Task :app:mergePhoneDebugJniLibFolders
+> Task :app:mergePhoneDebugNativeLibs
+
+> Task :app:stripPhoneDebugDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libc++_shared.so, libplenty_talk.so. Run with --info option to learn more.
+
+> Task :app:validateSigningPhoneDebug
+> Task :app:writePhoneDebugAppMetadata
+> Task :app:writePhoneDebugSigningConfigVersions
+
+> Task :app:packagePhoneDebug
+There are no .so files available to package in the APK for armeabi-v7a.
+There are no .so files available to package in the APK for arm64-v8a.
+
+> Task :app:createPhoneDebugApkListingFileRedirect
+> Task :app:assemblePhoneDebug
+> Task :app:preTalkDebugBuild UP-TO-DATE
+> Task :app:mergeTalkDebugNativeDebugMetadata NO-SOURCE
 > Task :app:generateTalkDebugResValues
 > Task :app:generateTalkDebugResources
 > Task :app:packageTalkDebugResources
@@ -84,7 +109,7 @@ There are no .so files available to package in the APK for arm64-v8a.
 > Task :shell:syncDebugLibJars
 > Task :shell:bundleDebugAar
 > Task :shell:assembleDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798446695897.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798533013714.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/plenty-talk/plenty-talk/android/build/reports/problems/problems-report.html
 
@@ -94,41 +119,16 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 37s
+BUILD SUCCESSFUL in 30s
 172 actionable tasks: 172 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
 screenshots allowed (shared_prefs/Prefs.xml)
-walk: tablet: Settings › Plenty Connect
-walk: tablet: Settings › Plenty Connect › Join Plenty Connect
-walk: tablet: Settings › Tabs
-walk: tablet: Settings › Tabs › Show the Messages tab
-walk: tablet: Settings › Tabs › Show the Contacts tab
-walk: tablet: Settings › Tabs › Open on, The tab used last
-walk: tablet: Settings › Accounts
-walk: tablet: Settings › Accounts › This phone, 0 shown
-walk: tablet: Settings › Accounts › This phone, Hidden
-walk: tablet: Settings › Accounts › New contacts go to, This phone
-walk: tablet: Settings › Permissions
-walk: tablet: Settings › Permissions › Contacts, Not allowed
-walk: tablet: Settings › Permissions › Texts, Not allowed
-walk: tablet: Settings › Permissions › Notifications, Allowed
-walk: tablet: Settings › Permissions › App permissions
-walk: tablet: Settings › Accessibility
-walk: tablet: Settings › Accessibility › Text size, Normal
-walk: tablet: Settings › Accessibility › Bold text. Heavier letters everywhere, easier to read.
-walk: tablet: Settings › Accessibility › Bold text
-walk: tablet: Settings › Accessibility › High contrast
-walk: tablet: Settings › Accessibility › Easier reading spacing. More space between letters and lines. Can help with dyslexia.
-walk: tablet: Settings › Accessibility › Easier reading spacing
-walk: tablet: Settings › Accessibility › Show ticks on switches
-walk: tablet: Settings › Accessibility › Bigger buttons. Every button, tab and row at least finger-sized.
-walk: tablet: Settings › Accessibility › Bigger buttons
-walk: tablet: Settings › Accessibility › No swiping. Nothing happens by swiping; use the buttons instead.
-walk: tablet: Settings › Accessibility › No swiping
-walk: tablet: Settings › Accessibility › Less motion
-walk: tablet: Settings › Accessibility › Messages stay longer. Short messages at the bottom of the screen stay longer.
-walk: tablet: Settings › Accessibility › Messages stay longer
-walk: tablet: Settings › Accessibility › Phone's accessibility settings
-looks at the screen: 579; shard 4 of 4 walked 5 of the 20 top-level Settings rows it saw
-34 screenshots, 0 problems: out/report.md
+walk: tablet: Settings › Backups
+walk: tablet: Settings › Backups › Backup folder, Not chosen
+walk: tablet: Settings › Backups › How often, Off
+walk: tablet: Settings › Backups › Keep, The newest 7
+walk: tablet: Settings › Backups › Password for backups
+walk: tablet: Settings › Backups › Back up now, Never
+walk: tablet: Settings › Notifications
+walk: tablet: Settings › Notifications › Sounds for people and groups
 ```
