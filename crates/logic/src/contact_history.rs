@@ -104,7 +104,10 @@ pub fn page(name: &str, versions: &[Earlier], when: &dyn Fn(i64) -> String) -> L
         .enumerate()
         .map(|(i, v)| {
             let fields: Vec<&str> = v.changed.iter().map(String::as_str).collect();
-            let back = (w("plenty_core_history_bring_back"), format!("history_back:{i}"));
+            let back = (
+                w("plenty_core_history_bring_back"),
+                format!("history_back:{i}"),
+            );
             Item {
                 title: plenty_ui::history::version_line(&when(v.at), v.synced),
                 line: plenty_ui::history::changed_line(&fields),
@@ -139,10 +142,13 @@ mod tests {
             json!({"name": {"display": "Cal Ford", "given": "Cal", "family": "Ford"},
                 "phones": [{"type": "mobile", "number": number}], "source": source})
         };
-        st.put(records::CONTACTS, &id, cal("0491570110", "a"), 1_000).unwrap();
+        st.put(records::CONTACTS, &id, cal("0491570110", "a"), 1_000)
+            .unwrap();
         // where it sits only: not a change a person sees
-        st.put(records::CONTACTS, &id, cal("0491570110", "b"), 2_000).unwrap();
-        st.put(records::CONTACTS, &id, cal("0491570156", "b"), 3_000).unwrap();
+        st.put(records::CONTACTS, &id, cal("0491570110", "b"), 2_000)
+            .unwrap();
+        st.put(records::CONTACTS, &id, cal("0491570156", "b"), 3_000)
+            .unwrap();
         let v = versions(&k, "41");
         assert_eq!(v.len(), 1, "{v:?}");
         assert_eq!(v[0].changed, ["phone numbers"]);

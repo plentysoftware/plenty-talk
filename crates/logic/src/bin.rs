@@ -380,7 +380,15 @@ mod tests {
         let b = new_batch(kind::CONTACT, now);
         for i in 0..2500 {
             let id = i.to_string();
-            let _ = put_in(&k, kind::CONTACT, &id, "Testperson", json!({}), now, Some(&b));
+            let _ = put_in(
+                &k,
+                kind::CONTACT,
+                &id,
+                "Testperson",
+                json!({}),
+                now,
+                Some(&b),
+            );
         }
         // a single delete isn't a batch
         let _ = put(&k, kind::CALL, "9", "Call", json!({}), now);

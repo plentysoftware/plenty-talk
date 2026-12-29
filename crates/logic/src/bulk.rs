@@ -170,7 +170,10 @@ mod tests {
         let (title, _, _, gone) = undo_import_question(2500, false).unwrap();
         assert_eq!(title, "Delete 2,500 imported contacts?");
         assert!(gone);
-        assert!(undo_import_question(1, true).is_none(), "one goes with one tap");
+        assert!(
+            undo_import_question(1, true).is_none(),
+            "one goes with one tap"
+        );
     }
 
     #[test]

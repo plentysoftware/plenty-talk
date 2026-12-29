@@ -71,9 +71,7 @@ pub fn allow_nobody(k: &mut Kept) {
 
 /// Whether I'm OK questions are on.
 pub fn im_ok_on(k: &Kept) -> bool {
-    k.get(MAIN, IM_OK)
-        .and_then(|v| v.as_bool())
-        .unwrap_or(true)
+    k.get(MAIN, IM_OK).and_then(|v| v.as_bool()).unwrap_or(true)
 }
 
 /// A message between household phones.
@@ -260,17 +258,26 @@ mod tests {
     fn a_ring_is_refused_until_the_owner_allows_it_and_stops_when_they_turn_it_off() {
         let (_d, mut k) = kept();
         assert!(allowed(&k).is_empty(), "nobody to start");
-        assert_eq!(ring_came(&mut k, "alex", "Alex", false, 1_000), RingDoes::Refused);
+        assert_eq!(
+            ring_came(&mut k, "alex", "Alex", false, 1_000),
+            RingDoes::Refused
+        );
         assert!(ring_log(&k, 1_000).is_empty(), "a refused ring isn't kept");
         allow(&mut k, "alex", true);
         let rang = ring_came(&mut k, "alex", "Alex", false, 2_000);
         assert_eq!(rang, RingDoes::Ring("Alex rang your phone".into()));
-        assert_eq!(ring_came(&mut k, "sam", "Sam", false, 3_000), RingDoes::Refused);
+        assert_eq!(
+            ring_came(&mut k, "sam", "Sam", false, 3_000),
+            RingDoes::Refused
+        );
         // never over a call, but still in the list
         let held = ring_came(&mut k, "alex", "Alex", true, 4_000);
         assert_eq!(held, RingDoes::HeldForCall);
         allow(&mut k, "alex", false);
-        assert_eq!(ring_came(&mut k, "alex", "Alex", false, 5_000), RingDoes::Refused);
+        assert_eq!(
+            ring_came(&mut k, "alex", "Alex", false, 5_000),
+            RingDoes::Refused
+        );
         allow(&mut k, "sam", true);
         allow_nobody(&mut k);
         assert!(allowed(&k).is_empty());
@@ -300,20 +307,38 @@ mod tests {
             id: "q1".into(),
             at: 1_000,
         };
-        assert!(answer(&k, "me", &ask, false, true, 2_000).is_none(), "locked");
-        assert!(answer(&k, "me", &ask, true, false, 2_000).is_none(), "not in front");
+        assert!(
+            answer(&k, "me", &ask, false, true, 2_000).is_none(),
+            "locked"
+        );
+        assert!(
+            answer(&k, "me", &ask, true, false, 2_000).is_none(),
+            "not in front"
+        );
         let ok = answer(&k, "me", &ask, true, true, 2_000).unwrap();
         let sent = ok.to_json();
-        assert_eq!(sent, json!({"kind": "ok-answer", "from": "me", "id": "q1", "at": 2000}));
+        assert_eq!(
+            sent,
+            json!({"kind": "ok-answer", "from": "me", "id": "q1", "at": 2000})
+        );
         assert_eq!(Message::from_json(&sent), Some(ok));
         let ring = Message::Ring {
             from: "me".into(),
             at: 5,
         };
-        assert!(answer(&k, "me", &ring, true, true, 2_000).is_none(), "only a question");
+        assert!(
+            answer(&k, "me", &ring, true, true, 2_000).is_none(),
+            "only a question"
+        );
         k.set(MAIN, IM_OK, json!(false));
-        assert!(answer(&k, "me", &ask, true, true, 2_000).is_none(), "turned off");
-        assert!(Message::from_json(&json!({"kind": "ring", "at": 1})).is_none(), "no sender");
+        assert!(
+            answer(&k, "me", &ask, true, true, 2_000).is_none(),
+            "turned off"
+        );
+        assert!(
+            Message::from_json(&json!({"kind": "ring", "at": 1})).is_none(),
+            "no sender"
+        );
         assert!(Message::from_json(&json!({"kind": "wave", "from": "a", "at": 1})).is_none());
     }
 
@@ -321,7 +346,10 @@ mod tests {
     fn not_answered_says_nothing_of_when_the_phone_was_unlocked() {
         let when = |_: i64| "9:16 pm".to_string();
         let asked = 1_000;
-        assert_eq!(asker_line("Sam", asked, None, asked + 60_000, &when), "Asked Sam");
+        assert_eq!(
+            asker_line("Sam", asked, None, asked + 60_000, &when),
+            "Asked Sam"
+        );
         let late = asker_line("Sam", asked, None, asked + NOT_ANSWERED_MS, &when);
         assert_eq!(late, "Sam hasn't answered");
         assert!(!late.chars().any(|c| c.is_ascii_digit()), "no time in it");
@@ -329,6 +357,8 @@ mod tests {
         assert_eq!(ok, "Sam is OK (9:16 pm)");
         assert_eq!(rang_line("Sam", "9:14 pm"), "Rang Sam's phone at 9:14 pm");
         assert!(!offered(None));
-        assert!(offered(Some(&json!({"collections": ["contacts", SERVER_KIND]}))));
+        assert!(offered(Some(
+            &json!({"collections": ["contacts", SERVER_KIND]})
+        )));
     }
 }

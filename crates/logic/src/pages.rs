@@ -1838,12 +1838,22 @@ mod tests {
         }
         let p = change_history(&k, now + 1, 0);
         let row = p.sections[0].rows[1].base().clone();
-        assert!(matches!(row, Row::Action { id: "talk_history_0", .. }));
+        assert!(matches!(
+            row,
+            Row::Action {
+                id: "talk_history_0",
+                ..
+            }
+        ));
         assert_eq!(row.title(), "Deleted 3 calls");
         assert_eq!(history_row("talk_history_0"), Some(0));
         assert_eq!(history_row("bin"), None);
         assert_eq!(keep_hours(&k), 168, "7 days to start");
-        assert!(chosen(&mut k, KEEP_CHANGES, &plenty_ui::settings::Value::Int(24)));
+        assert!(chosen(
+            &mut k,
+            KEEP_CHANGES,
+            &plenty_ui::settings::Value::Int(24)
+        ));
         assert_eq!(keep_hours(&k), 24);
         k.set(MAIN, KEEP_CHANGES, json!(5));
         assert_eq!(keep_hours(&k), 168, "only one of the choices");
