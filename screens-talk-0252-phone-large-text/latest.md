@@ -1,27 +1,16 @@
-# screens-talk-0252-phone-large-text: failure
+# screens-talk-0252-phone-large-text: success
 
-- commit: 509877164b631d471be2b56e355d5b953f119a1e
+- commit: 67011e410e9115ba90696c53396bf43631bd4b5a
 - ref: talk-0252
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/52527875138
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/52531393172
 - pictures: in the run's downloads (14 days)
-- time: 2026-12-29T13:32:35Z
+- time: 2026-12-29T15:41:33Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
-> Task :app:processPhoneDebugManifestForPackage
-> Task :app:processPhoneDebugResources
-> Task :app:dexBuilderPhoneDebug
-> Task :app:mergeProjectDexPhoneDebug
-> Task :app:mergePhoneDebugJniLibFolders
-> Task :app:mergePhoneDebugNativeLibs
-
-> Task :app:stripPhoneDebugDebugSymbols
-Unable to strip the following libraries, packaging them as they are: libc++_shared.so, libplenty_talk.so. Run with --info option to learn more.
-
-> Task :app:validateSigningPhoneDebug
 > Task :app:writePhoneDebugAppMetadata
 > Task :app:writePhoneDebugSigningConfigVersions
 
@@ -106,7 +95,7 @@ There are no .so files available to package in the APK for arm64-v8a.
 > Task :shell:syncDebugLibJars
 > Task :shell:bundleDebugAar
 > Task :shell:assembleDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798550252054.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798551516095.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/plenty-talk/plenty-talk/android/build/reports/problems/problems-report.html
 
@@ -116,7 +105,7 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 40s
+BUILD SUCCESSFUL in 49s
 172 actionable tasks: 172 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
 screenshots allowed (shared_prefs/Prefs.xml)
@@ -131,4 +120,15 @@ walk: large-text: Settings › Backups › Back up now, Never
 walk: large-text: Settings › Tabs
 walk: large-text: Settings › Tabs › Show the Calls tab
 walk: large-text: Settings › Tabs › Show the Contacts tab
+walk: large-text: Settings › Tabs › Open on, The tab used last
+walk: large-text: Settings › Blocking and scams
+walk: large-text: Settings › Blocking and scams › Blocked numbers
+walk: large-text: Settings › Blocking and scams › Import blocked numbers
+walk: large-text: Settings › Blocking and scams › Block numbers not in contacts
+walk: large-text: Settings › Blocking and scams › Block hidden numbers
+walk: large-text: Settings › Blocking and scams › Silence unknown callers
+walk: large-text: Settings › Blocking and scams › Check calls and texts for scams
+walk: large-text: Settings › Blocking and scams › Send scam numbers to voicemail
+looks at the screen: 672; shard 5 of 5 walked 4 of the 21 top-level Settings rows it saw
+25 screenshots, 0 problems: out/report.md
 ```
