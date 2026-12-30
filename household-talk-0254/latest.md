@@ -1,133 +1,133 @@
-# household-talk-0254: success
+# household-talk-0254: failure
 
-- commit: eefbd364a471e567f724bb8dcfc5633cb3550ecd
+- commit: 6e0d0097915c66cb52d20bddb62de478706becc9
 - ref: talk-0254
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/52726050435
-- time: 2026-12-30T11:17:07Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/52750713909
+- time: 2026-12-30T13:38:30Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
-walk: normal: Settings › Contact list › Format phone numbers
-walk: normal: Settings › Contact list › Only contacts with numbers
-walk: normal: Settings › Contact list › Show contact photos
-walk: normal: Settings › Contact list › Show numbers in the list
-walk: normal: Settings › Contact list › Emergency contacts
-walk: normal: Settings › Contact list › Emergency contacts › Emergency information on your phone
-walk: normal: Settings › Contact list › People to check in on
-walk: normal: Settings › Contact list › Birthdays in Plenty Calendar
-walk: normal: Settings › Contact list › Find duplicates
-walk: normal: Settings › About
-walk: normal: Settings › About › App version, 0.25.4
-walk: normal: Settings › About › Core version, 0.35.0
-walk: normal: Settings › About › Made by, Plenty Software
-walk: normal: Settings › About › What's new
-looks at the screen: 991; shard 7 of 12 walked 3 of the 23 top-level Settings rows it saw
-48 screenshots, 0 problems: out-reinstall/report.md
-=== shard 8 of 5
-screenshots allowed (shared_prefs/Prefs.xml)
-walk: normal: Settings › Backups
-walk: normal: Settings › Backups › Backup folder, Not chosen
-walk: normal: Settings › Backups › How often, Off
-walk: normal: Settings › Backups › Keep, The newest 7
-walk: normal: Settings › Backups › Password for backups
-walk: normal: Settings › Backups › Back up now, Never
-walk: normal: Settings › Voicemail
-walk: normal: Settings › Voicemail › Voicemail messages
-walk: normal: Settings › Blocking and scams
-walk: normal: Settings › Blocking and scams › Blocked numbers
-walk: normal: Settings › Blocking and scams › Import blocked numbers
-walk: normal: Settings › Blocking and scams › Blocked words
-walk: normal: Settings › Blocking and scams › Blocked words › Block
-walk: normal: Settings › Blocking and scams › Block numbers not in contacts
-walk: normal: Settings › Blocking and scams › Block hidden numbers
-walk: normal: Settings › Blocking and scams › Silence unknown callers
-walk: normal: Settings › Blocking and scams › Check calls and texts for scams
-walk: normal: Settings › Blocking and scams › Send scam numbers to voicemail
-walk: normal: Settings › Help
-walk: normal: Settings › Help › How do I make Talk my phone and texting app?
-walk: normal: Settings › Help › Where are my calls, texts and contacts?
-walk: normal: Settings › Help › How does the scam check work?
-walk: normal: Settings › Help › Why can't I play my voicemail here?
-walk: normal: Settings › Help › How do I get updates?
-walk: normal: Settings › Help › Is it really free? What's the catch?
-walk: normal: Settings › Help › Do I need a server or an account?
-walk: normal: Settings › Help › How do I keep my things safe?
-walk: normal: Settings › Help › More help on the web
-looks at the screen: 703; shard 8 of 12 walked 4 of the 23 top-level Settings rows it saw
-32 screenshots, 0 problems: out/report.md
-TALK-03: Sam's question to Alex was taken and acked; nothing waits for Alex
-screenshots allowed (shared_prefs/Prefs.xml)
-walk: normal: Settings › Backups
-walk: normal: Settings › Backups › Backup folder, Not chosen
-walk: normal: Settings › Backups › How often, Off
-walk: normal: Settings › Backups › Keep, The newest 7
-walk: normal: Settings › Backups › Password for backups
-walk: normal: Settings › Backups › Back up now, Never
-walk: normal: Settings › Voicemail
-walk: normal: Settings › Voicemail › Voicemail messages
-walk: normal: Settings › Blocking and scams
-walk: normal: Settings › Blocking and scams › Blocked numbers
-walk: normal: Settings › Blocking and scams › Import blocked numbers
-walk: normal: Settings › Blocking and scams › Blocked words
-walk: normal: Settings › Blocking and scams › Blocked words › Block
-walk: normal: Settings › Blocking and scams › Block numbers not in contacts
-walk: normal: Settings › Blocking and scams › Block hidden numbers
-walk: normal: Settings › Blocking and scams › Silence unknown callers
-walk: normal: Settings › Blocking and scams › Check calls and texts for scams
-walk: normal: Settings › Blocking and scams › Send scam numbers to voicemail
-walk: normal: Settings › Help
-walk: normal: Settings › Help › How do I make Talk my phone and texting app?
-walk: normal: Settings › Help › Where are my calls, texts and contacts?
-walk: normal: Settings › Help › How does the scam check work?
-walk: normal: Settings › Help › Why can't I play my voicemail here?
-walk: normal: Settings › Help › How do I get updates?
-walk: normal: Settings › Help › Is it really free? What's the catch?
-walk: normal: Settings › Help › Do I need a server or an account?
-walk: normal: Settings › Help › How do I keep my things safe?
-walk: normal: Settings › Help › More help on the web
-looks at the screen: 705; shard 8 of 12 walked 4 of the 23 top-level Settings rows it saw
-32 screenshots, 0 problems: out-reinstall/report.md
-=== shard 9 of 5
-screenshots allowed (shared_prefs/Prefs.xml)
-looks at the screen: 173; shard 9 of 12 walked 0 of the 23 top-level Settings rows it saw
-8 screenshots, 0 problems: out/report.md
-TALK-03: Sam's question to Alex was taken and acked; nothing waits for Alex
-screenshots allowed (shared_prefs/Prefs.xml)
-looks at the screen: 176; shard 9 of 12 walked 0 of the 23 top-level Settings rows it saw
-8 screenshots, 0 problems: out-reinstall/report.md
-=== shard 10 of 5
-screenshots allowed (shared_prefs/Prefs.xml)
-looks at the screen: 169; shard 10 of 12 walked 0 of the 23 top-level Settings rows it saw
-8 screenshots, 0 problems: out/report.md
-TALK-03: Sam's question to Alex was taken and acked; nothing waits for Alex
-screenshots allowed (shared_prefs/Prefs.xml)
-looks at the screen: 169; shard 10 of 12 walked 0 of the 23 top-level Settings rows it saw
-8 screenshots, 0 problems: out-reinstall/report.md
-=== shard 11 of 5
-screenshots allowed (shared_prefs/Prefs.xml)
-walk: normal: Settings › Recycle bin
-walk: normal: Settings › Recycle bin › More options
-walk: normal: Settings › Recycle bin › Use the recycle bin
-walk: normal: Settings › Plenty Software
-looks at the screen: 311; shard 11 of 12 walked 2 of the 23 top-level Settings rows it saw
-10 screenshots, 0 problems: out/report.md
-TALK-03: Sam's question to Alex was taken and acked; nothing waits for Alex
-screenshots allowed (shared_prefs/Prefs.xml)
-walk: normal: Settings › Recycle bin
-walk: normal: Settings › Recycle bin › More options
-walk: normal: Settings › Recycle bin › Use the recycle bin
-walk: normal: Settings › Plenty Software
-looks at the screen: 318; shard 11 of 12 walked 2 of the 23 top-level Settings rows it saw
-10 screenshots, 0 problems: out-reinstall/report.md
-=== shard 12 of 5
-screenshots allowed (shared_prefs/Prefs.xml)
-looks at the screen: 175; shard 12 of 12 walked 0 of the 23 top-level Settings rows it saw
-8 screenshots, 0 problems: out/report.md
-TALK-03: Sam's question to Alex was taken and acked; nothing waits for Alex
-screenshots allowed (shared_prefs/Prefs.xml)
-looks at the screen: 175; shard 12 of 12 walked 0 of the 23 top-level Settings rows it saw
-8 screenshots, 0 problems: out-reinstall/report.md
+> Task :app:mapPhoneDebugSourceSetPaths
+> Task :app:compilePhoneDebugNavigationResources
+> Task :app:mergePhoneDebugResources
+> Task :app:createPhoneDebugCompatibleScreenManifests
+> Task :app:extractDeepLinksPhoneDebug
+
+> Task :app:processPhoneDebugMainManifest
+/home/runner/work/plenty-talk/plenty-talk/android/app/src/main/AndroidManifest.xml:40:9-42 Warning:
+	android:extractNativeLibs should not be specified in this source AndroidManifest.xml file. See https://d.android.com/guide/topics/manifest/application-element#extractNativeLibs for more information.
+The AGP Upgrade Assistant can remove the attribute from the AndroidManifest.xml file and update the build file accordingly. See https://d.android.com/studio/build/agp-upgrade-assistant for more information.
+
+> Task :app:processPhoneDebugManifest
+> Task :app:processPhoneDebugManifestForPackage
+> Task :app:processPhoneDebugResources
+> Task :app:dexBuilderPhoneDebug
+> Task :app:mergeProjectDexPhoneDebug
+> Task :app:mergePhoneDebugJniLibFolders
+> Task :app:mergePhoneDebugNativeLibs
+
+> Task :app:stripPhoneDebugDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libc++_shared.so, libplenty_talk.so. Run with --info option to learn more.
+
+> Task :app:validateSigningPhoneDebug
+> Task :app:writePhoneDebugAppMetadata
+> Task :app:writePhoneDebugSigningConfigVersions
+
+> Task :app:packagePhoneDebug
+There are no .so files available to package in the APK for armeabi-v7a.
+There are no .so files available to package in the APK for arm64-v8a.
+
+> Task :app:createPhoneDebugApkListingFileRedirect
+> Task :app:assemblePhoneDebug
+> Task :app:preTalkDebugBuild UP-TO-DATE
+> Task :app:mergeTalkDebugNativeDebugMetadata NO-SOURCE
+> Task :app:generateTalkDebugResValues
+> Task :app:generateTalkDebugResources
+> Task :app:packageTalkDebugResources
+> Task :app:processTalkDebugNavigationResources
+> Task :app:parseTalkDebugLocalResources
+> Task :app:generateTalkDebugRFile
+> Task :app:compileTalkDebugKotlin NO-SOURCE
+> Task :app:javaPreCompileTalkDebug
+> Task :app:compileTalkDebugJavaWithJavac
+> Task :app:generateTalkDebugAssets UP-TO-DATE
+> Task :app:mergeTalkDebugAssets
+> Task :app:compressTalkDebugAssets
+> Task :app:generateTalkDebugGlobalSynthetics
+> Task :app:checkTalkDebugDuplicateClasses
+> Task :app:desugarTalkDebugFileDependencies
+> Task :app:mergeExtDexTalkDebug
+> Task :app:mergeLibDexTalkDebug
+> Task :app:checkTalkDebugAarMetadata
+> Task :app:mapTalkDebugSourceSetPaths
+> Task :app:compileTalkDebugNavigationResources
+> Task :app:mergeTalkDebugResources
+> Task :app:createTalkDebugCompatibleScreenManifests
+> Task :app:extractDeepLinksTalkDebug
+
+> Task :app:processTalkDebugMainManifest
+/home/runner/work/plenty-talk/plenty-talk/android/app/src/talk/AndroidManifest.xml:30:5-75 Warning:
+	Element uses-permission#android.permission.READ_PHONE_STATE at AndroidManifest.xml:30:5-75 duplicated with element declared at AndroidManifest.xml:6:5-75
+/home/runner/work/plenty-talk/plenty-talk/android/app/src/main/AndroidManifest.xml:40:9-42 Warning:
+	android:extractNativeLibs should not be specified in this source AndroidManifest.xml file. See https://d.android.com/guide/topics/manifest/application-element#extractNativeLibs for more information.
+The AGP Upgrade Assistant can remove the attribute from the AndroidManifest.xml file and update the build file accordingly. See https://d.android.com/studio/build/agp-upgrade-assistant for more information.
+
+> Task :app:processTalkDebugManifest
+/home/runner/work/plenty-talk/plenty-talk/android/app/build/intermediates/merged_manifest/talkDebug/processTalkDebugMainManifest/AndroidManifest.xml:17:5-75 Warning:
+	Element uses-permission#android.permission.READ_PHONE_STATE at AndroidManifest.xml:17:5-75 duplicated with element declared at AndroidManifest.xml:16:5-75
+/home/runner/work/plenty-talk/plenty-talk/android/app/build/intermediates/merged_manifest/talkDebug/processTalkDebugMainManifest/AndroidManifest.xml:17:5-75 Warning:
+	Element uses-permission#android.permission.READ_PHONE_STATE at AndroidManifest.xml:17:5-75 duplicated with element declared at AndroidManifest.xml:16:5-75
+
+> Task :app:processTalkDebugManifestForPackage
+> Task :app:processTalkDebugResources
+> Task :app:dexBuilderTalkDebug
+> Task :app:mergeProjectDexTalkDebug
+> Task :app:compressTalkDebugJavaRes NO-SOURCE
+> Task :app:mergeTalkDebugJavaResource
+> Task :app:mergeTalkDebugJniLibFolders
+> Task :app:mergeTalkDebugNativeLibs
+
+> Task :app:stripTalkDebugDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libc++_shared.so, libplenty_talk.so. Run with --info option to learn more.
+
+> Task :app:validateSigningTalkDebug
+> Task :app:writeTalkDebugAppMetadata
+> Task :app:writeTalkDebugSigningConfigVersions
+
+> Task :app:packageTalkDebug
+There are no .so files available to package in the APK for armeabi-v7a.
+There are no .so files available to package in the APK for arm64-v8a.
+
+> Task :app:createTalkDebugApkListingFileRedirect
+> Task :app:assembleTalkDebug
+> Task :app:assembleDebug
+> Task :shell:checkDebugAarMetadata
+> Task :shell:stripDebugDebugSymbols NO-SOURCE
+> Task :shell:copyDebugJniLibsProjectAndLocalJars
+> Task :shell:extractDebugAnnotations
+> Task :shell:extractDeepLinksForAarDebug
+> Task :shell:mergeDebugGeneratedProguardFiles
+> Task :shell:mergeDebugConsumerProguardFiles
+> Task :shell:prepareDebugArtProfile
+> Task :shell:prepareLintJarForPublish
+> Task :shell:mergeDebugJavaResource
+> Task :shell:syncDebugLibJars
+> Task :shell:bundleDebugAar
+> Task :shell:assembleDebug
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_4-1798634607131.json
+
+[Incubating] Problems report is available at: file:///home/runner/work/plenty-talk/plenty-talk/android/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 46s
+172 actionable tasks: 172 executed
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
 ```
