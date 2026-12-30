@@ -2255,6 +2255,8 @@ impl plenty_sync::round::SyncApp for TalkSync {
         }
         // Ring a phone and I'm OK (TALK-03): each round (a push ping starts one too) fetches what waits
         household_round(p);
+        // an emptied bin is gone from the server too, once this round has sent the deletes (0.25.5)
+        forget_round(p, &self.client);
         Ok(())
     }
     fn left(&self) {
@@ -3369,6 +3371,54 @@ fn household_send(p: &ShellPhone, body: &serde_json::Value) -> crate::HouseholdA
 }
 
 /// This phone's choices sent when they changed, the household fetched, and what waits taken and acked.
+/// What an emptied bin still has to forget on Plenty Connect (`POST /api/v1/mine/deleted/forget`, Connect 0.36.2's
+/// `delete-forget`): 500 at a time. One the server hasn't heard deleted yet waits for the next round; one it says
+/// isn't this person's to forget is let go. A part refused as a whole is tried one by one, so one can't hold the rest.
+fn forget_round(p: &ShellPhone, c: &plenty_sync::Client) {
+    use talk_logic::bin;
+    if !c.is_joined() || !c.heard_feature(bin::FORGET_FEATURE) {
+        return;
+    }
+    let k = kept(p);
+    let mut sent = 0;
+    for _ in 0..10 {
+        let part = bin::forget_queue(&k, now(), 500);
+        if part.is_empty() {
+            break;
+        }
+        let keys: Vec<String> = part.iter().map(|x| x.0.clone()).collect();
+        match c.call("POST", bin::FORGET_PATH, Some(&bin::forget_body(&part))) {
+            Ok(_) => {
+                bin::forgotten(&k, &keys);
+                sent += part.len();
+                continue;
+            }
+            Err(e) if e.code == "unreachable" => break,
+            Err(_) => {}
+        }
+        // one by one: what goes, goes; "not deleted yet" waits; the rest is let go
+        let mut waits = 0;
+        for one in part.chunks(1) {
+            match c.call("POST", bin::FORGET_PATH, Some(&bin::forget_body(one))) {
+                Ok(_) => sent += 1,
+                Err(e) if e.code == "not-deleted" || e.code == "unreachable" => {
+                    waits += 1;
+                    continue;
+                }
+                Err(_) => {}
+            }
+            let key: Vec<String> = one.iter().map(|x| x.0.clone()).collect();
+            bin::forgotten(&k, &key);
+        }
+        if waits > 0 {
+            break;
+        }
+    }
+    if sent > 0 {
+        p.log(&format!("bin: {sent} forgotten on the server"));
+    }
+}
+
 fn household_round(p: &ShellPhone) {
     if flavour(p) != Flavour::Talk {
         return;

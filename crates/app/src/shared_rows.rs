@@ -345,6 +345,82 @@ fn open_password(win: &TalkWindow, for_what: &str, title: &str, body: &str, prob
     win.set_dialog(7);
 }
 
+/// Lock Simple mode (Plenty Core 0.35.1, C-T11): turning Simple mode or its lock off asks for App lock's PIN first,
+/// the app staying open. False when the switch needs no PIN. A pattern or fingerprint lock asks with the phone's own
+/// unlock, as the PIN pad can't take a pattern.
+pub(crate) fn simple_pin(win: &TalkWindow, u: &Ui, key: &str, on: bool) -> bool {
+    let choices = talk_logic::pages::shared(&u.k).choices;
+    let to = plenty_ui::settings::Value::Bool(on);
+    if !plenty_ui::accessibility::needs_pin(&choices, key, &to) {
+        return false;
+    }
+    let lock = talk_logic::pages::lock(&u.k);
+    if !lock.on {
+        // no PIN to ask for: Lock Simple mode says to set one first
+        return false;
+    }
+    if lock.kind == plenty_ui::lock::Kind::Pin {
+        ask_simple_pin(win, key, "");
+    } else {
+        phone_unlock(win, key.to_string());
+    }
+    true
+}
+
+/// The PIN pad for Lock Simple mode, with what was wrong last time (or nothing).
+fn ask_simple_pin(win: &TalkWindow, key: &str, problem: &str) {
+    open_password(
+        win,
+        &format!("{SIMPLE_PIN}{key}"),
+        &w("plenty_core_simple_lock"),
+        &w("talk_simple_pin_body"),
+        problem,
+    );
+    win.set_pw_label(w("plenty_core_lock_pin").into());
+}
+
+/// What the password dialog is for while it asks Lock Simple mode's PIN (then the switch's key).
+const SIMPLE_PIN: &str = "simple_pin:";
+
+/// The phone's own unlock, then the switch goes off; words when the phone can't ask.
+fn phone_unlock(win: &TalkWindow, key: String) {
+    let asked = plenty_ui::lock::ask_phone_unlock(Box::new(move |ok| {
+        if ok {
+            later(move |win, phone, u| simple_off(win, phone, u, &key));
+        }
+    }));
+    if !asked {
+        say(win, &w("plenty_core_lock_use_phone_now"));
+    }
+}
+
+/// Lock Simple mode's PIN typed: checked against App lock without locking or opening anything; wrong tries count
+/// towards the lock screen's waits.
+fn simple_checked(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, key: &str, typed: &str) {
+    use plenty_ui::lock::Checked;
+    let mut lock = talk_logic::pages::lock(&u.k);
+    let checked = plenty_ui::lock::check(&mut lock, typed, phone.now());
+    talk_logic::pages::keep_lock(&mut u.k, &lock);
+    crate::save(phone, u);
+    match checked {
+        Checked::Right => simple_off(win, phone, u, key),
+        Checked::Wrong(said) | Checked::Wait(said) => ask_simple_pin(win, key, &said),
+        Checked::UsePhone(said) => {
+            say(win, &said);
+            phone_unlock(win, key.to_string());
+        }
+    }
+}
+
+/// The PIN was right: the switch goes off.
+fn simple_off(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, key: &str) {
+    if talk_logic::pages::set_shared(&mut u.k, key, &plenty_ui::settings::Value::Bool(false)) {
+        crate::save(phone, u);
+        crate::apply_look(win, u);
+    }
+    refresh(win, u);
+}
+
 /// The backup password's switch; false when it isn't that switch.
 pub(crate) fn toggled(win: &TalkWindow, phone: &dyn AppPhone, key: &str, on: bool) -> bool {
     if key != "plenty_backup_password" {
@@ -390,6 +466,22 @@ fn words_then_refresh() -> Box<dyn FnOnce(String) + Send> {
 
 /// The password typed.
 pub(crate) fn password_done(win: &TalkWindow, phone: &dyn AppPhone, text: &str) {
+    // Lock Simple mode's PIN (C-T11): checked alone, then the switch goes off
+    let simple = asking(|a| a.password.strip_prefix(SIMPLE_PIN).map(str::to_string));
+    if let Some(key) = simple {
+        asking(|a| a.password.clear());
+        win.set_dialog(0);
+        win.set_pw_text(SharedString::new());
+        let typed = text.to_string();
+        later(move |win, phone, u| {
+            if typed.trim().is_empty() {
+                refresh(win, u);
+            } else {
+                simple_checked(win, phone, u, &key, &typed);
+            }
+        });
+        return;
+    }
     if text.trim().is_empty() {
         // OK with nothing typed closes the box as Cancel does, and says why (an open box left behind it the page's
         // rows that couldn't be reached)

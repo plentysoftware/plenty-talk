@@ -6113,6 +6113,12 @@ fn wire(win: &TalkWindow, phone: Rc<dyn AppPhone>, u: Shared) {
                 if shared_rows::toggled(&w, phone.as_ref(), key, on) {
                     return;
                 }
+                // Lock Simple mode (C-T11): turning it off asks for App lock's PIN first; the switch stays on until
+                // the PIN is right
+                if shared_rows::simple_pin(&w, &s, key, on) {
+                    show_settings(&w, &mut s);
+                    return;
+                }
                 if key == plenty_ui::data_lock::KEY {
                     data_lock_toggled(&w, phone.as_ref(), &mut s, on);
                     return;

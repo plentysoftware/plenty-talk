@@ -465,6 +465,7 @@ const WORDS: &[(&str, &str)] = &[
     ("talk_group_names_none", "No group conversations yet"),
     ("talk_group_no_name", "No name yet"),
     ("talk_simple_moves_count", "%1$s in this app"),
+    ("talk_simple_pin_body", "Type this app's PIN to turn Simple mode off"),
     ("talk_history_contact", "Deleted 1 contact"),
     ("talk_history_contacts", "Deleted %1$s contacts"),
     ("talk_history_call", "Deleted 1 call"),

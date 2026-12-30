@@ -11,6 +11,19 @@ use crate::kept::Kept;
 /// The store's collection for the bin.
 pub const COLL: &str = "talk_bin";
 
+/// The store's collection for what an emptied bin still has to forget on Plenty Connect (0.25.5): each a synced
+/// record's collection and id, sent with `POST /api/v1/mine/deleted/forget` once the server says `delete-forget`.
+pub const FORGET_COLL: &str = "talk_forget";
+
+/// Plenty Connect's hello lists this when it can forget deleted things for good (0.36.2).
+pub const FORGET_FEATURE: &str = "delete-forget";
+
+/// Where they're sent.
+pub const FORGET_PATH: &str = "/api/v1/mine/deleted/forget";
+
+/// How long a thing waits to be forgotten on the server before it's let go (the server keeps versions 30 days).
+pub const FORGET_FOR_MS: i64 = 30 * 86_400_000;
+
 /// What a deleted thing was.
 pub mod kind {
     /// A contact (`vcard`).
@@ -148,23 +161,115 @@ pub const BATCH: usize = 400;
 /// the bin, never half. How many went.
 pub fn forget_all(k: &Kept, ids: &[String], tell: &mut dyn FnMut(usize)) -> usize {
     // only what's still in the bin counts (one already gone, by another job or an earlier stop, isn't gone again)
-    let here: std::collections::HashSet<String> = k
+    let here: std::collections::HashMap<String, Stored> = k
         .store
         .as_ref()
         .and_then(|st| st.bin(COLL).ok())
         .unwrap_or_default()
         .into_iter()
-        .map(|s| s.id)
+        .map(|s| (s.id.clone(), s))
         .collect();
     let mut gone = 0;
+    let links = crate::sync::Ids::load(k);
     for part in ids.chunks(BATCH) {
+        for id in part {
+            if let Some(s) = here.get(id.as_str()) {
+                to_forget(k, &links, s);
+            }
+        }
         gone += part
             .iter()
-            .filter(|id| here.contains(id.as_str()) && forget(k, id))
+            .filter(|id| here.contains_key(id.as_str()) && forget(k, id))
             .count();
         tell(gone);
     }
     gone
+}
+
+/// The synced record a thing in the bin was: its collection on Plenty Connect and id there. Only one the server
+/// had (sent, so it has a revision) and that's deleted here too; never a private contact, which never went.
+fn synced_record(k: &Kept, links: &crate::sync::Ids, binned: &Stored) -> Option<(String, String)> {
+    let st = k.store.as_ref()?;
+    let (what, local) = binned.id.split_once('-')?;
+    let coll = match what {
+        kind::CONTACT => talk::records::CONTACTS,
+        kind::CALL => talk::records::CALLS,
+        kind::TEXT => talk::records::MESSAGES,
+        _ => return None,
+    };
+    let shared = binned
+        .data
+        .get("data")
+        .and_then(|d| d.get("shared"))
+        .and_then(Value::as_str)
+        .map(str::to_string)
+        .unwrap_or_else(|| links.shared(coll, local));
+    match st.get(coll, &shared) {
+        Ok(Some(r)) if r.deleted && r.rev > 0 => Some((coll.to_string(), shared)),
+        _ => None,
+    }
+}
+
+/// Keeps a thing being deleted for good as one to forget on Plenty Connect too (when it was synced).
+fn to_forget(k: &Kept, links: &crate::sync::Ids, binned: &Stored) {
+    let (Some(st), Some((coll, id))) = (k.store.as_ref(), synced_record(k, links, binned)) else {
+        return;
+    };
+    let at = binned.deleted_at.unwrap_or(0);
+    let what = json!({ "c": coll, "id": id, "at": at });
+    let _ = st.put(FORGET_COLL, &format!("{coll}:{id}"), what, at);
+}
+
+/// What waits to be forgotten on Plenty Connect, oldest first, at most `most`: each `(key, collection, id)`. One that
+/// waited past [`FORGET_FOR_MS`] is let go.
+pub fn forget_queue(k: &Kept, now: i64, most: usize) -> Vec<(String, String, String)> {
+    let Some(st) = k.store.as_ref() else {
+        return Vec::new();
+    };
+    let mut out = Vec::new();
+    for s in st.list(FORGET_COLL).unwrap_or_default() {
+        let get = |f: &str| {
+            s.data
+                .get(f)
+                .and_then(Value::as_str)
+                .unwrap_or("")
+                .to_string()
+        };
+        let at = s.data.get("at").and_then(Value::as_i64).unwrap_or(0);
+        if at > 0 && now - at > FORGET_FOR_MS {
+            let _ = st.forget(FORGET_COLL, &s.id);
+            continue;
+        }
+        let (c, id) = (get("c"), get("id"));
+        if c.is_empty() || id.is_empty() {
+            let _ = st.forget(FORGET_COLL, &s.id);
+            continue;
+        }
+        out.push((at, s.id.clone(), c, id));
+    }
+    out.sort();
+    out.into_iter()
+        .take(most)
+        .map(|(_, key, c, id)| (key, c, id))
+        .collect()
+}
+
+/// These were forgotten on Plenty Connect (or it said they can't be): they don't wait any more.
+pub fn forgotten(k: &Kept, keys: &[String]) {
+    if let Some(st) = k.store.as_ref() {
+        for key in keys {
+            let _ = st.forget(FORGET_COLL, key);
+        }
+    }
+}
+
+/// The body of `POST /api/v1/mine/deleted/forget` for these: `{ items: [{ c, id }…] }`.
+pub fn forget_body(items: &[(String, String, String)]) -> Value {
+    let list: Vec<Value> = items
+        .iter()
+        .map(|(_, c, id)| json!({ "c": c, "id": id }))
+        .collect();
+    json!({ "items": list })
 }
 
 /// Brings these calls and texts back where Android keeps them (`insert`: the row's address and values), a batch
@@ -436,6 +541,43 @@ mod tests {
         let left = entries(&k, 5000);
         assert_eq!(left.len(), 1);
         assert_eq!(left[0].id, "call-x");
+    }
+
+    #[test]
+    fn emptying_the_bin_queues_what_the_server_had_to_be_forgotten_there_too() {
+        let dir = tempfile::tempdir().unwrap();
+        let k = Kept::load(dir.path());
+        let st = k.store.as_ref().unwrap();
+        // one the server had (sent, then deleted here), one it never had
+        let c = talk::records::CONTACTS;
+        assert!(st.put(c, "dev_a.1", json!({"n": "Sam"}), 100).is_ok());
+        assert!(st.mark_sent(c, "dev_a.1", 7).is_ok());
+        assert!(st.delete(c, "dev_a.1", 200).is_ok());
+        assert!(st.put(c, "dev_a.2", json!({"n": "Alex"}), 100).is_ok());
+        assert!(st.delete(c, "dev_a.2", 200).is_ok());
+        let sent = json!({"vcard": "", "shared": "dev_a.1"});
+        let never = json!({"vcard": "", "shared": "dev_a.2"});
+        let _ = put(&k, kind::CONTACT, "l1", "Sam", sent, 300);
+        let _ = put(&k, kind::CONTACT, "l2", "Alex", never, 300);
+        let ids: Vec<String> = entries(&k, 400).into_iter().map(|e| e.id).collect();
+        assert_eq!(forget_all(&k, &ids, &mut |_| {}), 2);
+        let q = forget_queue(&k, 500, 500);
+        assert_eq!(q.len(), 1, "only what the server had");
+        assert_eq!(q[0].1, "contacts");
+        assert_eq!(q[0].2, "dev_a.1");
+        assert_eq!(
+            forget_body(&q),
+            json!({"items": [{"c": "contacts", "id": "dev_a.1"}]})
+        );
+        let keys: Vec<String> = q.iter().map(|x| x.0.clone()).collect();
+        forgotten(&k, &keys);
+        assert!(forget_queue(&k, 500, 500).is_empty());
+        // one that waited past 30 days is let go
+        let _ = put(&k, kind::CONTACT, "l3", "Sam", json!({"shared": "dev_a.1"}), 300);
+        let ids: Vec<String> = entries(&k, 400).into_iter().map(|e| e.id).collect();
+        let _ = forget_all(&k, &ids, &mut |_| {});
+        assert_eq!(forget_queue(&k, 400, 500).len(), 1);
+        assert!(forget_queue(&k, 300 + FORGET_FOR_MS + 1, 500).is_empty());
     }
 
     #[test]
