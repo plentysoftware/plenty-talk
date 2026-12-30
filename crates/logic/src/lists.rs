@@ -181,6 +181,109 @@ pub mod kind {
     pub const SPEED_PICK: &str = "speed_pick";
     /// Pick someone to add a number to.
     pub const ADD_TO: &str = "add_to";
+    /// A conversation's photos, links and files (T2, 0.25.5).
+    pub const MEDIA: &str = "media";
+}
+
+/// A link sent in a conversation (T2).
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct MediaLink {
+    /// The link as it was written.
+    pub link: String,
+    /// When it was sent (ms).
+    pub date: i64,
+}
+
+/// A file sent in a conversation (T2): a picture message's part that isn't a photo, a video or words.
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct MediaFile {
+    /// The part's id.
+    pub part: i64,
+    /// Its name ("" when the sender's phone gave none).
+    pub name: String,
+    /// Its type ("audio/amr", "text/x-vcard"…).
+    pub content_type: String,
+    /// When it was sent (ms).
+    pub date: i64,
+}
+
+/// A link's site: "cafe.example" from "https://www.cafe.example/menu" ("" when there's none).
+pub fn site_of(link: &str) -> String {
+    let rest = link.split_once("://").map_or(link, |(_, r)| r);
+    let host = rest.split(['/', '?', '#']).next().unwrap_or_default();
+    let host = host.rsplit('@').next().unwrap_or_default();
+    let host = host.split(':').next().unwrap_or_default();
+    let lower = host.to_ascii_lowercase();
+    lower.strip_prefix("www.").unwrap_or(&lower).to_string()
+}
+
+/// What a file is, in words: a voice message, a contact card, a PDF, or a file.
+pub fn file_kind(content_type: &str) -> String {
+    let ct = content_type.to_ascii_lowercase();
+    let key = if ct.starts_with("audio/") {
+        "talk_voice_message"
+    } else if ct.contains("vcard") {
+        "talk_media_contact_card"
+    } else if ct.contains("pdf") {
+        "talk_media_pdf"
+    } else {
+        "talk_media_file"
+    };
+    w(key)
+}
+
+/// A conversation's photos, links and files (T2): the photos and videos are drawn above in Plenty Core's MediaGrid
+/// (the app's), the links (newest first; a tap opens one, asking first for a stranger's) and the files (a tap opens
+/// one in an app that shows it) below.
+pub fn media(
+    links: &[MediaLink],
+    files: &[MediaFile],
+    when: &dyn Fn(i64) -> String,
+) -> ListPage {
+    let mut items = Vec::new();
+    for (i, l) in links.iter().enumerate() {
+        let site = site_of(&l.link);
+        items.push(Item {
+            head: if i == 0 {
+                w("talk_media_links")
+            } else {
+                String::new()
+            },
+            title: if site.is_empty() {
+                l.link.clone()
+            } else {
+                site
+            },
+            line: format!("{} · {}", l.link, when(l.date)),
+            tap: format!("open_link:{}", l.link),
+            ..Item::default()
+        });
+    }
+    for (i, f) in files.iter().enumerate() {
+        let kind = file_kind(&f.content_type);
+        items.push(Item {
+            head: if i == 0 {
+                w("talk_media_files")
+            } else {
+                String::new()
+            },
+            title: if f.name.is_empty() {
+                kind.clone()
+            } else {
+                f.name.clone()
+            },
+            line: format!("{kind} · {}", when(f.date)),
+            tap: format!("open_part:{}", f.part),
+            ..Item::default()
+        });
+    }
+    ListPage {
+        kind: kind::MEDIA.into(),
+        title: w("talk_media"),
+        empty: w("talk_media_empty"),
+        items,
+        ..ListPage::default()
+    }
 }
 
 fn act(label: &str, what: &str) -> (String, String) {
@@ -917,6 +1020,12 @@ pub fn conversation_details(
             fill("talk_scheduled_line", &[&can.scheduled.to_string()])
         },
         tap: format!("scheduled:{t}"),
+        ..Item::default()
+    });
+    // its photos, links and files (T2)
+    items.push(Item {
+        title: w("talk_media"),
+        tap: format!("media:{t}"),
         ..Item::default()
     });
     let (pin, pin_tap) = if can.pinned {
@@ -1899,6 +2008,37 @@ mod tests {
     use super::*;
 
     #[test]
+    fn a_conversations_links_and_files_are_listed_with_their_site_and_kind() {
+        assert_eq!(site_of("https://www.Cafe.example/menu?x=1"), "cafe.example");
+        assert_eq!(site_of("www.plenty.example"), "plenty.example");
+        assert_eq!(site_of("http://sam@shop.example:8080/a"), "shop.example");
+        assert_eq!(file_kind("audio/amr"), w("talk_voice_message"));
+        assert_eq!(file_kind("text/x-vCard"), w("talk_media_contact_card"));
+        assert_eq!(file_kind("application/pdf"), w("talk_media_pdf"));
+        assert_eq!(file_kind("application/zip"), w("talk_media_file"));
+        let links = [MediaLink {
+            link: "https://cafe.example/menu".into(),
+            date: 5,
+        }];
+        let files = [MediaFile {
+            part: 9,
+            name: String::new(),
+            content_type: "text/x-vcard".into(),
+            date: 6,
+        }];
+        let page = media(&links, &files, &|_| "Today".into());
+        assert_eq!(page.kind, kind::MEDIA);
+        assert_eq!(page.items.len(), 2);
+        assert_eq!(page.items[0].head, w("talk_media_links"));
+        assert_eq!(page.items[0].title, "cafe.example");
+        assert_eq!(page.items[0].tap, "open_link:https://cafe.example/menu");
+        assert_eq!(page.items[1].head, w("talk_media_files"));
+        assert_eq!(page.items[1].title, w("talk_media_contact_card"));
+        assert_eq!(page.items[1].tap, "open_part:9");
+        assert!(media(&[], &[], &|_| String::new()).items.is_empty());
+    }
+
+    #[test]
     fn a_calls_page_shows_how_long_each_call_lasted() {
         assert_eq!(call_line("Today 3:32 pm", 125), "Today 3:32 pm · 2 min 5 s");
         assert_eq!(
@@ -2232,6 +2372,7 @@ mod tests {
             [
                 "mute_ask:12",
                 "scheduled:12",
+                "media:12",
                 "pin_conv:12",
                 "archive:12",
                 "block:0491570156",
@@ -2241,7 +2382,7 @@ mod tests {
         );
         let heads: Vec<&str> = p.items.iter().map(|i| i.head.as_str()).collect();
         assert_eq!(heads[0], w("talk_this_conversation"));
-        assert_eq!(heads[4], w("talk_block_or_delete"));
+        assert_eq!(heads[5], w("talk_block_or_delete"));
         assert!(heads.iter().filter(|h| !h.is_empty()).count() == 2);
         assert!(p.items.iter().all(|i| i.actions.is_empty()), "no buttons");
         assert!(p.items.last().is_some_and(|i| i.danger), "Delete is red");

@@ -57,6 +57,7 @@ mod bulk;
 mod frame;
 mod household;
 mod lists;
+mod media;
 mod menus;
 mod more;
 mod nav;
@@ -64,6 +65,7 @@ mod news;
 mod people;
 mod selecting;
 mod shared_rows;
+mod voice;
 
 #[cfg(target_os = "android")]
 mod android;
@@ -319,6 +321,21 @@ pub trait AppPhone {
     /// A voicemail message (its address) turned into words on the phone; `then` gets them, or the problem.
     fn words_of(&self, _uri: &str, then: Box<dyn FnOnce(Result<String, String>) + Send>) {
         then(Err(String::new()));
+    }
+    /// A voice message's sound read (T11), off the screen's thread: its bars and length in ms (None: it couldn't be).
+    fn voice_read(&self, _part: i64, then: Box<dyn FnOnce(Option<(Vec<f32>, i64)>) + Send>) {
+        then(None);
+    }
+    /// Plays a voice message from `from_ms`; `tick` hears where it is (ms; below 0 when it couldn't play) and whether
+    /// it ended. False when it can't start.
+    fn voice_play(&self, _part: i64, _from_ms: i64, _tick: Box<dyn Fn(i64, bool) + Send>) -> bool {
+        false
+    }
+    /// Stops the voice message playing.
+    fn voice_stop(&self) {}
+    /// Opens a photo, video or file from a conversation (T2) in an app that shows it. False when none can.
+    fn open_bytes(&self, _name: &str, _mime: &str, _bytes: &[u8]) -> bool {
+        false
     }
     /// Who a Plenty Connect join link is for, asked of its server: the household's name and the person the code was
     /// made for; `then` gets them on another thread (both None when the server didn't say).
@@ -2917,7 +2934,7 @@ type ShownText = (i64, bool, String, Option<slint::Image>, i64);
 /// A suggestion chip under a text (X11, Plenty Core 0.35.1's `suggest`): Copy puts the code on the clipboard, Open in
 /// Maps hands the address to a maps app (Plenty Maps first), and Add to Calendar, Add to To Do and Save to Notes hand
 /// the words to the app chosen in Android's share sheet. Nothing is saved anywhere until that app saves it.
-fn chip_chosen(win: &TalkWindow, phone: &dyn AppPhone, _u: &mut Ui, id: &str, said: &str) {
+fn suggestion_chosen(win: &TalkWindow, phone: &dyn AppPhone, _u: &mut Ui, id: &str, said: &str) {
     use plenty_ui::suggest::Kind;
     let found = plenty_ui::suggest::find(said);
     let words_of = |k: Kind| {
@@ -2953,6 +2970,8 @@ fn open_conversation(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, c: Conv
         .as_ref()
         .is_some_and(|t| t.thread == c.thread && t.numbers == c.numbers);
     if !same {
+        // another conversation: its voice message stops (T11)
+        voice::stop(win, phone);
         win.set_conv_searching(false);
         win.set_conv_search(SharedString::new());
         // its own draft, kept on this phone in the encrypted store (0.25.1)
@@ -2986,6 +3005,7 @@ fn open_conversation(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, c: Conv
         .map(|t| (t.date, t.kind != 1, t.body.clone(), None, t.id))
         .collect();
     u.mms_waiting.clear();
+    voice::forget_parts();
     // a picture message not downloaded yet is the app's own notice, never a bubble from the person (0.25.0,
     // Declan): what it is, why it failed if it did, and Download or Try again
     u.k.reread(talk_logic::sent::MMS_FAILED);
@@ -3022,6 +3042,13 @@ fn open_conversation(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, c: Conv
             .filter(|p| p.content_type.starts_with("text/plain"))
             .map(|p| p.text.clone())
             .collect();
+        // a voice message (T11): drawn with its waveform, played and turned into words here
+        if let Some(part) = parts
+            .iter()
+            .find(|p| talk_logic::voice::is_voice(&p.content_type))
+        {
+            voice::note(i32::try_from(-m.id).unwrap_or(0), part.id);
+        }
         let picture = parts
             .iter()
             .find(|p| p.content_type.starts_with("image/"))
@@ -3129,9 +3156,13 @@ fn open_conversation(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, c: Conv
                 notice_failed,
                 status: status.0.into(),
                 status_failed: status.1,
+                ..Bubble::default()
             }
         })
         .collect();
+    for b in &mut bubbles {
+        voice::fill_bubble(phone, u, b);
+    }
     SCHEDULED_SHOWN.with(|v| *v.borrow_mut() = waiting.iter().map(|x| x.id).collect());
     for (i, x) in waiting.iter().enumerate() {
         let at = talk_logic::lists::mid_sentence(&lists::when_words(phone, x.at));
@@ -3157,6 +3188,12 @@ fn open_conversation(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, c: Conv
     let first = c.numbers.first().cloned().unwrap_or_default();
     let (_, colour, _) = person_line(u, &first, &title.join(", "));
     win.set_person_colour(colour);
+    // a look for this person (N1), when it's one person in Contacts and it's on
+    let (lookup, their) = match (c.numbers.len(), u.contact_for(&first)) {
+        (1, Some(pc)) => (pc.lookup.clone(), u.colour_of(pc)),
+        _ => (String::new(), 0),
+    };
+    show_look(win, u, &lookup, their);
     // a group's name on this phone (T23, 0.25.1), else everyone in it
     let key = talk_logic::texting::draft_key(c.thread, &c.numbers);
     let named = talk_logic::texting::group_name(&u.k, &key);
@@ -3344,6 +3381,24 @@ fn group_corners(d: &mut [DetailLine]) {
     }
 }
 
+/// A look for one person (N1) shown in their conversation and card, or none (`lookup` empty: a group, or someone
+/// not in Contacts). `their` is their contact colour.
+fn show_look(win: &TalkWindow, u: &Ui, lookup: &str, their: u32) {
+    let look = talk_logic::looks::of(&u.k, lookup);
+    let shown = look.shown(their, 0);
+    let s = shown.unwrap_or_default();
+    win.set_look_on(shown.is_some());
+    win.set_look_theirs(col(s.theirs));
+    win.set_look_theirs_words(col(s.theirs_words));
+    win.set_look_has_mine(shown.is_some() && look.mine.is_some());
+    win.set_look_mine(col(s.mine));
+    win.set_look_mine_words(col(s.mine_words));
+    win.set_look_glow(s.glow.is_some());
+    win.set_look_glow_colour(col(s.glow.unwrap_or(their)));
+    win.set_look_icon(col(s.icon));
+    win.set_look_icon_ink(col(plenty_ui::person_look::words_on(s.icon)));
+}
+
 fn open_person(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, i: usize) {
     let Some(c) = u.contacts.get(i) else {
         return;
@@ -3354,6 +3409,7 @@ fn open_person(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, i: usize) {
     win.set_person_initial(plenty_ui::people::initial(&name).into());
     win.set_person_colour(col(colour));
     win.set_person_ink(col(plenty_ui::people::ink(colour)));
+    show_look(win, u, &c.lookup, colour);
     let photo = more::photo_of(phone, &c.contact.id).and_then(|b| more::image_of(&b, 288));
     win.set_person_has_photo(photo.is_some());
     win.set_person_photo(photo.unwrap_or_default());
@@ -3787,6 +3843,15 @@ fn refresh_call_state(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui) {
                     .unwrap_or_else(|| talk::numbers::format_au(&number))
             };
             let (initial, colour, ink) = person_line(u, &number, &title);
+            // their look's colour on their call screen (N1); Answer and End call keep theirs
+            let look = u.contact_for(&number).and_then(|pc| {
+                let look = talk_logic::looks::of(&u.k, &pc.lookup);
+                look.shown(u.colour_of(pc), 0)
+            });
+            let (colour, ink) = match look {
+                Some(s) => (col(s.theirs), col(s.theirs_words)),
+                None => (colour, ink),
+            };
             win.set_call_ringing(true);
             win.set_call_pad(false);
             // Silence (a second call too, DB-05): the screen stays up and says so
@@ -5101,6 +5166,10 @@ pub fn run(win: &TalkWindow, phone: Rc<dyn AppPhone>, opened: Option<String>) {
         (TalkWindow::set_w_react, "talk_react"),
         (TalkWindow::set_w_any_emoji, "talk_any_emoji"),
         (TalkWindow::set_w_pinch_percent, "plenty_core_text_size"),
+        (TalkWindow::set_w_play, "talk_play"),
+        (TalkWindow::set_w_pause, "talk_pause"),
+        (TalkWindow::set_w_words_made_here, "talk_words_made_here"),
+        (TalkWindow::set_w_turn_into_words, "talk_turn_into_words"),
         (TalkWindow::set_w_archive, "talk_archive"),
         (TalkWindow::set_w_delete, "talk_delete"),
     ] {
@@ -5675,6 +5744,27 @@ fn wire(win: &TalkWindow, phone: Rc<dyn AppPhone>, u: Shared) {
     }));
 
     // a conversation
+    // a conversation's photos and videos (T2)
+    win.on_list_media_tapped(|i| {
+        let i = usize::try_from(i).unwrap_or(0);
+        crate::more::with_app(|w, p, _u| media::picture_tapped(w, p, i));
+    });
+    // a voice message (T11)
+    win.on_voice_play(|key| {
+        crate::more::with_app(|w, p, _u| voice::play(w, p, key));
+    });
+    win.on_voice_pause(|| {
+        crate::more::with_app(|w, p, _u| voice::pause(w, p));
+    });
+    win.on_voice_seek(|key, f| {
+        crate::more::with_app(|w, p, _u| voice::seek(w, p, key, f));
+    });
+    win.on_voice_nudge(|key, by| {
+        crate::more::with_app(|w, p, _u| voice::nudge(w, p, key, by));
+    });
+    win.on_voice_turn(|key| {
+        crate::more::with_app(|w, p, _u| voice::turn(w, p, key));
+    });
     win.on_bubble_tapped(with1!(|w, p, s, i: i32| {
         let Some(b) = w.get_bubbles().row_data(i as usize) else {
             return;
@@ -5808,9 +5898,9 @@ fn wire(win: &TalkWindow, phone: Rc<dyn AppPhone>, u: Shared) {
         menus::all_replies(&w);
     }));
     // X11: a suggestion chip under the newest text that came in
-    win.on_chip_chosen(with1!(|w, p, s, id: SharedString| {
+    win.on_suggestion_chosen(with1!(|w, p, s, id: SharedString| {
         let said = CHIPS_TEXT.with(|t| t.borrow().clone());
-        chip_chosen(&w, p, &mut s, &id, &said);
+        suggestion_chosen(&w, p, &mut s, &id, &said);
     }));
     // T27: the pinch let go: the app's Text size, as Make it yours sets it
     win.on_pinch_chosen(with1!(|w, p, s, size: f32| {

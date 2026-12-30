@@ -532,6 +532,10 @@ fn conversation(phone: &dyn AppPhone, u: &Ui) -> Vec<MenuChoice> {
         "conv_search",
         false,
     ));
+    // its photos, links and files (T2)
+    if t > 0 {
+        rows.push(MenuChoice::new(&w("talk_media"), &format!("media:{t}"), false));
+    }
     if t > 0 && !simple {
         rows.push(MenuChoice::new(
             &w("talk_scheduled"),

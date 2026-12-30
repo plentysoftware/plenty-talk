@@ -479,6 +479,30 @@ pub fn sort_key(sort: &str, unread: bool, pinned: bool, known: bool) -> (bool, b
     }
 }
 
+/// The links in a text, in order, each once (T2's Links): words starting http://, https:// or www., without the
+/// full stop, comma or bracket after them.
+pub fn links_in(body: &str) -> Vec<String> {
+    let mut out: Vec<String> = Vec::new();
+    for word in body.split_whitespace() {
+        let lower = word.to_ascii_lowercase();
+        let Some(at) = ["https://", "http://", "www."]
+            .iter()
+            .filter_map(|p| lower.find(p))
+            .min()
+        else {
+            continue;
+        };
+        let link = word
+            .get(at..)
+            .unwrap_or_default()
+            .trim_end_matches(|c: char| ".,;:!?)]}>\"'”’".contains(c));
+        if link.len() > 4 && !out.iter().any(|l| l == link) {
+            out.push(link.to_string());
+        }
+    }
+    out
+}
+
 /// Whether a text has a link in it (the Links chip).
 pub fn has_link(body: &str) -> bool {
     let b = body.to_lowercase();
@@ -552,6 +576,17 @@ pub fn day_range(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn links_are_found_once_each_without_what_follows_them() {
+        let body = "See https://cafe.example/menu, or WWW.Plenty.example. Also https://cafe.example/menu!";
+        assert_eq!(
+            links_in(body),
+            vec!["https://cafe.example/menu", "WWW.Plenty.example"]
+        );
+        assert!(links_in("no links here, just www").is_empty());
+        assert_eq!(links_in("(http://a.example/x)"), vec!["http://a.example/x"]);
+    }
 
     #[test]
     fn an_emoji_reaction_sends_the_words_phones_fold_and_is_kept_as_used_lately() {

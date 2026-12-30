@@ -569,6 +569,14 @@ pub(crate) fn contact_lines(phone: &dyn AppPhone, u: &Ui, i: usize) -> Vec<Detai
         );
         out.push(line(w("talk_checkin"), value, "checkin".into()));
     }
+    // A look for each person (N1, off by default): their colours in their messages, card and calls
+    let look = talk_logic::looks::of(&u.k, &pc.lookup);
+    let look_words = if look.on {
+        w("talk_look_on")
+    } else {
+        w("talk_look_off")
+    };
+    out.push(line(w("talk_look"), look_words, "look".into()));
     out.push(DetailLine {
         switch: true,
         on: people::is_emergency(c),
@@ -625,6 +633,89 @@ fn checkin_menu(win: &TalkWindow, u: &Ui, custom: bool) {
         }
     }
     crate::menus::menu(win, &w("talk_checkin"), rows);
+}
+
+/// The person shown's look (N1): Use a look, their bubbles, yours, Glow behind and the icons, each with how it is.
+fn look_menu(win: &TalkWindow, u: &Ui) {
+    let Some(pc) = u.person.and_then(|i| u.contacts.get(i)) else {
+        return;
+    };
+    let look = talk_logic::looks::of(&u.k, &pc.lookup);
+    let on_off = |on: bool| w(if on { "talk_look_on" } else { "talk_look_off" });
+    let use_words = fill("talk_look_use", &[&pc.contact.display(false)]);
+    let first = crate::menus::MenuChoice::new(
+        &format!("{use_words} · {}", on_off(look.on)),
+        "look_on:",
+        false,
+    );
+    let mut rows = vec![first];
+    if look.on {
+        for part in talk_logic::looks::PARTS {
+            let title = talk_logic::looks::part_title(part);
+            let now = talk_logic::looks::colour_words(talk_logic::looks::colour(&look, part), part);
+            rows.push(crate::menus::MenuChoice::new(
+                &format!("{title} · {now}"),
+                &format!("look_part:{part}"),
+                false,
+            ));
+        }
+        let glow = format!("{} · {}", w("talk_look_glow"), on_off(look.glow));
+        rows.push(crate::menus::MenuChoice::new(&glow, "look_glow:", false));
+    }
+    crate::menus::menu(win, &w("talk_look"), rows);
+}
+
+/// One colour of the look: the usual one, then the ten (the chosen one ticked).
+fn look_colours(win: &TalkWindow, u: &Ui, part: &str) {
+    let Some(pc) = u.person.and_then(|i| u.contacts.get(i)) else {
+        return;
+    };
+    let now = talk_logic::looks::colour(&talk_logic::looks::of(&u.k, &pc.lookup), part);
+    let tick = |c: Option<u32>, words: String| {
+        if c == now {
+            format!("✓ {words}")
+        } else {
+            words
+        }
+    };
+    let first = crate::menus::MenuChoice::new(
+        &tick(None, talk_logic::looks::usual_words(part)),
+        &format!("look_colour:{part}:none"),
+        false,
+    );
+    let mut rows = vec![first];
+    for (c, name) in plenty_ui::person_look::COLOURS {
+        rows.push(crate::menus::MenuChoice::new(
+            &tick(Some(c), name.to_string()),
+            &format!("look_colour:{part}:{c:06X}"),
+            false,
+        ));
+    }
+    crate::menus::menu(win, &talk_logic::looks::part_title(part), rows);
+}
+
+/// A change to the person shown's look; their card shows it, and the look's menu comes back.
+fn look_set(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, verb: &str, arg: &str) {
+    let Some(lookup) = u
+        .person
+        .and_then(|i| u.contacts.get(i))
+        .map(|pc| pc.lookup.clone())
+    else {
+        return;
+    };
+    let mut look = talk_logic::looks::of(&u.k, &lookup);
+    match verb {
+        "look_on" => look.on = !look.on,
+        "look_glow" => look.glow = !look.glow,
+        _ => {
+            let (part, c) = arg.split_once(':').unwrap_or((arg, ""));
+            talk_logic::looks::set_colour(&mut look, part, talk_logic::looks::parse_colour(c));
+        }
+    }
+    talk_logic::looks::set(&mut u.k, &lookup, &look);
+    crate::save(phone, u);
+    reopen(win, phone, u, &lookup);
+    look_menu(win, u);
 }
 
 /// It's been a while set for the person shown (`off`, `custom`, or a choice's id).
@@ -745,6 +836,7 @@ pub(crate) fn detail(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, action:
             reopen(win, phone, u, &lookup);
         }
         ("checkin", _) => checkin_menu(win, u, false),
+        ("look", _) => look_menu(win, u),
         ("ringtone", _) => {
             let id = pc.contact.id.clone();
             phone.pick_sound(
@@ -971,6 +1063,8 @@ pub(crate) fn list_act(
     }
     match verb {
         "checkin_set" => checkin_set(win, phone, u, arg),
+        "look_on" | "look_glow" | "look_colour" => look_set(win, phone, u, verb, arg),
+        "look_part" => look_colours(win, u, arg),
         "checkin_off" => {
             talk_logic::checkin::remove(&mut u.k, arg, phone.now());
             crate::save(phone, u);

@@ -568,6 +568,33 @@ impl AppPhone for Android {
         let uri = uri.to_string();
         std::thread::spawn(move || then(voicemail_words(p, &uri)));
     }
+    fn voice_read(&self, part: i64, then: Box<dyn FnOnce(Option<(Vec<f32>, i64)>) + Send>) {
+        let p: &'static ShellPhone = self.0;
+        std::thread::spawn(move || {
+            then(voice_sound(p, part).map(|(pcm, rate, ch)| {
+                (
+                    talk_logic::voice::bars(&pcm, ch, talk_logic::voice::BARS),
+                    talk_logic::voice::length_ms(pcm.len(), rate, ch),
+                )
+            }));
+        });
+    }
+    fn voice_play(&self, part: i64, from_ms: i64, tick: Box<dyn Fn(i64, bool) + Send>) -> bool {
+        let p: &'static ShellPhone = self.0;
+        let turn = VOICE_TURN.fetch_add(1, std::sync::atomic::Ordering::SeqCst) + 1;
+        std::thread::spawn(move || voice_out(p, part, from_ms, turn, &*tick));
+        true
+    }
+    fn open_bytes(&self, name: &str, mime: &str, bytes: &[u8]) -> bool {
+        let Some(path) = plenty_shell::files::shared_file(self.0, name) else {
+            return false;
+        };
+        std::fs::write(&path, bytes).is_ok()
+            && plenty_shell::files::open_file(self.0, &path, mime).is_ok()
+    }
+    fn voice_stop(&self) {
+        VOICE_TURN.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+    }
     fn join_preview(
         &self,
         link: &plenty_sync::link::JoinLink,
@@ -2377,6 +2404,108 @@ fn talk_sync(p: &ShellPhone) -> Option<std::sync::Arc<TalkSync>> {
 /// The `sync:` hook: Talk's data for Core's round.
 fn sync_app(p: &ShellPhone) -> Option<std::sync::Arc<dyn plenty_sync::round::SyncApp>> {
     talk_sync(p).map(|s| s as std::sync::Arc<dyn plenty_sync::round::SyncApp>)
+}
+
+/// Which play of a voice message is the one wanted: each play and each stop moves it on, and a play still going
+/// stops when it isn't its turn any more (T11).
+static VOICE_TURN: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+
+/// A voice message's sound (T11): 16-bit samples, their rate and channels, decoded by the phone's own decoder.
+fn voice_sound(p: &ShellPhone, part: i64) -> Option<(Vec<i16>, u32, u16)> {
+    let files = p.files()?;
+    let bytes = rows::read(p, &talk_logic::voice::part_uri(part), 16 * 1024 * 1024)
+        .and_then(|t| talk_logic::rows::unbase64(&t))
+        .filter(|b| !b.is_empty())?;
+    let turn = VOICE_TURN.load(std::sync::atomic::Ordering::SeqCst);
+    let tmp = files.join(format!("voice-{part}-{turn}.audio"));
+    std::fs::write(&tmp, &bytes).ok()?;
+    let mut pcm = Vec::new();
+    let mut spec = (8_000, 1);
+    let decoded = plenty_shell::codec::decode(&tmp, |piece, rate, channels| {
+        pcm.extend_from_slice(piece);
+        spec = (rate, channels);
+        // a carrier keeps voice messages to a few minutes: ten is plenty
+        pcm.len() < 10 * 60 * 48_000 * 2
+    });
+    let _ = std::fs::remove_file(&tmp);
+    decoded.ok()?;
+    (!pcm.is_empty()).then_some((pcm, spec.0, spec.1))
+}
+
+/// Plays a voice message through the speaker from `from_ms`, a tenth of a second at a time, while it's still its
+/// turn; `tick` hears where it is (-1: it couldn't play) and, at the end, that it ended.
+fn voice_out(p: &ShellPhone, part: i64, from_ms: i64, turn: u64, tick: &dyn Fn(i64, bool)) {
+    let mine = || VOICE_TURN.load(std::sync::atomic::Ordering::SeqCst) == turn;
+    let Some((pcm, rate, ch)) = voice_sound(p, part) else {
+        tick(-1, false);
+        return;
+    };
+    if !mine() {
+        return;
+    }
+    let Ok(out) = plenty_shell::audio::Output::open(rate, 1) else {
+        tick(-1, false);
+        return;
+    };
+    let out_rate = match out.rate() {
+        0 => rate,
+        r => r,
+    };
+    let sound = talk_logic::voice::for_speaker(&pcm, rate, ch, out_rate, from_ms);
+    let _ = plenty_shell::audio::playing(p, true);
+    if out.start().is_err() {
+        let _ = plenty_shell::audio::playing(p, false);
+        tick(-1, false);
+        return;
+    }
+    let at = |played: i64| from_ms + played * 1000 / i64::from(out_rate.max(1));
+    let step = (out_rate as usize / 10).max(1);
+    let mut stopped = false;
+    let mut stalls = 0;
+    'all: for piece in sound.chunks(step) {
+        let mut off = 0;
+        while off < piece.len() {
+            if !mine() {
+                stopped = true;
+                break 'all;
+            }
+            let rest = piece.get(off..).unwrap_or_default();
+            match out.write(rest, std::time::Duration::from_millis(200)) {
+                // the speaker took nothing for 5 seconds: it's stuck
+                Ok(0) if stalls >= 25 => {
+                    stopped = true;
+                    break 'all;
+                }
+                Ok(0) => stalls += 1,
+                Ok(n) => {
+                    stalls = 0;
+                    off += n;
+                }
+                Err(_) => {
+                    stopped = true;
+                    break 'all;
+                }
+            }
+        }
+        tick(at(out.played()), false);
+    }
+    if stopped {
+        let _ = out.pause();
+        let _ = out.flush();
+    } else {
+        // what's left in the speaker's buffer plays out
+        let total = i64::try_from(sound.len()).unwrap_or(i64::MAX);
+        for _ in 0..30 {
+            if out.played() >= total || !mine() {
+                break;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(100));
+        }
+        if mine() {
+            tick(at(total), true);
+        }
+    }
+    let _ = plenty_shell::audio::playing(p, false);
 }
 
 /// One voicemail message turned into words, here on the phone: decoded by the phone's own decoder (voicemail is

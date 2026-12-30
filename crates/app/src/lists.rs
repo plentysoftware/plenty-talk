@@ -325,7 +325,16 @@ pub(crate) fn refresh(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, which:
     u.k.reread(talk_logic::scheduled::FILE);
     u.k.reread(talk_logic::wordings::FILE);
     let names = |n: &str| u.name_for(n);
+    // a conversation's photos, links and files (T2) draw their grid above the list; no other list has one
+    if which != kind::MEDIA {
+        crate::media::clear(win);
+    }
     let page = match which {
+        kind::MEDIA => {
+            let thread = about.parse::<i64>().unwrap_or(0);
+            let (links, files) = crate::media::gather(win, phone, thread);
+            lists::media(&links, &files, &when(phone))
+        }
         kind::VOICEMAIL => {
             let msgs = phone
                 .query(&lists::voicemail_query())
@@ -690,6 +699,9 @@ pub(crate) fn act(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, what: &str
                 crate::open_person(win, phone, u, i);
             }
         }
+        "media" => open(win, phone, u, kind::MEDIA, arg),
+        "open_link" => crate::media::link_tapped(win, phone, u, arg),
+        "open_part" => crate::media::file_tapped(win, phone, arg),
         "vm_play" => {
             let uri = format!("{}/{arg}", lists::VOICEMAIL_URI);
             match phone.read_bytes(&uri, 32 * 1024 * 1024) {

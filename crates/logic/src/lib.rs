@@ -44,6 +44,7 @@ pub mod family;
 pub mod family_extras;
 pub mod kept;
 pub mod lists;
+pub mod looks;
 pub mod news;
 pub mod pages;
 pub mod people;
@@ -58,6 +59,7 @@ pub mod store_move;
 pub mod sync;
 pub mod takeover;
 pub mod texting;
+pub mod voice;
 pub mod wordings;
 pub mod words;
 

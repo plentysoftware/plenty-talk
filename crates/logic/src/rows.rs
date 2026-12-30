@@ -685,6 +685,8 @@ pub struct MmsPartRow {
     pub content_type: String,
     /// A text part's words.
     pub text: String,
+    /// Its file name, as the sender's phone gave it ("" when none).
+    pub name: String,
 }
 
 /// The query for a conversation's picture messages.
@@ -765,7 +767,7 @@ pub fn mms_from_rows(rows: &[Row]) -> Vec<MmsRow> {
 pub fn mms_parts_query(mms_id: i64) -> Query {
     let m = mms_id.to_string();
     Query::new(plenty_shell::texting::address::MMS_PARTS)
-        .columns(&["_id", "ct", "text"])
+        .columns(&["_id", "ct", "text", "cl"])
         .filter("mid = ?", &[m.as_str()])
         .max(50)
 }
@@ -777,6 +779,7 @@ pub fn mms_parts_from_rows(rows: &[Row]) -> Vec<MmsPartRow> {
             id: n(r, "_id"),
             content_type: s(r, "ct"),
             text: s(r, "text"),
+            name: s(r, "cl"),
         })
         .collect()
 }
