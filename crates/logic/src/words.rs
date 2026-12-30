@@ -824,6 +824,7 @@ const WORDS: &[(&str, &str)] = &[
     // 0.25.1, the texting features check: reactions, Reply to this, stars, Remind me, details, the counter, drafts,
     // the list's order and its chips, group names, several pictures and contact cards
     ("talk_react", "React"),
+    ("talk_any_emoji", "Any emoji"),
     ("talk_react_love", "❤️ Love"),
     ("talk_react_like", "👍 Like"),
     ("talk_react_dislike", "👎 Dislike"),

@@ -915,6 +915,11 @@ impl AppPhone for Android {
     fn copy_text(&self, label: &str, text: &str) {
         let _ = plenty_shell::crash::copy_details(self.0, label, text);
     }
+    fn share_words(&self, title: &str, words: &str) {
+        if plenty_shell::files::share_text(self.0, title, words).is_err() {
+            self.0.log("share: Android couldn't share the words");
+        }
+    }
     fn household_send(
         &self,
         body: serde_json::Value,

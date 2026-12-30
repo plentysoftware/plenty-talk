@@ -573,7 +573,14 @@ mod tests {
         forgotten(&k, &keys);
         assert!(forget_queue(&k, 500, 500).is_empty());
         // one that waited past 30 days is let go
-        let _ = put(&k, kind::CONTACT, "l3", "Sam", json!({"shared": "dev_a.1"}), 300);
+        let _ = put(
+            &k,
+            kind::CONTACT,
+            "l3",
+            "Sam",
+            json!({"shared": "dev_a.1"}),
+            300,
+        );
         let ids: Vec<String> = entries(&k, 400).into_iter().map(|e| e.id).collect();
         let _ = forget_all(&k, &ids, &mut |_| {});
         assert_eq!(forget_queue(&k, 400, 500).len(), 1);

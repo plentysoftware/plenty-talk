@@ -499,6 +499,8 @@ pub trait AppPhone {
     }
     /// Puts words on the clipboard (About's version numbers).
     fn copy_text(&self, _label: &str, _text: &str) {}
+    /// Hands words to another app through Android's share sheet (X11's chips: To Do, Notes, Calendar).
+    fn share_words(&self, _title: &str, _words: &str) {}
     /// TALK-03 (0.25.4): a ring, a question or an answer sent through Plenty Connect
     /// (`POST /api/v1/household-messages`); `then` gets the server's answer on another thread.
     fn household_send(
@@ -967,6 +969,10 @@ pub const CONTACTS_LATE_PLACE: &str = "test:contacts_late";
 thread_local! {
     /// The scheduled texts the open conversation shows, in order (their bubbles' keys are places in this).
     static SCHEDULED_SHOWN: std::cell::RefCell<Vec<i64>> = const { std::cell::RefCell::new(Vec::new()) };
+    /// The text the suggestion chips were found in (X11).
+    static CHIPS_TEXT: std::cell::RefCell<String> = const { std::cell::RefCell::new(String::new()) };
+    /// The text React is for (T30).
+    pub(crate) static REACT_TEXT: std::cell::RefCell<String> = const { std::cell::RefCell::new(String::new()) };
 }
 
 static CONTACTS_LATE: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
@@ -2908,6 +2914,38 @@ pub(crate) fn draft_sent(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, c: 
 /// A text or picture message on screen: when, mine, words, picture, id (picture messages' ids negative).
 type ShownText = (i64, bool, String, Option<slint::Image>, i64);
 
+/// A suggestion chip under a text (X11, Plenty Core 0.35.1's `suggest`): Copy puts the code on the clipboard, Open in
+/// Maps hands the address to a maps app (Plenty Maps first), and Add to Calendar, Add to To Do and Save to Notes hand
+/// the words to the app chosen in Android's share sheet. Nothing is saved anywhere until that app saves it.
+fn chip_chosen(win: &TalkWindow, phone: &dyn AppPhone, _u: &mut Ui, id: &str, said: &str) {
+    use plenty_ui::suggest::Kind;
+    let found = plenty_ui::suggest::find(said);
+    let words_of = |k: Kind| {
+        found
+            .iter()
+            .find(|f| f.kind == k)
+            .map(|f| f.words.clone())
+            .unwrap_or_else(|| said.to_string())
+    };
+    match id {
+        "copy" => {
+            phone.copy_text(&w("talk_message"), &words_of(Kind::Code));
+            win.set_undo_label(SharedString::new());
+            win.set_message(w("talk_copied").into());
+        }
+        "maps" => {
+            let q: String = words_of(Kind::Place)
+                .chars()
+                .map(|ch| if ch == ' ' { '+' } else { ch })
+                .filter(|ch| !matches!(ch, '&' | '#' | '?'))
+                .collect();
+            phone.hand_to(&["org.plentysoftware.maps"], &format!("geo:0,0?q={q}"));
+        }
+        "todo" => phone.share_words(&w("talk_share"), &words_of(Kind::Task)),
+        _ => phone.share_words(&w("talk_share"), said),
+    }
+}
+
 fn open_conversation(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, c: Conversation) {
     // another conversation: its own search starts closed
     let same = u
@@ -3161,6 +3199,29 @@ fn open_conversation(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, c: Conv
         win.set_conv_to_end(win.get_conv_to_end().wrapping_add(1));
     }
     u.conv_newest = newest;
+    // X11 (0.25.5): what the newest text that came in can go into, under it; found on this phone only
+    let newest_in = bubbles
+        .iter()
+        .rposition(|b| !b.mine && !b.notice && !b.scheduled && !b.text.is_empty());
+    let said = newest_in
+        .and_then(|i| bubbles.get(i))
+        .map(|b| b.text.to_string())
+        .unwrap_or_default();
+    let found_in = plenty_ui::suggest::find(&said);
+    let chips: Vec<SuggestionChip> = plenty_ui::suggest::chips(&found_in)
+        .into_iter()
+        .map(|c| SuggestionChip {
+            id: c.id.into(),
+            label: c.label.into(),
+        })
+        .collect();
+    let at = match (newest_in, chips.is_empty()) {
+        (Some(i), false) => i32::try_from(i).unwrap_or(-1),
+        _ => -1,
+    };
+    CHIPS_TEXT.with(|t| *t.borrow_mut() = said);
+    win.set_chips_at(at);
+    win.set_conv_chips(model(chips));
     win.set_bubbles(model(bubbles));
     // 0.20.4's five until the person changes the list; none when quick replies are off (DA-04)
     let replies = if u.k.on(talk::settings::QUICK_REPLIES_ON) {
@@ -5037,9 +5098,28 @@ pub fn run(win: &TalkWindow, phone: Rc<dyn AppPhone>, opened: Option<String>) {
         (TalkWindow::set_w_more_replies, "talk_more"),
         (TalkWindow::set_w_not_a_scam, "talk_not_a_scam"),
         (TalkWindow::set_w_clear_search, "plenty_clear_search"),
+        (TalkWindow::set_w_react, "talk_react"),
+        (TalkWindow::set_w_any_emoji, "talk_any_emoji"),
+        (TalkWindow::set_w_pinch_percent, "plenty_core_text_size"),
+        (TalkWindow::set_w_archive, "talk_archive"),
+        (TalkWindow::set_w_delete, "talk_delete"),
     ] {
         set(win, w(key).into());
     }
+    // T30: the strip's six, each spoken by its name, and the any-emoji sheet's groups (Plenty Core 0.35.1)
+    let spoken: Vec<SharedString> = plenty_ui::emoji::QUICK
+        .iter()
+        .map(|e| plenty_ui::emoji::name(e).into())
+        .collect();
+    win.set_react_spoken(model(spoken));
+    let groups: Vec<EmojiGroup> = plenty_ui::emoji::Group::ALL
+        .iter()
+        .map(|g| EmojiGroup {
+            glyph: g.glyph().into(),
+            name: g.title().into(),
+        })
+        .collect();
+    win.set_emoji_groups(model(groups));
     win.set_w_voicemail(if f.calls() {
         w("talk_voicemail").into()
     } else {
@@ -5443,6 +5523,22 @@ fn wire(win: &TalkWindow, phone: Rc<dyn AppPhone>, u: Shared) {
             open_conversation(&w, p, &mut s, c);
         }
     }));
+    // T5: a conversation swiped right is archived; Delete, revealed by a swipe left, asks first
+    win.on_conversation_swiped(move |i: i32, archive: bool| {
+        // run after the swipe's own handler has finished (the list is drawn again)
+        let _ = slint::invoke_from_event_loop(move || {
+            more::with_app(|w, p, s| {
+                let t = conv_indexes(s, w)
+                    .get(i as usize)
+                    .and_then(|at| s.convs.get(*at))
+                    .map(|c| c.thread);
+                if let Some(t) = t {
+                    let verb = if archive { "archive" } else { "delete_conv" };
+                    lists::act(w, p, s, &format!("{verb}:{t}"));
+                }
+            });
+        });
+    });
     // a hold on a row: the same choices as its page, in Plenty Core's hold menu
     // a hold on a tab's row starts choosing several (0.24.6, Fossify's way); the row's own menu is on the bar
     win.on_call_held(with1!(|w, p, s, i: i32| {
@@ -5710,6 +5806,44 @@ fn wire(win: &TalkWindow, phone: Rc<dyn AppPhone>, u: Shared) {
     win.on_replies_more_pressed(with!(|w, p, s| {
         let _ = (p, &s);
         menus::all_replies(&w);
+    }));
+    // X11: a suggestion chip under the newest text that came in
+    win.on_chip_chosen(with1!(|w, p, s, id: SharedString| {
+        let said = CHIPS_TEXT.with(|t| t.borrow().clone());
+        chip_chosen(&w, p, &mut s, &id, &said);
+    }));
+    // T27: the pinch let go: the app's Text size, as Make it yours sets it
+    win.on_pinch_chosen(with1!(|w, p, s, size: f32| {
+        let v = plenty_ui::settings::Value::Int(plenty_ui::pinch::font_size_for(size));
+        if talk_logic::pages::set_shared(&mut s.k, "font_size", &v) {
+            save(p, &mut s);
+            apply_look(&w, &s);
+        }
+    }));
+    // T30: a reaction from the strip or the sheet goes into the box, as React's words did, so it's seen before it goes
+    win.on_react_picked(with1!(|w, p, s, e: SharedString| {
+        let text = REACT_TEXT.with(|t| t.borrow().clone());
+        talk_logic::texting::used_emoji(&mut s.k, &e);
+        save(p, &mut s);
+        w.set_draft(talk_logic::texting::reaction_for(&e, &text).into());
+        w.set_undo_label(SharedString::new());
+        w.set_message(talk_logic::w("talk_react_note").into());
+    }));
+    win.on_emoji_changed(with!(|w, p, s| {
+        let _ = &p;
+        let group = usize::try_from(w.get_emoji_group()).unwrap_or(0);
+        let typed = w.get_emoji_search().to_string();
+        let recent = talk_logic::texting::recent_emoji(&s.k);
+        let (title, shown) = plenty_ui::emoji::for_sheet(group, &typed, &recent);
+        w.set_emoji_title(title.into());
+        let items: Vec<EmojiItem> = shown
+            .into_iter()
+            .map(|(glyph, name)| EmojiItem {
+                glyph: glyph.into(),
+                name: name.into(),
+            })
+            .collect();
+        w.set_emoji_items(model(items));
     }));
     win.on_quick_reply(with1!(|w, p, s, i: i32| {
         let _ = (p, &s);

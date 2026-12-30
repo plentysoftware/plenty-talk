@@ -1271,20 +1271,11 @@ pub(crate) fn message_actions(win: &TalkWindow, u: &mut Ui, key: i32, text: Stri
     );
 }
 
-/// React: Love, Like, Dislike, Laugh, Emphasise or Question, sent as the words iPhones and Google Messages show as a
-/// reaction (0.25.1); it goes into the box, so it's seen before it's sent.
+/// React (T30, Plenty Core 0.35.1): the six quick reactions and + for any emoji, sent as the words iPhones and Google
+/// Messages show as a reaction (`texting::reaction_for`); it goes into the box, so it's seen before it's sent.
 fn react(win: &TalkWindow, text: String) {
-    let options: Vec<String> = talk_logic::texting::REACTIONS
-        .iter()
-        .map(|(word, _)| tw(word))
-        .collect();
-    crate::shared_rows::choose(win, &tw("talk_react"), options, move |w, _p, _s, i| {
-        if let Some((_, verb)) = talk_logic::texting::REACTIONS.get(i) {
-            w.set_draft(talk_logic::texting::reaction_text(verb, &text).into());
-            w.set_undo_label(SharedString::new());
-            w.set_message(tw("talk_react_note").into());
-        }
-    });
+    crate::REACT_TEXT.with(|t| *t.borrow_mut() = text);
+    win.set_react_open(true);
 }
 
 /// A text in the open conversation by its id (none for a picture message, whose id is below 0).

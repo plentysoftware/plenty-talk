@@ -9,8 +9,10 @@ import { WhatsNewRow, WhatsNewScreen, ClashLine, ClashSide, ClashCompare } from 
 import { PlentyJoin, HelpScreen, HelpItem, FeedbackScreen, PlentyAskHost, PlentyQrHost, PlentyLockHost, ContactActions, DayPill, HistoryList, HistoryDay, HistoryItem } from "@plenty/plenty.slint";
 import { BarKind, TopAction, SelectBar, MenuItem, GroupedItem, MenuPlace, PlentyMenuHost, PlentyBackdrop, PlentyChooseHost, PlentyChooseKind, PlentyChooseRow } from "@plenty/plenty.slint";
 import { Person, PinnedPeople, PinnedPerson, PeopleRow, RoundCallButton, CallGrid, CallKey, CallCard, CallScreen, CallBar, DialPad, DialMatch, HeaderCard, HeaderShortcut } from "@plenty/people.slint";
+import { SwipeRow, ReactionStrip, EmojiItem, EmojiGroup, EmojiSheet, PinchTextSize, SuggestionChip, SuggestionChips } from "@plenty/plenty.slint";
 import { ListView, ScrollView } from "std-widgets.slint";
 export { WhatsNewRow, ClashLine, ClashSide }
+export { EmojiItem, EmojiGroup, SuggestionChip }
 export { TopAction, BarKind, MenuItem, GroupedItem, MenuPlace, PlentyMenuHost, PlentyBackdrop, PlentyChooseHost, PlentyChooseKind, PlentyChooseRow, BinItem, PlentyTheme, PlentyJoin, PlentyAskHost, PlentyQrHost, PlentyLockHost, HelpItem, SettingsSectionData, SettingsRowData, Point, Tab, NeedRow, PinnedPerson, CallKey, HeaderShortcut, DialMatch, HistoryDay, HistoryItem }
 
 // A line in Calls: who, how many, the direction and time, the call note, the scam label.
@@ -207,6 +209,31 @@ export component TalkWindow inherits PlentyWindow {
     in property <string> conv-title;
     in property <string> conv-line;
     in property <[Bubble]> bubbles;
+    // X11 (0.25.5, Plenty Core 0.35.1's chips): what the newest text that came in can go into (Add to Calendar, Open in
+    // Maps, Add to To Do, Copy, Save to Notes), found on the phone only, under that bubble (`chips-at`, -1 for none)
+    in property <[SuggestionChip]> conv-chips;
+    in property <int> chips-at: -1;
+    callback chip-chosen(string);
+    // T27: two fingers over the conversation set the app's Text size (Make it yours' too), snapped to its sizes
+    in property <string> w-pinch-percent;
+    callback pinch-chosen(float);
+    // T30: React shows the six quick reactions and + for any emoji (Core's strip and sheet)
+    in-out property <bool> react-open;
+    in property <string> w-react;
+    in property <string> w-any-emoji;
+    in property <[string]> react-spoken;
+    callback react-picked(string);
+    in-out property <bool> emoji-open;
+    in property <[EmojiGroup]> emoji-groups;
+    in property <string> emoji-title;
+    in property <[EmojiItem]> emoji-items;
+    in-out property <int> emoji-group;
+    in-out property <string> emoji-search;
+    callback emoji-changed();
+    // T5: a conversation row swiped (true: archive; false: Delete tapped, asked first)
+    in property <string> w-archive;
+    in property <string> w-delete;
+    callback conversation-swiped(int, bool);
     // bumped by Rust when a conversation opens or its newest message changes: the list goes to its end (0.25.1)
     in property <int> conv-to-end;
     // the passes left: a long conversation's height is only known once its last rows are drawn, so the list is sent to
@@ -775,6 +802,16 @@ export component TalkWindow inherits PlentyWindow {
                             pinned-tapped(k) => { root.pinned-tapped(k); } pinned-held(k) => { root.pinned-held(k); }
                             pin-add => { root.pin-add(); } need-acted(k) => { root.need-acted(k); } open-archive => { root.open-archive(); }
                         }
+                        // T5 (0.25.5, Plenty Core 0.35.1's SwipeRow): swiped right it's archived; swiped left it shows
+                        // Delete, which asks first. Both are in the hold bar too, and No swiping turns this off
+                        SwipeRow {
+                          right-label: root.selecting ? "" : root.w-archive;
+                          right-icon: @image-url("../../../plenty-core/crates/plenty-ui/ui/icons/archive.svg");
+                          left-label: root.selecting ? "" : root.w-delete;
+                          left-icon: @image-url("../../../plenty-core/crates/plenty-ui/ui/icons/bin.svg");
+                          row-background: PlentyTheme.page;
+                          right-done => { root.conversation-swiped(i, true); }
+                          left-tapped => { self.revealed = false; root.conversation-swiped(i, false); }
                         PeopleRow {
                             initial: m.initial; colour: m.colour; ink: m.ink;
                             title: m.title; strong: m.unread;
@@ -787,6 +824,7 @@ export component TalkWindow inherits PlentyWindow {
                             has-hold: true;
                             held => { root.conversation-held(i); }
                             selected: m.selected; selected-word: root.w-selected;
+                        }
                         }
                         // room under the last row for the round + (Plenty Core 0.35.0)
                         if i == root.conversations.length - 1: Rectangle { height: PlentyTheme.room-under-action; }
@@ -931,8 +969,13 @@ export component TalkWindow inherits PlentyWindow {
                 acted => { root.conv-not-scam(); }
             }
         }
-        ListView {
-            vertical-stretch: 1;
+        conv-pinch := PinchTextSize {
+          vertical-stretch: 1;
+          percent-words: root.w-pinch-percent + " " + round(self.shown * 100) + "%";
+          chosen(size) => { root.pinch-chosen(size); }
+          ListView {
+            width: parent.width;
+            height: parent.height;
             // opened at the newest message, and kept there as one comes or is sent
             property <int> end-tick: root.conv-end-tick;
             changed end-tick => { self.content-y = min(0px, self.visible-height - self.content-height); }
@@ -995,7 +1038,7 @@ export component TalkWindow inherits PlentyWindow {
                             // Reply to this's quote, above the words (0.25.1)
                             if b.quote != "": Text { text: "“" + b.quote + "”"; color: #FFFFFFB0; wrap: word-wrap; font-size: 0.857rem; }
                             // a few emoji alone show big, as other apps show them
-                            if b.text != "": Text { text: b.text; color: #FFFFFF; wrap: word-wrap; font-size: b.big ? 2.5rem : 1rem; }
+                            if b.text != "": Text { text: b.text; color: #FFFFFF; wrap: word-wrap; font-size: (b.big ? 2.5rem : 1rem) * conv-pinch.shown / max(0.5, PlentyTheme.text-size); }
                             Text { text: b.time + (b.reactions != "" ? "  " + b.reactions : ""); color: #FFFFFFB0; font-size: 0.714rem; horizontal-alignment: end; }
                         }
                     }
@@ -1026,7 +1069,13 @@ export component TalkWindow inherits PlentyWindow {
                         TouchArea { clicked => { root.status-tapped(i); } }
                     }
                 }
+                if i == root.chips-at && root.conv-chips.length > 0: SuggestionChips {
+                    chips: root.conv-chips;
+                    mine: b.mine;
+                    chosen(id) => { root.chip-chosen(id); }
+                }
             }
+          }
         }
         // quick replies (TD-05): Core's chips, each as wide as its words, in at most two rows inside the margins, the
         // rest under More (0.24.8); gone once something's typed. Each row is a strip that scrolls sideways, as the top
@@ -1582,6 +1631,43 @@ export component TalkWindow inherits PlentyWindow {
         TextBox { label: root.pw-label; input-type: InputType.password; text <=> root.pw-text; problem: root.pw-problem; }
         main => { root.pw-done(root.pw-text); }
         cancel => { root.pw-text = ""; root.dialog = 0; root.pw-cancelled(); }
+    }
+
+    // T30: React's strip (the six quick reactions, + for any emoji), then the any-emoji sheet over everything
+    if root.react-open: Dialog {
+        title: root.w-react;
+        main-label: "";
+        cancel-label: root.w-cancel;
+        tap-outside: true;
+        HorizontalLayout {
+            alignment: center;
+            ReactionStrip {
+                spoken: root.react-spoken;
+                more-label: root.w-any-emoji;
+                picked(e) => { root.react-open = false; root.react-picked(e); }
+                more() => {
+                    root.react-open = false;
+                    root.emoji-group = 0;
+                    root.emoji-search = "";
+                    root.emoji-changed();
+                    root.emoji-open = true;
+                }
+            }
+        }
+        cancel => { root.react-open = false; }
+    }
+    if root.emoji-open: EmojiSheet {
+        width: root.width;
+        height: root.height;
+        groups: root.emoji-groups;
+        title-shown: root.emoji-title;
+        items: root.emoji-items;
+        group <=> root.emoji-group;
+        search <=> root.emoji-search;
+        group-chosen(g) => { root.emoji-changed(); }
+        searched(t) => { root.emoji-changed(); }
+        picked(e) => { root.emoji-open = false; root.react-picked(e); }
+        closed => { root.emoji-open = false; }
     }
 
     if root.ask-open: Dialog {

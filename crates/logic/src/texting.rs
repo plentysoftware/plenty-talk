@@ -59,6 +59,44 @@ pub fn reaction_text(verb: &str, body: &str) -> String {
     format!("{verb} “{}”", quoted(body))
 }
 
+/// The text a reaction chosen as an emoji sends (T30, Plenty Core 0.35.1's strip and sheet): the tapback verbs for
+/// ❤️ 👍 👎 😂 ‼️ ❓ (iPhones fold those), else Google Messages' `Reacted 🎉 to “…”`. Both fold into a reaction on
+/// those phones and in Talk; any other phone sees the words.
+pub fn reaction_for(emoji: &str, body: &str) -> String {
+    let verb = match emoji.trim_end_matches('\u{fe0f}') {
+        "❤" => Some("Loved"),
+        "👍" => Some("Liked"),
+        "👎" => Some("Disliked"),
+        "😂" => Some("Laughed at"),
+        "‼" => Some("Emphasized"),
+        "❓" => Some("Questioned"),
+        _ => None,
+    };
+    match verb {
+        Some(v) => reaction_text(v, body),
+        None => format!("Reacted {emoji} to “{}”", quoted(body)),
+    }
+}
+
+const EMOJI_FILE: &str = "talk_texting";
+const EMOJI_RECENT: &str = "emoji_recent";
+
+/// The any-emoji sheet's Used lately (kept on this phone).
+pub fn recent_emoji(k: &Kept) -> plenty_ui::emoji::Recent {
+    let line = k
+        .get(EMOJI_FILE, EMOJI_RECENT)
+        .and_then(|v| v.as_str().map(str::to_string))
+        .unwrap_or_default();
+    plenty_ui::emoji::Recent::from_line(&line)
+}
+
+/// An emoji was used for a reaction: it goes first in Used lately.
+pub fn used_emoji(k: &mut Kept, emoji: &str) {
+    let mut r = recent_emoji(k);
+    r.used(emoji);
+    let _ = k.set(EMOJI_FILE, EMOJI_RECENT, json!(r.to_line()));
+}
+
 /// The first line Reply to this puts in the box: `↪ “See you at 6”` and a new line.
 pub fn quote_line(body: &str) -> String {
     format!("{QUOTE_MARK}“{}”\n", quoted(body))
@@ -514,6 +552,23 @@ pub fn day_range(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn an_emoji_reaction_sends_the_words_phones_fold_and_is_kept_as_used_lately() {
+        assert_eq!(reaction_for("❤️", "See you at 6"), "Loved “See you at 6”");
+        assert_eq!(reaction_for("👍", "See you at 6"), "Liked “See you at 6”");
+        let any = reaction_for("🎉", "We got the house!");
+        assert_eq!(any, "Reacted 🎉 to “We got the house!”");
+        let r = talk::texts::reaction(&any).unwrap();
+        assert_eq!(r.emoji.as_deref(), Some("🎉"));
+        let dir = tempfile::tempdir().unwrap();
+        let mut k = Kept::load(dir.path());
+        assert!(recent_emoji(&k).glyphs().is_empty());
+        used_emoji(&mut k, "🎉");
+        used_emoji(&mut k, "👍");
+        used_emoji(&mut k, "🎉");
+        assert_eq!(recent_emoji(&k).glyphs(), vec!["🎉", "👍"]);
+    }
 
     #[test]
     fn reactions_are_the_words_iphones_and_google_fold() {
