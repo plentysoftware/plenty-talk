@@ -171,6 +171,7 @@ None.
   - Language, English: opened a dialog
 - `012.png` sideways: Settings › Language and region › Region, As the phone: Australia (over the page)
   - Region, As the phone: Australia: opened a dialog
+  - (Plenty Software did nothing: the list scrolled up, and it's tapped again)
   - Plenty Software: opened another app or Android's own screen
   - Back from Permissions: Permissions › Settings › Choose a conversation to read it here., then out of the app
 - adb's own failures, tried again: 0
@@ -314,8 +315,8 @@ None.
   - Names under the tabs, Always: opened a dialog
 - `042.png` sideways: Settings › About
   - About: opened About
-- `043.png` sideways: Settings › About › App version, 0.25.3 (over the page)
-  - App version, 0.25.3: changed the page
+- `043.png` sideways: Settings › About › App version, 0.25.4 (over the page)
+  - App version, 0.25.4: changed the page
 - `044.png` sideways: Settings › About › Core version, 0.35.0 (over the page)
   - Core version, 0.35.0: changed the page
   - Made by, Plenty Software: opened another app or Android's own screen
