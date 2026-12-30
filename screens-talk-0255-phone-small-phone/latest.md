@@ -1,10 +1,10 @@
 # screens-talk-0255-phone-small-phone: failure
 
-- commit: 8744f9254399a274b62508c9b2719491a442e8b9
+- commit: 833139c58336331295ec5e37c50ba313fd51afa6
 - ref: talk-0255
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/52813035107
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/52850364372
 - pictures: in the run's downloads (14 days)
-- time: 2026-12-30T19:13:41Z
+- time: 2026-12-30T22:28:10Z
 
 ## Errors
 ```
@@ -111,7 +111,7 @@ There are no .so files available to package in the APK for arm64-v8a.
 > Task :shell:syncDebugLibJars
 > Task :shell:bundleDebugAar
 > Task :shell:assembleDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798655712517.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798669007120.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/plenty-talk/plenty-talk/android/build/reports/problems/problems-report.html
 
@@ -121,14 +121,14 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 44s
+BUILD SUCCESSFUL in 31s
 172 actionable tasks: 172 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
 screenshots allowed (shared_prefs/Prefs.xml)
-walk: small-phone: Settings › Other ways to sync
-walk: small-phone: Settings › Other ways to sync › Sync with another device, Off
-walk: small-phone: Settings › Other ways to sync › Sync with another device, Off › Pair a device
-walk: small-phone: Settings › Other ways to sync › Sync through a folder, Off
-walk: small-phone: Settings › Other ways to sync › Sync through a folder, Off › Choose folder, None
-walk: small-phone: Settings › Other ways to sync › Sync through a folder, Off › Lock the sync files, With the backup password
+walk: small-phone: Settings › Backups
+walk: small-phone: Settings › Backups › Backup folder, Not chosen
+walk: small-phone: Settings › Backups › How often, Off
+walk: small-phone: Settings › Backups › Keep, The newest 7
+walk: small-phone: Settings › Backups › Password for backups
+walk: small-phone: Settings › Backups › Back up now, Never
 ```
