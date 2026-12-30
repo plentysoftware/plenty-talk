@@ -117,24 +117,30 @@ None.
   - Simple mode. Off by default. Bigger and calmer; nothing important goes: switched, then back
 - `057.png` small-phone+large-text: Settings › Accessibility › Simple mode (switched)
   - Simple mode: switched, then back
+- `058.png` small-phone+large-text: Settings › Accessibility › While Simple mode is on, these are reached from Settings instead of the main screens: Scheduled texts, Name this group. Nothing is taken away (over the page)
+  - While Simple mode is on, these are reached from Settings instead of the main screens: Scheduled texts, Name this group. Nothing is taken away: changed the page
+- `059.png` small-phone+large-text: Settings › Accessibility › Lock Simple mode. Needs your PIN to turn off (switched)
+  - Lock Simple mode. Needs your PIN to turn off: switched, then back
   - Phone's accessibility settings: opened another app or Android's own screen
-- `058.png` small-phone+large-text: Settings › Format
+- `060.png` small-phone+large-text: Settings › Accessibility › Lock Simple mode (switched)
+  - Lock Simple mode: switched, then back
+- `061.png` small-phone+large-text: Settings › Format
   - Format: opened Format
-- `059.png` small-phone+large-text: Settings › Format › Date format, Use device default (30/12/2026) (a list of 9)
-  - Date format, Use device default (30/12/2026): opened a list of 9 choices
-- `060.png` small-phone+large-text: Settings › Format › Time format, Use device default (12-hour) (over the page)
+- `062.png` small-phone+large-text: Settings › Format › Date format, Use device default (30/12/2026) (over the page)
+  - Date format, Use device default (30/12/2026): opened a dialog
+- `063.png` small-phone+large-text: Settings › Format › Time format, Use device default (12-hour) (over the page)
   - Time format, Use device default (12-hour): opened a dialog
-- `061.png` small-phone+large-text: Settings › Privacy and security
+- `064.png` small-phone+large-text: Settings › Privacy and security
   - Privacy and security: opened Privacy and security
-- `062.png` small-phone+large-text: Settings › Privacy and security › App lock, Off (a list of 16)
+- `065.png` small-phone+large-text: Settings › Privacy and security › App lock, Off (a list of 16)
   - App lock, Off: opened a list of 16 choices
-- `063.png` small-phone+large-text: Settings › Privacy and security › Hide from screenshots (switched)
+- `066.png` small-phone+large-text: Settings › Privacy and security › Hide from screenshots (switched)
   - Hide from screenshots: switched, then back
-- `064.png` small-phone+large-text: Settings › Privacy and security › Lock the data on this phone. Off: this phone isn't joined (switched)
+- `067.png` small-phone+large-text: Settings › Privacy and security › Lock the data on this phone. Off: this phone isn't joined (switched)
   - Lock the data on this phone. Off: this phone isn't joined: switched, then back
-- `065.png` small-phone+large-text: Settings › Privacy and security › Lock the data on this phone. On (over the page)
+- `068.png` small-phone+large-text: Settings › Privacy and security › Lock the data on this phone. On (over the page)
   - Lock the data on this phone. On: opened a dialog
-- `066.png` small-phone+large-text: Settings › Privacy and security › Lock the data on this phone (over the page)
+- `069.png` small-phone+large-text: Settings › Privacy and security › Lock the data on this phone (over the page)
   - Lock the data on this phone: opened a dialog
   - Back from Sync with another device: Sync with another device › Other ways to sync › Settings › Messages, then out of the app
 - adb's own failures, tried again: 0
@@ -308,8 +314,8 @@ None.
   - Names under the tabs, Always: opened a dialog
 - `042.png` small-phone+large-text: Settings › About
   - About: opened About
-- `043.png` small-phone+large-text: Settings › About › App version, 0.25.3 (over the page)
-  - App version, 0.25.3: changed the page
+- `043.png` small-phone+large-text: Settings › About › App version, 0.25.4 (over the page)
+  - App version, 0.25.4: changed the page
 - `044.png` small-phone+large-text: Settings › About › Core version, 0.35.0 (over the page)
   - Core version, 0.35.0: changed the page
   - Made by, Plenty Software: opened another app or Android's own screen
@@ -415,8 +421,8 @@ Every page walked (35): rows seen, walked, left on purpose:
 - small-phone+large-text: Settings › Texts › Archived conversations: 1 seen, 0 walked, 1 left
 - small-phone+large-text: Settings › Texts › Scheduled texts: 1 seen, 0 walked, 1 left
 - small-phone+large-text: Settings › Texts › Group names: 1 seen, 0 walked, 1 left
-- small-phone+large-text: Settings › Accessibility: 18 seen, 17 walked, 1 left
-- small-phone+large-text: Settings › Format: 12 seen, 2 walked, 10 left
+- small-phone+large-text: Settings › Accessibility: 21 seen, 20 walked, 1 left
+- small-phone+large-text: Settings › Format: 3 seen, 2 walked, 1 left
 - small-phone+large-text: Settings › Privacy and security: 22 seen, 5 walked, 17 left
 - small-phone+large-text: Settings › Permissions: 5 seen, 4 walked, 1 left
 - small-phone+large-text: Settings › Language and region: 12 seen, 2 walked, 10 left
