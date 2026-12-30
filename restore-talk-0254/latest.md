@@ -1,10 +1,10 @@
 # restore-talk-0254: success
 
-- commit: 375fa41462a84db20a8250d6de24054393d458d9
+- commit: 53e0a2178f3ab28a29bc62fd3522c8d855621ec9
 - ref: talk-0254
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/52634847130
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/52641468346
 - pictures: in the run's downloads (14 days)
-- time: 2026-12-29T23:26:11Z
+- time: 2026-12-30T00:08:39Z
 
 ## Errors
 ```
@@ -101,7 +101,7 @@ There are no .so files available to package in the APK for arm64-v8a.
 > Task :shell:syncDebugLibJars
 > Task :shell:bundleDebugAar
 > Task :shell:assembleDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798586499476.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798589064826.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/plenty-talk/plenty-talk/android/build/reports/problems/problems-report.html
 
@@ -111,7 +111,7 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 38s
+BUILD SUCCESSFUL in 34s
 172 actionable tasks: 172 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
 screenshots allowed (shared_prefs/Prefs.xml)
