@@ -68,6 +68,9 @@ pub(crate) fn run(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, what: &str
         "contact_history" => {
             crate::lists::open(win, phone, u, talk_logic::contact_history::KIND, arg);
         }
+        // Ring their phone and Ask if they're OK (TALK-03)
+        "hm_ring" => crate::household::start(win, phone, u, talk_logic::ring::Kind::Ring, arg),
+        "hm_ask" => crate::household::start(win, phone, u, talk_logic::ring::Kind::OkAsk, arg),
         "delete_contact" => {
             if let Some(i) = u.person {
                 crate::more::delete_contact(win, phone, u, i);
@@ -590,6 +593,9 @@ pub(crate) fn person(win: &TalkWindow, u: &Ui) {
             false,
         ));
     }
+    // a household person (TALK-03): Ring their phone, once they've let you, and Ask if they're OK
+    let whole = c.contact.display(false);
+    rows.extend(crate::household::menu_rows(u, &whole, &c.contact.given));
     // its earlier versions (0.25.4)
     rows.push(MenuChoice::new(
         &w("plenty_core_history_title"),

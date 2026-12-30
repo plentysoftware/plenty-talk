@@ -55,6 +55,7 @@ plenty_ui::share_menu_glue!(TalkWindow);
 mod backups;
 mod bulk;
 mod frame;
+mod household;
 mod lists;
 mod menus;
 mod more;
@@ -77,6 +78,8 @@ pub type JoinAnswer = Box<dyn FnOnce(Result<(String, Option<String>), String>) +
 
 /// Work for a thread of its own (0.24.8: thousands deleted at once): it's handed the phone and a store of its own.
 pub type Job = Box<dyn FnOnce(&dyn AppPhone, &talk_logic::kept::Kept) + Send>;
+/// Plenty Connect's answer to a household message sent (TALK-03): its JSON, or the refusal's code and words.
+pub type HouseholdAnswer = Result<serde_json::Value, (String, String)>;
 
 /// A way to the phone from another thread (Plenty Core's `run_bulk`): runs what it's given there, with the phone and a
 /// store of its own.
@@ -496,6 +499,28 @@ pub trait AppPhone {
     }
     /// Puts words on the clipboard (About's version numbers).
     fn copy_text(&self, _label: &str, _text: &str) {}
+    /// TALK-03 (0.25.4): a ring, a question or an answer sent through Plenty Connect
+    /// (`POST /api/v1/household-messages`); `then` gets the server's answer on another thread.
+    fn household_send(
+        &self,
+        _body: serde_json::Value,
+        then: Box<dyn FnOnce(HouseholdAnswer) + Send>,
+    ) {
+        then(Err((String::new(), String::new())));
+    }
+    /// TALK-03: this phone's choices sent to Plenty Connect when they changed, then the household and anything
+    /// waiting fetched and taken in; `then` once done, on another thread.
+    fn household_refresh(&self, then: Box<dyn FnOnce() + Send>) {
+        then();
+    }
+    /// TALK-03: Plenty Connect's live channel held open while the app is in front, so a ring or a question comes at
+    /// once (otherwise at the next sync or push).
+    fn household_listen(&self) {}
+    /// TALK-03: whether I'm OK can be answered now: the app in front and the phone unlocked (the app isn't showing
+    /// over the lock screen).
+    fn unlocked_in_front(&self) -> bool {
+        false
+    }
 }
 
 // App lock's screen (Plenty Core's, as Bookmarks): `open_lock` and `wire_lock`
@@ -3789,6 +3814,8 @@ fn refresh_call_state(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui) {
 }
 
 fn show_settings(win: &TalkWindow, u: &mut Ui) {
+    // Ring a phone and I'm OK (TALK-03): what the background took in since
+    u.k.reread(talk_logic::ring::FILE);
     let page = match u.settings_stack.last() {
         Some(id) => talk_logic::pages::page(u.f, &u.k, id)
             .or_else(|| u.phone.shared_page(id))
@@ -3808,6 +3835,13 @@ fn show_settings(win: &TalkWindow, u: &mut Ui) {
                     let offset = u.phone.offset(now) / 60_000;
                     talk_logic::pages::change_history(&u.k, now, offset)
                 })
+            })
+            .or_else(|| {
+                (id == talk_logic::ring::PAGE && household::shown(u)).then(|| {
+                    let phone = u.phone.as_ref();
+                    let when = |at: i64| lists::when_words(phone, at);
+                    talk_logic::ring::page(&u.k, phone.now(), &when)
+                })
             }),
         None => Some(talk_logic::pages::main(u.f)),
     };
@@ -3819,6 +3853,7 @@ fn show_settings(win: &TalkWindow, u: &mut Ui) {
     talk_logic::pages::add_data_lock(&mut p, u.f, &u.k, u.phone.joined());
     talk_logic::pages::shorten_simple_moves(&mut p, u.f);
     talk_logic::pages::add_change_history(&mut p);
+    talk_logic::ring::add_to_main(&mut p, household::shown(u), &u.k);
     // calls over the lock screen, when Android has it off (Plenty Core 0.34.5)
     let p = if p.id == plenty_ui::settings::ids::NOTIFICATIONS {
         talk_logic::pages::with_full_screen_row(p, u.f, u.phone.full_screen_allowed())
@@ -3902,9 +3937,16 @@ fn settings_search(win: &TalkWindow, u: &mut Ui, query: &str) {
     let now = u.phone.now();
     let offset = u.phone.offset(now) / 60_000;
     pages.push(talk_logic::pages::change_history(&u.k, now, offset));
+    let shown = household::shown(u);
+    if shown {
+        let phone = u.phone.as_ref();
+        let when = |at: i64| lists::when_words(phone, at);
+        pages.push(talk_logic::ring::page(&u.k, now, &when));
+    }
     for p in &mut pages {
         talk_logic::pages::shorten_simple_moves(p, u.f);
         talk_logic::pages::add_change_history(p);
+        talk_logic::ring::add_to_main(p, shown, &u.k);
     }
     let p = plenty_ui::settings::results(&pages, query);
     u.settings_rows = p.sections.iter().map(|s| s.rows.clone()).collect();
@@ -4579,6 +4621,11 @@ fn back_from_call(u: &Ui) -> i32 {
 /// notification: that conversation, the words in its box), `share:<words>` (words shared to the app: a new text
 /// with them), `share_picture:<address>` (a picture shared to the app: a new picture message), or a join link.
 pub(crate) fn go_to(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, place: &str) {
+    // a household question's notification (TALK-03): "Sam asks: are you OK?" over where the app was
+    if let Some(id) = place.strip_prefix(talk_logic::ring::OPEN_ASK) {
+        household::ask(win, phone, u, id);
+        return;
+    }
     if place == "call" {
         leave_for_call(win, u);
         refresh_calls(win, phone, u);
@@ -4762,6 +4809,8 @@ pub(crate) fn resumed() {
         share_extras(phone);
         // a permission or role given meanwhile: what waited for it goes in
         write_waiting(phone);
+        // Ring a phone and I'm OK (TALK-03): what came meanwhile, and the live channel while the app is open
+        household::resumed(win, phone, u);
         // Settings › Plenty Connect open: drawn again, so its card says what's true now (a permission given in
         // Android's settings meanwhile; Plenty Core 0.34.9's comeback rule)
         let page = u.settings_stack.last().map(String::as_str);
@@ -5049,6 +5098,8 @@ pub fn run(win: &TalkWindow, phone: Rc<dyn AppPhone>, opened: Option<String>) {
                 start_join(win, phone.as_ref(), &mut s, link);
             }
         }
+        // Ring a phone and I'm OK (TALK-03): the live channel while the app is open
+        household::resumed(win, phone.as_ref(), &mut s);
     }
     // Hide from screenshots, the scheduled texts set again, App lock
     {
@@ -6064,6 +6115,13 @@ fn wire(win: &TalkWindow, phone: Rc<dyn AppPhone>, u: Shared) {
                 }
                 if key == talk_logic::pages::SECURE_SCREEN {
                     phone.secure_screen(on);
+                }
+                // Ring a phone and I'm OK's switches (TALK-03): the server hears them too
+                if talk_logic::ring::toggled(&mut s.k, key, on) {
+                    save(phone.as_ref(), &mut s);
+                    household::settings_changed(phone.as_ref());
+                    show_settings(&w, &mut s);
+                    return;
                 }
                 let f = s.f;
                 if talk_logic::pages::toggled(f, &mut s.k, key, on) {

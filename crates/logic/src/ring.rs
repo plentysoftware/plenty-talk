@@ -1,51 +1,261 @@
-//! TALK-03, Ring a phone and I'm OK (0.25.4, the Talk parts; the plan 1.0.0 of 30 December 2026). Someone in the
-//! household makes another person's phone ring loudly to find it or reach them, or asks "Are you OK?" for a one-tap
-//! answer. The rules, from the decision:
+//! TALK-03, Ring a phone and I'm OK (0.25.4; the plan 1.0.0 of 30 December 2026, with Plenty Connect 0.36.1's side as
+//! built). Someone in the household makes another person's phone ring loudly to find it or reach them, or asks "Are
+//! you OK?" for a one-tap answer. The rules, from the decision:
 //!
-//! - Ring a phone is off until the phone's owner allows it: nobody may ring it to start, the owner chooses who may,
-//!   sees every ring (who and when, kept 30 days), and can turn it off at any time.
+//! - Ring a phone is off until the phone's owner allows it: nobody may ring it to start, the owner chooses who may
+//!   (any role), sees every ring (who and when, kept 30 days on this phone), and can turn it off at any time.
 //! - I'm OK is answered only with the phone unlocked and Talk in front; a report is only "answered" or "not
 //!   answered", never when the phone was last unlocked.
 //!
-//! The messages travel through Plenty Connect 0.36.1 (the ring, the question and the answer, to every device of the
-//! person; the server keeps the allow list too and limits rings to 3 in 10 minutes and questions to 1 an hour from
-//! each person). Until the server says it carries them ([`offered`]), none of this is shown.
+//! The messages travel through Plenty Connect 0.36.1 (`household-messages` in hello's features): the server sets each
+//! message's id, sender and time, keeps the allow list too (so both sides refuse a ring from someone not on it) and
+//! limits rings to 3 in 10 minutes and questions to 1 an hour from one person to another. The household's ids and
+//! names come from `GET /api/v1/mine/household-messages`. Until hello lists the feature ([`offered`]), none of this
+//! is shown. Everything here is kept in its own file of the app's kept state ([`FILE`]).
 
 use serde_json::{json, Value};
-use talk::settings::MAIN;
 
 use crate::kept::Kept;
 use crate::{fill, w};
 
-/// The server's hello lists this when it carries household messages (Plenty Connect 0.36.1).
-pub const SERVER_KIND: &str = "household-messages";
+/// The feature Plenty Connect's hello lists when it carries household messages (0.36.1).
+pub const FEATURE: &str = "household-messages";
 
-/// Who may ring this phone: the household people's ids (none to start).
-pub const WHO_CAN_RING: &str = "talk_who_can_ring";
+/// The kept file for all of it, apart from the rest of the settings.
+pub const FILE: &str = "Household";
 
-/// Every ring of this phone (who, when), kept [`LOG_DAYS`] days.
-pub const RING_LOG: &str = "talk_ring_log";
+/// Plenty Connect's paths.
+pub mod path {
+    /// Your choices and the household: `GET` and `PUT`.
+    pub const MINE: &str = "/api/v1/mine/household-messages";
+    /// Send one (`POST`), or fetch what waits for this phone (`GET`, which makes it a phone that listens).
+    pub const MESSAGES: &str = "/api/v1/household-messages";
+    /// This phone has them (`POST { ids }`).
+    pub const ACK: &str = "/api/v1/household-messages/ack";
+    /// The live channel, which answers at once with `messages` for a phone that listens.
+    pub const LIVE: &str = "/api/v1/live";
+}
 
-/// I'm OK questions (on until turned off).
-pub const IM_OK: &str = "talk_im_ok_questions";
+const OFFERED: &str = "offered";
+const ME: &str = "me";
+const PEOPLE: &str = "people";
+const RING: &str = "ring";
+const OK_ASKS: &str = "ok_asks";
+const DIRTY: &str = "dirty";
+const RING_LOG: &str = "ring_log";
+const ASKS: &str = "asks";
+const ASKED: &str = "asked";
+const RANG: &str = "rang";
+const SEEN: &str = "seen";
 
 /// How long the ring list keeps a ring.
 pub const LOG_DAYS: i64 = 30;
 
 /// How long a ring rings, in seconds.
-pub const RING_SECS: u32 = 30;
+pub const RING_SECS: u64 = 30;
 
 /// After this long without an answer, the asker sees "hasn't answered" (ms).
 pub const NOT_ANSWERED_MS: i64 = 3_600_000;
 
-/// Whether the server carries household messages, so Ring a phone and I'm OK can be shown.
-pub fn offered(hello: Option<&Value>) -> bool {
-    crate::sync::server_has(hello, SERVER_KIND)
+/// How long a question can be answered, as the server keeps it (ms).
+pub const ASK_FOR_MS: i64 = 86_400_000;
+
+/// The most people the settings show (the server's ring list takes up to 20).
+pub const MOST_PEOPLE: usize = 20;
+
+/// The message ids kept so one isn't taken twice (the live channel and the fetch can both offer it).
+const SEEN_MOST: usize = 200;
+
+/// The switch for each person on Who can ring this phone, in the order of [`people`].
+pub const RING_ROWS: [&str; MOST_PEOPLE] = [
+    "talk_hm_ring_0",
+    "talk_hm_ring_1",
+    "talk_hm_ring_2",
+    "talk_hm_ring_3",
+    "talk_hm_ring_4",
+    "talk_hm_ring_5",
+    "talk_hm_ring_6",
+    "talk_hm_ring_7",
+    "talk_hm_ring_8",
+    "talk_hm_ring_9",
+    "talk_hm_ring_10",
+    "talk_hm_ring_11",
+    "talk_hm_ring_12",
+    "talk_hm_ring_13",
+    "talk_hm_ring_14",
+    "talk_hm_ring_15",
+    "talk_hm_ring_16",
+    "talk_hm_ring_17",
+    "talk_hm_ring_18",
+    "talk_hm_ring_19",
+];
+
+/// Each person's row on the page (a tap offers Ring their phone and Ask if they're OK).
+pub const PERSON_ROWS: [&str; MOST_PEOPLE] = [
+    "talk_hm_person_0",
+    "talk_hm_person_1",
+    "talk_hm_person_2",
+    "talk_hm_person_3",
+    "talk_hm_person_4",
+    "talk_hm_person_5",
+    "talk_hm_person_6",
+    "talk_hm_person_7",
+    "talk_hm_person_8",
+    "talk_hm_person_9",
+    "talk_hm_person_10",
+    "talk_hm_person_11",
+    "talk_hm_person_12",
+    "talk_hm_person_13",
+    "talk_hm_person_14",
+    "talk_hm_person_15",
+    "talk_hm_person_16",
+    "talk_hm_person_17",
+    "talk_hm_person_18",
+    "talk_hm_person_19",
+];
+
+/// Each question waiting for your answer, on the page.
+pub const ASK_ROWS: [&str; MOST_PEOPLE] = [
+    "talk_hm_ask_0",
+    "talk_hm_ask_1",
+    "talk_hm_ask_2",
+    "talk_hm_ask_3",
+    "talk_hm_ask_4",
+    "talk_hm_ask_5",
+    "talk_hm_ask_6",
+    "talk_hm_ask_7",
+    "talk_hm_ask_8",
+    "talk_hm_ask_9",
+    "talk_hm_ask_10",
+    "talk_hm_ask_11",
+    "talk_hm_ask_12",
+    "talk_hm_ask_13",
+    "talk_hm_ask_14",
+    "talk_hm_ask_15",
+    "talk_hm_ask_16",
+    "talk_hm_ask_17",
+    "talk_hm_ask_18",
+    "talk_hm_ask_19",
+];
+
+/// The I'm OK questions switch.
+pub const IM_OK_ROW: &str = "talk_hm_ok_asks";
+
+/// The Settings page.
+pub const PAGE: &str = "talk_household_messages";
+
+/// The place a question's notification opens Talk at, with the question's id after it.
+pub const OPEN_ASK: &str = "im_ok:";
+
+/// Whether a server's hello lists household messages.
+pub fn offered_by(hello: Option<&Value>) -> bool {
+    hello
+        .and_then(|h| h.get("features"))
+        .and_then(Value::as_array)
+        .is_some_and(|f| f.iter().any(|x| x == FEATURE))
 }
 
-/// The people who may ring this phone.
+/// Whether the server carries household messages, as last heard, so Ring a phone and I'm OK can be shown.
+pub fn offered(k: &Kept) -> bool {
+    k.get(FILE, OFFERED)
+        .and_then(|v| v.as_bool())
+        .unwrap_or(false)
+}
+
+/// Keeps whether the server carries them (each round's hello); true when it changed.
+pub fn set_offered(k: &mut Kept, on: bool) -> bool {
+    if offered(k) == on {
+        return false;
+    }
+    k.set(FILE, OFFERED, json!(on))
+}
+
+/// Someone else in the household, as Plenty Connect lists them.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Person {
+    /// Their household id.
+    pub id: String,
+    /// Their name.
+    pub name: String,
+    /// Their role on the server.
+    pub role: String,
+    /// They let you ring their phone.
+    pub can_ring: bool,
+    /// They take I'm OK questions.
+    pub can_ask: bool,
+}
+
+fn text(v: &Value, key: &str) -> String {
+    v.get(key)
+        .and_then(Value::as_str)
+        .unwrap_or_default()
+        .chars()
+        .filter(|c| !c.is_control())
+        .take(200)
+        .collect()
+}
+
+fn flag(v: &Value, key: &str) -> bool {
+    v.get(key).and_then(Value::as_bool).unwrap_or(false)
+}
+
+fn person_of(v: &Value) -> Option<Person> {
+    let id = text(v, "id");
+    if id.is_empty() {
+        return None;
+    }
+    Some(Person {
+        name: text(v, "name"),
+        role: text(v, "role"),
+        can_ring: flag(v, "canRing"),
+        can_ask: flag(v, "canAsk"),
+        id,
+    })
+}
+
+/// Everyone else in the household, as last fetched (at most [`MOST_PEOPLE`]).
+pub fn people(k: &Kept) -> Vec<Person> {
+    k.get(FILE, PEOPLE)
+        .and_then(|v| v.as_array().cloned())
+        .unwrap_or_default()
+        .iter()
+        .filter_map(person_of)
+        .take(MOST_PEOPLE)
+        .collect()
+}
+
+/// One of them by id.
+pub fn person(k: &Kept, id: &str) -> Option<Person> {
+    people(k).into_iter().find(|p| p.id == id)
+}
+
+/// This person's household id, as last fetched.
+pub fn me(k: &Kept) -> String {
+    k.get(FILE, ME)
+        .and_then(|v| v.as_str().map(str::to_string))
+        .unwrap_or_default()
+}
+
+fn same_name(a: &str, b: &str) -> bool {
+    !a.trim().is_empty() && a.trim().eq_ignore_ascii_case(b.trim())
+}
+
+/// The household person a contact is, by name: their name is the contact's whole name, or failing that its first
+/// name, and only one person has it.
+pub fn person_for(k: &Kept, whole: &str, first: &str) -> Option<Person> {
+    let all = people(k);
+    for name in [whole, first] {
+        let mut found = all.iter().filter(|p| same_name(&p.name, name));
+        if let (Some(p), None) = (found.next(), found.next()) {
+            return Some(p.clone());
+        }
+    }
+    None
+}
+
+/// The people who may ring this phone (none to start).
 pub fn allowed(k: &Kept) -> Vec<String> {
-    k.get(MAIN, WHO_CAN_RING)
+    k.get(FILE, RING)
         .and_then(|v| v.as_array().cloned())
         .unwrap_or_default()
         .iter()
@@ -54,90 +264,192 @@ pub fn allowed(k: &Kept) -> Vec<String> {
         .collect()
 }
 
-/// Allows a person to ring this phone, or stops them.
+/// Allows a person to ring this phone, or stops them; sent to the server at the next chance.
 pub fn allow(k: &mut Kept, person: &str, on: bool) {
     let mut all = allowed(k);
     all.retain(|p| p != person);
     if on {
         all.push(person.to_string());
     }
-    k.set(MAIN, WHO_CAN_RING, json!(all));
+    k.set(FILE, RING, json!(all));
+    k.set(FILE, DIRTY, json!(true));
 }
 
-/// Stops everyone ringing this phone (Who can ring this phone › Nobody).
+/// Stops everyone ringing this phone.
 pub fn allow_nobody(k: &mut Kept) {
-    k.set(MAIN, WHO_CAN_RING, json!([]));
+    k.set(FILE, RING, json!([]));
+    k.set(FILE, DIRTY, json!(true));
 }
 
-/// Whether I'm OK questions are on.
+/// Whether I'm OK questions are on (on until turned off).
 pub fn im_ok_on(k: &Kept) -> bool {
-    k.get(MAIN, IM_OK).and_then(|v| v.as_bool()).unwrap_or(true)
+    k.get(FILE, OK_ASKS)
+        .and_then(|v| v.as_bool())
+        .unwrap_or(true)
 }
 
-/// A message between household phones.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub enum Message {
+/// Turns I'm OK questions on or off; sent to the server at the next chance.
+pub fn set_im_ok(k: &mut Kept, on: bool) {
+    k.set(FILE, OK_ASKS, json!(on));
+    k.set(FILE, DIRTY, json!(true));
+}
+
+/// A switch on the page changed: true when it was one of these.
+pub fn toggled(k: &mut Kept, key: &str, on: bool) -> bool {
+    if key == IM_OK_ROW {
+        set_im_ok(k, on);
+        return true;
+    }
+    let Some(i) = RING_ROWS.iter().position(|r| *r == key) else {
+        return false;
+    };
+    match people(k).get(i) {
+        Some(p) => {
+            allow(k, &p.id, on);
+            true
+        }
+        None => false,
+    }
+}
+
+/// What to send to the server (`PUT` [`path::MINE`]) when the choices changed here since it last had them.
+pub fn put_body(k: &Kept) -> Option<Value> {
+    let dirty = k.get(FILE, DIRTY).and_then(|v| v.as_bool()) == Some(true);
+    dirty.then(|| json!({ "ring": allowed(k), "okAsks": im_ok_on(k) }))
+}
+
+/// The server has the choices.
+pub fn put_done(k: &mut Kept) {
+    k.set(FILE, DIRTY, json!(false));
+}
+
+/// The server's `GET` [`path::MINE`] taken in: the household, and the choices (unless changed here and not sent yet).
+pub fn took_mine(k: &mut Kept, v: &Value, me: &str) {
+    let people: Vec<Value> = v
+        .get("people")
+        .and_then(Value::as_array)
+        .map(|a| {
+            a.iter()
+                .filter(|p| person_of(p).is_some())
+                .take(MOST_PEOPLE)
+                .cloned()
+                .collect()
+        })
+        .unwrap_or_default();
+    k.set(FILE, PEOPLE, json!(people));
+    if !me.is_empty() {
+        k.set(FILE, ME, json!(me));
+    }
+    if put_body(k).is_some() {
+        return;
+    }
+    if let Some(ring) = v.get("ring").and_then(Value::as_array) {
+        let ids: Vec<String> = ring
+            .iter()
+            .map(|r| text(r, "id"))
+            .filter(|id| !id.is_empty())
+            .collect();
+        k.set(FILE, RING, json!(ids));
+    }
+    if let Some(on) = v.get("okAsks").and_then(Value::as_bool) {
+        k.set(FILE, OK_ASKS, json!(on));
+    }
+}
+
+/// What kind of household message.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Kind {
     /// Ring this phone.
-    Ring {
-        /// Who rang (their household id).
-        from: String,
-        /// When (ms).
-        at: i64,
-    },
+    Ring,
     /// Are you OK?
-    OkAsk {
-        /// Who asks.
-        from: String,
-        /// The question's id, for its answer.
-        id: String,
-        /// When (ms).
-        at: i64,
-    },
+    OkAsk,
     /// I'm OK: the answer to a question, and nothing else.
-    OkAnswer {
-        /// Who answers.
-        from: String,
-        /// The question's id.
-        id: String,
-        /// When (ms).
-        at: i64,
-    },
+    OkAnswer,
 }
 
-impl Message {
-    /// As Plenty Connect carries it: `{"kind": "ring" | "ok-ask" | "ok-answer", "from", "id", "at"}`.
-    pub fn to_json(&self) -> Value {
+impl Kind {
+    /// As Plenty Connect names it.
+    pub fn name(self) -> &'static str {
         match self {
-            Message::Ring { from, at } => json!({ "kind": "ring", "from": from, "at": at }),
-            Message::OkAsk { from, id, at } => {
-                json!({ "kind": "ok-ask", "from": from, "id": id, "at": at })
-            }
-            Message::OkAnswer { from, id, at } => {
-                json!({ "kind": "ok-answer", "from": from, "id": id, "at": at })
-            }
+            Kind::Ring => "ring",
+            Kind::OkAsk => "ok-ask",
+            Kind::OkAnswer => "ok-answer",
         }
     }
 
-    /// One read from Plenty Connect; None for anything else (a kind it doesn't know, no sender).
-    pub fn from_json(v: &Value) -> Option<Message> {
-        let s = |k: &str| v.get(k).and_then(Value::as_str).map(str::to_string);
-        let from = s("from").filter(|f| !f.is_empty())?;
-        let at = v.get("at").and_then(Value::as_i64)?;
-        match v.get("kind").and_then(Value::as_str)? {
-            "ring" => Some(Message::Ring { from, at }),
-            "ok-ask" => Some(Message::OkAsk {
-                from,
-                id: s("id")?,
-                at,
-            }),
-            "ok-answer" => Some(Message::OkAnswer {
-                from,
-                id: s("id")?,
-                at,
-            }),
+    fn of(name: &str) -> Option<Kind> {
+        match name {
+            "ring" => Some(Kind::Ring),
+            "ok-ask" => Some(Kind::OkAsk),
+            "ok-answer" => Some(Kind::OkAnswer),
             _ => None,
         }
     }
+}
+
+/// One message that came, as the server set it: its id, sender and time are the server's.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Incoming {
+    /// The server's id (`hm_…`).
+    pub id: String,
+    /// What it is.
+    pub kind: Kind,
+    /// Who sent it (their household id).
+    pub from: String,
+    /// Their name.
+    pub from_name: String,
+    /// When it was sent (ms).
+    pub at: i64,
+    /// Until when it counts (ms).
+    pub until: i64,
+    /// The question an answer is for.
+    pub re: Option<String>,
+}
+
+fn incoming_of(v: &Value) -> Option<Incoming> {
+    let id = text(v, "id");
+    let from = text(v, "from");
+    let kind = Kind::of(v.get("kind").and_then(Value::as_str)?)?;
+    if id.is_empty() || from.is_empty() {
+        return None;
+    }
+    let re = Some(text(v, "re")).filter(|r| !r.is_empty());
+    if kind == Kind::OkAnswer && re.is_none() {
+        return None;
+    }
+    Some(Incoming {
+        id,
+        kind,
+        from_name: text(v, "fromName"),
+        at: v.get("at").and_then(Value::as_i64).unwrap_or(0),
+        until: v.get("until").and_then(Value::as_i64).unwrap_or(0),
+        from,
+        re,
+    })
+}
+
+/// The messages in a server's answer (the fetch, or the live channel's): anything odd is left out.
+pub fn incoming(v: &Value) -> Vec<Incoming> {
+    v.get("messages")
+        .and_then(Value::as_array)
+        .map(|a| a.iter().take(100).filter_map(incoming_of).collect())
+        .unwrap_or_default()
+}
+
+/// The body that sends a ring or a question to a person (`POST` [`path::MESSAGES`]). The server sets the id, the
+/// sender and the time.
+pub fn send_body(kind: Kind, to: &str) -> Value {
+    json!({ "kind": kind.name(), "to": to })
+}
+
+/// The body that acks messages (`POST` [`path::ACK`]).
+pub fn ack_body(ids: &[String]) -> Value {
+    json!({ "ids": ids })
+}
+
+/// The live channel's body: it needs one known collection, and only its messages are used here.
+pub fn live_body(since: i64) -> Value {
+    json!({ "since": since, "c": ["contacts"] })
 }
 
 /// What this phone does with a ring that came in.
@@ -173,13 +485,13 @@ pub fn log_ring(k: &mut Kept, name: &str, at: i64) {
         .iter()
         .map(|(who, at)| json!({ "who": who, "at": at }))
         .collect();
-    k.set(MAIN, RING_LOG, json!(v));
+    k.set(FILE, RING_LOG, json!(v));
 }
 
 /// The ring list, newest first: (who, when), the last [`LOG_DAYS`] days.
 pub fn ring_log(k: &Kept, now: i64) -> Vec<(String, i64)> {
     let since = now - LOG_DAYS * 86_400_000;
-    k.get(MAIN, RING_LOG)
+    k.get(FILE, RING_LOG)
         .and_then(|v| v.as_array().cloned())
         .unwrap_or_default()
         .iter()
@@ -191,23 +503,237 @@ pub fn ring_log(k: &Kept, now: i64) -> Vec<(String, i64)> {
         .collect()
 }
 
-/// I'm OK, answered: only with the phone unlocked and Talk in front, and only while questions are on. The answer
-/// carries who and the question, and nothing about the phone.
-pub fn answer(
-    k: &Kept,
-    me: &str,
-    ask: &Message,
-    unlocked: bool,
-    in_front: bool,
-    now: i64,
-) -> Option<Message> {
-    let Message::OkAsk { id, .. } = ask else {
-        return None;
+/// A question waiting for your answer.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Ask {
+    /// The question's id, the server's.
+    pub id: String,
+    /// Who asks.
+    pub from: String,
+    /// Their name.
+    pub name: String,
+    /// Until when it can be answered (ms).
+    pub until: i64,
+}
+
+/// The questions waiting for your answer, oldest first, while they can still be answered.
+pub fn asks(k: &Kept, now: i64) -> Vec<Ask> {
+    k.get(FILE, ASKS)
+        .and_then(|v| v.as_array().cloned())
+        .unwrap_or_default()
+        .iter()
+        .filter_map(|x| {
+            let a = Ask {
+                id: text(x, "id"),
+                from: text(x, "from"),
+                name: text(x, "name"),
+                until: x.get("until").and_then(Value::as_i64).unwrap_or(0),
+            };
+            (!a.id.is_empty() && a.until > now).then_some(a)
+        })
+        .take(MOST_PEOPLE)
+        .collect()
+}
+
+fn ask_value(a: &Ask) -> Value {
+    json!({ "id": a.id, "from": a.from, "name": a.name, "until": a.until })
+}
+
+fn keep_asks(k: &mut Kept, list: &[Ask]) {
+    let v: Vec<Value> = list.iter().map(ask_value).collect();
+    k.set(FILE, ASKS, json!(v));
+}
+
+/// A question taken off the waiting list (answered here, or gone from the server).
+pub fn drop_ask(k: &mut Kept, id: &str, now: i64) {
+    let mut list = asks(k, now);
+    list.retain(|a| a.id != id);
+    keep_asks(k, &list);
+}
+
+/// I'm OK, answered: only with the phone unlocked and Talk in front, while questions are on and the question still
+/// waits. The body (`POST` [`path::MESSAGES`]) carries nothing but which question it answers: the server adds who and
+/// when, and nothing about the phone goes with it.
+pub fn answer(k: &Kept, ask: &str, unlocked_in_front: bool, now: i64) -> Option<Value> {
+    let waiting = asks(k, now).iter().any(|a| a.id == ask);
+    let body = json!({ "kind": Kind::OkAnswer.name(), "re": ask });
+    (unlocked_in_front && im_ok_on(k) && waiting).then_some(body)
+}
+
+/// What came in asks of the phone.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Does {
+    /// Ring for [`RING_SECS`] with these words.
+    Ring(String),
+    /// Say that this question waits (its notification opens Talk to answer).
+    Ask(Ask),
+    /// Say that `name` answered your question: "Sam is OK (9:16 pm)".
+    Answered {
+        /// Who answered.
+        name: String,
+        /// When (ms).
+        at: i64,
+    },
+}
+
+fn seen(k: &Kept) -> Vec<String> {
+    k.get(FILE, SEEN)
+        .and_then(|v| v.as_array().cloned())
+        .unwrap_or_default()
+        .iter()
+        .filter_map(Value::as_str)
+        .map(str::to_string)
+        .collect()
+}
+
+/// The messages that came, taken in: what the phone does about each, and the ids to ack (every one that came, so
+/// the server lets it go; one taken before isn't done twice).
+pub fn take(k: &mut Kept, list: &[Incoming], in_call: bool, now: i64) -> (Vec<Does>, Vec<String>) {
+    let mut done = seen(k);
+    let mut does = Vec::new();
+    let mut acks = Vec::new();
+    for m in list {
+        acks.push(m.id.clone());
+        if done.contains(&m.id) {
+            continue;
+        }
+        done.push(m.id.clone());
+        let name = if m.from_name.is_empty() {
+            person(k, &m.from).map(|p| p.name).unwrap_or_default()
+        } else {
+            m.from_name.clone()
+        };
+        match m.kind {
+            Kind::Ring => {
+                if let RingDoes::Ring(words) = ring_came(k, &m.from, &name, in_call, now) {
+                    does.push(Does::Ring(words));
+                }
+            }
+            Kind::OkAsk if im_ok_on(k) => {
+                let until = if m.until > now {
+                    m.until
+                } else {
+                    now + ASK_FOR_MS
+                };
+                let ask = Ask {
+                    id: m.id.clone(),
+                    from: m.from.clone(),
+                    name,
+                    until,
+                };
+                let mut waiting = asks(k, now);
+                waiting.retain(|a| a.from != ask.from);
+                waiting.push(ask.clone());
+                keep_asks(k, &waiting);
+                does.push(Does::Ask(ask));
+            }
+            Kind::OkAsk => {}
+            Kind::OkAnswer => {
+                let re = m.re.clone().unwrap_or_default();
+                if answered(k, &re, m.at.max(1)) {
+                    does.push(Does::Answered { name, at: m.at });
+                }
+            }
+        }
+    }
+    let skip = done.len().saturating_sub(SEEN_MOST);
+    k.set(FILE, SEEN, json!(done.get(skip..).unwrap_or_default()));
+    (does, acks)
+}
+
+/// One thing you sent: a ring or a question, to whom and when, and a question's answer.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Sent {
+    /// What it was.
+    pub kind: Kind,
+    /// The server's id for it.
+    pub id: String,
+    /// To whom (their household id).
+    pub to: String,
+    /// Their name.
+    pub name: String,
+    /// When (ms).
+    pub at: i64,
+    /// When a question was answered (ms).
+    pub answered: Option<i64>,
+}
+
+fn sent_list(k: &Kept, key: &str, kind: Kind) -> Vec<Sent> {
+    k.get(FILE, key)
+        .and_then(|v| v.as_array().cloned())
+        .unwrap_or_default()
+        .iter()
+        .filter_map(|x| {
+            let s = Sent {
+                kind,
+                id: text(x, "id"),
+                to: text(x, "to"),
+                name: text(x, "name"),
+                at: x.get("at").and_then(Value::as_i64).unwrap_or(0),
+                answered: x.get("answered").and_then(Value::as_i64),
+            };
+            (!s.to.is_empty()).then_some(s)
+        })
+        .collect()
+}
+
+fn sent_value(s: &Sent) -> Value {
+    json!({ "id": s.id, "to": s.to, "name": s.name, "at": s.at, "answered": s.answered })
+}
+
+fn keep_sent(k: &mut Kept, key: &str, list: &[Sent]) {
+    let v: Vec<Value> = list.iter().map(sent_value).collect();
+    k.set(FILE, key, json!(v));
+}
+
+fn answered(k: &mut Kept, re: &str, at: i64) -> bool {
+    let mut list = sent_list(k, ASKED, Kind::OkAsk);
+    let Some(s) = list.iter_mut().find(|s| s.id == re) else {
+        return false;
     };
-    (unlocked && in_front && im_ok_on(k)).then(|| Message::OkAnswer {
-        from: me.to_string(),
-        id: id.clone(),
+    s.answered = Some(at);
+    keep_sent(k, ASKED, &list);
+    true
+}
+
+/// A ring or a question you sent, kept with the server's answer (`{ message: { id } }`): the newest one to each
+/// person (a week of them at most).
+pub fn sent(k: &mut Kept, kind: Kind, to: &str, name: &str, reply: &Value, now: i64) {
+    let key = if kind == Kind::Ring { RANG } else { ASKED };
+    let id = match reply.get("message") {
+        Some(Value::String(s)) => s.clone(),
+        Some(m) => text(m, "id"),
+        None => String::new(),
+    };
+    let mut list = sent_list(k, key, kind);
+    list.retain(|s| s.to != to && now - s.at < 7 * 86_400_000);
+    list.push(Sent {
+        kind,
+        id,
+        to: to.to_string(),
+        name: name.to_string(),
         at: now,
+        answered: None,
+    });
+    keep_sent(k, key, &list);
+}
+
+/// What you see of your newest ring or question to a person: "Rang Sam's phone at 9:14 pm", "Sam is OK (9:16 pm)",
+/// "Sam hasn't answered" after an hour, or "Asked Sam". `when` says a moment.
+pub fn person_line(k: &Kept, to: &str, now: i64, when: &dyn Fn(i64) -> String) -> Option<String> {
+    let rang = sent_list(k, RANG, Kind::Ring)
+        .into_iter()
+        .find(|s| s.to == to);
+    let asked = sent_list(k, ASKED, Kind::OkAsk)
+        .into_iter()
+        .find(|s| s.to == to);
+    let newest = match (rang, asked) {
+        (Some(r), Some(a)) => Some(if r.at > a.at { r } else { a }),
+        (r, a) => r.or(a),
+    }?;
+    Some(match newest.kind {
+        Kind::Ring => rang_line(&newest.name, &when(newest.at)),
+        _ => asker_line(&newest.name, newest.at, newest.answered, now, when),
     })
 }
 
@@ -244,6 +770,124 @@ pub fn ring_log_lines(k: &Kept, now: i64, when: &dyn Fn(i64) -> String) -> Vec<S
         .collect()
 }
 
+/// A refusal from the server in words: its own ("Sam hasn't let you ring their phone."), else ours.
+pub fn refused_words(code: &str, message: &str) -> String {
+    match code {
+        "too-many" => w("talk_hm_too_many"),
+        "ok-asks-off" => w("talk_hm_asks_off"),
+        _ if !message.trim().is_empty() => message.trim().to_string(),
+        _ => w("talk_hm_failed"),
+    }
+}
+
+/// Settings › Ring a phone and I'm OK: questions waiting for you, your household (a tap rings or asks), who can ring
+/// this phone, every ring of it, and the I'm OK switch.
+pub fn page(k: &Kept, now: i64, when: &dyn Fn(i64) -> String) -> plenty_ui::settings::Page {
+    use plenty_ui::settings::{Page, Row, Section};
+    let all = people(k);
+    let mut sections = Vec::new();
+    let waiting: Vec<Row> = asks(k, now)
+        .iter()
+        .zip(ASK_ROWS)
+        .map(|(a, id)| Row::Action {
+            title: fill("talk_ok_asks_you", &[&a.name]),
+            info: Some(w("talk_ok_tap_to_answer")),
+            id,
+            value: None,
+            danger: false,
+            icon: Some("check"),
+        })
+        .collect();
+    if !waiting.is_empty() {
+        sections.push(Section {
+            label: Some(w("talk_ok_waiting")),
+            rows: waiting,
+        });
+    }
+    let mut household: Vec<Row> = all
+        .iter()
+        .zip(PERSON_ROWS)
+        .map(|(p, id)| Row::Action {
+            title: p.name.clone(),
+            info: person_line(k, &p.id, now, when),
+            id,
+            value: None,
+            danger: false,
+            icon: Some("person"),
+        })
+        .collect();
+    if household.is_empty() {
+        household.push(Row::Note {
+            text: w("talk_hm_nobody_else"),
+        });
+    }
+    sections.push(Section {
+        label: Some(w("talk_hm_household")),
+        rows: household,
+    });
+    let on = allowed(k);
+    let mut ring: Vec<Row> = vec![Row::Note {
+        text: w("talk_who_can_ring_note"),
+    }];
+    ring.extend(all.iter().zip(RING_ROWS).map(|(p, key)| Row::Toggle {
+        title: p.name.clone(),
+        info: None,
+        key,
+        on: on.contains(&p.id),
+        summary: None,
+    }));
+    sections.push(Section {
+        label: Some(w("talk_who_can_ring")),
+        rows: ring,
+    });
+    let log = ring_log_lines(k, now, when)
+        .into_iter()
+        .map(|text| Row::Note { text })
+        .collect();
+    sections.push(Section {
+        label: Some(w("talk_ring_list")),
+        rows: log,
+    });
+    sections.push(Section {
+        label: None,
+        rows: vec![Row::Toggle {
+            title: w("talk_im_ok_questions"),
+            info: Some(w("talk_im_ok_questions_info")),
+            key: IM_OK_ROW,
+            on: im_ok_on(k),
+            summary: None,
+        }],
+    });
+    Page {
+        id: PAGE.into(),
+        title: w("talk_household_messages"),
+        description: String::new(),
+        sections,
+    }
+}
+
+/// The page's row on Talk's main Settings page, beside its own pages, once the server carries household messages.
+pub fn add_to_main(page: &mut plenty_ui::settings::Page, talk: bool, k: &Kept) {
+    use plenty_ui::settings::Row;
+    if !talk || !offered(k) || page.id != plenty_ui::settings::ids::MAIN {
+        return;
+    }
+    let tabs = crate::pages::ids::TABS;
+    let own = page.sections.iter_mut().find(|s| {
+        s.rows
+            .iter()
+            .any(|r| matches!(r, Row::Page { page, .. } if page == tabs))
+    });
+    if let Some(s) = own {
+        s.rows.push(Row::Page {
+            title: w("talk_household_messages"),
+            icon: "family",
+            page: PAGE.into(),
+            summary: None,
+        });
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -252,6 +896,26 @@ mod tests {
         let d = tempfile::tempdir().unwrap();
         let k = Kept::load(d.path());
         (d, k)
+    }
+
+    fn household(k: &mut Kept) {
+        let mine = json!({
+            "ring": [],
+            "okAsks": true,
+            "people": [
+                {"id": "alex", "name": "Alex", "role": "adult", "canRing": true, "canAsk": true},
+                {"id": "sam", "name": "Sam", "role": "child", "canRing": false, "canAsk": true}
+            ]
+        });
+        took_mine(k, &mine, "me");
+    }
+
+    fn came(id: &str, kind: &str, from: &str, at: i64) -> Value {
+        json!({"id": id, "kind": kind, "from": from, "fromName": "", "at": at, "until": at + 600_000})
+    }
+
+    fn one(m: Value) -> Vec<Incoming> {
+        incoming(&json!({ "messages": [m] }))
     }
 
     #[test]
@@ -281,6 +945,10 @@ mod tests {
         allow(&mut k, "sam", true);
         allow_nobody(&mut k);
         assert!(allowed(&k).is_empty());
+        let sent = put_body(&k);
+        assert_eq!(sent, Some(json!({"ring": [], "okAsks": true})));
+        put_done(&mut k);
+        assert_eq!(put_body(&k), None);
     }
 
     #[test]
@@ -300,46 +968,101 @@ mod tests {
     }
 
     #[test]
+    fn the_household_and_choices_come_from_the_server_and_changes_here_go_back() {
+        let (_d, mut k) = kept();
+        assert!(!offered(&k));
+        assert!(!offered_by(Some(&json!({"features": ["live"]}))));
+        assert!(offered_by(Some(&json!({"features": ["live", FEATURE]}))));
+        assert!(set_offered(&mut k, true));
+        assert!(!set_offered(&mut k, true));
+        household(&mut k);
+        assert_eq!(me(&k), "me");
+        let names: Vec<String> = people(&k).into_iter().map(|p| p.name).collect();
+        assert_eq!(names, ["Alex", "Sam"]);
+        assert!(person(&k, "alex").is_some_and(|p| p.can_ring));
+        // Sam's switch is the second; the server hears it, and a fetch meanwhile doesn't undo it
+        assert!(toggled(&mut k, RING_ROWS[1], true));
+        assert!(!toggled(&mut k, RING_ROWS[5], true), "no one there");
+        assert!(!toggled(&mut k, "talk_start_tab", true));
+        household(&mut k);
+        assert_eq!(allowed(&k), ["sam"]);
+        assert!(toggled(&mut k, IM_OK_ROW, false));
+        let body = put_body(&k).unwrap();
+        assert_eq!(body, json!({"ring": ["sam"], "okAsks": false}));
+        put_done(&mut k);
+        let mine = json!({"ring": [{"id": "alex", "name": "Alex"}], "okAsks": true, "people": []});
+        took_mine(&mut k, &mine, "me");
+        assert_eq!(allowed(&k), ["alex"], "the server's, once ours was sent");
+        assert!(im_ok_on(&k));
+    }
+
+    #[test]
+    fn a_contact_is_a_household_person_only_by_one_clear_name() {
+        let (_d, mut k) = kept();
+        household(&mut k);
+        let sam = person_for(&k, "Sam", "Sam").map(|p| p.id);
+        assert_eq!(sam, Some("sam".into()));
+        let by_first = person_for(&k, "Alex Smith", "alex").map(|p| p.id);
+        assert_eq!(by_first, Some("alex".into()));
+        assert_eq!(person_for(&k, "Kit Jones", "Kit"), None);
+        assert_eq!(person_for(&k, "", ""), None);
+    }
+
+    #[test]
+    fn messages_are_taken_once_acked_every_time_and_rings_only_from_those_allowed() {
+        let (_d, mut k) = kept();
+        household(&mut k);
+        let v = json!({"messages": [
+            came("hm_1", "ring", "sam", 1_000),
+            came("hm_2", "ok-ask", "alex", 1_000),
+            {"id": "hm_3", "kind": "wave", "from": "alex", "at": 1},
+            {"id": "hm_4", "kind": "ok-answer", "from": "alex", "at": 1}
+        ]});
+        let list = incoming(&v);
+        assert_eq!(list.len(), 2, "an unknown kind and an answer to nothing");
+        let (does, acks) = take(&mut k, &list, false, 2_000);
+        assert_eq!(acks, ["hm_1", "hm_2"]);
+        // Sam isn't allowed: nothing rings, nothing is kept
+        assert!(ring_log(&k, 2_000).is_empty());
+        assert_eq!(does.len(), 1);
+        assert!(matches!(&does[0], Does::Ask(a) if a.name == "Alex" && a.id == "hm_2"));
+        assert_eq!(asks(&k, 2_000).len(), 1);
+        // offered again (the live channel, then the fetch): acked again, done once
+        let (again, acks) = take(&mut k, &list, false, 3_000);
+        assert!(again.is_empty());
+        assert_eq!(acks.len(), 2);
+        allow(&mut k, "sam", true);
+        let (does, _) = take(&mut k, &one(came("hm_5", "ring", "sam", 4_000)), false, 4_000);
+        assert_eq!(does, [Does::Ring("Sam rang your phone".into())]);
+        let (does, _) = take(&mut k, &one(came("hm_6", "ring", "sam", 5_000)), true, 5_000);
+        assert!(does.is_empty(), "never over a call");
+        assert_eq!(ring_log(&k, 5_000).len(), 2);
+        // questions turned off: one that still comes isn't kept
+        set_im_ok(&mut k, false);
+        let (does, _) = take(&mut k, &one(came("hm_7", "ok-ask", "sam", 6_000)), false, 6_000);
+        assert!(does.is_empty());
+    }
+
+    #[test]
     fn im_ok_is_sent_only_from_an_unlocked_open_app() {
         let (_d, mut k) = kept();
-        let ask = Message::OkAsk {
-            from: "sam".into(),
-            id: "q1".into(),
-            at: 1_000,
-        };
-        assert!(
-            answer(&k, "me", &ask, false, true, 2_000).is_none(),
-            "locked"
-        );
-        assert!(
-            answer(&k, "me", &ask, true, false, 2_000).is_none(),
-            "not in front"
-        );
-        let ok = answer(&k, "me", &ask, true, true, 2_000).unwrap();
-        let sent = ok.to_json();
-        assert_eq!(
-            sent,
-            json!({"kind": "ok-answer", "from": "me", "id": "q1", "at": 2000})
-        );
-        assert_eq!(Message::from_json(&sent), Some(ok));
-        let ring = Message::Ring {
-            from: "me".into(),
-            at: 5,
-        };
-        assert!(
-            answer(&k, "me", &ring, true, true, 2_000).is_none(),
-            "only a question"
-        );
-        k.set(MAIN, IM_OK, json!(false));
-        assert!(
-            answer(&k, "me", &ask, true, true, 2_000).is_none(),
-            "turned off"
-        );
-        assert!(
-            Message::from_json(&json!({"kind": "ring", "at": 1})).is_none(),
-            "no sender"
-        );
-        assert!(Message::from_json(&json!({"kind": "wave", "from": "a", "at": 1})).is_none());
+        household(&mut k);
+        let _ = take(&mut k, &one(came("hm_q", "ok-ask", "sam", 1_000)), false, 1_000);
+        let locked = answer(&k, "hm_q", false, 2_000);
+        assert!(locked.is_none(), "locked or not in front");
+        assert!(answer(&k, "hm_x", true, 2_000).is_none(), "no such question");
+        let body = answer(&k, "hm_q", true, 2_000).unwrap();
+        assert_eq!(body, json!({"kind": "ok-answer", "re": "hm_q"}));
+        let late = answer(&k, "hm_q", true, 1_000 + ASK_FOR_MS + 600_001);
+        assert!(late.is_none(), "too late");
+        set_im_ok(&mut k, false);
+        assert!(answer(&k, "hm_q", true, 2_000).is_none(), "turned off");
+        drop_ask(&mut k, "hm_q", 2_000);
+        assert!(asks(&k, 2_000).is_empty());
+        let ring = send_body(Kind::Ring, "sam");
+        assert_eq!(ring, json!({"kind": "ring", "to": "sam"}));
+        assert_eq!(ack_body(&["hm_1".into()]), json!({"ids": ["hm_1"]}));
+        assert_eq!(live_body(7), json!({"since": 7, "c": ["contacts"]}));
     }
 
     #[test]
@@ -356,9 +1079,58 @@ mod tests {
         let ok = asker_line("Sam", asked, Some(asked + 5), asked + 10, &when);
         assert_eq!(ok, "Sam is OK (9:16 pm)");
         assert_eq!(rang_line("Sam", "9:14 pm"), "Rang Sam's phone at 9:14 pm");
-        assert!(!offered(None));
-        assert!(offered(Some(
-            &json!({"collections": ["contacts", SERVER_KIND]})
-        )));
+        // what was sent, and its answer coming back
+        let (_d, mut k) = kept();
+        household(&mut k);
+        let reply = json!({"ok": true, "message": {"id": "hm_a", "kind": "ok-ask"}, "phones": 1});
+        sent(&mut k, Kind::OkAsk, "sam", "Sam", &reply, 1_000);
+        assert_eq!(person_line(&k, "sam", 2_000, &when).unwrap(), "Asked Sam");
+        let back = json!({"id": "hm_b", "kind": "ok-answer", "from": "sam", "fromName": "Sam", "at": 3_000, "re": "hm_a"});
+        let (does, _) = take(&mut k, &one(back), false, 3_000);
+        let answered = Does::Answered {
+            name: "Sam".into(),
+            at: 3_000,
+        };
+        assert_eq!(does, [answered]);
+        let line = person_line(&k, "sam", 4_000, &when).unwrap();
+        assert_eq!(line, "Sam is OK (9:16 pm)");
+        sent(&mut k, Kind::Ring, "sam", "Sam", &json!({"ok": true}), 5_000);
+        let rang = person_line(&k, "sam", 6_000, &when).unwrap();
+        assert_eq!(rang, "Rang Sam's phone at 9:16 pm");
+        assert_eq!(person_line(&k, "alex", 6_000, &when), None);
+        let refused = refused_words("ring-not-allowed", "Sam hasn't let you ring their phone.");
+        assert_eq!(refused, "Sam hasn't let you ring their phone.");
+        assert_eq!(refused_words("too-many", ""), w("talk_hm_too_many"));
+    }
+
+    #[test]
+    fn the_page_shows_the_household_the_switches_and_the_ring_list() {
+        let (_d, mut k) = kept();
+        household(&mut k);
+        let p = page(&k, 1_000, &|_| String::new());
+        assert_eq!(p.id, PAGE);
+        assert_eq!(p.sections.len(), 4, "no questions waiting");
+        let tabs = plenty_ui::settings::Row::Page {
+            title: String::new(),
+            icon: "home",
+            page: crate::pages::ids::TABS.into(),
+            summary: None,
+        };
+        let mut main = plenty_ui::settings::Page {
+            id: plenty_ui::settings::ids::MAIN.into(),
+            title: String::new(),
+            description: String::new(),
+            sections: vec![plenty_ui::settings::Section {
+                label: None,
+                rows: vec![tabs],
+            }],
+        };
+        add_to_main(&mut main, true, &k);
+        assert_eq!(main.sections[0].rows.len(), 1, "nothing until hello lists it");
+        set_offered(&mut k, true);
+        add_to_main(&mut main, false, &k);
+        assert_eq!(main.sections[0].rows.len(), 1, "Talk only");
+        add_to_main(&mut main, true, &k);
+        assert_eq!(main.sections[0].rows.len(), 2);
     }
 }

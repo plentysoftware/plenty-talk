@@ -30,7 +30,18 @@
     <uses-permission android:name="android.permission.READ_PHONE_STATE" />
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32" />
     <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+    <!-- Ring a phone (TALK-03, 0.25.4): the shell's ringing service plays on the alarm stream, through silent and Do Not
+         Disturb, only when someone the owner allowed rings this phone -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SYSTEM_EXEMPTED" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
     <application>
+        <!-- Ring a phone (TALK-03): Plenty Core's ringing service and its screen over the lock screen, with Stop -->
+        <service android:name="org.plentysoftware.shell.PlentyRing" android:directBootAware="true" android:exported="false"
+            android:foregroundServiceType="systemExempted|mediaPlayback" />
+        <activity android:name="org.plentysoftware.shell.PlentyRingScreen" android:directBootAware="true"
+            android:exported="false" android:excludeFromRecents="true" android:launchMode="singleInstance"
+            android:showWhenLocked="true" android:turnScreenOn="true" android:taskAffinity="${applicationId}.ringing"
+            android:theme="@android:style/Theme.DeviceDefault.NoActionBar" />
         <!-- the default phone app: calls ring here (the call screen is the app's own, in PlentyActivity) -->
         <service android:name="org.plentysoftware.shell.PlentyInCall" android:exported="true"
             android:permission="android.permission.BIND_INCALL_SERVICE" android:foregroundServiceType="phoneCall">

@@ -891,6 +891,18 @@ pub(crate) fn settings_action(
     id: &str,
     row: usize,
 ) {
+    // Ring a phone and I'm OK (TALK-03): a household person's row, or a question waiting for your answer
+    if let Some(i) = talk_logic::ring::PERSON_ROWS.iter().position(|r| *r == id) {
+        crate::household::person_row(win, u, i);
+        return;
+    }
+    if let Some(i) = talk_logic::ring::ASK_ROWS.iter().position(|r| *r == id) {
+        let asks = talk_logic::ring::asks(&u.k, phone.now());
+        if let Some(a) = asks.get(i) {
+            crate::household::ask(win, phone, u, &a.id);
+        }
+        return;
+    }
     // the shared sync, backup and data rows: done on the phone, the words shown when it's finished
     let done = settings_done();
     // Settings › Plenty Connect's Join Plenty Connect: Plenty Core's one join flow

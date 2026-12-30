@@ -317,6 +317,7 @@ impl AppPhone for Android {
         telecom::voicemail_number(self.0)
     }
     fn over_lock(&self, on: bool) {
+        OVER_LOCK.store(on, std::sync::atomic::Ordering::SeqCst);
         let _ = plenty_shell::screen::over_lock(self.0, on);
     }
     fn call_screen_shown(&self, shown: bool) {
@@ -913,6 +914,28 @@ impl AppPhone for Android {
     }
     fn copy_text(&self, label: &str, text: &str) {
         let _ = plenty_shell::crash::copy_details(self.0, label, text);
+    }
+    fn household_send(
+        &self,
+        body: serde_json::Value,
+        then: Box<dyn FnOnce(crate::HouseholdAnswer) + Send>,
+    ) {
+        let p: &'static ShellPhone = self.0;
+        std::thread::spawn(move || then(household_send(p, &body)));
+    }
+    fn household_refresh(&self, then: Box<dyn FnOnce() + Send>) {
+        let p: &'static ShellPhone = self.0;
+        std::thread::spawn(move || {
+            household_round(p);
+            then();
+        });
+    }
+    fn household_listen(&self) {
+        household_listen(self.0);
+    }
+    fn unlocked_in_front(&self) -> bool {
+        use std::sync::atomic::Ordering;
+        IN_FRONT.load(Ordering::SeqCst) && !OVER_LOCK.load(Ordering::SeqCst)
     }
     fn share_file(&self, name: &str, mime: &str, bytes: &[u8]) -> bool {
         let Some(path) = plenty_shell::files::shared_file(self.0, name) else {
@@ -2230,6 +2253,8 @@ impl plenty_sync::round::SyncApp for TalkSync {
         if sync_keep(p).is_some_and(|keep| keep.is_set_up(now())) {
             let _ = other_sync_here(p, plenty_sync::phone::runner::QUICK_MS, false);
         }
+        // Ring a phone and I'm OK (TALK-03): each round (a push ping starts one too) fetches what waits
+        household_round(p);
         Ok(())
     }
     fn left(&self) {
@@ -2938,8 +2963,16 @@ fn android_main(app: slint::android::AndroidApp) {
     // Resume: a new intent (a link, a notification, words shared while the app was open) comes before it
     let listened = slint::android::init_with_event_listener(app, |e| {
         use slint::android::android_activity::{MainEvent, PollEvent};
-        if let PollEvent::Main(MainEvent::Resume { .. }) = e {
-            crate::resumed();
+        match e {
+            PollEvent::Main(MainEvent::Resume { .. }) => {
+                IN_FRONT.store(true, std::sync::atomic::Ordering::SeqCst);
+                crate::resumed();
+            }
+            // TALK-03's live channel stops once the app is in the back
+            PollEvent::Main(MainEvent::Pause) => {
+                IN_FRONT.store(false, std::sync::atomic::Ordering::SeqCst);
+            }
+            _ => {}
         }
     });
     if listened.is_err() {
@@ -3299,4 +3332,217 @@ plenty_shell::app_hooks! {
     reminder: reminder_hook,
     telecom: telecom_hook,
     sync: sync_app,
+}
+
+// TALK-03, Ring a phone and I'm OK (0.25.4): the phone's side. Talk only; nothing until the server's hello lists
+// household messages (Plenty Connect 0.36.1). Each sync round fetches what waits (a push ping starts a round), and
+// while the app is in front Plenty Connect's live channel brings a ring or a question at once. Every message taken
+// is acked, so the server lets it go.
+
+/// One household fetch at a time (a round, the live channel and a switch can each start one).
+static HOUSEHOLD: std::sync::Mutex<()> = std::sync::Mutex::new(());
+/// The app's screen is in front (Android's resume and pause).
+static IN_FRONT: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+/// The app shows over the lock screen (the call screen), so the phone may be locked.
+static OVER_LOCK: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+/// The live channel's thread is running.
+static LISTENING: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+/// The ring's id with the shell's ringing service.
+const HOUSEHOLD_RING: &str = "talk_household_ring";
+/// The questions' and answers' notification channel.
+const HOUSEHOLD_CHANNEL: &str = "household_messages";
+/// The ring's channel (high, through Do Not Disturb, shown in full on the lock screen).
+const HOUSEHOLD_RING_CHANNEL: &str = "household_ring";
+
+/// A ring, a question or an answer sent through Plenty Connect: the server's answer, or its refusal.
+fn household_send(p: &ShellPhone, body: &serde_json::Value) -> crate::HouseholdAnswer {
+    let failed = || (String::new(), w("talk_hm_failed"));
+    let c = client(p).filter(|c| c.is_joined()).ok_or_else(failed)?;
+    let reply = c
+        .call("POST", talk_logic::ring::path::MESSAGES, Some(body))
+        .map_err(|e| (e.code, e.message))?;
+    // I'm OK sent: its question's notification goes
+    if let Some(re) = body.get("re").and_then(serde_json::Value::as_str) {
+        let _ = plenty_shell::notify::cancel(p, ask_note(re));
+    }
+    Ok(reply)
+}
+
+/// This phone's choices sent when they changed, the household fetched, and what waits taken and acked.
+fn household_round(p: &ShellPhone) {
+    if flavour(p) != Flavour::Talk {
+        return;
+    }
+    let Some(c) = client(p) else {
+        return;
+    };
+    let Ok(_one) = HOUSEHOLD.lock() else {
+        return;
+    };
+    let on = c.is_joined() && c.heard_feature(talk_logic::ring::FEATURE);
+    let mut k = kept(p);
+    if talk_logic::ring::set_offered(&mut k, on) {
+        let _ = k.save();
+    }
+    if !on {
+        return;
+    }
+    if let Some(body) = talk_logic::ring::put_body(&k) {
+        match c.call("PUT", talk_logic::ring::path::MINE, Some(&body)) {
+            Ok(_) => talk_logic::ring::put_done(&mut k),
+            Err(e) => p.log(&format!("household: the choices weren't sent: {}", e.code)),
+        }
+    }
+    match c.call("GET", talk_logic::ring::path::MINE, None) {
+        Ok(v) => talk_logic::ring::took_mine(&mut k, &v, &c.person_id().unwrap_or_default()),
+        Err(e) => p.log(&format!("household: {}", e.code)),
+    }
+    let _ = k.save();
+    match c.call("GET", talk_logic::ring::path::MESSAGES, None) {
+        Ok(v) => take_household(p, &c, &v),
+        Err(e) => p.log(&format!("household: messages {}", e.code)),
+    }
+}
+
+/// What came (the fetch's or the live channel's answer): a ring rings, a question and an answer are told, and every
+/// one is acked.
+fn take_household(p: &ShellPhone, c: &plenty_sync::Client, v: &serde_json::Value) {
+    use talk_logic::ring::{self, Does};
+    let list = ring::incoming(v);
+    if list.is_empty() {
+        return;
+    }
+    let in_call = !telecom::calls(p).calls.is_empty();
+    let mut k = kept(p);
+    let (does, acks) = ring::take(&mut k, &list, in_call, now());
+    let _ = k.save();
+    if let Err(e) = c.call("POST", ring::path::ACK, Some(&ring::ack_body(&acks))) {
+        p.log(&format!("household: not acked: {}", e.code));
+    }
+    p.log(&format!("household: took {}", acks.len()));
+    for d in does {
+        match d {
+            Does::Ring(words) => ring_now(p, &words),
+            Does::Ask(a) => household_note(
+                p,
+                ask_note(&a.id),
+                &fill("talk_ok_asks_you", &[&a.name]),
+                &w("talk_ok_open_to_answer"),
+                &format!("{}{}", ring::OPEN_ASK, a.id),
+            ),
+            Does::Answered { name, at } => {
+                let off = plenty_shell::zone::PhoneZone::new(p).offset(at);
+                let words = fill("talk_ok_answered", &[&name, &crate::time_label(at, off)]);
+                let note = 7_800_000 + (talk::colour::java_hash(&name) & 0x3_ffff);
+                household_note(p, note, &words, &w("talk_household_messages"), "");
+            }
+        }
+    }
+}
+
+/// A question's notification number (one for each question).
+fn ask_note(id: &str) -> i32 {
+    7_500_000 + (talk::colour::java_hash(id) & 0x3_ffff)
+}
+
+/// A question or an answer told: a plain notification whose tap opens Talk (a question at its answer, which needs
+/// the phone unlocked); never a button on the lock screen.
+fn household_note(p: &ShellPhone, id: i32, title: &str, text: &str, open: &str) {
+    let _ = plenty_shell::notify::channel(p, HOUSEHOLD_CHANNEL, &w("talk_hm_channel"), true);
+    let note = plenty_shell::notify::Notice {
+        id,
+        channel: HOUSEHOLD_CHANNEL.into(),
+        title: title.into(),
+        text: text.into(),
+        open: open.into(),
+        ..plenty_shell::notify::Notice::default()
+    };
+    let _ = plenty_shell::notify::show_notice(p, &note);
+}
+
+/// The ring: the shell's ringing service on the alarm stream (through silent and Do Not Disturb), with Stop, for
+/// 30 seconds.
+fn ring_now(p: &ShellPhone, words: &str) {
+    let channel = plenty_shell::notify::Channel::ringing(
+        HOUSEHOLD_RING_CHANNEL,
+        &w("talk_hm_ring_channel"),
+    );
+    let _ = plenty_shell::notify::make_channel(p, &channel);
+    let vibration = plenty_shell::alarm::Vibration::new(&[0, 800, 400], &[]).unwrap_or_default();
+    let ring = plenty_shell::alarm::Ring {
+        title: w("talk_ring_title"),
+        text: words.to_string(),
+        stop: w("talk_ring_stop"),
+        channel: HOUSEHOLD_RING_CHANNEL.into(),
+        stop_after_min: 1,
+        vibration,
+        ..plenty_shell::alarm::Ring::new(HOUSEHOLD_RING, now())
+    };
+    if let Err(e) = plenty_shell::ring::start(p, &ring) {
+        p.log(&format!("household: the ring couldn't start: {e}"));
+        return;
+    }
+    let Ok(q) = p.without_screen() else {
+        return;
+    };
+    std::thread::spawn(move || {
+        std::thread::sleep(std::time::Duration::from_secs(talk_logic::ring::RING_SECS));
+        if plenty_shell::ring::ringing(&q).as_deref() == Some(HOUSEHOLD_RING) {
+            let _ = plenty_shell::ring::stop(&q);
+        }
+    });
+}
+
+/// The live channel, on a thread of its own while the app is in front (one at a time).
+fn household_listen(p: &'static ShellPhone) {
+    use std::sync::atomic::Ordering;
+    if flavour(p) != Flavour::Talk || LISTENING.swap(true, Ordering::SeqCst) {
+        return;
+    }
+    crate::frame::after(move || {
+        listen_household(p);
+        LISTENING.store(false, Ordering::SeqCst);
+    });
+}
+
+/// The fetch first (it makes this phone one that listens, and takes what already waits), then each poll's messages
+/// at once. It stops when the app goes to the back or the server doesn't carry them; the next sync carries on.
+fn listen_household(p: &ShellPhone) {
+    use std::sync::atomic::Ordering;
+    household_round(p);
+    let Some(c) = client(p) else {
+        return;
+    };
+    let mut since = 0_i64;
+    let mut backoff = plenty_sync::live::Backoff::default();
+    while IN_FRONT.load(Ordering::SeqCst) {
+        if !c.is_joined() || !c.heard_feature(talk_logic::ring::FEATURE) {
+            return;
+        }
+        let body = talk_logic::ring::live_body(since);
+        match c.call("POST", talk_logic::ring::path::LIVE, Some(&body)) {
+            Ok(v) => {
+                backoff.worked();
+                since = v
+                    .get("cursor")
+                    .and_then(serde_json::Value::as_i64)
+                    .filter(|n| *n >= 0)
+                    .unwrap_or(since);
+                if v.get("messages").is_some() {
+                    if let Ok(_one) = HOUSEHOLD.lock() {
+                        take_household(p, &c, &v);
+                    }
+                }
+            }
+            Err(e) if e.status == 400 || e.status == 404 => return,
+            Err(_) => {
+                let mut left = backoff.failed();
+                while left > 0 && IN_FRONT.load(Ordering::SeqCst) {
+                    let step = left.min(1_000);
+                    std::thread::sleep(std::time::Duration::from_millis(step));
+                    left -= step;
+                }
+            }
+        }
+    }
 }

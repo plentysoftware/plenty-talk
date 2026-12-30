@@ -160,6 +160,10 @@ jobs:
           code=${PIPESTATUS[0]}
           echo "$code" > out/exit.txt
           [ "$code" = 0 ] || { front; exit "$code"; }
+          # TALK-03 (0.25.4): Sam's question to Alex (tools/screens-household.mjs) was taken by the app and acked, so
+          # nothing waits for Alex on the test server (GET /__test/household-messages)
+          node tools/household-messages.mjs check 2>&1 | tee -a build.log
+          [ "${PIPESTATUS[0]}" = 0 ] || { echo 1 > out/exit.txt; front; exit 1; }
           # Plenty Core 0.32.0: uninstalled, installed again and joined again with a new code, then walked again
           # (the server knows the phone as the same device by its group and install; your own records come back)
           adb uninstall "$pkg"

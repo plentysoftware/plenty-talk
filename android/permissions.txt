@@ -53,3 +53,7 @@ android.permission.RECEIVE_WAP_PUSH  picture messages' notices arriving (the def
 android.permission.WRITE_SMS  marking texts read, deleting and archiving them
 android.permission.SCHEDULE_EXACT_ALARM  scheduled texts sent on time (Android 12; only up to Android 12L)
 android.permission.USE_EXACT_ALARM  scheduled texts sent on time (Android 13 and newer)
+
+# Ring a phone (Talk only, TALK-03): off until the phone's owner allows someone in their household
+android.permission.FOREGROUND_SERVICE_SYSTEM_EXEMPTED  ringing this phone loudly for 30 seconds when someone you allowed rings it (the ringing service)
+android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK  ringing this phone loudly for 30 seconds when someone you allowed rings it (the ringing service, before Android 14)
