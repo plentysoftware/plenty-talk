@@ -1,16 +1,50 @@
 # screens-talk-0255-messages: failure
 
-- commit: 8744f9254399a274b62508c9b2719491a442e8b9
+- commit: 833139c58336331295ec5e37c50ba313fd51afa6
 - ref: talk-0255
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/52813035107
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/52850364372
 - pictures: in the run's downloads (14 days)
-- time: 2026-12-30T19:14:08Z
+- time: 2026-12-30T22:28:41Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
+> Task :app:processPhoneDebugManifest
+> Task :app:processPhoneDebugManifestForPackage
+> Task :app:processPhoneDebugResources
+> Task :app:dexBuilderPhoneDebug
+> Task :app:mergeProjectDexPhoneDebug
+> Task :app:mergePhoneDebugJniLibFolders
+> Task :app:mergePhoneDebugNativeLibs
+
+> Task :app:stripPhoneDebugDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libc++_shared.so, libplenty_talk.so. Run with --info option to learn more.
+
+> Task :app:validateSigningPhoneDebug
+> Task :app:writePhoneDebugAppMetadata
+> Task :app:writePhoneDebugSigningConfigVersions
+
+> Task :app:packagePhoneDebug
+There are no .so files available to package in the APK for armeabi-v7a.
+There are no .so files available to package in the APK for arm64-v8a.
+
+> Task :app:createPhoneDebugApkListingFileRedirect
+> Task :app:assemblePhoneDebug
+> Task :app:preTalkDebugBuild UP-TO-DATE
+> Task :app:mergeTalkDebugNativeDebugMetadata NO-SOURCE
+> Task :app:generateTalkDebugResValues
+> Task :app:generateTalkDebugResources
+> Task :app:packageTalkDebugResources
+> Task :app:processTalkDebugNavigationResources
+> Task :app:parseTalkDebugLocalResources
+> Task :app:generateTalkDebugRFile
+> Task :app:compileTalkDebugKotlin NO-SOURCE
+> Task :app:javaPreCompileTalkDebug
+> Task :app:compileTalkDebugJavaWithJavac
+> Task :app:generateTalkDebugAssets UP-TO-DATE
+> Task :app:mergeTalkDebugAssets
 > Task :app:compressTalkDebugAssets
 > Task :app:generateTalkDebugGlobalSynthetics
 > Task :app:checkTalkDebugDuplicateClasses
@@ -73,7 +107,7 @@ There are no .so files available to package in the APK for arm64-v8a.
 > Task :shell:syncDebugLibJars
 > Task :shell:bundleDebugAar
 > Task :shell:assembleDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798655712517.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798669007120.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/plenty-talk/plenty-talk/android/build/reports/problems/problems-report.html
 
@@ -83,7 +117,7 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 44s
+BUILD SUCCESSFUL in 31s
 172 actionable tasks: 172 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
 screenshots allowed (shared_prefs/Prefs.xml)
@@ -97,38 +131,4 @@ walk: normal: Settings › Contact list › Show private contacts
 walk: normal: Settings › Contact list › Start names with surname
 walk: normal: Settings › Contact list › Format phone numbers
 walk: normal: Settings › Contact list › Only contacts with numbers
-walk: normal: Settings › Contact list › Show contact photos
-walk: normal: Settings › Contact list › Show numbers in the list
-walk: normal: Settings › Contact list › Emergency contacts
-walk: normal: Settings › Contact list › Emergency contacts › Emergency information on your phone
-walk: normal: Settings › Contact list › People to check in on
-walk: normal: Settings › Contact list › Birthdays in Plenty Calendar
-walk: normal: Settings › Contact list › Find duplicates
-walk: normal: Settings › Permissions
-walk: normal: Settings › Permissions › Contacts, Not allowed
-walk: normal: Settings › Permissions › Texts, Not allowed
-walk: normal: Settings › Permissions › Notifications, Allowed
-walk: normal: Settings › Permissions › App permissions
-walk: normal: Settings › Make it yours
-walk: normal: Settings › Make it yours › Theme, True black
-walk: normal: Settings › Make it yours › App colour
-walk: normal: Settings › Make it yours › Accent
-walk: normal: Settings › Make it yours › Same colours in every Plenty app
-walk: normal: Settings › Make it yours › Style, Plenty
-walk: normal: Settings › Make it yours › Corners, Round
-walk: normal: Settings › Make it yours › Spacing, Normal
-walk: normal: Settings › Make it yours › Names under the tabs, Always
-walk: normal: Settings › Format
-walk: normal: Settings › Format › Date format, Use device default (30/12/2026)
-walk: normal: Settings › Format › Time format, Use device default (12-hour)
-walk: normal: Settings › Help
-walk: normal: Settings › Help › How do I make Talk my phone and texting app?
-walk: normal: Settings › Help › Where are my calls, texts and contacts?
-walk: normal: Settings › Help › How does the scam check work?
-walk: normal: Settings › Help › Is it really free? What's the catch?
-walk: normal: Settings › Help › Do I need a server or an account?
-walk: normal: Settings › Help › How do I keep my things safe?
-walk: normal: Settings › Help › How do I get updates?
-walk: normal: Settings › Help › More help on the web
-walk: normal: Settings › Plenty Software
 ```
