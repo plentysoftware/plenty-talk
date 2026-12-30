@@ -1208,6 +1208,24 @@ pub fn birthdays(contacts: &[PhoneContact]) -> Vec<(String, String)> {
         .collect()
 }
 
+/// Android's touch exploration (TalkBack and other screen readers), from its secure settings (0.25.4: a message
+/// with Undo stays up until it's used while one is on).
+pub fn screen_reader_query() -> Query {
+    Query::new("content://settings/secure")
+        .columns(&["name", "value"])
+        .filter("name=?", &["touch_exploration_enabled"])
+        .max(1)
+}
+
+/// Whether [`screen_reader_query`]'s rows say a screen reader is on ("1").
+pub fn screen_reader_on(rows: &[Row]) -> bool {
+    rows.iter().any(|r| match r.get("value") {
+        Some(Value::String(s)) => s.trim() == "1",
+        Some(Value::Number(n)) => n.as_i64() == Some(1),
+        _ => false,
+    })
+}
+
 #[cfg(test)]
 mod tests {
 

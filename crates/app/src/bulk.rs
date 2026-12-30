@@ -150,7 +150,7 @@ pub(crate) fn delete_contacts(win: &TalkWindow, phone: &dyn AppPhone, u: &Ui, ro
         }
         crate::load_contacts(phone, u);
         crate::show_tab(win, phone, u);
-        offer_undo(win, u, use_bin && done > 0, batch);
+        offer_undo(win, phone, u, use_bin && done > 0, batch);
         win.set_message(deleted(done, of).into());
         phone.log(&format!("bulk: {done} of {of} contacts deleted"));
     });
@@ -273,7 +273,7 @@ pub(crate) fn delete_conversations(
     let then: Then = Box::new(move |win, phone, u, gone, _failed| {
         crate::load_conversations(phone, u);
         crate::show_tab(win, phone, u);
-        offer_undo(win, u, use_bin && gone > 0, batch);
+        offer_undo(win, phone, u, use_bin && gone > 0, batch);
         win.set_message(deleted(gone, of).into());
         phone.log(&format!("bulk: {gone} of {of} conversations deleted"));
     });
@@ -341,6 +341,7 @@ pub(crate) fn add_contacts(phone: &dyn AppPhone, u: &Ui, list: Vec<Contact>) {
                         String::new()
                     } else {
                         u.more.undo_import = Some(new);
+                        undo_stays(win, phone);
                         talk_logic::w("talk_undo")
                     };
                     win.set_undo_label(label.into());
@@ -500,7 +501,7 @@ pub(crate) fn delete_calls(win: &TalkWindow, phone: &dyn AppPhone, u: &Ui, calls
     let then: Then = Box::new(move |win, phone, u, gone, _failed| {
         crate::load_calls(phone, u);
         crate::show_tab(win, phone, u);
-        offer_undo(win, u, use_bin && gone > 0, batch);
+        offer_undo(win, phone, u, use_bin && gone > 0, batch);
         win.set_message(if gone == 0 {
             talk_logic::w("talk_calls_not_deleted").into()
         } else {
@@ -512,7 +513,8 @@ pub(crate) fn delete_calls(win: &TalkWindow, phone: &dyn AppPhone, u: &Ui, calls
 }
 
 /// After a bulk delete that went to the bin: Undo on the message brings the lot back (0.25.4).
-fn offer_undo(win: &TalkWindow, u: &mut Ui, binned: bool, batch: String) {
+fn offer_undo(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, binned: bool, batch: String) {
+    undo_stays(win, phone);
     u.more.undo = None;
     u.more.undo_import = None;
     u.more.undo_batch = binned.then_some(batch);
@@ -522,6 +524,15 @@ fn offer_undo(win: &TalkWindow, u: &mut Ui, binned: bool, batch: String) {
         String::new()
     };
     win.set_undo_label(label.into());
+}
+
+/// How long the next message with Undo stays (0.25.4): about 10 seconds, and while TalkBack (or another screen
+/// reader) is on, until it's used.
+pub(crate) fn undo_stays(win: &TalkWindow, phone: &dyn AppPhone) {
+    let reader = phone
+        .query(&talk_logic::rows::screen_reader_query())
+        .is_some_and(|r| talk_logic::rows::screen_reader_on(&r));
+    win.set_undo_stays(talk_logic::bulk::undo_ms(reader));
 }
 
 /// Undo for a bulk delete, from its message or Change history (0.25.4): more than one thing asks first ("Bring back

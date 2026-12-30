@@ -675,6 +675,7 @@ pub(crate) fn delete_contact(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui,
     u.more.undo = bin_id.clone();
     u.more.undo_batch = None;
     u.more.undo_import = None;
+    crate::bulk::undo_stays(win, phone);
     win.set_undo_label(
         if bin_id.is_some() {
             tw("talk_undo")
@@ -903,6 +904,13 @@ pub(crate) fn settings_action(
             .into_iter()
             .nth(at)
             .map(|b| b.id);
+        // from Settings search: Change history opens under the question, and stays after it (0.25.4)
+        let history = talk_logic::pages::ids::HISTORY;
+        if u.settings_stack.last().map(String::as_str) != Some(history) {
+            let data = plenty_ui::settings::ids::YOUR_DATA;
+            u.settings_stack = vec![data.to_string(), history.to_string()];
+            crate::show_settings(win, u);
+        }
         if let Some(batch) = batch {
             crate::bulk::undo_batch(win, phone, u, &batch);
         }
@@ -1411,6 +1419,7 @@ fn delete_text(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, id: i64) {
     u.more.undo = bin_id.clone();
     u.more.undo_batch = None;
     u.more.undo_import = None;
+    crate::bulk::undo_stays(win, phone);
     win.set_undo_label(
         if bin_id.is_some() {
             tw("talk_undo")

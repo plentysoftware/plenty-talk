@@ -97,6 +97,16 @@ pub fn calls_deleted(n: usize) -> String {
     }
 }
 
+/// How long a message with Undo stays, in ms (0.25.4): Android's long duration, about 10 seconds, and with a screen
+/// reader on until it's used (a day), so there's time to reach Undo.
+pub fn undo_ms(screen_reader: bool) -> i64 {
+    if screen_reader {
+        86_400_000
+    } else {
+        10_000
+    }
+}
+
 /// The contacts a .vcf import added (0.25.4): their places in `now`, those whose lookup key wasn't there before.
 pub fn imported(before: &BTreeSet<String>, now: &[PhoneContact]) -> Vec<usize> {
     now.iter()
@@ -151,6 +161,22 @@ mod tests {
         assert!(batches(&[], CHUNK).is_empty());
         let all: usize = batches(&[7; 999], CHUNK).iter().map(|r| r.len()).sum();
         assert_eq!(all, 999);
+    }
+
+    #[test]
+    fn undo_stays_10_seconds_and_until_used_with_a_screen_reader() {
+        assert_eq!(undo_ms(false), 10_000);
+        assert!(undo_ms(true) >= 3_600_000);
+        let row = |v: serde_json::Value| {
+            let mut r = plenty_shell::rows::Row::new();
+            r.insert("value".into(), v);
+            r
+        };
+        let on = crate::rows::screen_reader_on;
+        assert!(on(&[row(serde_json::json!("1"))]));
+        assert!(on(&[row(serde_json::json!(1))]));
+        assert!(!on(&[row(serde_json::json!("0"))]));
+        assert!(!on(&[]));
     }
 
     #[test]

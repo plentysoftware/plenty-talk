@@ -478,6 +478,8 @@ export component TalkWindow inherits PlentyWindow {
     callback bin-delete-chosen();
     // the short message's button (Undo)
     in property <string> undo-label;
+    // how long a message with Undo stays (0.25.4): about 10 seconds, and with TalkBack on until it's used
+    in property <duration> undo-stays: 10s;
     callback undo();
 
     // the list screens (Voicemail and handover §5.16), from talk_logic::lists
@@ -1636,6 +1638,7 @@ export component TalkWindow inherits PlentyWindow {
         text: root.message;
         can-undo: root.undo-label != "";
         action-label: root.undo-label;
+        stays: root.undo-label != "" ? root.undo-stays : 4s;
         undo => { root.undo(); root.message = ""; }
         gone => { root.message = ""; }
     }
