@@ -1,9 +1,9 @@
 # household-talk-0254: success
 
-- commit: 01dd528e143f373ec6214a684ec33351cf2613dd
+- commit: eefbd364a471e567f724bb8dcfc5633cb3550ecd
 - ref: talk-0254
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/52695761206
-- time: 2026-12-30T07:58:31Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/52726050435
+- time: 2026-12-30T11:17:07Z
 
 ## Errors
 ```
@@ -24,7 +24,7 @@ walk: normal: Settings › About › App version, 0.25.4
 walk: normal: Settings › About › Core version, 0.35.0
 walk: normal: Settings › About › Made by, Plenty Software
 walk: normal: Settings › About › What's new
-looks at the screen: 993; shard 7 of 12 walked 3 of the 23 top-level Settings rows it saw
+looks at the screen: 991; shard 7 of 12 walked 3 of the 23 top-level Settings rows it saw
 48 screenshots, 0 problems: out-reinstall/report.md
 === shard 8 of 5
 screenshots allowed (shared_prefs/Prefs.xml)
@@ -56,7 +56,7 @@ walk: normal: Settings › Help › Is it really free? What's the catch?
 walk: normal: Settings › Help › Do I need a server or an account?
 walk: normal: Settings › Help › How do I keep my things safe?
 walk: normal: Settings › Help › More help on the web
-looks at the screen: 700; shard 8 of 12 walked 4 of the 23 top-level Settings rows it saw
+looks at the screen: 703; shard 8 of 12 walked 4 of the 23 top-level Settings rows it saw
 32 screenshots, 0 problems: out/report.md
 TALK-03: Sam's question to Alex was taken and acked; nothing waits for Alex
 screenshots allowed (shared_prefs/Prefs.xml)
@@ -88,23 +88,23 @@ walk: normal: Settings › Help › Is it really free? What's the catch?
 walk: normal: Settings › Help › Do I need a server or an account?
 walk: normal: Settings › Help › How do I keep my things safe?
 walk: normal: Settings › Help › More help on the web
-looks at the screen: 700; shard 8 of 12 walked 4 of the 23 top-level Settings rows it saw
+looks at the screen: 705; shard 8 of 12 walked 4 of the 23 top-level Settings rows it saw
 32 screenshots, 0 problems: out-reinstall/report.md
 === shard 9 of 5
 screenshots allowed (shared_prefs/Prefs.xml)
-looks at the screen: 169; shard 9 of 12 walked 0 of the 23 top-level Settings rows it saw
+looks at the screen: 173; shard 9 of 12 walked 0 of the 23 top-level Settings rows it saw
 8 screenshots, 0 problems: out/report.md
 TALK-03: Sam's question to Alex was taken and acked; nothing waits for Alex
 screenshots allowed (shared_prefs/Prefs.xml)
-looks at the screen: 173; shard 9 of 12 walked 0 of the 23 top-level Settings rows it saw
+looks at the screen: 176; shard 9 of 12 walked 0 of the 23 top-level Settings rows it saw
 8 screenshots, 0 problems: out-reinstall/report.md
 === shard 10 of 5
 screenshots allowed (shared_prefs/Prefs.xml)
-looks at the screen: 178; shard 10 of 12 walked 0 of the 23 top-level Settings rows it saw
+looks at the screen: 169; shard 10 of 12 walked 0 of the 23 top-level Settings rows it saw
 8 screenshots, 0 problems: out/report.md
 TALK-03: Sam's question to Alex was taken and acked; nothing waits for Alex
 screenshots allowed (shared_prefs/Prefs.xml)
-looks at the screen: 173; shard 10 of 12 walked 0 of the 23 top-level Settings rows it saw
+looks at the screen: 169; shard 10 of 12 walked 0 of the 23 top-level Settings rows it saw
 8 screenshots, 0 problems: out-reinstall/report.md
 === shard 11 of 5
 screenshots allowed (shared_prefs/Prefs.xml)
@@ -112,7 +112,7 @@ walk: normal: Settings › Recycle bin
 walk: normal: Settings › Recycle bin › More options
 walk: normal: Settings › Recycle bin › Use the recycle bin
 walk: normal: Settings › Plenty Software
-looks at the screen: 318; shard 11 of 12 walked 2 of the 23 top-level Settings rows it saw
+looks at the screen: 311; shard 11 of 12 walked 2 of the 23 top-level Settings rows it saw
 10 screenshots, 0 problems: out/report.md
 TALK-03: Sam's question to Alex was taken and acked; nothing waits for Alex
 screenshots allowed (shared_prefs/Prefs.xml)
@@ -124,10 +124,10 @@ looks at the screen: 318; shard 11 of 12 walked 2 of the 23 top-level Settings r
 10 screenshots, 0 problems: out-reinstall/report.md
 === shard 12 of 5
 screenshots allowed (shared_prefs/Prefs.xml)
-looks at the screen: 169; shard 12 of 12 walked 0 of the 23 top-level Settings rows it saw
+looks at the screen: 175; shard 12 of 12 walked 0 of the 23 top-level Settings rows it saw
 8 screenshots, 0 problems: out/report.md
 TALK-03: Sam's question to Alex was taken and acked; nothing waits for Alex
 screenshots allowed (shared_prefs/Prefs.xml)
-looks at the screen: 169; shard 12 of 12 walked 0 of the 23 top-level Settings rows it saw
+looks at the screen: 175; shard 12 of 12 walked 0 of the 23 top-level Settings rows it saw
 8 screenshots, 0 problems: out-reinstall/report.md
 ```
