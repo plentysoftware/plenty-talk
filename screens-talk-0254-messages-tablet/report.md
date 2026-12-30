@@ -247,7 +247,7 @@ None.
 ### tablet: choices already chosen, tapped again (1)
 
 - tablet: Settings › Recycle bin › Use the recycle bin
-- adb's own failures, tried again: 1
+- adb's own failures, tried again: 0
 
 # Shard 4 of 4
 ## tablet
