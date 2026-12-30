@@ -88,6 +88,10 @@ pub type HouseholdAnswer = Result<serde_json::Value, (String, String)>;
 /// store of its own.
 pub type Anywhere = Box<dyn FnOnce(&mut dyn FnMut(&dyn AppPhone, &Kept)) + Send>;
 
+/// What reading a voice message gives back, on another thread: its waveform's bars and its length in milliseconds, or
+/// nothing when it can't be read.
+pub type VoiceRead = Box<dyn FnOnce(Option<(Vec<f32>, i64)>) + Send>;
+
 pub trait AppPhone {
     /// The package name (which of the four apps).
     fn package(&self) -> String;
@@ -324,7 +328,7 @@ pub trait AppPhone {
         then(Err(String::new()));
     }
     /// A voice message's sound read (T11), off the screen's thread: its bars and length in ms (None: it couldn't be).
-    fn voice_read(&self, _part: i64, then: Box<dyn FnOnce(Option<(Vec<f32>, i64)>) + Send>) {
+    fn voice_read(&self, _part: i64, then: VoiceRead) {
         then(None);
     }
     /// Plays a voice message from `from_ms`; `tick` hears where it is (ms; below 0 when it couldn't play) and whether
@@ -5181,7 +5185,10 @@ pub fn run(win: &TalkWindow, phone: Rc<dyn AppPhone>, opened: Option<String>) {
         (TalkWindow::set_w_rec_send, "talk_recording_send"),
         (TalkWindow::set_w_pause, "talk_pause"),
         (TalkWindow::set_w_words_made_here, "talk_words_made_here"),
-        (TalkWindow::set_w_turn_into_words, "talk_voice_turn_into_words"),
+        (
+            TalkWindow::set_w_turn_into_words,
+            "talk_voice_turn_into_words",
+        ),
         (TalkWindow::set_w_archive, "talk_archive"),
         (TalkWindow::set_w_delete, "talk_delete"),
     ] {

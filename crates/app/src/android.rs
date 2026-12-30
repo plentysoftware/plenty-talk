@@ -580,7 +580,7 @@ impl AppPhone for Android {
         let uri = uri.to_string();
         std::thread::spawn(move || then(voicemail_words(p, &uri)));
     }
-    fn voice_read(&self, part: i64, then: Box<dyn FnOnce(Option<(Vec<f32>, i64)>) + Send>) {
+    fn voice_read(&self, part: i64, then: crate::VoiceRead) {
         let p: &'static ShellPhone = self.0;
         std::thread::spawn(move || {
             then(voice_sound(p, part).map(|(pcm, rate, ch)| {
