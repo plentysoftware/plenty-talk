@@ -1,5 +1,15 @@
 [
   {
+    "version": "0.25.5",
+    "date": "31 December 2026",
+    "items": [
+      {"icon": "mic", "title": "Voice messages", "line": "Play them in their bubble, send your own, and turn them into words on your phone"},
+      {"icon": "smile", "title": "Reactions", "line": "React with any emoji, with the ones you used lately first"},
+      {"icon": "photos", "title": "Photos, links and files", "line": "Everything a conversation has shared, in one place"},
+      {"icon": "palette", "title": "Their look", "line": "Choose someone's bubble colour, a glow and their icons' colour"}
+    ]
+  },
+  {
     "version": "0.25.4",
     "date": "30 December 2026",
     "items": [

@@ -1,14 +1,19 @@
-**Plenty Talk, Phone, Messages and Contacts 0.25.4 (beta): undo for big deletes, and Ring a phone and I'm OK**
+**Plenty Talk, Phone, Messages and Contacts 0.25.5 (beta): voice messages, reactions, and a look for each person**
 
 All four apps update together, in place. Your contacts, calls and texts stay where they always were, in Android's own lists.
 
-**Undo and history**
-- **Undo a big delete.** After you delete many contacts, conversations or calls at once, the message offers Undo for about 10 seconds (until you use it, with TalkBack on). Bringing back more than one thing always asks first.
-- **Change history.** Settings › Your data › Change history lists the big deletes of the last week still in the recycle bin. Tap one to bring it back. Keep changes for sets how long older copies are kept.
-- **Undo an import.** After adding contacts from a .vcf file, Undo moves only the contacts it added to the recycle bin, and asks first.
-- **A contact's history.** A contact's ⋮ › Change history shows its earlier versions, when each was made and what changed after it. Bring back puts that version back.
+**Messages**
+- **Voice messages.** A voice message that comes in plays right in its bubble, with its waveform: tap or drag to move through it. Tap to turn into words writes it down here on your phone, with the same English speech model as Voicemail (downloaded once, when you say yes); after that, voice messages that come in are written down by themselves. Nothing is sent anywhere.
+- **Send a voice message.** Voice message in the + menu records up to 2 minutes, with Delete recording and Send. The microphone is asked for the first time.
+- **Reactions.** React shows the six quick reactions and + for any emoji, with the ones you used lately first. Phones that don't have reactions see the usual words ("Loved “…”").
+- **Text size by pinch.** Two fingers over a conversation make its words bigger or smaller, and it's kept as the app's Text size.
+- **Suggestions under a text.** A date, an address, a task or a code in a text that came in shows chips to add it to Calendar, open it in Maps, add it to To Do or copy it. They're found on your phone only.
+- **Photos, links and files.** From a conversation's ⋮ or its details: every photo and video in a grid, then its links and files. A link from someone not in your contacts asks before it opens.
+- **SIM for texts.** On a phone with two SIMs, a conversation's ⋮ chooses which one its texts go from. Picture and group messages still go from the phone's choice.
 
-**Ring a phone and I'm OK (Talk, with Plenty Connect 0.36.1 or newer)**
-- **Ring a phone.** Someone in your household can ring your phone loudly for 30 seconds, even on silent or Do Not Disturb, with Stop on the screen. Nobody can until you allow them, person by person, in Settings › Ring a phone and I'm OK. A ring never interrupts a call. The rings of your phone are listed for 30 days, on your phone only.
-- **I'm OK.** Ask someone in your household if they're OK from their contact's ⋮. They get a notification and answer I'm OK or Not now, from their unlocked phone with Talk open. You see only that they answered and when, never when they last used their phone. You can turn I'm OK questions off.
-- **Only with your household.** Both need your Plenty Connect server to be 0.36.1 or newer. Until then, nothing new shows.
+**People**
+- **Their look.** On a contact's card, choose their bubble colour and yours, a soft glow behind their conversation, and the icons' colour. It's used only in their messages, on their card and on their call screen, and it's off until you turn it on.
+
+**Also**
+- **Simple mode's PIN lock.** With App lock set to a PIN, turning Simple mode off asks for it.
+- **Emptying the recycle bin** also clears those items from your Plenty Connect server, when your server can.
