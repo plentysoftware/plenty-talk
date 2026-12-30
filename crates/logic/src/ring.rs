@@ -170,8 +170,9 @@ pub fn offered(k: &Kept) -> bool {
 /// Whether it's time to ask the server again whether it carries household messages: not while they're offered, and
 /// at most every [`HELLO_EVERY_MS`].
 pub fn hello_due(k: &Kept, now: i64) -> bool {
-    let last = k.get(FILE, HELLO_AT).and_then(|v| v.as_i64()).unwrap_or(0);
-    !offered(k) && now - last >= HELLO_EVERY_MS
+    // never asked: due at once
+    let last = k.get(FILE, HELLO_AT).and_then(|v| v.as_i64());
+    !offered(k) && last.is_none_or(|at| now - at >= HELLO_EVERY_MS)
 }
 
 /// Keeps when the server was last asked (see [`hello_due`]).
