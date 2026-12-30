@@ -127,8 +127,8 @@ None.
   - Names under the tabs, Always: opened a dialog
 - `034.png` dark: Settings › About
   - About: opened About
-- `035.png` dark: Settings › About › App version, 0.25.3 (over the page)
-  - App version, 0.25.3: changed the page
+- `035.png` dark: Settings › About › App version, 0.25.4 (over the page)
+  - App version, 0.25.4: changed the page
 - `036.png` dark: Settings › About › Core version, 0.35.0 (over the page)
   - Core version, 0.35.0: changed the page
   - Made by, Plenty Software: opened another app or Android's own screen
