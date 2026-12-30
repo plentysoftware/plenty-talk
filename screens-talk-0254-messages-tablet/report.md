@@ -247,7 +247,7 @@ None.
 ### tablet: choices already chosen, tapped again (1)
 
 - tablet: Settings › Recycle bin › Use the recycle bin
-- adb's own failures, tried again: 0
+- adb's own failures, tried again: 1
 
 # Shard 4 of 4
 ## tablet
@@ -350,8 +350,8 @@ None.
   - Lock the data on this phone: opened a dialog
 - `051.png` tablet: Settings › About
   - About: opened About
-- `052.png` tablet: Settings › About › App version, 0.25.3 (over the page)
-  - App version, 0.25.3: changed the page
+- `052.png` tablet: Settings › About › App version, 0.25.4 (over the page)
+  - App version, 0.25.4: changed the page
 - `053.png` tablet: Settings › About › Core version, 0.35.0 (over the page)
   - Core version, 0.35.0: changed the page
   - Made by, Plenty Software: opened another app or Android's own screen
