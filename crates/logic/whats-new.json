@@ -1,5 +1,15 @@
 [
   {
+    "version": "0.25.4",
+    "date": "30 December 2026",
+    "items": [
+      {"icon": "undo", "title": "Undo a big delete", "line": "Bring back many contacts, texts or calls at once, from the message or Settings, Your data"},
+      {"icon": "history", "title": "A contact's history", "line": "See its earlier versions and bring one back"},
+      {"icon": "bell", "title": "Ring a phone", "line": "Someone in your household you allowed can ring your phone loudly, even on silent"},
+      {"icon": "family", "title": "I'm OK", "line": "Ask someone in your household if they're OK, and they answer with one tap"}
+    ]
+  },
+  {
     "version": "0.25.3",
     "date": "30 December 2026",
     "items": [

@@ -1032,14 +1032,29 @@ mod tests {
         assert!(again.is_empty());
         assert_eq!(acks.len(), 2);
         allow(&mut k, "sam", true);
-        let (does, _) = take(&mut k, &one(came("hm_5", "ring", "sam", 4_000)), false, 4_000);
+        let (does, _) = take(
+            &mut k,
+            &one(came("hm_5", "ring", "sam", 4_000)),
+            false,
+            4_000,
+        );
         assert_eq!(does, [Does::Ring("Sam rang your phone".into())]);
-        let (does, _) = take(&mut k, &one(came("hm_6", "ring", "sam", 5_000)), true, 5_000);
+        let (does, _) = take(
+            &mut k,
+            &one(came("hm_6", "ring", "sam", 5_000)),
+            true,
+            5_000,
+        );
         assert!(does.is_empty(), "never over a call");
         assert_eq!(ring_log(&k, 5_000).len(), 2);
         // questions turned off: one that still comes isn't kept
         set_im_ok(&mut k, false);
-        let (does, _) = take(&mut k, &one(came("hm_7", "ok-ask", "sam", 6_000)), false, 6_000);
+        let (does, _) = take(
+            &mut k,
+            &one(came("hm_7", "ok-ask", "sam", 6_000)),
+            false,
+            6_000,
+        );
         assert!(does.is_empty());
     }
 
@@ -1047,10 +1062,18 @@ mod tests {
     fn im_ok_is_sent_only_from_an_unlocked_open_app() {
         let (_d, mut k) = kept();
         household(&mut k);
-        let _ = take(&mut k, &one(came("hm_q", "ok-ask", "sam", 1_000)), false, 1_000);
+        let _ = take(
+            &mut k,
+            &one(came("hm_q", "ok-ask", "sam", 1_000)),
+            false,
+            1_000,
+        );
         let locked = answer(&k, "hm_q", false, 2_000);
         assert!(locked.is_none(), "locked or not in front");
-        assert!(answer(&k, "hm_x", true, 2_000).is_none(), "no such question");
+        assert!(
+            answer(&k, "hm_x", true, 2_000).is_none(),
+            "no such question"
+        );
         let body = answer(&k, "hm_q", true, 2_000).unwrap();
         assert_eq!(body, json!({"kind": "ok-answer", "re": "hm_q"}));
         let late = answer(&k, "hm_q", true, 1_000 + ASK_FOR_MS + 600_001);
@@ -1094,7 +1117,14 @@ mod tests {
         assert_eq!(does, [answered]);
         let line = person_line(&k, "sam", 4_000, &when).unwrap();
         assert_eq!(line, "Sam is OK (9:16 pm)");
-        sent(&mut k, Kind::Ring, "sam", "Sam", &json!({"ok": true}), 5_000);
+        sent(
+            &mut k,
+            Kind::Ring,
+            "sam",
+            "Sam",
+            &json!({"ok": true}),
+            5_000,
+        );
         let rang = person_line(&k, "sam", 6_000, &when).unwrap();
         assert_eq!(rang, "Rang Sam's phone at 9:16 pm");
         assert_eq!(person_line(&k, "alex", 6_000, &when), None);
@@ -1126,7 +1156,11 @@ mod tests {
             }],
         };
         add_to_main(&mut main, true, &k);
-        assert_eq!(main.sections[0].rows.len(), 1, "nothing until hello lists it");
+        assert_eq!(
+            main.sections[0].rows.len(),
+            1,
+            "nothing until hello lists it"
+        );
         set_offered(&mut k, true);
         add_to_main(&mut main, false, &k);
         assert_eq!(main.sections[0].rows.len(), 1, "Talk only");

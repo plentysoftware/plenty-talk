@@ -3463,10 +3463,8 @@ fn household_note(p: &ShellPhone, id: i32, title: &str, text: &str, open: &str) 
 /// The ring: the shell's ringing service on the alarm stream (through silent and Do Not Disturb), with Stop, for
 /// 30 seconds.
 fn ring_now(p: &ShellPhone, words: &str) {
-    let channel = plenty_shell::notify::Channel::ringing(
-        HOUSEHOLD_RING_CHANNEL,
-        &w("talk_hm_ring_channel"),
-    );
+    let channel =
+        plenty_shell::notify::Channel::ringing(HOUSEHOLD_RING_CHANNEL, &w("talk_hm_ring_channel"));
     let _ = plenty_shell::notify::make_channel(p, &channel);
     let vibration = plenty_shell::alarm::Vibration::new(&[0, 800, 400], &[]).unwrap_or_default();
     let ring = plenty_shell::alarm::Ring {
