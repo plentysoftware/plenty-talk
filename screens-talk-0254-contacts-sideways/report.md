@@ -84,8 +84,8 @@ None.
   - Phone's accessibility settings: opened another app or Android's own screen
 - `039.png` sideways: Settings › About
   - About: opened About
-- `040.png` sideways: Settings › About › App version, 0.25.3 (over the page)
-  - App version, 0.25.3: changed the page
+- `040.png` sideways: Settings › About › App version, 0.25.4 (over the page)
+  - App version, 0.25.4: changed the page
 - `041.png` sideways: Settings › About › Core version, 0.35.0 (over the page)
   - Core version, 0.35.0: changed the page
   - Made by, Plenty Software: opened another app or Android's own screen
