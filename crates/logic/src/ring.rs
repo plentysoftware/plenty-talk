@@ -47,6 +47,7 @@ const ASKS: &str = "asks";
 const ASKED: &str = "asked";
 const RANG: &str = "rang";
 const SEEN: &str = "seen";
+const HELLO_AT: &str = "hello_at";
 
 /// How long the ring list keeps a ring.
 pub const LOG_DAYS: i64 = 30;
@@ -62,6 +63,10 @@ pub const ASK_FOR_MS: i64 = 86_400_000;
 
 /// The most people the settings show (the server's ring list takes up to 20).
 pub const MOST_PEOPLE: usize = 20;
+
+/// How often a joined phone that hasn't heard of household messages asks the server again (its hello): a server
+/// updated after the phone joined is found within this, not only at the next opening round.
+pub const HELLO_EVERY_MS: i64 = 6 * 3_600_000;
 
 /// The message ids kept so one isn't taken twice (the live channel and the fetch can both offer it).
 const SEEN_MOST: usize = 200;
@@ -160,6 +165,18 @@ pub fn offered(k: &Kept) -> bool {
     k.get(FILE, OFFERED)
         .and_then(|v| v.as_bool())
         .unwrap_or(false)
+}
+
+/// Whether it's time to ask the server again whether it carries household messages: not while they're offered, and
+/// at most every [`HELLO_EVERY_MS`].
+pub fn hello_due(k: &Kept, now: i64) -> bool {
+    let last = k.get(FILE, HELLO_AT).and_then(|v| v.as_i64()).unwrap_or(0);
+    !offered(k) && now - last >= HELLO_EVERY_MS
+}
+
+/// Keeps when the server was last asked (see [`hello_due`]).
+pub fn hello_asked(k: &mut Kept, now: i64) {
+    let _ = k.set(FILE, HELLO_AT, json!(now));
 }
 
 /// Keeps whether the server carries them (each round's hello); true when it changed.
@@ -789,13 +806,17 @@ pub fn page(k: &Kept, now: i64, when: &dyn Fn(i64) -> String) -> plenty_ui::sett
     let waiting: Vec<Row> = asks(k, now)
         .iter()
         .zip(ASK_ROWS)
-        .map(|(a, id)| Row::Action {
-            title: fill("talk_ok_asks_you", &[&a.name]),
-            info: Some(w("talk_ok_tap_to_answer")),
-            id,
-            value: None,
-            danger: false,
-            icon: Some("check"),
+        .map(|(a, id)| {
+            // the line shows under the row (a row's info is only its ⓘ)
+            Row::Action {
+                title: fill("talk_ok_asks_you", &[&a.name]),
+                info: None,
+                id,
+                value: None,
+                danger: false,
+                icon: Some("check"),
+            }
+            .lined(&w("talk_ok_tap_to_answer"))
         })
         .collect();
     if !waiting.is_empty() {
@@ -807,13 +828,20 @@ pub fn page(k: &Kept, now: i64, when: &dyn Fn(i64) -> String) -> plenty_ui::sett
     let mut household: Vec<Row> = all
         .iter()
         .zip(PERSON_ROWS)
-        .map(|(p, id)| Row::Action {
-            title: p.name.clone(),
-            info: person_line(k, &p.id, now, when),
-            id,
-            value: None,
-            danger: false,
-            icon: Some("person"),
+        .map(|(p, id)| {
+            let row = Row::Action {
+                title: p.name.clone(),
+                info: None,
+                id,
+                value: None,
+                danger: false,
+                icon: Some("person"),
+            };
+            // "Asked Sam", "Sam is OK (9:16 pm)", "Rang Sam's phone at 9:14 pm": under the name, in sight
+            match person_line(k, &p.id, now, when) {
+                Some(line) => row.lined(&line),
+                None => row,
+            }
         })
         .collect();
     if household.is_empty() {
@@ -1166,5 +1194,33 @@ mod tests {
         assert_eq!(main.sections[0].rows.len(), 1, "Talk only");
         add_to_main(&mut main, true, &k);
         assert_eq!(main.sections[0].rows.len(), 2);
+        // what you sent shows as a line under the person, in sight (a row's info is only its ⓘ; the 6a, 30 Dec)
+        let reply = json!({"ok": true, "message": {"id": "hm_z"}});
+        sent(&mut k, Kind::OkAsk, "sam", "Sam", &reply, 2_000);
+        let p = page(&k, 3_000, &|_| String::new());
+        let lines: Vec<String> = p
+            .sections
+            .iter()
+            .flat_map(|s| s.rows.iter())
+            .filter_map(|r| match r {
+                plenty_ui::settings::Row::Lined { line, .. } => Some(line.clone()),
+                _ => None,
+            })
+            .collect();
+        assert_eq!(lines, ["Asked Sam"]);
+    }
+
+    #[test]
+    fn the_server_is_asked_again_at_most_every_six_hours_until_it_offers_them() {
+        let (_d, mut k) = kept();
+        assert!(hello_due(&k, 1_000), "never asked");
+        hello_asked(&mut k, 1_000);
+        assert!(!hello_due(&k, 1_000 + HELLO_EVERY_MS - 1));
+        assert!(hello_due(&k, 1_000 + HELLO_EVERY_MS));
+        set_offered(&mut k, true);
+        assert!(
+            !hello_due(&k, 1_000 + 10 * HELLO_EVERY_MS),
+            "not once they're offered"
+        );
     }
 }

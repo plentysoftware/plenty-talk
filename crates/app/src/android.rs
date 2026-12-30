@@ -3379,8 +3379,21 @@ fn household_round(p: &ShellPhone) {
     let Ok(_one) = HOUSEHOLD.lock() else {
         return;
     };
-    let on = c.is_joined() && c.heard_feature(talk_logic::ring::FEATURE);
     let mut k = kept(p);
+    // a server updated after this phone joined: its hello is asked again at most every six hours, as only an opening
+    // round says hello
+    let joined = c.is_joined();
+    if joined
+        && !c.heard_feature(talk_logic::ring::FEATURE)
+        && talk_logic::ring::hello_due(&k, now())
+    {
+        talk_logic::ring::hello_asked(&mut k, now());
+        let _ = k.save();
+        if let Err(e) = c.hello() {
+            p.log(&format!("household: hello {}", e.code));
+        }
+    }
+    let on = joined && c.heard_feature(talk_logic::ring::FEATURE);
     if talk_logic::ring::set_offered(&mut k, on) {
         let _ = k.save();
     }

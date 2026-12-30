@@ -6043,6 +6043,10 @@ fn wire(win: &TalkWindow, phone: Rc<dyn AppPhone>, u: Shared) {
                 .cloned();
             match row.as_ref().map(|x| x.base().clone()) {
                 Some(plenty_ui::settings::Row::Page { page, .. }) => {
+                    // Ring a phone and I'm OK: who lets you ring and what's waiting are asked again on opening
+                    if page == talk_logic::ring::PAGE {
+                        household::settings_changed(phone.as_ref());
+                    }
                     s.settings_stack.push(page);
                     show_settings(&w, &mut s);
                 }

@@ -223,6 +223,8 @@ pub(crate) fn resumed(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui) {
     u.k.reread(ring::FILE);
     // only once a sync round has found household messages on the server (kept in `ring::offered`): a phone that isn't
     // joined, or a server without them, starts no TALK-03 work (no client, no key, no thread) at the start
+    // (not heard of yet: each sync round's `household_round` asks the server's hello again, at most every six hours,
+    // so nothing opens the client here before the first frame)
     if ring::offered(&u.k) {
         phone.household_listen();
     }
