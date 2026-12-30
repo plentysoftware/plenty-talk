@@ -18,7 +18,7 @@ pub(crate) struct Listing {
     page: ListPage,
     back_to: i32,
     /// The thread, group name or call line it's about.
-    about: String,
+    pub(crate) about: String,
     /// The contacts of a .vcf being viewed.
     pub vcard: Vec<Contact>,
     /// The call a note is being written for: (call id, start).

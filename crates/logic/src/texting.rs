@@ -637,7 +637,8 @@ mod tests {
 
     #[test]
     fn links_are_found_once_each_without_what_follows_them() {
-        let body = "See https://cafe.example/menu, or WWW.Plenty.example. Also https://cafe.example/menu!";
+        let body =
+            "See https://cafe.example/menu, or WWW.Plenty.example. Also https://cafe.example/menu!";
         assert_eq!(
             links_in(body),
             vec!["https://cafe.example/menu", "WWW.Plenty.example"]

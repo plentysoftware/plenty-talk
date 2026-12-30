@@ -573,7 +573,11 @@ fn conversation(phone: &dyn AppPhone, u: &Ui) -> Vec<MenuChoice> {
     ));
     // its photos, links and files (T2)
     if t > 0 {
-        rows.push(MenuChoice::new(&w("talk_media"), &format!("media:{t}"), false));
+        rows.push(MenuChoice::new(
+            &w("talk_media"),
+            &format!("media:{t}"),
+            false,
+        ));
     }
     // SIM for texts (C-T2), on a phone with more than one
     let sims = phone.sims();

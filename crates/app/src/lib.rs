@@ -5181,7 +5181,7 @@ pub fn run(win: &TalkWindow, phone: Rc<dyn AppPhone>, opened: Option<String>) {
         (TalkWindow::set_w_rec_send, "talk_recording_send"),
         (TalkWindow::set_w_pause, "talk_pause"),
         (TalkWindow::set_w_words_made_here, "talk_words_made_here"),
-        (TalkWindow::set_w_turn_into_words, "talk_turn_into_words"),
+        (TalkWindow::set_w_turn_into_words, "talk_voice_turn_into_words"),
         (TalkWindow::set_w_archive, "talk_archive"),
         (TalkWindow::set_w_delete, "talk_delete"),
     ] {

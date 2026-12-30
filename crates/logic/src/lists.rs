@@ -235,11 +235,7 @@ pub fn file_kind(content_type: &str) -> String {
 /// A conversation's photos, links and files (T2): the photos and videos are drawn above in Plenty Core's MediaGrid
 /// (the app's), the links (newest first; a tap opens one, asking first for a stranger's) and the files (a tap opens
 /// one in an app that shows it) below.
-pub fn media(
-    links: &[MediaLink],
-    files: &[MediaFile],
-    when: &dyn Fn(i64) -> String,
-) -> ListPage {
+pub fn media(links: &[MediaLink], files: &[MediaFile], when: &dyn Fn(i64) -> String) -> ListPage {
     let mut items = Vec::new();
     for (i, l) in links.iter().enumerate() {
         let site = site_of(&l.link);

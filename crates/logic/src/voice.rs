@@ -30,7 +30,11 @@ pub fn record_most_samples() -> usize {
 
 /// While recording: "0:12 / 2:00".
 pub fn record_words(ms: i64) -> String {
-    format!("{} / {}", clock(ms.min(RECORD_MOST_MS)), clock(RECORD_MOST_MS))
+    format!(
+        "{} / {}",
+        clock(ms.min(RECORD_MOST_MS)),
+        clock(RECORD_MOST_MS)
+    )
 }
 
 /// A recorded voice message (one channel at [`RECORD_RATE`]) made into AMR-WB in a 3GPP file at `path` by the
@@ -59,7 +63,10 @@ pub fn encode(path: &std::path::Path, pcm: &[i16]) -> Result<Vec<u8>, String> {
 
 /// Whether a picture message's part is a voice message (or any sound).
 pub fn is_voice(content_type: &str) -> bool {
-    content_type.trim().to_ascii_lowercase().starts_with("audio/")
+    content_type
+        .trim()
+        .to_ascii_lowercase()
+        .starts_with("audio/")
 }
 
 /// Where a part's words are kept in [`crate::speech::WORDS_FILE`] ("mms-<part>", apart from voicemail's ids).
@@ -99,7 +106,7 @@ pub fn bars(pcm: &[i16], channels: u16, n: usize) -> Vec<f32> {
                 .map(|s| i32::from(*s).unsigned_abs())
                 .max()
                 .unwrap_or(0);
-            ((peak as f32 / 32_768.0).sqrt()).clamp(QUIET_BAR, 1.0)
+            (peak as f32 / 32_768.0).sqrt().clamp(QUIET_BAR, 1.0)
         })
         .collect()
 }

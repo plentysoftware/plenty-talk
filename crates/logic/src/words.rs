@@ -646,7 +646,7 @@ const WORDS: &[(&str, &str)] = &[
     ("talk_voice_not_made", "That voice message couldn't be made."),
     ("talk_voice_not_sent", "That voice message wasn't sent."),
     ("talk_words_made_here", "Words, made on this phone"),
-    ("talk_turn_into_words", "Tap to turn into words"),
+    ("talk_voice_turn_into_words", "Tap to turn into words"),
     ("talk_words_cant", "This phone's processor can't run the speech model, so its voicemail can't be turned into words here."),
     ("talk_words_model_title", "Download the speech model?"),
     ("talk_words_model_body", "Voicemail is turned into words here on this phone, and nothing is sent anywhere. It needs FUTO's English speech model (%1$s), downloaded once from FUTO, and understands English only. Wi-Fi is best."),
