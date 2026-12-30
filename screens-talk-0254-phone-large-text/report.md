@@ -116,40 +116,39 @@ None.
   - Messages stay longer: switched, then back
 - `056.png` large-text: Settings › Accessibility › Simple mode. Off by default. Bigger and calmer; nothing important goes (switched)
   - Simple mode. Off by default. Bigger and calmer; nothing important goes: switched, then back
-  - Simple mode: already the chosen one: tapped again, nothing to change
-  - (While Simple mode is on, these are reached from Settings instead of the main screens. Nothing is taken away. did nothing: the list scrolled up, and it's tapped again)
-- `057.png` large-text: Settings › Accessibility › While Simple mode is on, these are reached from Settings instead of the main screens. Nothing is taken away. (over the page)
+- `057.png` large-text: Settings › Accessibility › Simple mode (switched)
+  - Simple mode: switched, then back
+- `058.png` large-text: Settings › Accessibility › While Simple mode is on, these are reached from Settings instead of the main screens. Nothing is taken away. (over the page)
   - While Simple mode is on, these are reached from Settings instead of the main screens. Nothing is taken away.: changed the page
-- `058.png` large-text: Settings › Accessibility › Lock Simple mode. Needs your PIN to turn off (switched)
+- `059.png` large-text: Settings › Accessibility › Lock Simple mode. Needs your PIN to turn off (switched)
   - Lock Simple mode. Needs your PIN to turn off: switched, then back
-- `059.png` large-text: Settings › Accessibility › Lock Simple mode (switched)
-  - Lock Simple mode: switched, then back
   - Phone's accessibility settings: opened another app or Android's own screen
-- `060.png` large-text: Settings › Help
+- `060.png` large-text: Settings › Accessibility › Lock Simple mode (switched)
+  - Lock Simple mode: switched, then back
+- `061.png` large-text: Settings › Help
   - Help: opened Help
-- `061.png` large-text: Settings › Help › How do I make Talk my phone and texting app? (over the page)
+- `062.png` large-text: Settings › Help › How do I make Talk my phone and texting app? (over the page)
   - How do I make Talk my phone and texting app?: changed the page
-- `062.png` large-text: Settings › Help › Where are my calls, texts and contacts? (over the page)
+- `063.png` large-text: Settings › Help › Where are my calls, texts and contacts? (over the page)
   - Where are my calls, texts and contacts?: changed the page
-- `063.png` large-text: Settings › Help › How does the scam check work? (over the page)
+- `064.png` large-text: Settings › Help › How does the scam check work? (over the page)
   - How does the scam check work?: changed the page
-- `064.png` large-text: Settings › Help › Why can't I play my voicemail here? (over the page)
+- `065.png` large-text: Settings › Help › Why can't I play my voicemail here? (over the page)
   - Why can't I play my voicemail here?: changed the page
-- `065.png` large-text: Settings › Help › Is it really free? What's the catch? (over the page)
+- `066.png` large-text: Settings › Help › Is it really free? What's the catch? (over the page)
   - Is it really free? What's the catch?: changed the page
-- `066.png` large-text: Settings › Help › Do I need a server or an account? (over the page)
+- `067.png` large-text: Settings › Help › Do I need a server or an account? (over the page)
   - Do I need a server or an account?: changed the page
-- `067.png` large-text: Settings › Help › How do I keep my things safe? (over the page)
+- `068.png` large-text: Settings › Help › How do I keep my things safe? (over the page)
   - How do I keep my things safe?: changed the page
-- `068.png` large-text: Settings › Help › How do I get updates? (over the page)
+- `069.png` large-text: Settings › Help › How do I get updates? (over the page)
   - How do I get updates?: changed the page
   - More help on the web: opened another app or Android's own screen
   - Back from Sync with another device: Sync with another device › Other ways to sync › Settings › Calls, then out of the app
 
-### large-text: choices already chosen, tapped again (2)
+### large-text: choices already chosen, tapped again (1)
 
 - large-text: Settings › Recycle bin › Use the recycle bin
-- large-text: Settings › Accessibility › Simple mode
 - adb's own failures, tried again: 0
 
 # Shard 2 of 5
