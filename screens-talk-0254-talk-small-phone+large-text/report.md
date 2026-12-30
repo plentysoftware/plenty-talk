@@ -138,7 +138,13 @@ None.
   - Simple mode. Off by default. Bigger and calmer; nothing important goes: switched, then back
 - `066.png` small-phone+large-text: Settings › Accessibility › Simple mode (switched)
   - Simple mode: switched, then back
+- `067.png` small-phone+large-text: Settings › Accessibility › While Simple mode is on, these are reached from Settings instead of the main screens: Scheduled texts, Name this group. Nothing is taken away (over the page)
+  - While Simple mode is on, these are reached from Settings instead of the main screens: Scheduled texts, Name this group. Nothing is taken away: changed the page
+- `068.png` small-phone+large-text: Settings › Accessibility › Lock Simple mode. Needs your PIN to turn off (switched)
+  - Lock Simple mode. Needs your PIN to turn off: switched, then back
   - Phone's accessibility settings: opened another app or Android's own screen
+- `069.png` small-phone+large-text: Settings › Accessibility › Lock Simple mode (switched)
+  - Lock Simple mode: switched, then back
   - Back from Sync with another device: Sync with another device › Other ways to sync › Settings › Calls, then out of the app
 - adb's own failures, tried again: 0
 
@@ -421,8 +427,8 @@ None.
   - Notification settings: opened another app or Android's own screen
 - `032.png` small-phone+large-text: Settings › About
   - About: opened About
-- `033.png` small-phone+large-text: Settings › About › App version, 0.25.3 (over the page)
-  - App version, 0.25.3: changed the page
+- `033.png` small-phone+large-text: Settings › About › App version, 0.25.4 (over the page)
+  - App version, 0.25.4: changed the page
 - `034.png` small-phone+large-text: Settings › About › Core version, 0.35.0 (over the page)
   - Core version, 0.35.0: changed the page
   - Made by, Plenty Software: opened another app or Android's own screen
@@ -473,7 +479,7 @@ Every page walked (39): rows seen, walked, left on purpose:
 - small-phone+large-text: Settings › Blocking and scams: 9 seen, 8 walked, 1 left
 - small-phone+large-text: Settings › Blocking and scams › Blocked numbers: 1 seen, 0 walked, 1 left
 - small-phone+large-text: Settings › Blocking and scams › Blocked words: 2 seen, 1 walked, 1 left
-- small-phone+large-text: Settings › Accessibility: 18 seen, 17 walked, 1 left
+- small-phone+large-text: Settings › Accessibility: 21 seen, 20 walked, 1 left
 - small-phone+large-text: Settings › Recycle bin: 4 seen, 2 walked, 2 left
 - small-phone+large-text: Settings › Accounts: 4 seen, 3 walked, 1 left
 - small-phone+large-text: Settings › Help: 11 seen, 9 walked, 2 left
