@@ -35,7 +35,9 @@ thread_local! {
     static CONV_ACTS: RefCell<Vec<String>> = const { RefCell::new(Vec::new()) };
 }
 
-/// Opens the one centred menu with these rows; the row picked is carried out (nothing on Cancel).
+/// Opens the one centred menu with these rows; the row picked is carried out (nothing on Cancel) once the menu has
+/// finished answering: a row that opens another menu (Their look's colours, SIM for texts) would otherwise set Core's
+/// menu callback while it's running, which Slint stops with an abort. Held rows' menus do the same.
 pub(crate) fn menu(win: &TalkWindow, title: &str, rows: Vec<MenuChoice>) {
     let items: Vec<MenuItem> = rows
         .iter()
@@ -51,7 +53,9 @@ pub(crate) fn menu(win: &TalkWindow, title: &str, rows: Vec<MenuChoice>) {
         let Some(act) = picked.and_then(|i| acts.get(i).cloned()) else {
             return;
         };
-        crate::more::with_app(|w, p, s| run(w, p, s, &act));
+        slint::Timer::single_shot(std::time::Duration::ZERO, move || {
+            crate::more::with_app(|w, p, s| run(w, p, s, &act));
+        });
     });
 }
 
@@ -227,7 +231,9 @@ fn hold(win: &TalkWindow, title: &str, rows: Vec<MenuChoice>) {
         let Some(act) = picked.and_then(|i| acts.get(i).cloned()) else {
             return;
         };
-        crate::more::with_app(|w, p, s| run(w, p, s, &act));
+        slint::Timer::single_shot(std::time::Duration::ZERO, move || {
+            crate::more::with_app(|w, p, s| run(w, p, s, &act));
+        });
     });
 }
 
