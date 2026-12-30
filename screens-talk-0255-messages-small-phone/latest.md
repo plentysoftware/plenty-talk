@@ -1,10 +1,10 @@
 # screens-talk-0255-messages-small-phone: failure
 
-- commit: 8744f9254399a274b62508c9b2719491a442e8b9
+- commit: 833139c58336331295ec5e37c50ba313fd51afa6
 - ref: talk-0255
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/52813035107
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/52850364372
 - pictures: in the run's downloads (14 days)
-- time: 2026-12-30T19:14:18Z
+- time: 2026-12-30T22:28:54Z
 
 ## Errors
 ```
