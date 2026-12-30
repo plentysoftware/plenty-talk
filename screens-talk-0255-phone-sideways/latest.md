@@ -1,16 +1,28 @@
 # screens-talk-0255-phone-sideways: failure
 
-- commit: 8744f9254399a274b62508c9b2719491a442e8b9
+- commit: 833139c58336331295ec5e37c50ba313fd51afa6
 - ref: talk-0255
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/52813035107
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/52850364372
 - pictures: in the run's downloads (14 days)
-- time: 2026-12-30T19:13:57Z
+- time: 2026-12-30T22:28:29Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
+> Task :app:createPhoneDebugCompatibleScreenManifests
+> Task :app:extractDeepLinksPhoneDebug
+
+> Task :app:processPhoneDebugMainManifest
+/home/runner/work/plenty-talk/plenty-talk/android/app/src/main/AndroidManifest.xml:40:9-42 Warning:
+	android:extractNativeLibs should not be specified in this source AndroidManifest.xml file. See https://d.android.com/guide/topics/manifest/application-element#extractNativeLibs for more information.
+The AGP Upgrade Assistant can remove the attribute from the AndroidManifest.xml file and update the build file accordingly. See https://d.android.com/studio/build/agp-upgrade-assistant for more information.
+
+> Task :app:processPhoneDebugManifest
+> Task :app:processPhoneDebugManifestForPackage
+> Task :app:processPhoneDebugResources
+> Task :app:dexBuilderPhoneDebug
 > Task :app:mergeProjectDexPhoneDebug
 > Task :app:mergePhoneDebugJniLibFolders
 > Task :app:mergePhoneDebugNativeLibs
@@ -103,7 +115,7 @@ There are no .so files available to package in the APK for arm64-v8a.
 > Task :shell:syncDebugLibJars
 > Task :shell:bundleDebugAar
 > Task :shell:assembleDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798655712517.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798669007120.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/plenty-talk/plenty-talk/android/build/reports/problems/problems-report.html
 
@@ -113,22 +125,10 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 44s
+BUILD SUCCESSFUL in 31s
 172 actionable tasks: 172 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
 screenshots allowed (shared_prefs/Prefs.xml)
-walk: sideways: Settings › Contact list
-walk: sideways: Settings › Contact list › Tapping a contact, Opens their page
-walk: sideways: Settings › Contact list › Use nickname first
-walk: sideways: Settings › Contact list › Name to show, First name
-walk: sideways: Settings › Contact list › Import contacts from a file
-walk: sideways: Settings › Contact list › Merge duplicate contacts
-walk: sideways: Settings › Contact list › Show private contacts
-walk: sideways: Settings › Contact list › Start names with surname
-walk: sideways: Settings › Contact list › Format phone numbers
-walk: sideways: Settings › Contact list › Only contacts with numbers
-walk: sideways: Settings › Contact list › Show contact photos
-walk: sideways: Settings › Contact list › Show numbers in the list
-walk: sideways: Settings › Contact list › Emergency contacts
-walk: sideways: Settings › Contact list › Emergency contacts › Emergency information on your phone
+walk: sideways: Settings › Plenty Connect
+walk: sideways: Settings › Plenty Connect › Join Plenty Connect
 ```
