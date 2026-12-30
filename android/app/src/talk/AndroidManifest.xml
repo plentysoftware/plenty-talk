@@ -30,6 +30,8 @@
     <uses-permission android:name="android.permission.READ_PHONE_STATE" />
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32" />
     <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+    <!-- recording a voice message to send (C-T1), asked for the first time one is recorded -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <!-- Ring a phone (TALK-03, 0.25.4): the shell's ringing service plays on the alarm stream, through silent and Do Not
          Disturb, only when someone the owner allowed rings this phone -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SYSTEM_EXEMPTED" />

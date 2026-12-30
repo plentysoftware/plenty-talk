@@ -12,6 +12,51 @@ pub const QUIET_BAR: f32 = 0.12;
 /// How far a nudge (a screen reader's swipe on the waveform) moves, in ms.
 pub const NUDGE_MS: i64 = 5_000;
 
+/// The longest voice message sent (C-T1): 2 minutes, about 190 KB as AMR-WB, inside carriers' usual 300 KB.
+pub const RECORD_MOST_MS: i64 = 120_000;
+/// The microphone's rate for a voice message (AMR-WB's own).
+pub const RECORD_RATE: u32 = 16_000;
+/// AMR-WB's bitrate for a voice message (12.65 kbit/s: clear speech, small enough to send).
+pub const RECORD_BITRATE: u32 = 12_650;
+/// A voice message's part, as it's sent.
+pub const SEND_TYPE: &str = "audio/3gpp";
+/// Its file name.
+pub const SEND_NAME: &str = "voice.3gp";
+
+/// The most samples a voice message keeps (one channel).
+pub fn record_most_samples() -> usize {
+    RECORD_RATE as usize * usize::try_from(RECORD_MOST_MS / 1000).unwrap_or(0)
+}
+
+/// While recording: "0:12 / 2:00".
+pub fn record_words(ms: i64) -> String {
+    format!("{} / {}", clock(ms.min(RECORD_MOST_MS)), clock(RECORD_MOST_MS))
+}
+
+/// A recorded voice message (one channel at [`RECORD_RATE`]) made into AMR-WB in a 3GPP file at `path` by the
+/// phone's own encoder; its bytes, to send.
+#[cfg(target_os = "android")]
+pub fn encode(path: &std::path::Path, pcm: &[i16]) -> Result<Vec<u8>, String> {
+    use plenty_audio::SoundWriter;
+    use plenty_shell::codec::{Container, PlatformWriter, MIME_AMR_WB};
+    let made = |_| crate::w("talk_voice_not_made");
+    let writer = PlatformWriter::create(
+        path,
+        Container::ThreeGpp,
+        MIME_AMR_WB,
+        RECORD_RATE,
+        1,
+        RECORD_BITRATE,
+    )
+    .map_err(made)?;
+    let mut writer: Box<dyn SoundWriter> = Box::new(writer);
+    for piece in pcm.chunks(RECORD_RATE as usize) {
+        writer.write(piece).map_err(made)?;
+    }
+    writer.finish().map_err(made)?;
+    std::fs::read(path).map_err(|_| crate::w("talk_voice_not_made"))
+}
+
 /// Whether a picture message's part is a voice message (or any sound).
 pub fn is_voice(content_type: &str) -> bool {
     content_type.trim().to_ascii_lowercase().starts_with("audio/")
@@ -122,6 +167,10 @@ mod tests {
     #[test]
     fn a_voice_message_is_drawn_timed_and_moved_through() {
         assert!(is_voice("audio/amr"));
+        assert!(is_voice(SEND_TYPE));
+        assert_eq!(record_most_samples(), 16_000 * 120);
+        assert_eq!(record_words(12_400), "0:12 / 2:00");
+        assert_eq!(record_words(500_000), "2:00 / 2:00");
         assert!(is_voice(" Audio/mp4"));
         assert!(!is_voice("image/jpeg"));
         assert_eq!(words_key(12), "mms-12");

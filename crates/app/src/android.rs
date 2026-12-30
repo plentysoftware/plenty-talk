@@ -203,17 +203,29 @@ fn text_shortcut(thread: Option<i64>, address: &str) -> String {
 /// The call the call screen was last about, to bring the screen back for the call left when it ends.
 static LAST_MAIN: std::sync::Mutex<String> = std::sync::Mutex::new(String::new());
 
+/// The SIM a text to `to` goes from (C-T2): its conversation's "SIM for texts", else the phone's choice (-1).
+fn text_sub(p: &ShellPhone, k: &Kept, to: &str) -> i64 {
+    let Some(id) = talk_logic::texting::text_sim(k, to) else {
+        return -1;
+    };
+    telecom::sims(p)
+        .into_iter()
+        .find(|s| s.id == id)
+        .map_or(-1, |s| s.sub)
+}
+
 fn send(p: &ShellPhone, to: &str, body: &str) -> bool {
     let thread = texting::thread(p, &[to.to_string()]).unwrap_or(0);
-    let values = talk_logic::rows::outbox_values(to, body, now(), -1, thread);
-    let id = rows::insert(p, "content://sms/outbox", &values).unwrap_or_default();
     let k = kept(p);
+    let sub = text_sub(p, &k, to);
+    let values = talk_logic::rows::outbox_values(to, body, now(), sub, thread);
+    let id = rows::insert(p, "content://sms/outbox", &values).unwrap_or_default();
     texting::send(
         p,
         &Outgoing {
             address: to.into(),
             body: body.into(),
-            sub: -1,
+            sub,
             id,
             delivery: k.on("enable_delivery_reports"),
         },
@@ -592,6 +604,55 @@ impl AppPhone for Android {
         std::fs::write(&path, bytes).is_ok()
             && plenty_shell::files::open_file(self.0, &path, mime).is_ok()
     }
+    fn rec_start(&self) -> bool {
+        if let Ok(mut b) = RECORDED.lock() {
+            b.clear();
+        }
+        let most = talk_logic::voice::record_most_samples();
+        let spec = plenty_shell::audio::MicSpec {
+            rate: talk_logic::voice::RECORD_RATE,
+            channels: 1,
+            device: 0,
+            call: false,
+            noise: true,
+            agc: true,
+        };
+        let started = plenty_shell::audio::start_mic(self.0, spec, move |pcm| {
+            if let Ok(mut b) = RECORDED.lock() {
+                if b.len() < most {
+                    b.extend_from_slice(pcm);
+                }
+            }
+        });
+        if let Err(e) = &started {
+            self.0.log(&format!("voice message: {e}"));
+        }
+        started.is_ok()
+    }
+    fn rec_stop(&self, keep: bool, then: Box<dyn FnOnce(Option<Vec<u8>>) + Send>) {
+        let _ = plenty_shell::audio::stop_mic(self.0);
+        let pcm = RECORDED
+            .lock()
+            .map(|mut b| std::mem::take(&mut *b))
+            .unwrap_or_default();
+        if !keep || pcm.is_empty() {
+            then(None);
+            return;
+        }
+        let p: &'static ShellPhone = self.0;
+        std::thread::spawn(move || {
+            let made = p.files().and_then(|f| {
+                let path = f.join("voice-message.3gp");
+                let made = talk_logic::voice::encode(&path, &pcm);
+                let _ = std::fs::remove_file(&path);
+                if let Err(e) = &made {
+                    p.log(&format!("voice message: {e}"));
+                }
+                made.ok()
+            });
+            then(made);
+        });
+    }
     fn voice_stop(&self) {
         VOICE_TURN.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
     }
@@ -850,7 +911,7 @@ impl AppPhone for Android {
             &Outgoing {
                 address: to.into(),
                 body: body.into(),
-                sub: -1,
+                sub: text_sub(self.0, &k, to),
                 id: row,
                 delivery: k.on("enable_delivery_reports"),
             },
@@ -2405,6 +2466,9 @@ fn talk_sync(p: &ShellPhone) -> Option<std::sync::Arc<TalkSync>> {
 fn sync_app(p: &ShellPhone) -> Option<std::sync::Arc<dyn plenty_sync::round::SyncApp>> {
     talk_sync(p).map(|s| s as std::sync::Arc<dyn plenty_sync::round::SyncApp>)
 }
+
+/// A voice message being recorded (C-T1): what the microphone has given so far, up to 2 minutes.
+static RECORDED: std::sync::Mutex<Vec<i16>> = std::sync::Mutex::new(Vec::new());
 
 /// Which play of a voice message is the one wanted: each play and each stop moves it on, and a play still going
 /// stops when it isn't its turn any more (T11).

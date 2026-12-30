@@ -76,6 +76,23 @@ pub(crate) fn run(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, what: &str
                 crate::more::delete_contact(win, phone, u, i);
             }
         }
+        "text_sim" => text_sim_menu(win, phone, u, arg),
+        "text_sim_set" => {
+            let (numbers, id) = arg.split_once(':').unwrap_or((arg, ""));
+            let numbers: Vec<String> = numbers.split(',').map(str::to_string).collect();
+            let chosen = Some(id).filter(|s| !s.is_empty());
+            talk_logic::texting::set_text_sim(&mut u.k, &numbers, chosen);
+            crate::save(phone, u);
+            let name = phone
+                .sims()
+                .into_iter()
+                .find(|(s, _)| s == id)
+                .map_or_else(|| w("talk_sim_phone_choice"), |(_, n)| n);
+            say(win, &talk_logic::fill("talk_text_sim_set", &[&name]));
+            if win.get_screen() == screen::CONVERSATION {
+                set_conversation_more(win, phone, u);
+            }
+        }
         "conv_search" => {
             win.set_conv_search(SharedString::new());
             win.set_conv_searching(true);
@@ -155,6 +172,7 @@ pub(crate) fn run(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, what: &str
         }
         "photos" => crate::more::attach_photo(phone),
         "camera" => crate::more::attach_camera(win, phone),
+        "record" => crate::record::start(win, phone),
         "files" => crate::more::attach_file(phone),
         "contact_card" => {
             crate::lists::open(win, phone, u, talk_logic::lists::kind::CARD_PICK, "");
@@ -493,6 +511,27 @@ pub(crate) fn conversation_picked(win: &TalkWindow, phone: &dyn AppPhone, u: &mu
     }
 }
 
+/// SIM for texts' choices (C-T2): the phone's choice, then each SIM, the one in use ticked.
+fn text_sim_menu(win: &TalkWindow, phone: &dyn AppPhone, u: &Ui, numbers: &str) {
+    let one = numbers.split(',').next().unwrap_or_default();
+    let now = talk_logic::texting::text_sim(&u.k, one).unwrap_or_default();
+    let tick = |on: bool, words: String| if on { format!("✓ {words}") } else { words };
+    let first = MenuChoice::new(
+        &tick(now.is_empty(), w("talk_sim_phone_choice")),
+        &format!("text_sim_set:{numbers}:"),
+        false,
+    );
+    let mut rows = vec![first];
+    for (id, name) in phone.sims() {
+        rows.push(MenuChoice::new(
+            &tick(id == now, name),
+            &format!("text_sim_set:{numbers}:{id}"),
+            false,
+        ));
+    }
+    menu(win, &w("talk_text_sim"), rows);
+}
+
 /// A conversation's ⋮ rows (TD-06): Mute, Pin, Archive, Search in conversation, Scheduled texts, Block, This is a
 /// scam, Delete conversation.
 fn conversation(phone: &dyn AppPhone, u: &Ui) -> Vec<MenuChoice> {
@@ -535,6 +574,19 @@ fn conversation(phone: &dyn AppPhone, u: &Ui) -> Vec<MenuChoice> {
     // its photos, links and files (T2)
     if t > 0 {
         rows.push(MenuChoice::new(&w("talk_media"), &format!("media:{t}"), false));
+    }
+    // SIM for texts (C-T2), on a phone with more than one
+    let sims = phone.sims();
+    if sims.len() > 1 && !simple {
+        if let Some(first) = c.numbers.first() {
+            let now = talk_logic::texting::text_sim(&u.k, first);
+            let name = now
+                .and_then(|id| sims.iter().find(|(s, _)| *s == id))
+                .map_or_else(|| w("talk_sim_phone_choice"), |(_, n)| n.clone());
+            let title = format!("{} · {name}", w("talk_text_sim"));
+            let act = format!("text_sim:{}", c.numbers.join(","));
+            rows.push(MenuChoice::new(&title, &act, false));
+        }
     }
     if t > 0 && !simple {
         rows.push(MenuChoice::new(
@@ -634,6 +686,8 @@ pub(crate) fn attach(win: &TalkWindow) {
             MenuChoice::new(&w("talk_camera"), "camera", false),
             MenuChoice::new(&w("talk_files"), "files", false),
             MenuChoice::new(&w("talk_contact_card"), "contact_card", false),
+            // a voice message (C-T1), up to 2 minutes
+            MenuChoice::new(&w("talk_voice_record"), "record", false),
             // the clock's (0.24.8, the look audit: the message bar keeps only +, the box and Send)
             MenuChoice::new(&w("talk_send_later"), "send_later", false),
         ],

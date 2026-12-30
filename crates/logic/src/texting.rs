@@ -479,6 +479,48 @@ pub fn sort_key(sort: &str, unread: bool, pinned: bool, known: bool) -> (bool, b
     }
 }
 
+/// The file each number's "SIM for texts" is kept in (C-T2, Plenty Core 0.35.1's subscription ids): a number's
+/// texts go from the SIM chosen on its conversation's ⋮, else the phone's choice.
+pub const TEXT_SIM_FILE: &str = "talk_text_sims";
+
+/// The SIM chosen for texts to `number` (its phone account id), if one was.
+pub fn text_sim(k: &Kept, number: &str) -> Option<String> {
+    let f = k.files.get(TEXT_SIM_FILE)?;
+    f.iter()
+        .find(|(n, _)| talk::numbers::same(n, number))
+        .and_then(|(_, v)| v.as_str())
+        .filter(|s| !s.is_empty())
+        .map(str::to_string)
+}
+
+/// Chooses the SIM for texts to each of `numbers` (none: the phone's choice again).
+pub fn set_text_sim(k: &mut Kept, numbers: &[String], sim: Option<&str>) {
+    for n in numbers {
+        let d = talk::numbers::digits(n);
+        if d.is_empty() {
+            continue;
+        }
+        let old: Vec<String> = k
+            .files
+            .get(TEXT_SIM_FILE)
+            .map(|f| {
+                f.keys()
+                    .filter(|key| talk::numbers::same(key, n))
+                    .cloned()
+                    .collect()
+            })
+            .unwrap_or_default();
+        if let Some(f) = k.files.get_mut(TEXT_SIM_FILE) {
+            for key in old {
+                f.remove(&key);
+            }
+        }
+        if let Some(id) = sim.filter(|s| !s.is_empty()) {
+            k.set(TEXT_SIM_FILE, &d, json!(id));
+        }
+    }
+}
+
 /// The links in a text, in order, each once (T2's Links): words starting http://, https:// or www., without the
 /// full stop, comma or bracket after them.
 pub fn links_in(body: &str) -> Vec<String> {
@@ -576,6 +618,22 @@ pub fn day_range(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_conversations_sim_for_texts_is_kept_for_each_number() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut k = Kept::load(dir.path());
+        assert_eq!(text_sim(&k, "0412 345 678"), None);
+        let both = vec!["0412 345 678".to_string(), "+61 498 765 432".to_string()];
+        set_text_sim(&mut k, &both, Some("sim-work"));
+        assert_eq!(text_sim(&k, "+61412345678").as_deref(), Some("sim-work"));
+        assert_eq!(text_sim(&k, "0498765432").as_deref(), Some("sim-work"));
+        set_text_sim(&mut k, &both[..1], None);
+        assert_eq!(text_sim(&k, "0412345678"), None);
+        assert_eq!(text_sim(&k, "0498765432").as_deref(), Some("sim-work"));
+        set_text_sim(&mut k, &both[1..], Some(""));
+        assert_eq!(text_sim(&k, "0498765432"), None);
+    }
 
     #[test]
     fn links_are_found_once_each_without_what_follows_them() {

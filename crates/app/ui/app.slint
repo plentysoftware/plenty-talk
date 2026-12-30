@@ -258,6 +258,14 @@ export component TalkWindow inherits PlentyWindow {
     // their picture's circle in their conversation and on their card, in the look's icon colour
     in property <color> look-icon;
     in property <color> look-icon-ink;
+    // C-T1: a voice message being recorded: the message bar shows the clock, Delete recording and Send
+    in property <bool> rec-on;
+    in property <string> rec-time;
+    in property <string> w-recording;
+    in property <string> w-rec-cancel;
+    in property <string> w-rec-send;
+    callback rec-send();
+    callback rec-cancel();
     // T5: a conversation row swiped (true: archive; false: Delete tapped, asked first)
     in property <string> w-archive;
     in property <string> w-delete;
@@ -1170,7 +1178,24 @@ export component TalkWindow inherits PlentyWindow {
                 }
             }
         }
-        HorizontalLayout {
+        // a voice message being recorded (C-T1): the red dot and its clock, Delete recording, and Send
+        if root.rec-on: HorizontalLayout {
+            padding: 8px;
+            padding-bottom: 8px + max(PlentyTheme.keyboard, PlentyTheme.inset-bottom);
+            spacing: 8px;
+            IconButton { icon: @image-url("../../../plenty-core/crates/plenty-ui/ui/icons/bin.svg"); label: root.w-rec-cancel; tint: PlentyTheme.danger; clicked => { root.rec-cancel(); } }
+            HorizontalLayout {
+                horizontal-stretch: 1;
+                spacing: 8px;
+                VerticalLayout {
+                    alignment: center;
+                    Rectangle { width: 12px; height: 12px; border-radius: 6px; background: PlentyTheme.danger; accessible-role: none; }
+                }
+                Text { text: root.w-recording + " " + root.rec-time; color: PlentyTheme.text; font-size: 1rem; vertical-alignment: center; overflow: elide; accessible-role: text; }
+            }
+            RoundCallButton { icon: @image-url("../../../plenty-core/crates/plenty-ui/ui/icons/send.svg"); label: root.w-rec-send; size: 52px; clicked => { root.rec-send(); } }
+        }
+        if !root.rec-on: HorizontalLayout {
             padding: 8px;
             // the keyboard pushes the message box up, so what's typed stays in sight (TF-04); Plenty Core's window
             // keeps PlentyTheme.keyboard at the keyboard's height (0 while it's down, so nothing moves then)

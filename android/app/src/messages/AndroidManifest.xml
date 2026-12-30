@@ -11,6 +11,8 @@
     <uses-permission android:name="android.permission.READ_PHONE_STATE" />
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32" />
     <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+    <!-- recording a voice message to send (C-T1), asked for the first time one is recorded -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <application>
         <!-- the default texting app: texts and picture messages arrive and go from here -->
         <!-- scheduled texts: each a quiet reminder (plenty_shell::remind::QUIET), set again after a restart or a

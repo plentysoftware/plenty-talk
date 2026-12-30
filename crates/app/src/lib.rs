@@ -63,6 +63,7 @@ mod more;
 mod nav;
 mod news;
 mod people;
+mod record;
 mod selecting;
 mod shared_rows;
 mod voice;
@@ -333,6 +334,14 @@ pub trait AppPhone {
     }
     /// Stops the voice message playing.
     fn voice_stop(&self) {}
+    /// Starts recording a voice message (C-T1; the microphone is allowed). False when it wouldn't open.
+    fn rec_start(&self) -> bool {
+        false
+    }
+    /// Stops recording; when `keep`, `then` gets the voice message made (AMR-WB in 3GPP), else None.
+    fn rec_stop(&self, _keep: bool, then: Box<dyn FnOnce(Option<Vec<u8>>) + Send>) {
+        then(None);
+    }
     /// Opens a photo, video or file from a conversation (T2) in an app that shows it. False when none can.
     fn open_bytes(&self, _name: &str, _mime: &str, _bytes: &[u8]) -> bool {
         false
@@ -5167,6 +5176,9 @@ pub fn run(win: &TalkWindow, phone: Rc<dyn AppPhone>, opened: Option<String>) {
         (TalkWindow::set_w_any_emoji, "talk_any_emoji"),
         (TalkWindow::set_w_pinch_percent, "plenty_core_text_size"),
         (TalkWindow::set_w_play, "talk_play"),
+        (TalkWindow::set_w_recording, "talk_recording"),
+        (TalkWindow::set_w_rec_cancel, "talk_recording_cancel"),
+        (TalkWindow::set_w_rec_send, "talk_recording_send"),
         (TalkWindow::set_w_pause, "talk_pause"),
         (TalkWindow::set_w_words_made_here, "talk_words_made_here"),
         (TalkWindow::set_w_turn_into_words, "talk_turn_into_words"),
@@ -5744,6 +5756,13 @@ fn wire(win: &TalkWindow, phone: Rc<dyn AppPhone>, u: Shared) {
     }));
 
     // a conversation
+    // a voice message being recorded (C-T1): Send or Delete recording
+    win.on_rec_send(|| {
+        crate::more::with_app(|w, p, u| record::finish(w, p, u, true));
+    });
+    win.on_rec_cancel(|| {
+        crate::more::with_app(|w, p, u| record::finish(w, p, u, false));
+    });
     // a conversation's photos and videos (T2)
     win.on_list_media_tapped(|i| {
         let i = usize::try_from(i).unwrap_or(0);

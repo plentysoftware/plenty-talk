@@ -1633,6 +1633,19 @@ pub(crate) fn send_card(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, look
     }
 }
 
+/// One part (a voice message, C-T1) sent with the words typed, as one picture message in the conversation on
+/// screen. False when it couldn't be handed to Android.
+pub(crate) fn send_with_words(
+    win: &TalkWindow,
+    phone: &dyn AppPhone,
+    u: &mut Ui,
+    part: talk::mms::Part,
+) -> bool {
+    let mut parts = words_part(win);
+    parts.push(part);
+    send_parts(win, phone, u, &parts)
+}
+
 /// A group text as one picture message to everyone in it (group texts as picture messages, on by default since
 /// 0.25.1), so everyone sees the replies. False when it couldn't be handed to Android.
 pub(crate) fn send_group_text(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui) -> bool {
