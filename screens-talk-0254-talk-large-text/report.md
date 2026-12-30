@@ -193,6 +193,7 @@ None.
   - Do I need a server or an account?: changed the page
 - `023.png` large-text: Settings › Help › How do I get updates? (over the page)
   - How do I get updates?: changed the page
+  - (More help on the web did nothing: the list scrolled up, and it's tapped again)
   - More help on the web: opened another app or Android's own screen
   - Plenty Software: opened another app or Android's own screen
   - Back from Recycle bin: Recycle bin › Settings › Calls, then out of the app
@@ -427,8 +428,8 @@ None.
   - Notification settings: opened another app or Android's own screen
 - `032.png` large-text: Settings › About
   - About: opened About
-- `033.png` large-text: Settings › About › App version, 0.25.3 (over the page)
-  - App version, 0.25.3: changed the page
+- `033.png` large-text: Settings › About › App version, 0.25.4 (over the page)
+  - App version, 0.25.4: changed the page
 - `034.png` large-text: Settings › About › Core version, 0.35.0 (over the page)
   - Core version, 0.35.0: changed the page
   - Made by, Plenty Software: opened another app or Android's own screen
