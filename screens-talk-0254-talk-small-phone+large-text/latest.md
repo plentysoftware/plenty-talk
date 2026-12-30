@@ -1,49 +1,16 @@
-# screens-talk-0254-talk-small-phone+large-text: failure
+# screens-talk-0254-talk-small-phone+large-text: success
 
-- commit: 6e0d0097915c66cb52d20bddb62de478706becc9
+- commit: 8254d0de5ac88a94330e725e7b706c91ebcc6ebd
 - ref: talk-0254
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/52750709044
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/52761708961
 - pictures: in the run's downloads (14 days)
-- time: 2026-12-30T13:38:57Z
+- time: 2026-12-30T16:32:46Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
-> Task :app:compilePhoneDebugNavigationResources
-> Task :app:mergePhoneDebugResources
-> Task :app:createPhoneDebugCompatibleScreenManifests
-> Task :app:extractDeepLinksPhoneDebug
-
-> Task :app:processPhoneDebugMainManifest
-/home/runner/work/plenty-talk/plenty-talk/android/app/src/main/AndroidManifest.xml:40:9-42 Warning:
-	android:extractNativeLibs should not be specified in this source AndroidManifest.xml file. See https://d.android.com/guide/topics/manifest/application-element#extractNativeLibs for more information.
-The AGP Upgrade Assistant can remove the attribute from the AndroidManifest.xml file and update the build file accordingly. See https://d.android.com/studio/build/agp-upgrade-assistant for more information.
-
-> Task :app:processPhoneDebugManifest
-> Task :app:processPhoneDebugManifestForPackage
-> Task :app:processPhoneDebugResources
-> Task :app:dexBuilderPhoneDebug
-> Task :app:mergeProjectDexPhoneDebug
-> Task :app:mergePhoneDebugJniLibFolders
-> Task :app:mergePhoneDebugNativeLibs
-
-> Task :app:stripPhoneDebugDebugSymbols
-Unable to strip the following libraries, packaging them as they are: libc++_shared.so, libplenty_talk.so. Run with --info option to learn more.
-
-> Task :app:validateSigningPhoneDebug
-> Task :app:writePhoneDebugAppMetadata
-> Task :app:writePhoneDebugSigningConfigVersions
-
-> Task :app:packagePhoneDebug
-There are no .so files available to package in the APK for armeabi-v7a.
-There are no .so files available to package in the APK for arm64-v8a.
-
-> Task :app:createPhoneDebugApkListingFileRedirect
-> Task :app:assemblePhoneDebug
-> Task :app:preTalkDebugBuild UP-TO-DATE
-> Task :app:mergeTalkDebugNativeDebugMetadata NO-SOURCE
 > Task :app:generateTalkDebugResValues
 > Task :app:generateTalkDebugResources
 > Task :app:packageTalkDebugResources
@@ -117,7 +84,7 @@ There are no .so files available to package in the APK for arm64-v8a.
 > Task :shell:syncDebugLibJars
 > Task :shell:bundleDebugAar
 > Task :shell:assembleDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798637432685.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798638505367.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/plenty-talk/plenty-talk/android/build/reports/problems/problems-report.html
 
@@ -127,8 +94,41 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 47s
+BUILD SUCCESSFUL in 33s
 172 actionable tasks: 172 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
 screenshots allowed (shared_prefs/Prefs.xml)
+walk: small-phone+large-text: Settings › Tabs
+walk: small-phone+large-text: Settings › Tabs › Show the Calls tab
+walk: small-phone+large-text: Settings › Tabs › Show the Messages tab
+walk: small-phone+large-text: Settings › Tabs › Show the Contacts tab
+walk: small-phone+large-text: Settings › Tabs › Open on, The tab used last
+walk: small-phone+large-text: Settings › Contact list
+walk: small-phone+large-text: Settings › Contact list › Tapping a contact, Opens their page
+walk: small-phone+large-text: Settings › Contact list › Use nickname first
+walk: small-phone+large-text: Settings › Contact list › Name to show, First name
+walk: small-phone+large-text: Settings › Contact list › Import contacts from a file
+walk: small-phone+large-text: Settings › Contact list › Merge duplicate contacts
+walk: small-phone+large-text: Settings › Contact list › Show private contacts
+walk: small-phone+large-text: Settings › Contact list › Start names with surname
+walk: small-phone+large-text: Settings › Contact list › Format phone numbers
+walk: small-phone+large-text: Settings › Contact list › Only contacts with numbers
+walk: small-phone+large-text: Settings › Contact list › Show contact photos
+walk: small-phone+large-text: Settings › Contact list › Show numbers in the list
+walk: small-phone+large-text: Settings › Contact list › Emergency contacts
+walk: small-phone+large-text: Settings › Contact list › Emergency contacts › Emergency information on your phone
+walk: small-phone+large-text: Settings › Contact list › People to check in on
+walk: small-phone+large-text: Settings › Contact list › Birthdays in Plenty Calendar
+walk: small-phone+large-text: Settings › Contact list › Find duplicates
+walk: small-phone+large-text: Settings › Notifications
+walk: small-phone+large-text: Settings › Notifications › Sounds for people and groups
+walk: small-phone+large-text: Settings › Notifications › Muted conversations
+walk: small-phone+large-text: Settings › Notifications › Notification settings
+walk: small-phone+large-text: Settings › About
+walk: small-phone+large-text: Settings › About › App version, 0.25.4
+walk: small-phone+large-text: Settings › About › Core version, 0.35.0
+walk: small-phone+large-text: Settings › About › Made by, Plenty Software
+walk: small-phone+large-text: Settings › About › What's new
+looks at the screen: 1088; shard 5 of 5 walked 4 of the 22 top-level Settings rows it saw
+35 screenshots, 0 problems: out/report.md
 ```
