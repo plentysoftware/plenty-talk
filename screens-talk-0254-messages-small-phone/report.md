@@ -350,8 +350,8 @@ None.
   - Lock the data on this phone: opened a dialog
 - `051.png` small-phone: Settings › About
   - About: opened About
-- `052.png` small-phone: Settings › About › App version, 0.25.3 (over the page)
-  - App version, 0.25.3: changed the page
+- `052.png` small-phone: Settings › About › App version, 0.25.4 (over the page)
+  - App version, 0.25.4: changed the page
 - `053.png` small-phone: Settings › About › Core version, 0.35.0 (over the page)
   - Core version, 0.35.0: changed the page
   - Made by, Plenty Software: opened another app or Android's own screen
