@@ -146,7 +146,7 @@ None.
   - Lock Simple mode: switched, then back
   - Phone's accessibility settings: opened another app or Android's own screen
   - Back from Sync with another device: Sync with another device › Other ways to sync › Settings › Choose a call to see its details here., then out of the app
-- adb's own failures, tried again: 0
+- adb's own failures, tried again: 1
 
 # Shard 2 of 5
 ## sideways
