@@ -1,133 +1,135 @@
 # household-talk-0255: failure
 
-- commit: 8744f9254399a274b62508c9b2719491a442e8b9
+- commit: 947921a2c335ba9de0660d033512d4f7cba8f1fa
 - ref: talk-0255
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/52813040436
-- time: 2026-12-30T19:13:06Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/52820820878
+- time: 2026-12-30T19:37:59Z
 
 ## Errors
 ```
+error: failed to run custom build command for `plenty-talk v0.25.4 (/home/runner/work/plenty-talk/plenty-talk/crates/app)`
+
+Caused by:
+  process didn't exit successfully: `/home/runner/work/plenty-talk/plenty-talk/crates/app/target/release/build/plenty-talk/165c0ea56224c3c7/out/build_script_build` (exit status: 1)
+  --- stderr
+--
+  error: Duplicated callback declaration
+      --> /home/runner/work/plenty-talk/plenty-talk/crates/app/ui/app.slint:216:14
+       |
+   216 |     callback chip-chosen(string);
+       |              ^^^^^^^^^^^
+  error: Cannot convert string to int
+      --> /home/runner/work/plenty-talk/plenty-talk/crates/app/ui/app.slint:1075:54
+       |
+  1075 |                     chosen(id) => { root.chip-chosen(id); }
+       |                                                      ^^
 ```
 ## End of the log
 ```
-26 screenshots, 0 problems: out/report.md
-TALK-03: Sam's question to Alex was taken and acked; nothing waits for Alex
-screenshots allowed (shared_prefs/Prefs.xml)
-walk: normal: Settings › Ring a phone and I'm OK
-walk: normal: Settings › Ring a phone and I'm OK › Sam
-walk: normal: Settings › Ring a phone and I'm OK › I'm OK questions
-walk: normal: Settings › Make it yours
-walk: normal: Settings › Make it yours › Theme, True black
-walk: normal: Settings › Make it yours › App colour
-walk: normal: Settings › Make it yours › Accent
-walk: normal: Settings › Make it yours › Same colours in every Plenty app
-walk: normal: Settings › Make it yours › Style, Plenty
-walk: normal: Settings › Make it yours › Corners, Round
-=== shard 6 of 5
-screenshots allowed (shared_prefs/Prefs.xml)
-walk: normal: Settings › Tabs
-walk: normal: Settings › Tabs › Show the Calls tab
-walk: normal: Settings › Tabs › Show the Messages tab
-walk: normal: Settings › Tabs › Show the Contacts tab
-walk: normal: Settings › Tabs › Open on, The tab used last
-walk: normal: Settings › Texts
-walk: normal: Settings › Texts › Show character count
-walk: normal: Settings › Texts › Use simple characters
-walk: normal: Settings › Texts › Enter key sends
-walk: normal: Settings › Texts › Delivery reports
-walk: normal: Settings › Texts › Send long texts as picture messages
-walk: normal: Settings › Texts › Send group texts as picture messages
-walk: normal: Settings › Texts › As big as my carrier allows
-walk: normal: Settings › Texts › Message preview, First line
-walk: normal: Settings › Texts › Order of conversations, Unread first
-walk: normal: Settings › Texts › On the lock screen, Everything (as the phone's own setting allows)
-walk: normal: Settings › Texts › Copy button for codes
-walk: normal: Settings › Texts › Tidy away codes after a day
-walk: normal: Settings › Texts › Offer quick replies
-walk: normal: Settings › Texts › Quick replies
-walk: normal: Settings › Texts › Quick replies › Add
-walk: normal: Settings › Texts › Quick replies › On my way,
-walk: normal: Settings › Texts › Quick replies › Running late, be there soon,
-walk: normal: Settings › Texts › Quick replies › Move down
-walk: normal: Settings › Texts › Quick replies › Move up
-walk: normal: Settings › Texts › Quick replies › Sounds good,
-walk: normal: Settings › Texts › Quick replies › Thanks!,
-=== shard 7 of 5
-screenshots allowed (shared_prefs/Prefs.xml)
-walk: normal: Settings › Calls and dialpad
-walk: normal: Settings › Calls and dialpad › Show "Needs you"
-walk: normal: Settings › Calls and dialpad › Group calls from the same person
-walk: normal: Settings › Calls and dialpad › Ask before calling
-walk: normal: Settings › Calls and dialpad › Turn the screen off at your ear
-walk: normal: Settings › Calls and dialpad › Tap to answer
-walk: normal: Settings › Calls and dialpad › Incoming calls full screen
-walk: normal: Settings › Calls and dialpad › Speed dial
-walk: normal: Settings › Calls and dialpad › Speed dial › Set
-walk: normal: Settings › Calls and dialpad › Speed dial › 2, Not set
-walk: normal: Settings › Calls and dialpad › Speed dial › 3, Not set
-walk: normal: Settings › Calls and dialpad › Speed dial › 4, Not set
-walk: normal: Settings › Calls and dialpad › Speed dial › 5, Not set
-walk: normal: Settings › Calls and dialpad › Speed dial › 6, Not set
-walk: normal: Settings › Calls and dialpad › Speed dial › 7, Not set
-walk: normal: Settings › Calls and dialpad › Speed dial › 8, Not set
-walk: normal: Settings › Calls and dialpad › Speed dial › 9, Not set
-=== shard 8 of 5
-screenshots allowed (shared_prefs/Prefs.xml)
-walk: normal: Settings › Backups
-walk: normal: Settings › Backups › Backup folder, Not chosen
-walk: normal: Settings › Backups › How often, Off
-walk: normal: Settings › Backups › Keep, The newest 7
-walk: normal: Settings › Backups › Password for backups
-walk: normal: Settings › Backups › Back up now, Never
-walk: normal: Settings › Voicemail
-walk: normal: Settings › Voicemail › Voicemail messages
-walk: normal: Settings › Blocking and scams
-walk: normal: Settings › Blocking and scams › Blocked numbers
-walk: normal: Settings › Blocking and scams › Import blocked numbers
-walk: normal: Settings › Blocking and scams › Blocked words
-walk: normal: Settings › Blocking and scams › Blocked words › Block
-walk: normal: Settings › Blocking and scams › Block numbers not in contacts
-walk: normal: Settings › Blocking and scams › Block hidden numbers
-walk: normal: Settings › Blocking and scams › Silence unknown callers
-walk: normal: Settings › Blocking and scams › Check calls and texts for scams
-walk: normal: Settings › Blocking and scams › Send scam numbers to voicemail
-walk: normal: Settings › Help
-walk: normal: Settings › Help › How do I make Talk my phone and texting app?
-walk: normal: Settings › Help › Where are my calls, texts and contacts?
-walk: normal: Settings › Help › How does the scam check work?
-walk: normal: Settings › Help › Why can't I play my voicemail here?
-walk: normal: Settings › Help › How do I get updates?
-walk: normal: Settings › Help › Is it really free? What's the catch?
-walk: normal: Settings › Help › Do I need a server or an account?
-walk: normal: Settings › Help › How do I keep my things safe?
-walk: normal: Settings › Help › More help on the web
-looks at the screen: 703; shard 8 of 12 walked 4 of the 23 top-level Settings rows it saw
-32 screenshots, 0 problems: out/report.md
-TALK-03: Sam's question to Alex was taken and acked; nothing waits for Alex
-screenshots allowed (shared_prefs/Prefs.xml)
-walk: normal: Settings › Backups
-=== shard 9 of 5
-screenshots allowed (shared_prefs/Prefs.xml)
-looks at the screen: 173; shard 9 of 12 walked 0 of the 23 top-level Settings rows it saw
-8 screenshots, 0 problems: out/report.md
-TALK-03: Sam's question to Alex was taken and acked; nothing waits for Alex
-screenshots allowed (shared_prefs/Prefs.xml)
-looks at the screen: 176; shard 9 of 12 walked 0 of the 23 top-level Settings rows it saw
-8 screenshots, 0 problems: out-reinstall/report.md
-=== shard 10 of 5
-screenshots allowed (shared_prefs/Prefs.xml)
-PROBLEM: normal: no Settings button on the main screen (picture 004.png)
-normal: no Settings to walk: this screen's walk ends here
-looks at the screen: 338; shard 10 of 12 walked 0 of the 0 top-level Settings rows it saw
-24 screenshots, 1 problems: out/report.md
-Every problem found (1, each printed as PROBLEM when found):
-  1. normal: no Settings button on the main screen (picture 004.png)
-=== shard 11 of 5
-screenshots allowed (shared_prefs/Prefs.xml)
-PROBLEM: normal: no Settings button on the main screen (picture 004.png)
-=== shard 12 of 5
-screenshots allowed (shared_prefs/Prefs.xml)
-looks at the screen: 176; shard 12 of 12 walked 0 of the 23 top-level Settings rows it saw
-8 screenshots, 0 problems: out/report.md
-TALK-03: Sam's question to Alex was taken and acked; nothing waits for Alex
+=== the build
+warning: Environment variable `ANDROID_NDK_HOME = "/usr/local/lib/android/sdk/ndk/30.0.16248370"` doesn't match `ANDROID_NDK_ROOT = "/usr/local/lib/android/sdk/ndk/27.3.13750724"`
+    Building x86_64 (x86_64-linux-android)
+    Updating crates.io index
+     Locking 731 packages to highest compatible versions
+      Adding generic-array v0.14.7 (available: v0.14.9)
+      Adding icu_collections v2.3.0 (available: v2.4.0)
+      Adding icu_decimal v2.3.0 (available: v2.4.0)
+      Adding icu_decimal_data v2.3.0 (available: v2.4.0)
+      Adding icu_locale_fallback v2.3.0 (available: v2.4.0)
+      Adding icu_locale_fallback_data v2.3.0 (available: v2.4.0)
+      Adding icu_normalizer v2.3.0 (available: v2.4.0)
+      Adding icu_normalizer_data v2.3.0 (available: v2.4.0)
+      Adding icu_plurals v2.3.0 (available: v2.4.0)
+      Adding icu_plurals_data v2.3.0 (available: v2.4.0)
+      Adding icu_properties v2.3.0 (available: v2.4.0)
+      Adding icu_properties_data v2.3.0 (available: v2.4.0)
+      Adding icu_segmenter v2.3.0 (available: v2.4.0)
+      Adding icu_segmenter_data v2.3.0 (available: v2.4.0)
+   Compiling plenty-model v0.35.1 (/home/runner/work/plenty-talk/plenty-talk/plenty-core/crates/plenty-model)
+   Compiling plenty-crypto v0.35.1 (/home/runner/work/plenty-talk/plenty-talk/plenty-core/crates/plenty-crypto)
+   Compiling plenty-protocol v0.35.1 (/home/runner/work/plenty-talk/plenty-talk/plenty-core/crates/plenty-protocol)
+   Compiling i-slint-core v1.20.0 (/home/runner/work/plenty-talk/slint/internal/core)
+   Compiling plenty-sync v0.35.1 (/home/runner/work/plenty-talk/plenty-talk/plenty-core/crates/plenty-sync)
+   Compiling i-slint-renderer-skia v1.20.0 (/home/runner/work/plenty-talk/slint/internal/renderers/skia)
+   Compiling accesskit_android v0.9.1 (/home/runner/work/plenty-talk/plenty-talk/plenty-core/vendor/accesskit_android-0.9.1)
+   Compiling i-slint-backend-android-activity v1.20.0 (/home/runner/work/plenty-talk/slint/internal/backends/android-activity)
+warning: unused `std::result::Result` that must be used
+   --> /home/runner/work/plenty-talk/slint/internal/renderers/skia/opengl_surface.rs:702:9
+    |
+702 |         gr_context.flush_and_submit();
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: this `Result` may be an `Err` variant, which should be handled
+    = note: `#[warn(unused_must_use)]` (part of `#[warn(unused)]`) on by default
+help: if you wish to disregard this recommendation, use `let _ = ...` to ignore the value
+    |
+702 |         let _ = gr_context.flush_and_submit();
+    |         +++++++
+
+warning: `i-slint-renderer-skia` (lib) generated 1 warning
+   Compiling plenty-pdf v0.35.1 (/home/runner/work/plenty-talk/plenty-talk/plenty-core/crates/plenty-pdf)
+   Compiling plenty-photo v0.35.1 (/home/runner/work/plenty-talk/plenty-talk/plenty-core/crates/plenty-photo)
+   Compiling plenty-ui v0.35.1 (/home/runner/work/plenty-talk/plenty-talk/plenty-core/crates/plenty-ui)
+warning: i-slint-backend-android-activity@1.20.0: ANDROID_BUILD_TOOLS_VERSION environment variable is not set, using '37.0.0'.
+   Compiling plenty-privacy v0.35.1 (/home/runner/work/plenty-talk/plenty-talk/plenty-core/crates/plenty-privacy)
+   Compiling plenty-audio v0.35.1 (/home/runner/work/plenty-talk/plenty-talk/plenty-core/crates/plenty-audio)
+   Compiling plenty-store v0.35.1 (/home/runner/work/plenty-talk/plenty-talk/plenty-core/crates/plenty-store)
+   Compiling plenty-backup v0.35.1 (/home/runner/work/plenty-talk/plenty-talk/plenty-core/crates/plenty-backup)
+   Compiling plenty-talk v0.25.4 (/home/runner/work/plenty-talk/plenty-talk/crates/app)
+   Compiling plenty-shell v0.35.1 (/home/runner/work/plenty-talk/plenty-talk/plenty-core/crates/plenty-shell)
+   Compiling plenty-transcribe v0.35.1 (/home/runner/work/plenty-talk/plenty-talk/plenty-core/crates/plenty-transcribe)
+   Compiling i-slint-backend-selector v1.20.0 (/home/runner/work/plenty-talk/slint/internal/backends/selector)
+   Compiling talk v0.25.4 (/home/runner/work/plenty-talk/plenty-talk/crates/talk)
+   Compiling slint v1.20.0 (/home/runner/work/plenty-talk/slint/api/rs/slint)
+error: failed to run custom build command for `plenty-talk v0.25.4 (/home/runner/work/plenty-talk/plenty-talk/crates/app)`
+
+Caused by:
+  process didn't exit successfully: `/home/runner/work/plenty-talk/plenty-talk/crates/app/target/release/build/plenty-talk/165c0ea56224c3c7/out/build_script_build` (exit status: 1)
+  --- stderr
+  warning: The property 'viewport-width' has been deprecated: Please use 'content-width' instead
+      --> /home/runner/work/plenty-talk/plenty-talk/plenty-core/crates/plenty-ui/ui/pieces/feedback.slint:326:13
+       |
+   326 |             viewport-width: self.visible-width;
+       |             ^^^^^^^^^^^^^^
+       |
+  warning: The property 'viewport-height' has been deprecated: Please use 'content-height' instead
+      --> /home/runner/work/plenty-talk/plenty-talk/plenty-core/crates/plenty-ui/ui/pieces/feedback.slint:327:13
+       |
+   327 |             viewport-height: root.whole-scrolls ? max(self.visible-height, box.preferred-height) : self.visible-height;
+       |             ^^^^^^^^^^^^^^^
+  warning: The property 'viewport-height' has been deprecated: Please use 'content-height' instead
+      --> /home/runner/work/plenty-talk/plenty-talk/plenty-core/crates/plenty-ui/ui/pieces/feedback.slint:330:31
+       |
+   330 |                 height: whole.viewport-height;
+       |                               ^^^^^^^^^^^^^^^
+  warning: The property 'viewport-width' has been deprecated: Please use 'content-width' instead
+      --> /home/runner/work/plenty-talk/plenty-talk/plenty-core/crates/plenty-ui/ui/pieces/feedback.slint:329:30
+       |
+   329 |                 width: whole.viewport-width;
+       |                              ^^^^^^^^^^^^^^
+  warning: The property 'viewport-width' has been deprecated: Please use 'content-width' instead
+      --> /home/runner/work/plenty-talk/plenty-talk/plenty-core/crates/plenty-ui/ui/pieces/menus.slint:374:25
+       |
+   374 |                         viewport-width: max(self.width, chips.preferred-width);
+       |                         ^^^^^^^^^^^^^^
+  warning: The property 'viewport-height' has been deprecated: Please use 'content-height' instead
+      --> /home/runner/work/plenty-talk/plenty-talk/plenty-core/crates/plenty-ui/ui/pieces/menus.slint:375:25
+       |
+   375 |                         viewport-height: self.height;
+       |                         ^^^^^^^^^^^^^^^
+  error: Duplicated callback declaration
+      --> /home/runner/work/plenty-talk/plenty-talk/crates/app/ui/app.slint:216:14
+       |
+   216 |     callback chip-chosen(string);
+       |              ^^^^^^^^^^^
+  error: Cannot convert string to int
+      --> /home/runner/work/plenty-talk/plenty-talk/crates/app/ui/app.slint:1075:54
+       |
+  1075 |                     chosen(id) => { root.chip-chosen(id); }
+       |                                                      ^^
+  ["/home/runner/work/plenty-talk/plenty-talk/plenty-core/crates/plenty-ui/ui/pieces/feedback.slint:326: The property 'viewport-width' has been deprecated: Please use 'content-width' instead", "/home/runner/work/plenty-talk/plenty-talk/plenty-core/crates/plenty-ui/ui/pieces/feedback.slint:327: The property 'viewport-height' has been deprecated: Please use 'content-height' instead", "/home/runner/work/plenty-talk/plenty-talk/plenty-core/crates/plenty-ui/ui/pieces/feedback.slint:330: The property 'viewport-height' has been deprecated: Please use 'content-height' instead", "/home/runner/work/plenty-talk/plenty-talk/plenty-core/crates/plenty-ui/ui/pieces/feedback.slint:329: The property 'viewport-width' has been deprecated: Please use 'content-width' instead", "/home/runner/work/plenty-talk/plenty-talk/plenty-core/crates/plenty-ui/ui/pieces/menus.slint:374: The property 'viewport-width' has been deprecated: Please use 'content-width' instead", "/home/runner/work/plenty-talk/plenty-talk/plenty-core/crates/plenty-ui/ui/pieces/menus.slint:375: The property 'viewport-height' has been deprecated: Please use 'content-height' instead", "/home/runner/work/plenty-talk/plenty-talk/crates/app/ui/app.slint:216: Duplicated callback declaration", "/home/runner/work/plenty-talk/plenty-talk/crates/app/ui/app.slint:1075: Cannot convert string to int"]
+warning: build failed, waiting for other jobs to finish...
+note: If the build failed due to a missing target, you can run this command:
+note: 
+note:     rustup target install x86_64-linux-android
 ```
