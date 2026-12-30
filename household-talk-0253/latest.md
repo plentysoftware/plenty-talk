@@ -1,99 +1,15 @@
-# household-talk-0253: failure
+# household-talk-0253: success
 
-- commit: 7a6eed72aa45abb52e273adaa48dfc9490f4b3e1
+- commit: f7375957784f936245261765972d10c80f69d6f5
 - ref: talk-0253
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/52627729106
-- time: 2026-12-29T23:16:17Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/52634934544
+- time: 2026-12-30T00:43:42Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
-> Task :app:compressTalkDebugAssets
-> Task :app:generateTalkDebugGlobalSynthetics
-> Task :app:checkTalkDebugDuplicateClasses
-> Task :app:desugarTalkDebugFileDependencies
-> Task :app:mergeExtDexTalkDebug
-> Task :app:mergeLibDexTalkDebug
-> Task :app:checkTalkDebugAarMetadata
-> Task :app:mapTalkDebugSourceSetPaths
-> Task :app:compileTalkDebugNavigationResources
-> Task :app:mergeTalkDebugResources
-> Task :app:createTalkDebugCompatibleScreenManifests
-> Task :app:extractDeepLinksTalkDebug
-
-> Task :app:processTalkDebugMainManifest
-/home/runner/work/plenty-talk/plenty-talk/android/app/src/talk/AndroidManifest.xml:30:5-75 Warning:
-	Element uses-permission#android.permission.READ_PHONE_STATE at AndroidManifest.xml:30:5-75 duplicated with element declared at AndroidManifest.xml:6:5-75
-/home/runner/work/plenty-talk/plenty-talk/android/app/src/main/AndroidManifest.xml:40:9-42 Warning:
-	android:extractNativeLibs should not be specified in this source AndroidManifest.xml file. See https://d.android.com/guide/topics/manifest/application-element#extractNativeLibs for more information.
-The AGP Upgrade Assistant can remove the attribute from the AndroidManifest.xml file and update the build file accordingly. See https://d.android.com/studio/build/agp-upgrade-assistant for more information.
-
-> Task :app:processTalkDebugManifest
-/home/runner/work/plenty-talk/plenty-talk/android/app/build/intermediates/merged_manifest/talkDebug/processTalkDebugMainManifest/AndroidManifest.xml:17:5-75 Warning:
-	Element uses-permission#android.permission.READ_PHONE_STATE at AndroidManifest.xml:17:5-75 duplicated with element declared at AndroidManifest.xml:16:5-75
-/home/runner/work/plenty-talk/plenty-talk/android/app/build/intermediates/merged_manifest/talkDebug/processTalkDebugMainManifest/AndroidManifest.xml:17:5-75 Warning:
-	Element uses-permission#android.permission.READ_PHONE_STATE at AndroidManifest.xml:17:5-75 duplicated with element declared at AndroidManifest.xml:16:5-75
-
-> Task :app:processTalkDebugManifestForPackage
-> Task :app:processTalkDebugResources
-> Task :app:dexBuilderTalkDebug
-> Task :app:mergeProjectDexTalkDebug
-> Task :app:compressTalkDebugJavaRes NO-SOURCE
-> Task :app:mergeTalkDebugJavaResource
-> Task :app:mergeTalkDebugJniLibFolders
-> Task :app:mergeTalkDebugNativeLibs
-
-> Task :app:stripTalkDebugDebugSymbols
-Unable to strip the following libraries, packaging them as they are: libc++_shared.so, libplenty_talk.so. Run with --info option to learn more.
-
-> Task :app:validateSigningTalkDebug
-> Task :app:writeTalkDebugAppMetadata
-> Task :app:writeTalkDebugSigningConfigVersions
-
-> Task :app:packageTalkDebug
-There are no .so files available to package in the APK for armeabi-v7a.
-There are no .so files available to package in the APK for arm64-v8a.
-
-> Task :app:createTalkDebugApkListingFileRedirect
-> Task :app:assembleTalkDebug
-> Task :app:assembleDebug
-> Task :shell:checkDebugAarMetadata
-> Task :shell:stripDebugDebugSymbols NO-SOURCE
-> Task :shell:copyDebugJniLibsProjectAndLocalJars
-> Task :shell:extractDebugAnnotations
-> Task :shell:extractDeepLinksForAarDebug
-> Task :shell:mergeDebugGeneratedProguardFiles
-> Task :shell:mergeDebugConsumerProguardFiles
-> Task :shell:prepareDebugArtProfile
-> Task :shell:prepareLintJarForPublish
-> Task :shell:mergeDebugJavaResource
-> Task :shell:syncDebugLibJars
-> Task :shell:bundleDebugAar
-> Task :shell:assembleDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_4-1798584022879.json
-
-[Incubating] Problems report is available at: file:///home/runner/work/plenty-talk/plenty-talk/android/build/reports/problems/problems-report.html
-
-Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
-
-You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
-
-For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
-
-BUILD SUCCESSFUL in 33s
-172 actionable tasks: 172 executed
-Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
-=== shard 2 of 5
-screenshots allowed (shared_prefs/Prefs.xml)
-=== shard 7 of 5
-screenshots allowed (shared_prefs/Prefs.xml)
-walk: normal: Settings › Backups
-walk: normal: Settings › Backups › Backup folder, Not chosen
-walk: normal: Settings › Backups › How often, Off
-walk: normal: Settings › Backups › Keep, The newest 7
-walk: normal: Settings › Backups › Password for backups
 walk: normal: Settings › Backups › Back up now, Never
 walk: normal: Settings › Calls and dialpad
 walk: normal: Settings › Calls and dialpad › Show "Needs you"
@@ -128,6 +44,90 @@ walk: normal: Settings › Contact list › Format phone numbers
 walk: normal: Settings › Contact list › Only contacts with numbers
 walk: normal: Settings › Contact list › Show contact photos
 walk: normal: Settings › Contact list › Show numbers in the list
+walk: normal: Settings › Contact list › Emergency contacts
+walk: normal: Settings › Contact list › Emergency contacts › Emergency information on your phone
+walk: normal: Settings › Contact list › People to check in on
+walk: normal: Settings › Contact list › Birthdays in Plenty Calendar
+walk: normal: Settings › Contact list › Find duplicates
+looks at the screen: 918; shard 7 of 12 walked 3 of the 22 top-level Settings rows it saw
+48 screenshots, 0 problems: out-reinstall/report.md
+=== shard 8 of 5
+screenshots allowed (shared_prefs/Prefs.xml)
+walk: normal: Settings › Recycle bin
+walk: normal: Settings › Recycle bin › More options
+walk: normal: Settings › Recycle bin › Use the recycle bin
+walk: normal: Settings › Voicemail
+walk: normal: Settings › Voicemail › Voicemail messages
+walk: normal: Settings › Blocking and scams
+walk: normal: Settings › Blocking and scams › Blocked numbers
+walk: normal: Settings › Blocking and scams › Import blocked numbers
+walk: normal: Settings › Blocking and scams › Blocked words
+walk: normal: Settings › Blocking and scams › Blocked words › Block
+walk: normal: Settings › Blocking and scams › Block numbers not in contacts
+walk: normal: Settings › Blocking and scams › Block hidden numbers
+walk: normal: Settings › Blocking and scams › Silence unknown callers
+walk: normal: Settings › Blocking and scams › Check calls and texts for scams
+walk: normal: Settings › Blocking and scams › Send scam numbers to voicemail
+looks at the screen: 557; shard 8 of 12 walked 3 of the 22 top-level Settings rows it saw
+21 screenshots, 0 problems: out/report.md
+screenshots allowed (shared_prefs/Prefs.xml)
+walk: normal: Settings › Recycle bin
+walk: normal: Settings › Recycle bin › More options
+walk: normal: Settings › Recycle bin › Use the recycle bin
+walk: normal: Settings › Voicemail
+walk: normal: Settings › Voicemail › Voicemail messages
+walk: normal: Settings › Blocking and scams
+walk: normal: Settings › Blocking and scams › Blocked numbers
+walk: normal: Settings › Blocking and scams › Import blocked numbers
+walk: normal: Settings › Blocking and scams › Blocked words
+walk: normal: Settings › Blocking and scams › Blocked words › Block
+walk: normal: Settings › Blocking and scams › Block numbers not in contacts
+walk: normal: Settings › Blocking and scams › Block hidden numbers
+walk: normal: Settings › Blocking and scams › Silence unknown callers
+walk: normal: Settings › Blocking and scams › Check calls and texts for scams
+walk: normal: Settings › Blocking and scams › Send scam numbers to voicemail
+looks at the screen: 561; shard 8 of 12 walked 3 of the 22 top-level Settings rows it saw
+21 screenshots, 0 problems: out-reinstall/report.md
+=== shard 9 of 5
+screenshots allowed (shared_prefs/Prefs.xml)
+looks at the screen: 172; shard 9 of 12 walked 0 of the 22 top-level Settings rows it saw
+8 screenshots, 0 problems: out/report.md
+screenshots allowed (shared_prefs/Prefs.xml)
+looks at the screen: 172; shard 9 of 12 walked 0 of the 22 top-level Settings rows it saw
+8 screenshots, 0 problems: out-reinstall/report.md
+=== shard 10 of 5
+screenshots allowed (shared_prefs/Prefs.xml)
+looks at the screen: 168; shard 10 of 12 walked 0 of the 22 top-level Settings rows it saw
+8 screenshots, 0 problems: out/report.md
+screenshots allowed (shared_prefs/Prefs.xml)
+looks at the screen: 172; shard 10 of 12 walked 0 of the 22 top-level Settings rows it saw
+8 screenshots, 0 problems: out-reinstall/report.md
+=== shard 11 of 5
+screenshots allowed (shared_prefs/Prefs.xml)
+walk: normal: Settings › Permissions
+walk: normal: Settings › Permissions › Contacts, Not allowed
+walk: normal: Settings › Permissions › Phone, Not allowed
+walk: normal: Settings › Permissions › Texts, Not allowed
+walk: normal: Settings › Permissions › Notifications, Allowed
+walk: normal: Settings › Permissions › Nearby devices, Not allowed
+walk: normal: Settings › Permissions › App permissions
+looks at the screen: 380; shard 11 of 12 walked 1 of the 22 top-level Settings rows it saw
+9 screenshots, 0 problems: out/report.md
+screenshots allowed (shared_prefs/Prefs.xml)
+walk: normal: Settings › Permissions
+walk: normal: Settings › Permissions › Contacts, Not allowed
+walk: normal: Settings › Permissions › Phone, Not allowed
+walk: normal: Settings › Permissions › Texts, Not allowed
+walk: normal: Settings › Permissions › Notifications, Allowed
+walk: normal: Settings › Permissions › Nearby devices, Not allowed
+walk: normal: Settings › Permissions › App permissions
+looks at the screen: 377; shard 11 of 12 walked 1 of the 22 top-level Settings rows it saw
+9 screenshots, 0 problems: out-reinstall/report.md
 === shard 12 of 5
 screenshots allowed (shared_prefs/Prefs.xml)
+looks at the screen: 168; shard 12 of 12 walked 0 of the 22 top-level Settings rows it saw
+8 screenshots, 0 problems: out/report.md
+screenshots allowed (shared_prefs/Prefs.xml)
+looks at the screen: 168; shard 12 of 12 walked 0 of the 22 top-level Settings rows it saw
+8 screenshots, 0 problems: out-reinstall/report.md
 ```
