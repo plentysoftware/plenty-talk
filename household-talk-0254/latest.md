@@ -1,45 +1,15 @@
 # household-talk-0254: success
 
-- commit: 0e97c3b05d13528327c103c1f0f400eb1891ad44
+- commit: 01dd528e143f373ec6214a684ec33351cf2613dd
 - ref: talk-0254
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/52660206871
-- time: 2026-12-30T03:24:51Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/52695761206
+- time: 2026-12-30T07:58:31Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
-walk: normal: Settings › Backups › Back up now, Never
-walk: normal: Settings › Calls and dialpad
-walk: normal: Settings › Calls and dialpad › Show "Needs you"
-walk: normal: Settings › Calls and dialpad › Group calls from the same person
-walk: normal: Settings › Calls and dialpad › Ask before calling
-walk: normal: Settings › Calls and dialpad › Turn the screen off at your ear
-walk: normal: Settings › Calls and dialpad › Tap to answer
-walk: normal: Settings › Calls and dialpad › Incoming calls full screen
-walk: normal: Settings › Calls and dialpad › Speed dial
-walk: normal: Settings › Calls and dialpad › Speed dial › Set
-walk: normal: Settings › Calls and dialpad › Speed dial › 2, Not set
-walk: normal: Settings › Calls and dialpad › Speed dial › 3, Not set
-walk: normal: Settings › Calls and dialpad › Speed dial › 4, Not set
-walk: normal: Settings › Calls and dialpad › Speed dial › 5, Not set
-walk: normal: Settings › Calls and dialpad › Speed dial › 6, Not set
-walk: normal: Settings › Calls and dialpad › Speed dial › 7, Not set
-walk: normal: Settings › Calls and dialpad › Speed dial › 8, Not set
-walk: normal: Settings › Calls and dialpad › Speed dial › 9, Not set
-walk: normal: Settings › Calls and dialpad › Open the dialpad when the app opens
-walk: normal: Settings › Calls and dialpad › Hide dialpad numbers
-walk: normal: Settings › Calls and dialpad › Vibrate on key press
-walk: normal: Settings › Calls and dialpad › Key tones
-walk: normal: Settings › Contact list
-walk: normal: Settings › Contact list › Tapping a contact, Opens their page
-walk: normal: Settings › Contact list › Use nickname first
-walk: normal: Settings › Contact list › Name to show, First name
-walk: normal: Settings › Contact list › Import contacts from a file
-walk: normal: Settings › Contact list › Merge duplicate contacts
-walk: normal: Settings › Contact list › Show private contacts
-walk: normal: Settings › Contact list › Start names with surname
 walk: normal: Settings › Contact list › Format phone numbers
 walk: normal: Settings › Contact list › Only contacts with numbers
 walk: normal: Settings › Contact list › Show contact photos
@@ -49,13 +19,21 @@ walk: normal: Settings › Contact list › Emergency contacts › Emergency inf
 walk: normal: Settings › Contact list › People to check in on
 walk: normal: Settings › Contact list › Birthdays in Plenty Calendar
 walk: normal: Settings › Contact list › Find duplicates
-looks at the screen: 918; shard 7 of 12 walked 3 of the 22 top-level Settings rows it saw
+walk: normal: Settings › About
+walk: normal: Settings › About › App version, 0.25.4
+walk: normal: Settings › About › Core version, 0.35.0
+walk: normal: Settings › About › Made by, Plenty Software
+walk: normal: Settings › About › What's new
+looks at the screen: 993; shard 7 of 12 walked 3 of the 23 top-level Settings rows it saw
 48 screenshots, 0 problems: out-reinstall/report.md
 === shard 8 of 5
 screenshots allowed (shared_prefs/Prefs.xml)
-walk: normal: Settings › Recycle bin
-walk: normal: Settings › Recycle bin › More options
-walk: normal: Settings › Recycle bin › Use the recycle bin
+walk: normal: Settings › Backups
+walk: normal: Settings › Backups › Backup folder, Not chosen
+walk: normal: Settings › Backups › How often, Off
+walk: normal: Settings › Backups › Keep, The newest 7
+walk: normal: Settings › Backups › Password for backups
+walk: normal: Settings › Backups › Back up now, Never
 walk: normal: Settings › Voicemail
 walk: normal: Settings › Voicemail › Voicemail messages
 walk: normal: Settings › Blocking and scams
@@ -68,12 +46,26 @@ walk: normal: Settings › Blocking and scams › Block hidden numbers
 walk: normal: Settings › Blocking and scams › Silence unknown callers
 walk: normal: Settings › Blocking and scams › Check calls and texts for scams
 walk: normal: Settings › Blocking and scams › Send scam numbers to voicemail
-looks at the screen: 561; shard 8 of 12 walked 3 of the 22 top-level Settings rows it saw
-21 screenshots, 0 problems: out/report.md
+walk: normal: Settings › Help
+walk: normal: Settings › Help › How do I make Talk my phone and texting app?
+walk: normal: Settings › Help › Where are my calls, texts and contacts?
+walk: normal: Settings › Help › How does the scam check work?
+walk: normal: Settings › Help › Why can't I play my voicemail here?
+walk: normal: Settings › Help › How do I get updates?
+walk: normal: Settings › Help › Is it really free? What's the catch?
+walk: normal: Settings › Help › Do I need a server or an account?
+walk: normal: Settings › Help › How do I keep my things safe?
+walk: normal: Settings › Help › More help on the web
+looks at the screen: 700; shard 8 of 12 walked 4 of the 23 top-level Settings rows it saw
+32 screenshots, 0 problems: out/report.md
+TALK-03: Sam's question to Alex was taken and acked; nothing waits for Alex
 screenshots allowed (shared_prefs/Prefs.xml)
-walk: normal: Settings › Recycle bin
-walk: normal: Settings › Recycle bin › More options
-walk: normal: Settings › Recycle bin › Use the recycle bin
+walk: normal: Settings › Backups
+walk: normal: Settings › Backups › Backup folder, Not chosen
+walk: normal: Settings › Backups › How often, Off
+walk: normal: Settings › Backups › Keep, The newest 7
+walk: normal: Settings › Backups › Password for backups
+walk: normal: Settings › Backups › Back up now, Never
 walk: normal: Settings › Voicemail
 walk: normal: Settings › Voicemail › Voicemail messages
 walk: normal: Settings › Blocking and scams
@@ -86,48 +78,56 @@ walk: normal: Settings › Blocking and scams › Block hidden numbers
 walk: normal: Settings › Blocking and scams › Silence unknown callers
 walk: normal: Settings › Blocking and scams › Check calls and texts for scams
 walk: normal: Settings › Blocking and scams › Send scam numbers to voicemail
-looks at the screen: 562; shard 8 of 12 walked 3 of the 22 top-level Settings rows it saw
-21 screenshots, 0 problems: out-reinstall/report.md
+walk: normal: Settings › Help
+walk: normal: Settings › Help › How do I make Talk my phone and texting app?
+walk: normal: Settings › Help › Where are my calls, texts and contacts?
+walk: normal: Settings › Help › How does the scam check work?
+walk: normal: Settings › Help › Why can't I play my voicemail here?
+walk: normal: Settings › Help › How do I get updates?
+walk: normal: Settings › Help › Is it really free? What's the catch?
+walk: normal: Settings › Help › Do I need a server or an account?
+walk: normal: Settings › Help › How do I keep my things safe?
+walk: normal: Settings › Help › More help on the web
+looks at the screen: 700; shard 8 of 12 walked 4 of the 23 top-level Settings rows it saw
+32 screenshots, 0 problems: out-reinstall/report.md
 === shard 9 of 5
 screenshots allowed (shared_prefs/Prefs.xml)
-looks at the screen: 172; shard 9 of 12 walked 0 of the 22 top-level Settings rows it saw
+looks at the screen: 169; shard 9 of 12 walked 0 of the 23 top-level Settings rows it saw
 8 screenshots, 0 problems: out/report.md
+TALK-03: Sam's question to Alex was taken and acked; nothing waits for Alex
 screenshots allowed (shared_prefs/Prefs.xml)
-looks at the screen: 168; shard 9 of 12 walked 0 of the 22 top-level Settings rows it saw
+looks at the screen: 173; shard 9 of 12 walked 0 of the 23 top-level Settings rows it saw
 8 screenshots, 0 problems: out-reinstall/report.md
 === shard 10 of 5
 screenshots allowed (shared_prefs/Prefs.xml)
-looks at the screen: 172; shard 10 of 12 walked 0 of the 22 top-level Settings rows it saw
+looks at the screen: 178; shard 10 of 12 walked 0 of the 23 top-level Settings rows it saw
 8 screenshots, 0 problems: out/report.md
+TALK-03: Sam's question to Alex was taken and acked; nothing waits for Alex
 screenshots allowed (shared_prefs/Prefs.xml)
-looks at the screen: 172; shard 10 of 12 walked 0 of the 22 top-level Settings rows it saw
+looks at the screen: 173; shard 10 of 12 walked 0 of the 23 top-level Settings rows it saw
 8 screenshots, 0 problems: out-reinstall/report.md
 === shard 11 of 5
 screenshots allowed (shared_prefs/Prefs.xml)
-walk: normal: Settings › Permissions
-walk: normal: Settings › Permissions › Contacts, Not allowed
-walk: normal: Settings › Permissions › Phone, Not allowed
-walk: normal: Settings › Permissions › Texts, Not allowed
-walk: normal: Settings › Permissions › Notifications, Allowed
-walk: normal: Settings › Permissions › Nearby devices, Not allowed
-walk: normal: Settings › Permissions › App permissions
-looks at the screen: 377; shard 11 of 12 walked 1 of the 22 top-level Settings rows it saw
-9 screenshots, 0 problems: out/report.md
+walk: normal: Settings › Recycle bin
+walk: normal: Settings › Recycle bin › More options
+walk: normal: Settings › Recycle bin › Use the recycle bin
+walk: normal: Settings › Plenty Software
+looks at the screen: 318; shard 11 of 12 walked 2 of the 23 top-level Settings rows it saw
+10 screenshots, 0 problems: out/report.md
+TALK-03: Sam's question to Alex was taken and acked; nothing waits for Alex
 screenshots allowed (shared_prefs/Prefs.xml)
-walk: normal: Settings › Permissions
-walk: normal: Settings › Permissions › Contacts, Not allowed
-walk: normal: Settings › Permissions › Phone, Not allowed
-walk: normal: Settings › Permissions › Texts, Not allowed
-walk: normal: Settings › Permissions › Notifications, Allowed
-walk: normal: Settings › Permissions › Nearby devices, Not allowed
-walk: normal: Settings › Permissions › App permissions
-looks at the screen: 377; shard 11 of 12 walked 1 of the 22 top-level Settings rows it saw
-9 screenshots, 0 problems: out-reinstall/report.md
+walk: normal: Settings › Recycle bin
+walk: normal: Settings › Recycle bin › More options
+walk: normal: Settings › Recycle bin › Use the recycle bin
+walk: normal: Settings › Plenty Software
+looks at the screen: 318; shard 11 of 12 walked 2 of the 23 top-level Settings rows it saw
+10 screenshots, 0 problems: out-reinstall/report.md
 === shard 12 of 5
 screenshots allowed (shared_prefs/Prefs.xml)
-looks at the screen: 168; shard 12 of 12 walked 0 of the 22 top-level Settings rows it saw
+looks at the screen: 169; shard 12 of 12 walked 0 of the 23 top-level Settings rows it saw
 8 screenshots, 0 problems: out/report.md
+TALK-03: Sam's question to Alex was taken and acked; nothing waits for Alex
 screenshots allowed (shared_prefs/Prefs.xml)
-looks at the screen: 172; shard 12 of 12 walked 0 of the 22 top-level Settings rows it saw
+looks at the screen: 169; shard 12 of 12 walked 0 of the 23 top-level Settings rows it saw
 8 screenshots, 0 problems: out-reinstall/report.md
 ```
