@@ -1,16 +1,60 @@
 # screens-talk-0255-talk-small-phone: failure
 
-- commit: 8744f9254399a274b62508c9b2719491a442e8b9
+- commit: 833139c58336331295ec5e37c50ba313fd51afa6
 - ref: talk-0255
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/52813035107
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/52850364372
 - pictures: in the run's downloads (14 days)
-- time: 2026-12-30T19:12:50Z
+- time: 2026-12-30T22:27:27Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
+> Task :app:processPhoneDebugMainManifest
+/home/runner/work/plenty-talk/plenty-talk/android/app/src/main/AndroidManifest.xml:40:9-42 Warning:
+	android:extractNativeLibs should not be specified in this source AndroidManifest.xml file. See https://d.android.com/guide/topics/manifest/application-element#extractNativeLibs for more information.
+The AGP Upgrade Assistant can remove the attribute from the AndroidManifest.xml file and update the build file accordingly. See https://d.android.com/studio/build/agp-upgrade-assistant for more information.
+
+> Task :app:processPhoneDebugManifest
+> Task :app:processPhoneDebugManifestForPackage
+> Task :app:processPhoneDebugResources
+> Task :app:dexBuilderPhoneDebug
+> Task :app:mergeProjectDexPhoneDebug
+> Task :app:mergePhoneDebugJniLibFolders
+> Task :app:mergePhoneDebugNativeLibs
+
+> Task :app:stripPhoneDebugDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libc++_shared.so, libplenty_talk.so. Run with --info option to learn more.
+
+> Task :app:validateSigningPhoneDebug
+> Task :app:writePhoneDebugAppMetadata
+> Task :app:writePhoneDebugSigningConfigVersions
+
+> Task :app:packagePhoneDebug
+There are no .so files available to package in the APK for armeabi-v7a.
+There are no .so files available to package in the APK for arm64-v8a.
+
+> Task :app:createPhoneDebugApkListingFileRedirect
+> Task :app:assemblePhoneDebug
+> Task :app:preTalkDebugBuild UP-TO-DATE
+> Task :app:mergeTalkDebugNativeDebugMetadata NO-SOURCE
+> Task :app:generateTalkDebugResValues
+> Task :app:generateTalkDebugResources
+> Task :app:packageTalkDebugResources
+> Task :app:processTalkDebugNavigationResources
+> Task :app:parseTalkDebugLocalResources
+> Task :app:generateTalkDebugRFile
+> Task :app:compileTalkDebugKotlin NO-SOURCE
+> Task :app:javaPreCompileTalkDebug
+> Task :app:compileTalkDebugJavaWithJavac
+> Task :app:generateTalkDebugAssets UP-TO-DATE
+> Task :app:mergeTalkDebugAssets
+> Task :app:compressTalkDebugAssets
+> Task :app:generateTalkDebugGlobalSynthetics
+> Task :app:checkTalkDebugDuplicateClasses
+> Task :app:desugarTalkDebugFileDependencies
+> Task :app:mergeExtDexTalkDebug
 > Task :app:mergeLibDexTalkDebug
 > Task :app:checkTalkDebugAarMetadata
 > Task :app:mapTalkDebugSourceSetPaths
@@ -68,7 +112,7 @@ There are no .so files available to package in the APK for arm64-v8a.
 > Task :shell:syncDebugLibJars
 > Task :shell:bundleDebugAar
 > Task :shell:assembleDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798655712517.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798669007120.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/plenty-talk/plenty-talk/android/build/reports/problems/problems-report.html
 
@@ -78,7 +122,7 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 44s
+BUILD SUCCESSFUL in 31s
 172 actionable tasks: 172 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
 screenshots allowed (shared_prefs/Prefs.xml)
@@ -87,48 +131,4 @@ walk: small-phone: Settings › Plenty Connect › Join Plenty Connect
 walk: small-phone: Settings › Other ways to sync
 walk: small-phone: Settings › Other ways to sync › Sync with another device, Off
 walk: small-phone: Settings › Other ways to sync › Sync with another device, Off › Pair a device
-walk: small-phone: Settings › Other ways to sync › Sync through a folder, Off
-walk: small-phone: Settings › Other ways to sync › Sync through a folder, Off › Choose folder, None
-walk: small-phone: Settings › Other ways to sync › Sync through a folder, Off › Lock the sync files, With the backup password
-walk: small-phone: Settings › Recycle bin
-walk: small-phone: Settings › Recycle bin › More options
-walk: small-phone: Settings › Recycle bin › Use the recycle bin
-walk: small-phone: Settings › Calls and dialpad
-walk: small-phone: Settings › Calls and dialpad › Show "Needs you"
-walk: small-phone: Settings › Calls and dialpad › Group calls from the same person
-walk: small-phone: Settings › Calls and dialpad › Ask before calling
-walk: small-phone: Settings › Calls and dialpad › Turn the screen off at your ear
-walk: small-phone: Settings › Calls and dialpad › Tap to answer
-walk: small-phone: Settings › Calls and dialpad › Incoming calls full screen
-walk: small-phone: Settings › Calls and dialpad › Speed dial
-walk: small-phone: Settings › Calls and dialpad › Speed dial › Set
-walk: small-phone: Settings › Calls and dialpad › Speed dial › 2, Not set
-walk: small-phone: Settings › Calls and dialpad › Speed dial › 3, Not set
-walk: small-phone: Settings › Calls and dialpad › Speed dial › 4, Not set
-walk: small-phone: Settings › Calls and dialpad › Speed dial › 5, Not set
-walk: small-phone: Settings › Calls and dialpad › Speed dial › 6, Not set
-walk: small-phone: Settings › Calls and dialpad › Speed dial › 7, Not set
-walk: small-phone: Settings › Calls and dialpad › Speed dial › 8, Not set
-walk: small-phone: Settings › Calls and dialpad › Speed dial › 9, Not set
-walk: small-phone: Settings › Calls and dialpad › Open the dialpad when the app opens
-walk: small-phone: Settings › Calls and dialpad › Hide dialpad numbers
-walk: small-phone: Settings › Calls and dialpad › Vibrate on key press
-walk: small-phone: Settings › Calls and dialpad › Key tones
-walk: small-phone: Settings › Contact list
-walk: small-phone: Settings › Contact list › Tapping a contact, Opens their page
-walk: small-phone: Settings › Contact list › Use nickname first
-walk: small-phone: Settings › Contact list › Name to show, First name
-walk: small-phone: Settings › Contact list › Import contacts from a file
-walk: small-phone: Settings › Contact list › Merge duplicate contacts
-walk: small-phone: Settings › Contact list › Show private contacts
-walk: small-phone: Settings › Contact list › Start names with surname
-walk: small-phone: Settings › Contact list › Format phone numbers
-walk: small-phone: Settings › Contact list › Only contacts with numbers
-walk: small-phone: Settings › Contact list › Show contact photos
-walk: small-phone: Settings › Contact list › Show numbers in the list
-walk: small-phone: Settings › Contact list › Emergency contacts
-walk: small-phone: Settings › Contact list › Emergency contacts › Emergency information on your phone
-walk: small-phone: Settings › Contact list › People to check in on
-walk: small-phone: Settings › Contact list › Birthdays in Plenty Calendar
-walk: small-phone: Settings › Contact list › Find duplicates
 ```
