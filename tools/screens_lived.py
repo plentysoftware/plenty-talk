@@ -11,6 +11,8 @@ screen shows anything that reads as a phone number (eight or more digits, spaces
 is a problem: it's kept out of the public set (moved to held/) and the check fails. Screens that must show a number
 (the dial pad, a contact's card, a conversation's top bar) aren't pictured here.
 
+Last, Contacts' + menu is checked for Scan a business card or sign (T18), and that it asks before downloading.
+
 Then the pinned people (Mia, Oliver and Grace) are checked to scroll away with the list (0.25.0; Declan: held at
 the top they took too much of the screen): sixty more made-up people and calls make the lists long ("seed:60:60:0",
 after the pictures, so the public set never shows them), and on each tab the pinned row must be on screen at the
@@ -241,6 +243,8 @@ def main():
     big_bin(act, "empty")
     # Blocked numbers says plainly that emergency numbers are never blocked (TALK-08)
     emergency_note(act)
+    # Contacts' + offers Scan a business card or sign, which asks before its download (T18, 0.25.6)
+    scan_menu(act)
 
 
 
@@ -269,6 +273,54 @@ def tap_text(label, secs=10, last=False):
 def responsive():
     """The app still answers (no "isn't responding" from Android since the log was cleared)."""
     return "ANR in " + PKG not in adb("logcat", "-d", "-s", "ActivityManager:E")
+
+
+def seen_text(part, secs=10):
+    """Whether words with `part` in them show on screen within `secs`."""
+    end = time.time() + secs
+    while time.time() < end:
+        root = dump()
+        if root is not None and any(part in w for n in root.iter("node") for w in said(n)):
+            return True
+        time.sleep(1)
+    return False
+
+
+def scan_menu(act):
+    """Contacts' + (T18, 0.25.6): its menu has New contact and Scan a business card or sign, and Scan asks first
+    ("Scanning needs a 12 MB download, once") before anything is downloaded; Not now leaves it, the app answering.
+    Phone and Messages have no Contacts tab: noted, not failed."""
+    shell(f"am force-stop {PKG}")
+    adb("logcat", "-c")
+    shell(f"am start -n {act}")
+    wait_line(r"time: lists filled", 60)
+    time.sleep(3)
+    root = dump()
+    here = tabs(root) if root is not None else []
+    names = [n for n, _ in here]
+    for name, (x, y) in here:
+        if name == "Contacts":
+            shell(f"input tap {x} {y}")
+            time.sleep(2)
+    if not tap_text("Add a contact"):
+        if here and "Contacts" not in names:
+            print("scan: no Contacts tab in this app", flush=True)
+        else:
+            problem("scan: Contacts' + (Add a contact) wasn't found")
+        return
+    if not (seen_text("New contact") and seen_text("Scan a business card or sign")):
+        problem("scan: Contacts' + menu didn't offer New contact and Scan a business card or sign")
+        return
+    tap_text("Scan a business card or sign", last=True)
+    if not seen_text("Scanning needs a", 10):
+        problem("scan: Scan a business card or sign didn't ask before downloading what it needs")
+        return
+    tap_text("Not now", last=True)
+    time.sleep(2)
+    if not responsive():
+        problem("scan: the app stopped answering after Not now")
+        return
+    print("scan: Contacts' + offers Scan a business card or sign, and it asks before its download", flush=True)
 
 
 def emergency_note(act):

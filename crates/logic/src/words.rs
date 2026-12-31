@@ -1005,6 +1005,7 @@ const WORDS: &[(&str, &str)] = &[
     ("talk_widget_see_through", "See-through"),
     ("talk_widget_colours", "Colours"),
     ("talk_widget_names", "Names under the people"),
+    ("talk_widget_one_size", "Favourites comes in one size, 4 \u{d7} 1"),
     // 0.25.6: Scan a business card or sign (T18)
     ("talk_scan_card", "Scan a business card or sign"),
     ("talk_scan_wifi_only", "Download what scanning needs on Wi-Fi only"),

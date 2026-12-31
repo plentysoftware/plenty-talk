@@ -1,9 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- the Favourites widget (0.25.6, T29): what each view says, its colours and its tap come from Rust
+<!-- the Favourites widget (0.25.6, T29 and N2): what each view says, its colours and its tap come from Rust
      (talk_logic::widget::view) -->
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/fav_card"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/fav_root"
+    android:layout_width="match_parent" android:layout_height="match_parent">
+    <!-- the card at each cover (N2): Rust shows the nearest, its shape (round: Android's own widget corner from
+         Android 12, square before; or square) tinted the look's fill; Clear shows none -->
+    <ImageView android:id="@+id/fav_back_100" android:layout_width="match_parent" android:layout_height="match_parent"
+        android:src="@drawable/talk_widget_card_round" android:scaleType="fitXY" android:alpha="1.0"
+        android:importantForAccessibility="no" android:visibility="visible" />
+    <ImageView android:id="@+id/fav_back_80" android:layout_width="match_parent" android:layout_height="match_parent"
+        android:src="@drawable/talk_widget_card_round" android:scaleType="fitXY" android:alpha="0.8"
+        android:importantForAccessibility="no" android:visibility="gone" />
+    <ImageView android:id="@+id/fav_back_60" android:layout_width="match_parent" android:layout_height="match_parent"
+        android:src="@drawable/talk_widget_card_round" android:scaleType="fitXY" android:alpha="0.6"
+        android:importantForAccessibility="no" android:visibility="gone" />
+    <ImageView android:id="@+id/fav_back_40" android:layout_width="match_parent" android:layout_height="match_parent"
+        android:src="@drawable/talk_widget_card_round" android:scaleType="fitXY" android:alpha="0.4"
+        android:importantForAccessibility="no" android:visibility="gone" />
+    <ImageView android:id="@+id/fav_back_20" android:layout_width="match_parent" android:layout_height="match_parent"
+        android:src="@drawable/talk_widget_card_round" android:scaleType="fitXY" android:alpha="0.2"
+        android:importantForAccessibility="no" android:visibility="gone" />
+<LinearLayout android:id="@+id/fav_card"
     android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical"
-    android:background="@drawable/talk_widget_card" android:padding="12dp">
+    android:padding="12dp">
     <TextView android:id="@+id/fav_title" android:layout_width="wrap_content" android:layout_height="wrap_content"
         android:textSize="14sp" android:textStyle="bold" android:paddingBottom="6dp" />
     <TextView android:id="@+id/fav_empty" android:layout_width="match_parent" android:layout_height="wrap_content"
@@ -52,3 +71,4 @@
         </LinearLayout>
     </LinearLayout>
 </LinearLayout>
+</FrameLayout>

@@ -9,6 +9,7 @@ import { WhatsNewRow, WhatsNewScreen, ClashLine, ClashSide, ClashCompare } from 
 import { PlentyJoin, HelpScreen, HelpItem, FeedbackScreen, PlentyAskHost, PlentyQrHost, PlentyLockHost, ContactActions, DayPill, HistoryList, HistoryDay, HistoryItem } from "@plenty/plenty.slint";
 import { BarKind, TopAction, SelectBar, MenuItem, GroupedItem, MenuPlace, PlentyMenuHost, PlentyBackdrop, PlentyChooseHost, PlentyChooseKind, PlentyChooseRow } from "@plenty/plenty.slint";
 import { Person, PinnedPeople, PinnedPerson, PeopleRow, RoundCallButton, CallGrid, CallKey, CallCard, CallScreen, CallBar, DialPad, DialMatch, HeaderCard, HeaderShortcut } from "@plenty/people.slint";
+import { WidgetLook, WidgetFrame, WidgetSettings } from "@plenty/plenty.slint";
 import { MediaGrid, MediaItem, VoiceMessage, PersonGlow, SwipeRow, ReactionStrip, EmojiItem, EmojiGroup, EmojiSheet, PinchTextSize, SuggestionChip, SuggestionChips } from "@plenty/plenty.slint";
 import { StatNumbers, StatNumber, WeekBars, SendSettingsPage, TakeSettingsPage, TickRowData } from "@plenty/plenty.slint";
 import { ListView, ScrollView } from "std-widgets.slint";
@@ -17,6 +18,8 @@ export { EmojiItem, EmojiGroup, SuggestionChip, MediaItem, StatNumber, TickRowDa
 export { TopAction, BarKind, MenuItem, GroupedItem, MenuPlace, PlentyMenuHost, PlentyBackdrop, PlentyChooseHost, PlentyChooseKind, PlentyChooseRow, BinItem, PlentyTheme, PlentyJoin, PlentyAskHost, PlentyQrHost, PlentyLockHost, HelpItem, SettingsSectionData, SettingsRowData, Point, Tab, NeedRow, PinnedPerson, CallKey, HeaderShortcut, DialMatch, HistoryDay, HistoryItem }
 
 // A line in Calls: who, how many, the direction and time, the call note, the scam label.
+// one person on the widget's preview (N2)
+export struct WidgetPerson { initial: string, name: string, colour: color, ink: color }
 export struct CallLine { selected: bool, title: string, line: string, note: string, warning: string, initial: string, colour: color, ink: color, spoken: string, missed: bool, head: string }
 // A conversation in Messages.
 export struct ConvLine { selected: bool, title: string, snippet: string, time: string, unread: bool, count: string, count-spoken: string, initial: string, colour: color, ink: color, code: string, warning: string, spoken: string }
@@ -617,6 +620,36 @@ export component TalkWindow inherits PlentyWindow {
     in-out property <int> send-chosen-to;
     in property <[TickRowData]> send-groups;
     in property <string> send-button;
+    // the Favourites widget's look page (N2, 0.25.6): Core's WidgetSettings with the widget's live preview
+    in property <string> wl-title;
+    in property <string> wl-spoken;
+    in property <WidgetLook> wl-look;
+    in property <string> wl-widget-title;
+    in property <[WidgetPerson]> wl-people;
+    in property <[string]> wl-styles;
+    in-out property <int> wl-style;
+    in property <string> wl-style-label;
+    in property <string> wl-style-line;
+    in property <bool> wl-sees-through;
+    in property <string> wl-see-through-label;
+    in-out property <float> wl-see-through;
+    in property <string> wl-see-through-words;
+    in property <string> wl-colours-label;
+    in property <string> wl-colours-value;
+    in property <string> wl-size-label;
+    in property <string> wl-size-value;
+    in property <string> wl-corners-label;
+    in property <string> wl-corners-value;
+    in property <string> wl-show-label;
+    in-out property <bool> wl-show;
+    in property <string> wl-add-label;
+    callback wl-style-picked(int);
+    callback wl-see-through-moved(float);
+    callback wl-colours();
+    callback wl-size();
+    callback wl-corners();
+    callback wl-show-toggled(bool);
+    callback wl-add();
     in property <string> w-send-line;
     callback send-group-toggled(int);
     callback send-send();
@@ -740,6 +773,7 @@ export component TalkWindow inherits PlentyWindow {
         else if (root.screen == 12) { root.join-back(); }
         else if (root.screen == 13) { root.screen = 8; }
         else if (root.screen == 15) { root.screen = 8; }
+        else if (root.screen == 17) { root.screen = 8; }
         else if (root.screen == 16) { root.take-decline(); }
         else if (root.screen == 14) { root.screen = root.feedback-from; }
         else { root.sub-back(); }
@@ -1449,6 +1483,79 @@ export component TalkWindow inherits PlentyWindow {
         }
     }
 
+    if root.screen == 17: VerticalLayout {
+        TopBar { title: root.wl-title; back: true; go-back => { root.screen = 8; } }
+        ScrollView {
+            vertical-stretch: 1;
+            VerticalLayout {
+                alignment: start;
+                padding: PlentyTheme.page-pad;
+                WidgetSettings {
+                    preview-spoken: root.wl-spoken;
+                    style-label: root.wl-style-label;
+                    styles: root.wl-styles;
+                    style <=> root.wl-style;
+                    style-line: root.wl-style-line;
+                    sees-through: root.wl-sees-through;
+                    see-through-label: root.wl-see-through-label;
+                    see-through <=> root.wl-see-through;
+                    see-through-words: root.wl-see-through-words;
+                    colours-label: root.wl-colours-label;
+                    colours-value: root.wl-colours-value;
+                    size-label: root.wl-size-label;
+                    size-value: root.wl-size-value;
+                    corners-label: root.wl-corners-label;
+                    corners-value: root.wl-corners-value;
+                    show-label: root.wl-show-label;
+                    show <=> root.wl-show;
+                    add-label: root.wl-add-label;
+                    style-picked(i) => { root.wl-style-picked(i); }
+                    see-through-moved(v) => { root.wl-see-through-moved(v); }
+                    colours => { root.wl-colours(); }
+                    size => { root.wl-size(); }
+                    corners => { root.wl-corners(); }
+                    show-toggled(v) => { root.wl-show-toggled(v); }
+                    add => { root.wl-add(); }
+                    // the widget itself, as the home screen shows it
+                    WidgetFrame {
+                        look: root.wl-look;
+                        Text {
+                            text: root.wl-widget-title;
+                            color: root.wl-look.words;
+                            font-size: 14px;
+                            font-weight: 700;
+                            accessible-role: none;
+                        }
+                        HorizontalLayout {
+                            spacing: 4px;
+                            for p in root.wl-people: VerticalLayout {
+                                horizontal-stretch: 1;
+                                spacing: 4px;
+                                HorizontalLayout {
+                                    alignment: center;
+                                    Rectangle {
+                                        width: 44px;
+                                        height: 44px;
+                                        border-radius: 22px;
+                                        background: p.colour;
+                                        Text { text: p.initial; color: p.ink; font-size: 18px; font-weight: 700; accessible-role: none; }
+                                    }
+                                }
+                                if root.wl-show: Text {
+                                    text: p.name;
+                                    color: root.wl-look.words;
+                                    font-size: 13px;
+                                    horizontal-alignment: center;
+                                    overflow: elide;
+                                    accessible-role: none;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
     if root.screen == 15: SendSettingsPage {
         line: root.w-send-line;
         to-titles: root.send-to-titles;

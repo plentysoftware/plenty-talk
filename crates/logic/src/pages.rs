@@ -1328,9 +1328,13 @@ pub fn chosen(k: &mut Kept, key: &str, v: &plenty_ui::settings::Value) -> bool {
         (crate::birthdays::AT | crate::birthdays::WHO, plenty_ui::settings::Value::Text(t)) => {
             k.set(MAIN, key, json!(t))
         }
-        (crate::widget::STYLE | crate::widget::SEE_THROUGH | crate::widget::COLOURS, _) => {
-            crate::widget::chosen(k, key, v)
-        }
+        (
+            crate::widget::STYLE
+            | crate::widget::SEE_THROUGH
+            | crate::widget::COLOURS
+            | crate::widget::CORNERS,
+            _,
+        ) => crate::widget::chosen(k, key, v),
         (NEW_CONTACTS_TO, plenty_ui::settings::Value::Text(t)) => {
             k.set(MAIN, NEW_CONTACTS_TO, json!(t));
             true

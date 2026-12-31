@@ -144,6 +144,7 @@ pub fn all() -> Vec<Setting> {
         s(MAIN, "talk_widget_style", json!("solid"), All),
         s(MAIN, "talk_widget_see_through", json!("40"), All),
         s(MAIN, "talk_widget_colours", json!("app"), All),
+        s(MAIN, "talk_widget_corners", json!("round"), All),
         s(MAIN, "talk_widget_names", json!(true), All),
         s(MAIN, "talk_birthday_reminders", json!(true), All),
         // Block by prefix and country (T28, 0.25.6): calls from other countries allowed; no rule to start
@@ -280,6 +281,7 @@ pub fn text_ok(key: &str, value: &str) -> bool {
         "talk_widget_style" => matches!(value, "solid" | "tinted" | "glass" | "clear"),
         "talk_widget_see_through" => matches!(value, "20" | "40" | "60" | "80"),
         "talk_widget_colours" => matches!(value, "app" | "theme"),
+        "talk_widget_corners" => matches!(value, "round" | "square"),
         "talk_birthday_at" => value
             .split_once(':')
             .and_then(|(h, m)| Some((h.parse::<u32>().ok()?, m.parse::<u32>().ok()?)))

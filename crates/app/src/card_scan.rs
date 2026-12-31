@@ -1,4 +1,4 @@
-//! Scan a business card or sign (T18, 0.25.6): from Settings › Contacts. The first time, the
+//! Scan a business card or sign (T18, 0.25.6): Contacts' + offers it beside New contact, and Settings › Contacts. The first time, the
 //! reading models are asked for (about 12 MB, once, from Plenty's own release; on Wi-Fi only unless that's turned
 //! off in Settings › Contacts); after that a photo is taken, read on this phone and put into a new contact to
 //! check before saving. The photo isn't kept. Without the models nothing else changes: Scan says what it needs.
@@ -6,6 +6,7 @@
 use slint::SharedString;
 use talk_logic::w;
 
+use crate::menus::MenuChoice;
 use crate::{AppPhone, TalkWindow, Ui};
 
 fn say(win: &TalkWindow, words: &str) {
@@ -13,9 +14,22 @@ fn say(win: &TalkWindow, words: &str) {
     win.set_message(words.into());
 }
 
+/// Contacts' + (the round button): New contact, or Scan a business card or sign.
+pub(crate) fn add_menu(win: &TalkWindow) {
+    crate::menus::menu(
+        win,
+        &w("talk_add"),
+        vec![
+            MenuChoice::new(&w("talk_new_contact"), "new_contact", false),
+            MenuChoice::new(&w("talk_scan_card"), "scan_card", false),
+        ],
+    );
+}
+
 /// The menu rows' acts. False when it isn't one of these.
 pub(crate) fn act(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, verb: &str) -> bool {
     match verb {
+        "new_contact" => crate::more::open_edit(win, phone, u, None),
         "scan_card" => start(win, phone, u),
         _ => return false,
     }

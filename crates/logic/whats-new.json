@@ -1,5 +1,15 @@
 [
   {
+    "version": "0.25.6",
+    "date": "31 December 2026",
+    "items": [
+      {"icon": "person", "title": "My card", "line": "Your own card at the top of Contacts, to share by QR code or link, and with your household if you choose"},
+      {"icon": "gift", "title": "Birthdays and call back later", "line": "Reminders a week before a birthday and on the day, with gift ideas, and Later on a missed call"},
+      {"icon": "scan", "title": "Scan a business card", "line": "Take a photo of a card or a sign and it becomes a new contact, read here on your phone"},
+      {"icon": "tile", "title": "A widget, tiles and shortcuts", "line": "Your favourites on the home screen in the look you choose, and Dial and New text in Quick Settings"}
+    ]
+  },
+  {
     "version": "0.25.5",
     "date": "31 December 2026",
     "items": [

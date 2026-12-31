@@ -74,6 +74,7 @@ mod send_settings;
 mod shared_rows;
 mod stats;
 mod voice;
+mod widget_look;
 
 #[cfg(target_os = "android")]
 mod android;
@@ -772,6 +773,8 @@ pub mod screen {
     pub const SEND_SETTINGS: i32 = 15;
     /// Settings sent to you (C14, 0.25.6).
     pub const TAKE_SETTINGS: i32 = 16;
+    /// The Favourites widget's page (N2, 0.25.6): Plenty Core's WidgetSettings with its live preview.
+    pub const WIDGET_LOOK: i32 = 17;
 }
 
 /// Where a `plentyconnect://join` link opens the app (`run`'s `opened`): this, then the link.
@@ -5818,7 +5821,8 @@ fn wire(win: &TalkWindow, phone: Rc<dyn AppPhone>, u: Shared) {
                 s.before_sub = screen::TABS;
                 w.set_screen(screen::DIALPAD);
             }
-            2 => more::open_edit(&w, p, &mut s, None),
+            // New contact, or Scan a business card or sign (T18)
+            2 => card_scan::add_menu(&w),
             _ => lists::open(&w, p, &mut s, talk_logic::lists::kind::NEW_CONVERSATION, ""),
         }
     }));
@@ -5938,6 +5942,32 @@ fn wire(win: &TalkWindow, phone: Rc<dyn AppPhone>, u: Shared) {
     }));
     win.on_my_card_tapped(with!(|w, p, s| {
         my_card::tapped(&w, p, &mut s);
+    }));
+    // the Favourites widget's page (N2, 0.25.6)
+    win.on_wl_style_picked(with1!(|w, p, s, i: i32| {
+        widget_look::style_picked(&w, p, &mut s, i);
+    }));
+    win.on_wl_see_through_moved(with1!(|w, p, s, v: f32| {
+        widget_look::see_through_moved(&w, p, &mut s, v);
+    }));
+    win.on_wl_show_toggled(with1!(|w, p, s, on: bool| {
+        widget_look::names_toggled(&w, p, &mut s, on);
+    }));
+    win.on_wl_colours(with!(|w, p, s| {
+        let _ = p;
+        widget_look::colours(&w, &s);
+    }));
+    win.on_wl_corners(with!(|w, p, s| {
+        let _ = (p, &mut s);
+        widget_look::corners(&w);
+    }));
+    win.on_wl_size(with!(|w, p, s| {
+        let _ = (p, &mut s);
+        widget_look::size(&w);
+    }));
+    win.on_wl_add(with!(|w, p, s| {
+        let _ = &mut s;
+        widget_look::add(&w, p);
     }));
     // Send my settings (C14, 0.25.6)
     win.on_send_group_toggled(with1!(|w, p, s, i: i32| {

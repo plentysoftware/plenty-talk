@@ -5,8 +5,8 @@
 
 use plenty_shell::rows::{Query, Row};
 use plenty_shell::widget::{Backdrop, WidgetView};
-use plenty_ui::settings::{Row as SettingRow, Section, Value as SettingValue};
-use plenty_ui::widget_look::{draw, Behind, Colours, Look, Style};
+use plenty_ui::settings::Value as SettingValue;
+use plenty_ui::widget_look::{draw, Behind, Colours, Corners, Drawn, Look, Style};
 use serde_json::{json, Value};
 
 use crate::kept::Kept;
@@ -18,6 +18,8 @@ pub const STYLE: &str = "talk_widget_style";
 pub const SEE_THROUGH: &str = "talk_widget_see_through";
 /// The app's colours or the theme's.
 pub const COLOURS: &str = "talk_widget_colours";
+/// Round or square corners.
+pub const CORNERS: &str = "talk_widget_corners";
 /// Names under the people.
 pub const NAMES: &str = "talk_widget_names";
 /// The see-through choices.
@@ -43,71 +45,55 @@ pub fn look_of(k: &Kept) -> Look {
         } else {
             Colours::App
         },
+        corners: if k.text(CORNERS) == "square" {
+            Corners::Square
+        } else {
+            Corners::Round
+        },
         names: k.on(NAMES),
-        ..Look::default()
     }
 }
 
-/// The look's rows on Settings › Make it yours › Home screen (`app`: the app's name, for "Plenty Talk's colours").
-pub fn look_section(k: &Kept, app: &str) -> Section {
-    let look = look_of(k);
-    let text = |s: &str| SettingValue::Text(s.to_string());
-    let mut rows = vec![SettingRow::Choice {
-        title: w("talk_widget_style"),
-        info: None,
-        key: STYLE,
-        options: Style::ALL
-            .iter()
-            .map(|s| (text(&s.name().to_lowercase()), s.name()))
-            .collect(),
-        chosen: text(&look.style.name().to_lowercase()),
-    }];
-    if look.style.sees_through() {
-        rows.push(SettingRow::Choice {
-            title: w("talk_widget_see_through"),
-            info: None,
-            key: SEE_THROUGH,
-            options: SEE
-                .iter()
-                .map(|n| (text(&n.to_string()), format!("{n}%")))
-                .collect(),
-            chosen: text(&look.see_through.to_string()),
-        });
+/// The corner choices on the page: Round (Android's own widget corner from Android 12) and Square.
+pub const CORNER_CHOICES: [Corners; 2] = [Corners::Round, Corners::Square];
+
+/// The see-through as the page's slider sets it, kept to the nearest choice (20 to 80).
+pub fn see_through_of(v: f32) -> u8 {
+    SEE.into_iter()
+        .min_by_key(|n| (f32::from(*n) - v).abs().round() as u32)
+        .unwrap_or(40)
+}
+
+/// How the page and its live preview show `look` (on the app's colours `bar` and `accent`; the dark theme, as
+/// the widget is drawn).
+pub fn preview(look: &Look, bar: u32, accent: u32) -> Drawn {
+    let mut d = draw(look, &Behind::dark_theme(bar, accent));
+    // Square is Android's square widget (6 points on the page, as Plenty Core draws it)
+    if look.corners == Corners::Square {
+        d.corner = Corners::Square.radius();
     }
-    rows.push(SettingRow::Choice {
-        title: w("talk_widget_colours"),
-        info: None,
-        key: COLOURS,
-        options: vec![
-            (text("app"), Colours::App.name(app)),
-            (text("theme"), Colours::Theme.name(app)),
-        ],
-        chosen: text(if look.colours == Colours::Theme {
-            "theme"
-        } else {
-            "app"
-        }),
-    });
-    rows.push(SettingRow::Toggle {
-        title: w("talk_widget_names"),
-        info: None,
-        key: NAMES,
-        on: look.names,
-        summary: None,
-    });
-    Section {
-        label: Some(w("talk_widget_look")),
-        rows,
-    }
+    d
 }
 
 /// Whether a choice is the widget look's, and it's kept.
 pub fn chosen(k: &mut Kept, key: &str, v: &SettingValue) -> bool {
     match (key, v) {
-        (STYLE | SEE_THROUGH | COLOURS, SettingValue::Text(t)) => {
+        (STYLE | SEE_THROUGH | COLOURS | CORNERS, SettingValue::Text(t)) => {
             k.set(talk::settings::MAIN, key, json!(t))
         }
         _ => false,
+    }
+}
+
+/// The card's covers the layout has a layer for (`fav_back_<cover>`), in percent.
+pub const COVERS: [u8; 5] = [100, 80, 60, 40, 20];
+
+/// The card's shape for `corners` (a drawable): round is Android's own widget corner from Android 12.
+pub fn card_shape(corners: Corners) -> &'static str {
+    if corners == Corners::Square {
+        "talk_widget_card_square"
+    } else {
+        "talk_widget_card_round"
     }
 }
 
@@ -153,12 +139,24 @@ pub fn favourites(rows: &[Row]) -> Vec<(String, String)> {
 pub fn view(favourites: &[(String, String)], bar: u32, accent: u32, look: &Look) -> WidgetView {
     let drawn = draw(look, &Behind::dark_theme(bar, accent));
     let solid = |rgb: u32| 0xFF00_0000 | (rgb & 0x00FF_FFFF);
-    // the card at its cover: Solid fully, Tinted and Glass see-through, Clear not at all
-    let cover = (drawn.cover.clamp(0.0, 1.0) * 255.0).round() as u32;
-    let mut v = WidgetView::new(LAYOUT)
-        // tinted, so the card and the circles keep their round shapes
-        .backdrop("fav_card", Backdrop::App(drawn.fill))
-        .tint("fav_card", (cover << 24) | (drawn.fill & 0x00FF_FFFF))
+    // the card: a home-screen widget can't be given a see-through colour on a rounded shape, so the layout has the
+    // card at each cover (100, 80, 60, 40 and 20%) and the nearest is shown, its shape (Android's own widget corner
+    // from Android 12, square before; `res/drawable*/talk_widget_card_*.xml`) tinted the look's fill; Clear shows none
+    let cover = (drawn.cover.clamp(0.0, 1.0) * 100.0).round() as u8;
+    let shape = card_shape(look.corners);
+    let mut v = WidgetView::new(LAYOUT);
+    let nearest = COVERS
+        .into_iter()
+        .min_by_key(|c| c.abs_diff(cover))
+        .filter(|_| cover > 0);
+    for c in COVERS {
+        let layer = format!("fav_back_{c}");
+        v = v.shown(&layer, nearest == Some(c));
+        if nearest == Some(c) {
+            v = v.image(&layer, shape).tint(&layer, solid(drawn.fill));
+        }
+    }
+    let mut v = v
         .text("fav_title", &w("talk_widget_favourites"))
         .text_colour("fav_title", solid(drawn.words))
         .text("fav_empty", &w("talk_widget_favourites_empty"))
@@ -228,7 +226,25 @@ mod tests {
         ));
         assert_eq!(look_of(&k).style, Style::Glass);
         assert_eq!(look_of(&k).see_through, 60);
-        assert_eq!(look_section(&k, "Plenty Talk").rows.len(), 4);
+        assert!(chosen(
+            &mut k,
+            CORNERS,
+            &SettingValue::Text("square".into())
+        ));
+        assert_eq!(look_of(&k).corners, Corners::Square);
+        assert_eq!(see_through_of(57.0), 60);
+        assert!((preview(&look_of(&k), 0x13233F, 0x17A35B).corner - 6.0).abs() < 0.01);
+        // Glass at 60% see-through shows the 40% card, square; Clear shows none
+        let glass = view(&favs, 0x13233F, 0x17A35B, &look_of(&k)).encode();
+        assert!(glass
+            .iter()
+            .any(|l| l.contains("fav_back_40") && l.contains("talk_widget_card_square")));
+        let clear = Look {
+            style: Style::Clear,
+            ..Look::default()
+        };
+        let clear = view(&favs, 0x13233F, 0x17A35B, &clear).encode();
+        assert!(!clear.iter().any(|l| l.contains("talk_widget_card_")));
         assert!(!empty.iter().any(|l| l.contains("fav:")));
     }
 }

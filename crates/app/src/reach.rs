@@ -13,11 +13,9 @@ pub(crate) fn page(u: &Ui) -> plenty_ui::settings::Page {
 
 /// A tap on a tile's or the widget's row: false when `id` isn't one.
 pub(crate) fn tile_tapped(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, id: &str) -> bool {
-    // the Favourites widget (T29): the home screen asked to place it, else how to add it
+    // the Favourites widget (T29, N2): its own page, with the live preview and Add to home screen
     if id == talk_logic::widget::ROW {
-        if !phone.pin_widget() {
-            say(win, &talk_logic::w("talk_widget_how"));
-        }
+        crate::widget_look::open(win, u);
         return true;
     }
     let Some(t) = reach::tiles(u.f, &u.k).into_iter().find(|t| t.id == id) else {

@@ -65,6 +65,7 @@ pub(crate) fn run(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, what: &str
     if crate::my_card::act(win, phone, u, verb)
         || crate::call_later::act(win, phone, u, verb, arg)
         || crate::card_scan::act(win, phone, u, verb)
+        || crate::widget_look::act(win, phone, u, verb)
     {
         return;
     }

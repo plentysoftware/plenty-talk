@@ -108,8 +108,8 @@ pub fn page(f: Flavour, k: &Kept, asks: bool) -> Page {
             }
         }
     }
-    // the Favourites widget's look (N2): Style, see-through, colours and names
-    p.sections.push(crate::widget::look_section(k, f.name()));
+    // the Favourites widget's row opens its own page (N2): the live preview, Style, see-through, colours, corners,
+    // names and Add to home screen
     p
 }
 
