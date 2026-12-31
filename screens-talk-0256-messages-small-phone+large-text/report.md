@@ -144,7 +144,13 @@ None.
   - Simple mode. Off by default. Bigger and calmer; nothing important goes: switched, then back
 - `067.png` small-phone+large-text: Settings › Accessibility › Simple mode (switched)
   - Simple mode: switched, then back
+- `068.png` small-phone+large-text: Settings › Accessibility › While Simple mode is on, these are reached from Settings instead of the main screens: Scheduled texts, Name this group. Nothing is taken away (over the page)
+  - While Simple mode is on, these are reached from Settings instead of the main screens: Scheduled texts, Name this group. Nothing is taken away: changed the page
+- `069.png` small-phone+large-text: Settings › Accessibility › Lock Simple mode. Needs your PIN to turn off (switched)
+  - Lock Simple mode. Needs your PIN to turn off: switched, then back
   - Phone's accessibility settings: opened another app or Android's own screen
+- `070.png` small-phone+large-text: Settings › Accessibility › Lock Simple mode (switched)
+  - Lock Simple mode: switched, then back
   - Back from Sync with another device: Sync with another device › Other ways to sync › Settings › Messages, then out of the app
 
 ### small-phone+large-text: choices already chosen, tapped again (1)
@@ -474,7 +480,7 @@ Every page walked (39): rows seen, walked, left on purpose:
 - small-phone+large-text: Settings › Texts › Scheduled texts: 1 seen, 0 walked, 1 left
 - small-phone+large-text: Settings › Texts › Group names: 1 seen, 0 walked, 1 left
 - small-phone+large-text: Settings › Send my settings: 6 seen, 5 walked, 1 left
-- small-phone+large-text: Settings › Accessibility: 18 seen, 17 walked, 1 left
+- small-phone+large-text: Settings › Accessibility: 21 seen, 20 walked, 1 left
 - small-phone+large-text: Settings › Recycle bin: 4 seen, 2 walked, 2 left
 - small-phone+large-text: Settings › Help: 10 seen, 8 walked, 2 left
 - small-phone+large-text: Settings › Blocking and scams: 9 seen, 8 walked, 1 left
