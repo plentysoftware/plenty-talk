@@ -1,10 +1,10 @@
 # screens-talk-0256-talk-tablet: success
 
-- commit: 031e78bb1dea299a89951900fbaabc548d7cb6ca
+- commit: 0faf35a46960f37f419b3c44d72d809cad7830ca
 - ref: talk-0256
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/52904738117
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/52945905942
 - pictures: in the run's downloads (14 days)
-- time: 2026-12-31T08:43:33Z
+- time: 2026-12-31T13:32:04Z
 
 ## Errors
 ```
@@ -37,7 +37,7 @@ There are no .so files available to package in the APK for arm64-v8a.
 > Task :shell:syncDebugLibJars
 > Task :shell:bundleDebugAar
 > Task :shell:assembleDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798693506231.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798712317050.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/plenty-talk/plenty-talk/android/build/reports/problems/problems-report.html
 
@@ -47,7 +47,7 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 34s
+BUILD SUCCESSFUL in 35s
 172 actionable tasks: 172 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
 screenshots allowed (shared_prefs/Prefs.xml)
@@ -98,11 +98,11 @@ walk: tablet: Settings › Contact list › Only contacts with numbers
 walk: tablet: Settings › Contact list › Show contact photos
 walk: tablet: Settings › Contact list › Show numbers in the list
 walk: tablet: Settings › Contact list › Remind me about important dates
-walk: tablet: Settings › Contact list › Gift ideas
 walk: tablet: Settings › Contact list › A week before
 walk: tablet: Settings › Contact list › On the day
 walk: tablet: Settings › Contact list › At, 9:00 am
 walk: tablet: Settings › Contact list › Remind me for, Favourites and family
+walk: tablet: Settings › Contact list › Gift ideas
 walk: tablet: Settings › Contact list › Emergency contacts
 walk: tablet: Settings › Contact list › Emergency contacts › Emergency information on your phone
 walk: tablet: Settings › Contact list › People to check in on
@@ -129,6 +129,6 @@ walk: tablet: Settings › About › App version, 0.25.6
 walk: tablet: Settings › About › Core version, 0.35.2
 walk: tablet: Settings › About › Made by, Plenty Software
 walk: tablet: Settings › About › What's new
-looks at the screen: 1426; shard 4 of 4 walked 6 of the 24 top-level Settings rows it saw
+looks at the screen: 1424; shard 4 of 4 walked 6 of the 24 top-level Settings rows it saw
 82 screenshots, 0 problems: out/report.md
 ```
