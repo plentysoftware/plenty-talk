@@ -275,6 +275,21 @@ def responsive():
     return "ANR in " + PKG not in adb("logcat", "-d", "-s", "ActivityManager:E")
 
 
+def on_screen():
+    """The words on screen now, for a problem's line (what the check saw when it gave up), digits taken out: a
+    problem's line is public too, and never shows a phone number."""
+    root = dump()
+    if root is None:
+        return "(the screen couldn't be read)"
+    seen = []
+    for n in root.iter("node"):
+        for w in said(n):
+            w = re.sub(r"\d", "#", w.strip())[:60]
+            if w and w not in seen:
+                seen.append(w)
+    return "; ".join(seen[:40])
+
+
 def seen_text(part, secs=10):
     """Whether words with `part` in them show on screen within `secs`."""
     end = time.time() + secs
@@ -294,9 +309,14 @@ def scan_menu(act):
     adb("logcat", "-c")
     shell(f"am start -n {act}")
     wait_line(r"time: lists filled", 60)
-    time.sleep(3)
-    root = dump()
-    here = tabs(root) if root is not None else []
+    # "lists filled" can come before the tabs are drawn (Phone and Messages on 031e78b: none on the first look, all
+    # there a second later), so the bar is looked for until it shows
+    here = []
+    end = time.time() + 20
+    while not here and time.time() < end:
+        time.sleep(1)
+        root = dump()
+        here = tabs(root) if root is not None else []
     names = [n for n, _ in here]
     for name, (x, y) in here:
         if name == "Contacts":
@@ -306,14 +326,14 @@ def scan_menu(act):
         if here and "Contacts" not in names:
             print("scan: no Contacts tab in this app", flush=True)
         else:
-            problem("scan: Contacts' + (Add a contact) wasn't found")
+            problem(f"scan: Contacts' + (Add a contact) wasn't found; tabs {names}; on screen: {on_screen()}")
         return
     if not (seen_text("New contact") and seen_text("Scan a business card or sign")):
-        problem("scan: Contacts' + menu didn't offer New contact and Scan a business card or sign")
+        problem(f"scan: Contacts' + menu didn't offer New contact and Scan a business card or sign; on screen: {on_screen()}")
         return
     tap_text("Scan a business card or sign", last=True)
     if not seen_text("Scanning needs a", 10):
-        problem("scan: Scan a business card or sign didn't ask before downloading what it needs")
+        problem(f"scan: Scan a business card or sign didn't ask before downloading what it needs; on screen: {on_screen()}")
         return
     tap_text("Not now", last=True)
     time.sleep(2)

@@ -88,15 +88,25 @@ jobs:
             for p in POST_NOTIFICATIONS; do adb shell pm grant org.plentysoftware.${{ matrix.app }}.debug android.permission.$p || true; done
             bash -c 'set -o pipefail; PLENTY_SCREEN_VARIANTS=normal PLENTY_SCREENS_SHARD=1/8 python3 plenty-core/tools/screens.py org.plentysoftware.${{ matrix.app }}.debug out 2>&1 | tee -a build.log || { echo "what was in front, and any crash:"; adb shell dumpsys activity activities | grep -m1 topResumedActivity; adb logcat -d -b crash | tail -80; exit 1; }'
             bash -c 'set -o pipefail; bash tools/screens_call.sh org.plentysoftware.${{ matrix.app }}.debug out 2>&1 | tee -a build.log' || { echo "what was in front, and any crash:"; adb shell dumpsys activity activities | grep -m1 topResumedActivity; adb logcat -d -b crash | tail -80; exit 1; }
+      # this job's token only reads (it runs the app); the report job publishes what it leaves (a write token here
+      # was refused with a 403 on 031e78b, and nothing was published)
       - name: Save the call step's pictures and report
         if: always()
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
         run: |
           touch build.log
           [ -f out/report.md ] && cp out/report.md report.md
-          base='${{ github.ref_name == 'main' && 'screens' || format('screens-{0}', github.ref_name) }}'
-          bash plenty-apps/tools/publish_ci_result.sh "$base-${{ matrix.app }}-call" "${{ job.status }}" build.log report.md out/shots
+          echo '${{ job.status }}' > status.txt
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: ci-extra-${{ matrix.app }}-call
+          path: |
+            build.log
+            report.md
+            status.txt
+            out/shots
+          if-no-files-found: ignore
+          retention-days: 3
 
   # How fast the app is with a full phone (Declan's TF-02 and TF-03, 0.23.1; Plenty Standard §0b): 1,500 made-up
   # contacts and 2,000 made-up calls, then the first frame cold and coming back after Back, and each tab switch. The
@@ -212,12 +222,54 @@ jobs:
             adb install -r screens-${{ matrix.app }}.apk
             bash -c 'set -o pipefail; bash tools/screens_seed.sh org.plentysoftware.${{ matrix.app }}.debug 2>&1 | tee -a build.log'
             bash -c 'set -o pipefail; python3 -I tools/screens_lived.py org.plentysoftware.${{ matrix.app }}.debug out 2>&1 | tee -a build.log' || { echo "the app's log:"; adb logcat -d | grep -E " plenty |AndroidRuntime|am_anr" | tail -60; adb logcat -d -b crash | tail -40; exit 1; }
+      # this job's token only reads (it runs the app); the report job publishes what it leaves (a write token here
+      # was refused with a 403 on 031e78b, and nothing was published)
       - name: Save the lived-in pictures and report
         if: always()
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
         run: |
           touch build.log
           [ -f out/report.md ] && cp out/report.md report.md
+          echo '${{ job.status }}' > status.txt
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: ci-extra-${{ matrix.app }}-lived
+          path: |
+            build.log
+            report.md
+            status.txt
+            out/shots
+          if-no-files-found: ignore
+          retention-days: 3
+
+  # Publishes the call step's and the lived-in pictures' reports to ci-results (the only job here, beside the shared
+  # report job, whose token may write): each job above leaves its log, report, pictures and how it ended
+  extras-report:
+    name: the call and lived-in reports
+    needs: [call, lived]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      # only the report script (plenty-apps)
+      - name: plenty-apps
+        run: git submodule update --init --depth 1 plenty-apps
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          pattern: ci-extra-*
+          path: extras
+      - name: Publish each report
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
           base='${{ github.ref_name == 'main' && 'screens' || format('screens-{0}', github.ref_name) }}'
-          bash plenty-apps/tools/publish_ci_result.sh "$base-${{ matrix.app }}-lived" "${{ job.status }}" build.log report.md out/shots
+          for dir in extras/ci-extra-*; do
+            [ -d "$dir" ] || continue
+            what="${dir#extras/ci-extra-}"
+            status=$(cat "$dir/status.txt" 2>/dev/null || echo unknown)
+            touch "$dir/build.log"
+            bash plenty-apps/tools/publish_ci_result.sh "$base-$what" "$status" "$dir/build.log" "$dir/report.md" "$dir/out/shots"
+          done
