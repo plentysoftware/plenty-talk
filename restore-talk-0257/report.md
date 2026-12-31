@@ -3,14 +3,10 @@
 - roles before: {'android.app.role.DIALER': 'com.google.android.dialer', 'android.app.role.SMS': 'com.google.android.apps.messaging'}
 - sent: 7 records in contacts, calls, texts
 - tapped Join
-- joined screen: 'Joined The Testers. Your data will start syncing now.\n\n2 contacts, 2 calls and 3 texts from Plenty Connect are waiting. Make Plenty Talk your phone and texting app to bring them in.'
-- tapped Got it
-- tapped Not now on the roles step
-- Settings › Plenty Connect: 'Waiting for you. The Testers · as Alex\nThis phone: Google sdk_gphone64_x86_64\nLast sync: just now\n2 contacts, 2 calls and 3 texts from Plenty Connect are waiting. Make Plenty Talk your phone and texting app to bring them in.'
 - before the roles: contacts Mo Restoreby×0, Kit Restoreby×0; calls 0400700201@1797757200000×0, 0400700202@1797760800000×0; texts Restore check: are you home?×0, Restore check: back at six×0, Restore check: ladder please×0
 - gave 2 roles and 10 permissions
-- after the roles (5 s): contacts Mo Restoreby×1, Kit Restoreby×1; calls 0400700201@1797757200000×1, 0400700202@1797760800000×1; texts Restore check: are you home?×1, Restore check: back at six×1, Restore check: ladder please×1
-- after another round: contacts Mo Restoreby×1, Kit Restoreby×1; calls 0400700201@1797757200000×1, 0400700202@1797760800000×1; texts Restore check: are you home?×1, Restore check: back at six×1, Restore check: ladder please×1
+- after the roles (187 s): contacts Mo Restoreby×0, Kit Restoreby×0; calls 0400700201@1797757200000×0, 0400700202@1797760800000×0; texts Restore check: are you home?×0, Restore check: back at six×0, Restore check: ladder please×0
+- after another round: contacts Mo Restoreby×0, Kit Restoreby×0; calls 0400700201@1797757200000×0, 0400700202@1797760800000×0; texts Restore check: are you home?×0, Restore check: back at six×0, Restore check: ladder please×0
 - first open again: data cleared, roles back with {'android.app.role.DIALER': 'com.google.android.dialer', 'android.app.role.SMS': 'com.google.android.apps.messaging'}
 - default-app step: tapped 'Make it my phone and texting\xa0app'
 - Android's questions on first open: ['Set Plenty Talk as your default phone app?', 'Set Plenty Talk as your default SMS app?']
@@ -18,7 +14,10 @@
 
 ## Problems
 
-None.
+- the joined screen didn't say what's waiting within 3 minutes of the join
+- Settings › Plenty Connect didn't say what's waiting after Got it
+- not everything came in once within 180 s: contacts Mo Restoreby×0, Kit Restoreby×0; calls 0400700201@1797757200000×0, 0400700202@1797760800000×0; texts Restore check: are you home?×0, Restore check: back at six×0, Restore check: ladder please×0
+- after another round, not each once: contacts Mo Restoreby×0, Kit Restoreby×0; calls 0400700201@1797757200000×0, 0400700202@1797760800000×0; texts Restore check: are you home?×0, Restore check: back at six×0, Restore check: ladder please×0
 
 ## Server log
 ```
