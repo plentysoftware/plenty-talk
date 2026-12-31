@@ -1,43 +1,16 @@
-# screens-talk-0256-phone-sideways: failure
+# screens-talk-0256-phone-sideways: success
 
-- commit: 6040981bb1357fa139f17d5210eb29ae11e9bada
+- commit: 031e78bb1dea299a89951900fbaabc548d7cb6ca
 - ref: talk-0256
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/52886593255
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/52904738117
 - pictures: in the run's downloads (14 days)
-- time: 2026-12-31T02:47:42Z
+- time: 2026-12-31T08:44:24Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
-> Task :app:mapPhoneDebugSourceSetPaths
-> Task :app:compilePhoneDebugNavigationResources
-> Task :app:mergePhoneDebugResources
-> Task :app:createPhoneDebugCompatibleScreenManifests
-> Task :app:extractDeepLinksPhoneDebug
-
-> Task :app:processPhoneDebugMainManifest
-/home/runner/work/plenty-talk/plenty-talk/android/app/src/main/AndroidManifest.xml:40:9-42 Warning:
-	android:extractNativeLibs should not be specified in this source AndroidManifest.xml file. See https://d.android.com/guide/topics/manifest/application-element#extractNativeLibs for more information.
-The AGP Upgrade Assistant can remove the attribute from the AndroidManifest.xml file and update the build file accordingly. See https://d.android.com/studio/build/agp-upgrade-assistant for more information.
-
-> Task :app:processPhoneDebugManifest
-> Task :app:processPhoneDebugManifestForPackage
-> Task :app:processPhoneDebugResources
-> Task :app:dexBuilderPhoneDebug
-> Task :app:mergeProjectDexPhoneDebug
-> Task :app:mergePhoneDebugJniLibFolders
-> Task :app:mergePhoneDebugNativeLibs
-
-> Task :app:stripPhoneDebugDebugSymbols
-Unable to strip the following libraries, packaging them as they are: libc++_shared.so, libplenty_talk.so. Run with --info option to learn more.
-
-> Task :app:validateSigningPhoneDebug
-> Task :app:writePhoneDebugAppMetadata
-> Task :app:writePhoneDebugSigningConfigVersions
-
-> Task :app:packagePhoneDebug
 There are no .so files available to package in the APK for armeabi-v7a.
 There are no .so files available to package in the APK for arm64-v8a.
 
@@ -92,7 +65,7 @@ The AGP Upgrade Assistant can remove the attribute from the AndroidManifest.xml 
 > Task :app:mergeTalkDebugNativeLibs
 
 > Task :app:stripTalkDebugDebugSymbols
-Unable to strip the following libraries, packaging them as they are: libc++_shared.so, libplenty_talk.so. Run with --info option to learn more.
+Unable to strip the following libraries, packaging them as they are: libc++_shared.so, libocrs.so, libplenty_talk.so, librten.so. Run with --info option to learn more.
 
 > Task :app:validateSigningTalkDebug
 > Task :app:writeTalkDebugAppMetadata
@@ -118,7 +91,7 @@ There are no .so files available to package in the APK for arm64-v8a.
 > Task :shell:syncDebugLibJars
 > Task :shell:bundleDebugAar
 > Task :shell:assembleDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798684836145.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798693506231.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/plenty-talk/plenty-talk/android/build/reports/problems/problems-report.html
 
@@ -128,7 +101,34 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 1m 50s
+BUILD SUCCESSFUL in 34s
 172 actionable tasks: 172 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
+screenshots allowed (shared_prefs/Prefs.xml)
+walk: sideways: Settings › Tabs
+walk: sideways: Settings › Tabs › Show the Calls tab
+walk: sideways: Settings › Tabs › Show the Contacts tab
+walk: sideways: Settings › Tabs › Open on, The tab used last
+walk: sideways: Settings › Blocking and scams
+walk: sideways: Settings › Blocking and scams › Blocked numbers
+walk: sideways: Settings › Blocking and scams › Import blocked numbers
+walk: sideways: Settings › Blocking and scams › Block by prefix and country
+walk: sideways: Settings › Blocking and scams › Block by prefix and country › More options
+walk: sideways: Settings › Blocking and scams › Block by prefix and country › Block
+walk: sideways: Settings › Blocking and scams › Block numbers not in contacts
+walk: sideways: Settings › Blocking and scams › Block hidden numbers
+walk: sideways: Settings › Blocking and scams › Silence unknown callers
+walk: sideways: Settings › Blocking and scams › Check calls and texts for scams
+walk: sideways: Settings › Blocking and scams › Send scam numbers to voicemail
+walk: sideways: Settings › Language and region
+walk: sideways: Settings › Language and region › Language, English
+walk: sideways: Settings › Language and region › Region, As the phone: Australia
+walk: sideways: Settings › Privacy and security
+walk: sideways: Settings › Privacy and security › App lock, Off
+walk: sideways: Settings › Privacy and security › Hide from screenshots
+walk: sideways: Settings › Privacy and security › Lock the data on this phone. Off: this phone isn't joined
+walk: sideways: Settings › Privacy and security › Lock the data on this phone. On
+walk: sideways: Settings › Privacy and security › Lock the data on this phone
+looks at the screen: 887; shard 5 of 5 walked 4 of the 23 top-level Settings rows it saw
+31 screenshots, 0 problems: out/report.md
 ```
