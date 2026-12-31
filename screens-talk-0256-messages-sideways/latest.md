@@ -1,10 +1,10 @@
 # screens-talk-0256-messages-sideways: failure
 
-- commit: 3ff3366d5ea90605ff708e7bf4c7cf2b42fc81b1
+- commit: 6040981bb1357fa139f17d5210eb29ae11e9bada
 - ref: talk-0256
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/52880206078
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/52886593255
 - pictures: in the run's downloads (14 days)
-- time: 2026-12-31T02:30:10Z
+- time: 2026-12-31T02:48:28Z
 
 ## Errors
 ```
