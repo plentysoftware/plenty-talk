@@ -1,6 +1,6 @@
 //! The "I'm OK" check (X13, 0.25.7; off by default): for someone living alone. Each day, if they haven't tapped
 //! I'm OK by the time they chose, the people they picked get one gentle notice: "Sam hasn't answered their I'm OK
-//! check by 10:00 am". Nothing else is ever sent: not when the phone was last used, nor anything it did.
+//! check by 11:00 am". Nothing else is ever sent: not when the phone was last used, nor anything it did.
 //!
 //! There's one check per person, kept by Plenty Connect (0.36.4, feature `ok-check`): the Plenty Connect app shows
 //! the same check, so a change in either shows in both (they read the same `GET`), and either app's answer counts.
@@ -11,6 +11,10 @@
 //! - Only the person can turn it on, and it needs someone to tell first.
 //! - It's answered only with the phone unlocked: the reminder's I'm OK opens Talk (Android asks for the unlock
 //!   first), and nothing is answered from over the lock screen or gets in the way of unlocking.
+//! - The timing, measured from the check-by time (27 December 2026; Plenty Connect 0.36.6 keeps the same on a phone
+//!   without Talk): a prompt 2 hours before, a reminder 1 hour before while it's still unanswered, and the people
+//!   chosen are told at the check-by time (by the server). With 11:00 am: 9:00, 10:00 and 11:00. Turned on, or the
+//!   phone back, with the check-by time under 2 hours away: the prompt comes straight away.
 //! - "Using the phone counts" (on unless turned off): opening Talk unlocked answers today's check.
 //! - Every change carries the phone's time zone by name, and so does each answer, so the check-by time and "today"
 //!   are the person's own wherever they are (the server keeps the zone the phone last sent).
@@ -80,14 +84,24 @@ pub const TELL_ROWS: [&str; MOST_TOLD] = [
 /// Where the reminder's I'm OK opens Talk (once the phone is unlocked): today's check is answered there.
 pub const OPEN: &str = "ok_check:ok";
 
-/// The reminder's id (one a day; planned again after each round).
-pub const REMINDER: &str = "okcheck:today";
+/// The prompts' and reminders' ids start so (each has its day: planned again after each round).
+pub const KIND: &str = "okcheck:";
 
-/// The reminder comes this long before the check-by time (minutes).
+/// The prompt comes this long before the check-by time (minutes).
+pub const PROMPT_BEFORE_MIN: i64 = 120;
+
+/// The reminder comes this long before the check-by time (minutes), while it's still unanswered.
 pub const REMIND_BEFORE_MIN: i64 = 60;
 
-/// The check-by time until the person picks one.
-pub const DEFAULT_BY: &str = "10:00";
+/// The check-by time until the person picks one (Plenty Connect's default).
+pub const DEFAULT_BY: &str = "11:00";
+
+/// The last day a prompt was planned for (its local midnight, ms): one prompt a day, never shown twice. Cleared while
+/// the check is off, so turning it on under 2 hours away prompts straight away.
+const PROMPTED: &str = "okc_prompted";
+
+const DAY_MS: i64 = 86_400_000;
+const MIN_MS: i64 = 60_000;
 
 /// The check-by times offered, every half hour from 6:00 am to 10:00 pm (minutes after midnight).
 const FIRST_MIN: u32 = 6 * 60;
@@ -400,38 +414,89 @@ pub fn sections(k: &Kept) -> Vec<Section> {
     out
 }
 
-/// When the reminder shows (ms), for the phone's offset `offset_ms` now: [`REMIND_BEFORE_MIN`] before the check-by
-/// time; soon, if that's passed but the check-by time hasn't and it isn't answered; else tomorrow's. None while the
-/// check is off or the server doesn't keep it.
-pub fn remind_at(k: &Kept, now: i64, offset_ms: i64) -> Option<i64> {
-    let c = check(k);
-    if !offered(k) || !c.on {
-        return None;
-    }
-    let by = i64::from(minutes(&c.check_by)?) * 60_000;
-    let remind = (by - REMIND_BEFORE_MIN * 60_000).max(0);
-    let day = (now + offset_ms).div_euclid(86_400_000) * 86_400_000 - offset_ms;
-    let today = day + remind;
-    let tomorrow = today + 86_400_000;
-    if c.answered_today {
-        return Some(tomorrow);
-    }
-    if now < today {
-        Some(today)
-    } else if now < day + by {
-        Some(now + 60_000)
-    } else {
-        Some(tomorrow)
+/// Which of the day's two notices.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Nudge {
+    /// 2 hours before the check-by time (or straight away, under 2 hours away).
+    Prompt,
+    /// 1 hour before, while it's still unanswered.
+    Reminder,
+}
+
+/// One notice planned.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Planned {
+    /// Its reminder's id ([`KIND`], the notice and its day).
+    pub id: String,
+    /// When it shows (ms).
+    pub at: i64,
+    /// Which.
+    pub nudge: Nudge,
+}
+
+fn planned(nudge: Nudge, day: i64, at: i64) -> Planned {
+    let name = match nudge {
+        Nudge::Prompt => "prompt",
+        Nudge::Reminder => "remind",
+    };
+    Planned {
+        id: format!("{KIND}{name}:{}", day / DAY_MS),
+        at,
+        nudge,
     }
 }
 
-/// The reminder's words: ("Are you OK today?", "Tap I'm OK before 10:00 am. You'll unlock your phone first").
-pub fn remind_words(k: &Kept) -> (String, String) {
+/// The notices to plan now, for the phone's offset `offset_ms` (none while the check is off or the server doesn't
+/// keep it): today's prompt and reminder while they're still to come and it isn't answered; the prompt straight away
+/// when the check-by time is under 2 hours away and today's hasn't been planned yet; and tomorrow's two. A notice
+/// whose time has passed isn't planned again (it showed, and stays until it's answered).
+pub fn plan(k: &mut Kept, now: i64, offset_ms: i64) -> Vec<Planned> {
+    let c = check(k);
+    let by = minutes(&c.check_by).map(|m| i64::from(m) * MIN_MS);
+    let Some(by) = by.filter(|_| offered(k) && c.on) else {
+        k.set(FILE, PROMPTED, json!(0));
+        return Vec::new();
+    };
+    let day = (now + offset_ms).div_euclid(DAY_MS) * DAY_MS - offset_ms;
+    let prompt = |d: i64| d + (by - PROMPT_BEFORE_MIN * MIN_MS).max(0);
+    let remind = |d: i64| d + (by - REMIND_BEFORE_MIN * MIN_MS).max(0);
+    let mut out = Vec::new();
+    if !c.answered_today && now < day + by {
+        let prompted = k
+            .get(FILE, PROMPTED)
+            .and_then(|v| v.as_i64())
+            .is_some_and(|d| d >= day);
+        if now < prompt(day) {
+            out.push(planned(Nudge::Prompt, day, prompt(day)));
+        } else if !prompted {
+            // under 2 hours away (just turned on): straight away
+            out.push(planned(Nudge::Prompt, day, now + 1_000));
+        }
+        if now < remind(day) {
+            out.push(planned(Nudge::Reminder, day, remind(day)));
+        }
+    }
+    let next = day + DAY_MS;
+    k.set(FILE, PROMPTED, json!(next));
+    out.push(planned(Nudge::Prompt, next, prompt(next)));
+    out.push(planned(Nudge::Reminder, next, remind(next)));
+    out
+}
+
+/// A notice's words: the prompt ("Are you OK today?", "Tap I'm OK by 11:00 am. You'll unlock your phone first"),
+/// or the reminder.
+pub fn words(k: &Kept, nudge: Nudge) -> (String, String) {
     let by = crate::ring::said_time(&check(k).check_by, false);
-    (
-        w("talk_okc_remind_title"),
-        fill("talk_okc_remind_text", &[&by]),
-    )
+    match nudge {
+        Nudge::Prompt => (
+            w("talk_okc_remind_title"),
+            fill("talk_okc_remind_text", &[&by]),
+        ),
+        Nudge::Reminder => (
+            w("talk_okc_again_title"),
+            fill("talk_okc_again_text", &[&by]),
+        ),
+    }
 }
 
 #[cfg(test)]
@@ -511,12 +576,12 @@ mod tests {
     }
 
     #[test]
-    fn using_the_phone_answers_once_and_the_reminder_comes_an_hour_before() {
+    fn a_prompt_two_hours_before_and_a_reminder_one_hour_before() {
         let (_d, mut k) = kept();
         set_offered(&mut k, true);
         let mut on = server();
         on["on"] = json!(true);
-        on["checkBy"] = json!("10:00");
+        on["checkBy"] = json!("11:00");
         on["tell"] = json!([{"id": "sam", "name": "Sam"}]);
         took(&mut k, &on);
         assert!(using_answers(&k));
@@ -524,23 +589,51 @@ mod tests {
         let midnight = 1_798_722_000_000;
         let off = 11 * 3_600_000;
         let hour = 3_600_000;
-        assert_eq!(remind_at(&k, midnight, off), Some(midnight + 9 * hour));
-        // past 9:00, before 10:00, not answered: soon
+        let times = |p: &[Planned]| -> Vec<(Nudge, i64)> {
+            p.iter().map(|x| (x.nudge, x.at - midnight)).collect()
+        };
+        // 9:00 and 10:00 today, and tomorrow's
+        let p = plan(&mut k, midnight, off);
         assert_eq!(
-            remind_at(&k, midnight + 9 * hour + 1, off),
-            Some(midnight + 9 * hour + 60_001)
+            times(&p),
+            [
+                (Nudge::Prompt, 9 * hour),
+                (Nudge::Reminder, 10 * hour),
+                (Nudge::Prompt, 33 * hour),
+                (Nudge::Reminder, 34 * hour)
+            ]
         );
-        // past 10:00: tomorrow's
-        assert_eq!(
-            remind_at(&k, midnight + 11 * hour, off),
-            Some(midnight + 33 * hour)
-        );
+        assert!(p[0].id.starts_with(KIND) && p[0].id != p[2].id);
+        // 9:30: the prompt showed already, so only the reminder is still to come
+        let p = plan(&mut k, midnight + 9 * hour + hour / 2, off);
+        assert_eq!(times(&p)[0], (Nudge::Reminder, 10 * hour));
+        assert_eq!(p.len(), 3);
+        // 10:30: neither again; 11:30: tomorrow's only
+        assert_eq!(plan(&mut k, midnight + 10 * hour + hour / 2, off).len(), 2);
+        assert_eq!(plan(&mut k, midnight + 11 * hour + hour / 2, off).len(), 2);
+        // turned off, then on again at 10:15: the prompt straight away, no reminder (its time has passed)
+        took(&mut k, &json!({"on": false}));
+        assert!(plan(&mut k, midnight, off).is_empty());
+        took(&mut k, &on);
+        let at = midnight + 10 * hour + hour / 4;
+        let p = plan(&mut k, at, off);
+        assert_eq!(p[0].nudge, Nudge::Prompt);
+        assert_eq!(p[0].at, at + 1_000);
+        assert_eq!(p.len(), 3);
+        // the next round doesn't prompt again
+        assert_eq!(plan(&mut k, at + 60_000, off).len(), 2);
+        // answered: tomorrow's only
         answered(&mut k);
         assert!(!using_answers(&k));
-        assert_eq!(remind_at(&k, midnight, off), Some(midnight + 33 * hour));
-        let (title, text) = remind_words(&k);
+        assert_eq!(
+            times(&plan(&mut k, midnight, off)),
+            [(Nudge::Prompt, 33 * hour), (Nudge::Reminder, 34 * hour)]
+        );
+        let (title, text) = words(&k, Nudge::Prompt);
         assert_eq!(title, "Are you OK today?");
-        assert!(text.contains("10:00 am"), "{text}");
+        assert!(text.contains("11:00 am"), "{text}");
+        let (_, again) = words(&k, Nudge::Reminder);
+        assert!(again.contains("11:00 am"), "{again}");
         let s = sections(&k);
         assert_eq!(s.len(), 3);
         assert_eq!(s[1].rows.len(), 2, "Sam and Alex");
@@ -549,7 +642,7 @@ mod tests {
             .iter()
             .any(|r| matches!(r.base(), Row::Action { id: OK_ROW, .. })));
         took(&mut k, &json!({"on": false}));
-        assert_eq!(remind_at(&k, midnight, off), None);
+        assert!(plan(&mut k, midnight, off).is_empty());
     }
 
     #[test]

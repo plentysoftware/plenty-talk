@@ -4126,7 +4126,7 @@ fn household_round(p: &ShellPhone) {
         // no household messages on the server: no daily check either
         if talk_logic::ok_check::set_offered(&mut k, false) {
             let _ = k.save();
-            plan_ok_check(p, &k);
+            plan_ok_check(p, &mut k);
         }
         return;
     }
@@ -4165,7 +4165,7 @@ fn ok_check_round(p: &ShellPhone, c: &plenty_sync::Client) {
         let _ = k.save();
     }
     if !on {
-        plan_ok_check(p, &k);
+        plan_ok_check(p, &mut k);
         return;
     }
     let zone = zone_name(p);
@@ -4186,24 +4186,28 @@ fn ok_check_round(p: &ShellPhone, c: &plenty_sync::Client) {
         Err(e) => p.log(&format!("ok check: {}", e.code)),
     }
     let _ = k.save();
-    plan_ok_check(p, &k);
+    plan_ok_check(p, &mut k);
 }
 
 /// The check's reminders' channel.
 const OK_CHECK_CHANNEL: &str = "talk_ok_check";
 
-/// Today's (or tomorrow's) reminder, an hour before the check-by time: its I'm OK opens Talk, which Android shows
-/// only once the phone is unlocked, and answers there. None while the check is off.
-fn plan_ok_check(p: &ShellPhone, k: &Kept) {
+/// The day's prompt (2 hours before the check-by time, or straight away under 2 hours away) and reminder (1 hour
+/// before), and tomorrow's: each one's I'm OK opens Talk, which Android shows only once the phone is unlocked, and
+/// answers there. The reminder takes the prompt's place, so there's one notice. None while the check is off.
+fn plan_ok_check(p: &ShellPhone, k: &mut Kept) {
     use talk_logic::ok_check;
     let zone = plenty_shell::zone::PhoneZone::new(p);
-    let at = ok_check::remind_at(k, now(), zone.offset(now()));
-    let plan: Vec<plenty_shell::remind::Reminder> = at
-        .map(|at| {
-            let _ =
-                plenty_shell::notify::channel(p, OK_CHECK_CHANNEL, &w("talk_okc_channel"), true);
-            let (title, text) = ok_check::remind_words(k);
-            let mut r = plenty_shell::remind::Reminder::new(ok_check::REMINDER, at, OK_CHECK_NOTE);
+    let planned = ok_check::plan(k, now(), zone.offset(now()));
+    let _ = k.save();
+    if !planned.is_empty() {
+        let _ = plenty_shell::notify::channel(p, OK_CHECK_CHANNEL, &w("talk_okc_channel"), true);
+    }
+    let plan: Vec<plenty_shell::remind::Reminder> = planned
+        .into_iter()
+        .map(|x| {
+            let (title, text) = ok_check::words(k, x.nudge);
+            let mut r = plenty_shell::remind::Reminder::new(&x.id, x.at, OK_CHECK_NOTE);
             r.channel = OK_CHECK_CHANNEL.into();
             r.title = title;
             r.text = text;
@@ -4215,9 +4219,8 @@ fn plan_ok_check(p: &ShellPhone, k: &Kept) {
             ));
             r
         })
-        .into_iter()
         .collect();
-    if plenty_shell::remind::plan_kind(p, "okcheck:", &plan).is_err() {
+    if plenty_shell::remind::plan_kind(p, ok_check::KIND, &plan).is_err() {
         p.log("ok check: the reminder couldn't be set");
     }
 }
@@ -4239,7 +4242,7 @@ fn ok_check_answer(p: &ShellPhone) -> bool {
             ok_check::answered(&mut k);
             let _ = k.save();
             let _ = plenty_shell::notify::cancel(p, OK_CHECK_NOTE);
-            plan_ok_check(p, &k);
+            plan_ok_check(p, &mut k);
             true
         }
         Err(e) => {
