@@ -1,138 +1,134 @@
-# restore-talk-0256: failure
+# restore-talk-0256: success
 
-- commit: eb6134b68feddd698ded394219b370807c631067
+- commit: 3ff3366d5ea90605ff708e7bf4c7cf2b42fc81b1
 - ref: talk-0256
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/52872006007
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/52879286079
 - pictures: in the run's downloads (14 days)
-- time: 2026-12-31T00:50:42Z
+- time: 2026-12-31T01:47:37Z
 
 ## Errors
 ```
-error: could not compile `plenty-talk` (lib) due to 1 previous error
-note: If the build failed due to a missing target, you can run this command:
-note: 
-note:     rustup target install x86_64-linux-android
 ```
 ## End of the log
 ```
-   Compiling plenty-backup v0.35.2 (/home/runner/work/plenty-talk/plenty-talk/plenty-core/crates/plenty-backup)
-   Compiling slint-build v1.20.0 (/home/runner/work/plenty-talk/slint/api/rs/build)
-   Compiling plenty-talk v0.25.5 (/home/runner/work/plenty-talk/plenty-talk/crates/app)
-   Compiling slint-macros v1.20.0 (/home/runner/work/plenty-talk/slint/api/rs/macros)
-   Compiling talk v0.25.5 (/home/runner/work/plenty-talk/plenty-talk/crates/talk)
-warning: i-slint-backend-android-activity@1.20.0: ANDROID_BUILD_TOOLS_VERSION environment variable is not set, using '37.0.0'.
-   Compiling slint v1.20.0 (/home/runner/work/plenty-talk/slint/api/rs/slint)
-warning: plenty-talk@0.25.5: The property 'viewport-width' has been deprecated: Please use 'content-width' instead
-warning: plenty-talk@0.25.5:    --> /home/runner/work/plenty-talk/plenty-talk/plenty-core/crates/plenty-ui/ui/pieces/feedback.slint:326:13
-warning: plenty-talk@0.25.5:     |
-warning: plenty-talk@0.25.5: 326 |             viewport-width: self.visible-width;
-warning: plenty-talk@0.25.5:     |             ^^^^^^^^^^^^^^
-warning: plenty-talk@0.25.5:     |
-warning: plenty-talk@0.25.5: The property 'viewport-height' has been deprecated: Please use 'content-height' instead
-warning: plenty-talk@0.25.5:    --> /home/runner/work/plenty-talk/plenty-talk/plenty-core/crates/plenty-ui/ui/pieces/feedback.slint:327:13
-warning: plenty-talk@0.25.5:     |
-warning: plenty-talk@0.25.5: 327 |             viewport-height: root.whole-scrolls ? max(self.visible-height, box.preferred-height) : self.visible-height;
-warning: plenty-talk@0.25.5:     |             ^^^^^^^^^^^^^^^
-warning: plenty-talk@0.25.5: The property 'viewport-height' has been deprecated: Please use 'content-height' instead
-warning: plenty-talk@0.25.5:    --> /home/runner/work/plenty-talk/plenty-talk/plenty-core/crates/plenty-ui/ui/pieces/feedback.slint:330:31
-warning: plenty-talk@0.25.5:     |
-warning: plenty-talk@0.25.5: 330 |                 height: whole.viewport-height;
-warning: plenty-talk@0.25.5:     |                               ^^^^^^^^^^^^^^^
-warning: plenty-talk@0.25.5: The property 'viewport-width' has been deprecated: Please use 'content-width' instead
-warning: plenty-talk@0.25.5:    --> /home/runner/work/plenty-talk/plenty-talk/plenty-core/crates/plenty-ui/ui/pieces/feedback.slint:329:30
-warning: plenty-talk@0.25.5:     |
-warning: plenty-talk@0.25.5: 329 |                 width: whole.viewport-width;
-warning: plenty-talk@0.25.5:     |                              ^^^^^^^^^^^^^^
-warning: plenty-talk@0.25.5: The property 'viewport-width' has been deprecated: Please use 'content-width' instead
-warning: plenty-talk@0.25.5:    --> /home/runner/work/plenty-talk/plenty-talk/plenty-core/crates/plenty-ui/ui/pieces/menus.slint:374:25
-warning: plenty-talk@0.25.5:     |
-warning: plenty-talk@0.25.5: 374 |                         viewport-width: max(self.width, chips.preferred-width);
-warning: plenty-talk@0.25.5:     |                         ^^^^^^^^^^^^^^
-warning: plenty-talk@0.25.5: The property 'viewport-height' has been deprecated: Please use 'content-height' instead
-warning: plenty-talk@0.25.5:    --> /home/runner/work/plenty-talk/plenty-talk/plenty-core/crates/plenty-ui/ui/pieces/menus.slint:375:25
-warning: plenty-talk@0.25.5:     |
-warning: plenty-talk@0.25.5: 375 |                         viewport-height: self.height;
-warning: plenty-talk@0.25.5:     |                         ^^^^^^^^^^^^^^^
-warning: plenty-talk@0.25.5: The property 'viewport-width' has been deprecated: Please use 'content-width' instead
-warning: plenty-talk@0.25.5:    --> /home/runner/work/plenty-talk/plenty-talk/plenty-core/crates/plenty-ui/ui/pieces/viewfinder.slint:121:17
-warning: plenty-talk@0.25.5:     |
-warning: plenty-talk@0.25.5: 121 |                 viewport-width: max(self.width, found-chips.preferred-width);
-warning: plenty-talk@0.25.5:     |                 ^^^^^^^^^^^^^^
-warning: plenty-talk@0.25.5: The property 'viewport-height' has been deprecated: Please use 'content-height' instead
-warning: plenty-talk@0.25.5:    --> /home/runner/work/plenty-talk/plenty-talk/plenty-core/crates/plenty-ui/ui/pieces/viewfinder.slint:122:17
-warning: plenty-talk@0.25.5:     |
-warning: plenty-talk@0.25.5: 122 |                 viewport-height: self.height;
-warning: plenty-talk@0.25.5:     |                 ^^^^^^^^^^^^^^^
-   Compiling whisper-rs v0.16.0
-   Compiling plenty-transcribe v0.35.2 (/home/runner/work/plenty-talk/plenty-talk/plenty-core/crates/plenty-transcribe)
-   Compiling rusqlite v0.43.0
-   Compiling plenty-store v0.35.2 (/home/runner/work/plenty-talk/plenty-talk/plenty-core/crates/plenty-store)
-   Compiling plenty-shell v0.35.2 (/home/runner/work/plenty-talk/plenty-talk/plenty-core/crates/plenty-shell)
-   Compiling talk-logic v0.25.5 (/home/runner/work/plenty-talk/plenty-talk/crates/logic)
-error[E0425]: cannot find function `w` in this scope
-   --> src/lists.rs:725:29
-    |
-725 |             win.set_message(w("talk_stats_off_done").into());
-    |                             ^ not found in this scope
-    |
-note: similarly named function `tw` defined here
-   --> /home/runner/work/plenty-talk/plenty-talk/crates/logic/src/lib.rs:75:1
-    |
- 75 | pub fn w(key: &str) -> String {
-    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-help: a function with a similar name exists
-    |
-725 |             win.set_message(tw("talk_stats_off_done").into());
-    |                             +
-help: consider importing this function through its public re-export
-    |
-  5 + use crate::lists::tw;
-    |
+> Task :app:mergePhoneDebugNativeLibs
 
-For more information about this error, try `rustc --explain E0425`.
-warning: plenty-talk@0.25.5: The property 'viewport-width' has been deprecated: Please use 'content-width' instead
-warning: plenty-talk@0.25.5:    --> /home/runner/work/plenty-talk/plenty-talk/plenty-core/crates/plenty-ui/ui/pieces/feedback.slint:326:13
-warning: plenty-talk@0.25.5:     |
-warning: plenty-talk@0.25.5: 326 |             viewport-width: self.visible-width;
-warning: plenty-talk@0.25.5:     |             ^^^^^^^^^^^^^^
-warning: plenty-talk@0.25.5:     |
-warning: plenty-talk@0.25.5: The property 'viewport-height' has been deprecated: Please use 'content-height' instead
-warning: plenty-talk@0.25.5:    --> /home/runner/work/plenty-talk/plenty-talk/plenty-core/crates/plenty-ui/ui/pieces/feedback.slint:327:13
-warning: plenty-talk@0.25.5:     |
-warning: plenty-talk@0.25.5: 327 |             viewport-height: root.whole-scrolls ? max(self.visible-height, box.preferred-height) : self.visible-height;
-warning: plenty-talk@0.25.5:     |             ^^^^^^^^^^^^^^^
-warning: plenty-talk@0.25.5: The property 'viewport-height' has been deprecated: Please use 'content-height' instead
-warning: plenty-talk@0.25.5:    --> /home/runner/work/plenty-talk/plenty-talk/plenty-core/crates/plenty-ui/ui/pieces/feedback.slint:330:31
-warning: plenty-talk@0.25.5:     |
-warning: plenty-talk@0.25.5: 330 |                 height: whole.viewport-height;
-warning: plenty-talk@0.25.5:     |                               ^^^^^^^^^^^^^^^
-warning: plenty-talk@0.25.5: The property 'viewport-width' has been deprecated: Please use 'content-width' instead
-warning: plenty-talk@0.25.5:    --> /home/runner/work/plenty-talk/plenty-talk/plenty-core/crates/plenty-ui/ui/pieces/feedback.slint:329:30
-warning: plenty-talk@0.25.5:     |
-warning: plenty-talk@0.25.5: 329 |                 width: whole.viewport-width;
-warning: plenty-talk@0.25.5:     |                              ^^^^^^^^^^^^^^
-warning: plenty-talk@0.25.5: The property 'viewport-width' has been deprecated: Please use 'content-width' instead
-warning: plenty-talk@0.25.5:    --> /home/runner/work/plenty-talk/plenty-talk/plenty-core/crates/plenty-ui/ui/pieces/menus.slint:374:25
-warning: plenty-talk@0.25.5:     |
-warning: plenty-talk@0.25.5: 374 |                         viewport-width: max(self.width, chips.preferred-width);
-warning: plenty-talk@0.25.5:     |                         ^^^^^^^^^^^^^^
-warning: plenty-talk@0.25.5: The property 'viewport-height' has been deprecated: Please use 'content-height' instead
-warning: plenty-talk@0.25.5:    --> /home/runner/work/plenty-talk/plenty-talk/plenty-core/crates/plenty-ui/ui/pieces/menus.slint:375:25
-warning: plenty-talk@0.25.5:     |
-warning: plenty-talk@0.25.5: 375 |                         viewport-height: self.height;
-warning: plenty-talk@0.25.5:     |                         ^^^^^^^^^^^^^^^
-warning: plenty-talk@0.25.5: The property 'viewport-width' has been deprecated: Please use 'content-width' instead
-warning: plenty-talk@0.25.5:    --> /home/runner/work/plenty-talk/plenty-talk/plenty-core/crates/plenty-ui/ui/pieces/viewfinder.slint:121:17
-warning: plenty-talk@0.25.5:     |
-warning: plenty-talk@0.25.5: 121 |                 viewport-width: max(self.width, found-chips.preferred-width);
-warning: plenty-talk@0.25.5:     |                 ^^^^^^^^^^^^^^
-warning: plenty-talk@0.25.5: The property 'viewport-height' has been deprecated: Please use 'content-height' instead
-warning: plenty-talk@0.25.5:    --> /home/runner/work/plenty-talk/plenty-talk/plenty-core/crates/plenty-ui/ui/pieces/viewfinder.slint:122:17
-warning: plenty-talk@0.25.5:     |
-warning: plenty-talk@0.25.5: 122 |                 viewport-height: self.height;
-warning: plenty-talk@0.25.5:     |                 ^^^^^^^^^^^^^^^
-error: could not compile `plenty-talk` (lib) due to 1 previous error
-note: If the build failed due to a missing target, you can run this command:
-note: 
-note:     rustup target install x86_64-linux-android
+> Task :app:stripPhoneDebugDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libc++_shared.so, libplenty_talk.so. Run with --info option to learn more.
+
+> Task :app:validateSigningPhoneDebug
+> Task :app:writePhoneDebugAppMetadata
+> Task :app:writePhoneDebugSigningConfigVersions
+
+> Task :app:packagePhoneDebug
+There are no .so files available to package in the APK for armeabi-v7a.
+There are no .so files available to package in the APK for arm64-v8a.
+
+> Task :app:createPhoneDebugApkListingFileRedirect
+> Task :app:assemblePhoneDebug
+> Task :app:preTalkDebugBuild UP-TO-DATE
+> Task :app:mergeTalkDebugNativeDebugMetadata NO-SOURCE
+> Task :app:generateTalkDebugResValues
+> Task :app:generateTalkDebugResources
+> Task :app:packageTalkDebugResources
+> Task :app:processTalkDebugNavigationResources
+> Task :app:parseTalkDebugLocalResources
+> Task :app:generateTalkDebugRFile
+> Task :app:compileTalkDebugKotlin NO-SOURCE
+> Task :app:javaPreCompileTalkDebug
+> Task :app:compileTalkDebugJavaWithJavac
+> Task :app:generateTalkDebugAssets UP-TO-DATE
+> Task :app:mergeTalkDebugAssets
+> Task :app:compressTalkDebugAssets
+> Task :app:generateTalkDebugGlobalSynthetics
+> Task :app:checkTalkDebugDuplicateClasses
+> Task :app:desugarTalkDebugFileDependencies
+> Task :app:mergeExtDexTalkDebug
+> Task :app:mergeLibDexTalkDebug
+> Task :app:checkTalkDebugAarMetadata
+> Task :app:mapTalkDebugSourceSetPaths
+> Task :app:compileTalkDebugNavigationResources
+> Task :app:mergeTalkDebugResources
+> Task :app:createTalkDebugCompatibleScreenManifests
+> Task :app:extractDeepLinksTalkDebug
+
+> Task :app:processTalkDebugMainManifest
+/home/runner/work/plenty-talk/plenty-talk/android/app/src/talk/AndroidManifest.xml:30:5-75 Warning:
+	Element uses-permission#android.permission.READ_PHONE_STATE at AndroidManifest.xml:30:5-75 duplicated with element declared at AndroidManifest.xml:6:5-75
+/home/runner/work/plenty-talk/plenty-talk/android/app/src/main/AndroidManifest.xml:40:9-42 Warning:
+	android:extractNativeLibs should not be specified in this source AndroidManifest.xml file. See https://d.android.com/guide/topics/manifest/application-element#extractNativeLibs for more information.
+The AGP Upgrade Assistant can remove the attribute from the AndroidManifest.xml file and update the build file accordingly. See https://d.android.com/studio/build/agp-upgrade-assistant for more information.
+
+> Task :app:processTalkDebugManifest
+/home/runner/work/plenty-talk/plenty-talk/android/app/build/intermediates/merged_manifest/talkDebug/processTalkDebugMainManifest/AndroidManifest.xml:17:5-75 Warning:
+	Element uses-permission#android.permission.READ_PHONE_STATE at AndroidManifest.xml:17:5-75 duplicated with element declared at AndroidManifest.xml:16:5-75
+/home/runner/work/plenty-talk/plenty-talk/android/app/build/intermediates/merged_manifest/talkDebug/processTalkDebugMainManifest/AndroidManifest.xml:17:5-75 Warning:
+	Element uses-permission#android.permission.READ_PHONE_STATE at AndroidManifest.xml:17:5-75 duplicated with element declared at AndroidManifest.xml:16:5-75
+
+> Task :app:processTalkDebugManifestForPackage
+> Task :app:processTalkDebugResources
+> Task :app:dexBuilderTalkDebug
+> Task :app:mergeProjectDexTalkDebug
+> Task :app:compressTalkDebugJavaRes NO-SOURCE
+> Task :app:mergeTalkDebugJavaResource
+> Task :app:mergeTalkDebugJniLibFolders
+> Task :app:mergeTalkDebugNativeLibs
+
+> Task :app:stripTalkDebugDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libc++_shared.so, libplenty_talk.so. Run with --info option to learn more.
+
+> Task :app:validateSigningTalkDebug
+> Task :app:writeTalkDebugAppMetadata
+> Task :app:writeTalkDebugSigningConfigVersions
+
+> Task :app:packageTalkDebug
+There are no .so files available to package in the APK for armeabi-v7a.
+There are no .so files available to package in the APK for arm64-v8a.
+
+> Task :app:createTalkDebugApkListingFileRedirect
+> Task :app:assembleTalkDebug
+> Task :app:assembleDebug
+> Task :shell:checkDebugAarMetadata
+> Task :shell:stripDebugDebugSymbols NO-SOURCE
+> Task :shell:copyDebugJniLibsProjectAndLocalJars
+> Task :shell:extractDebugAnnotations
+> Task :shell:extractDeepLinksForAarDebug
+> Task :shell:mergeDebugGeneratedProguardFiles
+> Task :shell:mergeDebugConsumerProguardFiles
+> Task :shell:prepareDebugArtProfile
+> Task :shell:prepareLintJarForPublish
+> Task :shell:mergeDebugJavaResource
+> Task :shell:syncDebugLibJars
+> Task :shell:bundleDebugAar
+> Task :shell:assembleDebug
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798681384895.json
+
+[Incubating] Problems report is available at: file:///home/runner/work/plenty-talk/plenty-talk/android/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 44s
+172 actionable tasks: 172 executed
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
+screenshots allowed (shared_prefs/Prefs.xml)
+roles before: {'android.app.role.DIALER': 'com.google.android.dialer', 'android.app.role.SMS': 'com.google.android.apps.messaging'}
+sent: 7 records in contacts, calls, texts
+tapped Join
+joined screen: 'Joined The Testers. Your data will start syncing now.\n\n2 contacts, 2 calls and 3 texts from Plenty Connect are waiting. Make Plenty Talk your phone and texting app to bring them in.'
+tapped Got it
+tapped Not now on the roles step
+Settings › Plenty Connect: 'Waiting for you. The Testers · as Alex\nThis phone: Google sdk_gphone64_x86_64\nLast sync: just now\n2 contacts, 2 calls and 3 texts from Plenty Connect are waiting. Make Plenty Talk your phone and texting app to bring them in.'
+before the roles: contacts Mo Restoreby×0, Kit Restoreby×0; calls 0400700201@1797757200000×0, 0400700202@1797760800000×0; texts Restore check: are you home?×0, Restore check: back at six×0, Restore check: ladder please×0
+gave 2 roles and 10 permissions
+after the roles (5 s): contacts Mo Restoreby×1, Kit Restoreby×1; calls 0400700201@1797757200000×1, 0400700202@1797760800000×1; texts Restore check: are you home?×1, Restore check: back at six×1, Restore check: ladder please×1
+after another round: contacts Mo Restoreby×1, Kit Restoreby×1; calls 0400700201@1797757200000×1, 0400700202@1797760800000×1; texts Restore check: are you home?×1, Restore check: back at six×1, Restore check: ladder please×1
+first open again: data cleared, roles back with {'android.app.role.DIALER': 'com.google.android.dialer', 'android.app.role.SMS': 'com.google.android.apps.messaging'}
+default-app step: tapped 'Make it my phone and texting\xa0app'
+Android's questions on first open: ['Set Plenty Talk as your default phone app?', 'Set Plenty Talk as your default SMS app?']
+after the default-app step, held: {'android.app.role.DIALER': True, 'android.app.role.SMS': True}
+restore check: passed
 ```
