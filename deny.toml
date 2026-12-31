@@ -49,6 +49,10 @@ allow = [
     "LicenseRef-Slint-Software-3.0",
 ]
 unused-allowed-license = "allow"
+# SQLCipher's source (Plenty Core 0.35.2, C4): SQLite's own blessing and LibTomCrypt's WTFPL, for this crate only
+exceptions = [
+    { allow = ["blessing", "WTFPL"], crate = "sqlcipher-src" },
+]
 
 [licenses.private]
 # our own crates (publish = false; Plenty Core's and Talk's): GPL-3.0-or-later

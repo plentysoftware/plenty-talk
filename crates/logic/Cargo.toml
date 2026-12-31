@@ -14,9 +14,9 @@ base64 = "0.22"
 # the backup .zip (the same crate and version as Plenty Core's backups)
 zip = { version = "9", default-features = false, features = ["deflate-flate2"] }
 # reading 0.20.4's Room databases once, for the takeover (bundled SQLite, as Plenty Core's store and Calendar)
-# (Plenty Core 0.34.2: the same rusqlite as plenty-store, 0.41 without its default features; two versions would link
-# SQLite twice)
-rusqlite = { version = "0.41", default-features = false, features = ["bundled"] }
+# (the same rusqlite and features as plenty-store, so SQLite is linked once: Plenty Core 0.35.2's 0.43 with SQLCipher,
+# which opens a plain file as SQLite does)
+rusqlite = { version = "0.43", default-features = false, features = ["bundled-sqlcipher-vendored-openssl", "fallible_uint"] }
 plenty-store = { path = "../../plenty-core/crates/plenty-store" }
 plenty-ui = { path = "../../plenty-core/crates/plenty-ui" }
 plenty-shell = { path = "../../plenty-core/crates/plenty-shell" }
