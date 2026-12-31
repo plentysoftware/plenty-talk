@@ -1,16 +1,38 @@
 # screens-talk-0256-talk-large-text: failure
 
-- commit: 3ff3366d5ea90605ff708e7bf4c7cf2b42fc81b1
+- commit: 6040981bb1357fa139f17d5210eb29ae11e9bada
 - ref: talk-0256
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/52880206078
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/52886593255
 - pictures: in the run's downloads (14 days)
-- time: 2026-12-31T02:28:22Z
+- time: 2026-12-31T02:46:23Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
+> Task :app:mapPhoneDebugSourceSetPaths
+> Task :app:compilePhoneDebugNavigationResources
+> Task :app:mergePhoneDebugResources
+> Task :app:createPhoneDebugCompatibleScreenManifests
+> Task :app:extractDeepLinksPhoneDebug
+
+> Task :app:processPhoneDebugMainManifest
+/home/runner/work/plenty-talk/plenty-talk/android/app/src/main/AndroidManifest.xml:40:9-42 Warning:
+	android:extractNativeLibs should not be specified in this source AndroidManifest.xml file. See https://d.android.com/guide/topics/manifest/application-element#extractNativeLibs for more information.
+The AGP Upgrade Assistant can remove the attribute from the AndroidManifest.xml file and update the build file accordingly. See https://d.android.com/studio/build/agp-upgrade-assistant for more information.
+
+> Task :app:processPhoneDebugManifest
+> Task :app:processPhoneDebugManifestForPackage
+> Task :app:processPhoneDebugResources
+> Task :app:dexBuilderPhoneDebug
+> Task :app:mergeProjectDexPhoneDebug
+> Task :app:mergePhoneDebugJniLibFolders
+> Task :app:mergePhoneDebugNativeLibs
+
+> Task :app:stripPhoneDebugDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libc++_shared.so, libplenty_talk.so. Run with --info option to learn more.
+
 > Task :app:validateSigningPhoneDebug
 > Task :app:writePhoneDebugAppMetadata
 > Task :app:writePhoneDebugSigningConfigVersions
@@ -96,7 +118,7 @@ There are no .so files available to package in the APK for arm64-v8a.
 > Task :shell:syncDebugLibJars
 > Task :shell:bundleDebugAar
 > Task :shell:assembleDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798681946381.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798684836145.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/plenty-talk/plenty-talk/android/build/reports/problems/problems-report.html
 
@@ -106,29 +128,7 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 39s
+BUILD SUCCESSFUL in 1m 50s
 172 actionable tasks: 172 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
-screenshots allowed (shared_prefs/Prefs.xml)
-walk: large-text: Settings › Tabs
-walk: large-text: Settings › Tabs › Show the Calls tab
-walk: large-text: Settings › Tabs › Show the Messages tab
-walk: large-text: Settings › Tabs › Show the Contacts tab
-walk: large-text: Settings › Tabs › Open on, The tab used last
-walk: large-text: Settings › Contact list
-walk: large-text: Settings › Contact list › Tapping a contact, Opens their page
-walk: large-text: Settings › Contact list › Use nickname first
-walk: large-text: Settings › Contact list › Name to show, First name
-walk: large-text: Settings › Contact list › Import contacts from a file
-walk: large-text: Settings › Contact list › Merge duplicate contacts
-walk: large-text: Settings › Contact list › My card
-walk: large-text: Settings › Contact list › Show private contacts
-walk: large-text: Settings › Contact list › Start names with surname
-walk: large-text: Settings › Contact list › Format phone numbers
-walk: large-text: Settings › Contact list › Only contacts with numbers
-walk: large-text: Settings › Contact list › Show contact photos
-walk: large-text: Settings › Contact list › Show numbers in the list
-walk: large-text: Settings › Contact list › Emergency contacts
-walk: large-text: Settings › Contact list › Emergency contacts › Emergency information on your phone
-walk: large-text: Settings › Contact list › People to check in on
 ```
