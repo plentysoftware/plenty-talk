@@ -56,6 +56,7 @@ mod backups;
 mod birthdays;
 mod bulk;
 mod call_later;
+mod card_scan;
 mod frame;
 mod household;
 mod lists;
@@ -250,6 +251,24 @@ pub trait AppPhone {
         then: Box<dyn FnOnce(Result<String, String>) + Send>,
     ) {
         then(Err(w("talk_card_link_failed")));
+    }
+    /// Whether Scan a business card's reading models are here (T18, 0.25.6).
+    fn scan_ready(&self) -> bool {
+        false
+    }
+    /// Downloads them, now or (`wifi_only`) once on Wi-Fi: `Ok(true)` when they're here, `Ok(false)` when it waits
+    /// for Wi-Fi.
+    fn fetch_scan_models(
+        &self,
+        _wifi_only: bool,
+        then: Box<dyn FnOnce(Result<bool, String>) + Send>,
+    ) {
+        then(Err(talk_logic::w("talk_scan_download_failed")));
+    }
+    /// Takes a photo and reads it on this phone: the lines read, or the problem in words ("" when the photo was
+    /// cancelled).
+    fn read_card(&self, then: Box<dyn FnOnce(Result<String, String>) + Send>) {
+        then(Err(String::new()));
     }
     /// Sets the birthday and anniversary reminders (X12, 0.25.6).
     fn plan_birthdays(&self, _plan: &[talk_logic::birthdays::Upcoming]) {}
@@ -6675,6 +6694,10 @@ fn wire(win: &TalkWindow, phone: Rc<dyn AppPhone>, u: Shared) {
                 let f = s.f;
                 if talk_logic::pages::toggled(f, &mut s.k, key, on) {
                     save(phone.as_ref(), &mut s);
+                    // the Favourites widget's look (N2): drawn again
+                    if key == talk_logic::widget::NAMES {
+                        phone.refresh_widgets();
+                    }
                 } else if talk_logic::pages::set_shared(
                     &mut s.k,
                     key,

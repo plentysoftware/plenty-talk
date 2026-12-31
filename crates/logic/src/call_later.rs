@@ -218,7 +218,8 @@ mod tests {
                 "Missed at 3:10 pm".to_string()
             )
         );
-        assert_eq!(plan(&k)[0].0, "call_later:0491570110");
+        // reminder ids carry the number's last nine digits (`talk::numbers::digits`)
+        assert_eq!(plan(&k)[0].0, "call_later:491570110");
         assert_eq!(
             digits_of_reminder("call_later:0491570110"),
             Some("0491570110")

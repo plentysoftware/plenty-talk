@@ -138,6 +138,13 @@ pub fn all() -> Vec<Setting> {
         s(MAIN, "talk_gift_ideas", json!(true), All),
         // Contact cleanup suggestions (T16, 0.25.6): on, never automatic
         s(MAIN, "talk_tidy_suggest", json!(true), All),
+        // Scan a business card (T18, 0.25.6): its models download on Wi-Fi only
+        s(MAIN, "talk_scan_wifi_only", json!(true), All),
+        // the Favourites widget's look (N2, 0.25.6): Solid in the app's colours, with names
+        s(MAIN, "talk_widget_style", json!("solid"), All),
+        s(MAIN, "talk_widget_see_through", json!("40"), All),
+        s(MAIN, "talk_widget_colours", json!("app"), All),
+        s(MAIN, "talk_widget_names", json!(true), All),
         s(MAIN, "talk_birthday_reminders", json!(true), All),
         // Block by prefix and country (T28, 0.25.6): calls from other countries allowed; no rule to start
         s(MAIN, "talk_block_countries", json!("allow"), All),
@@ -270,6 +277,9 @@ pub fn text_ok(key: &str, value: &str) -> bool {
         "talk_start_tab" => value.is_empty() || crate::flavour::Tab::from_name(value).is_some(),
         "talk_birthday_who" => matches!(value, "family" | "everyone"),
         "talk_block_countries" => matches!(value, "allow" | "silence" | "block"),
+        "talk_widget_style" => matches!(value, "solid" | "tinted" | "glass" | "clear"),
+        "talk_widget_see_through" => matches!(value, "20" | "40" | "60" | "80"),
+        "talk_widget_colours" => matches!(value, "app" | "theme"),
         "talk_birthday_at" => value
             .split_once(':')
             .and_then(|(h, m)| Some((h.parse::<u32>().ok()?, m.parse::<u32>().ok()?)))

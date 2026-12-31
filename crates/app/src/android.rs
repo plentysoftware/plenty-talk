@@ -144,6 +144,7 @@ fn widget_hook(
         &talk_logic::widget::favourites(&rows),
         bar,
         accent,
+        &talk_logic::widget::look_of(&kept(p)),
     ))
 }
 
@@ -1084,6 +1085,47 @@ impl AppPhone for Android {
             };
             crate::people::later(move |_w, _p, _u| then(got));
         });
+    }
+    fn scan_ready(&self) -> bool {
+        self.0
+            .files()
+            .is_some_and(|f| talk_logic::card_scan::has_models(&f))
+    }
+    fn fetch_scan_models(
+        &self,
+        wifi_only: bool,
+        then: Box<dyn FnOnce(Result<bool, String>) + Send>,
+    ) {
+        let p: &'static ShellPhone = self.0;
+        if wifi_only {
+            // once, when the phone is on a network that isn't metered (WorkManager's UNMETERED)
+            let needs = plenty_shell::background::Needs {
+                wifi: true,
+                ..plenty_shell::background::Needs::default()
+            };
+            let r = plenty_shell::background::schedule_needing(
+                p,
+                talk_logic::card_scan::JOB,
+                plenty_shell::background::When::Once(0),
+                needs,
+            );
+            then(
+                r.map(|()| false)
+                    .map_err(|_| w("talk_scan_download_failed")),
+            );
+            return;
+        }
+        std::thread::spawn(move || then(fetch_scan_models_now(p).map(|()| true)));
+    }
+    fn read_card(&self, then: Box<dyn FnOnce(Result<String, String>) + Send>) {
+        let p: &'static ShellPhone = self.0;
+        self.take_photo(Box::new(move |got| {
+            let Some(bytes) = got else {
+                then(Err(String::new()));
+                return;
+            };
+            std::thread::spawn(move || then(read_card_photo(p, &bytes)));
+        }));
     }
     fn plan_birthdays(&self, plan: &[talk_logic::birthdays::Upcoming]) {
         let p = self.0;
@@ -3315,9 +3357,32 @@ fn background_hook(job: &str, p: &ShellPhone) -> bool {
         let _ = plenty_shell::sync_job::ensure(p);
         let _ = plenty_shell::sync_job::run_job(p);
     }
+    // Scan's reading models, once on Wi-Fi (T18): a notice when they're ready, or the problem
+    if job == talk_logic::card_scan::JOB {
+        let said = match fetch_scan_models_now(p) {
+            Ok(()) => w("talk_scan_ready"),
+            Err(e) => e,
+        };
+        let _ = plenty_shell::notify::channel(p, SCAN_CHANNEL, &w("talk_scan_card"), false);
+        let _ = plenty_shell::notify::show_notice(
+            p,
+            &plenty_shell::notify::Notice {
+                id: SCAN_NOTE,
+                channel: SCAN_CHANNEL.into(),
+                title: w("talk_scan_card"),
+                text: said,
+                ..plenty_shell::notify::Notice::default()
+            },
+        );
+        return true;
+    }
     crate::backups::when_due(p);
     true
 }
+
+/// Scan's "ready" notice number and channel (T18).
+const SCAN_NOTE: i32 = 7_900_001;
+const SCAN_CHANNEL: &str = "scan";
 
 /// What new texts' notifications show on a locked phone (Plenty Core 0.33.0's lock-screen words): everything,
 /// the app's name and "New message", or nothing.
@@ -3713,6 +3778,44 @@ fn plan_call_backs(p: &ShellPhone, k: &Kept) {
     if plenty_shell::remind::plan_kind(p, cl::PREFIX, &all).is_err() {
         p.log("call back later: couldn't be set");
     }
+}
+
+/// Downloads Scan's reading models now (T18).
+fn fetch_scan_models_now(p: &ShellPhone) -> Result<(), String> {
+    let files = p.files().ok_or_else(|| w("talk_scan_download_failed"))?;
+    let free = plenty_shell::media::free_space(p).unwrap_or(u64::MAX);
+    let http = plenty_sync::http::UreqHttp::new();
+    let stop = std::sync::atomic::AtomicBool::new(false);
+    talk_logic::card_scan::download(&http, &files, free, &stop)
+}
+
+/// A card's photo read on this phone (T18): its lines. Models that fail the reader's own check are deleted, so the
+/// next Scan asks for them again; the photo is never kept.
+fn read_card_photo(p: &ShellPhone, bytes: &[u8]) -> Result<String, String> {
+    let files = p.files().ok_or_else(|| w("talk_scan_cant_read"))?;
+    let reader = match plenty_ocr::TextReader::from_folder(&talk_logic::card_scan::folder(&files)) {
+        Ok(r) => r,
+        Err(_) => {
+            talk_logic::card_scan::forget(&files);
+            return Err(w("talk_scan_download_damaged"));
+        }
+    };
+    let picture = plenty_ui::picture::decode(
+        bytes,
+        &plenty_ui::picture::Read {
+            max_side: plenty_ocr::MAX_SIDE,
+            upright: true,
+        },
+    )
+    .map_err(|_| w("talk_scan_cant_read"))?;
+    reader
+        .read_rgba(
+            &picture.to_rgba(),
+            picture.width,
+            picture.height,
+            plenty_ocr::Layout::Blocks,
+        )
+        .map_err(|_| w("talk_scan_cant_read"))
 }
 
 /// Birthday reminders' channel (X12).

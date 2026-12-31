@@ -170,12 +170,15 @@ fn tags(xml: &str) -> Vec<Tag> {
     out
 }
 
+/// A picture message being read: its attributes, its parts and its addresses.
+type Mms = (Map<String, Value>, Vec<Value>, Vec<Value>);
+
 /// SMS Backup & Restore's file as Fossify's JSON shapes: (texts, calls). Its attributes are Android's column names,
 /// which [`backup::read_texts`] reads too.
 pub fn sms_backup_restore(xml: &str) -> (Value, Value) {
     let mut texts = Vec::new();
     let mut calls = Vec::new();
-    let mut mms: Option<(Map<String, Value>, Vec<Value>, Vec<Value>)> = None;
+    let mut mms: Option<Mms> = None;
     for t in tags(xml) {
         match (t.name.as_str(), t.closing) {
             ("sms", false) => {

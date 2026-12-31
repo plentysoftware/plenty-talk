@@ -40,6 +40,7 @@ pub mod block_rules;
 pub mod bring_in;
 pub mod bulk;
 pub mod call_later;
+pub mod card_scan;
 pub mod checkin;
 pub mod contact_history;
 pub mod edit;

@@ -69,13 +69,18 @@ pub fn still_doubled(
         .collect()
 }
 
+/// Every digit in a number (`talk::numbers::digits` keeps only the last nine).
+fn all_digits(number: &str) -> String {
+    number.chars().filter(char::is_ascii_digit).collect()
+}
+
 /// Whether a contact is one of a kind (`country_code`: the SIM's, "61").
 pub fn is(kind: &str, c: &PhoneContact, country_code: &str) -> bool {
     let p = &c.contact;
     match kind {
         "no_code" => p.phones.iter().any(|n| {
             let t = n.value.trim();
-            let d = talk::numbers::digits(t);
+            let d = all_digits(t);
             !t.starts_with('+')
                 && d.starts_with('0')
                 && !d.starts_with("00")
@@ -89,7 +94,7 @@ pub fn is(kind: &str, c: &PhoneContact, country_code: &str) -> bool {
                 && !p.phones.is_empty()
         }
         "bad" => p.phones.iter().any(|n| {
-            let d = talk::numbers::digits(&n.value);
+            let d = all_digits(&n.value);
             d.len() < 3 || d.len() > 15
         }),
         "empty" => p.phones.is_empty() && p.emails.is_empty() && p.addresses.is_empty(),

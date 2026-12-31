@@ -62,7 +62,9 @@ pub(crate) fn menu(win: &TalkWindow, title: &str, rows: Vec<MenuChoice>) {
 /// Carries out a menu row's act: the page's own, else a list act.
 pub(crate) fn run(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, what: &str) {
     let (verb, arg) = what.split_once(':').unwrap_or((what, ""));
-    if crate::my_card::act(win, phone, u, verb) || crate::call_later::act(win, phone, u, verb, arg)
+    if crate::my_card::act(win, phone, u, verb)
+        || crate::call_later::act(win, phone, u, verb, arg)
+        || crate::card_scan::act(win, phone, u, verb)
     {
         return;
     }

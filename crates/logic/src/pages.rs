@@ -511,6 +511,14 @@ pub fn page(f: Flavour, k: &Kept, id: &str) -> Option<Page> {
                     None,
                     vec![
                         open_row("talk_import_contacts", "import_contacts"),
+                        // Scan a business card or sign (T18, 0.25.6): its models download once, asked first
+                        open_row("talk_scan_card", "scan_card"),
+                        toggle_info(
+                            k,
+                            "talk_scan_wifi_only",
+                            crate::card_scan::WIFI_ONLY,
+                            "talk_scan_wifi_only_info",
+                        ),
                         toggle(k, "talk_merge_duplicates", "merge_duplicate_contacts"),
                         toggle_info(
                             k,
@@ -1092,6 +1100,8 @@ pub fn credits() -> Vec<String> {
         "Plenty Core (GPL-3.0)",
         "Slint (GPL-3.0)",
         "whisper.cpp (MIT), with FUTO's voice models",
+        "ocrs and rten (MIT or Apache-2.0)",
+        crate::card_scan::CREDIT,
         "serde and serde_json (MIT or Apache-2.0)",
         "rusqlite and SQLite (MIT, public domain)",
         "Ideas from Fossify Phone, Messages and Contacts (GPL-3.0), which 0.20.4 was built on",
@@ -1119,6 +1129,9 @@ pub fn ctx(
         },
         Row::Note {
             text: w("talk_online_words"),
+        },
+        Row::Note {
+            text: w("talk_online_scan"),
         },
     ];
     plenty_ui::shared::Ctx {
@@ -1217,6 +1230,9 @@ pub fn privacy(k: &Kept) -> Page {
         Row::Note {
             text: w("talk_online_words"),
         },
+        Row::Note {
+            text: w("talk_online_scan"),
+        },
     ];
     plenty_ui::settings::privacy(l.on, l.after_ms, hide_screens(k), &online)
 }
@@ -1311,6 +1327,9 @@ pub fn chosen(k: &mut Kept, key: &str, v: &plenty_ui::settings::Value) -> bool {
         }
         (crate::birthdays::AT | crate::birthdays::WHO, plenty_ui::settings::Value::Text(t)) => {
             k.set(MAIN, key, json!(t))
+        }
+        (crate::widget::STYLE | crate::widget::SEE_THROUGH | crate::widget::COLOURS, _) => {
+            crate::widget::chosen(k, key, v)
         }
         (NEW_CONTACTS_TO, plenty_ui::settings::Value::Text(t)) => {
             k.set(MAIN, NEW_CONTACTS_TO, json!(t));

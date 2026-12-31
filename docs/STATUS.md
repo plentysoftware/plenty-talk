@@ -18,12 +18,11 @@ Calls, texts and contacts in one app (Talk), or apart (Phone, Messages, Contacts
 
 - **Send my settings (C14):** Settings › Send my settings (four groups; Privacy and safety unticked to start) to a file, and Use settings from a file (Settings sent to you: tick what to use). Settings only, through the settings rules. Another of my phones and Someone at home (Plenty Connect's `settings-sent`) come next.
 - **Sharing my card (X7) and card links (K16):** once hello has `mycard` and `my-card`, the household copy goes to `mycard` as `mycard-<person>` (name and photo on, the photo sent first by its hash; numbers, emails, addresses, work, birthday off until switched on), and the family's own cards and photos show on their contact page. With `card-links`: Share by link (My card's menu, a contact's ⋮), a 7-day read-only copy; `not-synced` says to wait for the sync.
-- **The Favourites widget (T29):** the first four favourites, 4 × 1, Solid in the app's colours (Core's `widget_look`); a tap calls (Talk, Phone), texts (Messages) or opens the person (Contacts). Add to home screen from the reach page. Its own look page (N2's `WidgetSettings`) comes next.
+- **The Favourites widget (T29, N2):** the first four favourites, 4 × 1, in the look chosen on the reach page (Style: Solid, Tinted, Glass or Clear; see-through; the app's or the theme's colours; names); a tap calls (Talk, Phone), texts (Messages) or opens the person (Contacts). No live preview yet (rows on the reach page, not Core's `WidgetSettings`).
 
-## 0.25.6, still to come (approved 31 Dec, in this order)
-1. Send my settings through Plenty Connect, and the widget's look page (N2).
-2. Call back later (T9), birthdays that help (X12), important dates and gift ideas (T25), contact cleanup (T16), bringing in from other apps (T19), blocking by prefix and country (T28), "Who's calling?" texts (T20), saved phone menus (T13).
-3. Scanning a business card or a sign (T18), once its size is reported.
+## 0.25.6, round two (approved 31 Dec)
+- **Call back later (T9, on), birthdays (X12, on), dates and gift ideas (T25, on), Tidy up (T16, on, never automatic), Bring in from other apps (T19), Block by prefix and country (T28), "Who's calling?" text (T20, off), saved phone menus (T13, off).** Each is in its own `talk_logic` module (`call_later`, `birthdays`, `gifts`, `tidy`, `bring_in`, `block_rules`, `whos_calling`, `phone_menus`).
+- **Scan a business card or sign (T18):** Settings › Contacts. Its two text models (12 MB) download once, asked first, from plentysoftware/plenty-models `ocrs-1`, on Wi-Fi only unless switched off; pinned by size and SHA-256 (`card_scan::MODELS`), and a file that doesn't match is deleted. The photo is read on the phone and never kept; what's read opens as a new contact to check.
 
 ## Waiting on others
 - Plenty Core 0.35.3: swipe rows (T5), link previews' fetcher (T3), chat bubbles (T6), flip to silence and pocket mode (T15), announcing who's calling on the ring stream (T14).

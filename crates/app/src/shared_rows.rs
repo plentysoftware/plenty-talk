@@ -322,6 +322,10 @@ pub(crate) fn chose(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, i: i32) 
             phone.lock_screen(&talk_logic::pages::lock_screen(&u.k));
         }
         crate::save(phone, u);
+        // the Favourites widget's look (N2): drawn again
+        if key.starts_with("talk_widget_") {
+            phone.refresh_widgets();
+        }
         refresh(win, u);
     } else if talk_logic::pages::set_shared(&mut u.k, key, v) {
         // Make it yours, Accessibility, Language and region, Format: kept as 0.20.4 kept them

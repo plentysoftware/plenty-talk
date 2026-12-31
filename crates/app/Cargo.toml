@@ -32,6 +32,8 @@ slint = { path = "../../../slint/api/rs/slint", default-features = false, featur
 # emulator through plenty-core/tools/android-bindgen.sh, as Plenty Voice Recorder)
 [target.'cfg(target_os = "android")'.dependencies]
 plenty-transcribe = { path = "../../plenty-core/crates/plenty-transcribe", features = ["whisper"] }
+# Scan a business card or sign (T18, 0.25.6): ocrs on the phone; its models download once, asked first
+plenty-ocr = { path = "../../plenty-core/crates/plenty-ocr" }
 
 [build-dependencies]
 slint-build = { path = "../../../slint/api/rs/build" }

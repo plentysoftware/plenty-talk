@@ -356,6 +356,23 @@ fn start_edit(
     win.set_screen(screen::EDIT);
 }
 
+/// New contact with what was read on a card or sign (T18), to check before it's saved.
+pub(crate) fn open_scanned(win: &TalkWindow, u: &mut Ui, c: Contact) {
+    start_edit(
+        win,
+        u,
+        Contact::default(),
+        String::new(),
+        Vec::new(),
+        "talk_scan_check_title",
+        false,
+    );
+    if let Some(e) = u.more.editing.as_mut() {
+        e.now = c;
+    }
+    show_edit(win, u, true);
+}
+
 /// New contact with a number already in (Add to contacts from a conversation).
 pub(crate) fn prefill_number(win: &TalkWindow, u: &mut Ui, number: &str) {
     if let Some(e) = u.more.editing.as_mut() {
@@ -1072,6 +1089,7 @@ pub(crate) fn settings_action(
                 });
             }),
         ),
+        "scan_card" => crate::card_scan::start(win, phone, u),
         "import_contacts" => phone.pick_file(
             "*/*",
             Box::new(|got| {
