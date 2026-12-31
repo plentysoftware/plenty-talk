@@ -976,8 +976,10 @@ const WORDS: &[(&str, &str)] = &[
     // 0.25.6: Sharing my card (X7) and card links (K16)
     ("talk_my_card_sharing", "Sharing my card"),
     ("talk_my_card_household", "Share with my household"),
-    ("talk_my_card_household_info", "People on your Plenty Connect server see your name, and only the parts you switch on below"),
+    ("talk_my_card_household_info", "People on your Plenty Connect server see your name and photo, and only the parts you switch on below"),
     ("talk_my_card_work", "Work"),
+    ("talk_my_card_photo", "Photo"),
+    ("talk_card_link_not_synced", "This card isn't on your Plenty Connect server yet. Try again after the next sync."),
     ("talk_my_card_birthday", "Birthday"),
     ("talk_my_card_sharing_note", "Everything else on your card stays on this phone."),
     ("talk_my_card_from_theirs", "From %1$s's own card"),

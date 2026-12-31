@@ -58,6 +58,18 @@ pub(crate) fn tapped(win: &TalkWindow, _phone: &dyn AppPhone, u: &mut Ui) {
     );
 }
 
+/// A family member's photo from their own card (X7), for a contact with none of its own.
+pub(crate) fn family_photo(u: &Ui, c: &talk::records::Contact) -> Option<Vec<u8>> {
+    use std::io::Read;
+    let st = u.k.store.as_ref()?;
+    let cards = talk_logic::my_card::family_cards(st, &talk_logic::sync::person(&u.k));
+    let hash = talk_logic::my_card::card_for(&cards, c)?.photo.clone()?;
+    let mut r = plenty_model::source::SyncSource::open_file(st, &hash).ok()?;
+    let mut bytes = Vec::new();
+    r.read_to_end(&mut bytes).ok()?;
+    Some(bytes)
+}
+
 /// Card links can be made (K16): the server makes them, and keeps My cards with the household copy on.
 fn links_on(u: &Ui) -> bool {
     use talk_logic::my_card as m;
@@ -69,7 +81,7 @@ fn links_on(u: &Ui) -> bool {
 
 /// Asks first, then makes a card link at `path` and hands it to Android's share sheet (K16): a one-off copy, read
 /// only, that stops working in 7 days.
-pub(crate) fn share_link(win: &TalkWindow, name: &str, path: String) {
+pub(crate) fn share_link(win: &TalkWindow, name: &str, path: String, photo: bool) {
     let title = fill("talk_card_link_title", &[name]);
     let share_title = fill("talk_share_person", &[name]);
     crate::open_confirm(
@@ -86,6 +98,7 @@ pub(crate) fn share_link(win: &TalkWindow, name: &str, path: String) {
             crate::more::with_app(move |_w, p, _u| {
                 p.card_link(
                     path,
+                    photo,
                     Box::new(move |got| {
                         crate::people::later(move |w, p, _u| match got {
                             Ok(link) => p.share_words(&share_title, &link),
@@ -109,7 +122,14 @@ pub(crate) fn act(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, verb: &str
                 talk_logic::my_card::SHARED,
                 &talk_logic::my_card::shared_id(&person),
             );
-            share_link(win, &name, path);
+            // the photo goes into the copy when the household copy carries one
+            let photo =
+                u.k.get(
+                    talk_logic::my_card::SERVER_FILE,
+                    talk_logic::my_card::PHOTO_SENT,
+                )
+                .is_some_and(|v| v.is_string());
+            share_link(win, &name, path, photo);
         }
         // a contact's card link (K16): their record on the server, by the id this phone sends it under
         "card_link" => {
@@ -117,7 +137,12 @@ pub(crate) fn act(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, verb: &str
                 let id = talk_logic::sync::Ids::load(&u.k)
                     .shared(talk::records::CONTACTS, &pc.contact.id);
                 let name = pc.contact.display(false);
-                share_link(win, &name, talk_logic::my_card::link_path("contacts", &id));
+                share_link(
+                    win,
+                    &name,
+                    talk_logic::my_card::link_path("contacts", &id),
+                    false,
+                );
             }
         }
         "my_card_share" => {

@@ -240,7 +240,13 @@ pub trait AppPhone {
     fn set_shortcuts(&self, _all: &[plenty_shell::shortcut::Shortcut]) {}
     /// Makes a card link on Plenty Connect (K16, 0.25.6): `path` from `talk_logic::my_card::link_path`; `then` gets
     /// the link, or why not, on the screen's thread.
-    fn card_link(&self, _path: String, then: Box<dyn FnOnce(Result<String, String>) + Send>) {
+    /// With `photo`, the card's photo goes into the copy too.
+    fn card_link(
+        &self,
+        _path: String,
+        _photo: bool,
+        then: Box<dyn FnOnce(Result<String, String>) + Send>,
+    ) {
         then(Err(w("talk_card_link_failed")));
     }
     /// Draws the placed Favourites widgets again (T29, 0.25.6).
@@ -3456,7 +3462,10 @@ fn open_person(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, i: usize) {
     win.set_person_colour(col(colour));
     win.set_person_ink(col(plenty_ui::people::ink(colour)));
     show_look(win, u, &c.lookup, colour);
-    let photo = more::photo_of(phone, &c.contact.id).and_then(|b| more::image_of(&b, 288));
+    // a family member with no photo here shows the one on their own card (X7)
+    let photo = more::photo_of(phone, &c.contact.id)
+        .or_else(|| my_card::family_photo(&*u, &c.contact))
+        .and_then(|b| more::image_of(&b, 288));
     win.set_person_has_photo(photo.is_some());
     win.set_person_photo(photo.unwrap_or_default());
     // the header card (TD 7): the main number under the name; Call, Text and Email (Email only with an address)

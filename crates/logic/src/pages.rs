@@ -505,6 +505,7 @@ pub fn page(f: Flavour, k: &Kept, id: &str) -> Option<Page> {
                             "talk_my_card_household_info",
                         ));
                         if k.on(crate::my_card::HOUSEHOLD) {
+                            rows.push(toggle(k, "talk_my_card_photo", crate::my_card::SHOW_PHOTO));
                             for (_, key, title) in crate::my_card::FIELDS {
                                 rows.push(toggle(k, title, key));
                             }

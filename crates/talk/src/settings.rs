@@ -128,6 +128,7 @@ pub fn all() -> Vec<Setting> {
         s(MAIN, "talk_my_card", json!(true), All),
         // Sharing my card with the household (X7, 0.25.6): on, with the name; every other field off to start
         s(MAIN, "talk_my_card_household", json!(true), All),
+        s(MAIN, "talk_my_card_show_photo", json!(true), All),
         s(MAIN, "talk_my_card_show_phones", json!(false), All),
         s(MAIN, "talk_my_card_show_emails", json!(false), All),
         s(MAIN, "talk_my_card_show_addresses", json!(false), All),

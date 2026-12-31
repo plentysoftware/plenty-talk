@@ -62,8 +62,47 @@ pub fn link_path(collection: &str, id: &str) -> String {
 }
 
 /// What a card link asks for: a one-off copy, read only, for 7 days.
-pub fn link_body() -> Value {
-    json!({ "on": true, "mode": "read", "expiresDays": 7, "renew": true })
+/// With `photo`, the card's photo goes into the copy too (only when the server has it).
+pub fn link_body(photo: bool) -> Value {
+    json!({ "on": true, "mode": "read", "expiresDays": 7, "renew": true, "photo": photo })
+}
+
+/// The photo on the household copy (on to start, as the name).
+pub const SHOW_PHOTO: &str = "talk_my_card_show_photo";
+/// The hash of My card's photo as last sent to the server (Talk's sync file).
+pub const PHOTO_SENT: &str = "my_card_photo_sent";
+/// The biggest photo a card carries (Plenty Connect: 1 MB).
+pub const PHOTO_MOST: usize = 1_000_000;
+
+/// A card photo's type, for the server (JPEG, PNG or WebP only).
+pub fn photo_type(bytes: &[u8]) -> Option<&'static str> {
+    if bytes.starts_with(&[0xFF, 0xD8, 0xFF]) {
+        Some("image/jpeg")
+    } else if bytes.starts_with(&[0x89, b'P', b'N', b'G']) {
+        Some("image/png")
+    } else if bytes.starts_with(b"RIFF") && bytes.get(8..12) == Some(b"WEBP".as_slice()) {
+        Some("image/webp")
+    } else {
+        None
+    }
+}
+
+/// My card's photo to send with the household copy: its bytes, type and hash (the name Plenty Connect gives the
+/// file), when the switch is on and it's a JPEG, PNG or WebP of 1 MB at most.
+pub fn photo_to_send(
+    c: &Contact,
+    k: &crate::kept::Kept,
+) -> Option<(Vec<u8>, &'static str, String)> {
+    if !k.on(SHOW_PHOTO) {
+        return None;
+    }
+    let bytes = c
+        .photo
+        .clone()
+        .filter(|b| !b.is_empty() && b.len() <= PHOTO_MOST)?;
+    let kind = photo_type(&bytes)?;
+    let hash = plenty_sync::files::sha256_of(&mut bytes.as_slice()).ok()?;
+    Some((bytes, kind, hash))
 }
 
 /// The link from the server's answer.
@@ -90,13 +129,17 @@ fn kind_word(kind: i64) -> &'static str {
 }
 
 /// The household copy of `c`: only the fields switched on in `k` (the name always).
-pub fn shared_record(c: &Contact, k: &crate::kept::Kept) -> Value {
+/// `photo` is the hash of the photo already sent, if one goes with it.
+pub fn shared_record(c: &Contact, k: &crate::kept::Kept, photo: Option<&str>) -> Value {
     let mut show = Map::new();
     let mut m = Map::new();
     m.insert("kind".into(), json!("mycard"));
     m.insert("name".into(), json!(c.display(false)));
-    // the photo goes once files can go with the card; until then it's said to be off
-    show.insert("photo".into(), json!(false));
+    // the photo (sent first, as a file) by its hash; said to be off without one
+    show.insert("photo".into(), json!(photo.is_some()));
+    if let Some(h) = photo {
+        m.insert("photo".into(), json!(h));
+    }
     for (field, key, _) in FIELDS {
         let wanted = k.on(key);
         let value = match field {
@@ -141,7 +184,13 @@ pub fn shared_record(c: &Contact, k: &crate::kept::Kept) -> Value {
 
 /// Puts the household copy in the store for the next round (or deletes it when sharing is off or there's no card):
 /// true when it changed.
-pub fn publish(st: &Store, k: &crate::kept::Kept, person: &str, now: i64) -> bool {
+pub fn publish(
+    st: &Store,
+    k: &crate::kept::Kept,
+    person: &str,
+    photo: Option<&str>,
+    now: i64,
+) -> bool {
     if person.is_empty() {
         return false;
     }
@@ -149,7 +198,7 @@ pub fn publish(st: &Store, k: &crate::kept::Kept, person: &str, now: i64) -> boo
     let kept = st.get(SHARED, &id).ok().flatten().filter(|r| !r.deleted);
     let want = get(st)
         .filter(|c| k.on(SHOWN) && k.on(HOUSEHOLD) && !c.display(false).trim().is_empty())
-        .map(|c| shared_record(&c, k));
+        .map(|c| shared_record(&c, k, photo));
     match (kept, want) {
         (Some(r), Some(w)) if r.data == w => false,
         (_, Some(w)) => st.put(SHARED, &id, w, now).is_ok(),
@@ -167,6 +216,8 @@ pub struct FamilyCard {
     pub phones: Vec<String>,
     /// The emails they shared.
     pub emails: Vec<String>,
+    /// Their photo's file on the server, when they share one.
+    pub photo: Option<plenty_model::source::FileHash>,
 }
 
 /// The family's own cards in the store (everyone's but `person`'s own).
@@ -196,6 +247,11 @@ pub fn family_cards(st: &Store, person: &str) -> Vec<FamilyCard> {
             (!name.is_empty()).then(|| FamilyCard {
                 phones: list(&r.data, "phones", "number"),
                 emails: list(&r.data, "emails", "address"),
+                photo: r
+                    .data
+                    .get("photo")
+                    .and_then(Value::as_str)
+                    .and_then(plenty_model::source::FileHash::parse),
                 name,
             })
         })
@@ -316,7 +372,7 @@ mod tests {
             kind: 2,
             label: String::new(),
         });
-        let rec = shared_record(&c, &k);
+        let rec = shared_record(&c, &k, None);
         assert_eq!(rec["name"], "Jordan Lee");
         assert!(rec.get("phones").is_none());
         assert_eq!(rec["show"]["phones"], false);
@@ -325,17 +381,37 @@ mod tests {
             "talk_my_card_show_phones",
             json!(true)
         ));
-        let rec = shared_record(&c, &k);
+        let rec = shared_record(&c, &k, None);
         assert_eq!(rec["phones"][0]["number"], "0491570120");
         assert_eq!(rec["show"]["phones"], true);
         assert!(rec.get("org").is_none());
+        // the photo: by its hash once sent, a JPEG, PNG or WebP of 1 MB at most, on to start
+        let with = shared_record(&c, &k, Some("abc"));
+        assert_eq!(with["photo"], "abc");
+        assert_eq!(with["show"]["photo"], true);
+        assert!(photo_to_send(&c, &k).is_none(), "no photo yet");
+        c.photo = Some(vec![0xFF, 0xD8, 0xFF, 0xE0, 1, 2, 3]);
+        let (_, kind, hash) = photo_to_send(&c, &k).unwrap();
+        assert_eq!(kind, "image/jpeg");
+        assert_eq!(hash.len(), 43);
+        assert!(k.set(talk::settings::MAIN, SHOW_PHOTO, json!(false)));
+        assert!(photo_to_send(&c, &k).is_none());
+        assert!(k.set(talk::settings::MAIN, SHOW_PHOTO, json!(true)));
+        c.photo = Some(b"GIF89a".to_vec());
+        assert!(
+            photo_to_send(&c, &k).is_none(),
+            "not a type the server keeps"
+        );
+        assert_eq!(photo_type(b"RIFF\0\0\0\0WEBPVP8 "), Some("image/webp"));
+        c.photo = None;
+        assert_eq!(link_body(true)["photo"], true);
         // into the store, once; off for the household takes it away
         let st = k.store.take().unwrap();
         let st = &st;
-        assert!(!publish(st, &k, "per_1", 5));
+        assert!(!publish(st, &k, "per_1", None, 5));
         assert!(save(st, &c, 5));
-        assert!(publish(st, &k, "per_1", 6));
-        assert!(!publish(st, &k, "per_1", 7));
+        assert!(publish(st, &k, "per_1", None, 6));
+        assert!(!publish(st, &k, "per_1", None, 7));
         assert!(family_cards(st, "per_1").is_empty());
         assert_eq!(family_cards(st, "per_2").len(), 1);
         let theirs = family_cards(st, "per_2");
@@ -354,7 +430,7 @@ mod tests {
         );
         assert!(link_of(&json!({"link": "javascript:x"})).is_none());
         assert!(k.set(talk::settings::MAIN, HOUSEHOLD, json!(false)));
-        assert!(publish(st, &k, "per_1", 8));
+        assert!(publish(st, &k, "per_1", None, 8));
         assert!(family_cards(st, "per_2").is_empty());
     }
 }

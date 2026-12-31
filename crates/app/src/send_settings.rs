@@ -49,7 +49,7 @@ fn show_send(win: &TalkWindow, u: &Ui) {
 }
 
 /// A group ticked or unticked on the Send page.
-pub(crate) fn toggled(win: &TalkWindow, u: &Ui, i: usize) {
+pub(crate) fn toggled(win: &TalkWindow, u: &mut Ui, i: usize) {
     if let Some(g) = send_settings::groups(u.f).get(i) {
         TICKED.with(|t| {
             let mut t = t.borrow_mut();
@@ -64,7 +64,7 @@ pub(crate) fn toggled(win: &TalkWindow, u: &Ui, i: usize) {
 }
 
 /// Copy: the ticked groups to a file, through Android's share sheet.
-pub(crate) fn send(win: &TalkWindow, phone: &dyn AppPhone, u: &Ui) {
+pub(crate) fn send(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui) {
     let ticked = TICKED.with(|t| t.borrow().clone());
     if ticked.is_empty() {
         say(win, &w("talk_send_choose"));
@@ -72,7 +72,7 @@ pub(crate) fn send(win: &TalkWindow, phone: &dyn AppPhone, u: &Ui) {
     }
     let pack = send_settings::pack(u.f, &u.k, &ticked);
     let bytes = serde_json::to_vec_pretty(&pack).unwrap_or_default();
-    let name = plenty_backup::send::file_name(&u.f.name());
+    let name = plenty_backup::send::file_name(u.f.name());
     if phone.share_file(&name, "application/json", &bytes) {
         win.set_screen(screen::SETTINGS);
     } else {

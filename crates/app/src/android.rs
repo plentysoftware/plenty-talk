@@ -1057,13 +1057,26 @@ impl AppPhone for Android {
     fn sdk(&self) -> i32 {
         plenty_shell::phone::sdk(self.0)
     }
-    fn card_link(&self, path: String, then: Box<dyn FnOnce(Result<String, String>) + Send>) {
+    fn card_link(
+        &self,
+        path: String,
+        photo: bool,
+        then: Box<dyn FnOnce(Result<String, String>) + Send>,
+    ) {
         let p = self.0;
         std::thread::spawn(move || {
             let got = match client(p) {
                 Some(c) => c
-                    .call("PUT", &path, Some(&talk_logic::my_card::link_body()))
-                    .map_err(|e| e.message)
+                    .call("PUT", &path, Some(&talk_logic::my_card::link_body(photo)))
+                    // a card the phone hasn't sent yet (Plenty Connect's `not-synced`): wait for the sync
+                    .map_err(|e| {
+                        p.log(&format!("card link: {}", e.code));
+                        w(if e.code == "not-synced" {
+                            "talk_card_link_not_synced"
+                        } else {
+                            "talk_card_link_failed"
+                        })
+                    })
                     .and_then(|a| {
                         talk_logic::my_card::link_of(&a).ok_or_else(|| w("talk_card_link_failed"))
                     }),
@@ -2059,6 +2072,69 @@ static EXCHANGING: std::sync::Mutex<()> = std::sync::Mutex::new(());
 const HOME_FOR_MS: i64 = 10 * 60 * 1000;
 
 impl TalkSync {
+    /// Sharing my card (X7): the photo first (once, by its hash), then the household copy into the store for the
+    /// round. A photo that couldn't go waits for the next round, and the copy with it, so it never drops the photo.
+    fn send_my_card(&self, k: &mut Kept) {
+        use talk_logic::my_card as m;
+        let p = &self.phone;
+        let person = self.client.person_id().unwrap_or_default();
+        let card = m::get(&self.store);
+        let photo = card.as_ref().and_then(|c| m::photo_to_send(c, &*k));
+        let sent = k
+            .get(m::SERVER_FILE, m::PHOTO_SENT)
+            .and_then(|v| v.as_str().map(str::to_string));
+        let hash = match photo {
+            None => None,
+            Some((_, _, hash)) if sent.as_deref() == Some(hash.as_str()) => Some(hash),
+            Some((bytes, kind, hash)) => match self.client.upload("/api/v1/files", &bytes, kind) {
+                Ok(a) if a.get("hash").and_then(|h| h.as_str()) == Some(hash.as_str()) => {
+                    Some(hash)
+                }
+                Ok(_) => {
+                    p.log("my card: the photo's hash didn't match");
+                    return;
+                }
+                Err(e) => {
+                    p.log(&format!("my card: the photo didn't go ({})", e.code));
+                    return;
+                }
+            },
+        };
+        k.set(m::SERVER_FILE, m::PHOTO_SENT, json!(hash));
+        let _ = k.save();
+        if m::publish(&self.store, &*k, &person, hash.as_deref(), now()) {
+            p.log("my card: the household copy changed");
+        }
+    }
+
+    /// The family's card photos (X7): each one not here yet, fetched once and kept by its hash.
+    fn fetch_card_photos(&self) {
+        let person = self.client.person_id().unwrap_or_default();
+        for fc in talk_logic::my_card::family_cards(&self.store, &person) {
+            let Some(h) = fc.photo else {
+                continue;
+            };
+            if self.store.has_file(&h) {
+                continue;
+            }
+            match self
+                .client
+                .download(&format!("/api/v1/files/{}", h.as_str()))
+            {
+                Ok(b)
+                    if b.len() <= talk_logic::my_card::PHOTO_MOST
+                        && talk_logic::my_card::photo_type(&b).is_some() =>
+                {
+                    let _ = self.store.save_file_checked(&h, &mut b.as_slice());
+                }
+                Ok(_) => self.phone.log("my card: a family photo wasn't a picture"),
+                Err(e) => self
+                    .phone
+                    .log(&format!("my card: a family photo: {}", e.code)),
+            }
+        }
+    }
+
     /// The data key on both of this sync's stores (Lock the data on this phone), or forgotten with None.
     fn use_data_key(&self, key: Option<talk_logic::kept::DataKey>) {
         let _ = self.store.set_data_key(key.clone());
@@ -2367,10 +2443,7 @@ impl plenty_sync::round::SyncApp for TalkSync {
         );
         let _ = k.save();
         if cards && self.home() {
-            let person = c.person_id().unwrap_or_default();
-            if talk_logic::my_card::publish(&self.store, &k, &person, now()) {
-                p.log("my card: the household copy changed");
-            }
+            self.send_my_card(&mut k);
         }
         // contacts shared with you (the household's in "Family", groups shared with you), kept as private contacts
         if let Some(st) = &k.store {
@@ -2441,6 +2514,12 @@ impl plenty_sync::round::SyncApp for TalkSync {
         }
         if sync_keep(p).is_some_and(|keep| keep.is_set_up(now())) {
             let _ = other_sync_here(p, plenty_sync::phone::runner::QUICK_MS, false);
+        }
+        // the family's own cards' photos (X7), once the server keeps My cards
+        if self.home()
+            && talk_logic::my_card::server_said(&kept(p), talk_logic::my_card::SERVER_CARDS)
+        {
+            self.fetch_card_photos();
         }
         // Ring a phone and I'm OK (TALK-03): each round (a push ping starts one too) fetches what waits
         household_round(p);

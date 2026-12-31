@@ -17,7 +17,7 @@ Calls, texts and contacts in one app (Talk), or apart (Phone, Messages, Contacts
 - **Tiles and shortcuts (C6):** Dial (Talk, Phone) and New text (Talk, Messages) tiles; New text, Search contacts and the first two favourites on the icon's long press. Make it yours › Widgets, tiles and shortcuts. Android can be asked for only the first tile (Core's `requestAdd`): Talk's New text tile says how to add it.
 
 - **Send my settings (C14):** Settings › Send my settings (four groups; Privacy and safety unticked to start) to a file, and Use settings from a file (Settings sent to you: tick what to use). Settings only, through the settings rules. Another of my phones and Someone at home (Plenty Connect's `settings-sent`) come next.
-- **Sharing my card (X7) and card links (K16):** once hello has `mycard` and `my-card`, the household copy goes to `mycard` as `mycard-<person>` (name always; numbers, emails, addresses, work, birthday off until switched on; photo later), and the family's own cards show on their contact page. With `card-links`: Share by link (My card's menu, a contact's ⋮), a 7-day read-only copy.
+- **Sharing my card (X7) and card links (K16):** once hello has `mycard` and `my-card`, the household copy goes to `mycard` as `mycard-<person>` (name and photo on, the photo sent first by its hash; numbers, emails, addresses, work, birthday off until switched on), and the family's own cards and photos show on their contact page. With `card-links`: Share by link (My card's menu, a contact's ⋮), a 7-day read-only copy; `not-synced` says to wait for the sync.
 - **The Favourites widget (T29):** the first four favourites, 4 × 1, Solid in the app's colours (Core's `widget_look`); a tap calls (Talk, Phone), texts (Messages) or opens the person (Contacts). Add to home screen from the reach page. Its own look page (N2's `WidgetSettings`) comes next.
 
 ## 0.25.6, still to come (approved 31 Dec, in this order)
@@ -28,7 +28,7 @@ Calls, texts and contacts in one app (Talk), or apart (Phone, Messages, Contacts
 ## Waiting on others
 - Plenty Core 0.35.3: swipe rows (T5), link previews' fetcher (T3), chat bubbles (T6), flip to silence and pocket mode (T15), announcing who's calling on the ring stream (T14).
 - Plenty Core 0.35.4: where a number is from, for every country (T12).
-- Nothing else: X7 and K16 are built against Plenty Connect 0.36.3 round 6 (`mycard` collection).
+- Nothing else: X7 and K16 are built against Plenty Connect 0.36.3 round 7 (5f9f6ec).
 
 ## Held
 - 0.25.5: picture and group messages still go from the phone's choice of SIM. Pinch (T27) is for Declan to try by hand.
