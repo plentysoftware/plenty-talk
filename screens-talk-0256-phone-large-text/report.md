@@ -123,13 +123,14 @@ None.
   - Simple mode. Off by default. Bigger and calmer; nothing important goes: switched, then back
 - `060.png` large-text: Settings › Accessibility › Simple mode (switched)
   - Simple mode: switched, then back
+  - (While Simple mode is on, these are reached from Settings instead of the main screens. Nothing is taken away. did nothing: the list scrolled up, and it's tapped again)
 - `061.png` large-text: Settings › Accessibility › While Simple mode is on, these are reached from Settings instead of the main screens. Nothing is taken away. (over the page)
   - While Simple mode is on, these are reached from Settings instead of the main screens. Nothing is taken away.: changed the page
 - `062.png` large-text: Settings › Accessibility › Lock Simple mode. Needs your PIN to turn off (switched)
   - Lock Simple mode. Needs your PIN to turn off: switched, then back
-  - Phone's accessibility settings: opened another app or Android's own screen
 - `063.png` large-text: Settings › Accessibility › Lock Simple mode (switched)
   - Lock Simple mode: switched, then back
+  - Phone's accessibility settings: opened another app or Android's own screen
 - `064.png` large-text: Settings › About
   - About: opened About
 - `065.png` large-text: Settings › About › App version, 0.25.6 (over the page)
