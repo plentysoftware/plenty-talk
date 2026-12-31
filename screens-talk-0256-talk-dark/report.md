@@ -149,6 +149,7 @@ None.
 - `050.png` dark: Settings › Help › How do I keep my things safe? (over the page)
   - How do I keep my things safe?: changed the page
   - More help on the web: opened another app or Android's own screen
+  - (Plenty Software did nothing: the list scrolled up, and it's tapped again)
   - Plenty Software: opened another app or Android's own screen
   - Back from Voicemail messages: Voicemail messages › Voicemail › Settings › Calls, then out of the app
 - adb's own failures, tried again: 0
