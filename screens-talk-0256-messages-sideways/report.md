@@ -316,10 +316,10 @@ None.
   - A week before: switched, then back
 - `032.png` sideways: Settings › Contact list › On the day (switched)
   - On the day: switched, then back
-- `033.png` sideways: Settings › Contact list › Gift ideas (switched)
-  - Gift ideas: switched, then back
-- `034.png` sideways: Settings › Contact list › At, 9:00 am (over the page)
+- `033.png` sideways: Settings › Contact list › At, 9:00 am (over the page)
   - At, 9:00 am: opened a dialog
+- `034.png` sideways: Settings › Contact list › Gift ideas (switched)
+  - Gift ideas: switched, then back
 - `035.png` sideways: Settings › Contact list › Remind me for, Favourites and family (over the page)
   - Remind me for, Favourites and family: opened a dialog
 - `036.png` sideways: Settings › Contact list › Emergency contacts
