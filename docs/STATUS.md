@@ -27,6 +27,7 @@ Calls, texts and contacts in one app (Talk), or apart (Phone, Messages, Contacts
 ## Waiting on others
 - Plenty Core 0.35.3: swipe rows (T5), link previews' fetcher (T3), chat bubbles (T6), flip to silence and pocket mode (T15), announcing who's calling on the ring stream (T14).
 - Plenty Core 0.35.4: where a number is from, for every country (T12).
+- **Next, 0.25.7** (after 0.25.6; read Plenty Connect 0.36.4's docs/api.md first): accept a ring from this phone's own person (K10, Ring one of my phones) and announce that it can; show `ok-missed` as a notice ("<name> hasn't answered their I'm OK check by <time>", Call and Text).
 - Nothing else: X7 and K16 are built against Plenty Connect 0.36.3 round 7 (5f9f6ec).
 
 ## Held

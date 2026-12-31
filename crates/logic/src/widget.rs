@@ -234,15 +234,51 @@ mod tests {
         assert_eq!(look_of(&k).corners, Corners::Square);
         assert_eq!(see_through_of(57.0), 60);
         assert!((preview(&look_of(&k), 0x13233F, 0x17A35B).corner - 6.0).abs() < 0.01);
-        // Glass shows one card layer (the nearest to its cover: draw may make it less see-through so the words
-        // read), square; Clear shows none
-        let glass = view(&favs, 0x13233F, 0x17A35B, &look_of(&k)).encode();
-        let layers: Vec<&String> = glass
+        // the one card layer shown is the nearest to the cover Core's draw chose, in the look's shape
+        let shown = |look: &Look| {
+            let lines = view(&favs, 0x13233F, 0x17A35B, look).encode();
+            let layers: Vec<String> = COVERS
+                .iter()
+                .map(|c| format!("fav_back_{c}"))
+                .filter(|layer| {
+                    lines
+                        .iter()
+                        .any(|l| l.contains(layer.as_str()) && l.contains("talk_widget_card_"))
+                })
+                .collect();
+            assert_eq!(layers.len(), 1, "one card layer: {layers:?}");
+            layers.into_iter().next().unwrap()
+        };
+        let nearest = |cover: f32| {
+            let c = (cover * 100.0).round() as u8;
+            let n = COVERS.into_iter().min_by_key(|x| x.abs_diff(c)).unwrap();
+            format!("fav_back_{n}")
+        };
+        // Glass at 60% see-through: on a wallpaper that may be white, Talk's navy reads only at 35%, so draw covers
+        // 65% and the 60% layer shows
+        let glass = look_of(&k);
+        let d = preview(&glass, 0x13233F, 0x17A35B);
+        assert_eq!(d.see_through, 35);
+        assert_eq!(nearest(d.cover), "fav_back_60");
+        assert_eq!(shown(&glass), nearest(d.cover));
+        let lines = view(&favs, 0x13233F, 0x17A35B, &glass).encode();
+        assert!(lines
             .iter()
-            .filter(|l| l.contains("fav_back_") && l.contains("talk_widget_card_square"))
-            .collect();
-        assert_eq!(layers.len(), 1);
-        assert!(!glass.iter().any(|l| l.contains("talk_widget_card_round")));
+            .any(|l| l.contains("fav_back_60") && l.contains("talk_widget_card_square")));
+        assert!(!lines.iter().any(|l| l.contains("talk_widget_card_round")));
+        // where the words read as asked (20% see-through), it's kept: the 80% layer, round
+        let light = Look {
+            style: Style::Glass,
+            see_through: 20,
+            ..Look::default()
+        };
+        let d = preview(&light, 0x13233F, 0x17A35B);
+        assert_eq!(d.see_through, 20);
+        assert_eq!(shown(&light), "fav_back_80");
+        assert!(view(&favs, 0x13233F, 0x17A35B, &light)
+            .encode()
+            .iter()
+            .any(|l| l.contains("fav_back_80") && l.contains("talk_widget_card_round")));
         let clear = Look {
             style: Style::Clear,
             ..Look::default()
