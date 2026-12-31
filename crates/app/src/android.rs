@@ -3898,6 +3898,16 @@ fn reminder_hook(e: &plenty_shell::remind::Event, p: &ShellPhone) {
         checkin_shown(p, digits);
         return;
     }
+    // the "I'm OK" check's prompt or reminder (X13): shown only while today's is still unanswered; one missed while
+    // the phone was off isn't shown late, and the next ones are planned
+    if let Some(nudge) = talk_logic::ok_check::nudge_of(id) {
+        if matches!(e, R::Missed { .. }) {
+            plan_ok_check(p, &mut kept(p));
+        } else {
+            ok_check_due(p, nudge);
+        }
+        return;
+    }
     let Some(sid) = talk_logic::scheduled::id_of(id) else {
         return;
     };
@@ -4193,36 +4203,64 @@ fn ok_check_round(p: &ShellPhone, c: &plenty_sync::Client) {
 const OK_CHECK_CHANNEL: &str = "talk_ok_check";
 
 /// The day's prompt (2 hours before the check-by time, or straight away under 2 hours away) and reminder (1 hour
-/// before), and tomorrow's: each one's I'm OK opens Talk, which Android shows only once the phone is unlocked, and
-/// answers there. The reminder takes the prompt's place, so there's one notice. None while the check is off.
+/// before), and tomorrow's, planned quietly: when one comes due, [`ok_check_due`] asks the server first and shows it
+/// only while today's check is still unanswered. None while the check is off.
 fn plan_ok_check(p: &ShellPhone, k: &mut Kept) {
     use talk_logic::ok_check;
     let zone = plenty_shell::zone::PhoneZone::new(p);
     let planned = ok_check::plan(k, now(), zone.offset(now()));
     let _ = k.save();
-    if !planned.is_empty() {
-        let _ = plenty_shell::notify::channel(p, OK_CHECK_CHANNEL, &w("talk_okc_channel"), true);
-    }
     let plan: Vec<plenty_shell::remind::Reminder> = planned
         .into_iter()
         .map(|x| {
-            let (title, text) = ok_check::words(k, x.nudge);
-            let mut r = plenty_shell::remind::Reminder::new(&x.id, x.at, OK_CHECK_NOTE);
-            r.channel = OK_CHECK_CHANNEL.into();
-            r.title = title;
-            r.text = text;
-            r.open = ok_check::OPEN.into();
-            r.buttons.push(plenty_shell::remind::Button::opens(
-                "okc_ok",
-                &w("talk_okc_ok"),
-                ok_check::OPEN,
-            ));
+            let mut r = plenty_shell::remind::Reminder::new(&x.id, x.at, 0);
+            r.channel = plenty_shell::remind::QUIET.into();
             r
         })
         .collect();
     if plenty_shell::remind::plan_kind(p, ok_check::KIND, &plan).is_err() {
         p.log("ok check: the reminder couldn't be set");
     }
+}
+
+/// A prompt or reminder came due: the server is asked first (at most [`talk_logic::ok_check::ASK_FIRST_MS`]); it
+/// shows unless today's check is already answered (in Plenty Connect, or on another phone) or off. A server that
+/// can't be reached in time shows it: failing safe means reminding. Its I'm OK opens Talk, which Android shows only
+/// once the phone is unlocked, and answers there; the reminder takes the prompt's place, so there's one notice.
+fn ok_check_due(p: &ShellPhone, nudge: talk_logic::ok_check::Nudge) {
+    use talk_logic::ok_check;
+    let (tx, rx) = std::sync::mpsc::channel();
+    if let Some(c) = client(p).filter(|c| c.is_joined()) {
+        std::thread::spawn(move || {
+            let _ = tx.send(c.call("GET", ok_check::path::MINE, None).ok());
+        });
+    }
+    let wait = std::time::Duration::from_millis(ok_check::ASK_FIRST_MS);
+    let fresh = rx.recv_timeout(wait).ok().flatten();
+    let mut k = kept(p);
+    if let Some(v) = &fresh {
+        ok_check::took(&mut k, v);
+    }
+    if ok_check::still_due(fresh.as_ref()) {
+        let _ = plenty_shell::notify::channel(p, OK_CHECK_CHANNEL, &w("talk_okc_channel"), true);
+        let (title, text) = ok_check::words(&k, nudge);
+        let mut r = plenty_shell::remind::Reminder::new(ok_check::SHOWN, now(), OK_CHECK_NOTE);
+        r.channel = OK_CHECK_CHANNEL.into();
+        r.title = title;
+        r.text = text;
+        r.open = ok_check::OPEN.into();
+        r.buttons.push(plenty_shell::remind::Button::opens(
+            "okc_ok",
+            &w("talk_okc_ok"),
+            ok_check::OPEN,
+        ));
+        if plenty_shell::remind::set(p, &r).is_err() {
+            p.log("ok check: the notice couldn't be shown");
+        }
+    } else {
+        p.log("ok check: answered already, not shown");
+    }
+    plan_ok_check(p, &mut k);
 }
 
 /// The check's reminder's notification number.

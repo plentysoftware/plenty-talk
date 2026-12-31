@@ -483,6 +483,41 @@ pub fn plan(k: &mut Kept, now: i64, offset_ms: i64) -> Vec<Planned> {
     out
 }
 
+/// Which notice a planned reminder's id is ([`Planned::id`]), or none for any other.
+pub fn nudge_of(id: &str) -> Option<Nudge> {
+    let rest = id.strip_prefix(KIND)?;
+    if rest.starts_with("prompt:") {
+        Some(Nudge::Prompt)
+    } else if rest.starts_with("remind:") {
+        Some(Nudge::Reminder)
+    } else {
+        None
+    }
+}
+
+/// The id a due notice is shown under (its own kind, so planning again never takes it away).
+pub const SHOWN: &str = "okshown:today";
+
+/// How long a due notice waits for the server's word before it shows anyway (ms).
+pub const ASK_FIRST_MS: u64 = 5_000;
+
+/// A notice came due (planned quietly): it shows unless the server, asked just now, says today's check is already
+/// answered (in the Plenty Connect app, or on another phone) or is off. No answer from the server (`None`: it can't be
+/// reached in time) shows it: failing safe means reminding.
+pub fn still_due(fresh: Option<&Value>) -> bool {
+    match fresh {
+        Some(v) => {
+            let on = v.get("on").and_then(Value::as_bool).unwrap_or(false);
+            let done = v
+                .get("answeredToday")
+                .and_then(Value::as_bool)
+                .unwrap_or(false);
+            on && !done
+        }
+        None => true,
+    }
+}
+
 /// A notice's words: the prompt ("Are you OK today?", "Tap I'm OK by 11:00 am. You'll unlock your phone first"),
 /// or the reminder.
 pub fn words(k: &Kept, nudge: Nudge) -> (String, String) {
@@ -643,6 +678,31 @@ mod tests {
             .any(|r| matches!(r.base(), Row::Action { id: OK_ROW, .. })));
         took(&mut k, &json!({"on": false}));
         assert!(plan(&mut k, midnight, off).is_empty());
+    }
+
+    #[test]
+    fn a_due_notice_asks_the_server_first_and_fails_safe() {
+        assert_eq!(nudge_of("okcheck:prompt:20819"), Some(Nudge::Prompt));
+        assert_eq!(nudge_of("okcheck:remind:20819"), Some(Nudge::Reminder));
+        assert_eq!(nudge_of("okcheck:other"), None);
+        assert_eq!(nudge_of(SHOWN), None);
+        assert_eq!(nudge_of("checkin:0412"), None);
+        assert!(still_due(None), "unreachable: remind anyway");
+        assert!(still_due(Some(
+            &json!({"on": true, "answeredToday": false})
+        )));
+        assert!(!still_due(Some(
+            &json!({"on": true, "answeredToday": true})
+        )));
+        assert!(!still_due(Some(&json!({"on": false}))));
+        let (_d, mut k) = kept();
+        set_offered(&mut k, true);
+        took(
+            &mut k,
+            &json!({"on": true, "checkBy": "11:00", "tell": ["sam"]}),
+        );
+        let p = plan(&mut k, 1_798_722_000_000, 11 * 3_600_000);
+        assert!(p.iter().all(|x| nudge_of(&x.id) == Some(x.nudge)));
     }
 
     #[test]
