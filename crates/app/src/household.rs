@@ -7,6 +7,7 @@
 
 use slint::SharedString;
 use talk::flavour::Flavour;
+use talk_logic::ok_check;
 use talk_logic::ring::{self, Kind};
 use talk_logic::{fill, w};
 
@@ -228,5 +229,78 @@ pub(crate) fn resumed(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui) {
     if ring::offered(&u.k) {
         phone.household_listen();
     }
+    // the "I'm OK" check (X13): opening Talk unlocked answers today's, when using the phone counts
+    if ok_check::using_answers(&u.k) && phone.unlocked_in_front() {
+        send_ok(phone, false);
+    }
     refresh_page(win, u);
+}
+
+/// I'm OK for today's check (its reminder's button, or the row): only with the phone unlocked and Talk in front.
+pub(crate) fn ok_now(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui) {
+    u.k.reread(ring::FILE);
+    if !ok_check::offered(&u.k) || !ok_check::check(&u.k).on {
+        return;
+    }
+    if !phone.unlocked_in_front() {
+        say(win, &w("talk_ok_unlock_first"));
+        return;
+    }
+    send_ok(phone, true);
+}
+
+fn send_ok(phone: &dyn AppPhone, tell: bool) {
+    phone.ok_check_answer(Box::new(move |done| {
+        let _ = slint::invoke_from_event_loop(move || {
+            crate::more::with_app(|win, _, u| {
+                u.k.reread(ring::FILE);
+                if tell {
+                    say(
+                        win,
+                        &w(if done {
+                            "talk_okc_thanks"
+                        } else {
+                            "talk_okc_failed"
+                        }),
+                    );
+                }
+                refresh_page(win, u);
+            });
+        });
+    }));
+}
+
+/// A switch of the check's: kept and sent (with the phone's zone), or, turning it on with nobody to tell, why not.
+pub(crate) fn ok_check_toggled(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, key: &str, on: bool) -> bool {
+    match ok_check::toggled(&mut u.k, key, on) {
+        ok_check::Toggled::NotMine => false,
+        ok_check::Toggled::PickFirst => {
+            say(win, &w("talk_okc_pick_first"));
+            refresh_page(win, u);
+            true
+        }
+        ok_check::Toggled::Kept => {
+            crate::save(phone, u);
+            settings_changed(phone);
+            refresh_page(win, u);
+            true
+        }
+    }
+}
+
+/// The check-by time picked: kept and sent.
+pub(crate) fn ok_check_chosen(
+    win: &TalkWindow,
+    phone: &dyn AppPhone,
+    u: &mut Ui,
+    key: &str,
+    v: &plenty_ui::settings::Value,
+) -> bool {
+    if !ok_check::chosen(&mut u.k, key, v) {
+        return false;
+    }
+    crate::save(phone, u);
+    settings_changed(phone);
+    refresh_page(win, u);
+    true
 }

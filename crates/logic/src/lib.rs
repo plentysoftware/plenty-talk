@@ -53,6 +53,7 @@ pub mod lists;
 pub mod looks;
 pub mod my_card;
 pub mod news;
+pub mod ok_check;
 pub mod pages;
 pub mod people;
 pub mod phone_menus;

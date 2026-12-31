@@ -1,0 +1,548 @@
+//! The "I'm OK" check (X13, 0.25.7; off by default): for someone living alone. Each day, if they haven't tapped
+//! I'm OK by the time they chose, the people they picked get one gentle notice: "Sam hasn't answered their I'm OK
+//! check by 10:00 am". Nothing else is ever sent: not when the phone was last used, nor anything it did.
+//!
+//! There's one check per person, kept by Plenty Connect (0.36.4, feature `ok-check`): the Plenty Connect app shows
+//! the same check, so a change in either shows in both (they read the same `GET`), and either app's answer counts.
+//! Talk says `ok-check` when it fetches its household messages ([`crate::ring::path::FETCH`]), so on a phone with
+//! both apps only Talk reminds.
+//!
+//! The rules (Declan, 27 December 2026):
+//! - Only the person can turn it on, and it needs someone to tell first.
+//! - It's answered only with the phone unlocked: the reminder's I'm OK opens Talk (Android asks for the unlock
+//!   first), and nothing is answered from over the lock screen or gets in the way of unlocking.
+//! - "Using the phone counts" (on unless turned off): opening Talk unlocked answers today's check.
+//! - Every change carries the phone's time zone by name, and so does each answer, so the check-by time and "today"
+//!   are the person's own wherever they are (the server keeps the zone the phone last sent).
+//!
+//! Kept in the household file ([`crate::ring::FILE`]): the server's copy as last fetched, and what changed here but
+//! hasn't reached the server yet.
+
+use plenty_ui::settings::{Row, Section, Value as SettingValue};
+use serde_json::{json, Map, Value};
+
+use crate::kept::Kept;
+use crate::ring::FILE;
+use crate::{fill, w};
+
+/// The feature Plenty Connect's hello lists when it keeps the check (0.36.4).
+pub const FEATURE: &str = "ok-check";
+
+/// Plenty Connect's paths.
+pub mod path {
+    /// The person's check: `GET` and `PUT` (only the person sets their own).
+    pub const MINE: &str = "/api/v1/mine/ok-check";
+    /// Today's check is answered (`POST { zone }`).
+    pub const OK: &str = "/api/v1/mine/ok-check/ok";
+}
+
+const OFFERED: &str = "okc_offered";
+const STATE: &str = "okc_state";
+const PENDING: &str = "okc_pending";
+const SENT_ZONE: &str = "okc_sent_zone";
+
+/// The check's switch.
+pub const ON_ROW: &str = "talk_okc_on";
+/// Check by.
+pub const BY_ROW: &str = "talk_okc_by";
+/// Using the phone counts.
+pub const USING_ROW: &str = "talk_okc_using";
+/// I'm OK (answers today's check).
+pub const OK_ROW: &str = "talk_okc_ok";
+
+/// The most people who can be told (the server takes up to 20).
+pub const MOST_TOLD: usize = 20;
+
+/// The switch for each person on Who's told, in the order of [`Check::people`].
+pub const TELL_ROWS: [&str; MOST_TOLD] = [
+    "talk_okc_tell_0",
+    "talk_okc_tell_1",
+    "talk_okc_tell_2",
+    "talk_okc_tell_3",
+    "talk_okc_tell_4",
+    "talk_okc_tell_5",
+    "talk_okc_tell_6",
+    "talk_okc_tell_7",
+    "talk_okc_tell_8",
+    "talk_okc_tell_9",
+    "talk_okc_tell_10",
+    "talk_okc_tell_11",
+    "talk_okc_tell_12",
+    "talk_okc_tell_13",
+    "talk_okc_tell_14",
+    "talk_okc_tell_15",
+    "talk_okc_tell_16",
+    "talk_okc_tell_17",
+    "talk_okc_tell_18",
+    "talk_okc_tell_19",
+];
+
+/// Where the reminder's I'm OK opens Talk (once the phone is unlocked): today's check is answered there.
+pub const OPEN: &str = "ok_check:ok";
+
+/// The reminder's id (one a day; planned again after each round).
+pub const REMINDER: &str = "okcheck:today";
+
+/// The reminder comes this long before the check-by time (minutes).
+pub const REMIND_BEFORE_MIN: i64 = 60;
+
+/// The check-by time until the person picks one.
+pub const DEFAULT_BY: &str = "10:00";
+
+/// The check-by times offered, every half hour from 6:00 am to 10:00 pm (minutes after midnight).
+const FIRST_MIN: u32 = 6 * 60;
+const LAST_MIN: u32 = 22 * 60;
+
+/// The person's check, as the server last said it with what changed here on top.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Check {
+    /// It's on.
+    pub on: bool,
+    /// Check by ("HH:MM", the person's own time).
+    pub check_by: String,
+    /// The household ids of those told.
+    pub tell: Vec<String>,
+    /// Using the phone counts as an answer.
+    pub using: bool,
+    /// The zone the server keeps the check in.
+    pub zone: String,
+    /// Today's check is answered.
+    pub answered_today: bool,
+    /// Everyone who can be told: (household id, name).
+    pub people: Vec<(String, String)>,
+}
+
+fn text(v: &Value, key: &str) -> String {
+    v.get(key)
+        .and_then(Value::as_str)
+        .map(str::to_string)
+        .unwrap_or_default()
+}
+
+/// Minutes after midnight for "HH:MM" (none for anything else).
+pub fn minutes(hhmm: &str) -> Option<u32> {
+    let (h, m) = hhmm.split_once(':')?;
+    let (h, m) = (h.parse::<u32>().ok()?, m.parse::<u32>().ok()?);
+    (h < 24 && m < 60 && hhmm.len() == 5).then_some(h * 60 + m)
+}
+
+/// Whether the server keeps the check (its hello has [`FEATURE`]), as the last round found.
+pub fn offered(k: &Kept) -> bool {
+    k.get(FILE, OFFERED).and_then(|v| v.as_bool()).unwrap_or(false)
+}
+
+/// Keeps whether the server has it; true when that changed.
+pub fn set_offered(k: &mut Kept, on: bool) -> bool {
+    if offered(k) == on {
+        return false;
+    }
+    k.set(FILE, OFFERED, json!(on))
+}
+
+fn pending(k: &Kept) -> Map<String, Value> {
+    k.get(FILE, PENDING)
+        .and_then(|v| v.as_object().cloned())
+        .unwrap_or_default()
+}
+
+fn pend(k: &mut Kept, key: &str, value: Value) {
+    let mut p = pending(k);
+    p.insert(key.into(), value);
+    k.set(FILE, PENDING, Value::Object(p));
+}
+
+/// The check as it stands here.
+pub fn check(k: &Kept) -> Check {
+    let mut v = k.get(FILE, STATE).unwrap_or_else(|| json!({}));
+    if let Some(o) = v.as_object_mut() {
+        for (key, value) in pending(k) {
+            o.insert(key, value);
+        }
+    }
+    let ids = |list: Option<&Value>| -> Vec<(String, String)> {
+        list.and_then(Value::as_array)
+            .map(|a| {
+                a.iter()
+                    .filter_map(|p| {
+                        let id = text(p, "id");
+                        (!id.is_empty()).then(|| (id, text(p, "name")))
+                    })
+                    .collect()
+            })
+            .unwrap_or_default()
+    };
+    let tell = match v.get("tell") {
+        Some(Value::Array(a)) => a
+            .iter()
+            .filter_map(|t| match t {
+                Value::String(s) => Some(s.clone()),
+                o => Some(text(o, "id")).filter(|s| !s.is_empty()),
+            })
+            .collect(),
+        _ => Vec::new(),
+    };
+    let by = text(&v, "checkBy");
+    Check {
+        on: v.get("on").and_then(Value::as_bool).unwrap_or(false),
+        check_by: if minutes(&by).is_some() {
+            by
+        } else {
+            DEFAULT_BY.into()
+        },
+        tell,
+        using: v.get("usingAnswers") != Some(&Value::Bool(false)),
+        zone: text(&v, "zone"),
+        answered_today: v.get("answeredToday").and_then(Value::as_bool).unwrap_or(false),
+        people: ids(v.get("people")).into_iter().take(MOST_TOLD).collect(),
+    }
+}
+
+/// The server's `GET` [`path::MINE`] taken in (what changed here and hasn't been sent stays on top).
+pub fn took(k: &mut Kept, v: &Value) {
+    if v.is_object() {
+        k.set(FILE, STATE, v.clone());
+    }
+}
+
+/// What to `PUT` to [`path::MINE`]: what changed here, with the phone's zone (`zone`, "Australia/Melbourne"); or,
+/// for a check that's on and kept in another zone than the phone's now (travel), the zone alone, once.
+pub fn put_body(k: &Kept, zone: &str) -> Option<Value> {
+    let mut p = pending(k);
+    if !p.is_empty() {
+        p.insert("zone".into(), json!(zone));
+        return Some(Value::Object(p));
+    }
+    let c = check(k);
+    let sent = k
+        .get(FILE, SENT_ZONE)
+        .and_then(|v| v.as_str().map(str::to_string))
+        .unwrap_or_default();
+    (c.on && !zone.is_empty() && c.zone != zone && sent != zone).then(|| json!({ "zone": zone }))
+}
+
+/// The `PUT` reached the server (or was refused: the next `GET` says what's kept).
+pub fn put_done(k: &mut Kept, zone: &str) {
+    k.set(FILE, PENDING, json!({}));
+    k.set(FILE, SENT_ZONE, json!(zone));
+}
+
+/// The body that answers today's check (`POST` [`path::OK`]).
+pub fn ok_body(zone: &str) -> Value {
+    json!({ "zone": zone })
+}
+
+/// Today's check was answered here (the server said so).
+pub fn answered(k: &mut Kept) {
+    let mut v = k.get(FILE, STATE).unwrap_or_else(|| json!({}));
+    if let Some(o) = v.as_object_mut() {
+        o.insert("answeredToday".into(), json!(true));
+        k.set(FILE, STATE, v);
+    }
+}
+
+/// Whether opening Talk (unlocked, in front) should answer today's check: it's on, using the phone counts, and it
+/// isn't answered yet.
+pub fn using_answers(k: &Kept) -> bool {
+    let c = check(k);
+    offered(k) && c.on && c.using && !c.answered_today
+}
+
+/// What a switch did.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Toggled {
+    /// Not one of the check's switches.
+    NotMine,
+    /// Kept, to be sent.
+    Kept,
+    /// Turning it on needs someone to tell first: nothing changed.
+    PickFirst,
+}
+
+/// A switch on the check's rows.
+pub fn toggled(k: &mut Kept, key: &str, on: bool) -> Toggled {
+    let c = check(k);
+    if key == ON_ROW {
+        if on && c.tell.is_empty() {
+            return Toggled::PickFirst;
+        }
+        pend(k, "on", json!(on));
+        return Toggled::Kept;
+    }
+    if key == USING_ROW {
+        pend(k, "usingAnswers", json!(on));
+        return Toggled::Kept;
+    }
+    let Some(i) = TELL_ROWS.iter().position(|r| *r == key) else {
+        return Toggled::NotMine;
+    };
+    let Some((id, _)) = c.people.get(i) else {
+        return Toggled::NotMine;
+    };
+    let mut tell: Vec<String> = c.tell.iter().filter(|t| *t != id).cloned().collect();
+    if on {
+        tell.push(id.clone());
+    }
+    // nobody left to tell: the check goes off too (the server would have nobody to tell)
+    if tell.is_empty() && c.on {
+        pend(k, "on", json!(false));
+    }
+    pend(k, "tell", json!(tell));
+    Toggled::Kept
+}
+
+/// The check-by time picked.
+pub fn chosen(k: &mut Kept, key: &str, v: &SettingValue) -> bool {
+    match (key, v) {
+        (BY_ROW, SettingValue::Text(t)) if minutes(t).is_some() => {
+            pend(k, "checkBy", json!(t));
+            true
+        }
+        _ => false,
+    }
+}
+
+/// The check's sections, for Settings › Ring a phone and I'm OK (once the server keeps the check).
+pub fn sections(k: &Kept) -> Vec<Section> {
+    if !offered(k) {
+        return Vec::new();
+    }
+    let c = check(k);
+    let label = |hhmm: &str| crate::ring::said_time(hhmm, false);
+    let mut times: Vec<(SettingValue, String)> = (FIRST_MIN..=LAST_MIN)
+        .step_by(30)
+        .map(|m| {
+            let t = format!("{:02}:{:02}", m / 60, m % 60);
+            (SettingValue::Text(t.clone()), label(&t))
+        })
+        .collect();
+    if !times
+        .iter()
+        .any(|(t, _)| *t == SettingValue::Text(c.check_by.clone()))
+    {
+        times.push((SettingValue::Text(c.check_by.clone()), label(&c.check_by)));
+    }
+    let mut out = vec![Section {
+        label: Some(w("talk_okc_title")),
+        rows: vec![
+            Row::Note {
+                text: w("talk_okc_desc"),
+            },
+            Row::Toggle {
+                title: w("talk_okc_title"),
+                info: None,
+                key: ON_ROW,
+                on: c.on,
+                summary: Some(w("talk_okc_on_line")),
+            },
+            Row::Choice {
+                title: w("talk_okc_by"),
+                info: Some(w("talk_okc_by_info")),
+                key: BY_ROW,
+                options: times,
+                chosen: SettingValue::Text(c.check_by.clone()),
+            },
+            Row::Toggle {
+                title: w("talk_okc_using"),
+                info: None,
+                key: USING_ROW,
+                on: c.using,
+                summary: Some(w("talk_okc_using_line")),
+            },
+        ],
+    }];
+    let tell: Vec<Row> = if c.people.is_empty() {
+        vec![Row::Note {
+            text: w("talk_okc_nobody"),
+        }]
+    } else {
+        c.people
+            .iter()
+            .zip(TELL_ROWS)
+            .map(|((id, name), key)| Row::Toggle {
+                title: name.clone(),
+                info: None,
+                key,
+                on: c.tell.contains(id),
+                summary: None,
+            })
+            .collect()
+    };
+    out.push(Section {
+        label: Some(w("talk_okc_told")),
+        rows: tell,
+    });
+    let mut last = Vec::new();
+    if c.on {
+        last.push(
+            Row::Action {
+                title: w("talk_okc_ok"),
+                info: None,
+                id: OK_ROW,
+                value: c.answered_today.then(|| w("talk_okc_answered")),
+                danger: false,
+                icon: Some("check"),
+            }
+            .lined(&w("talk_okc_ok_line")),
+        );
+    }
+    last.push(Row::Note {
+        text: w("talk_okc_note"),
+    });
+    out.push(Section {
+        label: None,
+        rows: last,
+    });
+    out
+}
+
+/// When the reminder shows (ms), for the phone's offset `offset_ms` now: [`REMIND_BEFORE_MIN`] before the check-by
+/// time; soon, if that's passed but the check-by time hasn't and it isn't answered; else tomorrow's. None while the
+/// check is off or the server doesn't keep it.
+pub fn remind_at(k: &Kept, now: i64, offset_ms: i64) -> Option<i64> {
+    let c = check(k);
+    if !offered(k) || !c.on {
+        return None;
+    }
+    let by = i64::from(minutes(&c.check_by)?) * 60_000;
+    let remind = (by - REMIND_BEFORE_MIN * 60_000).max(0);
+    let day = (now + offset_ms).div_euclid(86_400_000) * 86_400_000 - offset_ms;
+    let today = day + remind;
+    let tomorrow = today + 86_400_000;
+    if c.answered_today {
+        return Some(tomorrow);
+    }
+    if now < today {
+        Some(today)
+    } else if now < day + by {
+        Some(now + 60_000)
+    } else {
+        Some(tomorrow)
+    }
+}
+
+/// The reminder's words: ("Are you OK today?", "Tap I'm OK before 10:00 am. You'll unlock your phone first").
+pub fn remind_words(k: &Kept) -> (String, String) {
+    let by = crate::ring::said_time(&check(k).check_by, false);
+    (w("talk_okc_remind_title"), fill("talk_okc_remind_text", &[&by]))
+}
+
+#[cfg(test)]
+#[allow(clippy::indexing_slicing)]
+mod tests {
+    use super::*;
+
+    fn kept() -> (tempfile::TempDir, Kept) {
+        let d = tempfile::tempdir().unwrap();
+        let k = Kept::load(d.path());
+        (d, k)
+    }
+
+    fn server() -> Value {
+        json!({
+            "on": false, "checkBy": "09:30", "tell": [], "usingAnswers": true,
+            "zone": "Australia/Melbourne", "answeredToday": false,
+            "people": [{"id": "sam", "name": "Sam"}, {"id": "alex", "name": "Alex"}]
+        })
+    }
+
+    #[test]
+    fn off_until_someone_is_told_and_every_change_carries_the_zone() {
+        let (_d, mut k) = kept();
+        assert!(sections(&k).is_empty(), "not shown before the server has it");
+        set_offered(&mut k, true);
+        took(&mut k, &server());
+        let c = check(&k);
+        assert!(!c.on);
+        assert_eq!(c.check_by, "09:30");
+        assert_eq!(c.people.len(), 2);
+        assert_eq!(put_body(&k, "Australia/Melbourne"), None);
+        assert_eq!(toggled(&mut k, ON_ROW, true), Toggled::PickFirst);
+        assert!(!check(&k).on);
+        assert_eq!(toggled(&mut k, TELL_ROWS[0], true), Toggled::Kept);
+        assert_eq!(toggled(&mut k, ON_ROW, true), Toggled::Kept);
+        assert!(chosen(&mut k, BY_ROW, &SettingValue::Text("08:00".into())));
+        assert!(!chosen(&mut k, BY_ROW, &SettingValue::Text("8am".into())));
+        assert_eq!(toggled(&mut k, "talk_something_else", true), Toggled::NotMine);
+        let c = check(&k);
+        assert!(c.on);
+        assert_eq!(c.tell, ["sam"]);
+        assert_eq!(c.check_by, "08:00");
+        let body = put_body(&k, "Europe/London").unwrap();
+        assert_eq!(body["zone"], "Europe/London");
+        assert_eq!(body["tell"], json!(["sam"]));
+        assert_eq!(body["on"], true);
+        assert_eq!(body["checkBy"], "08:00");
+        // a fetch before the PUT went keeps what changed here on top
+        took(&mut k, &server());
+        assert!(check(&k).on);
+        put_done(&mut k, "Europe/London");
+        let mut on = server();
+        on["on"] = json!(true);
+        on["tell"] = json!([{"id": "sam", "name": "Sam"}]);
+        took(&mut k, &on);
+        assert_eq!(check(&k).tell, ["sam"]);
+        // kept in Melbourne, the phone in London: the zone alone, once
+        assert_eq!(put_body(&k, "Europe/London"), None, "sent already");
+        assert_eq!(put_body(&k, "Asia/Tokyo"), Some(json!({"zone": "Asia/Tokyo"})));
+        // the last person untold turns it off too
+        assert_eq!(toggled(&mut k, TELL_ROWS[0], false), Toggled::Kept);
+        assert!(!check(&k).on);
+        assert_eq!(ok_body("Australia/Perth"), json!({"zone": "Australia/Perth"}));
+    }
+
+    #[test]
+    fn using_the_phone_answers_once_and_the_reminder_comes_an_hour_before() {
+        let (_d, mut k) = kept();
+        set_offered(&mut k, true);
+        let mut on = server();
+        on["on"] = json!(true);
+        on["checkBy"] = json!("10:00");
+        on["tell"] = json!([{"id": "sam", "name": "Sam"}]);
+        took(&mut k, &on);
+        assert!(using_answers(&k));
+        // 1 Jan 2027 00:00 in Melbourne (+11): 31 Dec 13:00 UTC
+        let midnight = 1_798_722_000_000;
+        let off = 11 * 3_600_000;
+        let hour = 3_600_000;
+        assert_eq!(remind_at(&k, midnight, off), Some(midnight + 9 * hour));
+        // past 9:00, before 10:00, not answered: soon
+        assert_eq!(
+            remind_at(&k, midnight + 9 * hour + 1, off),
+            Some(midnight + 9 * hour + 60_001)
+        );
+        // past 10:00: tomorrow's
+        assert_eq!(
+            remind_at(&k, midnight + 11 * hour, off),
+            Some(midnight + 33 * hour)
+        );
+        answered(&mut k);
+        assert!(!using_answers(&k));
+        assert_eq!(remind_at(&k, midnight, off), Some(midnight + 33 * hour));
+        let (title, text) = remind_words(&k);
+        assert_eq!(title, "Are you OK today?");
+        assert!(text.contains("10:00 am"), "{text}");
+        let s = sections(&k);
+        assert_eq!(s.len(), 3);
+        assert_eq!(s[1].rows.len(), 2, "Sam and Alex");
+        assert!(s[2]
+            .rows
+            .iter()
+            .any(|r| matches!(r.base(), Row::Action { id: OK_ROW, .. })));
+        took(&mut k, &json!({"on": false}));
+        assert_eq!(remind_at(&k, midnight, off), None);
+    }
+
+    #[test]
+    fn times_as_the_person_set_them() {
+        assert_eq!(minutes("09:30"), Some(570));
+        assert_eq!(minutes("24:00"), None);
+        assert_eq!(minutes("9:30"), None);
+        assert_eq!(crate::ring::said_time("09:30", false), "9:30 am");
+        assert_eq!(crate::ring::said_time("00:15", false), "12:15 am");
+        assert_eq!(crate::ring::said_time("13:05", true), "13:05");
+        assert_eq!(
+            crate::ring::missed_words("Sam", "10:00", false),
+            "Sam hasn't answered their I'm OK check by 10:00 am"
+        );
+    }
+}

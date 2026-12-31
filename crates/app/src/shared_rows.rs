@@ -316,6 +316,10 @@ pub(crate) fn chose(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, i: i32) 
     let Some(v) = usize::try_from(i).ok().and_then(|i| values.get(i)) else {
         return;
     };
+    // the "I'm OK" check's time (X13): sent to Plenty Connect with the phone's zone
+    if crate::household::ok_check_chosen(win, phone, u, key, v) {
+        return;
+    }
     // the apps' own choices (App lock's Lock after), then the phone's shared pages' (Backups)
     if talk_logic::pages::chosen(&mut u.k, key, v) {
         if key == talk_logic::pages::LOCK_SCREEN {

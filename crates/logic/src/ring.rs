@@ -30,6 +30,10 @@ pub mod path {
     pub const MINE: &str = "/api/v1/mine/household-messages";
     /// Send one (`POST`), or fetch what waits for this phone (`GET`, which makes it a phone that listens).
     pub const MESSAGES: &str = "/api/v1/household-messages";
+    /// The fetch, saying what this phone understands (Plenty Connect 0.36.4): a ring from one of the person's own
+    /// phones, "hasn't answered their I'm OK check", and its own daily I'm OK check (so the Plenty Connect app on
+    /// the same phone doesn't ask as well). The server keeps it until the phone next asks.
+    pub const FETCH: &str = "/api/v1/household-messages?can=ring-self,ok-missed,ok-check";
     /// This phone has them (`POST { ids }`).
     pub const ACK: &str = "/api/v1/household-messages/ack";
     /// The live channel, which answers at once with `messages` for a phone that listens.
@@ -383,6 +387,9 @@ pub enum Kind {
     OkAsk,
     /// I'm OK: the answer to a question, and nothing else.
     OkAnswer,
+    /// Someone hasn't answered their daily I'm OK check by its time (Plenty Connect 0.36.4, X13): to each person
+    /// they chose to tell.
+    OkMissed,
 }
 
 impl Kind {
@@ -392,6 +399,7 @@ impl Kind {
             Kind::Ring => "ring",
             Kind::OkAsk => "ok-ask",
             Kind::OkAnswer => "ok-answer",
+            Kind::OkMissed => "ok-missed",
         }
     }
 
@@ -400,6 +408,7 @@ impl Kind {
             "ring" => Some(Kind::Ring),
             "ok-ask" => Some(Kind::OkAsk),
             "ok-answer" => Some(Kind::OkAnswer),
+            "ok-missed" => Some(Kind::OkMissed),
             _ => None,
         }
     }
@@ -422,6 +431,8 @@ pub struct Incoming {
     pub until: i64,
     /// The question an answer is for.
     pub re: Option<String>,
+    /// A missed check's time, as the person set it ("09:00").
+    pub by: Option<String>,
 }
 
 fn incoming_of(v: &Value) -> Option<Incoming> {
@@ -443,6 +454,7 @@ fn incoming_of(v: &Value) -> Option<Incoming> {
         until: v.get("until").and_then(Value::as_i64).unwrap_or(0),
         from,
         re,
+        by: Some(text(v, "by")).filter(|b| !b.is_empty()),
     })
 }
 
@@ -483,15 +495,25 @@ pub enum RingDoes {
 
 /// A ring from `from` (called `name`): refused unless the owner allowed them; held off while a call is on; kept in
 /// the ring list when allowed.
+///
+/// A ring from this phone's own person (K10, Ring one of my phones, Plenty Connect 0.36.4: the server sends it only
+/// to the one phone chosen) needs no allow list: it's the person's own phone.
 pub fn ring_came(k: &mut Kept, from: &str, name: &str, in_call: bool, now: i64) -> RingDoes {
-    if !allowed(k).iter().any(|p| p == from) {
+    let own = !from.is_empty() && from == me(k);
+    if !own && !allowed(k).iter().any(|p| p == from) {
         return RingDoes::Refused;
     }
-    log_ring(k, name, now);
+    let words = if own {
+        w("talk_ring_rang_self")
+    } else {
+        fill("talk_ring_rang", &[name])
+    };
+    let who = if own { w("talk_ring_self_who") } else { name.to_string() };
+    log_ring(k, &who, now);
     if in_call {
         RingDoes::HeldForCall
     } else {
-        RingDoes::Ring(fill("talk_ring_rang", &[name]))
+        RingDoes::Ring(words)
     }
 }
 
@@ -592,6 +614,42 @@ pub enum Does {
         /// When (ms).
         at: i64,
     },
+    /// Say that `name` hasn't answered their I'm OK check by `by`, with Call and Text ([`missed_words`]).
+    Missed {
+        /// The message's id (one notice each).
+        id: String,
+        /// Who.
+        name: String,
+        /// Their check's time, as they set it ("09:00").
+        by: String,
+    },
+}
+
+/// A time of day as the person set it ("HH:MM") said as the phone says times (`clock24`: 24-hour): "9:00 am".
+pub fn said_time(hhmm: &str, clock24: bool) -> String {
+    hhmm.split_once(':')
+        .and_then(|(h, m)| Some((h.parse::<u32>().ok()?, m.parse::<u32>().ok()?)))
+        .filter(|(h, m)| *h < 24 && *m < 60)
+        .map(|(h, m)| {
+            if clock24 {
+                format!("{h:02}:{m:02}")
+            } else {
+                let half = if h < 12 { "am" } else { "pm" };
+                let h12 = if h % 12 == 0 { 12 } else { h % 12 };
+                format!("{h12}:{m:02} {half}")
+            }
+        })
+        .unwrap_or_else(|| hhmm.to_string())
+}
+
+/// "Sam hasn't answered their I'm OK check by 9:00 am".
+pub fn missed_words(name: &str, by: &str, clock24: bool) -> String {
+    let name = if name.trim().is_empty() {
+        w("talk_hm_someone")
+    } else {
+        name.to_string()
+    };
+    fill("talk_ok_missed", &[&name, &said_time(by, clock24)])
 }
 
 fn seen(k: &Kept) -> Vec<String> {
@@ -652,6 +710,11 @@ pub fn take(k: &mut Kept, list: &[Incoming], in_call: bool, now: i64) -> (Vec<Do
                     does.push(Does::Answered { name, at: m.at });
                 }
             }
+            Kind::OkMissed => does.push(Does::Missed {
+                id: m.id.clone(),
+                name,
+                by: m.by.clone().unwrap_or_default(),
+            }),
         }
     }
     let skip = done.len().saturating_sub(SEEN_MOST);
@@ -877,6 +940,8 @@ pub fn page(k: &Kept, now: i64, when: &dyn Fn(i64) -> String) -> plenty_ui::sett
         label: Some(w("talk_ring_list")),
         rows: log,
     });
+    // the daily "I'm OK" check (X13, 0.25.7), once the server keeps it
+    sections.extend(crate::ok_check::sections(k));
     sections.push(Section {
         label: None,
         rows: vec![Row::Toggle {
@@ -945,6 +1010,45 @@ mod tests {
 
     fn one(m: Value) -> Vec<Incoming> {
         incoming(&json!({ "messages": [m] }))
+    }
+
+    #[test]
+    fn a_ring_from_my_own_phone_and_a_missed_check() {
+        let (_d, mut k) = kept();
+        household(&mut k);
+        assert!(path::FETCH.ends_with("?can=ring-self,ok-missed,ok-check"));
+        // from this phone's own person: no allow list needed, kept in the ring list, held over a call
+        let (does, _) = take(&mut k, &one(came("hm_1", "ring", "me", 1_000)), false, 1_000);
+        assert_eq!(
+            does,
+            [Does::Ring(
+                "You rang this phone from another of your phones".into()
+            )]
+        );
+        let (does, _) = take(&mut k, &one(came("hm_2", "ring", "me", 2_000)), true, 2_000);
+        assert!(does.is_empty());
+        assert_eq!(ring_log(&k, 2_000).len(), 2);
+        // someone else still needs allowing
+        let (does, _) = take(&mut k, &one(came("hm_3", "ring", "alex", 3_000)), false, 3_000);
+        assert!(does.is_empty());
+        let mut missed = came("hm_4", "ok-missed", "alex", 4_000);
+        missed["by"] = json!("10:00");
+        let list = one(missed);
+        assert_eq!(list[0].by.as_deref(), Some("10:00"));
+        let (does, acks) = take(&mut k, &list, false, 4_000);
+        assert_eq!(acks, ["hm_4"]);
+        assert_eq!(
+            does,
+            [Does::Missed {
+                id: "hm_4".into(),
+                name: "Alex".into(),
+                by: "10:00".into()
+            }]
+        );
+        assert_eq!(
+            missed_words("", "18:30", false),
+            "Someone in your household hasn't answered their I'm OK check by 6:30 pm"
+        );
     }
 
     #[test]

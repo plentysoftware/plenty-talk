@@ -961,6 +961,11 @@ pub(crate) fn settings_action(
         crate::household::person_row(win, u, i);
         return;
     }
+    // the "I'm OK" check's I'm OK (X13)
+    if id == talk_logic::ok_check::OK_ROW {
+        crate::household::ok_now(win, phone, u);
+        return;
+    }
     if let Some(i) = talk_logic::ring::ASK_ROWS.iter().position(|r| *r == id) {
         let asks = talk_logic::ring::asks(&u.k, phone.now());
         if let Some(a) = asks.get(i) {

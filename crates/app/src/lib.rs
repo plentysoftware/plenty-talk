@@ -606,6 +606,11 @@ pub trait AppPhone {
     /// TALK-03: Plenty Connect's live channel held open while the app is in front, so a ring or a question comes at
     /// once (otherwise at the next sync or push).
     fn household_listen(&self) {}
+    /// X13 (0.25.7): today's "I'm OK" check answered on Plenty Connect, with the phone's zone; `then` gets whether
+    /// it was, on another thread.
+    fn ok_check_answer(&self, then: Box<dyn FnOnce(bool) + Send>) {
+        then(false);
+    }
     /// TALK-03: whether I'm OK can be answered now: the app in front and the phone unlocked (the app isn't showing
     /// over the lock screen).
     fn unlocked_in_front(&self) -> bool {
@@ -4988,6 +4993,15 @@ pub(crate) fn go_to(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, place: &
         household::ask(win, phone, u, id);
         return;
     }
+    // the "I'm OK" check's reminder (X13): Android opened Talk once the phone was unlocked; answered here, on its page
+    if place == talk_logic::ok_check::OPEN {
+        if household::shown(u) {
+            u.settings_stack = vec![talk_logic::ring::PAGE.to_string()];
+            show_settings(win, u);
+        }
+        household::ok_now(win, phone, u);
+        return;
+    }
     if place == "call" {
         leave_for_call(win, u);
         refresh_calls(win, phone, u);
@@ -6713,6 +6727,10 @@ fn wire(win: &TalkWindow, phone: Rc<dyn AppPhone>, u: Shared) {
                 }
                 if key == talk_logic::pages::SECURE_SCREEN {
                     phone.secure_screen(on);
+                }
+                // the "I'm OK" check's switches (X13): the server hears them, with the phone's zone
+                if household::ok_check_toggled(&w, phone.as_ref(), &mut s, key, on) {
+                    return;
                 }
                 // Ring a phone and I'm OK's switches (TALK-03): the server hears them too
                 if talk_logic::ring::toggled(&mut s.k, key, on) {

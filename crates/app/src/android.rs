@@ -1044,6 +1044,10 @@ impl AppPhone for Android {
     fn household_listen(&self) {
         household_listen(self.0);
     }
+    fn ok_check_answer(&self, then: Box<dyn FnOnce(bool) + Send>) {
+        let p: &'static ShellPhone = self.0;
+        std::thread::spawn(move || then(ok_check_answer(p)));
+    }
     fn unlocked_in_front(&self) -> bool {
         use std::sync::atomic::Ordering;
         IN_FRONT.load(Ordering::SeqCst) && !OVER_LOCK.load(Ordering::SeqCst)
@@ -4119,6 +4123,11 @@ fn household_round(p: &ShellPhone) {
         let _ = k.save();
     }
     if !on {
+        // no household messages on the server: no daily check either
+        if talk_logic::ok_check::set_offered(&mut k, false) {
+            let _ = k.save();
+            plan_ok_check(p, &k);
+        }
         return;
     }
     if let Some(body) = talk_logic::ring::put_body(&k) {
@@ -4132,9 +4141,178 @@ fn household_round(p: &ShellPhone) {
         Err(e) => p.log(&format!("household: {}", e.code)),
     }
     let _ = k.save();
-    match c.call("GET", talk_logic::ring::path::MESSAGES, None) {
+    ok_check_round(p, &c);
+    // the fetch says what this phone understands (Plenty Connect 0.36.4): a ring from the person's own phones,
+    // "hasn't answered their I'm OK check", and its own daily check
+    match c.call("GET", talk_logic::ring::path::FETCH, None) {
         Ok(v) => take_household(p, &c, &v),
         Err(e) => p.log(&format!("household: messages {}", e.code)),
+    }
+}
+
+/// The phone's time zone by name ("Australia/Melbourne").
+fn zone_name(p: &ShellPhone) -> String {
+    plenty_shell::zone::PhoneZone::new(p).id()
+}
+
+/// The "I'm OK" check (X13, 0.25.7): what changed here sent with the phone's zone (or the zone alone after travel),
+/// the person's check fetched, and its daily reminder planned again.
+fn ok_check_round(p: &ShellPhone, c: &plenty_sync::Client) {
+    use talk_logic::ok_check;
+    let mut k = kept(p);
+    let on = c.heard_feature(ok_check::FEATURE);
+    if ok_check::set_offered(&mut k, on) {
+        let _ = k.save();
+    }
+    if !on {
+        plan_ok_check(p, &k);
+        return;
+    }
+    let zone = zone_name(p);
+    if let Some(body) = ok_check::put_body(&k, &zone) {
+        match c.call("PUT", ok_check::path::MINE, Some(&body)) {
+            Ok(_) => ok_check::put_done(&mut k, &zone),
+            // refused (a zone the server doesn't know, someone who left): the fetch below says what's kept
+            Err(e) => {
+                p.log(&format!("ok check: not sent: {}", e.code));
+                if e.code != "unreachable" {
+                    ok_check::put_done(&mut k, &zone);
+                }
+            }
+        }
+    }
+    match c.call("GET", ok_check::path::MINE, None) {
+        Ok(v) => ok_check::took(&mut k, &v),
+        Err(e) => p.log(&format!("ok check: {}", e.code)),
+    }
+    let _ = k.save();
+    plan_ok_check(p, &k);
+}
+
+/// The check's reminders' channel.
+const OK_CHECK_CHANNEL: &str = "talk_ok_check";
+
+/// Today's (or tomorrow's) reminder, an hour before the check-by time: its I'm OK opens Talk, which Android shows
+/// only once the phone is unlocked, and answers there. None while the check is off.
+fn plan_ok_check(p: &ShellPhone, k: &Kept) {
+    use talk_logic::ok_check;
+    let zone = plenty_shell::zone::PhoneZone::new(p);
+    let at = ok_check::remind_at(k, now(), zone.offset(now()));
+    let plan: Vec<plenty_shell::remind::Reminder> = at
+        .map(|at| {
+            let _ =
+                plenty_shell::notify::channel(p, OK_CHECK_CHANNEL, &w("talk_okc_channel"), true);
+            let (title, text) = ok_check::remind_words(k);
+            let mut r = plenty_shell::remind::Reminder::new(ok_check::REMINDER, at, OK_CHECK_NOTE);
+            r.channel = OK_CHECK_CHANNEL.into();
+            r.title = title;
+            r.text = text;
+            r.open = ok_check::OPEN.into();
+            r.buttons.push(plenty_shell::remind::Button::opens(
+                "okc_ok",
+                &w("talk_okc_ok"),
+                ok_check::OPEN,
+            ));
+            r
+        })
+        .into_iter()
+        .collect();
+    if plenty_shell::remind::plan_kind(p, "okcheck:", &plan).is_err() {
+        p.log("ok check: the reminder couldn't be set");
+    }
+}
+
+/// The check's reminder's notification number.
+const OK_CHECK_NOTE: i32 = 7_700_001;
+
+/// Today's check answered (`POST /api/v1/mine/ok-check/ok` with the phone's zone): its reminder goes, and
+/// tomorrow's is planned.
+fn ok_check_answer(p: &ShellPhone) -> bool {
+    use talk_logic::ok_check;
+    let Some(c) = client(p).filter(|c| c.is_joined()) else {
+        return false;
+    };
+    let zone = zone_name(p);
+    match c.call("POST", ok_check::path::OK, Some(&ok_check::ok_body(&zone))) {
+        Ok(_) => {
+            let mut k = kept(p);
+            ok_check::answered(&mut k);
+            let _ = k.save();
+            let _ = plenty_shell::notify::cancel(p, OK_CHECK_NOTE);
+            plan_ok_check(p, &k);
+            true
+        }
+        Err(e) => {
+            p.log(&format!("ok check: not answered: {}", e.code));
+            false
+        }
+    }
+}
+
+/// A saved contact's number by the household name ("Sam Citizen", or "Sam" when only one contact starts so).
+fn number_for_name(p: &ShellPhone, name: &str) -> Option<String> {
+    let name = name.trim();
+    if name.is_empty() {
+        return None;
+    }
+    let numbers = |filter: &str, arg: &str| -> Vec<(String, String)> {
+        let q = Query::new("content://com.android.contacts/data/phones")
+            .columns(&["data1", "display_name"])
+            .filter(filter, &[arg])
+            .max(10);
+        rows::query(p, &q)
+            .unwrap_or_default()
+            .iter()
+            .filter_map(|r| {
+                let n = r.get("data1")?.as_str()?.to_string();
+                let who = r.get("display_name")?.as_str()?.to_string();
+                Some((who, n))
+            })
+            .collect()
+    };
+    let exact = numbers("display_name = ?", name);
+    if let Some((_, n)) = exact.first() {
+        return Some(n.clone());
+    }
+    let first = numbers("display_name LIKE ?", &format!("{name} %"));
+    let mut people: Vec<&String> = first.iter().map(|(who, _)| who).collect();
+    people.dedup();
+    if people.len() == 1 {
+        first.first().map(|(_, n)| n.clone())
+    } else {
+        None
+    }
+}
+
+/// "Sam hasn't answered their I'm OK check by 10:00 am", with Call and Text when Sam is a saved contact (each opens
+/// Talk there); without one, a tap opens Talk.
+fn ok_missed_note(p: &ShellPhone, id: &str, name: &str, by: &str) {
+    let _ = plenty_shell::notify::channel(p, HOUSEHOLD_CHANNEL, &w("talk_hm_channel"), true);
+    let note = 7_600_000 + (talk::colour::java_hash(id) & 0x3_ffff);
+    let mut r = plenty_shell::remind::Reminder::new(&format!("okmissed:{id}"), now(), note);
+    r.channel = HOUSEHOLD_CHANNEL.into();
+    r.title = talk_logic::ring::missed_words(name, by, false);
+    r.text = w("talk_ok_missed_text");
+    let f = flavour(p);
+    if let Some(n) = number_for_name(p, name) {
+        if f.calls() {
+            r.buttons.push(plenty_shell::remind::Button::opens(
+                &format!("okmissed_call:{id}"),
+                &w("talk_call"),
+                &format!("dial:{n}"),
+            ));
+        }
+        if f.texting() {
+            r.buttons.push(plenty_shell::remind::Button::opens(
+                &format!("okmissed_text:{id}"),
+                &w("talk_checkin_message"),
+                &format!("text:{n}"),
+            ));
+        }
+    }
+    // one notice for each (the others stay)
+    if plenty_shell::remind::set(p, &r).is_err() {
+        p.log("ok check: the missed notice couldn't be shown");
     }
 }
 
@@ -4170,6 +4348,7 @@ fn take_household(p: &ShellPhone, c: &plenty_sync::Client, v: &serde_json::Value
                 let note = 7_800_000 + (talk::colour::java_hash(&name) & 0x3_ffff);
                 household_note(p, note, &words, &w("talk_household_messages"), "");
             }
+            Does::Missed { id, name, by } => ok_missed_note(p, &id, &name, &by),
         }
     }
 }
