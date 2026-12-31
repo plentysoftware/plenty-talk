@@ -90,7 +90,12 @@ pub fn page(f: Flavour, k: &Kept, asks: bool) -> Page {
     let tiles = tiles(f, k);
     let mut names = shortcut_names(f);
     names.push(w("talk_shortcut_favourites"));
-    let mut p = plenty_ui::reach::page(f.short_name(), &[], &tiles, &names, Vec::new(), asks);
+    let widgets = [plenty_ui::reach::Widget {
+        id: crate::widget::ROW,
+        name: w("talk_widget_favourites"),
+        size: w("talk_widget_size"),
+    }];
+    let mut p = plenty_ui::reach::page(f.short_name(), &widgets, &tiles, &names, Vec::new(), asks);
     // only the first tile can be asked for: the others say how to add them
     for s in &mut p.sections {
         for r in &mut s.rows {

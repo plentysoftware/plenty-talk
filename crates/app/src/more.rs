@@ -1018,6 +1018,15 @@ pub(crate) fn settings_action(
     if crate::reach::tile_tapped(win, phone, u, id) {
         return;
     }
+    // Send my settings and Use settings from a file (C14, 0.25.6)
+    if id == "send_settings" {
+        crate::send_settings::open(win, u);
+        return;
+    }
+    if id == "take_settings" {
+        crate::send_settings::pick(phone);
+        return;
+    }
     use talk_logic::lists::kind;
     let list = match id {
         "open_voicemail" => Some(kind::VOICEMAIL),

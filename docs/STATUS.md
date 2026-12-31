@@ -9,23 +9,26 @@ Calls, texts and contacts in one app (Talk), or apart (Phone, Messages, Contacts
 - The submodule and the shared Restore and Screens workflows pinned to `0f766ae`.
 - rusqlite 0.43 with Core's features (`bundled-sqlcipher-vendored-openssl`, `fallible_uint`), so SQLite is linked once; SQLCipher opens 0.20.4's plain Room files as before. `deny.toml` allows `sqlcipher-src` (SQLite's blessing and LibTomCrypt's WTFPL).
 - The whole store is encrypted while Lock the data on this phone is on. Talk already gives every store the data key as it opens (`kept::open_store`), and asks for the key before the first read when the lock is on or anything is sealed (`ensure_data_key`); a store it can't count counts as locked.
-- Every `notify::Notice` and `alarm::Ring` already ends with `..Default::default()`.
-- This file is 40 lines at most (app-lint); the rest is in HISTORY.md.
+- Every `notify::Notice` and `alarm::Ring` already ends with `..Default::default()`; this file is 40 lines at most (app-lint), the rest in HISTORY.md.
 
 ## 0.25.6, step 2 (round one of the features)
 - **My card (T24, on):** the first row of Contacts; with no card it opens Edit my card, then Share, Share by QR code and Edit. Kept in Talk's own store on this phone, never in Android's contacts; the family door answers `my-card` with it (`SyncApp::my_card`). Settings › Contact list › My card.
 - **Statistics (T26, on):** Settings › Calls › See statistics: time on calls, texts and missed calls for the week, month or year (⋮), the weeks' strip, the top people. Counted on the phone each time; "Turn off statistics" in the ⋮.
 - **Tiles and shortcuts (C6):** Dial (Talk, Phone) and New text (Talk, Messages) tiles; New text, Search contacts and the first two favourites on the icon's long press. Make it yours › Widgets, tiles and shortcuts. Android can be asked for only the first tile (Core's `requestAdd`): Talk's New text tile says how to add it.
 
+- **Send my settings (C14):** Settings › Send my settings (four groups; Privacy and safety unticked to start) to a file, and Use settings from a file (Settings sent to you: tick what to use). Settings only, through the settings rules. Another of my phones and Someone at home (Plenty Connect's `settings-sent`) come next.
+- **Sharing my card (X7) and card links (K16):** once hello has `mycard` and `my-card`, the household copy goes to `mycard` as `mycard-<person>` (name always; numbers, emails, addresses, work, birthday off until switched on; photo later), and the family's own cards show on their contact page. With `card-links`: Share by link (My card's menu, a contact's ⋮), a 7-day read-only copy.
+- **The Favourites widget (T29):** the first four favourites, 4 × 1, Solid in the app's colours (Core's `widget_look`); a tap calls (Talk, Phone), texts (Messages) or opens the person (Contacts). Add to home screen from the reach page. Its own look page (N2's `WidgetSettings`) comes next.
+
 ## 0.25.6, still to come (approved 31 Dec, in this order)
-1. Send my settings (C14), widgets (N2, T29).
+1. Send my settings through Plenty Connect, and the widget's look page (N2).
 2. Call back later (T9), birthdays that help (X12), important dates and gift ideas (T25), contact cleanup (T16), bringing in from other apps (T19), blocking by prefix and country (T28), "Who's calling?" texts (T20), saved phone menus (T13).
 3. Scanning a business card or a sign (T18), once its size is reported.
 
 ## Waiting on others
 - Plenty Core 0.35.3: swipe rows (T5), link previews' fetcher (T3), chat bubbles (T6), flip to silence and pocket mode (T15), announcing who's calling on the ring stream (T14).
 - Plenty Core 0.35.4: where a number is from, for every country (T12).
-- Plenty Connect 0.36.3: family on their contact card (X7, a household My card) and card links (K16, contacts in public links). Each shows only when the server's hello lists it.
+- Nothing else: X7 and K16 are built against Plenty Connect 0.36.3 round 6 (`mycard` collection).
 
 ## Held
 - 0.25.5: picture and group messages still go from the phone's choice of SIM. Pinch (T27) is for Declan to try by hand.

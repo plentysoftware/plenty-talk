@@ -126,6 +126,13 @@ pub fn all() -> Vec<Setting> {
         s(MAIN, "talk_sort", json!("unread"), Texts),
         // My card, the first row of Contacts (T24, 0.25.6; on to start)
         s(MAIN, "talk_my_card", json!(true), All),
+        // Sharing my card with the household (X7, 0.25.6): on, with the name; every other field off to start
+        s(MAIN, "talk_my_card_household", json!(true), All),
+        s(MAIN, "talk_my_card_show_phones", json!(false), All),
+        s(MAIN, "talk_my_card_show_emails", json!(false), All),
+        s(MAIN, "talk_my_card_show_addresses", json!(false), All),
+        s(MAIN, "talk_my_card_show_org", json!(false), All),
+        s(MAIN, "talk_my_card_show_birthday", json!(false), All),
         // call and text statistics, counted on the phone (T26, 0.25.6; on to start, Declan's D15)
         s(MAIN, "talk_statistics", json!(true), Calls),
     ]

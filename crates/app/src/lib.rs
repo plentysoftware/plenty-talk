@@ -67,6 +67,7 @@ mod people;
 mod reach;
 mod record;
 mod selecting;
+mod send_settings;
 mod shared_rows;
 mod stats;
 mod voice;
@@ -237,6 +238,17 @@ pub trait AppPhone {
     }
     /// Sets the app's long-press shortcuts (C6, 0.25.6).
     fn set_shortcuts(&self, _all: &[plenty_shell::shortcut::Shortcut]) {}
+    /// Makes a card link on Plenty Connect (K16, 0.25.6): `path` from `talk_logic::my_card::link_path`; `then` gets
+    /// the link, or why not, on the screen's thread.
+    fn card_link(&self, _path: String, then: Box<dyn FnOnce(Result<String, String>) + Send>) {
+        then(Err(w("talk_card_link_failed")));
+    }
+    /// Draws the placed Favourites widgets again (T29, 0.25.6).
+    fn refresh_widgets(&self) {}
+    /// Asks the home screen to place the Favourites widget: false when it can't be asked.
+    fn pin_widget(&self) -> bool {
+        false
+    }
     /// Asks Android to add the app's first Quick Settings tile, named `label`; `then` gets whether it's there now, or
     /// `None` when Android can't ask (older Android, or another question was showing).
     fn request_tile(&self, _label: &str, then: Box<dyn FnOnce(Option<bool>) + Send>) {
@@ -725,6 +737,10 @@ pub mod screen {
     pub const HELP_PAGE: i32 = 13;
     /// Send feedback (Plenty Core 0.33.0's FeedbackScreen).
     pub const FEEDBACK: i32 = 14;
+    /// Send my settings (C14, 0.25.6).
+    pub const SEND_SETTINGS: i32 = 15;
+    /// Settings sent to you (C14, 0.25.6).
+    pub const TAKE_SETTINGS: i32 = 16;
 }
 
 /// Where a `plentyconnect://join` link opens the app (`run`'s `opened`): this, then the link.
@@ -3609,6 +3625,56 @@ fn open_person(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, i: usize) {
             ..detail_row()
         });
     }
+    // their own card (X7, 0.25.6): what a family member shares on their My card, beside what you keep for them
+    if let (Some(st), Some(pc)) = (u.k.store.as_ref(), u.contacts.get(i)) {
+        let cards = talk_logic::my_card::family_cards(st, &talk_logic::sync::person(&u.k));
+        if let Some(fc) = talk_logic::my_card::card_for(&cards, &pc.contact) {
+            let have = |n: &str| {
+                pc.contact
+                    .phones
+                    .iter()
+                    .any(|p| talk::numbers::same(&p.value, n))
+            };
+            let phones: Vec<&String> = fc.phones.iter().filter(|n| !have(n.as_str())).collect();
+            let emails: Vec<&String> = fc
+                .emails
+                .iter()
+                .filter(|e| {
+                    !pc.contact
+                        .emails
+                        .iter()
+                        .any(|x| x.value.eq_ignore_ascii_case(e.as_str()))
+                })
+                .collect();
+            d.push(DetailLine {
+                label: fill("talk_my_card_from_theirs", &[fc.name.as_str()]).into(),
+                ..detail_group("talk_my_card_from_theirs")
+            });
+            if phones.is_empty() && emails.is_empty() {
+                d.push(DetailLine {
+                    value: w("talk_my_card_from_same").into(),
+                    ..detail_row()
+                });
+            }
+            for n in phones {
+                d.push(DetailLine {
+                    value: talk::numbers::format_au(n).into(),
+                    kind: w("talk_my_card_from_them").into(),
+                    action: format!("call:{n}").into(),
+                    text: u.f.texting(),
+                    ..detail_row()
+                });
+            }
+            for e in emails {
+                d.push(DetailLine {
+                    value: e.clone().into(),
+                    kind: w("talk_my_card_from_them").into(),
+                    action: format!("email:{e}").into(),
+                    ..detail_row()
+                });
+            }
+        }
+    }
     // For this person: each number's SIM, ringtone, message sound, Emergency contact
     d.push(detail_group("talk_for_this_person"));
     d.extend(people::contact_lines(phone, u, i));
@@ -4838,6 +4904,29 @@ pub(crate) fn go_to(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, place: &
             u.more.forward = Some(words.to_string());
             lists::open(win, phone, u, talk_logic::lists::kind::NEW_CONVERSATION, "");
         }
+    } else if let Some(lookup) = place.strip_prefix(talk_logic::widget::PLACE) {
+        // a favourite tapped on the widget (T29): call them, else text them, else their page
+        if u.contacts.is_empty() {
+            load_contacts(phone, u);
+        }
+        let Some(i) = u.contacts.iter().position(|c| c.lookup == lookup) else {
+            return;
+        };
+        let number = u
+            .contacts
+            .get(i)
+            .and_then(|c| c.contact.phones.first())
+            .map(|p| p.value.clone());
+        match number {
+            Some(n) if u.f.calls() => call(win, phone, u, &n),
+            Some(n) if u.f.texting() => {
+                if u.convs.is_empty() {
+                    load_conversations(phone, u);
+                }
+                text_number(win, phone, u, &n);
+            }
+            _ => open_person(win, phone, u, i),
+        }
     } else if place == talk_logic::reach::NEW_TEXT {
         // the New text tile and shortcut (C6, 0.25.6)
         if u.f.texting() {
@@ -5259,6 +5348,8 @@ pub fn run(win: &TalkWindow, phone: Rc<dyn AppPhone>, opened: Option<String>) {
     win.set_w_emergency_mark(plenty_ui::people::mark_label().into());
     win.set_w_my_card(w("talk_my_card").into());
     win.set_w_stats_by_week(w("talk_stats_by_week").into());
+    win.set_w_send_line(w("talk_send_line").into());
+    win.set_w_take_decline(w("talk_take_decline").into());
 
     // where it starts
     {
@@ -5699,6 +5790,25 @@ fn wire(win: &TalkWindow, phone: Rc<dyn AppPhone>, u: Shared) {
     }));
     win.on_my_card_tapped(with!(|w, p, s| {
         my_card::tapped(&w, p, &mut s);
+    }));
+    // Send my settings (C14, 0.25.6)
+    win.on_send_group_toggled(with1!(|w, p, s, i: i32| {
+        let _ = p;
+        send_settings::toggled(&w, &mut s, i as usize);
+    }));
+    win.on_send_send(with!(|w, p, s| {
+        send_settings::send(&w, p, &mut s);
+    }));
+    win.on_take_group_toggled(with1!(|w, p, s, i: i32| {
+        let _ = (p, &mut s);
+        send_settings::take_toggled(&w, i as usize);
+    }));
+    win.on_take_use(with!(|w, p, s| {
+        send_settings::take(&w, p, &mut s);
+    }));
+    win.on_take_decline(with!(|w, p, s| {
+        let _ = (p, &mut s);
+        send_settings::decline(&w);
     }));
     win.on_contact_tapped(with1!(|w, p, s, i: i32| {
         // choosing several: a tap adds or takes away the row

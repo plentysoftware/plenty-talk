@@ -130,6 +130,23 @@ fn flavour(p: &ShellPhone) -> Flavour {
     Flavour::from_package(&plenty_shell::phone::package(p).unwrap_or_default())
 }
 
+/// The Favourites widget (T29, 0.25.6): the favourites read fresh each time Android draws it (none without the
+/// contacts permission, and the widget says so). A tap opens the app at `fav:<lookup>`.
+fn widget_hook(
+    _widget: i32,
+    _tap: Option<&str>,
+    p: &ShellPhone,
+) -> Option<plenty_shell::widget::WidgetView> {
+    let rows =
+        plenty_shell::rows::query(p, &talk_logic::widget::favourites_query()).unwrap_or_default();
+    let (bar, accent) = flavour(p).colours();
+    Some(talk_logic::widget::view(
+        &talk_logic::widget::favourites(&rows),
+        bar,
+        accent,
+    ))
+}
+
 /// The phone's country calling code from the SIM's country (Australia when not known).
 fn calling_code(p: &ShellPhone) -> String {
     match telecom::sim_country(p).to_lowercase().as_str() {
@@ -1039,6 +1056,28 @@ impl AppPhone for Android {
     }
     fn sdk(&self) -> i32 {
         plenty_shell::phone::sdk(self.0)
+    }
+    fn card_link(&self, path: String, then: Box<dyn FnOnce(Result<String, String>) + Send>) {
+        let p = self.0;
+        std::thread::spawn(move || {
+            let got = match client(p) {
+                Some(c) => c
+                    .call("PUT", &path, Some(&talk_logic::my_card::link_body()))
+                    .map_err(|e| e.message)
+                    .and_then(|a| {
+                        talk_logic::my_card::link_of(&a).ok_or_else(|| w("talk_card_link_failed"))
+                    }),
+                None => Err(w("talk_card_link_failed")),
+            };
+            crate::people::later(move |_w, _p, _u| then(got));
+        });
+    }
+    fn refresh_widgets(&self) {
+        let _ = plenty_shell::widget::refresh(self.0, talk_logic::widget::RECEIVER);
+    }
+    fn pin_widget(&self) -> bool {
+        plenty_shell::widget::can_pin(self.0)
+            && plenty_shell::widget::request_pin(self.0, talk_logic::widget::RECEIVER)
     }
     fn set_shortcuts(&self, all: &[plenty_shell::shortcut::Shortcut]) {
         if let Err(e) = plenty_shell::shortcut::set(self.0, all) {
@@ -2149,6 +2188,10 @@ impl TalkSync {
         if k.get(SYNC_FILE, "server_scam").and_then(|v| v.as_bool()) == Some(true) {
             out.push(talk_logic::kept::coll::SCAM);
         }
+        // the household's My cards (X7), in their own collection, once the server keeps them
+        if self.home() && talk_logic::my_card::server_said(&k, talk_logic::my_card::SERVER_CARDS) {
+            out.push(talk_logic::my_card::SHARED);
+        }
         // colours and call notes (TALK-05), from the app holding the family store, once the server keeps them
         let extras = talk_logic::family_extras::COLLECTION;
         if plenty_sync::extras::collection(&self.client, extras).is_some() && self.holds_extras() {
@@ -2305,6 +2348,30 @@ impl plenty_sync::round::SyncApp for TalkSync {
                 talk_logic::kept::coll::SCAM
             )),
         );
+        // Sharing my card (X7, 0.25.6): once the server keeps My cards in their own collection; the household copy
+        // goes from the app that sends the contacts
+        let cards = talk_logic::sync::server_has(hello.as_ref(), talk_logic::my_card::SHARED)
+            && talk_logic::sync::server_feature(hello.as_ref(), "my-card");
+        k.set(
+            talk_logic::my_card::SERVER_FILE,
+            talk_logic::my_card::SERVER_CARDS,
+            json!(cards),
+        );
+        k.set(
+            talk_logic::my_card::SERVER_FILE,
+            talk_logic::my_card::SERVER_LINKS,
+            json!(talk_logic::sync::server_feature(
+                hello.as_ref(),
+                "card-links"
+            )),
+        );
+        let _ = k.save();
+        if cards && self.home() {
+            let person = c.person_id().unwrap_or_default();
+            if talk_logic::my_card::publish(&self.store, &k, &person, now()) {
+                p.log("my card: the household copy changed");
+            }
+        }
         // contacts shared with you (the household's in "Family", groups shared with you), kept as private contacts
         if let Some(st) = &k.store {
             let book = talk_logic::shared::Book {
@@ -3569,6 +3636,7 @@ plenty_shell::app_hooks! {
     background: background_hook,
     door: plenty_shell::family::core_door,
     notification: notification_hook,
+    widget: widget_hook,
     reminder: reminder_hook,
     telecom: telecom_hook,
     sync: sync_app,

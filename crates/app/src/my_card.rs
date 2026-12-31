@@ -45,13 +45,56 @@ pub(crate) fn tapped(win: &TalkWindow, _phone: &dyn AppPhone, u: &mut Ui) {
         &w("talk_my_card"),
         vec![
             MenuChoice::new(
-                &fill("talk_share_person", &[&c.display(false)]),
+                &fill("talk_share_person", &[c.display(false).as_str()]),
                 "my_card_share",
                 false,
             ),
             MenuChoice::new(&w("talk_share_qr"), "my_card_qr", false),
             MenuChoice::new(&w("talk_edit"), "my_card_edit", false),
-        ],
+        ]
+        .into_iter()
+        .chain(links_on(u).then(|| MenuChoice::new(&w("talk_card_link"), "my_card_link", false)))
+        .collect(),
+    );
+}
+
+/// Card links can be made (K16): the server makes them, and keeps My cards with the household copy on.
+fn links_on(u: &Ui) -> bool {
+    use talk_logic::my_card as m;
+    m::server_said(&u.k, m::SERVER_LINKS)
+        && m::server_said(&u.k, m::SERVER_CARDS)
+        && u.k.on(m::HOUSEHOLD)
+        && !talk_logic::sync::person(&u.k).is_empty()
+}
+
+/// Asks first, then makes a card link at `path` and hands it to Android's share sheet (K16): a one-off copy, read
+/// only, that stops working in 7 days.
+pub(crate) fn share_link(win: &TalkWindow, name: &str, path: String) {
+    let title = fill("talk_card_link_title", &[name]);
+    let share_title = fill("talk_share_person", &[name]);
+    crate::open_confirm(
+        win,
+        &title,
+        &w("talk_card_link_body"),
+        &w("talk_card_link_make"),
+        &w("cancel"),
+        false,
+        move |yes| {
+            if !yes {
+                return;
+            }
+            crate::more::with_app(move |_w, p, _u| {
+                p.card_link(
+                    path,
+                    Box::new(move |got| {
+                        crate::people::later(move |w, p, _u| match got {
+                            Ok(link) => p.share_words(&share_title, &link),
+                            Err(why) => say(w, &why),
+                        });
+                    }),
+                );
+            });
+        },
     );
 }
 
@@ -59,6 +102,24 @@ pub(crate) fn tapped(win: &TalkWindow, _phone: &dyn AppPhone, u: &mut Ui) {
 pub(crate) fn act(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, verb: &str) -> bool {
     match verb {
         "my_card_edit" => crate::more::open_my_card_edit(win, u),
+        "my_card_link" => {
+            let person = talk_logic::sync::person(&u.k);
+            let name = card(u).map(|c| c.display(false)).unwrap_or_default();
+            let path = talk_logic::my_card::link_path(
+                talk_logic::my_card::SHARED,
+                &talk_logic::my_card::shared_id(&person),
+            );
+            share_link(win, &name, path);
+        }
+        // a contact's card link (K16): their record on the server, by the id this phone sends it under
+        "card_link" => {
+            if let Some(pc) = u.person.and_then(|i| u.contacts.get(i)) {
+                let id = talk_logic::sync::Ids::load(&u.k)
+                    .shared(talk::records::CONTACTS, &pc.contact.id);
+                let name = pc.contact.display(false);
+                share_link(win, &name, talk_logic::my_card::link_path("contacts", &id));
+            }
+        }
         "my_card_share" => {
             if let Some(c) = card(u) {
                 let card = talk::vcard::write(std::slice::from_ref(&c), false);

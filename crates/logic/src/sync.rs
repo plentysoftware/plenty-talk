@@ -54,6 +54,14 @@ pub fn server_has(hello: Option<&Value>, collection: &str) -> bool {
         })
 }
 
+/// Whether the server's hello lists `feature` (Plenty Connect 0.36.3's `my-card` and `card-links`).
+pub fn server_feature(hello: Option<&Value>, feature: &str) -> bool {
+    hello
+        .and_then(|h| h.get("features"))
+        .and_then(Value::as_array)
+        .is_some_and(|a| a.iter().any(|x| x.as_str() == Some(feature)))
+}
+
 /// What the person turned off under Settings › Plenty Connect › What this app sends (Standard §8.3: one switch per
 /// kind, honoured by Plenty Connect, Sync with another device and the folder alike). Its own file, so a round in the
 /// background never writes over a switch just turned.

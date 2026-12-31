@@ -54,6 +54,7 @@ pub mod ring;
 pub mod rows;
 pub mod scheduled;
 pub mod select;
+pub mod send_settings;
 pub mod sent;
 pub mod shared;
 pub mod speech;
@@ -63,6 +64,7 @@ pub mod sync;
 pub mod takeover;
 pub mod texting;
 pub mod voice;
+pub mod widget;
 pub mod wordings;
 pub mod words;
 

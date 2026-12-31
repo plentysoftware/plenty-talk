@@ -10,10 +10,10 @@ import { PlentyJoin, HelpScreen, HelpItem, FeedbackScreen, PlentyAskHost, Plenty
 import { BarKind, TopAction, SelectBar, MenuItem, GroupedItem, MenuPlace, PlentyMenuHost, PlentyBackdrop, PlentyChooseHost, PlentyChooseKind, PlentyChooseRow } from "@plenty/plenty.slint";
 import { Person, PinnedPeople, PinnedPerson, PeopleRow, RoundCallButton, CallGrid, CallKey, CallCard, CallScreen, CallBar, DialPad, DialMatch, HeaderCard, HeaderShortcut } from "@plenty/people.slint";
 import { MediaGrid, MediaItem, VoiceMessage, PersonGlow, SwipeRow, ReactionStrip, EmojiItem, EmojiGroup, EmojiSheet, PinchTextSize, SuggestionChip, SuggestionChips } from "@plenty/plenty.slint";
-import { StatNumbers, StatNumber, WeekBars } from "@plenty/plenty.slint";
+import { StatNumbers, StatNumber, WeekBars, SendSettingsPage, TakeSettingsPage, TickRowData } from "@plenty/plenty.slint";
 import { ListView, ScrollView } from "std-widgets.slint";
 export { WhatsNewRow, ClashLine, ClashSide }
-export { EmojiItem, EmojiGroup, SuggestionChip, MediaItem, StatNumber }
+export { EmojiItem, EmojiGroup, SuggestionChip, MediaItem, StatNumber, TickRowData }
 export { TopAction, BarKind, MenuItem, GroupedItem, MenuPlace, PlentyMenuHost, PlentyBackdrop, PlentyChooseHost, PlentyChooseKind, PlentyChooseRow, BinItem, PlentyTheme, PlentyJoin, PlentyAskHost, PlentyQrHost, PlentyLockHost, HelpItem, SettingsSectionData, SettingsRowData, Point, Tab, NeedRow, PinnedPerson, CallKey, HeaderShortcut, DialMatch, HistoryDay, HistoryItem }
 
 // A line in Calls: who, how many, the direction and time, the call note, the scam label.
@@ -610,6 +610,23 @@ export component TalkWindow inherits PlentyWindow {
     in property <[string]> stats-labels;
     in property <string> stats-week-spoken;
     in property <string> w-stats-by-week;
+    // Send my settings and Settings sent to you (C14, 0.25.6)
+    in property <[string]> send-to-titles;
+    in property <[string]> send-to-lines;
+    in property <[bool]> send-to-off;
+    in-out property <int> send-chosen-to;
+    in property <[TickRowData]> send-groups;
+    in property <string> send-button;
+    in property <string> w-send-line;
+    callback send-group-toggled(int);
+    callback send-send();
+    in property <string> take-line;
+    in property <[TickRowData]> take-groups;
+    in property <string> take-button;
+    in property <string> w-take-decline;
+    callback take-group-toggled(int);
+    callback take-use();
+    callback take-decline();
     callback list-media-tapped(int);
     callback list-act(int, int);
     callback list-header-pressed();
@@ -722,6 +739,8 @@ export component TalkWindow inherits PlentyWindow {
         else if (root.screen == 8) { root.settings-back(); }
         else if (root.screen == 12) { root.join-back(); }
         else if (root.screen == 13) { root.screen = 8; }
+        else if (root.screen == 15) { root.screen = 8; }
+        else if (root.screen == 16) { root.take-decline(); }
         else if (root.screen == 14) { root.screen = root.feedback-from; }
         else { root.sub-back(); }
     }
@@ -1430,6 +1449,30 @@ export component TalkWindow inherits PlentyWindow {
         }
     }
 
+    if root.screen == 15: SendSettingsPage {
+        line: root.w-send-line;
+        to-titles: root.send-to-titles;
+        to-lines: root.send-to-lines;
+        to-off: root.send-to-off;
+        chosen-to <=> root.send-chosen-to;
+        groups: root.send-groups;
+        save-label: root.send-button;
+        message <=> root.message;
+        go-back => { root.screen = 8; }
+        group-toggled(i) => { root.send-group-toggled(i); }
+        send => { root.send-send(); }
+    }
+    if root.screen == 16: TakeSettingsPage {
+        line: root.take-line;
+        groups: root.take-groups;
+        save-label: root.take-button;
+        decline-label: root.w-take-decline;
+        message <=> root.message;
+        go-back => { root.take-decline(); }
+        group-toggled(i) => { root.take-group-toggled(i); }
+        use-them => { root.take-use(); }
+        decline => { root.take-decline(); }
+    }
     if root.screen == 10: RecycleBin {
         title: root.bin-title;
         explain: root.bin-explain;

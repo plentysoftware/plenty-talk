@@ -162,6 +162,23 @@ pub fn app(f: Flavour) -> App {
     rows.push(page_row("talk_contact_list_page", "person", ids::CONTACTS));
     rows.push(page_row("talk_blocking", "block", ids::BLOCKING));
     rows.push(page_row("talk_accounts", "people", ids::ACCOUNTS));
+    // Send my settings (C14, 0.25.6): this app's settings to a file, and taken from one
+    rows.push(Row::Action {
+        title: w("talk_send_settings"),
+        info: None,
+        id: "send_settings",
+        value: None,
+        danger: false,
+        icon: None,
+    });
+    rows.push(Row::Action {
+        title: w("talk_take_settings"),
+        info: None,
+        id: "take_settings",
+        value: None,
+        danger: false,
+        icon: None,
+    });
     App {
         name: f.short_name().into(),
         description: w(match f {
@@ -474,6 +491,30 @@ pub fn page(f: Flavour, k: &Kept, id: &str) -> Option<Page> {
                         toggle(k, "talk_show_numbers", "show_phone_numbers"),
                     ],
                 ),
+                // Sharing my card (X7, 0.25.6): only once the server keeps My cards; household on, name always,
+                // every other field off until switched on
+                section(Some("talk_my_card_sharing"), {
+                    let mut rows = Vec::new();
+                    if k.on(crate::my_card::SHOWN)
+                        && crate::my_card::server_said(k, crate::my_card::SERVER_CARDS)
+                    {
+                        rows.push(toggle_info(
+                            k,
+                            "talk_my_card_household",
+                            crate::my_card::HOUSEHOLD,
+                            "talk_my_card_household_info",
+                        ));
+                        if k.on(crate::my_card::HOUSEHOLD) {
+                            for (_, key, title) in crate::my_card::FIELDS {
+                                rows.push(toggle(k, title, key));
+                            }
+                            rows.push(Row::Note {
+                                text: w("talk_my_card_sharing_note"),
+                            });
+                        }
+                    }
+                    rows
+                }),
                 // 0.20.4's People: Emergency contacts, Birthdays in Plenty Calendar, Find duplicates
                 section(
                     Some("talk_people"),
@@ -552,7 +593,14 @@ pub fn page(f: Flavour, k: &Kept, id: &str) -> Option<Page> {
         id: id.into(),
         title: w(title),
         description: w(line),
-        sections,
+        // Sharing my card is left out until the server keeps My cards (it has nothing to show before)
+        sections: {
+            let sharing = w("talk_my_card_sharing");
+            sections
+                .into_iter()
+                .filter(|s| !(s.rows.is_empty() && s.label.as_deref() == Some(sharing.as_str())))
+                .collect()
+        },
     })
 }
 

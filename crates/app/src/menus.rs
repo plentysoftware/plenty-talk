@@ -665,6 +665,12 @@ pub(crate) fn person(win: &TalkWindow, u: &Ui) {
     // a household person (TALK-03): Ring their phone, once they've let you, and Ask if they're OK
     let whole = c.contact.display(false);
     rows.extend(crate::household::menu_rows(u, &whole, &c.contact.given));
+    // a card link for someone without Plenty (K16, 0.25.6): once the server makes them, for a contact it keeps
+    if !c.raw.is_empty()
+        && talk_logic::my_card::server_said(&u.k, talk_logic::my_card::SERVER_LINKS)
+    {
+        rows.push(MenuChoice::new(&w("talk_card_link"), "card_link", false));
+    }
     // its earlier versions (0.25.4)
     rows.push(MenuChoice::new(
         &w("plenty_core_history_title"),

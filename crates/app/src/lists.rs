@@ -722,7 +722,7 @@ pub(crate) fn act(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, what: &str
             crate::save(phone, u);
             back(win, phone, u);
             win.set_undo_label(SharedString::new());
-            win.set_message(w("talk_stats_off_done").into());
+            win.set_message(tw("talk_stats_off_done").into());
             return;
         }
         "open_link" => crate::media::link_tapped(win, phone, u, arg),

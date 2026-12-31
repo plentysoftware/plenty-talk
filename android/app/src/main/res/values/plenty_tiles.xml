@@ -3,4 +3,5 @@
 <resources>
     <string name="tile_dial">Dial</string>
     <string name="tile_new_text">New text</string>
+    <string name="widget_favourites">Favourites</string>
 </resources>

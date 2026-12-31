@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- a favourite's round initial on the widget (0.25.6): its colour is tinted from Rust -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
+    <solid android:color="#FF17A35B" />
+</shape>
