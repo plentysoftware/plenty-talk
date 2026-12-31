@@ -1,110 +1,134 @@
 # restore: cancelled
 
-- commit: 9784bbae74b20865a6cf9261d848662de51c4937
+- commit: 0faf35a46960f37f419b3c44d72d809cad7830ca
 - ref: main
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/52903233690
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/53010910985
 - pictures: in the run's downloads (14 days)
-- time: 2026-12-31T04:44:08Z
+- time: 2026-12-31T17:46:51Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
-    Building x86_64 (x86_64-linux-android)
-    Updating crates.io index
-     Locking 731 packages to highest compatible versions
-      Adding generic-array v0.14.7 (available: v0.14.9)
-      Adding icu_collections v2.3.0 (available: v2.4.0)
-      Adding icu_decimal v2.3.0 (available: v2.4.0)
-      Adding icu_decimal_data v2.3.0 (available: v2.4.0)
-      Adding icu_locale_fallback v2.3.0 (available: v2.4.0)
-      Adding icu_locale_fallback_data v2.3.0 (available: v2.4.0)
-      Adding icu_normalizer v2.3.0 (available: v2.4.0)
-      Adding icu_normalizer_data v2.3.0 (available: v2.4.0)
-      Adding icu_plurals v2.3.0 (available: v2.4.0)
-      Adding icu_plurals_data v2.3.0 (available: v2.4.0)
-      Adding icu_properties v2.3.0 (available: v2.4.0)
-      Adding icu_properties_data v2.3.0 (available: v2.4.0)
-      Adding icu_segmenter v2.3.0 (available: v2.4.0)
-      Adding icu_segmenter_data v2.3.0 (available: v2.4.0)
- Downloading crates ...
-  Downloaded adler32furious v0.1.2
-  Downloaded async-trait v0.1.95
-  Downloaded bitflags v2.13.4
-  Downloaded curve25519-dalek v5.1.1
-  Downloaded field-offset v0.3.8
-  Downloaded flate2 v1.2.0
-  Downloaded num_enum v0.7.7
-  Downloaded num_enum_derive v0.7.7
-  Downloaded prettyplease v0.3.2
-  Downloaded proc-macro2 v1.0.113
-  Downloaded pxfm v0.2.5
+  Downloaded rten-gemm v0.28.0
+  Downloaded rten-imageproc v0.28.0
+  Downloaded rusqlite v0.43.0
+  Downloaded rten-shape-inference v0.28.0
+  Downloaded rten-simd v0.28.0
   Downloaded serde_json v1.0.158
   Downloaded sirocco v0.4.3
+  Downloaded rten-sequence v0.28.0
+  Downloaded rten v0.28.0
+  Downloaded smallvec v1.16.8
   Downloaded syn v3.0.14
-  Downloaded thiserror v2.0.28
+  Downloaded sqlcipher-src v420.0.0+sqlcipher-4.20.0-sqlite-3.54.1-libtomcrypt-1.18.2
   Downloaded thiserror-impl v2.0.28
+  Downloaded thiserror v2.0.28
+  Downloaded typeid v1.0.3
   Downloaded ureq v3.6.1
   Downloaded ureq-proto v0.7.3
   Downloaded uuid v1.30.1
-  Downloaded zbus v5.19.2
   Downloaded zbus_macros v5.19.2
-  Downloaded zvariant_utils v4.2.1
+  Downloaded zbus v5.19.2
   Downloaded zvariant v5.15.2
+  Downloaded zvariant_utils v4.2.1
    Compiling proc-macro2 v1.0.113
+   Compiling smallvec v1.16.8
    Compiling thiserror v2.0.28
    Compiling bitflags v2.13.4
    Compiling flate2 v1.2.0
    Compiling serde_json v1.0.158
-   Compiling png v0.18.1
    Compiling quote v1.0.47
-   Compiling plenty-model v0.35.1 (/home/runner/work/plenty-talk/plenty-talk/plenty-core/crates/plenty-model)
    Compiling syn v3.0.14
    Compiling syn v2.0.119
-   Compiling zeroize_derive v1.5.0
+   Compiling png v0.18.1
+   Compiling crossbeam-utils v0.8.23
+   Compiling plenty-model v0.35.2 (/home/runner/work/plenty-talk/plenty-talk/plenty-core/crates/plenty-model)
+   Compiling kurbo v0.13.2
    Compiling synstructure v0.14.0
-   Compiling zeroize v1.9.2
+   Compiling zeroize_derive v1.5.0
    Compiling zerofrom-derive v0.1.8
    Compiling yoke-derive v0.8.4
-   Compiling displaydoc v0.2.7
+   Compiling zeroize v1.9.2
    Compiling zerovec-derive v0.11.7
+   Compiling displaydoc v0.2.7
    Compiling bytemuck_derive v1.12.1
    Compiling hybrid-array v0.4.16
    Compiling zerofrom v0.1.8
+   Compiling thiserror-impl v2.0.28
    Compiling crypto-common v0.2.2
    Compiling yoke v0.8.4
    Compiling block-buffer v0.12.3
-   Compiling thiserror-impl v2.0.28
    Compiling zerovec v0.11.9
    Compiling serde_derive v1.0.230
+   Compiling tinystr v0.8.5
    Compiling digest v0.11.3
    Compiling bytemuck v1.25.2
-   Compiling tinystr v0.8.5
    Compiling hmac v0.13.0
    Compiling crypto-bigint v0.7.12
    Compiling der v0.8.3
-   Compiling spki v0.8.1
-   Compiling serde v1.0.230
    Compiling font-types v0.12.7
+   Compiling spki v0.8.1
    Compiling pkcs8 v0.11.0
    Compiling sec1 v0.8.1
    Compiling hkdf v0.13.0
-   Compiling icu_locale_core v2.4.0
    Compiling sha2 v0.11.3
+   Compiling icu_locale_core v2.4.0
    Compiling potential_utf v0.1.6
    Compiling zerotrie v0.2.5
    Compiling block-padding v0.4.2
    Compiling thiserror-impl v1.0.69
-   Compiling icu_provider v2.4.0
    Compiling inout v0.2.6
+   Compiling icu_provider v2.4.0
    Compiling elliptic-curve v0.14.3
    Compiling primefield v0.14.0
    Compiling derive_more-impl v2.1.1
+   Compiling serde v1.0.230
    Compiling wnaf v0.14.1
    Compiling primeorder v0.14.0
+   Compiling unic-langid-impl v0.9.6
    Compiling cipher v0.5.3
    Compiling read-fonts v0.46.0
-   Compiling unic-langid-impl v0.9.6
    Compiling unic-langid v0.9.6
+   Compiling rfc6979 v0.6.0
+   Compiling signature v3.0.0
+   Compiling num_enum_derive v0.7.7
+   Compiling ecdsa v0.17.1
+   Compiling tiny-skia-path v0.12.0
+   Compiling jni-sys-macros v0.4.1
+   Compiling crossbeam-epoch v0.9.21
+   Compiling svgtypes v0.16.2
+   Compiling symphonia-core v0.6.1
+   Compiling thiserror v1.0.69
+   Compiling jni-sys v0.4.1
+   Compiling p256 v0.14.0
+   Compiling strum_macros v0.28.0
+   Compiling crossbeam-deque v0.8.8
+   Compiling prettyplease v0.3.2
+   Compiling pulldown-cmark v0.13.6
+   Compiling icu_locale_fallback v2.3.0
+   Compiling icu_collections v2.3.0
+   Compiling tiny-skia v0.12.0
+   Compiling harfrust v0.15.0
+   Compiling skrifa v0.49.0
+   Compiling rgb v0.8.53
+   Compiling usvg v0.50.0
+   Compiling keccak v0.2.4
+   Compiling fixed_decimal v0.7.3
+   Compiling sponge-cursor v0.1.0
+   Compiling rayon-core v1.13.0
+   Compiling fontique v0.13.0
+   Compiling resvg v0.50.0
+   Compiling rustix v1.1.7
+   Compiling icu_decimal v2.3.0
+   Compiling jni-sys v0.3.1
+   Compiling derive_more v2.1.1
+   Compiling pin-project-internal v1.2.0
+   Compiling curve25519-dalek v5.1.1
+   Compiling typeid v1.0.3
+   Compiling rten-base v0.28.0
+   Compiling pxfm v0.2.5
+   Compiling either v1.19.0
+   Compiling i-slint-common v1.20.0 (/home/runner/work/plenty-talk/slint/internal/common)
 ```
