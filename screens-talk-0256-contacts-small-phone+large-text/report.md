@@ -77,24 +77,30 @@ None.
   - Simple mode. Off by default. Bigger and calmer; nothing important goes: switched, then back
 - `036.png` small-phone+large-text: Settings › Accessibility › Simple mode (switched)
   - Simple mode: switched, then back
+- `037.png` small-phone+large-text: Settings › Accessibility › While Simple mode is on, these are reached from Settings instead of the main screens. Nothing is taken away. (over the page)
+  - While Simple mode is on, these are reached from Settings instead of the main screens. Nothing is taken away.: changed the page
+- `038.png` small-phone+large-text: Settings › Accessibility › Lock Simple mode. Needs your PIN to turn off (switched)
+  - Lock Simple mode. Needs your PIN to turn off: switched, then back
   - Phone's accessibility settings: opened another app or Android's own screen
-- `037.png` small-phone+large-text: Settings › Format
+- `039.png` small-phone+large-text: Settings › Accessibility › Lock Simple mode (switched)
+  - Lock Simple mode: switched, then back
+- `040.png` small-phone+large-text: Settings › Format
   - Format: opened Format
-- `038.png` small-phone+large-text: Settings › Format › Date format, Use device default (31/12/2026) (a list of 9)
-  - Date format, Use device default (31/12/2026): opened a list of 9 choices
-- `039.png` small-phone+large-text: Settings › Format › Time format, Use device default (12-hour) (over the page)
+- `041.png` small-phone+large-text: Settings › Format › Date format, Use device default (31/12/2026) (over the page)
+  - Date format, Use device default (31/12/2026): opened a dialog
+- `042.png` small-phone+large-text: Settings › Format › Time format, Use device default (12-hour) (over the page)
   - Time format, Use device default (12-hour): opened a dialog
-- `040.png` small-phone+large-text: Settings › Privacy and security
+- `043.png` small-phone+large-text: Settings › Privacy and security
   - Privacy and security: opened Privacy and security
-- `041.png` small-phone+large-text: Settings › Privacy and security › App lock, Off (a list of 16)
+- `044.png` small-phone+large-text: Settings › Privacy and security › App lock, Off (a list of 16)
   - App lock, Off: opened a list of 16 choices
-- `042.png` small-phone+large-text: Settings › Privacy and security › Hide from screenshots (switched)
+- `045.png` small-phone+large-text: Settings › Privacy and security › Hide from screenshots (switched)
   - Hide from screenshots: switched, then back
-- `043.png` small-phone+large-text: Settings › Privacy and security › Lock the data on this phone. Off: this phone isn't joined (switched)
+- `046.png` small-phone+large-text: Settings › Privacy and security › Lock the data on this phone. Off: this phone isn't joined (switched)
   - Lock the data on this phone. Off: this phone isn't joined: switched, then back
-- `044.png` small-phone+large-text: Settings › Privacy and security › Lock the data on this phone. On (over the page)
+- `047.png` small-phone+large-text: Settings › Privacy and security › Lock the data on this phone. On (over the page)
   - Lock the data on this phone. On: opened a dialog
-- `045.png` small-phone+large-text: Settings › Privacy and security › Lock the data on this phone (over the page)
+- `048.png` small-phone+large-text: Settings › Privacy and security › Lock the data on this phone (over the page)
   - Lock the data on this phone: opened a dialog
   - Back from Sync with another device: Sync with another device › Other ways to sync › Settings › Contacts, then out of the app
 - adb's own failures, tried again: 0
@@ -379,8 +385,8 @@ Every page walked (30): rows seen, walked, left on purpose:
 - small-phone+large-text: Settings › Blocking and scams: 6 seen, 5 walked, 1 left
 - small-phone+large-text: Settings › Blocking and scams › Blocked numbers: 1 seen, 0 walked, 1 left
 - small-phone+large-text: Settings › Blocking and scams › Block by prefix and country: 3 seen, 2 walked, 1 left
-- small-phone+large-text: Settings › Accessibility: 18 seen, 17 walked, 1 left
-- small-phone+large-text: Settings › Format: 12 seen, 2 walked, 10 left
+- small-phone+large-text: Settings › Accessibility: 21 seen, 20 walked, 1 left
+- small-phone+large-text: Settings › Format: 3 seen, 2 walked, 1 left
 - small-phone+large-text: Settings › Privacy and security: 22 seen, 5 walked, 17 left
 - small-phone+large-text: Settings › Permissions: 4 seen, 3 walked, 1 left
 - small-phone+large-text: Settings › Language and region: 12 seen, 2 walked, 10 left
