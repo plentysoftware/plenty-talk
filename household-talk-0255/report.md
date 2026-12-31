@@ -2,11 +2,7 @@
 
 ## Problems
 
-- shard 8 of 12 didn't finish (no exit.txt: its job was stopped or its emulator never started)
-- Settings › Backups: walked by no shard (the shards saw different Settings rows)
-- Settings › Voicemail: walked by no shard (the shards saw different Settings rows)
-- Settings › Blocking and scams: walked by no shard (the shards saw different Settings rows)
-- Settings › Help: walked by no shard (the shards saw different Settings rows)
+None.
 
 # Shard 1 of 12
 ## normal
@@ -435,6 +431,75 @@
   - Back from Speed dial: Speed dial › Calls and dialpad › Settings › Calls, then out of the app
 - adb's own failures, tried again: 0
 
+# Shard 8 of 12
+## normal
+
+- `001.png` normal: joining
+- `002.png` normal: first open 1
+- `003.png` normal: first open 2
+- `004.png` normal: first open 3
+- `005.png` normal: main screen
+- `006.png` normal: the Messages tab
+  - Messages tab: pictured
+- `007.png` normal: the Contacts tab
+  - Contacts tab: pictured
+- `008.png` normal: Settings
+  - (shard 8 of 12: walks Backups, Voicemail, Blocking and scams, Help of Settings' 23 rows)
+- `009.png` normal: Settings › Backups
+  - Backups: opened Backups
+  - Backup folder, Not chosen: opened another app or Android's own screen
+- `010.png` normal: Settings › Backups › How often, Off (over the page)
+  - How often, Off: opened a dialog
+- `011.png` normal: Settings › Backups › Keep, The newest 7 (a list of 9)
+  - Keep, The newest 7: opened a list of 9 choices
+- `012.png` normal: Settings › Backups › Password for backups (over the page)
+  - Password for backups: opened a dialog
+  - Back up now, Never: opened another app or Android's own screen
+- `013.png` normal: Settings › Voicemail
+  - Voicemail: opened Voicemail
+- `014.png` normal: Settings › Voicemail › Voicemail messages
+  - Voicemail messages: opened Voicemail messages
+- `015.png` normal: Settings › Blocking and scams
+  - Blocking and scams: opened Blocking and scams
+- `016.png` normal: Settings › Blocking and scams › Blocked numbers
+  - Blocked numbers: opened Blocked numbers
+  - Import blocked numbers: opened another app or Android's own screen
+- `017.png` normal: Settings › Blocking and scams › Blocked words
+  - Blocked words: opened Blocked words
+- `018.png` normal: Settings › Blocking and scams › Blocked words › Block (over the page)
+  - Block: changed the page
+- `019.png` normal: Settings › Blocking and scams › Block numbers not in contacts (switched)
+  - Block numbers not in contacts: switched, then back
+- `020.png` normal: Settings › Blocking and scams › Block hidden numbers (switched)
+  - Block hidden numbers: switched, then back
+- `021.png` normal: Settings › Blocking and scams › Silence unknown callers (switched)
+  - Silence unknown callers: switched, then back
+- `022.png` normal: Settings › Blocking and scams › Check calls and texts for scams (switched)
+  - Check calls and texts for scams: switched, then back
+- `023.png` normal: Settings › Blocking and scams › Send scam numbers to voicemail (switched)
+  - Send scam numbers to voicemail: switched, then back
+- `024.png` normal: Settings › Help
+  - Help: opened Help
+- `025.png` normal: Settings › Help › How do I make Talk my phone and texting app? (over the page)
+  - How do I make Talk my phone and texting app?: changed the page
+- `026.png` normal: Settings › Help › Where are my calls, texts and contacts? (over the page)
+  - Where are my calls, texts and contacts?: changed the page
+- `027.png` normal: Settings › Help › How does the scam check work? (over the page)
+  - How does the scam check work?: changed the page
+- `028.png` normal: Settings › Help › Why can't I play my voicemail here? (over the page)
+  - Why can't I play my voicemail here?: changed the page
+- `029.png` normal: Settings › Help › How do I get updates? (over the page)
+  - How do I get updates?: changed the page
+- `030.png` normal: Settings › Help › Is it really free? What's the catch? (over the page)
+  - Is it really free? What's the catch?: changed the page
+- `031.png` normal: Settings › Help › Do I need a server or an account? (over the page)
+  - Do I need a server or an account?: changed the page
+- `032.png` normal: Settings › Help › How do I keep my things safe? (over the page)
+  - How do I keep my things safe?: changed the page
+  - More help on the web: opened another app or Android's own screen
+  - Back from Voicemail messages: Voicemail messages › Voicemail › Settings › Calls, then out of the app
+- adb's own failures, tried again: 0
+
 # Shard 9 of 12
 ## normal
 
@@ -517,14 +582,14 @@
 - Plenty Connect: shard 2
 - Other ways to sync: shard 4
 - Your data: shard 2
-- Backups: shard none
+- Backups: shard 8
 - Recycle bin: shard 11
 - Tabs: shard 6
 - Calls and dialpad: shard 7
-- Voicemail: shard none
+- Voicemail: shard 8
 - Texts: shard 6
 - Contact list: shard 7
-- Blocking and scams: shard none
+- Blocking and scams: shard 8
 - Accounts: shard 4
 - Ring a phone and I'm OK: shard 5
 - Notifications: shard 1
@@ -534,13 +599,13 @@
 - Language and region: shard 6
 - Format: shard 3
 - Privacy and security: shard 5
-- Help: shard none
+- Help: shard 8
 - About: shard 7
 - Plenty Software: shard 11
 
-Every page walked (33): rows seen, walked, left on purpose:
+Every page walked (40): rows seen, walked, left on purpose:
 
-- normal: Settings: 21 seen, 19 walked, 2 left
+- normal: Settings: 25 seen, 23 walked, 2 left
 - normal: Settings › Notifications: 4 seen, 3 walked, 1 left
 - normal: Settings › Notifications › Sounds for people and groups: 1 seen, 0 walked, 1 left
 - normal: Settings › Notifications › Muted conversations: 1 seen, 0 walked, 1 left
@@ -572,6 +637,13 @@ Every page walked (33): rows seen, walked, left on purpose:
 - normal: Settings › Contact list › People to check in on: 1 seen, 0 walked, 1 left
 - normal: Settings › Contact list › Find duplicates: 1 seen, 0 walked, 1 left
 - normal: Settings › About: 7 seen, 4 walked, 3 left
+- normal: Settings › Backups: 15 seen, 5 walked, 10 left
+- normal: Settings › Voicemail: 3 seen, 1 walked, 2 left
+- normal: Settings › Voicemail › Voicemail messages: 1 seen, 0 walked, 1 left
+- normal: Settings › Blocking and scams: 9 seen, 8 walked, 1 left
+- normal: Settings › Blocking and scams › Blocked numbers: 1 seen, 0 walked, 1 left
+- normal: Settings › Blocking and scams › Blocked words: 2 seen, 1 walked, 1 left
+- normal: Settings › Help: 11 seen, 9 walked, 2 left
 - normal: Settings › Recycle bin: 4 seen, 2 walked, 2 left
 
 # After a reinstall, joined again
@@ -579,11 +651,7 @@ Every page walked (33): rows seen, walked, left on purpose:
 
 ## Problems
 
-- shard 8 of 12 didn't finish (no exit.txt: its job was stopped or its emulator never started)
-- Settings › Backups: walked by no shard (the shards saw different Settings rows)
-- Settings › Voicemail: walked by no shard (the shards saw different Settings rows)
-- Settings › Blocking and scams: walked by no shard (the shards saw different Settings rows)
-- Settings › Help: walked by no shard (the shards saw different Settings rows)
+None.
 
 # Shard 1 of 12
 ## normal
@@ -1010,6 +1078,75 @@ Every page walked (33): rows seen, walked, left on purpose:
   - Back from Speed dial: Speed dial › Calls and dialpad › Settings › Calls, then out of the app
 - adb's own failures, tried again: 0
 
+# Shard 8 of 12
+## normal
+
+- `001.png` normal: joining
+- `002.png` normal: first open 1
+- `003.png` normal: first open 2
+- `004.png` normal: first open 3
+- `005.png` normal: main screen
+- `006.png` normal: the Messages tab
+  - Messages tab: pictured
+- `007.png` normal: the Contacts tab
+  - Contacts tab: pictured
+- `008.png` normal: Settings
+  - (shard 8 of 12: walks Backups, Voicemail, Blocking and scams, Help of Settings' 23 rows)
+- `009.png` normal: Settings › Backups
+  - Backups: opened Backups
+  - Backup folder, Not chosen: opened another app or Android's own screen
+- `010.png` normal: Settings › Backups › How often, Off (over the page)
+  - How often, Off: opened a dialog
+- `011.png` normal: Settings › Backups › Keep, The newest 7 (a list of 9)
+  - Keep, The newest 7: opened a list of 9 choices
+- `012.png` normal: Settings › Backups › Password for backups (over the page)
+  - Password for backups: opened a dialog
+  - Back up now, Never: opened another app or Android's own screen
+- `013.png` normal: Settings › Voicemail
+  - Voicemail: opened Voicemail
+- `014.png` normal: Settings › Voicemail › Voicemail messages
+  - Voicemail messages: opened Voicemail messages
+- `015.png` normal: Settings › Blocking and scams
+  - Blocking and scams: opened Blocking and scams
+- `016.png` normal: Settings › Blocking and scams › Blocked numbers
+  - Blocked numbers: opened Blocked numbers
+  - Import blocked numbers: opened another app or Android's own screen
+- `017.png` normal: Settings › Blocking and scams › Blocked words
+  - Blocked words: opened Blocked words
+- `018.png` normal: Settings › Blocking and scams › Blocked words › Block (over the page)
+  - Block: changed the page
+- `019.png` normal: Settings › Blocking and scams › Block numbers not in contacts (switched)
+  - Block numbers not in contacts: switched, then back
+- `020.png` normal: Settings › Blocking and scams › Block hidden numbers (switched)
+  - Block hidden numbers: switched, then back
+- `021.png` normal: Settings › Blocking and scams › Silence unknown callers (switched)
+  - Silence unknown callers: switched, then back
+- `022.png` normal: Settings › Blocking and scams › Check calls and texts for scams (switched)
+  - Check calls and texts for scams: switched, then back
+- `023.png` normal: Settings › Blocking and scams › Send scam numbers to voicemail (switched)
+  - Send scam numbers to voicemail: switched, then back
+- `024.png` normal: Settings › Help
+  - Help: opened Help
+- `025.png` normal: Settings › Help › How do I make Talk my phone and texting app? (over the page)
+  - How do I make Talk my phone and texting app?: changed the page
+- `026.png` normal: Settings › Help › Where are my calls, texts and contacts? (over the page)
+  - Where are my calls, texts and contacts?: changed the page
+- `027.png` normal: Settings › Help › How does the scam check work? (over the page)
+  - How does the scam check work?: changed the page
+- `028.png` normal: Settings › Help › Why can't I play my voicemail here? (over the page)
+  - Why can't I play my voicemail here?: changed the page
+- `029.png` normal: Settings › Help › How do I get updates? (over the page)
+  - How do I get updates?: changed the page
+- `030.png` normal: Settings › Help › Is it really free? What's the catch? (over the page)
+  - Is it really free? What's the catch?: changed the page
+- `031.png` normal: Settings › Help › Do I need a server or an account? (over the page)
+  - Do I need a server or an account?: changed the page
+- `032.png` normal: Settings › Help › How do I keep my things safe? (over the page)
+  - How do I keep my things safe?: changed the page
+  - More help on the web: opened another app or Android's own screen
+  - Back from Voicemail messages: Voicemail messages › Voicemail › Settings › Calls, then out of the app
+- adb's own failures, tried again: 0
+
 # Shard 9 of 12
 ## normal
 
@@ -1092,14 +1229,14 @@ Every page walked (33): rows seen, walked, left on purpose:
 - Plenty Connect: shard 2
 - Other ways to sync: shard 4
 - Your data: shard 2
-- Backups: shard none
+- Backups: shard 8
 - Recycle bin: shard 11
 - Tabs: shard 6
 - Calls and dialpad: shard 7
-- Voicemail: shard none
+- Voicemail: shard 8
 - Texts: shard 6
 - Contact list: shard 7
-- Blocking and scams: shard none
+- Blocking and scams: shard 8
 - Accounts: shard 4
 - Ring a phone and I'm OK: shard 5
 - Notifications: shard 1
@@ -1109,13 +1246,13 @@ Every page walked (33): rows seen, walked, left on purpose:
 - Language and region: shard 6
 - Format: shard 3
 - Privacy and security: shard 5
-- Help: shard none
+- Help: shard 8
 - About: shard 7
 - Plenty Software: shard 11
 
-Every page walked (33): rows seen, walked, left on purpose:
+Every page walked (40): rows seen, walked, left on purpose:
 
-- normal: Settings: 21 seen, 19 walked, 2 left
+- normal: Settings: 25 seen, 23 walked, 2 left
 - normal: Settings › Notifications: 4 seen, 3 walked, 1 left
 - normal: Settings › Notifications › Sounds for people and groups: 1 seen, 0 walked, 1 left
 - normal: Settings › Notifications › Muted conversations: 1 seen, 0 walked, 1 left
@@ -1147,6 +1284,13 @@ Every page walked (33): rows seen, walked, left on purpose:
 - normal: Settings › Contact list › People to check in on: 1 seen, 0 walked, 1 left
 - normal: Settings › Contact list › Find duplicates: 1 seen, 0 walked, 1 left
 - normal: Settings › About: 7 seen, 4 walked, 3 left
+- normal: Settings › Backups: 15 seen, 5 walked, 10 left
+- normal: Settings › Voicemail: 3 seen, 1 walked, 2 left
+- normal: Settings › Voicemail › Voicemail messages: 1 seen, 0 walked, 1 left
+- normal: Settings › Blocking and scams: 9 seen, 8 walked, 1 left
+- normal: Settings › Blocking and scams › Blocked numbers: 1 seen, 0 walked, 1 left
+- normal: Settings › Blocking and scams › Blocked words: 2 seen, 1 walked, 1 left
+- normal: Settings › Help: 11 seen, 9 walked, 2 left
 - normal: Settings › Recycle bin: 4 seen, 2 walked, 2 left
 
 ## Server log (shard 1)
