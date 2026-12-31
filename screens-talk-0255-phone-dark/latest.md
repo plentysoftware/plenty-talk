@@ -1,67 +1,16 @@
-# screens-talk-0255-phone-dark: failure
+# screens-talk-0255-phone-dark: success
 
-- commit: 833139c58336331295ec5e37c50ba313fd51afa6
+- commit: 9784bbae74b20865a6cf9261d848662de51c4937
 - ref: talk-0255
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/52850364372
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/52859226838
 - pictures: in the run's downloads (14 days)
-- time: 2026-12-30T22:28:36Z
+- time: 2026-12-31T03:18:35Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
-/home/runner/work/plenty-talk/plenty-talk/android/app/src/main/AndroidManifest.xml:40:9-42 Warning:
-	android:extractNativeLibs should not be specified in this source AndroidManifest.xml file. See https://d.android.com/guide/topics/manifest/application-element#extractNativeLibs for more information.
-The AGP Upgrade Assistant can remove the attribute from the AndroidManifest.xml file and update the build file accordingly. See https://d.android.com/studio/build/agp-upgrade-assistant for more information.
-
-> Task :app:processPhoneDebugManifest
-> Task :app:processPhoneDebugManifestForPackage
-> Task :app:processPhoneDebugResources
-> Task :app:dexBuilderPhoneDebug
-> Task :app:mergeProjectDexPhoneDebug
-> Task :app:mergePhoneDebugJniLibFolders
-> Task :app:mergePhoneDebugNativeLibs
-
-> Task :app:stripPhoneDebugDebugSymbols
-Unable to strip the following libraries, packaging them as they are: libc++_shared.so, libplenty_talk.so. Run with --info option to learn more.
-
-> Task :app:validateSigningPhoneDebug
-> Task :app:writePhoneDebugAppMetadata
-> Task :app:writePhoneDebugSigningConfigVersions
-
-> Task :app:packagePhoneDebug
-There are no .so files available to package in the APK for armeabi-v7a.
-There are no .so files available to package in the APK for arm64-v8a.
-
-> Task :app:createPhoneDebugApkListingFileRedirect
-> Task :app:assemblePhoneDebug
-> Task :app:preTalkDebugBuild UP-TO-DATE
-> Task :app:mergeTalkDebugNativeDebugMetadata NO-SOURCE
-> Task :app:generateTalkDebugResValues
-> Task :app:generateTalkDebugResources
-> Task :app:packageTalkDebugResources
-> Task :app:processTalkDebugNavigationResources
-> Task :app:parseTalkDebugLocalResources
-> Task :app:generateTalkDebugRFile
-> Task :app:compileTalkDebugKotlin NO-SOURCE
-> Task :app:javaPreCompileTalkDebug
-> Task :app:compileTalkDebugJavaWithJavac
-> Task :app:generateTalkDebugAssets UP-TO-DATE
-> Task :app:mergeTalkDebugAssets
-> Task :app:compressTalkDebugAssets
-> Task :app:generateTalkDebugGlobalSynthetics
-> Task :app:checkTalkDebugDuplicateClasses
-> Task :app:desugarTalkDebugFileDependencies
-> Task :app:mergeExtDexTalkDebug
-> Task :app:mergeLibDexTalkDebug
-> Task :app:checkTalkDebugAarMetadata
-> Task :app:mapTalkDebugSourceSetPaths
-> Task :app:compileTalkDebugNavigationResources
-> Task :app:mergeTalkDebugResources
-> Task :app:createTalkDebugCompatibleScreenManifests
-> Task :app:extractDeepLinksTalkDebug
-
 > Task :app:processTalkDebugMainManifest
 /home/runner/work/plenty-talk/plenty-talk/android/app/src/talk/AndroidManifest.xml:30:5-75 Warning:
 	Element uses-permission#android.permission.READ_PHONE_STATE at AndroidManifest.xml:30:5-75 duplicated with element declared at AndroidManifest.xml:6:5-75
@@ -111,7 +60,7 @@ There are no .so files available to package in the APK for arm64-v8a.
 > Task :shell:syncDebugLibJars
 > Task :shell:bundleDebugAar
 > Task :shell:assembleDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798669007120.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798672452577.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/plenty-talk/plenty-talk/android/build/reports/problems/problems-report.html
 
@@ -121,7 +70,7 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 31s
+BUILD SUCCESSFUL in 45s
 172 actionable tasks: 172 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
 screenshots allowed (shared_prefs/Prefs.xml)
@@ -131,4 +80,55 @@ walk: dark: Settings › Other ways to sync › Sync with another device, Off �
 walk: dark: Settings › Other ways to sync › Sync through a folder, Off
 walk: dark: Settings › Other ways to sync › Sync through a folder, Off › Choose folder, None
 walk: dark: Settings › Other ways to sync › Sync through a folder, Off › Lock the sync files, With the backup password
+walk: dark: Settings › Calls and dialpad
+walk: dark: Settings › Calls and dialpad › Show "Needs you"
+walk: dark: Settings › Calls and dialpad › Group calls from the same person
+walk: dark: Settings › Calls and dialpad › Ask before calling
+walk: dark: Settings › Calls and dialpad › Turn the screen off at your ear
+walk: dark: Settings › Calls and dialpad › Tap to answer
+walk: dark: Settings › Calls and dialpad › Incoming calls full screen
+walk: dark: Settings › Calls and dialpad › Speed dial
+walk: dark: Settings › Calls and dialpad › Speed dial › Set
+walk: dark: Settings › Calls and dialpad › Speed dial › 2, Not set
+walk: dark: Settings › Calls and dialpad › Speed dial › 3, Not set
+walk: dark: Settings › Calls and dialpad › Speed dial › 4, Not set
+walk: dark: Settings › Calls and dialpad › Speed dial › 5, Not set
+walk: dark: Settings › Calls and dialpad › Speed dial › 6, Not set
+walk: dark: Settings › Calls and dialpad › Speed dial › 7, Not set
+walk: dark: Settings › Calls and dialpad › Speed dial › 8, Not set
+walk: dark: Settings › Calls and dialpad › Speed dial › 9, Not set
+walk: dark: Settings › Calls and dialpad › Open the dialpad when the app opens
+walk: dark: Settings › Calls and dialpad › Hide dialpad numbers
+walk: dark: Settings › Calls and dialpad › Vibrate on key press
+walk: dark: Settings › Calls and dialpad › Key tones
+walk: dark: Settings › Blocking and scams
+walk: dark: Settings › Blocking and scams › Blocked numbers
+walk: dark: Settings › Blocking and scams › Import blocked numbers
+walk: dark: Settings › Blocking and scams › Block numbers not in contacts
+walk: dark: Settings › Blocking and scams › Block hidden numbers
+walk: dark: Settings › Blocking and scams › Silence unknown callers
+walk: dark: Settings › Blocking and scams › Check calls and texts for scams
+walk: dark: Settings › Blocking and scams › Send scam numbers to voicemail
+walk: dark: Settings › Permissions
+walk: dark: Settings › Permissions › Contacts, Not allowed
+walk: dark: Settings › Permissions › Phone, Not allowed
+walk: dark: Settings › Permissions › Notifications, Allowed
+walk: dark: Settings › Permissions › Nearby devices, Not allowed
+walk: dark: Settings › Permissions › App permissions
+walk: dark: Settings › Language and region
+walk: dark: Settings › Language and region › Language, English
+walk: dark: Settings › Language and region › Region, As the phone: Australia
+walk: dark: Settings › Help
+walk: dark: Settings › Help › How do I make Talk my phone and texting app?
+walk: dark: Settings › Help › Where are my calls, texts and contacts?
+walk: dark: Settings › Help › How does the scam check work?
+walk: dark: Settings › Help › Why can't I play my voicemail here?
+walk: dark: Settings › Help › How do I get updates?
+walk: dark: Settings › Help › Is it really free? What's the catch?
+walk: dark: Settings › Help › Do I need a server or an account?
+walk: dark: Settings › Help › How do I keep my things safe?
+walk: dark: Settings › Help › More help on the web
+walk: dark: Settings › Plenty Software
+looks at the screen: 1102; shard 4 of 4 walked 7 of the 21 top-level Settings rows it saw
+54 screenshots, 0 problems: out/report.md
 ```
