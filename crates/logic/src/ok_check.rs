@@ -4,8 +4,9 @@
 //!
 //! There's one check per person, kept by Plenty Connect (0.36.4, feature `ok-check`): the Plenty Connect app shows
 //! the same check, so a change in either shows in both (they read the same `GET`), and either app's answer counts.
-//! Talk says `ok-check` when it fetches its household messages ([`crate::ring::path::FETCH`]), so on a phone with
-//! both apps only Talk reminds.
+//! Talk says `ok-check` on every fetch of its household messages ([`crate::ring::path::fetch`]) while it can show
+//! the notices (notifications and exact alarms on), so on a phone with both apps only Talk reminds; while it can't,
+//! it says nothing, plans nothing, and the Plenty Connect app (0.36.6) asks instead.
 //!
 //! The rules (Declan, 27 December 2026):
 //! - Only the person can turn it on, and it needs someone to tell first.

@@ -4162,7 +4162,9 @@ fn household_round(p: &ShellPhone) {
     ok_check_round(p, &c);
     // the fetch says what this phone understands (Plenty Connect 0.36.4): a ring from the person's own phones,
     // "hasn't answered their I'm OK check", and its own daily check
-    match c.call("GET", talk_logic::ring::path::FETCH, None) {
+    // `ok-check` only while Talk can show the check's notices (Connect asks otherwise)
+    let fetch = talk_logic::ring::path::fetch(ok_check_can_show(p));
+    match c.call("GET", &fetch, None) {
         Ok(v) => take_household(p, &c, &v),
         Err(e) => p.log(&format!("household: messages {}", e.code)),
     }
@@ -4210,13 +4212,26 @@ fn ok_check_round(p: &ShellPhone, c: &plenty_sync::Client) {
 /// The check's reminders' channel.
 const OK_CHECK_CHANNEL: &str = "talk_ok_check";
 
+/// Whether Talk can show the check's prompts on the minute: its notifications on (and the check's channel not
+/// blocked), and Android's Alarms and reminders allowed.
+fn ok_check_can_show(p: &ShellPhone) -> bool {
+    plenty_shell::notify::allowed(p)
+        && !plenty_shell::notify::channel_blocked(p, OK_CHECK_CHANNEL)
+        && plenty_shell::remind::exact_allowed(p)
+}
+
 /// The day's prompt (2 hours before the check-by time, or straight away under 2 hours away) and reminder (1 hour
 /// before), and tomorrow's, planned quietly: when one comes due, [`ok_check_due`] asks the server first and shows it
 /// only while today's check is still unanswered. None while the check is off.
 fn plan_ok_check(p: &ShellPhone, k: &mut Kept) {
     use talk_logic::ok_check;
     let zone = plenty_shell::zone::PhoneZone::new(p);
-    let planned = ok_check::plan(k, now(), zone.offset(now()));
+    // notices Talk can't show are left to the Plenty Connect app (this phone's fetch leaves out `ok-check`)
+    let planned = if ok_check_can_show(p) {
+        ok_check::plan(k, now(), zone.offset(now()))
+    } else {
+        Vec::new()
+    };
     let _ = k.save();
     let plan: Vec<plenty_shell::remind::Reminder> = planned
         .into_iter()

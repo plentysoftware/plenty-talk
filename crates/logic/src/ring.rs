@@ -31,9 +31,20 @@ pub mod path {
     /// Send one (`POST`), or fetch what waits for this phone (`GET`, which makes it a phone that listens).
     pub const MESSAGES: &str = "/api/v1/household-messages";
     /// The fetch, saying what this phone understands (Plenty Connect 0.36.4): a ring from one of the person's own
-    /// phones, "hasn't answered their I'm OK check", and its own daily I'm OK check (so the Plenty Connect app on
-    /// the same phone doesn't ask as well). The server keeps it until the phone next asks.
-    pub const FETCH: &str = "/api/v1/household-messages?can=ring-self,ok-missed,ok-check";
+    /// phones and "hasn't answered their I'm OK check"; [`fetch`] adds `ok-check` while Talk can show the daily
+    /// check's notices.
+    pub const FETCH: &str = "/api/v1/household-messages?can=ring-self,ok-missed";
+
+    /// The fetch for every round. With `ok_check` (Talk's notifications and exact alarms are on, Plenty Connect
+    /// 0.36.6) it says `ok-check` too, and the Plenty Connect app on the same phone leaves the daily check's prompts
+    /// to Talk. Without it, Connect reads Talk as not asking, and asks itself, so someone always does.
+    pub fn fetch(ok_check: bool) -> String {
+        if ok_check {
+            format!("{FETCH},ok-check")
+        } else {
+            FETCH.to_string()
+        }
+    }
     /// This phone has them (`POST { ids }`).
     pub const ACK: &str = "/api/v1/household-messages/ack";
     /// The live channel, which answers at once with `messages` for a phone that listens.
@@ -1020,7 +1031,8 @@ mod tests {
     fn a_ring_from_my_own_phone_and_a_missed_check() {
         let (_d, mut k) = kept();
         household(&mut k);
-        assert!(path::FETCH.ends_with("?can=ring-self,ok-missed,ok-check"));
+        assert!(path::fetch(true).ends_with("?can=ring-self,ok-missed,ok-check"));
+        assert!(path::fetch(false).ends_with("?can=ring-self,ok-missed"));
         // from this phone's own person: no allow list needed, kept in the ring list, held over a call
         let (does, _) = take(
             &mut k,
