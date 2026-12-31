@@ -138,24 +138,30 @@ None.
   - Simple mode. Off by default. Bigger and calmer; nothing important goes: switched, then back
 - `067.png` small-phone+large-text: Settings › Accessibility › Simple mode (switched)
   - Simple mode: switched, then back
+- `068.png` small-phone+large-text: Settings › Accessibility › While Simple mode is on, these are reached from Settings instead of the main screens: Scheduled texts, Name this group. Nothing is taken away (over the page)
+  - While Simple mode is on, these are reached from Settings instead of the main screens: Scheduled texts, Name this group. Nothing is taken away: changed the page
+- `069.png` small-phone+large-text: Settings › Accessibility › Lock Simple mode. Needs your PIN to turn off (switched)
+  - Lock Simple mode. Needs your PIN to turn off: switched, then back
   - Phone's accessibility settings: opened another app or Android's own screen
-- `068.png` small-phone+large-text: Settings › Language and region
+- `070.png` small-phone+large-text: Settings › Accessibility › Lock Simple mode (switched)
+  - Lock Simple mode: switched, then back
+- `071.png` small-phone+large-text: Settings › Language and region
   - Language and region: opened Language and region
-- `069.png` small-phone+large-text: Settings › Language and region › Language, English (over the page)
+- `072.png` small-phone+large-text: Settings › Language and region › Language, English (over the page)
   - Language, English: opened a dialog
-- `070.png` small-phone+large-text: Settings › Language and region › Region, As the phone: Australia (a list of 9)
-  - Region, As the phone: Australia: opened a list of 9 choices
-- `071.png` small-phone+large-text: Settings › Privacy and security
+- `073.png` small-phone+large-text: Settings › Language and region › Region, As the phone: Australia (over the page)
+  - Region, As the phone: Australia: opened a dialog
+- `074.png` small-phone+large-text: Settings › Privacy and security
   - Privacy and security: opened Privacy and security
-- `072.png` small-phone+large-text: Settings › Privacy and security › App lock, Off (a list of 16)
+- `075.png` small-phone+large-text: Settings › Privacy and security › App lock, Off (a list of 16)
   - App lock, Off: opened a list of 16 choices
-- `073.png` small-phone+large-text: Settings › Privacy and security › Hide from screenshots (switched)
+- `076.png` small-phone+large-text: Settings › Privacy and security › Hide from screenshots (switched)
   - Hide from screenshots: switched, then back
-- `074.png` small-phone+large-text: Settings › Privacy and security › Lock the data on this phone. Off: this phone isn't joined (switched)
+- `077.png` small-phone+large-text: Settings › Privacy and security › Lock the data on this phone. Off: this phone isn't joined (switched)
   - Lock the data on this phone. Off: this phone isn't joined: switched, then back
-- `075.png` small-phone+large-text: Settings › Privacy and security › Lock the data on this phone. On (over the page)
+- `078.png` small-phone+large-text: Settings › Privacy and security › Lock the data on this phone. On (over the page)
   - Lock the data on this phone. On: opened a dialog
-- `076.png` small-phone+large-text: Settings › Privacy and security › Lock the data on this phone (over the page)
+- `079.png` small-phone+large-text: Settings › Privacy and security › Lock the data on this phone (over the page)
   - Lock the data on this phone: opened a dialog
   - Back from Sync with another device: Sync with another device › Other ways to sync › Settings › Calls, then out of the app
 - adb's own failures, tried again: 0
@@ -309,87 +315,91 @@ None.
 
 - `001.png` small-phone+large-text: first open 1
 - `002.png` small-phone+large-text: first open 2
-- `003.png` small-phone+large-text: first open 1
-- `004.png` small-phone+large-text: first open 2
-- `005.png` small-phone+large-text: main screen
-- `006.png` small-phone+large-text: Settings
+- `003.png` small-phone+large-text: first open 3
+- `004.png` small-phone+large-text: Join Plenty Connect
+- `005.png` small-phone+large-text: Join Plenty Connect › why the camera
+  - (Android asked for the camera: Don't allow)
+- `006.png` small-phone+large-text: Join Plenty Connect, the camera refused or none
+  - Join Plenty Connect: Scan and Paste together; backed out to Plenty Connect
+- `007.png` small-phone+large-text: main screen
+- `008.png` small-phone+large-text: Settings
   - (shard 4 of 5: walks Plenty Connect, Your data, Backups, Voicemail, Send my settings, Make it yours of Settings' 24 rows)
-- `007.png` small-phone+large-text: Settings › Plenty Connect
+- `009.png` small-phone+large-text: Settings › Plenty Connect
   - Plenty Connect: opened Plenty Connect
-- `008.png` small-phone+large-text: Settings › Plenty Connect › Join Plenty Connect
+- `010.png` small-phone+large-text: Settings › Plenty Connect › Join Plenty Connect
   - Join Plenty Connect: opened Join Plenty Connect (walked on its own above), then back
-- `009.png` small-phone+large-text: Settings › Your data
+- `011.png` small-phone+large-text: Settings › Your data
   - Your data: opened Your data
-- `010.png` small-phone+large-text: Settings › Your data › Choose what to export (over the page)
+- `012.png` small-phone+large-text: Settings › Your data › Choose what to export (over the page)
   - Choose what to export: changed the page
   - Choose what to import: opened another app or Android's own screen
-- `011.png` small-phone+large-text: Settings › Your data › Transfer between devices
+- `013.png` small-phone+large-text: Settings › Your data › Transfer between devices
   - Transfer between devices: opened Move your data
   - Save to a folder: opened another app or Android's own screen
   - Share: opened another app or Android's own screen
-- `012.png` small-phone+large-text: Settings › Your data › Transfer between devices › Send to a device nearby (over the page)
+- `014.png` small-phone+large-text: Settings › Your data › Transfer between devices › Send to a device nearby (over the page)
   - Send to a device nearby: opened a dialog
   - From a file: opened another app or Android's own screen
-- `013.png` small-phone+large-text: Settings › Your data › Change history
+- `015.png` small-phone+large-text: Settings › Your data › Change history
   - Change history: opened Change history
-- `014.png` small-phone+large-text: Settings › Your data › Change history › Keep changes for, 7 days (over the page)
+- `016.png` small-phone+large-text: Settings › Your data › Change history › Keep changes for, 7 days (over the page)
   - Keep changes for, 7 days: opened a dialog
-- `015.png` small-phone+large-text: Settings › Your data › What's stored (over the page)
+- `017.png` small-phone+large-text: Settings › Your data › What's stored (over the page)
   - What's stored: opened a dialog
-- `016.png` small-phone+large-text: Settings › Backups
+- `018.png` small-phone+large-text: Settings › Backups
   - Backups: opened Backups
   - Backup folder, Not chosen: opened another app or Android's own screen
-- `017.png` small-phone+large-text: Settings › Backups › How often, Off (over the page)
+- `019.png` small-phone+large-text: Settings › Backups › How often, Off (over the page)
   - How often, Off: opened a dialog
-- `018.png` small-phone+large-text: Settings › Backups › Keep, The newest 7 (a list of 9)
+- `020.png` small-phone+large-text: Settings › Backups › Keep, The newest 7 (a list of 9)
   - Keep, The newest 7: opened a list of 9 choices
-- `019.png` small-phone+large-text: Settings › Backups › Password for backups (over the page)
+- `021.png` small-phone+large-text: Settings › Backups › Password for backups (over the page)
   - Password for backups: opened a dialog
   - Back up now, Never: opened another app or Android's own screen
-- `020.png` small-phone+large-text: Settings › Voicemail
+- `022.png` small-phone+large-text: Settings › Voicemail
   - Voicemail: opened Voicemail
-- `021.png` small-phone+large-text: Settings › Voicemail › Voicemail messages
+- `023.png` small-phone+large-text: Settings › Voicemail › Voicemail messages
   - Voicemail messages: opened Voicemail messages
-- `022.png` small-phone+large-text: Settings › Send my settings
+- `024.png` small-phone+large-text: Settings › Send my settings
   - Send my settings: opened Send my settings
   - A file. Share it, or keep it in your files: already the chosen one: tapped again, nothing to change
-- `023.png` small-phone+large-text: Settings › Send my settings › Calls and the dial pad. How calls ring, the dial pad and statistics (switched)
+- `025.png` small-phone+large-text: Settings › Send my settings › Calls and the dial pad. How calls ring, the dial pad and statistics (switched)
   - Calls and the dial pad. How calls ring, the dial pad and statistics: switched, then back
   - (Texts. Sending, delivery reports and quick replies did nothing: the list scrolled up, and it's tapped again)
-- `024.png` small-phone+large-text: Settings › Send my settings › Texts. Sending, delivery reports and quick replies (switched)
+- `026.png` small-phone+large-text: Settings › Send my settings › Texts. Sending, delivery reports and quick replies (switched)
   - Texts. Sending, delivery reports and quick replies: switched, then back
-- `025.png` small-phone+large-text: Settings › Send my settings › Contacts and the app. The contact list, names and tabs (switched)
+- `027.png` small-phone+large-text: Settings › Send my settings › Contacts and the app. The contact list, names and tabs (switched)
   - Contacts and the app. The contact list, names and tabs: switched, then back
-- `026.png` small-phone+large-text: Settings › Send my settings › Privacy and safety. Scam checks and link previews. Never your PIN (switched)
+- `028.png` small-phone+large-text: Settings › Send my settings › Privacy and safety. Scam checks and link previews. Never your PIN (switched)
   - Privacy and safety. Scam checks and link previews. Never your PIN: switched, then back
   - Copy 3 groups: opened another app or Android's own screen
   - (came back to Settings, not Send my settings)
   - (opened Send my settings again to carry on)
-- `027.png` small-phone+large-text: Settings › Make it yours
+- `029.png` small-phone+large-text: Settings › Make it yours
   - Make it yours: opened Make it yours
-- `028.png` small-phone+large-text: Settings › Make it yours › Widgets, tiles and shortcuts. Ways to reach Talk without opening it
+- `030.png` small-phone+large-text: Settings › Make it yours › Widgets, tiles and shortcuts. Ways to reach Talk without opening it
   - Widgets, tiles and shortcuts. Ways to reach Talk without opening it: opened Widgets, tiles and shortcuts
-- `029.png` small-phone+large-text: Settings › Make it yours › Widgets, tiles and shortcuts. Ways to reach Talk without opening it › Favourites, 4 × 1. Choose its look, then add it
+- `031.png` small-phone+large-text: Settings › Make it yours › Widgets, tiles and shortcuts. Ways to reach Talk without opening it › Favourites, 4 × 1. Choose its look, then add it
   - Favourites, 4 × 1. Choose its look, then add it: opened Favourites widget
-- `030.png` small-phone+large-text: Settings › Make it yours › Widgets, tiles and shortcuts. Ways to reach Talk without opening it › Dial, Not added. Tap to add it (over the page)
+- `032.png` small-phone+large-text: Settings › Make it yours › Widgets, tiles and shortcuts. Ways to reach Talk without opening it › Dial, Not added. Tap to add it (over the page)
   - Dial, Not added. Tap to add it: opened a dialog
-- `031.png` small-phone+large-text: Settings › Make it yours › Widgets, tiles and shortcuts. Ways to reach Talk without opening it › New text, Not added. Add it from Quick Settings' edit button (over the page)
+- `033.png` small-phone+large-text: Settings › Make it yours › Widgets, tiles and shortcuts. Ways to reach Talk without opening it › New text, Not added. Add it from Quick Settings' edit button (over the page)
   - New text, Not added. Add it from Quick Settings' edit button: changed the page
-- `032.png` small-phone+large-text: Settings › Make it yours › Theme, True black (over the page)
+- `034.png` small-phone+large-text: Settings › Make it yours › Theme, True black (over the page)
   - Theme, True black: opened a dialog
-- `033.png` small-phone+large-text: Settings › Make it yours › App colour (a list of 10)
+- `035.png` small-phone+large-text: Settings › Make it yours › App colour (a list of 10)
   - App colour: opened a list of 10 choices
-- `034.png` small-phone+large-text: Settings › Make it yours › Accent (a list of 10)
+- `036.png` small-phone+large-text: Settings › Make it yours › Accent (a list of 10)
   - Accent: opened a list of 10 choices
-- `035.png` small-phone+large-text: Settings › Make it yours › Same colours in every Plenty app (switched)
+- `037.png` small-phone+large-text: Settings › Make it yours › Same colours in every Plenty app (switched)
   - Same colours in every Plenty app: switched, then back
-- `036.png` small-phone+large-text: Settings › Make it yours › Style, Plenty (over the page)
+- `038.png` small-phone+large-text: Settings › Make it yours › Style, Plenty (over the page)
   - Style, Plenty: opened a dialog
-- `037.png` small-phone+large-text: Settings › Make it yours › Corners, Round (over the page)
+- `039.png` small-phone+large-text: Settings › Make it yours › Corners, Round (over the page)
   - Corners, Round: opened a dialog
-- `038.png` small-phone+large-text: Settings › Make it yours › Spacing, Normal (over the page)
+- `040.png` small-phone+large-text: Settings › Make it yours › Spacing, Normal (over the page)
   - Spacing, Normal: opened a dialog
-- `039.png` small-phone+large-text: Settings › Make it yours › Names under the tabs, Always (over the page)
+- `041.png` small-phone+large-text: Settings › Make it yours › Names under the tabs, Always (over the page)
   - Names under the tabs, Always: opened a dialog
   - Back from Move your data: Move your data › Your data › Settings › Calls, then out of the app
 
@@ -537,8 +547,8 @@ Every page walked (44): rows seen, walked, left on purpose:
 - small-phone+large-text: Settings › Blocking and scams › Blocked numbers: 1 seen, 0 walked, 1 left
 - small-phone+large-text: Settings › Blocking and scams › Blocked words: 2 seen, 1 walked, 1 left
 - small-phone+large-text: Settings › Blocking and scams › Block by prefix and country: 3 seen, 2 walked, 1 left
-- small-phone+large-text: Settings › Accessibility: 18 seen, 17 walked, 1 left
-- small-phone+large-text: Settings › Language and region: 12 seen, 2 walked, 10 left
+- small-phone+large-text: Settings › Accessibility: 21 seen, 20 walked, 1 left
+- small-phone+large-text: Settings › Language and region: 3 seen, 2 walked, 1 left
 - small-phone+large-text: Settings › Privacy and security: 22 seen, 5 walked, 17 left
 - small-phone+large-text: Settings › Accounts: 4 seen, 3 walked, 1 left
 - small-phone+large-text: Settings › Notifications: 4 seen, 3 walked, 1 left
