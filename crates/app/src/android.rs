@@ -3898,13 +3898,21 @@ fn reminder_hook(e: &plenty_shell::remind::Event, p: &ShellPhone) {
         checkin_shown(p, digits);
         return;
     }
-    // the "I'm OK" check's prompt or reminder (X13): shown only while today's is still unanswered; one missed while
-    // the phone was off isn't shown late, and the next ones are planned
+    // the "I'm OK" check's prompt or reminder (X13): shown only while today's is still unanswered; one that came due
+    // while the phone was off still shows when it starts, until that day's check-by time (never late after it)
     if let Some(nudge) = talk_logic::ok_check::nudge_of(id) {
-        if matches!(e, R::Missed { .. }) {
-            plan_ok_check(p, &mut kept(p));
-        } else {
+        let late = match e {
+            R::Late { at, .. } | R::Missed { at, .. } => Some(*at),
+            _ => None,
+        };
+        let due = late.is_none_or(|at| {
+            let off = plenty_shell::zone::PhoneZone::new(p).offset(now());
+            talk_logic::ok_check::late_still_due(&kept(p), at, now(), off)
+        });
+        if due {
             ok_check_due(p, nudge);
+        } else {
+            plan_ok_check(p, &mut kept(p));
         }
         return;
     }

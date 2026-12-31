@@ -518,6 +518,18 @@ pub fn still_due(fresh: Option<&Value>) -> bool {
     }
 }
 
+/// A notice that came due at `at` while the phone was off, seen at `now` (it started again): it still shows while
+/// that day's check-by time hasn't come (with the same ask of the server first), so a phone off overnight still asks
+/// before the people chosen are told. After the check-by time it isn't shown late.
+pub fn late_still_due(k: &Kept, at: i64, now: i64, offset_ms: i64) -> bool {
+    let c = check(k);
+    let Some(by) = minutes(&c.check_by).map(|m| i64::from(m) * MIN_MS) else {
+        return false;
+    };
+    let day = (at + offset_ms).div_euclid(DAY_MS) * DAY_MS - offset_ms;
+    offered(k) && c.on && now < day + by
+}
+
 /// A notice's words: the prompt ("Are you OK today?", "Tap I'm OK by 11:00 am. You'll unlock your phone first"),
 /// or the reminder.
 pub fn words(k: &Kept, nudge: Nudge) -> (String, String) {
@@ -703,6 +715,55 @@ mod tests {
         );
         let p = plan(&mut k, 1_798_722_000_000, 11 * 3_600_000);
         assert!(p.iter().all(|x| nudge_of(&x.id) == Some(x.nudge)));
+    }
+
+    #[test]
+    fn one_due_while_the_phone_was_off_shows_until_the_check_by_time() {
+        let (_d, mut k) = kept();
+        set_offered(&mut k, true);
+        took(
+            &mut k,
+            &json!({"on": true, "checkBy": "11:00", "tell": ["sam"]}),
+        );
+        let midnight = 1_798_722_000_000;
+        let off = 11 * 3_600_000;
+        let hour = 3_600_000;
+        // the 9:00 prompt came due while the phone was off; it starts at 10:40: shown (after the server's word)
+        assert!(late_still_due(
+            &k,
+            midnight + 9 * hour,
+            midnight + 10 * hour + 40 * 60_000,
+            off
+        ));
+        // the 10:00 reminder, the phone on at 10:59: still shown
+        assert!(late_still_due(
+            &k,
+            midnight + 10 * hour,
+            midnight + 11 * hour - 60_000,
+            off
+        ));
+        // the phone on at 11:20, after the check-by time: not shown late
+        assert!(!late_still_due(
+            &k,
+            midnight + 9 * hour,
+            midnight + 11 * hour + 20 * 60_000,
+            off
+        ));
+        // yesterday's, the phone on this morning before 11:00: that day's time has long passed
+        assert!(!late_still_due(
+            &k,
+            midnight - 15 * hour,
+            midnight + 8 * hour,
+            off
+        ));
+        // turned off meanwhile: never
+        took(&mut k, &json!({"on": false}));
+        assert!(!late_still_due(
+            &k,
+            midnight + 9 * hour,
+            midnight + 10 * hour,
+            off
+        ));
     }
 
     #[test]
