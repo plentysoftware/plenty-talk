@@ -446,10 +446,10 @@ None.
   - Email: switched, then back
 - `052.png` normal: Settings › Contact list › Address (switched)
   - Address: switched, then back
-- `053.png` normal: Settings › Contact list › Remind me about important dates (switched)
-  - Remind me about important dates: switched, then back
-- `054.png` normal: Settings › Contact list › Work (switched)
+- `053.png` normal: Settings › Contact list › Work (switched)
   - Work: switched, then back
+- `054.png` normal: Settings › Contact list › Remind me about important dates (switched)
+  - Remind me about important dates: switched, then back
 - `055.png` normal: Settings › Contact list › Birthday (switched)
   - Birthday: switched, then back
 - `056.png` normal: Settings › Contact list › A week before (switched)

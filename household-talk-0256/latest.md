@@ -1,9 +1,9 @@
 # household-talk-0256: success
 
-- commit: 031e78bb1dea299a89951900fbaabc548d7cb6ca
+- commit: 0faf35a46960f37f419b3c44d72d809cad7830ca
 - ref: talk-0256
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/52904742459
-- time: 2026-12-31T07:44:34Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/52945912101
+- time: 2026-12-31T12:03:38Z
 
 ## Errors
 ```
@@ -35,7 +35,7 @@ walk: normal: Settings › Blocking and scams › Send scam numbers to voicemail
 walk: normal: Settings › Language and region
 walk: normal: Settings › Language and region › Language, English
 walk: normal: Settings › Language and region › Region, As the phone: Australia
-looks at the screen: 781; shard 8 of 12 walked 4 of the 25 top-level Settings rows it saw
+looks at the screen: 786; shard 8 of 12 walked 4 of the 25 top-level Settings rows it saw
 34 screenshots, 0 problems: out/report.md
 TALK-03: Sam's question to Alex was taken and acked; nothing waits for Alex
 screenshots allowed (shared_prefs/Prefs.xml)
@@ -66,23 +66,23 @@ walk: normal: Settings › Blocking and scams › Send scam numbers to voicemail
 walk: normal: Settings › Language and region
 walk: normal: Settings › Language and region › Language, English
 walk: normal: Settings › Language and region › Region, As the phone: Australia
-looks at the screen: 786; shard 8 of 12 walked 4 of the 25 top-level Settings rows it saw
+looks at the screen: 785; shard 8 of 12 walked 4 of the 25 top-level Settings rows it saw
 34 screenshots, 0 problems: out-reinstall/report.md
 === shard 9 of 5
 screenshots allowed (shared_prefs/Prefs.xml)
-looks at the screen: 190; shard 9 of 12 walked 0 of the 25 top-level Settings rows it saw
+looks at the screen: 186; shard 9 of 12 walked 0 of the 25 top-level Settings rows it saw
 8 screenshots, 0 problems: out/report.md
 TALK-03: Sam's question to Alex was taken and acked; nothing waits for Alex
 screenshots allowed (shared_prefs/Prefs.xml)
-looks at the screen: 190; shard 9 of 12 walked 0 of the 25 top-level Settings rows it saw
+looks at the screen: 186; shard 9 of 12 walked 0 of the 25 top-level Settings rows it saw
 8 screenshots, 0 problems: out-reinstall/report.md
 === shard 10 of 5
 screenshots allowed (shared_prefs/Prefs.xml)
-looks at the screen: 186; shard 10 of 12 walked 0 of the 25 top-level Settings rows it saw
+looks at the screen: 190; shard 10 of 12 walked 0 of the 25 top-level Settings rows it saw
 8 screenshots, 0 problems: out/report.md
 TALK-03: Sam's question to Alex was taken and acked; nothing waits for Alex
 screenshots allowed (shared_prefs/Prefs.xml)
-looks at the screen: 186; shard 10 of 12 walked 0 of the 25 top-level Settings rows it saw
+looks at the screen: 190; shard 10 of 12 walked 0 of the 25 top-level Settings rows it saw
 8 screenshots, 0 problems: out-reinstall/report.md
 === shard 11 of 5
 screenshots allowed (shared_prefs/Prefs.xml)
@@ -101,7 +101,7 @@ walk: normal: Settings › About › App version, 0.25.6
 walk: normal: Settings › About › Core version, 0.35.2
 walk: normal: Settings › About › Made by, Plenty Software
 walk: normal: Settings › About › What's new
-looks at the screen: 582; shard 11 of 12 walked 2 of the 25 top-level Settings rows it saw
+looks at the screen: 586; shard 11 of 12 walked 2 of the 25 top-level Settings rows it saw
 21 screenshots, 0 problems: out/report.md
 TALK-03: Sam's question to Alex was taken and acked; nothing waits for Alex
 screenshots allowed (shared_prefs/Prefs.xml)
@@ -120,7 +120,7 @@ walk: normal: Settings › About › App version, 0.25.6
 walk: normal: Settings › About › Core version, 0.35.2
 walk: normal: Settings › About › Made by, Plenty Software
 walk: normal: Settings › About › What's new
-looks at the screen: 585; shard 11 of 12 walked 2 of the 25 top-level Settings rows it saw
+looks at the screen: 586; shard 11 of 12 walked 2 of the 25 top-level Settings rows it saw
 21 screenshots, 0 problems: out-reinstall/report.md
 === shard 12 of 5
 screenshots allowed (shared_prefs/Prefs.xml)
