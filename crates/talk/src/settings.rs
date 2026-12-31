@@ -128,6 +128,23 @@ pub fn all() -> Vec<Setting> {
         s(MAIN, "talk_my_card", json!(true), All),
         // Sharing my card with the household (X7, 0.25.6): on, with the name; every other field off to start
         s(MAIN, "talk_my_card_household", json!(true), All),
+        // Birthdays that help (X12, 0.25.6): on, a week before and on the day, at 9 am, for favourites and family
+        s(MAIN, "talk_call_later", json!(true), Calls),
+        // "Who's calling?" text (T20, 0.25.6): off by default
+        s(MAIN, "talk_whos_calling", json!(false), Calls),
+        // Saved phone menus (T13, 0.25.6): off by default
+        s(MAIN, "talk_phone_menus", json!(false), Calls),
+        // Gift ideas on the card (T25, 0.25.6): on, private to this phone
+        s(MAIN, "talk_gift_ideas", json!(true), All),
+        // Contact cleanup suggestions (T16, 0.25.6): on, never automatic
+        s(MAIN, "talk_tidy_suggest", json!(true), All),
+        s(MAIN, "talk_birthday_reminders", json!(true), All),
+        // Block by prefix and country (T28, 0.25.6): calls from other countries allowed; no rule to start
+        s(MAIN, "talk_block_countries", json!("allow"), All),
+        s(MAIN, "talk_birthday_week_before", json!(true), All),
+        s(MAIN, "talk_birthday_on_day", json!(true), All),
+        s(MAIN, "talk_birthday_at", json!("09:00"), All),
+        s(MAIN, "talk_birthday_who", json!("family"), All),
         s(MAIN, "talk_my_card_show_photo", json!(true), All),
         s(MAIN, "talk_my_card_show_phones", json!(false), All),
         s(MAIN, "talk_my_card_show_emails", json!(false), All),
@@ -251,6 +268,12 @@ pub fn files(texting: bool) -> Vec<&'static str> {
 pub fn text_ok(key: &str, value: &str) -> bool {
     match key {
         "talk_start_tab" => value.is_empty() || crate::flavour::Tab::from_name(value).is_some(),
+        "talk_birthday_who" => matches!(value, "family" | "everyone"),
+        "talk_block_countries" => matches!(value, "allow" | "silence" | "block"),
+        "talk_birthday_at" => value
+            .split_once(':')
+            .and_then(|(h, m)| Some((h.parse::<u32>().ok()?, m.parse::<u32>().ok()?)))
+            .is_some_and(|(h, m)| h < 24 && m < 60 && value.len() == 5),
         _ => true,
     }
 }

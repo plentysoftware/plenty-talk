@@ -1800,6 +1800,12 @@ pub fn duplicate_keep(
                 })
             })
             .collect(),
+        // Contact cleanup (T16): these aren't the same person, so never suggested again
+        menu: vec![MenuRow {
+            title: w("talk_not_the_same"),
+            act: format!("not_same:{gi}"),
+            danger: false,
+        }],
         ..ListPage::default()
     }
 }

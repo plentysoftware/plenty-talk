@@ -1085,6 +1085,53 @@ impl AppPhone for Android {
             crate::people::later(move |_w, _p, _u| then(got));
         });
     }
+    fn plan_birthdays(&self, plan: &[talk_logic::birthdays::Upcoming]) {
+        let p = self.0;
+        let f = flavour(p);
+        let all: Vec<plenty_shell::remind::Reminder> = plan
+            .iter()
+            .map(|b| {
+                let mut r = plenty_shell::remind::Reminder::new(&b.id, b.at, birthday_note(&b.id));
+                r.channel = BIRTHDAY_CHANNEL.into();
+                r.title = b.title.clone();
+                r.text = b.line.clone();
+                r.open = format!("{}{}", talk_logic::reach::CONTACT, b.lookup);
+                match (&b.number, b.on_day) {
+                    (Some(n), true) => {
+                        if f.calls() {
+                            r.buttons.push(plenty_shell::remind::Button::new(
+                                &format!("bday_call:{n}"),
+                                &w("talk_call"),
+                            ));
+                        }
+                        // a notice's button can't start a text app from the background: it opens the app at a
+                        // new text with the greeting, ready to change
+                        r.buttons.push(plenty_shell::remind::Button::opens(
+                            &format!("bday_text:{n}"),
+                            &w("talk_text"),
+                            &format!("text:{n}\n{}", talk_logic::birthdays::greeting(b)),
+                        ));
+                    }
+                    _ => r.buttons.push(plenty_shell::remind::Button::opens(
+                        &format!("bday_card:{}", b.lookup),
+                        &w("talk_bday_card"),
+                        &format!("{}{}", talk_logic::reach::CONTACT, b.lookup),
+                    )),
+                }
+                r
+            })
+            .collect();
+        if !all.is_empty() {
+            let _ =
+                plenty_shell::notify::channel(p, BIRTHDAY_CHANNEL, &w("talk_bday_channel"), true);
+        }
+        if plenty_shell::remind::plan_kind(p, talk_logic::birthdays::PREFIX, &all).is_err() {
+            p.log("birthdays: couldn't be set");
+        }
+    }
+    fn plan_call_backs(&self, k: &Kept) {
+        plan_call_backs(self.0, k);
+    }
     fn refresh_widgets(&self) {
         let _ = plenty_shell::widget::refresh(self.0, talk_logic::widget::RECEIVER);
     }
@@ -1188,7 +1235,29 @@ fn telecom_hook(e: &Event, p: &ShellPhone) -> Option<String> {
             let known = name_of(p, &s.number).is_some();
             let v = answers::scam_verdict(&k, &cc, &s.number, known);
             let ring = emergency_day(p, &s.number);
-            Some(answers::screen(&k, &s.number, s.hidden, known, &v, ring).to_json())
+            let mut a = answers::screen(&k, &s.number, s.hidden, known, &v, ring);
+            // "Who's calling?" text (T20, 0.25.6, off): to voicemail with the text; a second call within 5 min rings
+            let can_text = flavour(p).texting() && answers::can_text_back(&s.number, &cc, &v);
+            if !a.block
+                && talk_logic::whos_calling::decide(&k, &s.number, known, can_text, ring, now())
+            {
+                a.block = true;
+                let mut k = kept(p);
+                talk_logic::whos_calling::note(&mut k, &s.number, now());
+                let _ = k.save();
+                if !send(p, &s.number, &talk_logic::whos_calling::words()) {
+                    p.log("who's calling: the text couldn't be sent");
+                }
+            }
+            // Block by prefix and country (T28, 0.25.6): never for a contact, an emergency number or the emergency day
+            if !ring && !a.block {
+                match talk_logic::block_rules::for_call(&k, &s.number, &cc, known) {
+                    Some(talk_logic::block_rules::Act::Block) => a.block = true,
+                    Some(talk_logic::block_rules::Act::Silence) => a.silence = true,
+                    None => {}
+                }
+            }
+            Some(a.to_json())
         }
         "call_button" => {
             let v: serde_json::Value = serde_json::from_str(&e.json).unwrap_or_default();
@@ -1449,7 +1518,13 @@ fn telecom_hook(e: &Event, p: &ShellPhone) -> Option<String> {
             let v = answers::scam_verdict(&k, &cc, number, name.is_some());
             let text_back =
                 answers::can_text_back(number, &cc, &v) && k.on(answers::TEXT_BACK_TOLD);
-            match answers::missed(count, number, name.as_deref(), text_back) {
+            match answers::missed(
+                count,
+                number,
+                name.as_deref(),
+                text_back,
+                k.on(talk_logic::call_later::SHOWN),
+            ) {
                 None => {
                     let _ = plenty_shell::notify::cancel(p, answers::MISSED_NOTE);
                 }
@@ -3327,6 +3402,51 @@ fn notification_hook(action: &str, note: i32, p: &ShellPhone) {
         mark_read(p, from);
         return;
     }
+    // Call back later (T9, 0.25.6): the missed-call notice's Later (an hour from now; the app's menu has the other
+    // times), and the reminder's Call and Snooze
+    if let Some(n) = action.strip_prefix(talk_logic::call_later::PREFIX) {
+        let _ = plenty_shell::notify::cancel(p, note);
+        telecom::missed_seen(p);
+        let mut k = kept(p);
+        let at = now() + 60 * 60_000;
+        let l = talk_logic::call_later::Later {
+            number: n.to_string(),
+            name: contact_of(p, n).map(|c| c.name).unwrap_or_default(),
+            missed: now(),
+            at,
+        };
+        if talk_logic::call_later::set(&mut k, &l) && k.save().is_ok() {
+            plan_call_backs(p, &k);
+        }
+        return;
+    }
+    // Birthdays that help (X12): the day's Call, and Text with the greeting ready to change
+    if let Some(n) = action.strip_prefix("bday_call:") {
+        let _ = plenty_shell::notify::cancel(p, note);
+        if !telecom::place_call(p, &talk::numbers::dialable(n), "") {
+            p.log("birthdays: the call couldn't be placed");
+        }
+        return;
+    }
+    if let Some(n) = action.strip_prefix("later_call:") {
+        let _ = plenty_shell::notify::cancel(p, note);
+        let mut k = kept(p);
+        if talk_logic::call_later::done(&mut k, n, now()) && k.save().is_ok() {
+            plan_call_backs(p, &k);
+        }
+        if !telecom::place_call(p, &talk::numbers::dialable(n), "") {
+            p.log("call back later: the call couldn't be placed");
+        }
+        return;
+    }
+    if let Some(n) = action.strip_prefix("later_snooze:") {
+        let _ = plenty_shell::notify::cancel(p, note);
+        let mut k = kept(p);
+        if talk_logic::call_later::snooze(&mut k, n, now()) && k.save().is_ok() {
+            plan_call_backs(p, &k);
+        }
+        return;
+    }
     if let Some(n) = action.strip_prefix("callback:") {
         let _ = plenty_shell::notify::cancel(p, note);
         telecom::missed_seen(p);
@@ -3552,6 +3672,69 @@ fn checkin_reminders(p: &ShellPhone) -> Vec<plenty_shell::remind::Reminder> {
 }
 
 /// A check-in's notification number (one per person, apart from the app's others).
+/// Call back later (T9, 0.25.6): every call back still to make as a reminder, each its own notice with Call and
+/// Snooze; the ones made or taken away go from the plan.
+fn plan_call_backs(p: &ShellPhone, k: &Kept) {
+    use talk_logic::call_later as cl;
+    let zone = plenty_shell::zone::PhoneZone::new(p);
+    let offset = |x: i64| zone.offset(x);
+    let calls = flavour(p).calls();
+    let all: Vec<plenty_shell::remind::Reminder> = cl::all(k)
+        .into_iter()
+        .map(|l| {
+            let digits = talk::numbers::digits(&l.number);
+            let mut r = plenty_shell::remind::Reminder::new(
+                &l.reminder_id(),
+                l.at,
+                call_later_note(&digits),
+            );
+            let (title, text) = cl::words(&l, offset);
+            r.channel = CALL_LATER_CHANNEL.into();
+            r.title = title;
+            r.text = text;
+            r.open = "calls".into();
+            if calls {
+                r.buttons.push(plenty_shell::remind::Button::new(
+                    &format!("later_call:{}", l.number),
+                    &w("talk_call"),
+                ));
+            }
+            r.buttons.push(plenty_shell::remind::Button::new(
+                &format!("later_snooze:{}", l.number),
+                &w("talk_later_snooze"),
+            ));
+            r
+        })
+        .collect();
+    if !all.is_empty() {
+        let _ =
+            plenty_shell::notify::channel(p, CALL_LATER_CHANNEL, &w("talk_later_channel"), true);
+    }
+    if plenty_shell::remind::plan_kind(p, cl::PREFIX, &all).is_err() {
+        p.log("call back later: couldn't be set");
+    }
+}
+
+/// Birthday reminders' channel (X12).
+const BIRTHDAY_CHANNEL: &str = "birthdays";
+
+/// A birthday reminder's notice number, from its id.
+fn birthday_note(id: &str) -> i32 {
+    let sum = id
+        .bytes()
+        .fold(0u32, |a, b| a.wrapping_mul(31).wrapping_add(u32::from(b)));
+    9_000_000 + i32::try_from(sum % 900_000).unwrap_or(0)
+}
+
+/// Call back later's notices' channel.
+const CALL_LATER_CHANNEL: &str = "call_later";
+
+/// A call back's notice number, from the number's digits.
+fn call_later_note(digits: &str) -> i32 {
+    let n: i64 = digits.parse().unwrap_or(0);
+    8_000_000 + i32::try_from(n.rem_euclid(1_000_000)).unwrap_or(0)
+}
+
 fn checkin_note(digits: &str) -> i32 {
     let n: i64 = digits.parse().unwrap_or(0);
     7_000_000 + i32::try_from(n.rem_euclid(1_000_000)).unwrap_or(0)

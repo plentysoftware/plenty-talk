@@ -1035,6 +1035,8 @@ pub(crate) fn settings_action(
         "quick_replies" => Some(kind::QUICK_REPLIES),
         "blocked_numbers" => Some(kind::BLOCKED),
         "blocked_words" => Some(kind::BLOCKED_WORDS),
+        "block_rules" => Some(talk_logic::block_rules::KIND),
+        "phone_menus" => Some(talk_logic::phone_menus::KIND),
         "select_calls" => Some(kind::SELECT_CALLS),
         "archived" => Some(kind::ARCHIVED),
         _ => None,

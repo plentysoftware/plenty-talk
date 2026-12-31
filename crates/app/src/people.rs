@@ -26,6 +26,8 @@ thread_local! {
     static DRAFT: RefCell<Draft> = RefCell::new(Draft::default());
     /// Find duplicates' groups as shown (places in the contact list).
     static DUPS: RefCell<Vec<Vec<usize>>> = const { RefCell::new(Vec::new()) };
+    // how many look doubled up, worked out once each time the contacts are read (T16)
+    static DOUBLED: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
 }
 
 fn say(win: &TalkWindow, words: &str) {
@@ -1022,12 +1024,20 @@ pub(crate) fn page(
             talk_logic::lists::group_names(&u.convs, &named, &names)
         }
         kind::DUPLICATES => {
-            let all: Vec<talk::records::Contact> =
-                u.contacts.iter().map(|c| c.contact.clone()).collect();
-            let groups = talk::duplicates::find(&all);
+            let groups = doubled_up(u);
             let page = talk_logic::lists::duplicates(&u.contacts, &groups, surname);
             DUPS.with(|d| *d.borrow_mut() = groups);
             page
+        }
+        // Contact cleanup suggestions (T16)
+        talk_logic::tidy::KIND => {
+            let n = doubled_up(u).len();
+            DOUBLED.with(|d| d.set(n));
+            let counts = talk_logic::tidy::counts(&u.contacts, n, &phone.country_code());
+            talk_logic::tidy::page(&counts, "")
+        }
+        talk_logic::tidy::KIND_LIST => {
+            talk_logic::tidy::list(about, &u.contacts, &phone.country_code(), surname)
         }
         kind::DUPLICATE_KEEP => {
             let gi: usize = about.parse().ok()?;
@@ -1075,6 +1085,35 @@ pub(crate) fn list_act(
         // Settings › Texts › Group names' Name this group (0.25.3): the same box as a conversation's
         "group_name" => crate::menus::name_group(win, u, arg),
         "dup" => crate::lists::open(win, phone, u, kind::DUPLICATE_KEEP, arg),
+        // Contact cleanup (T16): not the same person, kept so they're never suggested again
+        "not_same" => {
+            let looks: Vec<String> = arg
+                .parse::<usize>()
+                .ok()
+                .and_then(|gi| DUPS.with(|d| d.borrow().get(gi).cloned()))
+                .unwrap_or_default()
+                .iter()
+                .filter_map(|i| u.contacts.get(*i).map(|c| c.lookup.clone()))
+                .collect();
+            if looks.len() >= 2 {
+                talk_logic::tidy::not_same(&mut u.k, &looks);
+                crate::save(phone, u);
+                count_doubled(u);
+                say(win, &w("talk_not_same_kept"));
+            }
+            crate::lists::open(win, phone, u, kind::DUPLICATES, "");
+        }
+        "tidy_open" if arg == "doubled" => crate::lists::open(win, phone, u, kind::DUPLICATES, ""),
+        "tidy_open" => crate::lists::open(win, phone, u, talk_logic::tidy::KIND_LIST, arg),
+        "tidy_later" => {
+            u.k.set(
+                talk::settings::MAIN,
+                talk_logic::tidy::SEEN,
+                serde_json::json!(phone.now()),
+            );
+            crate::save(phone, u);
+            say(win, &w("talk_tidy_later_done"));
+        }
         "keep" => merge(win, phone, u, arg),
         "emergency_info" => phone.open_system("emergency_info"),
         "emergency_off" => set_emergency(win, phone, u, arg, false),
@@ -1171,6 +1210,39 @@ fn merge(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, arg: &str) {
     crate::lists::open(win, phone, u, kind::DUPLICATES, "");
 }
 
+/// The duplicate groups still to decide (the ones said not to be the same taken out).
+fn doubled_up(u: &Ui) -> Vec<Vec<usize>> {
+    let all: Vec<talk::records::Contact> = u.contacts.iter().map(|c| c.contact.clone()).collect();
+    talk_logic::tidy::still_doubled(&u.k, &u.contacts, talk::duplicates::find(&all))
+}
+
+/// Counts what looks doubled up, for the banner (T16): once each time the contacts are read.
+pub(crate) fn count_doubled(u: &Ui) {
+    let n = if u.k.on(talk_logic::tidy::SUGGEST) {
+        doubled_up(u).len()
+    } else {
+        0
+    };
+    DOUBLED.with(|d| d.set(n));
+}
+
+/// The banner on Contacts (T16): its title and line, when it shows.
+pub(crate) fn tidy_banner(phone: &dyn AppPhone, u: &Ui) -> Option<(String, String)> {
+    let n = DOUBLED.with(std::cell::Cell::get);
+    talk_logic::tidy::banner(&u.k, n, phone.now()).then(|| talk_logic::tidy::banner_words(n))
+}
+
+/// Tidy up (T16): seeing it counts as seeing the banner, which comes back in a while.
+pub(crate) fn open_tidy(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui) {
+    u.k.set(
+        talk::settings::MAIN,
+        talk_logic::tidy::SEEN,
+        serde_json::json!(phone.now()),
+    );
+    crate::save(phone, u);
+    crate::lists::open(win, phone, u, talk_logic::tidy::KIND, "");
+}
+
 // ---------------------------------------------------------------- Settings rows
 
 /// The apps' own Settings rows that open something here. False when it isn't one.
@@ -1184,6 +1256,7 @@ pub(crate) fn settings_action(
         "emergency_contacts" => crate::lists::open(win, phone, u, kind::EMERGENCY, ""),
         "checkin_people" => crate::lists::open(win, phone, u, kind::CHECKINS, ""),
         "find_duplicates" => crate::lists::open(win, phone, u, kind::DUPLICATES, ""),
+        talk_logic::tidy::KIND => open_tidy(win, phone, u),
         "sounds" => crate::lists::open(win, phone, u, kind::SOUNDS, ""),
         "muted" => crate::lists::open(win, phone, u, kind::MUTED, ""),
         // their homes in Settings (0.25.3), so Simple mode can move them out of a conversation's ⋮

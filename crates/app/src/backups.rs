@@ -359,6 +359,15 @@ pub fn bring_in_bytes(p: &ShellPhone, bytes: Vec<u8>) -> String {
             }
         };
     }
+    // a file from another app (T19, 0.25.6): a contact file or spreadsheet, SMS Backup & Restore, Fossify's, QKSMS's
+    if !bytes.starts_with(b"PK") {
+        if let Some(read) = talk_logic::bring_in::read(&bytes) {
+            return match read {
+                Ok(parts) => opened(parts),
+                Err(e) => e,
+            };
+        }
+    }
     match backups::read(&bytes) {
         Ok(parts) => opened(parts),
         Err(e) => e,

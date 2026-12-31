@@ -408,6 +408,21 @@ pub(crate) fn refresh(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, which:
             lists::select_calls(&u.lines, &picked, &title_of, &when(phone))
         }
         kind::BLOCKED_WORDS => lists::blocked_words(&blocked_words(u)),
+        talk_logic::block_rules::KIND => talk_logic::block_rules::page(&u.k, u.f.texting()),
+        talk_logic::phone_menus::KIND => {
+            let names = |n: &str| u.name_for(n);
+            talk_logic::phone_menus::page(&u.k, &names)
+        }
+        talk_logic::gifts::KIND => {
+            let about = u.more.list.about.clone();
+            let name = u
+                .contacts
+                .iter()
+                .find(|c| c.lookup == about)
+                .map(|c| c.contact.display(false))
+                .unwrap_or_default();
+            talk_logic::gifts::page(&u.k, &about, &name, &when(phone))
+        }
         kind::PIN_PICK => crate::people::pin_pick(u, &query),
         kind::CARD_PICK => crate::people::card_pick(u, &query),
         kind::SPEED_PICK => crate::people::speed_pick(u, &query, &about),
@@ -907,6 +922,68 @@ pub(crate) fn act(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, what: &str
             }
             refresh(win, phone, u, &which);
         }
+        // Block by prefix and country (T28)
+        "rule_set" => {
+            let (id, what) = arg.split_once('|').unwrap_or((arg, ""));
+            if talk_logic::block_rules::change(&mut u.k, id, what) {
+                crate::save(phone, u);
+            }
+            refresh(win, phone, u, &which);
+        }
+        "gift_tick" | "gift_untick" => {
+            let about = u.more.list.about.clone();
+            let occasion = (verb == "gift_tick").then(|| {
+                let now = phone.now();
+                let ((y, m, _), _) = talk_logic::scheduled::parts(now, phone.offset(now));
+                let bday = u
+                    .contacts
+                    .iter()
+                    .find(|c| c.lookup == about)
+                    .and_then(|c| {
+                        c.contact
+                            .dates
+                            .iter()
+                            .find(|x| x.kind == talk::records::event_type::BIRTHDAY)
+                    })
+                    .and_then(|x| talk_logic::birthdays::date_of(&x.value))
+                    .map(|(_, bm, _)| bm);
+                talk_logic::gifts::occasion(bday, y, m)
+            });
+            if talk_logic::gifts::given(&mut u.k, &about, arg, occasion.as_deref()) {
+                crate::save(phone, u);
+            }
+            refresh(win, phone, u, &which);
+        }
+        "gift_remove" => {
+            let about = u.more.list.about.clone();
+            if talk_logic::gifts::remove(&mut u.k, &about, arg, phone.now()) {
+                crate::save(phone, u);
+                done(win, "talk_gift_removed");
+            }
+            refresh(win, phone, u, &which);
+        }
+        "menu_remove" => {
+            if talk_logic::phone_menus::remove(&mut u.k, arg, phone.now()) {
+                crate::save(phone, u);
+            }
+            refresh(win, phone, u, &which);
+        }
+        "rule_remove" => {
+            if talk_logic::block_rules::remove(&mut u.k, arg, phone.now()) {
+                crate::save(phone, u);
+                done(win, "talk_rule_removed");
+            }
+            refresh(win, phone, u, &which);
+        }
+        "rule_countries" => {
+            u.k.set(
+                talk::settings::MAIN,
+                talk_logic::block_rules::COUNTRIES,
+                serde_json::json!(arg),
+            );
+            crate::save(phone, u);
+            refresh(win, phone, u, &which);
+        }
         "word_remove" => {
             let mut words = blocked_words(u);
             if let Ok(i) = arg.parse::<usize>() {
@@ -1043,6 +1120,33 @@ pub(crate) fn add(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui) {
                     crate::save(phone, u);
                 }
                 None => done(win, "talk_speed_dial_hint"),
+            }
+        }
+        // Gift ideas (T25)
+        talk_logic::gifts::KIND => {
+            let about = u.more.list.about.clone();
+            if talk_logic::gifts::add(&mut u.k, &about, &typed, phone.now()) {
+                crate::save(phone, u);
+            }
+        }
+        // Saved phone menus (T13): the number and its keys
+        talk_logic::phone_menus::KIND => {
+            match talk_logic::phone_menus::add(&mut u.k, &typed, phone.now()) {
+                Ok(_) => crate::save(phone, u),
+                Err(why) => {
+                    done(win, why);
+                    return;
+                }
+            }
+        }
+        // Block by prefix (T28): a rule from what's typed, or why it can't be one
+        talk_logic::block_rules::KIND => {
+            match talk_logic::block_rules::add(&mut u.k, &typed, phone.now()) {
+                Ok(_) => crate::save(phone, u),
+                Err(why) => {
+                    done(win, why);
+                    return;
+                }
             }
         }
         kind::BLOCKED_WORDS => {

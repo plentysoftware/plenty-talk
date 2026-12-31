@@ -53,7 +53,9 @@ plenty_ui::share_menu_glue!(TalkWindow);
 
 #[cfg(target_os = "android")]
 mod backups;
+mod birthdays;
 mod bulk;
+mod call_later;
 mod frame;
 mod household;
 mod lists;
@@ -249,6 +251,10 @@ pub trait AppPhone {
     ) {
         then(Err(w("talk_card_link_failed")));
     }
+    /// Sets the birthday and anniversary reminders (X12, 0.25.6).
+    fn plan_birthdays(&self, _plan: &[talk_logic::birthdays::Upcoming]) {}
+    /// Sets the Call back later reminders (T9, 0.25.6) from what's kept.
+    fn plan_call_backs(&self, _k: &Kept) {}
     /// Draws the placed Favourites widgets again (T29, 0.25.6).
     fn refresh_widgets(&self) {}
     /// Asks the home screen to place the Favourites widget: false when it can't be asked.
@@ -1698,6 +1704,10 @@ fn load_contacts(phone: &dyn AppPhone, u: &mut Ui) {
     keep_contacts(u, list);
     // the long-press shortcuts follow the favourites (C6, 0.25.6)
     reach::set_shortcuts(phone, u);
+    // and the birthday reminders the contacts (X12)
+    birthdays::replan(phone, u);
+    // and the Tidy up banner's count (T16)
+    people::count_doubled(u);
 }
 
 /// The contacts as read, with the private ones (only in Plenty apps, the household's "Family" among them, as
@@ -2305,6 +2315,19 @@ fn draw_tab(win: &TalkWindow, phone: &dyn AppPhone, u: &Ui) {
                 }
                 n
             });
+            // Call back later (T9): each one due, first
+            let call_icon = || {
+                slint::Image::load_from_svg_data(plenty_ui::icons::svg("call").unwrap_or_default())
+                    .unwrap_or_default()
+            };
+            let due: Vec<NeedRow> = call_later::due_rows(phone, u)
+                .into_iter()
+                .map(|(text, _)| NeedRow {
+                    icon: call_icon(),
+                    text: text.into(),
+                    button: w("talk_call").into(),
+                })
+                .collect();
             let needs: Vec<NeedRow> = if u.k.on("talk_show_needs_you") {
                 talk::calls::needs_you(&u.lines, &[], now)
                     .into_iter()
@@ -2333,7 +2356,7 @@ fn draw_tab(win: &TalkWindow, phone: &dyn AppPhone, u: &Ui) {
             } else {
                 Vec::new()
             };
-            win.set_needs(model(needs));
+            win.set_needs(model(due.into_iter().chain(needs).collect()));
             if u.lines.is_empty() {
                 win.set_empty_line(together(&w("talk_calls_empty")));
                 win.set_empty_button(w("talk_open_dialpad").into());
@@ -2404,6 +2427,11 @@ fn draw_tab(win: &TalkWindow, phone: &dyn AppPhone, u: &Ui) {
                 win.set_off_title(w("talk_contacts_off_title").into());
                 win.set_off_card(fill("talk_contacts_off", &[app]).into());
                 win.set_off_button(together(&w("talk_allow_contacts")));
+            } else if let Some((title, line)) = people::tidy_banner(phone, u) {
+                // contact cleanup (T16): a suggestion every so often, never a change
+                win.set_off_title(title.into());
+                win.set_off_card(line.into());
+                win.set_off_button(w("talk_tidy_review").into());
             }
             let chips: Vec<SharedString> = contact_chips(u)
                 .into_iter()
@@ -3551,13 +3579,44 @@ fn open_person(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, i: usize) {
         // "29 August", labelled Birthday or Anniversary (0.24.7: Declan's 9a showed a birthday as "--08-29")
         let chosen = talk_logic::pages::shared(&u.k).region;
         let month_first = talk_logic::edit::month_first(&chosen, &phone.country_code());
+        let now = phone.now();
         for x in &c.contact.dates {
+            // how far off, or how many years (T25): "Birthday · in 8 months", "Anniversary · 11 years"
+            let kind = talk_logic::edit::date_type(x.kind, &x.label);
+            let far = talk_logic::birthdays::how_far(
+                &x.value,
+                x.kind == talk::records::event_type::ANNIVERSARY,
+                now,
+                phone.offset(now),
+            );
             d.push(DetailLine {
                 value: talk_logic::edit::date_words(&x.value, month_first).into(),
-                kind: talk_logic::edit::date_type(x.kind, &x.label).into(),
+                kind: match far {
+                    Some(f) => format!("{kind} · {f}"),
+                    None => kind,
+                }
+                .into(),
                 ..detail_row()
             });
         }
+    }
+    // Gift ideas (T25, on): private to this phone
+    if u.k.on(talk_logic::gifts::ON) {
+        let n = talk_logic::gifts::of(&u.k, &c.lookup)
+            .iter()
+            .filter(|g| g.given.is_none())
+            .count();
+        d.push(detail_group("talk_gift_ideas"));
+        d.push(DetailLine {
+            value: w("talk_gift_ideas").into(),
+            kind: if n == 0 {
+                SharedString::new()
+            } else {
+                n.to_string().into()
+            },
+            action: format!("gifts:{}", c.lookup).into(),
+            ..detail_row()
+        });
     }
     if !c.contact.company.is_empty() || !c.contact.job.is_empty() {
         d.push(detail_group("talk_work"));
@@ -4030,7 +4089,7 @@ fn refresh_call_state(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui) {
             let buttons = talk_logic::answers::call_buttons(&now, &b.call);
             u.call_keys = buttons.iter().map(|x| x.id).collect();
             u.call_main = b.call.clone();
-            let keys: Vec<CallKey> = buttons
+            let mut keys: Vec<CallKey> = buttons
                 .iter()
                 .map(|x| CallKey {
                     icon: icon(x.icon),
@@ -4039,7 +4098,54 @@ fn refresh_call_state(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui) {
                     enabled: x.enabled,
                 })
                 .collect();
+            // Saved phone menus (T13, 0.25.6, off): once the call is answered, one key presses the saved keys
+            let answered = now
+                .calls
+                .iter()
+                .any(|c| c.id == b.call && c.state == "active");
+            if let Some(m) = talk_logic::phone_menus::for_number(&u.k, &number).filter(|_| answered)
+            {
+                u.call_keys.push("phone_menu");
+                keys.push(CallKey {
+                    icon: icon("dialpad"),
+                    label: talk_logic::phone_menus::key_label(&m).into(),
+                    on: false,
+                    enabled: true,
+                });
+            }
             win.set_call_keys(model(keys));
+        }
+    }
+}
+
+/// Presses a saved phone menu's keys on the call (T13): a short tone each, a comma waits 2 seconds. Only from a tap.
+fn press_menu(u: &Ui) {
+    let number = u
+        .phone
+        .calls_now()
+        .calls
+        .iter()
+        .find(|c| c.id == u.call_main)
+        .map(|c| c.number.clone())
+        .unwrap_or_default();
+    let Some(m) = talk_logic::phone_menus::for_number(&u.k, &number) else {
+        return;
+    };
+    let mut at = 0u64;
+    for s in talk_logic::phone_menus::steps(&m.keys) {
+        match s {
+            talk_logic::phone_menus::Step::Wait => at += talk_logic::phone_menus::WAIT_MS,
+            talk_logic::phone_menus::Step::Key(c) => {
+                let down = u.phone.clone();
+                slint::Timer::single_shot(std::time::Duration::from_millis(at), move || {
+                    down.act("", "keydown", &c.to_string());
+                });
+                let up = u.phone.clone();
+                slint::Timer::single_shot(std::time::Duration::from_millis(at + 180), move || {
+                    up.act("", "keyup", "");
+                });
+                at += 400;
+            }
         }
     }
 }
@@ -4479,6 +4585,8 @@ fn save(phone: &dyn AppPhone, u: &mut Ui) {
         phone.log("kept: couldn't save");
     }
     share_extras(phone);
+    // a birthday setting may have changed (X12): planned again only when the plan does
+    birthdays::replan(phone, u);
 }
 
 /// TALK-05: colours and call notes in step with the other three apps (and, through the one holding the family store,
@@ -5675,6 +5783,10 @@ fn wire(win: &TalkWindow, phone: Rc<dyn AppPhone>, u: Shared) {
             p.ask(PERM_CONTACTS);
             return;
         }
+        if w.get_tab_kind() == 2 {
+            people::open_tidy(&w, p, &mut s);
+            return;
+        }
         if !ask_next_role(p, s.f) {
             help_words(&w, s.f);
             w.set_screen(screen::HELP);
@@ -5731,6 +5843,14 @@ fn wire(win: &TalkWindow, phone: Rc<dyn AppPhone>, u: Shared) {
         }
     }));
     win.on_need_acted(with1!(|w, p, s, i: i32| {
+        // the Call back later rows come first (T9)
+        let due = call_later::due_rows(p, &s);
+        if let Some((_, number)) = due.get(i as usize) {
+            let number = number.clone();
+            call_later::call_due(&w, p, &mut s, &number);
+            return;
+        }
+        let i = i - i32::try_from(due.len()).unwrap_or(0);
         let n = talk::calls::needs_you(&s.lines, &[], p.now())
             .into_iter()
             .filter_map(|n| match n {
@@ -6225,6 +6345,8 @@ fn wire(win: &TalkWindow, phone: Rc<dyn AppPhone>, u: Shared) {
             lists::open(&w, p, &mut s, talk_logic::lists::kind::CALL_DETAILS, at);
         } else if a == "timeline" {
             lists::open(&w, p, &mut s, talk_logic::lists::kind::TIMELINE, "");
+        } else if let Some(lookup) = a.strip_prefix("gifts:") {
+            lists::open(&w, p, &mut s, talk_logic::gifts::KIND, lookup);
         } else {
             people::detail(&w, p, &mut s, &a);
         }
@@ -6349,6 +6471,7 @@ fn wire(win: &TalkWindow, phone: Rc<dyn AppPhone>, u: Shared) {
                 p.act("", "merge", "");
             }
             "manage" => lists::open(&w, p, &mut s, talk_logic::lists::kind::CONFERENCE, ""),
+            "phone_menu" => press_menu(&s),
             _ => {}
         }
     }));

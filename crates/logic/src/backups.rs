@@ -87,6 +87,10 @@ pub fn read(bytes: &[u8]) -> Result<Parts, String> {
                 out.bin = crate::bin::from_json(&serde_json::from_str(&text).unwrap_or_default())
             }
             crate::checkin::FILE => out.checkins = crate::checkin::from_json(&text),
+            // Google Takeout's zip: its contact files, wherever they are in it (T19, 0.25.6)
+            n if n.to_lowercase().ends_with(".vcf") => {
+                out.contacts.extend(talk::vcard::read(&text))
+            }
             _ => {}
         }
     }

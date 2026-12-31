@@ -283,7 +283,10 @@ pub fn text_in(k: &Kept, t: &SmsIn, known: bool, muted: bool, country_code: &str
         Verdict::Clear
     };
     let hidden = talk::numbers::hidden(&t.address);
+    // Block by prefix (T28, 0.25.6): a silenced text comes in without a notice
+    let rule = crate::block_rules::for_text(k, &t.address, country_code, known);
     let blocked = words.iter().any(|w| lower.contains(w.as_str()))
+        || rule == Some(crate::block_rules::Act::Block)
         || (hidden && k.on("block_hidden_numbers"))
         || (!known && !hidden && k.on("block_unknown_numbers"))
         || scam::block(&verdict, k.on(talk::settings::SCAM_BLOCK));
@@ -294,7 +297,7 @@ pub fn text_in(k: &Kept, t: &SmsIn, known: bool, muted: bool, country_code: &str
     };
     TextIn {
         keep: !blocked,
-        notify: !blocked && !muted,
+        notify: !blocked && !muted && rule.is_none(),
         code,
         verdict,
     }
@@ -469,7 +472,14 @@ pub const MISSED_NOTE: i32 = 0x7A1C01;
 /// what Android showed before): `None` when there's nothing missed (take it away). Otherwise its title, words and
 /// buttons (Call back and Text for one number; `texts` says whether this app texts or hands over to the texting app).
 /// `text_back`: Text is shown only when [`can_text_back`] says so and Declan was told where it goes (TALK-05).
-pub fn missed(count: i64, number: &str, name: Option<&str>, text_back: bool) -> Option<NoteParts> {
+/// `later`: Call back later's Later button (Settings › Calls, on).
+pub fn missed(
+    count: i64,
+    number: &str,
+    name: Option<&str>,
+    text_back: bool,
+    later: bool,
+) -> Option<NoteParts> {
     if count <= 0 {
         return None;
     }
@@ -489,6 +499,13 @@ pub fn missed(count: i64, number: &str, name: Option<&str>, text_back: bool) -> 
         actions.push((format!("callback:{number}"), w("talk_call_back")));
         if text_back {
             actions.push((format!("text:{number}"), w("talk_text")));
+        }
+        // Call back later (T9, 0.25.6): an hour from now, from the notice (the full menu is in the app)
+        if later {
+            actions.push((
+                format!("{}{number}", crate::call_later::PREFIX),
+                w("talk_later"),
+            ));
         }
     }
     Some((title, who, actions))
@@ -882,18 +899,20 @@ mod tests {
 
     #[test]
     fn missed_call_notes() {
-        assert!(missed(0, "0412345678", None, true).is_none());
-        let (title, who, actions) = missed(1, "0412345678", Some("Jess"), true).unwrap();
+        assert!(missed(0, "0412345678", None, true, true).is_none());
+        let (title, who, actions) = missed(1, "0412345678", Some("Jess"), true, true).unwrap();
         assert_eq!(title, "Missed call");
         assert_eq!(who, "Jess");
         assert_eq!(actions[0].0, "callback:0412345678");
         assert_eq!(actions[1].0, "text:0412345678");
-        let (title, _, actions) = missed(3, "", None, true).unwrap();
+        assert_eq!(actions[2].0, "call_later:0412345678");
+        let (title, _, actions) = missed(3, "", None, true, true).unwrap();
         assert_eq!(title, "3 missed calls");
         assert!(actions.is_empty());
         // no Text for a number that can't be trusted (TALK-05): Call back only
-        let (_, _, actions) = missed(1, "+44 7700 900123", None, false).unwrap();
-        assert_eq!(actions.len(), 1);
+        let (_, _, actions) = missed(1, "+44 7700 900123", None, false, true).unwrap();
+        assert_eq!(actions.len(), 2);
         assert_eq!(actions[0].0, "callback:+44 7700 900123");
+        assert_eq!(actions[1].0, "call_later:+44 7700 900123");
     }
 }

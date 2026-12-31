@@ -353,6 +353,50 @@ pub fn page(f: Flavour, k: &Kept, id: &str) -> Option<Page> {
                     ],
                 ),
                 // T26 (0.25.6): counted on this phone only, on to start
+                // "Who's calling?" text (T20, 0.25.6, off): only where the app texts too
+                section(Some("talk_unknown_numbers"), {
+                    let mut rows = Vec::new();
+                    if f.texting() {
+                        rows.push(toggle_info(
+                            k,
+                            "talk_whos_calling",
+                            crate::whos_calling::ON,
+                            "talk_whos_calling_info",
+                        ));
+                        if k.on(crate::whos_calling::ON) {
+                            rows.push(Row::Note {
+                                text: crate::fill(
+                                    "talk_whos_calling_note",
+                                    &[&crate::whos_calling::words()],
+                                ),
+                            });
+                        }
+                    }
+                    rows
+                }),
+                // Saved phone menus (T13, 0.25.6, off)
+                section(Some("talk_phone_menus_section"), {
+                    let mut rows = vec![toggle_info(
+                        k,
+                        "talk_phone_menus",
+                        crate::phone_menus::ON,
+                        "talk_phone_menus_info",
+                    )];
+                    if k.on(crate::phone_menus::ON) {
+                        rows.push(open_row("talk_phone_menus_title", crate::phone_menus::KIND));
+                    }
+                    rows
+                }),
+                // Call back later (T9, 0.25.6): "Later" on missed-call notices
+                section(
+                    Some("talk_later_section"),
+                    vec![toggle_info(
+                        k,
+                        "talk_later_switch",
+                        crate::call_later::SHOWN,
+                        "talk_later_switch_info",
+                    )],
+                ),
                 section(Some("talk_statistics"), {
                     let mut rows = vec![toggle_info(
                         k,
@@ -516,6 +560,80 @@ pub fn page(f: Flavour, k: &Kept, id: &str) -> Option<Page> {
                     }
                     rows
                 }),
+                // Birthdays that help (X12, 0.25.6)
+                section(Some("talk_bday_section"), {
+                    use crate::birthdays as b;
+                    let mut rows = vec![toggle_info(k, "talk_bday_on", b::ON, "talk_bday_on_info")];
+                    if k.on(b::ON) {
+                        rows.push(toggle_info(
+                            k,
+                            "talk_bday_week",
+                            b::WEEK,
+                            "talk_bday_week_info",
+                        ));
+                        rows.push(toggle_info(
+                            k,
+                            "talk_bday_day",
+                            b::DAY,
+                            "talk_bday_day_info",
+                        ));
+                        let times = ["07:00", "08:00", "09:00", "10:00", "12:00", "18:00"];
+                        rows.push(Row::Choice {
+                            title: w("talk_bday_at"),
+                            info: None,
+                            key: b::AT,
+                            options: times
+                                .iter()
+                                .map(|t| {
+                                    let (h, m) = t.split_once(':').unwrap_or(("9", "00"));
+                                    let h: u32 = h.parse().unwrap_or(9);
+                                    let label = format!(
+                                        "{}:{m} {}",
+                                        if h % 12 == 0 { 12 } else { h % 12 },
+                                        if h < 12 { "am" } else { "pm" }
+                                    );
+                                    (plenty_ui::settings::Value::Text((*t).to_string()), label)
+                                })
+                                .collect(),
+                            chosen: plenty_ui::settings::Value::Text(format!(
+                                "{:02}:{:02}",
+                                b::at_time(k).0,
+                                b::at_time(k).1
+                            )),
+                        });
+                        rows.push(Row::Choice {
+                            title: w("talk_bday_who"),
+                            info: None,
+                            key: b::WHO,
+                            options: vec![
+                                (
+                                    plenty_ui::settings::Value::Text("family".into()),
+                                    w("talk_bday_who_family"),
+                                ),
+                                (
+                                    plenty_ui::settings::Value::Text("everyone".into()),
+                                    w("talk_bday_who_everyone"),
+                                ),
+                            ],
+                            chosen: plenty_ui::settings::Value::Text(
+                                if k.text(b::WHO) == "everyone" {
+                                    "everyone"
+                                } else {
+                                    "family"
+                                }
+                                .into(),
+                            ),
+                        });
+                    }
+                    // Gift ideas on the card (T25, on)
+                    rows.push(toggle_info(
+                        k,
+                        "talk_gift_ideas",
+                        crate::gifts::ON,
+                        "talk_gift_ideas_info",
+                    ));
+                    rows
+                }),
                 // 0.20.4's People: Emergency contacts, Birthdays in Plenty Calendar, Find duplicates
                 section(
                     Some("talk_people"),
@@ -531,6 +649,14 @@ pub fn page(f: Flavour, k: &Kept, id: &str) -> Option<Page> {
                             icon: None,
                         },
                         open_row("talk_find_duplicates", "find_duplicates"),
+                        // Contact cleanup suggestions (T16, 0.25.6)
+                        open_row("talk_tidy_up", crate::tidy::KIND),
+                        toggle_info(
+                            k,
+                            "talk_tidy_suggest",
+                            crate::tidy::SUGGEST,
+                            "talk_tidy_suggest_info",
+                        ),
                     ],
                 ),
             ],
@@ -543,6 +669,8 @@ pub fn page(f: Flavour, k: &Kept, id: &str) -> Option<Page> {
             if f.texting() {
                 rows.push(open_row("talk_blocked_words", "blocked_words"));
             }
+            // Block by prefix and country (T28, 0.25.6)
+            rows.push(open_row("talk_block_rules", "block_rules"));
             rows.extend([
                 toggle(k, "talk_block_unknown", "block_unknown_numbers"),
                 toggle(k, "talk_block_hidden", "block_hidden_numbers"),
@@ -594,12 +722,15 @@ pub fn page(f: Flavour, k: &Kept, id: &str) -> Option<Page> {
         id: id.into(),
         title: w(title),
         description: w(line),
-        // Sharing my card is left out until the server keeps My cards (it has nothing to show before)
+        // a section with nothing in it yet is left out: Sharing my card before the server keeps My cards, Unknown
+        // numbers in an app that doesn't text
         sections: {
-            let sharing = w("talk_my_card_sharing");
+            let optional = [w("talk_my_card_sharing"), w("talk_unknown_numbers")];
             sections
                 .into_iter()
-                .filter(|s| !(s.rows.is_empty() && s.label.as_deref() == Some(sharing.as_str())))
+                .filter(|s| {
+                    !(s.rows.is_empty() && s.label.as_ref().is_some_and(|l| optional.contains(l)))
+                })
                 .collect()
         },
     })
@@ -1177,6 +1308,9 @@ pub fn chosen(k: &mut Kept, key: &str, v: &plenty_ui::settings::Value) -> bool {
         ) => {
             k.set(MAIN, key, json!(t));
             true
+        }
+        (crate::birthdays::AT | crate::birthdays::WHO, plenty_ui::settings::Value::Text(t)) => {
+            k.set(MAIN, key, json!(t))
         }
         (NEW_CONTACTS_TO, plenty_ui::settings::Value::Text(t)) => {
             k.set(MAIN, NEW_CONTACTS_TO, json!(t));
