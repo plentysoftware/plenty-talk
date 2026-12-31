@@ -1,65 +1,15 @@
 # household-talk-0256: failure
 
-- commit: 3ff3366d5ea90605ff708e7bf4c7cf2b42fc81b1
+- commit: 6040981bb1357fa139f17d5210eb29ae11e9bada
 - ref: talk-0256
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/52880211010
-- time: 2026-12-31T02:28:13Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/52886597245
+- time: 2026-12-31T02:46:32Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
-> Task :app:mapPhoneDebugSourceSetPaths
-> Task :app:compilePhoneDebugNavigationResources
-> Task :app:mergePhoneDebugResources
-> Task :app:createPhoneDebugCompatibleScreenManifests
-> Task :app:extractDeepLinksPhoneDebug
-
-> Task :app:processPhoneDebugMainManifest
-/home/runner/work/plenty-talk/plenty-talk/android/app/src/main/AndroidManifest.xml:40:9-42 Warning:
-	android:extractNativeLibs should not be specified in this source AndroidManifest.xml file. See https://d.android.com/guide/topics/manifest/application-element#extractNativeLibs for more information.
-The AGP Upgrade Assistant can remove the attribute from the AndroidManifest.xml file and update the build file accordingly. See https://d.android.com/studio/build/agp-upgrade-assistant for more information.
-
-> Task :app:processPhoneDebugManifest
-> Task :app:processPhoneDebugManifestForPackage
-> Task :app:processPhoneDebugResources
-> Task :app:dexBuilderPhoneDebug
-> Task :app:mergeProjectDexPhoneDebug
-> Task :app:mergePhoneDebugJniLibFolders
-> Task :app:mergePhoneDebugNativeLibs
-
-> Task :app:stripPhoneDebugDebugSymbols
-Unable to strip the following libraries, packaging them as they are: libc++_shared.so, libplenty_talk.so. Run with --info option to learn more.
-
-> Task :app:validateSigningPhoneDebug
-> Task :app:writePhoneDebugAppMetadata
-> Task :app:writePhoneDebugSigningConfigVersions
-
-> Task :app:packagePhoneDebug
-There are no .so files available to package in the APK for armeabi-v7a.
-There are no .so files available to package in the APK for arm64-v8a.
-
-> Task :app:createPhoneDebugApkListingFileRedirect
-> Task :app:assemblePhoneDebug
-> Task :app:preTalkDebugBuild UP-TO-DATE
-> Task :app:mergeTalkDebugNativeDebugMetadata NO-SOURCE
-> Task :app:generateTalkDebugResValues
-> Task :app:generateTalkDebugResources
-> Task :app:packageTalkDebugResources
-> Task :app:processTalkDebugNavigationResources
-> Task :app:parseTalkDebugLocalResources
-> Task :app:generateTalkDebugRFile
-> Task :app:compileTalkDebugKotlin NO-SOURCE
-> Task :app:javaPreCompileTalkDebug
-> Task :app:compileTalkDebugJavaWithJavac
-> Task :app:generateTalkDebugAssets UP-TO-DATE
-> Task :app:mergeTalkDebugAssets
-> Task :app:compressTalkDebugAssets
-> Task :app:generateTalkDebugGlobalSynthetics
-> Task :app:checkTalkDebugDuplicateClasses
-> Task :app:desugarTalkDebugFileDependencies
-> Task :app:mergeExtDexTalkDebug
 > Task :app:mergeLibDexTalkDebug
 > Task :app:checkTalkDebugAarMetadata
 > Task :app:mapTalkDebugSourceSetPaths
@@ -117,7 +67,7 @@ There are no .so files available to package in the APK for arm64-v8a.
 > Task :shell:syncDebugLibJars
 > Task :shell:bundleDebugAar
 > Task :shell:assembleDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_4-1798682111441.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_4-1798684604103.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/plenty-talk/plenty-talk/android/build/reports/problems/problems-report.html
 
@@ -127,7 +77,57 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 39s
+BUILD SUCCESSFUL in 2m 32s
 172 actionable tasks: 172 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
+=== shard 1 of 5
+screenshots allowed (shared_prefs/Prefs.xml)
+walk: normal: Settings › Permissions
+=== shard 2 of 5
+screenshots allowed (shared_prefs/Prefs.xml)
+walk: normal: Settings › Your data
+walk: normal: Settings › Your data › Choose what to export
+walk: normal: Settings › Your data › Choose what to import
+walk: normal: Settings › Your data › Transfer between devices
+=== shard 3 of 5
+screenshots allowed (shared_prefs/Prefs.xml)
+walk: normal: Settings › Use settings from a file
+=== shard 4 of 5
+screenshots allowed (shared_prefs/Prefs.xml)
+walk: normal: Settings › Other ways to sync
+walk: normal: Settings › Other ways to sync › Sync with another device, Off
+walk: normal: Settings › Other ways to sync › Sync with another device, Off › Pair a device
+=== shard 5 of 5
+screenshots allowed (shared_prefs/Prefs.xml)
+walk: normal: Settings › Recycle bin
+walk: normal: Settings › Recycle bin › More options
+walk: normal: Settings › Recycle bin › Use the recycle bin
+=== shard 6 of 5
+screenshots allowed (shared_prefs/Prefs.xml)
+walk: normal: Settings › Tabs
+walk: normal: Settings › Tabs › Show the Calls tab
+walk: normal: Settings › Tabs › Show the Messages tab
+walk: normal: Settings › Tabs › Show the Contacts tab
+=== shard 7 of 5
+screenshots allowed (shared_prefs/Prefs.xml)
+walk: normal: Settings › Calls and dialpad
+walk: normal: Settings › Calls and dialpad › Show "Needs you"
+walk: normal: Settings › Calls and dialpad › Group calls from the same person
+walk: normal: Settings › Calls and dialpad › Ask before calling
+=== shard 8 of 5
+screenshots allowed (shared_prefs/Prefs.xml)
+walk: normal: Settings › Plenty Connect
+walk: normal: Settings › Plenty Connect › Sync now
+walk: normal: Settings › Plenty Connect › Sync in the background, Every 15 minutes
+walk: normal: Settings › Plenty Connect › Instant sync
+walk: normal: Settings › Plenty Connect › Only on Wi-Fi
+walk: normal: Settings › Plenty Connect › Only while charging
+=== shard 9 of 5
+screenshots allowed (shared_prefs/Prefs.xml)
+=== shard 10 of 5
+screenshots allowed (shared_prefs/Prefs.xml)
+=== shard 11 of 5
+screenshots allowed (shared_prefs/Prefs.xml)
+=== shard 12 of 5
+screenshots allowed (shared_prefs/Prefs.xml)
 ```

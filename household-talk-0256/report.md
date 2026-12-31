@@ -48,3 +48,87 @@ Every page walked (0): rows seen, walked, left on purpose:
 
 Every page walked (0): rows seen, walked, left on purpose:
 
+
+## Server log (shard 1)
+```
+plenty-connect: not set up yet. Open the web page and use this setup code: ABCD-EFGH-IJKL
+listening http://127.0.0.1:18990
+plenty-connect: not set up yet. Open the web page and use this setup code: ABCD-EFGH-IJKL
+```
+
+## Server log (shard 2)
+```
+plenty-connect: not set up yet. Open the web page and use this setup code: ABCD-EFGH-IJKL
+listening http://127.0.0.1:18990
+plenty-connect: not set up yet. Open the web page and use this setup code: ABCD-EFGH-IJKL
+```
+
+## Server log (shard 3)
+```
+plenty-connect: not set up yet. Open the web page and use this setup code: ABCD-EFGH-IJKL
+listening http://127.0.0.1:18990
+plenty-connect: not set up yet. Open the web page and use this setup code: ABCD-EFGH-IJKL
+```
+
+## Server log (shard 4)
+```
+plenty-connect: not set up yet. Open the web page and use this setup code: ABCD-EFGH-IJKL
+listening http://127.0.0.1:18990
+plenty-connect: not set up yet. Open the web page and use this setup code: ABCD-EFGH-IJKL
+```
+
+## Server log (shard 5)
+```
+plenty-connect: not set up yet. Open the web page and use this setup code: ABCD-EFGH-IJKL
+listening http://127.0.0.1:18990
+plenty-connect: not set up yet. Open the web page and use this setup code: ABCD-EFGH-IJKL
+```
+
+## Server log (shard 6)
+```
+plenty-connect: not set up yet. Open the web page and use this setup code: ABCD-EFGH-IJKL
+listening http://127.0.0.1:18990
+plenty-connect: not set up yet. Open the web page and use this setup code: ABCD-EFGH-IJKL
+```
+
+## Server log (shard 7)
+```
+plenty-connect: not set up yet. Open the web page and use this setup code: ABCD-EFGH-IJKL
+listening http://127.0.0.1:18990
+plenty-connect: not set up yet. Open the web page and use this setup code: ABCD-EFGH-IJKL
+```
+
+## Server log (shard 8)
+```
+plenty-connect: not set up yet. Open the web page and use this setup code: ABCD-EFGH-IJKL
+listening http://127.0.0.1:18990
+plenty-connect: not set up yet. Open the web page and use this setup code: ABCD-EFGH-IJKL
+```
+
+## Server log (shard 9)
+```
+plenty-connect: not set up yet. Open the web page and use this setup code: ABCD-EFGH-IJKL
+listening http://127.0.0.1:18990
+plenty-connect: not set up yet. Open the web page and use this setup code: ABCD-EFGH-IJKL
+```
+
+## Server log (shard 10)
+```
+plenty-connect: not set up yet. Open the web page and use this setup code: ABCD-EFGH-IJKL
+listening http://127.0.0.1:18990
+plenty-connect: not set up yet. Open the web page and use this setup code: ABCD-EFGH-IJKL
+```
+
+## Server log (shard 11)
+```
+plenty-connect: not set up yet. Open the web page and use this setup code: ABCD-EFGH-IJKL
+listening http://127.0.0.1:18990
+plenty-connect: not set up yet. Open the web page and use this setup code: ABCD-EFGH-IJKL
+```
+
+## Server log (shard 12)
+```
+plenty-connect: not set up yet. Open the web page and use this setup code: ABCD-EFGH-IJKL
+listening http://127.0.0.1:18990
+plenty-connect: not set up yet. Open the web page and use this setup code: ABCD-EFGH-IJKL
+```
