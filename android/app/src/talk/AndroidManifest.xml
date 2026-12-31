@@ -145,5 +145,17 @@
                 <data android:mimeType="image/*" />
             </intent-filter>
         </activity-alias>
+        <!-- the tile_dial Quick Settings tile (0.25.6, C6) -->
+        <service android:name="org.plentysoftware.shell.PlentyTile" android:exported="true" android:label="@string/tile_dial"
+            android:icon="@drawable/ic_tile_dial" android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter><action android:name="android.service.quicksettings.action.QS_TILE" /></intent-filter>
+            <meta-data android:name="org.plentysoftware.tile_open" android:value="dial:" />
+        </service>
+        <!-- the tile_new_text Quick Settings tile (0.25.6, C6) -->
+        <service android:name="org.plentysoftware.talk.NewTextTile" android:exported="true" android:label="@string/tile_new_text"
+            android:icon="@drawable/ic_tile_text" android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter><action android:name="android.service.quicksettings.action.QS_TILE" /></intent-filter>
+            <meta-data android:name="org.plentysoftware.tile_open" android:value="new_text" />
+        </service>
     </application>
 </manifest>

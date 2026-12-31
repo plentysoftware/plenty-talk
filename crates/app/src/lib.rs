@@ -60,12 +60,15 @@ mod lists;
 mod media;
 mod menus;
 mod more;
+mod my_card;
 mod nav;
 mod news;
 mod people;
+mod reach;
 mod record;
 mod selecting;
 mod shared_rows;
+mod stats;
 mod voice;
 
 #[cfg(target_os = "android")]
@@ -228,6 +231,17 @@ pub trait AppPhone {
     }
     /// Android's share sheet with a file.
     fn share_file(&self, name: &str, mime: &str, bytes: &[u8]) -> bool;
+    /// The phone's Android version (`SDK_INT`; 0 when it can't be read).
+    fn sdk(&self) -> i32 {
+        0
+    }
+    /// Sets the app's long-press shortcuts (C6, 0.25.6).
+    fn set_shortcuts(&self, _all: &[plenty_shell::shortcut::Shortcut]) {}
+    /// Asks Android to add the app's first Quick Settings tile, named `label`; `then` gets whether it's there now, or
+    /// `None` when Android can't ask (older Android, or another question was showing).
+    fn request_tile(&self, _label: &str, then: Box<dyn FnOnce(Option<bool>) + Send>) {
+        then(None);
+    }
     /// A stream's bytes (a voicemail's recording, a picture message's part), at most `max`.
     fn read_bytes(&self, uri: &str, max: i32) -> Option<Vec<u8>>;
     /// Changes a row in one of Android's stores.
@@ -1660,6 +1674,8 @@ fn load_contacts(phone: &dyn AppPhone, u: &mut Ui) {
         .map(|r| talk_logic::rows::contacts_from_rows(&r, &groups))
         .unwrap_or_default();
     keep_contacts(u, list);
+    // the long-press shortcuts follow the favourites (C6, 0.25.6)
+    reach::set_shortcuts(phone, u);
 }
 
 /// The contacts as read, with the private ones (only in Plenty apps, the household's "Family" among them, as
@@ -2372,6 +2388,7 @@ fn draw_tab(win: &TalkWindow, phone: &dyn AppPhone, u: &Ui) {
                 .map(|(name, _)| name.into())
                 .collect();
             let search = win.get_search().to_lowercase();
+            my_card::show(win, u);
             let shown = still_drawn(u, win, 2).unwrap_or_else(|| {
                 let lines = contact_lines(u, &View::of(win, 2), page);
                 let n = lines.len();
@@ -3957,6 +3974,7 @@ fn show_settings(win: &TalkWindow, u: &mut Ui) {
     u.k.reread(talk_logic::ring::FILE);
     let page = match u.settings_stack.last() {
         Some(id) => talk_logic::pages::page(u.f, &u.k, id)
+            .or_else(|| (id == plenty_ui::reach::PAGE).then(|| reach::page(u)))
             .or_else(|| u.phone.shared_page(id))
             .or_else(|| talk_logic::pages::shared_page(&u.k, id, &settings_ctx(u)))
             .or_else(|| {
@@ -4820,6 +4838,30 @@ pub(crate) fn go_to(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, place: &
             u.more.forward = Some(words.to_string());
             lists::open(win, phone, u, talk_logic::lists::kind::NEW_CONVERSATION, "");
         }
+    } else if place == talk_logic::reach::NEW_TEXT {
+        // the New text tile and shortcut (C6, 0.25.6)
+        if u.f.texting() {
+            if u.convs.is_empty() {
+                load_conversations(phone, u);
+            }
+            lists::open(win, phone, u, talk_logic::lists::kind::NEW_CONVERSATION, "");
+        }
+    } else if place == talk_logic::reach::SEARCH_CONTACTS {
+        // the Search contacts shortcut: the Contacts tab, its search box ready
+        if let Some(i) = u.tabs.iter().position(|t| *t == TalkTab::Contacts) {
+            win.set_tab(i as i32);
+            reload(win, phone, u);
+            win.set_screen(screen::TABS);
+            win.set_tab_search_focus(win.get_tab_search_focus() + 1);
+        }
+    } else if let Some(lookup) = place.strip_prefix(talk_logic::reach::CONTACT) {
+        // a favourite's shortcut: their page
+        if u.contacts.is_empty() {
+            load_contacts(phone, u);
+        }
+        if let Some(i) = u.contacts.iter().position(|c| c.lookup == lookup) {
+            open_person(win, phone, u, i);
+        }
     } else if let Some(link) = place.strip_prefix(JOIN_PLACE) {
         start_join(win, phone, u, link);
     }
@@ -5215,6 +5257,8 @@ pub fn run(win: &TalkWindow, phone: Rc<dyn AppPhone>, opened: Option<String>) {
     });
     win.set_w_back_to_app(fill("talk_back_to_app", &[f.short_name()]).into());
     win.set_w_emergency_mark(plenty_ui::people::mark_label().into());
+    win.set_w_my_card(w("talk_my_card").into());
+    win.set_w_stats_by_week(w("talk_stats_by_week").into());
 
     // where it starts
     {
@@ -5652,6 +5696,9 @@ fn wire(win: &TalkWindow, phone: Rc<dyn AppPhone>, u: Shared) {
     }));
     win.on_open_archive(with!(|w, p, s| {
         lists::open(&w, p, &mut s, talk_logic::lists::kind::ARCHIVED, "");
+    }));
+    win.on_my_card_tapped(with!(|w, p, s| {
+        my_card::tapped(&w, p, &mut s);
     }));
     win.on_contact_tapped(with1!(|w, p, s, i: i32| {
         // choosing several: a tap adds or takes away the row

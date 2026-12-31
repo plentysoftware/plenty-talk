@@ -1037,6 +1037,35 @@ impl AppPhone for Android {
         std::fs::write(&path, bytes).is_ok()
             && plenty_shell::files::share_file(self.0, &path, mime, name).is_ok()
     }
+    fn sdk(&self) -> i32 {
+        plenty_shell::phone::sdk(self.0)
+    }
+    fn set_shortcuts(&self, all: &[plenty_shell::shortcut::Shortcut]) {
+        if let Err(e) = plenty_shell::shortcut::set(self.0, all) {
+            self.0.log(&format!("shortcuts: {e}"));
+        }
+    }
+    fn request_tile(&self, label: &str, then: Box<dyn FnOnce(Option<bool>) + Send>) {
+        use plenty_shell::widget::TileAnswer;
+        // the answer comes once; a request Android couldn't start answers None at once
+        let once = std::sync::Arc::new(std::sync::Mutex::new(Some(then)));
+        let later = once.clone();
+        let asked = plenty_shell::widget::request_tile(self.0, label, move |a| {
+            let got = match a {
+                TileAnswer::Added | TileAnswer::AlreadyAdded => Some(true),
+                TileAnswer::NotAdded => Some(false),
+                TileAnswer::Unsupported | TileAnswer::Failed => None,
+            };
+            if let Some(f) = later.lock().unwrap_or_else(|e| e.into_inner()).take() {
+                f(got);
+            }
+        });
+        if asked.is_err() {
+            if let Some(f) = once.lock().unwrap_or_else(|e| e.into_inner()).take() {
+                f(None);
+            }
+        }
+    }
 }
 
 /// Whether a call about to ring must ring whatever the settings say (TALK-08): it's from an emergency number, or a
@@ -2381,6 +2410,17 @@ impl plenty_sync::round::SyncApp for TalkSync {
             store: &self.extras,
             members: &EXTRAS_MEMBERS,
         })
+    }
+    /// My card (T24, 0.25.6) for the other Plenty apps on the phone: none while Settings › Contacts › My card is off
+    fn my_card(&self) -> Option<plenty_sync::family::MyCard> {
+        let k = kept(self.fixed);
+        if !k.on(talk_logic::my_card::SHOWN) {
+            return None;
+        }
+        k.store
+            .as_ref()
+            .and_then(talk_logic::my_card::get)
+            .map(|c| talk_logic::my_card::for_apps(&c))
     }
 }
 

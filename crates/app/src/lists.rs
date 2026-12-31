@@ -329,7 +329,11 @@ pub(crate) fn refresh(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, which:
     if which != kind::MEDIA {
         crate::media::clear(win);
     }
+    if which != talk_logic::stats::KIND {
+        crate::stats::clear(win);
+    }
     let page = match which {
+        talk_logic::stats::KIND => crate::stats::page(win, phone, u),
         kind::MEDIA => {
             let thread = about.parse::<i64>().unwrap_or(0);
             let (links, files) = crate::media::gather(win, phone, thread);
@@ -700,6 +704,27 @@ pub(crate) fn act(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, what: &str
             }
         }
         "media" => open(win, phone, u, kind::MEDIA, arg),
+        // statistics (T26): another period, or off (Settings › Calls turns them back on)
+        "stats_period" => {
+            u.k.set(
+                talk::settings::MAIN,
+                talk_logic::stats::PERIOD,
+                serde_json::json!(arg),
+            );
+            crate::save(phone, u);
+        }
+        "stats_off" => {
+            u.k.set(
+                talk::settings::MAIN,
+                talk_logic::stats::SHOWN,
+                serde_json::json!(false),
+            );
+            crate::save(phone, u);
+            back(win, phone, u);
+            win.set_undo_label(SharedString::new());
+            win.set_message(w("talk_stats_off_done").into());
+            return;
+        }
         "open_link" => crate::media::link_tapped(win, phone, u, arg),
         "open_part" => crate::media::file_tapped(win, phone, arg),
         "vm_play" => {

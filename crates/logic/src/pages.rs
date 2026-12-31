@@ -184,7 +184,8 @@ pub fn app(f: Flavour) -> App {
         help_page: None,
         version: crate::VERSION.into(),
         home_assistant: false,
-        widgets: Vec::new(),
+        // Widgets, tiles and shortcuts (C6, 0.25.6)
+        widgets: vec![plenty_ui::reach::row(f.short_name())],
         bottom_bar: f != Flavour::Contacts,
         export: Default::default(),
     }
@@ -334,6 +335,19 @@ pub fn page(f: Flavour, k: &Kept, id: &str) -> Option<Page> {
                         },
                     ],
                 ),
+                // T26 (0.25.6): counted on this phone only, on to start
+                section(Some("talk_statistics"), {
+                    let mut rows = vec![toggle_info(
+                        k,
+                        "talk_statistics_switch",
+                        crate::stats::SHOWN,
+                        "talk_statistics_info",
+                    )];
+                    if k.on(crate::stats::SHOWN) {
+                        rows.push(open_row("talk_statistics_open", "statistics"));
+                    }
+                    rows
+                }),
                 section(
                     Some("talk_dialpad"),
                     vec![
@@ -437,6 +451,12 @@ pub fn page(f: Flavour, k: &Kept, id: &str) -> Option<Page> {
                     vec![
                         open_row("talk_import_contacts", "import_contacts"),
                         toggle(k, "talk_merge_duplicates", "merge_duplicate_contacts"),
+                        toggle_info(
+                            k,
+                            "talk_my_card",
+                            crate::my_card::SHOWN,
+                            "talk_my_card_info",
+                        ),
                         toggle(k, "talk_show_private", "show_private_contacts"),
                         toggle(k, "talk_start_with_surname", "start_name_with_surname"),
                         toggle(k, "talk_format_numbers", "format_phone_numbers"),

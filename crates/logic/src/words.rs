@@ -968,6 +968,34 @@ const WORDS: &[(&str, &str)] = &[
     ("talk_kind_blocked", "Blocked"),
     ("talk_kind_voicemail", "Voicemail"),
     ("talk_kind_elsewhere", "Answered on another device"),
+    // 0.25.6: My card (T24)
+    ("talk_my_card", "My card"),
+    ("talk_my_card_info", "Your own card, first in Contacts. Other Plenty apps on this phone can use it"),
+    ("talk_my_card_empty", "Add your name and number"),
+    ("talk_my_card_edit", "Edit my card"),
+    // 0.25.6: call and text statistics (T26)
+    ("talk_statistics", "Statistics"),
+    ("talk_statistics_switch", "Call and text statistics"),
+    ("talk_statistics_info", "Counted on this phone only, never sent anywhere"),
+    ("talk_statistics_open", "See statistics"),
+    ("talk_stats_title_period", "Statistics \u{b7} %1$s"),
+    ("talk_stats_on_calls", "on calls"),
+    ("talk_stats_texts", "texts"),
+    ("talk_stats_missed", "missed"),
+    ("talk_stats_by_week", "Time on calls, by week"),
+    ("talk_stats_top_calls", "Top people on calls"),
+    ("talk_stats_top_texts", "Top people in texts"),
+    ("talk_stats_texts_count", "%1$s texts"),
+    ("talk_stats_turn_off", "Turn off statistics"),
+    ("talk_stats_off_done", "Statistics are off. Turn them back on in Settings \u{b7} Calls"),
+    ("talk_stats_empty", "No calls or texts in this time"),
+    ("talk_stats_note", "Counted on this phone only, never sent anywhere."),
+    // 0.25.6: tiles and shortcuts (C6)
+    ("talk_tile_dial", "Dial"),
+    ("talk_tile_dial_what", "Opens the dial pad"),
+    ("talk_tile_new_text", "New text"),
+    ("talk_tile_new_text_what", "Starts a new text"),
+    ("talk_shortcut_favourites", "your first two favourites"),
 ];
 
 /// Whether the apps have a word of their own for `key`.

@@ -62,6 +62,9 @@ pub(crate) fn menu(win: &TalkWindow, title: &str, rows: Vec<MenuChoice>) {
 /// Carries out a menu row's act: the page's own, else a list act.
 pub(crate) fn run(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, what: &str) {
     let (verb, arg) = what.split_once(':').unwrap_or((what, ""));
+    if crate::my_card::act(win, phone, u, verb) {
+        return;
+    }
     match verb {
         "email" => phone.open_link(&format!("mailto:{arg}")),
         "pin_person" | "unpin_person" => set_pinned(win, phone, u, arg, verb == "pin_person"),

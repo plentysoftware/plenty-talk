@@ -12,8 +12,13 @@ Calls, texts and contacts in one app (Talk), or apart (Phone, Messages, Contacts
 - Every `notify::Notice` and `alarm::Ring` already ends with `..Default::default()`.
 - This file is 40 lines at most (app-lint); the rest is in HISTORY.md.
 
+## 0.25.6, step 2 (round one of the features)
+- **My card (T24, on):** the first row of Contacts; with no card it opens Edit my card, then Share, Share by QR code and Edit. Kept in Talk's own store on this phone, never in Android's contacts; the family door answers `my-card` with it (`SyncApp::my_card`). Settings › Contact list › My card.
+- **Statistics (T26, on):** Settings › Calls › See statistics: time on calls, texts and missed calls for the week, month or year (⋮), the weeks' strip, the top people. Counted on the phone each time; "Turn off statistics" in the ⋮.
+- **Tiles and shortcuts (C6):** Dial (Talk, Phone) and New text (Talk, Messages) tiles; New text, Search contacts and the first two favourites on the icon's long press. Make it yours › Widgets, tiles and shortcuts. Android can be asked for only the first tile (Core's `requestAdd`): Talk's New text tile says how to add it.
+
 ## 0.25.6, still to come (approved 31 Dec, in this order)
-1. My card (T24), Send my settings (C14), widgets, tiles and shortcuts (C6, N2, T29), call and text statistics (T26).
+1. Send my settings (C14), widgets (N2, T29).
 2. Call back later (T9), birthdays that help (X12), important dates and gift ideas (T25), contact cleanup (T16), bringing in from other apps (T19), blocking by prefix and country (T28), "Who's calling?" texts (T20), saved phone menus (T13).
 3. Scanning a business card or a sign (T18), once its size is reported.
 

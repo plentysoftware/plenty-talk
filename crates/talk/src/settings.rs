@@ -124,6 +124,10 @@ pub fn all() -> Vec<Setting> {
         s(MAIN, QUICK_REPLIES_ON, json!(true), Texts),
         // the order of conversations (T4, 0.25.1): unread first, as before
         s(MAIN, "talk_sort", json!("unread"), Texts),
+        // My card, the first row of Contacts (T24, 0.25.6; on to start)
+        s(MAIN, "talk_my_card", json!(true), All),
+        // call and text statistics, counted on the phone (T26, 0.25.6; on to start, Declan's D15)
+        s(MAIN, "talk_statistics", json!(true), Calls),
     ]
 }
 

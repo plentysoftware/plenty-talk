@@ -10,9 +10,10 @@ import { PlentyJoin, HelpScreen, HelpItem, FeedbackScreen, PlentyAskHost, Plenty
 import { BarKind, TopAction, SelectBar, MenuItem, GroupedItem, MenuPlace, PlentyMenuHost, PlentyBackdrop, PlentyChooseHost, PlentyChooseKind, PlentyChooseRow } from "@plenty/plenty.slint";
 import { Person, PinnedPeople, PinnedPerson, PeopleRow, RoundCallButton, CallGrid, CallKey, CallCard, CallScreen, CallBar, DialPad, DialMatch, HeaderCard, HeaderShortcut } from "@plenty/people.slint";
 import { MediaGrid, MediaItem, VoiceMessage, PersonGlow, SwipeRow, ReactionStrip, EmojiItem, EmojiGroup, EmojiSheet, PinchTextSize, SuggestionChip, SuggestionChips } from "@plenty/plenty.slint";
+import { StatNumbers, StatNumber, WeekBars } from "@plenty/plenty.slint";
 import { ListView, ScrollView } from "std-widgets.slint";
 export { WhatsNewRow, ClashLine, ClashSide }
-export { EmojiItem, EmojiGroup, SuggestionChip, MediaItem }
+export { EmojiItem, EmojiGroup, SuggestionChip, MediaItem, StatNumber }
 export { TopAction, BarKind, MenuItem, GroupedItem, MenuPlace, PlentyMenuHost, PlentyBackdrop, PlentyChooseHost, PlentyChooseKind, PlentyChooseRow, BinItem, PlentyTheme, PlentyJoin, PlentyAskHost, PlentyQrHost, PlentyLockHost, HelpItem, SettingsSectionData, SettingsRowData, Point, Tab, NeedRow, PinnedPerson, CallKey, HeaderShortcut, DialMatch, HistoryDay, HistoryItem }
 
 // A line in Calls: who, how many, the direction and time, the call note, the scam label.
@@ -48,12 +49,34 @@ component TabHead {
     in property <string> needs-title;
     in property <[NeedRow]> needs;
     in property <string> archive-label;
+    // My card (T24, 0.25.6): the first row of Contacts while Settings › Contacts › My card is on
+    in property <bool> my-card-shown;
+    in property <string> my-card-name;
+    in property <string> my-card-line;
+    in property <string> my-card-initial;
+    in property <color> my-card-colour;
+    in property <color> my-card-ink;
+    in property <string> my-card-head;
     callback pinned-tapped(int);
     callback pinned-held(int);
     callback pin-add();
     callback need-acted(int);
     callback open-archive();
+    callback my-card();
     VerticalLayout {
+        if root.kind == 2 && root.my-card-shown: VerticalLayout {
+            HorizontalLayout {
+                padding-left: PlentyTheme.page-pad;
+                padding-right: PlentyTheme.page-pad;
+                padding-top: 8px;
+                SectionTitle { text: root.my-card-head; }
+            }
+            PeopleRow {
+                initial: root.my-card-initial; colour: root.my-card-colour; ink: root.my-card-ink;
+                title: root.my-card-name; line: root.my-card-line; spaced: true;
+                tapped => { root.my-card(); }
+            }
+        }
         // only when someone's pinned (0.24.8, the look audit: a lone "+ Pin" circle sat above the list); pin from a
         // row's hold or a contact's ⋮
         if root.pinned.length > 0: PinnedPeople {
@@ -156,6 +179,8 @@ export component TalkWindow inherits PlentyWindow {
     in property <string> tab-title;
     in property <string> search-hint;
     in-out property <string> search;
+    // the Search contacts shortcut (C6, 0.25.6): a new number puts the keyboard in the search box
+    in-out property <int> tab-search-focus;
     in property <[string]> chips;
     in-out property <int> chip;
     callback tab-chosen(int);
@@ -179,6 +204,15 @@ export component TalkWindow inherits PlentyWindow {
     callback open-archive();
     in property <[ContactLine]> contacts;
     callback contact-tapped(int);
+    // My card (T24, 0.25.6), above everyone in Contacts
+    in property <bool> my-card-shown;
+    in property <string> my-card-name;
+    in property <string> my-card-line;
+    in property <string> my-card-initial;
+    in property <color> my-card-colour;
+    in property <color> my-card-ink;
+    in property <string> w-my-card;
+    callback my-card-tapped();
     in property <string> off-card;
     // the warning card's title (0.24.8: the Standard's §6.8 card inside the margins)
     in property <string> off-title;
@@ -568,6 +602,14 @@ export component TalkWindow inherits PlentyWindow {
     // T2: a conversation's photos and videos, in Plenty Core's grid above its links and files
     in property <[MediaItem]> list-media;
     in property <string> list-media-title;
+    // call and text statistics (T26, 0.25.6): the big numbers and the week strip above the top people
+    in-out property <bool> stats-shown;
+    in property <[StatNumber]> stats-numbers;
+    in property <string> stats-spoken;
+    in property <[float]> stats-heights;
+    in property <[string]> stats-labels;
+    in property <string> stats-week-spoken;
+    in property <string> w-stats-by-week;
     callback list-media-tapped(int);
     callback list-act(int, int);
     callback list-header-pressed();
@@ -751,6 +793,7 @@ export component TalkWindow inherits PlentyWindow {
             searchable: !(root.empty-line != "" && root.empty-button != "");
             search-hint: root.search-hint;
             search <=> root.search;
+            search-focus: root.tab-search-focus;
             searched(t) => { root.searched(t); }
             chips: root.chips;
             chip <=> root.chip;
@@ -880,6 +923,10 @@ export component TalkWindow inherits PlentyWindow {
                             needs-title: root.w-needs-you; needs: root.needs; archive-label: root.archive-label;
                             pinned-tapped(k) => { root.pinned-tapped(k); } pinned-held(k) => { root.pinned-held(k); }
                             pin-add => { root.pin-add(); } need-acted(k) => { root.need-acted(k); } open-archive => { root.open-archive(); }
+                            my-card-shown: root.my-card-shown; my-card-name: root.my-card-name; my-card-line: root.my-card-line;
+                            my-card-initial: root.my-card-initial; my-card-colour: root.my-card-colour; my-card-ink: root.my-card-ink;
+                            my-card-head: root.w-my-card;
+                            my-card => { root.my-card-tapped(); }
                         }
                         // the letter or day above its rows, at the page padding like the rows' cards
                         if p.head != "": HorizontalLayout {
@@ -1561,6 +1608,15 @@ export component TalkWindow inherits PlentyWindow {
             }
             // Plenty Core's empty page, inside the margins (0.24.8; the bare line ran to both edges); a search with no
             // hits says Nothing matches, with Clear search
+            if root.stats-shown: VerticalLayout {
+                padding-left: PlentyTheme.page-pad;
+                padding-right: PlentyTheme.page-pad;
+                padding-top: PlentyTheme.page-pad;
+                spacing: PlentyTheme.gap;
+                StatNumbers { numbers: root.stats-numbers; spoken: root.stats-spoken; }
+                SectionTitle { text: root.w-stats-by-week; }
+                WeekBars { heights: root.stats-heights; labels: root.stats-labels; spoken: root.stats-week-spoken; }
+            }
             if root.list-media.length > 0: HorizontalLayout {
                 padding-left: PlentyTheme.page-pad;
                 padding-right: PlentyTheme.page-pad;

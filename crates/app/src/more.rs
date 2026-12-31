@@ -301,6 +301,45 @@ pub(crate) fn open_edit(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, i: O
         c.photo = photo_of(phone, &c.id);
         c.colour = u.colours.get(&lookup).cloned();
     }
+    let title = if i.is_some() {
+        "talk_edit_contact"
+    } else {
+        "talk_new_contact"
+    };
+    start_edit(win, u, c, lookup, raw, title, i.is_some());
+}
+
+/// Edit contact for My card (T24, 0.25.6): the same editor, saved into Talk's own store, with no Delete.
+pub(crate) fn open_my_card_edit(win: &TalkWindow, u: &mut Ui) {
+    let c =
+        u.k.store
+            .as_ref()
+            .and_then(talk_logic::my_card::get)
+            .unwrap_or_else(|| Contact {
+                id: talk_logic::my_card::EDIT_ID.into(),
+                ..Contact::default()
+            });
+    start_edit(
+        win,
+        u,
+        c,
+        String::new(),
+        Vec::new(),
+        "talk_my_card_edit",
+        false,
+    );
+}
+
+/// Opens Edit contact on `c`, titled `title` (a words key).
+fn start_edit(
+    win: &TalkWindow,
+    u: &mut Ui,
+    c: Contact,
+    lookup: String,
+    raw: Vec<String>,
+    title: &str,
+    can_delete: bool,
+) {
     let back_to = win.get_screen();
     u.more.editing = Some(Editing {
         before: c.clone(),
@@ -310,15 +349,8 @@ pub(crate) fn open_edit(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, i: O
         back_to,
         lines: Vec::new(),
     });
-    win.set_edit_title(
-        tw(if i.is_some() {
-            "talk_edit_contact"
-        } else {
-            "talk_new_contact"
-        })
-        .into(),
-    );
-    win.set_edit_can_delete(i.is_some());
+    win.set_edit_title(tw(title).into());
+    win.set_edit_can_delete(can_delete);
     win.set_edit_asking(false);
     show_edit(win, u, true);
     win.set_screen(screen::EDIT);
@@ -546,6 +578,22 @@ fn save_edit(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui) {
         return;
     }
     let c = edit::tidy(&e.now);
+    // My card (T24): kept in Talk's own store, never in Android's contacts
+    if talk_logic::my_card::is_mine(&e.before.id) {
+        let ok =
+            u.k.store
+                .as_ref()
+                .is_some_and(|st| talk_logic::my_card::save(st, &c, phone.now()));
+        if !ok {
+            win.set_message(tw("talk_not_saved").into());
+            return;
+        }
+        leave_edit(win, phone, u);
+        crate::my_card::show(win, u);
+        win.set_undo_label(SharedString::new());
+        win.set_message(tw("talk_saved").into());
+        return;
+    }
     let private = talk_logic::shared::private_id(&e.before.id).map(str::to_string);
     let ok = match (private, e.raw.first().cloned()) {
         (Some(id), _) => {
@@ -967,10 +1015,14 @@ pub(crate) fn settings_action(
     if shared_action(win, phone, u, id) {
         return;
     }
+    if crate::reach::tile_tapped(win, phone, u, id) {
+        return;
+    }
     use talk_logic::lists::kind;
     let list = match id {
         "open_voicemail" => Some(kind::VOICEMAIL),
         "speed_dial" => Some(kind::SPEED_DIAL),
+        "statistics" => Some(talk_logic::stats::KIND),
         "quick_replies" => Some(kind::QUICK_REPLIES),
         "blocked_numbers" => Some(kind::BLOCKED),
         "blocked_words" => Some(kind::BLOCKED_WORDS),

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- the Quick Settings tiles' names (0.25.6, C6); the same words as talk_tile_dial and talk_tile_new_text -->
+<resources>
+    <string name="tile_dial">Dial</string>
+    <string name="tile_new_text">New text</string>
+</resources>
