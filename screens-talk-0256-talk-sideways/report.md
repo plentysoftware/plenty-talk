@@ -138,24 +138,30 @@ None.
   - Simple mode. Off by default. Bigger and calmer; nothing important goes: switched, then back
 - `067.png` sideways: Settings › Accessibility › Simple mode (switched)
   - Simple mode: switched, then back
+- `068.png` sideways: Settings › Accessibility › While Simple mode is on, these are reached from Settings instead of the main screens: Scheduled texts, Name this group. Nothing is taken away (over the page)
+  - While Simple mode is on, these are reached from Settings instead of the main screens: Scheduled texts, Name this group. Nothing is taken away: changed the page
+- `069.png` sideways: Settings › Accessibility › Lock Simple mode. Needs your PIN to turn off (switched)
+  - Lock Simple mode. Needs your PIN to turn off: switched, then back
+- `070.png` sideways: Settings › Accessibility › Lock Simple mode (switched)
+  - Lock Simple mode: switched, then back
   - Phone's accessibility settings: opened another app or Android's own screen
-- `068.png` sideways: Settings › Language and region
+- `071.png` sideways: Settings › Language and region
   - Language and region: opened Language and region
-- `069.png` sideways: Settings › Language and region › Language, English (over the page)
+- `072.png` sideways: Settings › Language and region › Language, English (over the page)
   - Language, English: opened a dialog
-- `070.png` sideways: Settings › Language and region › Region, As the phone: Australia (over the page)
+- `073.png` sideways: Settings › Language and region › Region, As the phone: Australia (over the page)
   - Region, As the phone: Australia: opened a dialog
-- `071.png` sideways: Settings › Privacy and security
+- `074.png` sideways: Settings › Privacy and security
   - Privacy and security: opened Privacy and security
-- `072.png` sideways: Settings › Privacy and security › App lock, Off (a list of 16)
+- `075.png` sideways: Settings › Privacy and security › App lock, Off (a list of 16)
   - App lock, Off: opened a list of 16 choices
-- `073.png` sideways: Settings › Privacy and security › Hide from screenshots (switched)
+- `076.png` sideways: Settings › Privacy and security › Hide from screenshots (switched)
   - Hide from screenshots: switched, then back
-- `074.png` sideways: Settings › Privacy and security › Lock the data on this phone. Off: this phone isn't joined (switched)
+- `077.png` sideways: Settings › Privacy and security › Lock the data on this phone. Off: this phone isn't joined (switched)
   - Lock the data on this phone. Off: this phone isn't joined: switched, then back
-- `075.png` sideways: Settings › Privacy and security › Lock the data on this phone. On (over the page)
+- `078.png` sideways: Settings › Privacy and security › Lock the data on this phone. On (over the page)
   - Lock the data on this phone. On: opened a dialog
-- `076.png` sideways: Settings › Privacy and security › Lock the data on this phone (over the page)
+- `079.png` sideways: Settings › Privacy and security › Lock the data on this phone (over the page)
   - Lock the data on this phone: opened a dialog
   - Back from Sync with another device: Sync with another device › Other ways to sync › Settings › Choose a call to see its details here., then out of the app
 - adb's own failures, tried again: 0
@@ -541,7 +547,7 @@ Every page walked (44): rows seen, walked, left on purpose:
 - sideways: Settings › Blocking and scams › Blocked numbers: 1 seen, 0 walked, 1 left
 - sideways: Settings › Blocking and scams › Blocked words: 2 seen, 1 walked, 1 left
 - sideways: Settings › Blocking and scams › Block by prefix and country: 3 seen, 2 walked, 1 left
-- sideways: Settings › Accessibility: 18 seen, 17 walked, 1 left
+- sideways: Settings › Accessibility: 21 seen, 20 walked, 1 left
 - sideways: Settings › Language and region: 3 seen, 2 walked, 1 left
 - sideways: Settings › Privacy and security: 22 seen, 5 walked, 17 left
 - sideways: Settings › Accounts: 4 seen, 3 walked, 1 left
