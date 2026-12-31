@@ -128,7 +128,9 @@ pub fn minutes(hhmm: &str) -> Option<u32> {
 
 /// Whether the server keeps the check (its hello has [`FEATURE`]), as the last round found.
 pub fn offered(k: &Kept) -> bool {
-    k.get(FILE, OFFERED).and_then(|v| v.as_bool()).unwrap_or(false)
+    k.get(FILE, OFFERED)
+        .and_then(|v| v.as_bool())
+        .unwrap_or(false)
 }
 
 /// Keeps whether the server has it; true when that changed.
@@ -192,7 +194,10 @@ pub fn check(k: &Kept) -> Check {
         tell,
         using: v.get("usingAnswers") != Some(&Value::Bool(false)),
         zone: text(&v, "zone"),
-        answered_today: v.get("answeredToday").and_then(Value::as_bool).unwrap_or(false),
+        answered_today: v
+            .get("answeredToday")
+            .and_then(Value::as_bool)
+            .unwrap_or(false),
         people: ids(v.get("people")).into_iter().take(MOST_TOLD).collect(),
     }
 }
@@ -423,7 +428,10 @@ pub fn remind_at(k: &Kept, now: i64, offset_ms: i64) -> Option<i64> {
 /// The reminder's words: ("Are you OK today?", "Tap I'm OK before 10:00 am. You'll unlock your phone first").
 pub fn remind_words(k: &Kept) -> (String, String) {
     let by = crate::ring::said_time(&check(k).check_by, false);
-    (w("talk_okc_remind_title"), fill("talk_okc_remind_text", &[&by]))
+    (
+        w("talk_okc_remind_title"),
+        fill("talk_okc_remind_text", &[&by]),
+    )
 }
 
 #[cfg(test)]
@@ -448,7 +456,10 @@ mod tests {
     #[test]
     fn off_until_someone_is_told_and_every_change_carries_the_zone() {
         let (_d, mut k) = kept();
-        assert!(sections(&k).is_empty(), "not shown before the server has it");
+        assert!(
+            sections(&k).is_empty(),
+            "not shown before the server has it"
+        );
         set_offered(&mut k, true);
         took(&mut k, &server());
         let c = check(&k);
@@ -462,7 +473,10 @@ mod tests {
         assert_eq!(toggled(&mut k, ON_ROW, true), Toggled::Kept);
         assert!(chosen(&mut k, BY_ROW, &SettingValue::Text("08:00".into())));
         assert!(!chosen(&mut k, BY_ROW, &SettingValue::Text("8am".into())));
-        assert_eq!(toggled(&mut k, "talk_something_else", true), Toggled::NotMine);
+        assert_eq!(
+            toggled(&mut k, "talk_something_else", true),
+            Toggled::NotMine
+        );
         let c = check(&k);
         assert!(c.on);
         assert_eq!(c.tell, ["sam"]);
@@ -483,11 +497,17 @@ mod tests {
         assert_eq!(check(&k).tell, ["sam"]);
         // kept in Melbourne, the phone in London: the zone alone, once
         assert_eq!(put_body(&k, "Europe/London"), None, "sent already");
-        assert_eq!(put_body(&k, "Asia/Tokyo"), Some(json!({"zone": "Asia/Tokyo"})));
+        assert_eq!(
+            put_body(&k, "Asia/Tokyo"),
+            Some(json!({"zone": "Asia/Tokyo"}))
+        );
         // the last person untold turns it off too
         assert_eq!(toggled(&mut k, TELL_ROWS[0], false), Toggled::Kept);
         assert!(!check(&k).on);
-        assert_eq!(ok_body("Australia/Perth"), json!({"zone": "Australia/Perth"}));
+        assert_eq!(
+            ok_body("Australia/Perth"),
+            json!({"zone": "Australia/Perth"})
+        );
     }
 
     #[test]

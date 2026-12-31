@@ -271,7 +271,13 @@ fn send_ok(phone: &dyn AppPhone, tell: bool) {
 }
 
 /// A switch of the check's: kept and sent (with the phone's zone), or, turning it on with nobody to tell, why not.
-pub(crate) fn ok_check_toggled(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, key: &str, on: bool) -> bool {
+pub(crate) fn ok_check_toggled(
+    win: &TalkWindow,
+    phone: &dyn AppPhone,
+    u: &mut Ui,
+    key: &str,
+    on: bool,
+) -> bool {
     match ok_check::toggled(&mut u.k, key, on) {
         ok_check::Toggled::NotMine => false,
         ok_check::Toggled::PickFirst => {

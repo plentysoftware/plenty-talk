@@ -508,7 +508,11 @@ pub fn ring_came(k: &mut Kept, from: &str, name: &str, in_call: bool, now: i64) 
     } else {
         fill("talk_ring_rang", &[name])
     };
-    let who = if own { w("talk_ring_self_who") } else { name.to_string() };
+    let who = if own {
+        w("talk_ring_self_who")
+    } else {
+        name.to_string()
+    };
     log_ring(k, &who, now);
     if in_call {
         RingDoes::HeldForCall
@@ -1018,7 +1022,12 @@ mod tests {
         household(&mut k);
         assert!(path::FETCH.ends_with("?can=ring-self,ok-missed,ok-check"));
         // from this phone's own person: no allow list needed, kept in the ring list, held over a call
-        let (does, _) = take(&mut k, &one(came("hm_1", "ring", "me", 1_000)), false, 1_000);
+        let (does, _) = take(
+            &mut k,
+            &one(came("hm_1", "ring", "me", 1_000)),
+            false,
+            1_000,
+        );
         assert_eq!(
             does,
             [Does::Ring(
@@ -1029,7 +1038,12 @@ mod tests {
         assert!(does.is_empty());
         assert_eq!(ring_log(&k, 2_000).len(), 2);
         // someone else still needs allowing
-        let (does, _) = take(&mut k, &one(came("hm_3", "ring", "alex", 3_000)), false, 3_000);
+        let (does, _) = take(
+            &mut k,
+            &one(came("hm_3", "ring", "alex", 3_000)),
+            false,
+            3_000,
+        );
         assert!(does.is_empty());
         let mut missed = came("hm_4", "ok-missed", "alex", 4_000);
         missed["by"] = json!("10:00");
