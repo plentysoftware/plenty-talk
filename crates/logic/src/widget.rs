@@ -234,11 +234,15 @@ mod tests {
         assert_eq!(look_of(&k).corners, Corners::Square);
         assert_eq!(see_through_of(57.0), 60);
         assert!((preview(&look_of(&k), 0x13233F, 0x17A35B).corner - 6.0).abs() < 0.01);
-        // Glass at 60% see-through shows the 40% card, square; Clear shows none
+        // Glass shows one card layer (the nearest to its cover: draw may make it less see-through so the words
+        // read), square; Clear shows none
         let glass = view(&favs, 0x13233F, 0x17A35B, &look_of(&k)).encode();
-        assert!(glass
+        let layers: Vec<&String> = glass
             .iter()
-            .any(|l| l.contains("fav_back_40") && l.contains("talk_widget_card_square")));
+            .filter(|l| l.contains("fav_back_") && l.contains("talk_widget_card_square"))
+            .collect();
+        assert_eq!(layers.len(), 1);
+        assert!(!glass.iter().any(|l| l.contains("talk_widget_card_round")));
         let clear = Look {
             style: Style::Clear,
             ..Look::default()
