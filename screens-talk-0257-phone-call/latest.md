@@ -3,7 +3,7 @@
 - commit: fe9e42a97851bfabb2a5470c1181675ca3ef6822
 - ref: talk-0257
 - run: https://github.com/plentysoftware/plenty-talk/actions/runs/53168088409
-- time: 2027-01-01T20:43:47Z
+- time: 2027-01-01T21:58:51Z
 
 ## Errors
 ```
@@ -124,10 +124,10 @@ call step: the call bar went when the call ended
 OK
 call step: call-locked-ringing.png
 OK
-call step: a call that rang out while the phone was locked: the app went away (  mCurrentFocus=Window{b9360ae u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity})
+call step: a call that rang out while the phone was locked: the app went away (  mCurrentFocus=Window{99a1293 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity})
 OK
 OK
 OK
-call step: a call answered while the phone was locked, then hung up: the app went away (  mCurrentFocus=Window{b9360ae u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity})
+call step: a call answered while the phone was locked, then hung up: the app went away (  mCurrentFocus=Window{99a1293 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity})
 call step: done
 ```
