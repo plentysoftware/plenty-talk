@@ -1,0 +1,111 @@
+# Screens check: org.plentysoftware.talk.debug
+
+## Problems
+
+None.
+
+The app's language: en-AU.
+
+## normal
+
+- `001.png` normal: first open 1
+- `002.png` normal: first open 2
+- `003.png` normal: first open 3
+- `004.png` normal: Join Plenty Connect
+- `005.png` normal: Join Plenty Connect › why the camera
+  - (Android asked for the camera: Don't allow)
+- `006.png` normal: Join Plenty Connect, the camera refused or none
+  - Join Plenty Connect: Scan and Paste together; backed out to Plenty Connect
+- `007.png` normal: main screen
+- `008.png` normal: the Messages tab
+  - Messages tab: pictured
+- `009.png` normal: the Contacts tab
+  - Contacts tab: pictured
+- `010.png` normal: Settings
+  - (shard 1 of 8: walks Backups, Contact list, Permissions of Settings' 24 rows)
+- `011.png` normal: Settings › Backups
+  - Backups: opened Backups
+  - Backup folder, Not chosen: opened another app or Android's own screen
+  - (back on Backups from another app: swept again from its top for the rows not walked yet)
+- `012.png` normal: Settings › Backups › How often, Off (over the page)
+  - How often, Off: opened a dialog
+- `013.png` normal: Settings › Backups › Keep, The newest 7 (a list of 9)
+  - Keep, The newest 7: opened a list of 9 choices
+- `014.png` normal: Settings › Backups › Password for backups (over the page)
+  - Password for backups: opened a dialog
+  - Back up now, Never: opened another app or Android's own screen
+  - (back on Backups from another app: swept again from its top for the rows not walked yet)
+- `015.png` normal: Settings › Contact list
+  - Contact list: opened Contact list
+- `016.png` normal: Settings › Contact list › Tapping a contact, Opens their page (over the page)
+  - Tapping a contact, Opens their page: opened a dialog
+- `017.png` normal: Settings › Contact list › Use nickname first (switched)
+  - Use nickname first: switched, then back
+- `018.png` normal: Settings › Contact list › Name to show, First name (over the page)
+  - Name to show, First name: opened a dialog
+  - Import contacts from a file: opened another app or Android's own screen
+  - (back on Contact list from another app: swept again from its top for the rows not walked yet)
+- `019.png` normal: Settings › Contact list › Scan a business card or sign (over the page)
+  - Scan a business card or sign: opened a dialog
+- `020.png` normal: Settings › Contact list › Download what scanning needs on Wi-Fi only (switched)
+  - Download what scanning needs on Wi-Fi only: switched, then back
+- `021.png` normal: Settings › Contact list › Merge duplicate contacts (switched)
+  - Merge duplicate contacts: switched, then back
+- `022.png` normal: Settings › Contact list › My card (switched)
+  - My card: switched, then back
+- `023.png` normal: Settings › Contact list › Show private contacts (switched)
+  - Show private contacts: switched, then back
+- `024.png` normal: Settings › Contact list › Start names with surname (switched)
+  - Start names with surname: switched, then back
+- `025.png` normal: Settings › Contact list › Format phone numbers (switched)
+  - Format phone numbers: switched, then back
+- `026.png` normal: Settings › Contact list › Only contacts with numbers (switched)
+  - Only contacts with numbers: switched, then back
+- `027.png` normal: Settings › Contact list › Show contact photos (switched)
+  - Show contact photos: switched, then back
+- `028.png` normal: Settings › Contact list › Show numbers in the list (switched)
+  - Show numbers in the list: switched, then back
+- `029.png` normal: Settings › Contact list › Remind me about important dates (switched)
+  - Remind me about important dates: switched, then back
+- `030.png` normal: Settings › Contact list › A week before (switched)
+  - A week before: switched, then back
+- `031.png` normal: Settings › Contact list › Gift ideas (switched)
+  - Gift ideas: switched, then back
+- `032.png` normal: Settings › Contact list › On the day (switched)
+  - On the day: switched, then back
+- `033.png` normal: Settings › Contact list › At, 9:00 am (over the page)
+  - At, 9:00 am: opened a dialog
+- `034.png` normal: Settings › Contact list › Remind me for, Favourites and family (over the page)
+  - Remind me for, Favourites and family: opened a dialog
+- `035.png` normal: Settings › Contact list › Emergency contacts
+  - Emergency contacts: opened Emergency contacts
+  - Emergency information on your phone: opened another app or Android's own screen
+  - (back on Emergency contacts from another app: swept again from its top for the rows not walked yet)
+- `036.png` normal: Settings › Contact list › People to check in on
+  - People to check in on: opened People to check in on
+- `037.png` normal: Settings › Contact list › Birthdays in Plenty Calendar (over the page)
+  - Birthdays in Plenty Calendar: opened a dialog
+- `038.png` normal: Settings › Contact list › Find duplicates
+  - Find duplicates: opened Find duplicates
+- `039.png` normal: Settings › Contact list › Tidy up
+  - Tidy up: opened Tidy up
+- `040.png` normal: Settings › Contact list › Tidy up › More options (over the page)
+  - More options: opened a dialog
+- `041.png` normal: Settings › Contact list › Suggest at the top of Contacts (switched)
+  - Suggest at the top of Contacts: switched, then back
+- `042.png` normal: Settings › Permissions
+  - Permissions: opened Permissions
+  - Contacts, Not allowed: opened another app or Android's own screen
+  - (back on Permissions from another app: swept again from its top for the rows not walked yet)
+  - Phone, Not allowed: opened another app or Android's own screen
+  - (back on Permissions from another app: swept again from its top for the rows not walked yet)
+  - Texts, Not allowed: opened another app or Android's own screen
+  - (back on Permissions from another app: swept again from its top for the rows not walked yet)
+  - Notifications, Allowed: opened another app or Android's own screen
+  - (back on Permissions from another app: swept again from its top for the rows not walked yet)
+  - Nearby devices, Not allowed: opened another app or Android's own screen
+  - (back on Permissions from another app: swept again from its top for the rows not walked yet)
+  - App permissions: opened another app or Android's own screen
+  - (back on Permissions from another app: swept again from its top for the rows not walked yet)
+  - Back from Emergency contacts: Emergency contacts › Contact list › Settings › Calls, then out of the app
+- adb's own failures, tried again: 0
