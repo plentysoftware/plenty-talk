@@ -2,10 +2,7 @@
 
 ## Problems
 
-- shard 5 of 5 didn't finish (no exit.txt: its job was stopped or its emulator never started)
-- Settings › Voicemail: walked by no shard (the shards saw different Settings rows)
-- Settings › Send my settings: walked by no shard (the shards saw different Settings rows)
-- Settings › Notifications: walked by no shard (the shards saw different Settings rows)
+None.
 
 # Shard 1 of 5
 ## large-text
@@ -494,6 +491,53 @@
   - Back from Sync with another device: Sync with another device › Other ways to sync › Settings › Calls, then out of the app
 - adb's own failures, tried again: 0
 
+# Shard 5 of 5
+## large-text
+
+- `001.png` large-text: first open 1
+- `002.png` large-text: first open 2
+- `003.png` large-text: first open 3
+- `004.png` large-text: Join Plenty Connect
+- `005.png` large-text: Join Plenty Connect › why the camera
+  - (Android asked for the camera: Don't allow)
+- `006.png` large-text: Join Plenty Connect, the camera refused or none
+  - Join Plenty Connect: Scan and Paste together; backed out to Plenty Connect
+- `007.png` large-text: main screen
+- `008.png` large-text: Settings
+  - (shard 5 of 5: walks Voicemail, Send my settings, Notifications of Settings' 24 rows)
+- `009.png` large-text: Settings › Voicemail
+  - Voicemail: opened Voicemail
+- `010.png` large-text: Settings › Voicemail › Voicemail messages
+  - Voicemail messages: opened Voicemail messages
+- `011.png` large-text: Settings › Send my settings
+  - Send my settings: opened Send my settings
+  - A file. Share it, or keep it in your files: already the chosen one: tapped again, nothing to change
+- `012.png` large-text: Settings › Send my settings › Calls and the dial pad. How calls ring, the dial pad and statistics (switched)
+  - Calls and the dial pad. How calls ring, the dial pad and statistics: switched, then back
+  - Copy 3 groups: opened another app or Android's own screen
+  - (came back to Settings, not Send my settings)
+  - (opened Send my settings again to carry on)
+- `013.png` large-text: Settings › Send my settings › Texts. Sending, delivery reports and quick replies (switched)
+  - Texts. Sending, delivery reports and quick replies: switched, then back
+- `014.png` large-text: Settings › Send my settings › Contacts and the app. The contact list, names and tabs (switched)
+  - Contacts and the app. The contact list, names and tabs: switched, then back
+- `015.png` large-text: Settings › Send my settings › Privacy and safety. Scam checks and link previews. Never your PIN (switched)
+  - Privacy and safety. Scam checks and link previews. Never your PIN: switched, then back
+- `016.png` large-text: Settings › Notifications
+  - Notifications: opened Notifications
+- `017.png` large-text: Settings › Notifications › Sounds for people and groups
+  - Sounds for people and groups: opened Sounds for people and groups
+- `018.png` large-text: Settings › Notifications › Muted conversations
+  - Muted conversations: opened Muted conversations
+  - Notification settings: opened another app or Android's own screen
+  - (back on Notifications from another app: swept again from its top for the rows not walked yet)
+  - Back from Voicemail messages: Voicemail messages › Voicemail › Settings › Calls, then out of the app
+
+### large-text: choices already chosen, tapped again (1)
+
+- large-text: Settings › Send my settings › A file. Share it, or keep it in your files
+- adb's own failures, tried again: 0
+
 # Coverage
 
 24 top-level Settings rows, walked by 5 shards:
@@ -505,14 +549,14 @@
 - Recycle bin: shard 3
 - Tabs: shard 4
 - Calls and dialpad: shard 3
-- Voicemail: shard none
+- Voicemail: shard 5
 - Texts: shard 1
 - Contact list: shard 2
 - Blocking and scams: shard 4
 - Accounts: shard 3
-- Send my settings: shard none
+- Send my settings: shard 5
 - Use settings from a file: shard 1
-- Notifications: shard none
+- Notifications: shard 5
 - Permissions: shard 2
 - Make it yours: shard 2
 - Accessibility: shard 1
@@ -523,9 +567,9 @@
 - About: shard 2
 - Plenty Software: shard 3
 
-Every page walked (38): rows seen, walked, left on purpose:
+Every page walked (44): rows seen, walked, left on purpose:
 
-- large-text: Settings: 23 seen, 21 walked, 2 left
+- large-text: Settings: 26 seen, 24 walked, 2 left
 - large-text: Settings › Texts: 20 seen, 19 walked, 1 left
 - large-text: Settings › Texts › Quick replies: 10 seen, 7 walked, 3 left
 - large-text: Settings › Texts › Archived conversations: 1 seen, 0 walked, 1 left
@@ -563,3 +607,9 @@ Every page walked (38): rows seen, walked, left on purpose:
 - large-text: Settings › Blocking and scams › Block by prefix and country: 3 seen, 2 walked, 1 left
 - large-text: Settings › Privacy and security: 22 seen, 5 walked, 17 left
 - large-text: Settings › Help: 11 seen, 9 walked, 2 left
+- large-text: Settings › Voicemail: 3 seen, 1 walked, 2 left
+- large-text: Settings › Voicemail › Voicemail messages: 1 seen, 0 walked, 1 left
+- large-text: Settings › Send my settings: 7 seen, 6 walked, 1 left
+- large-text: Settings › Notifications: 4 seen, 3 walked, 1 left
+- large-text: Settings › Notifications › Sounds for people and groups: 1 seen, 0 walked, 1 left
+- large-text: Settings › Notifications › Muted conversations: 1 seen, 0 walked, 1 left

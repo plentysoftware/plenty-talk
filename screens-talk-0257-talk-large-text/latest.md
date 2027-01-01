@@ -1,32 +1,16 @@
-# screens-talk-0257-talk-large-text: failure
+# screens-talk-0257-talk-large-text: success
 
 - commit: fe9e42a97851bfabb2a5470c1181675ca3ef6822
 - ref: talk-0257
 - run: https://github.com/plentysoftware/plenty-talk/actions/runs/53168088409
 - pictures: in the run's downloads (14 days)
-- time: 2027-01-01T20:00:16Z
+- time: 2027-01-01T21:14:32Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
-> Task :app:mapPhoneDebugSourceSetPaths
-> Task :app:compilePhoneDebugNavigationResources
-> Task :app:mergePhoneDebugResources
-> Task :app:createPhoneDebugCompatibleScreenManifests
-> Task :app:extractDeepLinksPhoneDebug
-
-> Task :app:processPhoneDebugMainManifest
-/home/runner/work/plenty-talk/plenty-talk/android/app/src/main/AndroidManifest.xml:40:9-42 Warning:
-	android:extractNativeLibs should not be specified in this source AndroidManifest.xml file. See https://d.android.com/guide/topics/manifest/application-element#extractNativeLibs for more information.
-The AGP Upgrade Assistant can remove the attribute from the AndroidManifest.xml file and update the build file accordingly. See https://d.android.com/studio/build/agp-upgrade-assistant for more information.
-
-> Task :app:processPhoneDebugManifest
-> Task :app:processPhoneDebugManifestForPackage
-> Task :app:processPhoneDebugResources
-> Task :app:dexBuilderPhoneDebug
-> Task :app:mergeProjectDexPhoneDebug
 > Task :app:mergePhoneDebugJniLibFolders
 > Task :app:mergePhoneDebugNativeLibs
 
@@ -131,4 +115,20 @@ For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/comman
 BUILD SUCCESSFUL in 1m 3s
 172 actionable tasks: 172 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
+screenshots allowed (shared_prefs/Prefs.xml)
+walk: large-text: Settings › Voicemail
+walk: large-text: Settings › Voicemail › Voicemail messages
+walk: large-text: Settings › Send my settings
+walk: large-text: Settings › Send my settings › A file. Share it, or keep it in your files
+walk: large-text: Settings › Send my settings › Calls and the dial pad. How calls ring, the dial pad and statistics
+walk: large-text: Settings › Send my settings › Copy 3 groups
+walk: large-text: Settings › Send my settings › Texts. Sending, delivery reports and quick replies
+walk: large-text: Settings › Send my settings › Contacts and the app. The contact list, names and tabs
+walk: large-text: Settings › Send my settings › Privacy and safety. Scam checks and link previews. Never your PIN
+walk: large-text: Settings › Notifications
+walk: large-text: Settings › Notifications › Sounds for people and groups
+walk: large-text: Settings › Notifications › Muted conversations
+walk: large-text: Settings › Notifications › Notification settings
+looks at the screen: 705; shard 5 of 5 walked 3 of the 24 top-level Settings rows it saw
+18 screenshots, 0 problems: out/report.md
 ```
