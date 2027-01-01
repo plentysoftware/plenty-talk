@@ -134,6 +134,12 @@ pub fn all() -> Vec<Setting> {
         s(MAIN, "talk_whos_calling", json!(false), Calls),
         // Saved phone menus (T13, 0.25.6): off by default
         s(MAIN, "talk_phone_menus", json!(false), Calls),
+        // Announce who's calling (T14, 0.25.7): off by default; with headphones only to start
+        s(MAIN, "talk_announce", json!(false), Calls),
+        s(MAIN, "talk_announce_when", json!("headphones"), Calls),
+        // Flip to silence and pocket mode (T15, 0.25.7): off by default
+        s(MAIN, "talk_flip_silence", json!(false), Calls),
+        s(MAIN, "talk_pocket_ring", json!(false), Calls),
         // Gift ideas on the card (T25, 0.25.6): on, private to this phone
         s(MAIN, "talk_gift_ideas", json!(true), All),
         // Contact cleanup suggestions (T16, 0.25.6): on, never automatic
@@ -282,6 +288,7 @@ pub fn text_ok(key: &str, value: &str) -> bool {
         "talk_widget_see_through" => matches!(value, "20" | "40" | "60" | "80"),
         "talk_widget_colours" => matches!(value, "app" | "theme"),
         "talk_widget_corners" => matches!(value, "round" | "square"),
+        "talk_announce_when" => matches!(value, "headphones" | "always"),
         "talk_birthday_at" => value
             .split_once(':')
             .and_then(|(h, m)| Some((h.parse::<u32>().ok()?, m.parse::<u32>().ok()?)))

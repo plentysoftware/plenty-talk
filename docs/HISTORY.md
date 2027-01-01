@@ -2,6 +2,17 @@
 
 Every release's notes as they stood in docs/STATUS.md, newest first (moved here in 0.25.0, so STATUS stays short).
 
+## 0.25.7 (release commit, branch `talk-0257` from the 0.25.6 release's `main` 0faf35a, on Plenty Core 0.35.3 `bfa810c`)
+Version codes: Talk 46; Phone, Messages and Contacts 44. The release note: `.github/release-note.md`. Household, your own phones and while the phone rings.
+
+- **A ring from my own phone (K10):** a ring whose `from` is this phone's own person needs no allow list; "You rang this phone from another of your phones", kept in the ring list, held during a call.
+- **`ok-missed`:** "<name> hasn't answered their I'm OK check by <time>", its own notice; Call and Text open Talk when the name is a saved contact, else a tap opens Talk.
+- **The daily I'm OK check (X13, off; `talk_logic::ok_check`):** Plenty Connect's one check per person (GET and PUT `/api/v1/mine/ok-check`, POST `/ok`), so either app's change or answer counts. Every change and answer carries the phone's zone. A prompt 2 hours before the check-by time, a reminder 1 hour before while unanswered (planned quietly; when due, the server is asked first, 5 s at most, and unreachable shows it); one due while the phone was off still shows before the check-by time. Answered only unlocked, with Talk in front.
+- **`?can=`:** every household-messages GET says `ring-self,ok-missed`, and `ok-check` only while Talk can show the check's notices (notifications on, its channel not blocked, exact alarms allowed); otherwise the Plenty Connect app asks.
+- **While the phone rings (Plenty Core 0.35.3; `talk_logic::ringing`, all off):** Announce who's calling (T14, `speech::speak_over_ring`, once a call, with headphones only or always; never a silenced or blocked call, never a number's digits); Flip to silence and Pocket mode (T15, `telecom::ringing_moves`, told at start, on change and on an emergency call; flip waits out the emergency day). Settings › Calls and dial pad.
+- **The New text tile (C6):** Android is asked for either tile (`widget::request_tile_named`, `NewTextTile` for Talk's second).
+- **Core 0.35.3:** the submodule and the shared Restore and Screens workflows pinned to `bfa810c`; nothing else to change (CHANGES, "For app makers moving to 0.35.3"). ammonia isn't in Talk's dependencies (it comes with `plenty-links`), so RUSTSEC-2026-0756 doesn't reach Talk.
+
 ## 0.25.6 (release commit, branch `talk-0256` from the 0.25.5 release commit 9784bba, on Plenty Core 0.35.2 `0f766ae`)
 Version codes: Talk 45; Phone, Messages and Contacts 43. The release note: `.github/release-note.md`. Bundle 5, calls, contacts and widgets.
 

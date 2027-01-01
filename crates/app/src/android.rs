@@ -998,6 +998,9 @@ impl AppPhone for Android {
     fn data_key_ready(&self) {
         ensure_data_key(self.0);
     }
+    fn apply_ringing_moves(&self) {
+        apply_ringing_moves(self.0);
+    }
     fn apply_data_lock(&self) {
         let p = self.0;
         // turning it on: the key on the screen's own store before anything is sealed
@@ -1190,12 +1193,13 @@ impl AppPhone for Android {
             self.0.log(&format!("shortcuts: {e}"));
         }
     }
-    fn request_tile(&self, label: &str, then: Box<dyn FnOnce(Option<bool>) + Send>) {
+    fn request_tile(&self, class: &str, label: &str, then: Box<dyn FnOnce(Option<bool>) + Send>) {
         use plenty_shell::widget::TileAnswer;
         // the answer comes once; a request Android couldn't start answers None at once
         let once = std::sync::Arc::new(std::sync::Mutex::new(Some(then)));
         let later = once.clone();
-        let asked = plenty_shell::widget::request_tile(self.0, label, move |a| {
+        // by its class: Talk's second tile, New text, too (Plenty Core 0.35.3)
+        let asked = plenty_shell::widget::request_tile_named(self.0, class, label, move |a| {
             let got = match a {
                 TileAnswer::Added | TileAnswer::AlreadyAdded => Some(true),
                 TileAnswer::NotAdded => Some(false),
@@ -1232,6 +1236,60 @@ fn emergency_day(p: &ShellPhone, number: &str) -> bool {
     emergency::let_ring(number, &sim, last, t)
 }
 
+/// Flip to silence and pocket mode (T15, 0.25.7) told to the shell (Plenty Core 0.35.3's `ringing_moves`): flip to
+/// silence waits while the 24 hours after an emergency call run, so a call back always rings.
+fn apply_ringing_moves(p: &ShellPhone) {
+    if !flavour(p).calls() {
+        return;
+    }
+    let last = talk_logic::emergency::last(&talk_dir(p)).max(telecom::last_emergency_call(p));
+    let day = talk_logic::emergency::quiet(last, now());
+    let (face_down, pocket) = talk_logic::ringing::moves(&kept(p), day);
+    telecom::ringing_moves(p, face_down, pocket);
+}
+
+/// The last call announced (T14): each call is announced once.
+static ANNOUNCED: std::sync::Mutex<String> = std::sync::Mutex::new(String::new());
+/// The last number the call screen silenced or blocked: never announced.
+static SILENCED: std::sync::Mutex<String> = std::sync::Mutex::new(String::new());
+
+/// Announce who's calling (T14, 0.25.7, off): "Call from Ava" read once over the ringing call's ring, on the ring's
+/// own stream (Plenty Core 0.35.3's `speak_over_ring`), with headphones only unless chosen always.
+fn announce(p: &ShellPhone, k: &Kept, now_calls: &telecom::CallsNow, call: &telecom::LiveCall) {
+    let silenced = SILENCED
+        .lock()
+        .is_ok_and(|s| !s.is_empty() && talk::numbers::same(s.as_str(), &call.number));
+    if !talk_logic::ringing::announces(k, &now_calls.routes, silenced) {
+        return;
+    }
+    let Ok(mut last) = ANNOUNCED.lock() else {
+        return;
+    };
+    if *last == call.id {
+        return;
+    }
+    last.clone_from(&call.id);
+    drop(last);
+    let hidden = talk::numbers::hidden(&call.number);
+    let name = if hidden {
+        None
+    } else {
+        name_of(p, &call.number)
+    };
+    let reading = plenty_shell::speech::Reading {
+        lines: vec![talk_logic::ringing::announce_words(name.as_deref(), hidden)],
+        voice: String::new(),
+        speed: 1.0,
+        pause_ms: 0,
+        channel: String::new(),
+        title: String::new(),
+        stop: String::new(),
+    };
+    if let Err(e) = plenty_shell::speech::speak_over_ring(p, &reading) {
+        p.log(&format!("announce: {e}"));
+    }
+}
+
 /// The Talk family's events (handover §8.3): every answer is plain Rust from `talk-logic`.
 fn telecom_hook(e: &Event, p: &ShellPhone) -> Option<String> {
     let f = flavour(p);
@@ -1250,6 +1308,14 @@ fn telecom_hook(e: &Event, p: &ShellPhone) -> Option<String> {
                 p.log("emergency: the call's time couldn't be kept");
             }
             let ringing = now.calls.iter().find(|c| c.state == "ringing");
+            // flip to silence waits out the emergency day from its first call (T15)
+            if emergency {
+                apply_ringing_moves(p);
+            }
+            // announce who's calling (T14), once a call
+            if let Some(c) = ringing {
+                announce(p, &k, &now, c);
+            }
             let warning = ringing
                 .map(|c| {
                     let known = name_of(p, &c.number).is_some();
@@ -1302,6 +1368,14 @@ fn telecom_hook(e: &Event, p: &ShellPhone) -> Option<String> {
                     Some(talk_logic::block_rules::Act::Silence) => a.silence = true,
                     None => {}
                 }
+            }
+            // a silenced or blocked call is never announced (T14)
+            if let Ok(mut quiet) = SILENCED.lock() {
+                *quiet = if a.block || a.silence {
+                    s.number.clone()
+                } else {
+                    String::new()
+                };
             }
             Some(a.to_json())
         }

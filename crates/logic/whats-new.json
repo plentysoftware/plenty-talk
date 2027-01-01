@@ -1,5 +1,15 @@
 [
   {
+    "version": "0.25.7",
+    "date": "2 January 2027",
+    "items": [
+      {"icon": "family", "title": "A daily I'm OK check", "line": "Off until you turn it on. If you haven't tapped I'm OK by your time, the people you choose get a gentle notice"},
+      {"icon": "bell", "title": "Ring your own phone", "line": "Ring one of your phones from another, and hear when someone hasn't answered their check"},
+      {"icon": "call", "title": "While the phone rings", "line": "Hear who's calling over the ringtone, turn the phone over to silence it, or make it louder in a pocket"},
+      {"icon": "tile", "title": "Both tiles in one tap", "line": "Android can now add the New text tile to Quick Settings for you too"}
+    ]
+  },
+  {
     "version": "0.25.6",
     "date": "31 December 2026",
     "items": [

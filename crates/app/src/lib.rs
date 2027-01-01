@@ -281,9 +281,10 @@ pub trait AppPhone {
     fn pin_widget(&self) -> bool {
         false
     }
-    /// Asks Android to add the app's first Quick Settings tile, named `label`; `then` gets whether it's there now, or
+    /// Asks Android to add one of the app's Quick Settings tiles (`class`: "" for the first, `NewTextTile` for Talk's
+    /// second, Plenty Core 0.35.3), named `label`; `then` gets whether it's there now, or
     /// `None` when Android can't ask (older Android, or another question was showing).
-    fn request_tile(&self, _label: &str, then: Box<dyn FnOnce(Option<bool>) + Send>) {
+    fn request_tile(&self, _class: &str, _label: &str, then: Box<dyn FnOnce(Option<bool>) + Send>) {
         then(None);
     }
     /// A stream's bytes (a voicemail's recording, a picture message's part), at most `max`.
@@ -443,6 +444,9 @@ pub trait AppPhone {
     }
     /// What new texts' notifications show on a locked phone (`everything`, `words`, `nothing`).
     fn lock_screen(&self, _choice: &str) {}
+    /// Flip to silence and pocket mode (T15, 0.25.7): the shell told what the phone's moves do while a call rings,
+    /// from the settings (flip to silence waits out the emergency day).
+    fn apply_ringing_moves(&self) {}
     /// Scans a code with the camera; `then` gets what it says.
     fn scan_code(&self, _prompt: &str, then: Box<dyn FnOnce(Option<String>) + Send>) {
         then(None);
@@ -5364,6 +5368,8 @@ pub fn run(win: &TalkWindow, phone: Rc<dyn AppPhone>, opened: Option<String>) {
     apply_look(win, &u.borrow());
     // what new texts' notifications show on a locked phone
     phone.lock_screen(&talk_logic::pages::lock_screen(&u.borrow().k));
+    // flip to silence and pocket mode (T15), as the app starts
+    phone.apply_ringing_moves();
     win.set_app_name(f.name().into());
     win.set_app_colour(col(bar));
     let logo: &[u8] = match f {
@@ -6742,6 +6748,10 @@ fn wire(win: &TalkWindow, phone: Rc<dyn AppPhone>, u: Shared) {
                 let f = s.f;
                 if talk_logic::pages::toggled(f, &mut s.k, key, on) {
                     save(phone.as_ref(), &mut s);
+                    // flip to silence and pocket mode (T15): the shell hears at once
+                    if talk_logic::ringing::changes_moves(key) {
+                        phone.apply_ringing_moves();
+                    }
                     // the Favourites widget's look (N2): drawn again
                     if key == talk_logic::widget::NAMES {
                         phone.refresh_widgets();

@@ -59,6 +59,7 @@ pub mod people;
 pub mod phone_menus;
 pub mod reach;
 pub mod ring;
+pub mod ringing;
 pub mod rows;
 pub mod scheduled;
 pub mod select;

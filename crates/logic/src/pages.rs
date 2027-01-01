@@ -337,6 +337,9 @@ pub fn page(f: Flavour, k: &Kept, id: &str) -> Option<Page> {
                         toggle(k, "talk_full_screen_calls", "always_show_fullscreen"),
                     ],
                 ),
+                // Announce who's calling (T14), flip to silence and pocket mode (T15): 0.25.7, all off
+                crate::ringing::announce_section(k),
+                crate::ringing::moves_section(k),
                 // 0.20.4's call history: delete some, or all of it
                 section(
                     Some("talk_call_history"),
@@ -1328,6 +1331,7 @@ pub fn chosen(k: &mut Kept, key: &str, v: &plenty_ui::settings::Value) -> bool {
         (crate::birthdays::AT | crate::birthdays::WHO, plenty_ui::settings::Value::Text(t)) => {
             k.set(MAIN, key, json!(t))
         }
+        (crate::ringing::ANNOUNCE_WHEN, _) => crate::ringing::chosen(k, key, v),
         (
             crate::widget::STYLE
             | crate::widget::SEE_THROUGH

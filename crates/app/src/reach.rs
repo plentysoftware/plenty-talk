@@ -37,9 +37,11 @@ pub(crate) fn tile_tapped(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, id
                 false,
                 move |yes| {
                     if yes {
-                        crate::more::with_app(move |_w, p, _s| {
+                        crate::more::with_app(move |_w, p, s| {
                             let name = t.name.clone();
+                            let class = reach::tile_class(s.f, t.id);
                             p.request_tile(
+                                class,
                                 &name,
                                 Box::new(move |got| {
                                     crate::people::later(move |w, p, u| answered(w, p, u, &t, got));

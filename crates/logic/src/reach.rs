@@ -2,13 +2,13 @@
 //! shortcuts (Plenty Core 0.35.2's `plenty_ui::reach`). The Quick Settings tiles are Dial (Talk and Phone) and New
 //! text (Talk and Messages); the long-press shortcuts are New text, Search contacts and the first two favourites.
 //!
-//! Android can be asked to add only one tile of an app (Plenty Core's `PlentyTile.requestAdd` finds the first): Talk's
-//! is Dial, and its New text tile says how to add it from Quick Settings' edit button. Whether a tile is added is
-//! what Android last answered here (it doesn't say otherwise).
+//! Android can be asked to add each tile (Plenty Core 0.35.3's `widget::request_tile_named`: Talk's second tile, New
+//! text, by its class, [`tile_class`]). Whether a tile is added is what Android last answered here (it doesn't say
+//! otherwise).
 
 use plenty_shell::shortcut::{Shortcut, ShortcutIcon};
 use plenty_ui::reach::Tile;
-use plenty_ui::settings::{Page, Row};
+use plenty_ui::settings::Page;
 use serde_json::{json, Value};
 use talk::flavour::Flavour;
 
@@ -95,27 +95,24 @@ pub fn page(f: Flavour, k: &Kept, asks: bool) -> Page {
         name: w("talk_widget_favourites"),
         size: w("talk_widget_size"),
     }];
-    let mut p = plenty_ui::reach::page(f.short_name(), &widgets, &tiles, &names, Vec::new(), asks);
-    // only the first tile can be asked for: the others say how to add them
-    for s in &mut p.sections {
-        for r in &mut s.rows {
-            let later = match r.base() {
-                Row::Action { id, .. } => tiles.iter().skip(1).find(|t| t.id == *id),
-                _ => None,
-            };
-            if let Some(t) = later {
-                *r = plenty_ui::reach::tile_row(t, false);
-            }
-        }
-    }
-    // the Favourites widget's row opens its own page (N2): the live preview, Style, see-through, colours, corners,
-    // names and Add to home screen
-    p
+    // every tile can be asked for (Plenty Core 0.35.3); the Favourites widget's row opens its own page (N2): the
+    // live preview, Style, see-through, colours, corners, names and Add to home screen
+    plenty_ui::reach::page(f.short_name(), &widgets, &tiles, &names, Vec::new(), asks)
 }
 
-/// Whether Android can be asked to add tile `id` here.
+/// Whether Android can be asked to add tile `id` here: each of the app's tiles can (Plenty Core 0.35.3).
 pub fn askable(f: Flavour, k: &Kept, id: &str) -> bool {
-    tiles(f, k).first().is_some_and(|t| t.id == id)
+    tiles(f, k).iter().any(|t| t.id == id)
+}
+
+/// The tile's class for Android's question (`widget::request_tile_named`): Talk's New text tile is its second
+/// (`NewTextTile`); every other is the app's first (`""`).
+pub fn tile_class(f: Flavour, id: &str) -> &'static str {
+    if f == Flavour::Talk && id == TILE_TEXT {
+        "NewTextTile"
+    } else {
+        ""
+    }
 }
 
 /// The shortcuts: New text, Search contacts, then the first favourites (`favourites`: lookup, name, colour) with
@@ -174,8 +171,12 @@ mod tests {
         let talk = tiles(Flavour::Talk, &k);
         assert_eq!(talk.len(), 2);
         assert!(askable(Flavour::Talk, &k, TILE_DIAL));
-        assert!(!askable(Flavour::Talk, &k, TILE_TEXT));
+        assert!(askable(Flavour::Talk, &k, TILE_TEXT), "Plenty Core 0.35.3");
         assert!(askable(Flavour::Messages, &k, TILE_TEXT));
+        assert!(!askable(Flavour::Contacts, &k, TILE_TEXT));
+        assert_eq!(tile_class(Flavour::Talk, TILE_TEXT), "NewTextTile");
+        assert_eq!(tile_class(Flavour::Talk, TILE_DIAL), "");
+        assert_eq!(tile_class(Flavour::Messages, TILE_TEXT), "");
         assert!(tiles(Flavour::Contacts, &k).is_empty());
         set_added(&mut k, TILE_DIAL, true);
         assert!(tiles(Flavour::Phone, &k).first().is_some_and(|t| t.added));
