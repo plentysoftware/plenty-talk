@@ -3,7 +3,7 @@
 - commit: fe9e42a97851bfabb2a5470c1181675ca3ef6822
 - ref: talk-0257
 - run: https://github.com/plentysoftware/plenty-talk/actions/runs/53168088409
-- time: 2027-01-01T20:43:57Z
+- time: 2027-01-01T21:59:02Z
 
 ## Errors
 ```
@@ -112,7 +112,7 @@ walk: normal: Settings › Permissions › Texts, Not allowed
 walk: normal: Settings › Permissions › Notifications, Allowed
 walk: normal: Settings › Permissions › Nearby devices, Not allowed
 walk: normal: Settings › Permissions › App permissions
-looks at the screen: 1027; shard 1 of 8 walked 3 of the 24 top-level Settings rows it saw
+looks at the screen: 1028; shard 1 of 8 walked 3 of the 24 top-level Settings rows it saw
 42 screenshots, 0 problems: out/report.md
 OK
 call step: call-ringing.png
@@ -124,10 +124,10 @@ call step: the call bar went when the call ended
 OK
 call step: call-locked-ringing.png
 OK
-call step: a call that rang out while the phone was locked: the app went away (  mCurrentFocus=Window{e3eb4db u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity})
+call step: a call that rang out while the phone was locked: the app went away (  mCurrentFocus=Window{cc8b1b4 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity})
 OK
 OK
 OK
-call step: a call answered while the phone was locked, then hung up: the app went away (  mCurrentFocus=Window{e3eb4db u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity})
+call step: a call answered while the phone was locked, then hung up: the app went away (  mCurrentFocus=Window{cc8b1b4 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity})
 call step: done
 ```
