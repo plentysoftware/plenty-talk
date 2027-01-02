@@ -404,16 +404,16 @@ None.
   - Show numbers in the list: switched, then back
 - `029.png` tablet: Settings › Contact list › Remind me about important dates (switched)
   - Remind me about important dates: switched, then back
-- `030.png` tablet: Settings › Contact list › Gift ideas (switched)
-  - Gift ideas: switched, then back
-- `031.png` tablet: Settings › Contact list › A week before (switched)
+- `030.png` tablet: Settings › Contact list › A week before (switched)
   - A week before: switched, then back
-- `032.png` tablet: Settings › Contact list › On the day (switched)
+- `031.png` tablet: Settings › Contact list › On the day (switched)
   - On the day: switched, then back
-- `033.png` tablet: Settings › Contact list › At, 9:00 am (over the page)
+- `032.png` tablet: Settings › Contact list › At, 9:00 am (over the page)
   - At, 9:00 am: opened a dialog
-- `034.png` tablet: Settings › Contact list › Remind me for, Favourites and family (over the page)
+- `033.png` tablet: Settings › Contact list › Remind me for, Favourites and family (over the page)
   - Remind me for, Favourites and family: opened a dialog
+- `034.png` tablet: Settings › Contact list › Gift ideas (switched)
+  - Gift ideas: switched, then back
 - `035.png` tablet: Settings › Contact list › Emergency contacts
   - Emergency contacts: opened Emergency contacts
   - Emergency information on your phone: opened another app or Android's own screen
