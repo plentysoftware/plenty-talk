@@ -66,13 +66,19 @@ None.
   - Simple mode. Off by default. Bigger and calmer; nothing important goes: switched, then back
 - `028.png` small-phone+large-text: Settings › Accessibility › Simple mode (switched)
   - Simple mode: switched, then back
+- `029.png` small-phone+large-text: Settings › Accessibility › While Simple mode is on, these are reached from Settings instead of the main screens. Nothing is taken away. (over the page)
+  - While Simple mode is on, these are reached from Settings instead of the main screens. Nothing is taken away.: changed the page
+- `030.png` small-phone+large-text: Settings › Accessibility › Lock Simple mode. Needs your PIN to turn off (switched)
+  - Lock Simple mode. Needs your PIN to turn off: switched, then back
   - Phone's accessibility settings: opened another app or Android's own screen
   - (back on Accessibility from another app: swept again from its top for the rows not walked yet)
-- `029.png` small-phone+large-text: Settings › Format
+- `031.png` small-phone+large-text: Settings › Accessibility › Lock Simple mode (switched)
+  - Lock Simple mode: switched, then back
+- `032.png` small-phone+large-text: Settings › Format
   - Format: opened Format
-- `030.png` small-phone+large-text: Settings › Format › Date format, Use device default (02/01/2027) (a list of 9)
-  - Date format, Use device default (02/01/2027): opened a list of 9 choices
-- `031.png` small-phone+large-text: Settings › Format › Time format, Use device default (12-hour) (over the page)
+- `033.png` small-phone+large-text: Settings › Format › Date format, Use device default (02/01/2027) (over the page)
+  - Date format, Use device default (02/01/2027): opened a dialog
+- `034.png` small-phone+large-text: Settings › Format › Time format, Use device default (12-hour) (over the page)
   - Time format, Use device default (12-hour): opened a dialog
   - Back from Send my settings: Send my settings › Settings › Contacts, then out of the app
 
@@ -396,8 +402,8 @@ Every page walked (30): rows seen, walked, left on purpose:
 - small-phone+large-text: Settings: 22 seen, 20 walked, 2 left
 - small-phone+large-text: Settings › Send my settings: 5 seen, 4 walked, 1 left
 - small-phone+large-text: Settings › Notifications: 2 seen, 1 walked, 1 left
-- small-phone+large-text: Settings › Accessibility: 18 seen, 17 walked, 1 left
-- small-phone+large-text: Settings › Format: 12 seen, 2 walked, 10 left
+- small-phone+large-text: Settings › Accessibility: 21 seen, 20 walked, 1 left
+- small-phone+large-text: Settings › Format: 3 seen, 2 walked, 1 left
 - small-phone+large-text: Settings › Permissions: 4 seen, 3 walked, 1 left
 - small-phone+large-text: Settings › Make it yours: 19 seen, 8 walked, 11 left
 - small-phone+large-text: Settings › Make it yours › Widgets, tiles and shortcuts. Ways to reach Contacts without opening it: 2 seen, 1 walked, 1 left
