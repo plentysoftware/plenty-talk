@@ -2,8 +2,7 @@
 
 ## Problems
 
-- small-phone: Settings › Texts › Snippets › Running about 10 minutes late, sorry!,: did nothing twice (tapped, then the list moved and tapped again: nothing changed on screen either time; Android's Button) (picture 047.png) (shard 4)
-- small-phone: Settings › Texts › Snippets › Our address is 1 Example Street, Sampletown,: did nothing twice (tapped, then the list moved and tapped again: nothing changed on screen either time; Android's Button) (picture 048.png) (shard 4)
+None.
 
 # Shard 1 of 4
 ## small-phone
@@ -338,10 +337,10 @@
   - Show numbers in the list: switched, then back
 - `042.png` small-phone: Settings › Contact list › Remind me about important dates (switched)
   - Remind me about important dates: switched, then back
-- `043.png` small-phone: Settings › Contact list › A week before (switched)
-  - A week before: switched, then back
-- `044.png` small-phone: Settings › Contact list › Gift ideas (switched)
+- `043.png` small-phone: Settings › Contact list › Gift ideas (switched)
   - Gift ideas: switched, then back
+- `044.png` small-phone: Settings › Contact list › A week before (switched)
+  - A week before: switched, then back
 - `045.png` small-phone: Settings › Contact list › On the day (switched)
   - On the day: switched, then back
 - `046.png` small-phone: Settings › Contact list › At, 9:00 am (over the page)
@@ -505,12 +504,10 @@
   - Snippets: opened Snippets
 - `046.png` small-phone: Settings › Texts › Snippets › Add (over the page)
   - Add: changed the page
-  - (Running about 10 minutes late, sorry!, did nothing: the list scrolled down, and it's tapped again)
-  - Running about 10 minutes late, sorry!,: did nothing on screen, twice
-  - PROBLEM: small-phone: Settings › Texts › Snippets › Running about 10 minutes late, sorry!,: did nothing twice (tapped, then the list moved and tapped again: nothing changed on screen either time; Android's Button) (picture 047.png)
-  - (Our address is 1 Example Street, Sampletown, did nothing: the list scrolled up, and it's tapped again)
-  - Our address is 1 Example Street, Sampletown,: did nothing on screen, twice
-  - PROBLEM: small-phone: Settings › Texts › Snippets › Our address is 1 Example Street, Sampletown,: did nothing twice (tapped, then the list moved and tapped again: nothing changed on screen either time; Android's Button) (picture 048.png)
+- `047.png` small-phone: Settings › Texts › Snippets › Running about 10 minutes late, sorry!, (over the page)
+  - Running about 10 minutes late, sorry!,: changed the page
+- `048.png` small-phone: Settings › Texts › Snippets › Our address is 1 Example Street, Sampletown, (over the page)
+  - Our address is 1 Example Street, Sampletown,: changed the page
 - `049.png` small-phone: Settings › Texts › Archived conversations
   - Archived conversations: opened Archived conversations
 - `050.png` small-phone: Settings › Texts › Scheduled texts
