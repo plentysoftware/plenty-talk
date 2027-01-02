@@ -220,10 +220,10 @@ None.
   - Show numbers in the list: switched, then back
 - `034.png` small-phone: Settings › Contact list › Remind me about important dates (switched)
   - Remind me about important dates: switched, then back
-- `035.png` small-phone: Settings › Contact list › Gift ideas (switched)
-  - Gift ideas: switched, then back
-- `036.png` small-phone: Settings › Contact list › A week before (switched)
+- `035.png` small-phone: Settings › Contact list › A week before (switched)
   - A week before: switched, then back
+- `036.png` small-phone: Settings › Contact list › Gift ideas (switched)
+  - Gift ideas: switched, then back
 - `037.png` small-phone: Settings › Contact list › On the day (switched)
   - On the day: switched, then back
 - `038.png` small-phone: Settings › Contact list › At, 9:00 am (over the page)
