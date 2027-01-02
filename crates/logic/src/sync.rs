@@ -534,8 +534,11 @@ pub fn locals(k: &Kept, s: &dyn Stores, collection: &str) -> BTreeMap<String, Va
             let pre = prefix(k);
             let mut names: Vec<String> = Vec::new();
             for pc in contacts {
-                // contacts in groups kept on this phone are never sent
-                if pc.contact.groups.iter().any(|g| k.groups.is_local(g)) {
+                // contacts in groups kept on this phone are never sent, nor one moved to this phone (0.25.8): it's
+                // deleted on Plenty Connect at the next round, as any contact gone from here is
+                if pc.contact.groups.iter().any(|g| k.groups.is_local(g))
+                    || crate::storage::phone_only(k, &pc.lookup)
+                {
                     continue;
                 }
                 let ids: Vec<String> = pc
@@ -1917,6 +1920,9 @@ pub fn scan_all_for(k: &mut Kept, s: &dyn Stores, android: bool) -> usize {
             // Declan, 28 Dec 2026: contacts deleted in another app wait in the recycle bin, never only on a
             // settings button
             if *c == records::CONTACTS && android && k.on("use_recycle_bin") {
+                // one moved to this phone (0.25.8) is still here: not deleted, not for the bin
+                let kept_here = crate::storage::phone_only_shared(k);
+                went.retain(|(id, _)| !kept_here.contains(id));
                 bin_went(k, &ids, &went, s.now());
             }
         }

@@ -1038,7 +1038,8 @@ pub(crate) fn act(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, what: &str
             refresh(win, phone, u, &which);
         }
         // Add all: off the screen's thread, several to a write, the contacts read once at the end (0.24.8)
-        "vcard_add_all" => crate::bulk::add_contacts(phone, u, u.more.list.vcard.clone()),
+        // where they go first (0.25.8): Plenty Connect, or this phone only
+        "vcard_add_all" => crate::storage::ask_import(win, phone),
         "vcard_add" => {
             let pick = arg
                 .parse::<usize>()

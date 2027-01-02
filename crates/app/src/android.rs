@@ -1024,6 +1024,21 @@ impl AppPhone for Android {
     fn copy_text(&self, label: &str, text: &str) {
         let _ = plenty_shell::crash::copy_details(self.0, label, text);
     }
+    fn add_event(&self, title: &str, start: i64, end: i64, all_day: bool, place: &str) {
+        let e = plenty_shell::calendar::NewEvent {
+            title: title.to_string(),
+            start,
+            end,
+            all_day,
+            location: place.to_string(),
+            notes: String::new(),
+            busy: true,
+        };
+        if plenty_shell::calendar::add_with_chooser(self.0, &e, &w("talk_add_to_calendar")).is_err()
+        {
+            self.0.log("calendar: no calendar app could take the event");
+        }
+    }
     fn share_words(&self, title: &str, words: &str) {
         if plenty_shell::files::share_text(self.0, title, words).is_err() {
             self.0.log("share: Android couldn't share the words");

@@ -27,6 +27,8 @@ pub(crate) struct More {
     pub undo_batch: Option<String>,
     /// What Undo takes away after a .vcf import: the lookup keys of the contacts it added (0.25.4).
     pub undo_import: Option<Vec<String>>,
+    /// Undo moves the last moved contacts back (0.25.8, [`crate::storage`]).
+    pub undo_move: bool,
     /// The list screen.
     pub list: crate::lists::Listing,
     /// What the text dialog is for besides a call's note: `reply:<place>` (changing a quick reply).
@@ -1095,6 +1097,7 @@ pub(crate) fn settings_action(
             }),
         ),
         "scan_card" => crate::card_scan::start(win, phone, u),
+        "undo_move" => crate::storage::undo(win, phone, u),
         "import_contacts" => phone.pick_file(
             "*/*",
             Box::new(|got| {
@@ -2062,6 +2065,10 @@ pub(crate) fn wire(win: &TalkWindow, phone: Rc<dyn AppPhone>, u: Shared) {
         }
         if let Some(added) = s.more.undo_import.take() {
             crate::bulk::undo_import(&w, p, &mut s, added);
+            return;
+        }
+        if std::mem::take(&mut s.more.undo_move) {
+            crate::storage::undo(&w, p, &mut s);
             return;
         }
         if let Some(id) = s.more.undo.take() {

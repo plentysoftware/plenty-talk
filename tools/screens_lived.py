@@ -18,6 +18,13 @@ the top they took too much of the screen): sixty more made-up people and calls m
 after the pictures, so the public set never shows them), and on each tab the pinned row must be on screen at the
 top and gone after the list is swiped up. A tab whose list is too short to move is noted, not failed.
 
+On the same long lists, the big title folds once and opens once when a finger drags the list slowly past the fold
+and back (0.25.8; Declan's screen recording: near the top the header jittered, folding and opening over and over).
+The app logs each fold ("fold: folded", "fold: open"); more than two in one slow drag down and back is a problem.
+
+Last of all, a long conversation (eighty made-up texts, "seed:1:0:80") opens at its newest text, with nothing newer
+below it (0.25.8; Declan: it sometimes opened halfway up).
+
 Usage: screens_lived.py <package> <out dir>     (ADB="adb -s <serial>" for one of several)
 Everything goes in <out>/report.md and <out>/shots/ (the public set).
 """
@@ -182,6 +189,86 @@ def pinned_scrolls(name):
         swipe(False)
 
 
+def fold_steady(name):
+    """On this tab (at the top of a long list): one slow drag up past the big title's fold and back down, the finger
+    held the whole time, folds it at most once and opens it at most once."""
+    m = re.search(r"(\d+)x(\d+)", shell("wm size").split("Override size:")[-1])
+    w, h = (int(m.group(1)), int(m.group(2))) if m else (1080, 2400)
+    x, y = w // 2, int(h * 0.7)
+    adb("logcat", "-c")
+    steps = list(range(0, 360, 12)) + list(range(360, -1, -12))
+    if "Error" in shell(f"input touchscreen motionevent DOWN {x} {y}"):
+        report.append(f"- {name}: this emulator can't hold a finger down; the fold wasn't checked")
+        return
+    for d in steps:
+        shell(f"input touchscreen motionevent MOVE {x} {y - d}")
+    shell(f"input touchscreen motionevent UP {x} {y}")
+    time.sleep(1.5)
+    folds = [l for l in adb("logcat", "-d").splitlines() if re.search(r"fold: (folded|open)", l)]
+    if len(folds) > 2:
+        problem(f"{name}: the big title folded and opened {len(folds)} times in one slow drag (jitter)")
+    elif not folds:
+        report.append(f"- {name}: the list didn't move far enough to fold the title; the fold wasn't checked")
+    else:
+        report.append(f"- {name}: the big title folded and opened without jitter ({len(folds)} changes)")
+    for _ in range(2):
+        swipe(False)
+
+
+NEWEST = re.compile(r"Made-up text 0(?!\d)")
+
+
+def newest_shown(root):
+    return root is not None and any(NEWEST.search(w) for n in root.iter("node") for w in said(n))
+
+
+def opens_at_newest(act):
+    """A long conversation opens at its newest text, and swiping towards newer texts moves nothing."""
+    if APP not in ("talk", "messages"):
+        return
+    shell(f"am force-stop {PKG}")
+    adb("logcat", "-c")
+    shell(f"am start -n {act} --es plenty_open seed:1:0:80")
+    if wait_line(r"seed: \d+ contacts", 120) is None:
+        problem("conversation: the made-up texts weren't written")
+        return
+    shell(f"am force-stop {PKG}")
+    time.sleep(2)
+    adb("logcat", "-c")
+    shell(f"am start -n {act}")
+    wait_line(r"time: lists filled", 60)
+    time.sleep(3)
+    root = dump()
+    for name, (x, y) in (tabs(root) if root is not None else []):
+        if name == "Messages":
+            shell(f"input tap {x} {y}")
+            time.sleep(2)
+    root = dump()
+    row = None
+    for n in (root.iter("node") if root is not None else []):
+        b = bounds(n)
+        if b and any(NEWEST.search(w) for w in said(n)):
+            row = b
+            break
+    if row is None:
+        problem(f"conversation: its row wasn't in the list ({on_screen()})")
+        return
+    shell(f"input tap {(row[0] + row[2]) // 2} {(row[1] + row[3]) // 2}")
+    time.sleep(4)
+    opened = dump()
+    if not newest_shown(opened):
+        problem("conversation: it didn't open at its newest text")
+        return
+    swipe(True)
+    after = dump()
+    if signature(after) != signature(opened) and not newest_shown(after):
+        problem("conversation: there was more below the newest text when it opened")
+    else:
+        report.append("- conversation: a long one opened at its newest text")
+    shell("input keyevent KEYCODE_BACK")
+    time.sleep(1)
+
+
 def main():
     for p in ("READ_CONTACTS", "WRITE_CONTACTS", "READ_CALL_LOG", "WRITE_CALL_LOG", "READ_SMS", "RECEIVE_SMS",
               "SEND_SMS", "READ_PHONE_STATE", "CALL_PHONE", "POST_NOTIFICATIONS"):
@@ -234,10 +321,12 @@ def main():
     here = tabs(root) if root is not None else []
     if not here:
         pinned_scrolls("Home")
+        fold_steady("Home")
     for name, (x, y) in here:
         shell(f"input tap {x} {y}")
         time.sleep(2)
         pinned_scrolls(name)
+        fold_steady(name)
     # a full recycle bin: Select all and Delete for good, then Empty bin
     big_bin(act, "select")
     big_bin(act, "empty")
@@ -245,6 +334,8 @@ def main():
     emergency_note(act)
     # Contacts' + offers Scan a business card or sign, which asks before its download (T18, 0.25.6)
     scan_menu(act)
+    # a long conversation opens at its newest text (0.25.8)
+    opens_at_newest(act)
 
 
 

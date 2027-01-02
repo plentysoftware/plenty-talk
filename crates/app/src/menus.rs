@@ -13,6 +13,7 @@ use crate::{screen, AppPhone, MenuItem, TalkWindow, Ui};
 /// One row of a menu: its words, what it does, and whether it deletes (red).
 pub(crate) struct MenuChoice {
     title: String,
+    line: String,
     act: String,
     danger: bool,
 }
@@ -22,8 +23,16 @@ impl MenuChoice {
     pub(crate) fn new(title: &str, act: &str, danger: bool) -> MenuChoice {
         MenuChoice {
             title: title.to_string(),
+            line: String::new(),
             act: act.to_string(),
             danger,
+        }
+    }
+    /// A row with a line under it.
+    pub(crate) fn with_line(title: &str, line: &str, act: &str) -> MenuChoice {
+        MenuChoice {
+            line: line.to_string(),
+            ..MenuChoice::new(title, act, false)
         }
     }
 }
@@ -43,7 +52,7 @@ pub(crate) fn menu(win: &TalkWindow, title: &str, rows: Vec<MenuChoice>) {
         .iter()
         .map(|r| MenuItem {
             title: r.title.clone().into(),
-            line: SharedString::new(),
+            line: r.line.clone().into(),
             ticked: false,
             danger: r.danger,
         })
@@ -63,6 +72,7 @@ pub(crate) fn menu(win: &TalkWindow, title: &str, rows: Vec<MenuChoice>) {
 pub(crate) fn run(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, what: &str) {
     let (verb, arg) = what.split_once(':').unwrap_or((what, ""));
     if crate::my_card::act(win, phone, u, verb)
+        || crate::storage::import_act(win, phone, u, verb, arg)
         || crate::call_later::act(win, phone, u, verb, arg)
         || crate::card_scan::act(win, phone, u, verb)
         || crate::widget_look::act(win, phone, u, verb)
@@ -228,7 +238,7 @@ fn hold(win: &TalkWindow, title: &str, rows: Vec<MenuChoice>) {
         .iter()
         .map(|r| MenuItem {
             title: r.title.clone().into(),
-            line: SharedString::new(),
+            line: r.line.clone().into(),
             ticked: false,
             danger: r.danger,
         })
@@ -503,7 +513,7 @@ pub(crate) fn set_conversation_more(win: &TalkWindow, phone: &dyn AppPhone, u: &
         rows.iter()
             .map(|r| MenuItem {
                 title: r.title.clone().into(),
-                line: SharedString::new(),
+                line: r.line.clone().into(),
                 ticked: false,
                 danger: r.danger,
             })

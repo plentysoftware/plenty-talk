@@ -73,6 +73,7 @@ mod selecting;
 mod send_settings;
 mod shared_rows;
 mod stats;
+mod storage;
 mod voice;
 mod widget_look;
 
@@ -591,8 +592,11 @@ pub trait AppPhone {
     }
     /// Puts words on the clipboard (About's version numbers).
     fn copy_text(&self, _label: &str, _text: &str) {}
-    /// Hands words to another app through Android's share sheet (X11's chips: To Do, Notes, Calendar).
+    /// Hands words to another app through Android's share sheet (X11's chips: To Do, Notes).
     fn share_words(&self, _title: &str, _words: &str) {}
+    /// Offers an event to the phone's calendar apps through Android's "add an event" (X11's Add to calendar,
+    /// 0.25.8): its title, start and end (ms since 1970; all day: midnight UTC to midnight UTC) and place.
+    fn add_event(&self, _title: &str, _start: i64, _end: i64, _all_day: bool, _place: &str) {}
     /// TALK-03 (0.25.4): a ring, a question or an answer sent through Plenty Connect
     /// (`POST /api/v1/household-messages`); `then` gets the server's answer on another thread.
     fn household_send(
@@ -1072,8 +1076,8 @@ pub const CONTACTS_LATE_PLACE: &str = "test:contacts_late";
 thread_local! {
     /// The scheduled texts the open conversation shows, in order (their bubbles' keys are places in this).
     static SCHEDULED_SHOWN: std::cell::RefCell<Vec<i64>> = const { std::cell::RefCell::new(Vec::new()) };
-    /// The text the suggestion chips were found in (X11).
-    static CHIPS_TEXT: std::cell::RefCell<String> = const { std::cell::RefCell::new(String::new()) };
+    /// The suggestion chips under the newest text that came in, and what each does (X11, 0.25.8).
+    static CHIPS: std::cell::RefCell<Vec<talk_logic::suggest::Offer>> = const { std::cell::RefCell::new(Vec::new()) };
     /// The text React is for (T30).
     pub(crate) static REACT_TEXT: std::cell::RefCell<String> = const { std::cell::RefCell::new(String::new()) };
 }
@@ -2249,6 +2253,15 @@ fn took_names(
 }
 
 /// Draws the tab in front: a tab whose rows are still right for its search and chip keeps them (TF-03).
+/// The tab's number as the screen has it (`tab-kind`: 0 Calls, 1 Messages, 2 Contacts).
+fn pin_tab(t: TalkTab) -> i32 {
+    match t {
+        TalkTab::Calls => 0,
+        TalkTab::Messages => 1,
+        TalkTab::Contacts => 2,
+    }
+}
+
 fn draw_tab(win: &TalkWindow, phone: &dyn AppPhone, u: &Ui) {
     // the start's first frame: the first page only, the rest once it's drawn
     let page = if u.first_page.get() && u.loads.seen {
@@ -2299,7 +2312,12 @@ fn draw_tab(win: &TalkWindow, phone: &dyn AppPhone, u: &Ui) {
                     short
                 }
                 .into(),
-                spoken: name.clone().into(),
+                // what a tap does on this tab (0.25.8): "Call Sarah", "Message Sarah", "Open Sarah"
+                spoken: fill(
+                    talk_logic::lists::pinned_tap_word(pin_tab(tab), u.f),
+                    &[&name],
+                )
+                .into(),
                 initial: plenty_ui::people::initial(&name).into(),
                 photo: slint::Image::default(),
                 has_photo: false,
@@ -3042,35 +3060,36 @@ pub(crate) fn draft_sent(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, c: 
 /// A text or picture message on screen: when, mine, words, picture, id (picture messages' ids negative).
 type ShownText = (i64, bool, String, Option<slint::Image>, i64);
 
-/// A suggestion chip under a text (X11, Plenty Core 0.35.1's `suggest`): Copy puts the code on the clipboard, Open in
-/// Maps hands the address to a maps app (Plenty Maps first), and Add to Calendar, Add to To Do and Save to Notes hand
-/// the words to the app chosen in Android's share sheet. Nothing is saved anywhere until that app saves it.
-fn suggestion_chosen(win: &TalkWindow, phone: &dyn AppPhone, _u: &mut Ui, id: &str, said: &str) {
-    use plenty_ui::suggest::Kind;
-    let found = plenty_ui::suggest::find(said);
-    let words_of = |k: Kind| {
-        found
-            .iter()
-            .find(|f| f.kind == k)
-            .map(|f| f.words.clone())
-            .unwrap_or_else(|| said.to_string())
-    };
-    match id {
-        "copy" => {
-            phone.copy_text(&w("talk_message"), &words_of(Kind::Code));
+/// A suggestion chip under a text (X11; Talk's own since 0.25.8, [`talk_logic::suggest`]): Copy puts the code or link
+/// on the clipboard, Add to calendar offers the event, filled in, to the phone's calendar apps, Open in Maps hands the
+/// address to a maps app (Plenty Maps first), and Add to To Do and Save to Notes hand the words to the app chosen in
+/// Android's share sheet. Nothing is saved anywhere until that app saves it.
+fn suggestion_chosen(
+    win: &TalkWindow,
+    phone: &dyn AppPhone,
+    _u: &mut Ui,
+    action: talk_logic::suggest::Action,
+) {
+    use talk_logic::suggest::Action;
+    match action {
+        Action::Copy(words) => {
+            phone.copy_text(&w("talk_message"), &words);
             win.set_undo_label(SharedString::new());
             win.set_message(w("talk_copied").into());
         }
-        "maps" => {
-            let q: String = words_of(Kind::Place)
+        Action::Calendar(e) => {
+            let (start, end) = talk_logic::suggest::event_ms(&e, phone.offset(phone.now()));
+            phone.add_event(&e.title, start, end, e.all_day, &e.place);
+        }
+        Action::Maps(place) => {
+            let q: String = place
                 .chars()
                 .map(|ch| if ch == ' ' { '+' } else { ch })
                 .filter(|ch| !matches!(ch, '&' | '#' | '?'))
                 .collect();
             phone.hand_to(&["org.plentysoftware.maps"], &format!("geo:0,0?q={q}"));
         }
-        "todo" => phone.share_words(&w("talk_share"), &words_of(Kind::Task)),
-        _ => phone.share_words(&w("talk_share"), said),
+        Action::Todo(words) | Action::Notes(words) => phone.share_words(&w("talk_share"), &words),
     }
 }
 
@@ -3314,7 +3333,7 @@ fn open_conversation(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, c: Conv
     } else {
         title.join(", ")
     };
-    win.set_conv_title(shown_title.into());
+    win.set_conv_title(shown_title.as_str().into());
     // the first time a group conversation opens as one group (group texts as picture messages, on by default):
     // everyone in it sees each other's numbers, said once
     if group
@@ -3355,19 +3374,28 @@ fn open_conversation(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, c: Conv
         .and_then(|i| bubbles.get(i))
         .map(|b| b.text.to_string())
         .unwrap_or_default();
-    let found_in = plenty_ui::suggest::find(&said);
-    let chips: Vec<SuggestionChip> = plenty_ui::suggest::chips(&found_in)
-        .into_iter()
+    // 0.25.8: Talk's own chips (codes scored, links, events only when fairly sure; never on a missed call)
+    let saved = u.contact_for(&first).is_some();
+    let from = talk_logic::suggest::From {
+        name: if alone { shown_title.as_str() } else { "" },
+        business: alone && talk_logic::suggest::business(&first, saved),
+        now_ms: now,
+        offset_ms: phone.offset(now),
+    };
+    let codes_on = u.k.on_in(talk::settings::MESSAGE_EXTRAS, "copy_codes");
+    let offers = talk_logic::suggest::offers(&said, from, codes_on);
+    let chips: Vec<SuggestionChip> = offers
+        .iter()
         .map(|c| SuggestionChip {
-            id: c.id.into(),
-            label: c.label.into(),
+            id: c.id.as_str().into(),
+            label: c.label.as_str().into(),
         })
         .collect();
     let at = match (newest_in, chips.is_empty()) {
         (Some(i), false) => i32::try_from(i).unwrap_or(-1),
         _ => -1,
     };
-    CHIPS_TEXT.with(|t| *t.borrow_mut() = said);
+    CHIPS.with(|t| *t.borrow_mut() = offers);
     win.set_chips_at(at);
     win.set_conv_chips(model(chips));
     win.set_bubbles(model(bubbles));
@@ -3508,6 +3536,13 @@ fn show_look(win: &TalkWindow, u: &Ui, lookup: &str, their: u32) {
     win.set_look_glow_colour(col(s.glow.unwrap_or(their)));
     win.set_look_icon(col(s.icon));
     win.set_look_icon_ink(col(plenty_ui::person_look::words_on(s.icon)));
+}
+
+/// The contact's page drawn again where it is (after a move), with no new step on Back's trail.
+pub(crate) fn open_person_again(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, i: usize) {
+    u.going_back = true;
+    open_person(win, phone, u, i);
+    u.going_back = false;
 }
 
 fn open_person(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, i: usize) {
@@ -3777,6 +3812,8 @@ fn open_person(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, i: usize) {
     // For this person: each number's SIM, ringtone, message sound, Emergency contact
     d.push(detail_group("talk_for_this_person"));
     d.extend(people::contact_lines(phone, u, i));
+    // Storage (0.25.8): where it's kept, at the very bottom, with its Move button
+    d.extend(storage::rows(phone, u, i));
     group_corners(&mut d);
     win.set_details(model(d));
     // where Back goes: the trail, or where a new trail was opened from
@@ -4887,6 +4924,10 @@ fn after_join(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui) {
         reload(win, phone, u);
         u.settings_stack = vec![plenty_ui::settings::ids::CONNECT.into()];
         show_settings(win, u);
+        // joined after using the app a while (0.25.8): "Move all your contacts to Plenty Connect?", Yes first
+        if phone.joined() {
+            storage::ask_after_join(win, phone, u);
+        }
         return;
     }
     u.k.opened = true;
@@ -5963,6 +6004,10 @@ fn wire(win: &TalkWindow, phone: Rc<dyn AppPhone>, u: Shared) {
     win.on_my_card_tapped(with!(|w, p, s| {
         my_card::tapped(&w, p, &mut s);
     }));
+    // Share on My card's row (0.25.8): shares it straight away, as the menu's Share does
+    win.on_my_card_share(with!(|w, p, s| {
+        menus::run(&w, p, &mut s, "my_card_share");
+    }));
     // the Favourites widget's page (N2, 0.25.6)
     win.on_wl_style_picked(with1!(|w, p, s, i: i32| {
         widget_look::style_picked(&w, p, &mut s, i);
@@ -6035,16 +6080,28 @@ fn wire(win: &TalkWindow, phone: Rc<dyn AppPhone>, u: Shared) {
             }
         }
     }));
+    // a tap on a pinned person does what the tab is for (0.25.8): Calls calls them, Messages opens their
+    // conversation, Contacts opens their card; the hold keeps every other action
     let pin_tap = with1!(|w, p, s, i: i32| {
-        let n = s
+        let Some((n, lookup)) = s
             .contacts
             .iter()
             .filter(|c| c.contact.starred)
             .nth(i as usize)
-            .and_then(|c| c.contact.phones.first())
-            .map(|ph| ph.value.clone());
-        if let Some(n) = n {
-            call(&w, p, &mut s, &n);
+            .map(|c| {
+                let n = c.contact.phones.first().map(|ph| ph.value.clone());
+                (n, c.lookup.clone())
+            })
+        else {
+            return;
+        };
+        let does = talk_logic::lists::pinned_tap(w.get_tab_kind(), s.f);
+        match (does, n) {
+            (talk_logic::lists::PinTap::Call, Some(n)) => call(&w, p, &mut s, &n),
+            (talk_logic::lists::PinTap::Message, Some(n)) => {
+                menus::run(&w, p, &mut s, &format!("text:{n}"));
+            }
+            _ => menus::run(&w, p, &mut s, &format!("contact:{lookup}")),
         }
     });
     win.on_pinned_tapped(pin_tap);
@@ -6063,6 +6120,14 @@ fn wire(win: &TalkWindow, phone: Rc<dyn AppPhone>, u: Shared) {
         }
     }));
     // the + isn't shown until pinning from it (pick a contact) is built; a person's page pins them
+    // the big title's fold, with its two points (0.25.8, the jitter near the top)
+    win.on_title_folded(|was, scrolled| talk_logic::lists::title_folded(was, scrolled));
+    {
+        let phone = phone.clone();
+        win.on_tab_fold_changed(move |folded| {
+            phone.log(if folded { "fold: folded" } else { "fold: open" });
+        });
+    }
     win.on_pin_add(with!(|w, p, s| {
         lists::open(&w, p, &mut s, talk_logic::lists::kind::PIN_PICK, "");
     }));
@@ -6280,8 +6345,10 @@ fn wire(win: &TalkWindow, phone: Rc<dyn AppPhone>, u: Shared) {
     }));
     // X11: a suggestion chip under the newest text that came in
     win.on_suggestion_chosen(with1!(|w, p, s, id: SharedString| {
-        let said = CHIPS_TEXT.with(|t| t.borrow().clone());
-        suggestion_chosen(&w, p, &mut s, &id, &said);
+        let offer = CHIPS.with(|t| t.borrow().iter().find(|o| o.id == id.as_str()).cloned());
+        if let Some(o) = offer {
+            suggestion_chosen(&w, p, &mut s, o.action);
+        }
     }));
     // T27: the pinch let go: the app's Text size, as Make it yours sets it
     win.on_pinch_chosen(with1!(|w, p, s, size: f32| {
@@ -6416,7 +6483,7 @@ fn wire(win: &TalkWindow, phone: Rc<dyn AppPhone>, u: Shared) {
             lists::open(&w, p, &mut s, talk_logic::lists::kind::TIMELINE, "");
         } else if let Some(lookup) = a.strip_prefix("gifts:") {
             lists::open(&w, p, &mut s, talk_logic::gifts::KIND, lookup);
-        } else {
+        } else if !storage::act(&w, p, &mut s, &a) {
             people::detail(&w, p, &mut s, &a);
         }
     }));

@@ -1,172 +1,16 @@
-//! Words in texts, by 0.20.4's rules (`MessageExtras.codeIn`, `Reactions.kt`), written out by hand (no regular
-//! expression crate): one-time codes, and reactions from iPhones and Google Messages ("Loved “See you at 6”").
+//! Words in texts, by 0.20.4's rules (`Reactions.kt`), written out by hand (no regular expression crate): one-time
+//! codes (scored by [`crate::codes`] since 0.25.8), and reactions from iPhones and Google Messages ("Loved “See you at
+//! 6”").
 
 use std::collections::{BTreeMap, BTreeSet};
 
-const CODE_WORDS: [&[&str]; 18] = [
-    &["code"],
-    &["otp"],
-    &["one", "time"],
-    &["onetime"],
-    &["passcode"],
-    &["pass", "code"],
-    &["pin"],
-    &["verification"],
-    &["verify"],
-    &["security"],
-    &["login"],
-    &["log", "in"],
-    &["sign", "in"],
-    &["2fa"],
-    &["two", "factor"],
-    &["authenticat*"],
-    &["confirm*"],
-    &["signin"],
-];
-
-fn is_word(c: char) -> bool {
-    c.is_ascii_alphanumeric() || c == '_'
-}
-
-/// Words and what's between them: (word, the separator after it).
-fn words(s: &str) -> Vec<(String, String)> {
-    let mut out: Vec<(String, String)> = Vec::new();
-    let mut w = String::new();
-    let mut sep = String::new();
-    for c in s.chars() {
-        if is_word(c) {
-            if !sep.is_empty() {
-                if let Some(last) = out.last_mut() {
-                    last.1 = std::mem::take(&mut sep);
-                } else {
-                    sep.clear();
-                }
-            }
-            w.push(c);
-        } else {
-            if !w.is_empty() {
-                out.push((std::mem::take(&mut w), String::new()));
-            }
-            sep.push(c);
-        }
-    }
-    if !w.is_empty() {
-        out.push((w, String::new()));
-    }
-    if !sep.is_empty() {
-        if let Some(last) = out.last_mut() {
-            last.1 = sep;
-        }
-    }
-    out
-}
-
-/// Whether a text talks about a code (`CODE_WORDS`, any case; "one-time", "one time", "sign-in" all count).
-fn mentions_code(body: &str) -> bool {
-    let lower = body.to_lowercase();
-    let ws = words(&lower);
-    for (i, (w, _)) in ws.iter().enumerate() {
-        for pattern in CODE_WORDS {
-            let Some(first) = pattern.first() else {
-                continue;
-            };
-            let ok_first = match first.strip_suffix('*') {
-                Some(stem) => w.starts_with(stem),
-                None => w == first,
-            };
-            if !ok_first {
-                continue;
-            }
-            if pattern.len() == 1 {
-                return true;
-            }
-            // two words with a hyphen or a space between
-            if let (Some((_, between)), Some((next, _)), Some(second)) =
-                (ws.get(i), ws.get(i + 1), pattern.get(1))
-            {
-                if (between == " " || between == "-") && next == second {
-                    return true;
-                }
-            }
-        }
-    }
-    false
-}
-
-/// The digit runs that look like a code (`DIGITS`): "123-456", "123 456", or 4 to 8 digits, not part of a number,
-/// date, time, amount or percentage.
-fn digit_codes(body: &str) -> Vec<String> {
-    let cs: Vec<char> = body.chars().collect();
-    let behind_bad = |c: char| c.is_ascii_digit() || "-/.:,$£€".contains(c);
-    let ahead_bad = |c: char| c.is_ascii_digit() || "-/.:,%".contains(c);
-    let digit_at = |i: usize| cs.get(i).is_some_and(char::is_ascii_digit);
-    let mut out = Vec::new();
-    let mut i = 0;
-    while i < cs.len() {
-        if !digit_at(i) || i > 0 && cs.get(i - 1).copied().is_some_and(behind_bad) {
-            i += 1;
-            continue;
-        }
-        // 123-456 or 123 456
-        let alt1 = (0..3).all(|k| digit_at(i + k))
-            && cs.get(i + 3).is_some_and(|c| *c == '-' || *c == ' ')
-            && (4..7).all(|k| digit_at(i + k))
-            && !cs.get(i + 7).copied().is_some_and(ahead_bad);
-        if alt1 {
-            out.push(
-                cs.get(i..i + 7)
-                    .map(|s| s.iter().collect())
-                    .unwrap_or_default(),
-            );
-            i += 7;
-            continue;
-        }
-        let mut run = 0;
-        while digit_at(i + run) {
-            run += 1;
-        }
-        if (4..=8).contains(&run) && !cs.get(i + run).copied().is_some_and(ahead_bad) {
-            out.push(
-                cs.get(i..i + run)
-                    .map(|s| s.iter().collect())
-                    .unwrap_or_default(),
-            );
-            i += run;
-            continue;
-        }
-        i += 1;
-    }
-    out
-}
-
-/// A 6 to 8 character run of capitals and digits with both in it (`MIXED`).
-fn mixed_code(body: &str) -> Option<String> {
-    words(body).into_iter().map(|(w, _)| w).find(|w| {
-        (6..=8).contains(&w.len())
-            && w.chars()
-                .all(|c| c.is_ascii_uppercase() || c.is_ascii_digit())
-            && w.chars().any(|c| c.is_ascii_digit())
-            && w.chars().any(|c| c.is_ascii_uppercase())
-    })
-}
-
-/// The one-time code in a text, or `None` (`MessageExtras.codeIn`). Only texts that talk about a code count; years
-/// (1900 to 2100) aren't codes.
+/// The one-time code in a text, or `None`: the one clear winner of [`crate::codes`]'s scoring (0.25.8; before, the
+/// first 4 to 8 digit run after a code word, as 0.20.4's `MessageExtras.codeIn`, which could take a card's digits).
 pub fn code_in(body: &str) -> Option<String> {
-    if body.trim().is_empty() || body.chars().count() > 600 || !mentions_code(body) {
+    if body.chars().count() > 600 {
         return None;
     }
-    let pick = digit_codes(body)
-        .into_iter()
-        .find(|c| {
-            let plain: String = c.chars().filter(char::is_ascii_digit).collect();
-            !(plain.len() == 4
-                && plain
-                    .parse::<u32>()
-                    .is_ok_and(|y| (1900..=2100).contains(&y)))
-        })
-        .or_else(|| mixed_code(body))?;
-    Some(pick.chars().filter(|c| c.is_alphanumeric()).collect())
+    crate::codes::best(body)
 }
 
 const QUOTES: &str = "\"“”„«»'‘’";
@@ -349,24 +193,33 @@ mod tests {
             Some("482913".into())
         );
         assert_eq!(code_in("Use 123 456 to sign in"), Some("123456".into()));
-        // as 0.20.4: digits right after "-" aren't taken (a date or range), so Google's "G-123456" gives none
-        assert_eq!(code_in("G-123456 is your Google verification code"), None);
+        // 0.25.8: Google's "G-123456" is taken, and a code before a full stop
+        assert_eq!(
+            code_in("G-123456 is your Google verification code"),
+            Some("123456".into())
+        );
         assert_eq!(code_in("Your one-time PIN is 7731"), Some("7731".into()));
         assert_eq!(code_in("Login code AB12CD"), Some("AB12CD".into()));
-        // as 0.20.4: a code straight before a full stop isn't taken
-        assert_eq!(code_in("Your code: 482-913. Don't share it."), None);
+        assert_eq!(
+            code_in("Your code: 482-913. Don't share it."),
+            Some("482913".into())
+        );
         // not codes
         assert_eq!(code_in("See you at 6, bring $2500"), None);
         assert_eq!(code_in("Meet at 1234 Main St"), None);
         assert_eq!(code_in("Your code arrives in 2026"), None);
-        // as 0.20.4: the first 4 to 8 digit run wins, even in a phone number
-        assert_eq!(code_in("Code: call 0400 111 222"), Some("0400".into()));
+        // 0.25.8: a phone number isn't a code
+        assert_eq!(code_in("Code: call 0400 111 222"), None);
         assert_eq!(code_in("Your security code is 12.5% off"), None);
         assert_eq!(code_in(""), None);
         assert_eq!(code_in(&"code 1234 ".repeat(70)), None);
         // a word that only starts like one doesn't count
         assert_eq!(code_in("Your codes are 4821"), None);
-        assert_eq!(code_in("Please confirming 4821"), Some("4821".into()));
+        // Declan's bank (2 Jan 2027): the code, never the card's digits
+        assert_eq!(
+            code_in("Here is the security verification code for your bank card for your online purchase. Bank card ending in 0900. Code: 2123"),
+            Some("2123".into())
+        );
     }
 
     #[test]

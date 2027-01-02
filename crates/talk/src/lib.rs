@@ -42,6 +42,15 @@ pub mod vcard;
 /// One-time codes and reactions in texts.
 pub mod texts;
 
+/// One-time codes in a text, scored by the words around each number (0.25.8).
+pub mod codes;
+
+/// Links inside a text's words, to copy (0.25.8).
+pub mod links;
+
+/// Events in a text, for Add to calendar (0.25.8).
+pub mod events;
+
 /// Each contact's colour: automatic from the name, contrast, the bubble tint, a photo's main colour.
 pub mod colour;
 

@@ -126,6 +126,52 @@ fn menu_row(title: &str, what: &str, danger: bool) -> MenuRow {
 }
 
 /// The kinds of list.
+/// What a tap on a pinned person does (0.25.8): what the tab is for.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum PinTap {
+    /// Calls them (the Calls tab).
+    Call,
+    /// Opens their conversation (the Messages tab).
+    Message,
+    /// Opens their card (the Contacts tab, or an app that can't call or text).
+    Open,
+}
+
+/// A pinned person's tap on tab `tab` (0 Calls, 1 Messages, 2 Contacts) of app `f`.
+pub fn pinned_tap(tab: i32, f: talk::flavour::Flavour) -> PinTap {
+    match tab {
+        0 if f.calls() => PinTap::Call,
+        1 if f.texting() => PinTap::Message,
+        _ => PinTap::Open,
+    }
+}
+
+/// The words a screen reader hears for a pinned person (filled with their name): "Call %1$s", "Message %1$s" or
+/// "Open %1$s".
+pub fn pinned_tap_word(tab: i32, f: talk::flavour::Flavour) -> &'static str {
+    match pinned_tap(tab, f) {
+        PinTap::Call => "talk_pin_tap_call",
+        PinTap::Message => "talk_pin_tap_message",
+        PinTap::Open => "talk_pin_tap_open",
+    }
+}
+
+/// The big title on the tabs (Core's TopBar `large`) folds into the bar once the list has scrolled, and unfolds only
+/// back near the top (0.25.8): the two points are far enough apart that the bar's own change of height, which moves
+/// the list under it, can't fold and unfold it again and again (the title jittered near the top).
+pub const FOLD_AT: f32 = 72.0;
+/// See [`FOLD_AT`].
+pub const UNFOLD_AT: f32 = 4.0;
+
+/// Whether the big title is folded, from how far the list has scrolled (`scrolled`, px) and whether it was.
+pub fn title_folded(was: bool, scrolled: f32) -> bool {
+    if was {
+        scrolled > UNFOLD_AT
+    } else {
+        scrolled >= FOLD_AT
+    }
+}
+
 pub mod kind {
     /// Voicemail.
     pub const VOICEMAIL: &str = "voicemail";
@@ -2003,6 +2049,71 @@ pub fn reply_rows(replies: &[String], room: f32) -> (Vec<usize>, Vec<usize>, boo
         while !fits(&two, more) && two.pop().is_some() {}
     }
     (one, two, left)
+}
+
+#[cfg(test)]
+mod fold_tests {
+    use super::*;
+
+    /// A slow drag from the top to `to` and back, one pixel a frame, where folding the title makes the bar `bar` px
+    /// shorter, so the same content reads as that much less scrolled (the feedback that made it jitter). Each frame
+    /// settles for at most 10 rounds; the count is how often the title changed.
+    fn drag(rule: &dyn Fn(bool, f32) -> bool, bar: f32, to: i32) -> usize {
+        let mut folded = false;
+        let mut changes = 0;
+        let frame = |finger: f32, folded: &mut bool, changes: &mut usize| {
+            for _ in 0..10 {
+                let seen = finger - if *folded { bar } else { 0.0 };
+                let next = rule(*folded, seen.max(0.0));
+                if next == *folded {
+                    break;
+                }
+                *folded = next;
+                *changes += 1;
+            }
+        };
+        for f in (0..=to).chain((0..=to).rev()) {
+            frame(f as f32, &mut folded, &mut changes);
+        }
+        changes
+    }
+
+    #[test]
+    fn the_big_title_folds_once_and_unfolds_once() {
+        // Core's own rule (folded from 24px) with a 40px bar: it flips back and forth many times around the point
+        let core = |_: bool, s: f32| s >= 24.0;
+        assert!(drag(&core, 40.0, 120) > 4, "today's jitter, for the record");
+        // ours: once down, once back up, for any bar change up to 60px
+        for bar in [0.0, 24.0, 40.0, 60.0] {
+            assert_eq!(drag(&title_folded, bar, 200), 2, "bar {bar}");
+        }
+        // a drag that never gets far enough never folds it
+        assert_eq!(drag(&title_folded, 40.0, 60), 0);
+    }
+
+    #[test]
+    fn a_pinned_tap_does_what_the_tab_is_for() {
+        use talk::flavour::Flavour;
+        assert_eq!(pinned_tap(0, Flavour::Talk), PinTap::Call);
+        assert_eq!(pinned_tap(1, Flavour::Talk), PinTap::Message);
+        assert_eq!(pinned_tap(2, Flavour::Talk), PinTap::Open);
+        assert_eq!(pinned_tap(0, Flavour::Phone), PinTap::Call);
+        assert_eq!(pinned_tap(1, Flavour::Messages), PinTap::Message);
+        assert_eq!(pinned_tap(2, Flavour::Contacts), PinTap::Open);
+        assert_eq!(pinned_tap(0, Flavour::Contacts), PinTap::Open);
+        assert_eq!(
+            crate::fill(pinned_tap_word(0, Flavour::Talk), &["Sarah"]),
+            "Call Sarah"
+        );
+        assert_eq!(
+            crate::fill(pinned_tap_word(1, Flavour::Talk), &["Sarah"]),
+            "Message Sarah"
+        );
+        assert_eq!(
+            crate::fill(pinned_tap_word(2, Flavour::Talk), &["Sarah"]),
+            "Open Sarah"
+        );
+    }
 }
 
 #[cfg(test)]

@@ -147,6 +147,10 @@ fn facts(phone: &dyn AppPhone, u: &Ui, rows: &[usize]) -> Facts {
             Facts {
                 all_pinned: people.iter().all(|c| c.contact.starred),
                 can_block: people.iter().all(|c| !c.contact.phones.is_empty()),
+                moves: crate::storage::move_for(phone, u, rows),
+                some_on_phone: crate::storage::on_phone(phone, u)
+                    .iter()
+                    .any(|at| !rows.contains(at)),
                 ..Facts::default()
             }
         }
@@ -163,6 +167,7 @@ fn icon(id: &str) -> Image {
         "sel_mute" | "sel_unmute" => "mute",
         "sel_block" => "block",
         "sel_share" => "share",
+        "sel_move_connect" | "sel_move_phone" => "sync",
         _ => "more",
     })
 }
@@ -405,6 +410,45 @@ pub(crate) fn act(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, id: &str, 
                 .collect();
             crate::bulk::star_contacts(phone, u, raws, id == "sel_pin");
             None
+        }
+        // where they're kept (0.25.8): to Plenty Connect at once; to this phone asks first, as it takes them off
+        // the other devices
+        (CONTACTS, "sel_move_connect") => {
+            u.sel.end();
+            crate::storage::move_rows(win, phone, u, &rows, talk_logic::storage::To::Connect);
+            redraw(win, phone, u);
+            return;
+        }
+        (CONTACTS, "sel_move_phone") => {
+            if !sure {
+                let n = talk_logic::bulk::count(rows.len());
+                crate::more::ask_confirm(
+                    win,
+                    "select:sel_move_phone".into(),
+                    &format!("{} ({n})?", w("talk_move_to_phone")),
+                    &w("talk_move_to_phone_body"),
+                    &w("talk_move_to_phone"),
+                );
+                return;
+            }
+            u.sel.end();
+            crate::storage::move_rows(win, phone, u, &rows, talk_logic::storage::To::Phone);
+            redraw(win, phone, u);
+            return;
+        }
+        (CONTACTS, "sel_all_phone") => {
+            let keys: Vec<String> = crate::storage::on_phone(phone, u)
+                .into_iter()
+                .filter_map(|at| key_at(u, CONTACTS, at))
+                .collect();
+            u.sel.none();
+            for k in &keys {
+                if !u.sel.has(k) {
+                    u.sel.toggle(k);
+                }
+            }
+            redraw(win, phone, u);
+            return;
         }
         (CONTACTS, "sel_share") => {
             let people: Vec<talk::records::Contact> = rows

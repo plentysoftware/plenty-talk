@@ -284,7 +284,8 @@ pub(crate) fn delete_conversations(
 /// write tried one by one, in every place that takes new contacts); then the contacts read once and the colours set.
 /// 0.24.8: Add all of 2,100 read all 6,600 contacts again after each one, on the screen's thread (the 3a showed
 /// "isn't responding" in 8 s).
-pub(crate) fn add_contacts(phone: &dyn AppPhone, u: &Ui, list: Vec<Contact>) {
+/// With `keep_here` (0.25.8, "Add to this phone only"), each one added is marked to stay off Plenty Connect.
+pub(crate) fn add_contacts_kept(phone: &dyn AppPhone, u: &Ui, list: Vec<Contact>, keep_here: bool) {
     let places = crate::more::add_places(u);
     let of = list.len();
     // who's there already, so Undo takes away only what this added (0.25.4)
@@ -334,6 +335,10 @@ pub(crate) fn add_contacts(phone: &dyn AppPhone, u: &Ui, list: Vec<Contact>) {
                         .into_iter()
                         .filter_map(|i| u.contacts.get(i).map(|c| c.lookup.clone()))
                         .collect();
+                    if keep_here {
+                        keep_off_connect(u, &new);
+                        crate::save(phone, u);
+                    }
                     u.more.undo = None;
                     u.more.undo_batch = None;
                     let label = if added.is_empty() || new.is_empty() {
@@ -352,6 +357,97 @@ pub(crate) fn add_contacts(phone: &dyn AppPhone, u: &Ui, list: Vec<Contact>) {
             });
         }),
     );
+}
+
+/// Marks these contacts (by lookup key) to stay off Plenty Connect, each with the id it would go up by.
+fn keep_off_connect(u: &mut Ui, lookups: &[String]) {
+    let ids = talk_logic::sync::Ids::load(&u.k);
+    let pairs: Vec<(String, String)> = u
+        .contacts
+        .iter()
+        .filter(|c| lookups.contains(&c.lookup))
+        .map(|c| {
+            (
+                c.lookup.clone(),
+                ids.shared(talk::records::CONTACTS, &c.contact.id),
+            )
+        })
+        .collect();
+    for (lookup, shared) in pairs {
+        talk_logic::storage::set_phone_only(&mut u.k, &lookup, Some(&shared));
+    }
+}
+
+/// Moves contacts kept only in Talk's store into the phone's own list, off the screen's thread, saying how far it's
+/// got (0.25.8, Move to this phone): each written first, then marked to stay off Plenty Connect and taken out of
+/// Talk's store, so none is lost if a write is refused. `moved`: the lookup keys already moved the quick way.
+pub(crate) fn move_to_phone(
+    win: &TalkWindow,
+    phone: &dyn AppPhone,
+    u: &Ui,
+    list: Vec<(Contact, String, String)>,
+    moved: Vec<String>,
+) {
+    let places: Vec<(String, String)> = crate::more::add_places(u)
+        .into_iter()
+        .filter(|p| p.1 != talk::takeover::PRIVATE_SOURCE)
+        .collect();
+    let before: std::collections::BTreeSet<String> =
+        u.contacts.iter().map(|c| c.lookup.clone()).collect();
+    let of = list.len();
+    let written = std::sync::Arc::new(std::sync::Mutex::new(Vec::new()));
+    let kept = std::sync::Arc::clone(&written);
+    let work: Work = Box::new(move |phone, k, tell| {
+        let groups = crate::more::group_ids(phone);
+        let mut ok = Vec::new();
+        for (n, (c, id, shared)) in list.into_iter().enumerate() {
+            // the photo comes with it (a private contact carries its own)
+            let _ = k;
+            if crate::more::add_rows(phone, &places, &groups, &c) {
+                ok.push((c, id, shared));
+            }
+            tell(n + 1, of);
+        }
+        let n = ok.len();
+        if let Ok(mut w) = kept.lock() {
+            *w = ok;
+        }
+        (n, of - n)
+    });
+    let then: Then = Box::new(move |win, phone, u, _done, _failed| {
+        let ok = written.lock().map(|w| w.clone()).unwrap_or_default();
+        crate::load_contacts(phone, u);
+        let new: Vec<usize> = talk_logic::bulk::imported(&before, &u.contacts);
+        let mut moved = moved;
+        let now = phone.now();
+        for (card, id, shared) in &ok {
+            // the one just written for it: the same name and first number
+            let same = new.iter().copied().find(|i| {
+                u.contacts.get(*i).is_some_and(|c| {
+                    c.contact.display(false) == card.display(false)
+                        && c.contact.phones.first().map(|p| &p.value)
+                            == card.phones.first().map(|p| &p.value)
+                })
+            });
+            let Some(lookup) = same
+                .and_then(|i| u.contacts.get(i))
+                .map(|c| c.lookup.clone())
+            else {
+                continue;
+            };
+            talk_logic::storage::set_phone_only(&mut u.k, &lookup, Some(shared));
+            if let Some(colour) = &card.colour {
+                let _ = u.k.set_colour(&lookup, Some(colour.as_str()), now);
+            }
+            if let Some(st) = u.k.store.as_ref() {
+                let _ = talk_logic::shared::delete(st, id, now);
+            }
+            moved.push(lookup);
+        }
+        crate::load_contacts(phone, u);
+        crate::storage::done(win, phone, u, talk_logic::storage::To::Phone, moved);
+    });
+    bulk_with(win, phone, u, of, talk_logic::storage::moving, work, then);
 }
 
 /// Pins or unpins contacts (Android's starred), off the screen's thread, several to a write; then the contacts read

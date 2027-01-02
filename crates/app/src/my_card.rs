@@ -32,6 +32,18 @@ pub(crate) fn show(win: &TalkWindow, u: &Ui) {
     win.set_my_card_initial(plenty_ui::people::initial(&name).into());
     win.set_my_card_colour(col(colour));
     win.set_my_card_ink(col(plenty_ui::people::ink(colour)));
+    // its photo and Share right on the row (0.25.8), once there's a card
+    let photo = c
+        .as_ref()
+        .and_then(|c| c.photo.as_deref())
+        .and_then(|b| crate::more::image_of(b, 144));
+    win.set_my_card_has_photo(photo.is_some());
+    win.set_my_card_photo(photo.unwrap_or_default());
+    win.set_my_card_share_label(if c.is_some() {
+        fill("talk_share_person", &[name.as_str()]).into()
+    } else {
+        SharedString::new()
+    });
 }
 
 /// A tap on My card.

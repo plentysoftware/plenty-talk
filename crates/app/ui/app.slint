@@ -44,6 +44,29 @@ export struct ItemLine { title: string, line: string, note: string, initial: str
 // What sits above a tab's list and scrolls away with it (0.25.0; Declan: the pinned people, held at the top, took
 // too much of the screen): the pinned people, Needs you on Calls, the archived row on Messages. It's the list's first
 // item, so it moves with every swipe and comes back at the top; above an empty tab it stays where it was.
+// One group of rows as one rounded card with faint lines between the rows, like Settings and the website's pictures
+// (0.25.8; Plenty Core's BinRow: the first and last round the card's corners, the last has no line under it). Each row
+// of a list sits in one, inside the page's margins.
+component GroupCard inherits HorizontalLayout {
+    in property <bool> first;
+    in property <bool> last;
+    padding-left: PlentyTheme.page-pad;
+    padding-right: PlentyTheme.page-pad;
+    padding-top: root.first ? PlentyTheme.gap-small : 0px;
+    padding-bottom: root.last ? PlentyTheme.gap-small : 0px;
+    Rectangle {
+        horizontal-stretch: 1;
+        background: PlentyTheme.card;
+        border-top-left-radius: root.first ? PlentyTheme.card-corner : 0px;
+        border-top-right-radius: root.first ? PlentyTheme.card-corner : 0px;
+        border-bottom-left-radius: root.last ? PlentyTheme.card-corner : 0px;
+        border-bottom-right-radius: root.last ? PlentyTheme.card-corner : 0px;
+        clip: true;
+        VerticalLayout { @children }
+        if !root.last: Rectangle { y: parent.height - 1px; x: 16px; width: parent.width - 32px; height: 1px; background: PlentyTheme.line; }
+    }
+}
+
 component TabHead {
     in property <[PinnedPerson]> pinned;
     in property <bool> can-pin;
@@ -60,6 +83,11 @@ component TabHead {
     in property <color> my-card-colour;
     in property <color> my-card-ink;
     in property <string> my-card-head;
+    in property <image> my-card-photo;
+    in property <bool> my-card-has-photo;
+    // Share straight from the row (0.25.8), once there's a card to share
+    in property <string> my-card-share-label;
+    callback my-card-share();
     callback pinned-tapped(int);
     callback pinned-held(int);
     callback pin-add();
@@ -67,6 +95,13 @@ component TabHead {
     callback open-archive();
     callback my-card();
     VerticalLayout {
+        // only when someone's pinned (0.24.8, the look audit: a lone "+ Pin" circle sat above the list); pin from a
+        // row's hold or a contact's ⋮
+        if root.pinned.length > 0: PinnedPeople {
+            people: root.pinned; can-add: root.can-pin; add-label: root.pin-label;
+            tapped(i) => { root.pinned-tapped(i); } held(i) => { root.pinned-held(i); } add => { root.pin-add(); }
+        }
+        // My card below the pinned people (0.25.8): the full name, the photo, and Share right on the row
         if root.kind == 2 && root.my-card-shown: VerticalLayout {
             HorizontalLayout {
                 padding-left: PlentyTheme.page-pad;
@@ -74,19 +109,27 @@ component TabHead {
                 padding-top: 8px;
                 SectionTitle { text: root.my-card-head; }
             }
-            PeopleRow {
-                initial: root.my-card-initial; colour: root.my-card-colour; ink: root.my-card-ink;
-                title: root.my-card-name; line: root.my-card-line; spaced: true;
-                tapped => { root.my-card(); }
+            GroupCard {
+                first: true; last: true;
+                PeopleRow {
+                    photo: root.my-card-photo; has-photo: root.my-card-has-photo;
+                    initial: root.my-card-initial; colour: root.my-card-colour; ink: root.my-card-ink;
+                    title: root.my-card-name; line: root.my-card-line;
+                    has-action: root.my-card-share-label != "";
+                    action-icon: @image-url("../../../plenty-core/crates/plenty-ui/ui/icons/share.svg");
+                    action-label: root.my-card-share-label;
+                    tapped => { root.my-card(); }
+                    action => { root.my-card-share(); }
+                }
             }
         }
-        // only when someone's pinned (0.24.8, the look audit: a lone "+ Pin" circle sat above the list); pin from a
-        // row's hold or a contact's ⋮
-        if root.pinned.length > 0: PinnedPeople {
-            people: root.pinned; can-add: root.can-pin; add-label: root.pin-label;
-            tapped(i) => { root.pinned-tapped(i); } held(i) => { root.pinned-held(i); } add => { root.pin-add(); }
+        // inside the page's margins like every other card (0.25.8: it ran to the screen's edges, wider than the rows)
+        if root.kind == 0 && root.needs.length > 0: HorizontalLayout {
+            padding-left: PlentyTheme.page-pad;
+            padding-right: PlentyTheme.page-pad;
+            padding-top: PlentyTheme.gap-small;
+            NeedsYou { horizontal-stretch: 1; title: root.needs-title; rows: root.needs; acted(i) => { root.need-acted(i); } }
         }
-        if root.kind == 0: NeedsYou { title: root.needs-title; rows: root.needs; acted(i) => { root.need-acted(i); } }
         // a row in a card, "Archived conversations · 3 ›" (0.24.8, the look audit: a lone button at the right)
         if root.kind == 1 && root.archive-label != "": HorizontalLayout {
             padding-left: PlentyTheme.page-pad;
@@ -216,6 +259,10 @@ export component TalkWindow inherits PlentyWindow {
     in property <color> my-card-ink;
     in property <string> w-my-card;
     callback my-card-tapped();
+    in property <image> my-card-photo;
+    in property <bool> my-card-has-photo;
+    in property <string> my-card-share-label;
+    callback my-card-share();
     in property <string> off-card;
     // the warning card's title (0.24.8: the Standard's §6.8 card inside the margins)
     in property <string> off-title;
@@ -232,7 +279,13 @@ export component TalkWindow inherits PlentyWindow {
     in property <string> dial-dots;
     in property <[DialMatch]> dial-matches;
     // how far the tab's list has scrolled, for the large title
-    property <length> tab-scrolled;
+    // the big title folded into the bar (0.25.8): folded and unfolded at two points apart (talk_logic::lists::title_folded),
+    // so the bar's change of height can't fold and unfold it again and again as the list moves under it
+    property <bool> tab-folded;
+    pure callback title-folded(bool, length) -> bool;
+    // each fold and opening, for the log (Screens' jitter check, 0.25.8)
+    callback tab-fold-changed(bool);
+    changed tab-folded => { root.tab-fold-changed(self.tab-folded); }
     in property <string> w-dial-hint;
     in property <string> w-dial-top-hint;
     in property <string> dial-more;
@@ -313,7 +366,10 @@ export component TalkWindow inherits PlentyWindow {
     // its end a few times, 50 ms apart
     property <int> conv-end-passes;
     property <int> conv-end-tick;
-    changed conv-to-end => { root.conv-end-passes = 8; }
+    changed conv-to-end => { root.conv-end-passes = 8; root.conv-stuck = true; }
+    // held at the newest message while what's above it changes height (pictures and link previews loading, 0.25.8:
+    // Declan's conversations opened halfway up), until the person scrolls up themselves
+    in-out property <bool> conv-stuck: true;
     Timer {
         interval: 50ms;
         running: root.conv-end-passes > 0;
@@ -841,7 +897,7 @@ export component TalkWindow inherits PlentyWindow {
             // the large title (Plenty Core 0.34.8, handover §2.1): 32px under the bar, shrinking into it as the list
             // scrolls
             large: true;
-            scrolled: root.tab-scrolled;
+            scrolled: root.tab-folded ? 100px : 0px;
             // nothing here yet: one line and one button, no search (Standard §5.1)
             searchable: !(root.empty-line != "" && root.empty-button != "");
             search-hint: root.search-hint;
@@ -894,8 +950,8 @@ export component TalkWindow inherits PlentyWindow {
                 }
                 if root.empty-line == "" && root.tab-kind == 0: ListView {
                     vertical-stretch: 1;
-                    changed content-y => { root.tab-scrolled = -self.content-y; }
-                    init => { root.tab-scrolled = 0px; }
+                    changed content-y => { root.tab-folded = root.title-folded(root.tab-folded, -self.content-y); }
+                    init => { root.tab-folded = false; }
                     for c[i] in root.calls: VerticalLayout {
                         if i == 0: TabHead {
                             pinned: root.pinned; can-pin: root.can-pin; pin-label: root.w-pin; kind: root.tab-kind;
@@ -910,18 +966,22 @@ export component TalkWindow inherits PlentyWindow {
                             padding-top: 8px;
                             SectionTitle { text: c.head; }
                         }
-                        // Core's one people row (TALK-11)
+                        // Core's one people row (TALK-11), each day's rows one card (0.25.8)
+                        GroupCard {
+                        first: i == 0 || c.head != "";
+                        last: i == root.calls.length - 1 || root.calls[i + 1].head != "";
                         PeopleRow {
                             initial: c.initial; colour: c.colour; ink: c.ink;
                             title: c.title; title-danger: c.missed;
                             line: c.line; warning: c.warning; note: c.note;
                             has-action: true; action-icon: @image-url("../../../plenty-core/crates/plenty-ui/ui/icons/call.svg"); action-label: root.w-call;
-                            spoken: c.spoken; spaced: true;
+                            spoken: c.spoken;
                             tapped => { root.call-tapped(i); }
                             has-hold: true;
                             held => { root.call-held(i); }
                             selected: c.selected; selected-word: root.w-selected;
                             action => { root.call-back(i); }
+                        }
                         }
                         // room under the last row for the round + (Plenty Core 0.35.0)
                         if i == root.calls.length - 1: Rectangle { height: PlentyTheme.room-under-action; }
@@ -929,8 +989,8 @@ export component TalkWindow inherits PlentyWindow {
                 }
                 if root.empty-line == "" && root.tab-kind == 1: ListView {
                     vertical-stretch: 1;
-                    changed content-y => { root.tab-scrolled = -self.content-y; }
-                    init => { root.tab-scrolled = 0px; }
+                    changed content-y => { root.tab-folded = root.title-folded(root.tab-folded, -self.content-y); }
+                    init => { root.tab-folded = false; }
                     for m[i] in root.conversations: VerticalLayout {
                         if i == 0: TabHead {
                             pinned: root.pinned; can-pin: root.can-pin; pin-label: root.w-pin; kind: root.tab-kind;
@@ -940,12 +1000,15 @@ export component TalkWindow inherits PlentyWindow {
                         }
                         // T5 (0.25.5, Plenty Core 0.35.1's SwipeRow): swiped right it's archived; swiped left it shows
                         // Delete, which asks first. Both are in the hold bar too, and No swiping turns this off
+                        GroupCard {
+                        first: i == 0;
+                        last: i == root.conversations.length - 1;
                         SwipeRow {
                           right-label: root.selecting ? "" : root.w-archive;
                           right-icon: @image-url("../../../plenty-core/crates/plenty-ui/ui/icons/archive.svg");
                           left-label: root.selecting ? "" : root.w-delete;
                           left-icon: @image-url("../../../plenty-core/crates/plenty-ui/ui/icons/bin.svg");
-                          row-background: PlentyTheme.page;
+                          row-background: PlentyTheme.card;
                           right-done => { root.conversation-swiped(i, true); }
                           left-tapped => { self.revealed = false; root.conversation-swiped(i, false); }
                         PeopleRow {
@@ -955,11 +1018,12 @@ export component TalkWindow inherits PlentyWindow {
                             // the unread count under the time (Plenty Core 0.34.1, TD-03)
                             count: m.count; count-spoken: m.count-spoken;
                             line: m.snippet; warning: m.warning; note: m.code;
-                            spoken: m.spoken; spaced: true;
+                            spoken: m.spoken;
                             tapped => { root.conversation-tapped(i); }
                             has-hold: true;
                             held => { root.conversation-held(i); }
                             selected: m.selected; selected-word: root.w-selected;
+                        }
                         }
                         }
                         // room under the last row for the round + (Plenty Core 0.35.0)
@@ -968,8 +1032,8 @@ export component TalkWindow inherits PlentyWindow {
                 }
                 if root.empty-line == "" && root.tab-kind == 2: ListView {
                     vertical-stretch: 1;
-                    changed content-y => { root.tab-scrolled = -self.content-y; }
-                    init => { root.tab-scrolled = 0px; }
+                    changed content-y => { root.tab-folded = root.title-folded(root.tab-folded, -self.content-y); }
+                    init => { root.tab-folded = false; }
                     for p[i] in root.contacts: VerticalLayout {
                         if i == 0: TabHead {
                             pinned: root.pinned; can-pin: root.can-pin; pin-label: root.w-pin; kind: root.tab-kind;
@@ -980,6 +1044,9 @@ export component TalkWindow inherits PlentyWindow {
                             my-card-initial: root.my-card-initial; my-card-colour: root.my-card-colour; my-card-ink: root.my-card-ink;
                             my-card-head: root.w-my-card;
                             my-card => { root.my-card-tapped(); }
+                            my-card-photo: root.my-card-photo; my-card-has-photo: root.my-card-has-photo;
+                            my-card-share-label: root.my-card-share-label;
+                            my-card-share => { root.my-card-share(); }
                         }
                         // the letter or day above its rows, at the page padding like the rows' cards
                         if p.head != "": HorizontalLayout {
@@ -988,14 +1055,18 @@ export component TalkWindow inherits PlentyWindow {
                             padding-top: 8px;
                             SectionTitle { text: p.head; }
                         }
+                        GroupCard {
+                        first: i == 0 || p.head != "";
+                        last: i == root.contacts.length - 1 || root.contacts[i + 1].head != "";
                         PeopleRow {
                             initial: p.initial; colour: p.colour; ink: p.ink;
                             title: p.title; marked: p.emergency; mark-label: root.w-emergency-mark;
-                            line: p.line; spaced: true;
+                            line: p.line;
                             tapped => { root.contact-tapped(i); }
                             has-hold: true;
                             held => { root.contact-held(i); }
                             selected: p.selected; selected-word: root.w-selected;
+                        }
                         }
                         // room under the last row for the round + (Plenty Core 0.35.0)
                         if i == root.contacts.length - 1: Rectangle { height: PlentyTheme.room-under-action; }
@@ -1127,8 +1198,12 @@ export component TalkWindow inherits PlentyWindow {
             height: parent.height;
             // opened at the newest message, and kept there as one comes or is sent
             property <int> end-tick: root.conv-end-tick;
-            changed end-tick => { self.content-y = min(0px, self.visible-height - self.content-height); }
-            init => { root.conv-end-passes = 8; }
+            changed end-tick => { if (root.conv-stuck) { self.content-y = min(0px, self.visible-height - self.content-height); } }
+            changed content-height => { if (root.conv-stuck) { self.content-y = min(0px, self.visible-height - self.content-height); } }
+            changed visible-height => { if (root.conv-stuck) { self.content-y = min(0px, self.visible-height - self.content-height); } }
+            // the person's own scroll: held at the end again once they're back within a row of it
+            scrolled => { root.conv-stuck = self.content-y <= self.visible-height - self.content-height + 48px; }
+            init => { root.conv-end-passes = 8; root.conv-stuck = true; }
             for b[i] in root.bubbles: VerticalLayout {
                 padding-left: 12px;
                 padding-right: 12px;

@@ -28,6 +28,10 @@ pub struct Facts {
     pub archived: bool,
     /// Every row chosen has a number that can be blocked.
     pub can_block: bool,
+    /// Which way Move goes for the contacts chosen (0.25.8): to Plenty Connect, to this phone, or none.
+    pub moves: Option<crate::storage::To>,
+    /// Some contacts on this phone could go to Plenty Connect (Select all on this phone).
+    pub some_on_phone: bool,
 }
 
 /// One action in the top bar: its words' key, its id, and whether it takes things away (shown in the danger colour,
@@ -92,6 +96,18 @@ pub fn actions(list: List, count: usize, f: Facts) -> Vec<Action> {
                 act("talk_pin", "sel_pin", false)
             });
             out.push(act("talk_share", "sel_share", false));
+            match f.moves {
+                Some(crate::storage::To::Connect) => {
+                    out.push(act("talk_move_to_connect", "sel_move_connect", false));
+                }
+                Some(crate::storage::To::Phone) => {
+                    out.push(act("talk_move_to_phone", "sel_move_phone", false));
+                }
+                None => {}
+            }
+            if f.some_on_phone {
+                out.push(act("talk_select_all_phone", "sel_all_phone", false));
+            }
             if f.can_block {
                 out.push(block);
             }
@@ -136,6 +152,8 @@ mod tests {
             all_muted: true,
             archived: true,
             can_block: false,
+            moves: None,
+            some_on_phone: false,
         };
         assert_eq!(
             ids(List::Messages, g),
@@ -156,6 +174,27 @@ mod tests {
             .unwrap_or(act("", "", false));
         assert!(asks_first(&delete, 2));
         assert!(!asks_first(&delete, 1), "one goes to the bin with Undo");
+        // Move goes the way that makes sense (0.25.8), with Select all on this phone beside it
+        let m = Facts {
+            moves: Some(crate::storage::To::Connect),
+            some_on_phone: true,
+            ..g
+        };
+        assert_eq!(
+            ids(List::Contacts, m),
+            [
+                "sel_unpin",
+                "sel_share",
+                "sel_move_connect",
+                "sel_all_phone",
+                "sel_delete"
+            ]
+        );
+        let back = Facts {
+            moves: Some(crate::storage::To::Phone),
+            ..g
+        };
+        assert!(ids(List::Contacts, back).contains(&"sel_move_phone"));
         // every action's words are the app's
         for l in [List::Calls, List::Messages, List::Contacts] {
             for a in actions(l, 1, f).into_iter().chain(actions(l, 1, g)) {

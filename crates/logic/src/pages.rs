@@ -512,27 +512,32 @@ pub fn page(f: Flavour, k: &Kept, id: &str) -> Option<Page> {
                 ),
                 section(
                     None,
-                    vec![
-                        open_row("talk_import_contacts", "import_contacts"),
-                        // Scan a business card or sign (T18, 0.25.6): its models download once, asked first
-                        open_row("talk_scan_card", "scan_card"),
-                        toggle_info(
-                            k,
-                            "talk_scan_wifi_only",
-                            crate::card_scan::WIFI_ONLY,
-                            "talk_scan_wifi_only_info",
-                        ),
-                        toggle(k, "talk_merge_duplicates", "merge_duplicate_contacts"),
-                        toggle_info(
-                            k,
-                            "talk_my_card",
-                            crate::my_card::SHOWN,
-                            "talk_my_card_info",
-                        ),
-                        toggle(k, "talk_show_private", "show_private_contacts"),
-                        toggle(k, "talk_start_with_surname", "start_name_with_surname"),
-                        toggle(k, "talk_format_numbers", "format_phone_numbers"),
-                    ],
+                    // the last move between this phone and Plenty Connect, for 7 days (0.25.8)
+                    crate::storage::has_move(k)
+                        .then(|| open_row("talk_undo_move", "undo_move"))
+                        .into_iter()
+                        .chain([
+                            open_row("talk_import_contacts", "import_contacts"),
+                            // Scan a business card or sign (T18, 0.25.6): its models download once, asked first
+                            open_row("talk_scan_card", "scan_card"),
+                            toggle_info(
+                                k,
+                                "talk_scan_wifi_only",
+                                crate::card_scan::WIFI_ONLY,
+                                "talk_scan_wifi_only_info",
+                            ),
+                            toggle(k, "talk_merge_duplicates", "merge_duplicate_contacts"),
+                            toggle_info(
+                                k,
+                                "talk_my_card",
+                                crate::my_card::SHOWN,
+                                "talk_my_card_info",
+                            ),
+                            toggle(k, "talk_show_private", "show_private_contacts"),
+                            toggle(k, "talk_start_with_surname", "start_name_with_surname"),
+                            toggle(k, "talk_format_numbers", "format_phone_numbers"),
+                        ])
+                        .collect(),
                 ),
                 section(
                     None,
@@ -800,6 +805,10 @@ impl Account {
             "" => return w("talk_this_phone"),
             talk::takeover::PRIVATE_SOURCE => return w("talk_private_contacts"),
             "com.google" => "Google".to_string(),
+            // the SIM card's contacts (Android's, Samsung's and others' SIM accounts)
+            k if k.ends_with(".sim") || k.contains(".sim.") || k.ends_with("_sim") => {
+                return w("talk_sim_card")
+            }
             // DAVx⁵'s accounts and its address books (`bitfire.at.davdroid.address_book`)
             k if k.starts_with("bitfire.at.davdroid") || k.starts_with("at.bitfire.davdroid") => {
                 "DAVx⁵".to_string()
@@ -2279,6 +2288,12 @@ mod tests {
         assert_eq!(
             named("org.thoughtcrime.securesms", "Signal").title(),
             "Signal"
+        );
+        // the SIM card's contacts (0.25.8: a contact's Storage names it)
+        assert_eq!(named("com.android.sim", "SIM1").title(), "SIM card");
+        assert_eq!(
+            named("vnd.sec.contact.sim", "primary.sim.account_name").title(),
+            "SIM card"
         );
         assert_eq!(accounts[0].count, 2);
         let (_d, mut k) = kept();
