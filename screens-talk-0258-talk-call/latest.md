@@ -1,9 +1,9 @@
 # screens-talk-0258-talk-call: success
 
-- commit: 98a8ba94abb3dac940982d26ddc91e4616c229d1
+- commit: 1f3a45c1d2dbfc47f8e24930870ba924da427a17
 - ref: talk-0258
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/53241815944
-- time: 2027-01-02T07:26:24Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/53266628836
+- time: 2027-01-02T11:19:51Z
 
 ## Errors
 ```
@@ -55,7 +55,7 @@ There are no .so files available to package in the APK for arm64-v8a.
 > Task :shell:syncDebugLibJars
 > Task :shell:bundleDebugAar
 > Task :shell:assembleDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798860900517.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798875495054.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/plenty-talk/plenty-talk/android/build/reports/problems/problems-report.html
 
@@ -65,7 +65,7 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 55s
+BUILD SUCCESSFUL in 38s
 172 actionable tasks: 172 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
 screenshots allowed (shared_prefs/Prefs.xml)
@@ -112,7 +112,7 @@ walk: normal: Settings › Permissions › Texts, Not allowed
 walk: normal: Settings › Permissions › Notifications, Allowed
 walk: normal: Settings › Permissions › Nearby devices, Not allowed
 walk: normal: Settings › Permissions › App permissions
-looks at the screen: 1042; shard 1 of 8 walked 3 of the 24 top-level Settings rows it saw
+looks at the screen: 1040; shard 1 of 8 walked 3 of the 24 top-level Settings rows it saw
 43 screenshots, 0 problems: out/report.md
 OK
 call step: call-ringing.png
@@ -124,10 +124,10 @@ call step: the call bar went when the call ended
 OK
 call step: call-locked-ringing.png
 OK
-call step: a call that rang out while the phone was locked: the app went away (  mCurrentFocus=Window{8071456 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity})
+call step: a call that rang out while the phone was locked: the app went away (  mCurrentFocus=Window{fb8588 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity})
 OK
 OK
 OK
-call step: a call answered while the phone was locked, then hung up: the app went away (  mCurrentFocus=Window{8071456 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity})
+call step: a call answered while the phone was locked, then hung up: the app went away (  mCurrentFocus=Window{fb8588 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity})
 call step: done
 ```
