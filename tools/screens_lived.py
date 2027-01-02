@@ -152,6 +152,8 @@ def pinned_row(root):
     for n in root.iter("node"):
         b = bounds(n)
         label = (n.get("content-desc") or "").strip()
+        # 0.25.8: a pinned person says what a tap does on this tab ("Call Mia Thompson", "Message Mia Thompson")
+        label = re.sub(r"^(Call|Message|Open) ", "", label)
         if b and any(label.startswith(p) for p in PINNED):
             tops.setdefault(b[1], set()).add(label)
     return any(len(v) >= 2 for v in tops.values())
@@ -217,6 +219,8 @@ def fold_steady(name):
 
 
 NEWEST = re.compile(r"Made-up text 0(?!\d)")
+# Sam's row, not the one from a number nobody has ("+61 400 9…: Made-up text 3")
+SAMS_ROW = re.compile(r"^(?!\+).*Made-up text \d+")
 
 
 def newest_shown(root):
@@ -245,10 +249,12 @@ def opens_at_newest(act):
             shell(f"input tap {x} {y}")
             time.sleep(2)
     root = dump()
+    # the row's preview is Android's thread snippet (the text written last, not the newest by its time), so any
+    # made-up text in Sam's row finds it; inside, the newest by its time must show
     row = None
     for n in (root.iter("node") if root is not None else []):
         b = bounds(n)
-        if b and any(NEWEST.search(w) for w in said(n)):
+        if b and any(SAMS_ROW.search(w) for w in said(n)):
             row = b
             break
     if row is None:
