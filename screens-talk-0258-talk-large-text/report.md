@@ -502,7 +502,6 @@ None.
   - Do I need a server or an account?: changed the page
 - `052.png` large-text: Settings › Help › How do I get updates? (over the page)
   - How do I get updates?: changed the page
-  - (More help on the web did nothing: the list scrolled up, and it's tapped again)
   - More help on the web: opened another app or Android's own screen
   - (back on Help from another app: swept again from its top for the rows not walked yet)
   - Back from Sync with another device: Sync with another device › Other ways to sync › Settings › Calls, then out of the app
