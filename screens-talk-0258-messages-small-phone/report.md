@@ -2,17 +2,7 @@
 
 ## Problems
 
-- small-phone: Settings › Texts › Snippets › Running about 10 minutes late, sorry!,: did nothing twice (tapped, then the list moved and tapped again: nothing changed on screen either time; Android's Button) (picture 040.png) (shard 1)
-- small-phone: Settings › Texts › Snippets › Our address is 1 Example Street, Sampletown,: did nothing twice (tapped, then the list moved and tapped again: nothing changed on screen either time; Android's Button) (picture 041.png) (shard 1)
-- small-phone: Settings › Permissions › Contacts, Not allowed: opened another app or Android's own screen, and the app came back on nothing, not Permissions (picture 052.png) (shard 1)
-- small-phone: Settings › Permissions › Contacts, Not allowed: the app couldn't be brought back to Settings › Permissions to carry on (picture 055.png) (shard 1)
-- small-phone: Settings › Permissions: the walk lost its place: it was on , not Settings (picture 056.png) (shard 1)
-- small-phone: Settings › Permissions: the app couldn't be brought back to Settings to carry on (picture 059.png) (shard 1)
-- small-phone: the walk didn't come back to Settings (it ended on another app) (picture 060.png) (shard 1)
-- small-phone: Settings › Permissions › Texts, Not allowed: seen, never walked (picture 065.png) (shard 1)
-- small-phone: Settings › Permissions › Notifications, Allowed: seen, never walked (picture 066.png) (shard 1)
-- small-phone: Settings › Permissions › App permissions: seen, never walked (picture 067.png) (shard 1)
-- Settings › Plenty Software: walked by no shard (the shards saw different Settings rows)
+None.
 
 # Shard 1 of 4
 ## small-phone
@@ -94,12 +84,10 @@
   - Snippets: opened Snippets
 - `039.png` small-phone: Settings › Texts › Snippets › Add (over the page)
   - Add: changed the page
-  - (Running about 10 minutes late, sorry!, did nothing: the list scrolled down, and it's tapped again)
-  - Running about 10 minutes late, sorry!,: did nothing on screen, twice
-  - PROBLEM: small-phone: Settings › Texts › Snippets › Running about 10 minutes late, sorry!,: did nothing twice (tapped, then the list moved and tapped again: nothing changed on screen either time; Android's Button) (picture 040.png)
-  - (Our address is 1 Example Street, Sampletown, did nothing: the list scrolled up, and it's tapped again)
-  - Our address is 1 Example Street, Sampletown,: did nothing on screen, twice
-  - PROBLEM: small-phone: Settings › Texts › Snippets › Our address is 1 Example Street, Sampletown,: did nothing twice (tapped, then the list moved and tapped again: nothing changed on screen either time; Android's Button) (picture 041.png)
+- `040.png` small-phone: Settings › Texts › Snippets › Running about 10 minutes late, sorry!, (over the page)
+  - Running about 10 minutes late, sorry!,: changed the page
+- `041.png` small-phone: Settings › Texts › Snippets › Our address is 1 Example Street, Sampletown, (over the page)
+  - Our address is 1 Example Street, Sampletown,: changed the page
 - `042.png` small-phone: Settings › Texts › Archived conversations
   - Archived conversations: opened Archived conversations
 - `043.png` small-phone: Settings › Texts › Scheduled texts
@@ -125,26 +113,16 @@
 - `051.png` small-phone: Settings › Permissions
   - Permissions: opened Permissions
   - Contacts, Not allowed: opened another app or Android's own screen
-  - (Android asked "Permission controller isn't responding", another app: Wait)
-  - (came back to , not Permissions)
-  - PROBLEM: small-phone: Settings › Permissions › Contacts, Not allowed: opened another app or Android's own screen, and the app came back on nothing, not Permissions (picture 052.png)
-- `053.png` small-phone: first open 1
-- `054.png` small-phone: first open 1
-  - PROBLEM: small-phone: Settings › Permissions › Contacts, Not allowed: the app couldn't be brought back to Settings › Permissions to carry on (picture 055.png)
-  - (came back to , not Settings)
-  - PROBLEM: small-phone: Settings › Permissions: the walk lost its place: it was on , not Settings (picture 056.png)
-- `057.png` small-phone: first open 1
-- `058.png` small-phone: first open 1
-  - PROBLEM: small-phone: Settings › Permissions: the app couldn't be brought back to Settings to carry on (picture 059.png)
-  - PROBLEM: small-phone: the walk didn't come back to Settings (it ended on another app) (picture 060.png)
-- `061.png` small-phone: first open 1
-- `062.png` small-phone: first open 1
-- `063.png` small-phone: first open 1
-- `064.png` small-phone: first open 1
-  - (the Back check: Quick replies couldn't be opened again, so it wasn't checked)
-  - PROBLEM: small-phone: Settings › Permissions › Texts, Not allowed: seen, never walked (picture 065.png)
-  - PROBLEM: small-phone: Settings › Permissions › Notifications, Allowed: seen, never walked (picture 066.png)
-  - PROBLEM: small-phone: Settings › Permissions › App permissions: seen, never walked (picture 067.png)
+  - (back on Permissions from another app: swept again from its top for the rows not walked yet)
+  - Texts, Not allowed: opened another app or Android's own screen
+  - (back on Permissions from another app: swept again from its top for the rows not walked yet)
+  - Notifications, Allowed: opened another app or Android's own screen
+  - (back on Permissions from another app: swept again from its top for the rows not walked yet)
+  - App permissions: opened another app or Android's own screen
+  - (back on Permissions from another app: swept again from its top for the rows not walked yet)
+  - Plenty Software: opened another app or Android's own screen
+  - (back on Settings from another app: swept again from its top for the rows not walked yet)
+  - Back from Quick replies: Quick replies › Texts › Settings › Messages, then out of the app
 
 ### small-phone: choices already chosen, tapped again (1)
 
@@ -205,14 +183,14 @@
   - Remind me about important dates: switched, then back
 - `027.png` small-phone: Settings › Contact list › A week before (switched)
   - A week before: switched, then back
-- `028.png` small-phone: Settings › Contact list › Gift ideas (switched)
-  - Gift ideas: switched, then back
-- `029.png` small-phone: Settings › Contact list › On the day (switched)
+- `028.png` small-phone: Settings › Contact list › On the day (switched)
   - On the day: switched, then back
-- `030.png` small-phone: Settings › Contact list › At, 9:00 am (over the page)
+- `029.png` small-phone: Settings › Contact list › At, 9:00 am (over the page)
   - At, 9:00 am: opened a dialog
-- `031.png` small-phone: Settings › Contact list › Remind me for, Favourites and family (over the page)
+- `030.png` small-phone: Settings › Contact list › Remind me for, Favourites and family (over the page)
   - Remind me for, Favourites and family: opened a dialog
+- `031.png` small-phone: Settings › Contact list › Gift ideas (switched)
+  - Gift ideas: switched, then back
 - `032.png` small-phone: Settings › Contact list › Emergency contacts
   - Emergency contacts: opened Emergency contacts
   - Emergency information on your phone: opened another app or Android's own screen
@@ -498,11 +476,11 @@
 - Privacy and security: shard 3
 - Help: shard 4
 - About: shard 4
-- Plenty Software: shard none
+- Plenty Software: shard 1
 
 Every page walked (40): rows seen, walked, left on purpose:
 
-- small-phone: Settings: 22 seen, 21 walked, 1 left
+- small-phone: Settings: 24 seen, 22 walked, 2 left
 - small-phone: Settings › Backups: 15 seen, 5 walked, 10 left
 - small-phone: Settings › Texts: 24 seen, 23 walked, 1 left
 - small-phone: Settings › Texts › Quick replies: 10 seen, 7 walked, 3 left
@@ -511,7 +489,7 @@ Every page walked (40): rows seen, walked, left on purpose:
 - small-phone: Settings › Texts › Scheduled texts: 1 seen, 0 walked, 1 left
 - small-phone: Settings › Texts › Group names: 1 seen, 0 walked, 1 left
 - small-phone: Settings › Send my settings: 6 seen, 5 walked, 1 left
-- small-phone: Settings › Permissions: 5 seen, 1 walked, 1 left
+- small-phone: Settings › Permissions: 5 seen, 4 walked, 1 left
 - small-phone: Settings › Plenty Connect: 2 seen, 1 walked, 1 left
 - small-phone: Settings › Contact list: 28 seen, 27 walked, 1 left
 - small-phone: Settings › Contact list › Emergency contacts: 2 seen, 1 walked, 1 left
