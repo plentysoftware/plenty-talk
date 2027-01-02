@@ -1,15 +1,16 @@
 # screens-talk-0258-phone-lived: failure
 
-- commit: 98a8ba94abb3dac940982d26ddc91e4616c229d1
+- commit: 1f3a45c1d2dbfc47f8e24930870ba924da427a17
 - ref: talk-0258
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/53241815944
-- time: 2027-01-02T07:26:21Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/53266628836
+- time: 2027-01-02T11:19:47Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
+> Task :app:processPhoneDebugMainManifest
 /home/runner/work/plenty-talk/plenty-talk/android/app/src/main/AndroidManifest.xml:40:9-42 Warning:
 	android:extractNativeLibs should not be specified in this source AndroidManifest.xml file. See https://d.android.com/guide/topics/manifest/application-element#extractNativeLibs for more information.
 The AGP Upgrade Assistant can remove the attribute from the AndroidManifest.xml file and update the build file accordingly. See https://d.android.com/studio/build/agp-upgrade-assistant for more information.
@@ -110,7 +111,7 @@ There are no .so files available to package in the APK for arm64-v8a.
 > Task :shell:syncDebugLibJars
 > Task :shell:bundleDebugAar
 > Task :shell:assembleDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798860900517.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798875495054.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/plenty-talk/plenty-talk/android/build/reports/problems/problems-report.html
 
@@ -120,14 +121,13 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 55s
+BUILD SUCCESSFUL in 38s
 172 actionable tasks: 172 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
 screenshots allowed (shared_prefs/Prefs.xml)
 seed: lived 8 contacts, 14 calls, 0 texts
-PROBLEM: Calls: the pinned people aren't at the top of the list
-PROBLEM: Contacts: the pinned people aren't at the top of the list
+PROBLEM: Home: the pinned people aren't at the top of the list
 emergency: Blocked numbers says emergency numbers are never blocked
 scan: Contacts' + offers Scan a business card or sign, and it asks before its download
-5 pictures, 2 problems
+4 pictures, 1 problems
 ```
