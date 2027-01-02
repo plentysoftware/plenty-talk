@@ -66,7 +66,7 @@ pub(crate) fn edited(win: &TalkWindow, u: &Ui, draft: &str) {
                     .and_then(|v| serde_json::from_value(v).ok())
                     .unwrap_or_default();
             let hits = sc::emoji(&q, &recent);
-            let picks = hits.iter().map(|(_, e)| Pick::Emoji(*e)).collect();
+            let picks = hits.iter().map(|&(_, e)| Pick::Emoji(e)).collect();
             let labels = hits.iter().map(|(n, e)| format!("{e} :{n}")).collect();
             (start, picks, labels)
         }

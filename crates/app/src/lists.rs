@@ -1000,6 +1000,13 @@ pub(crate) fn act(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, what: &str
             crate::save(phone, u);
             refresh(win, phone, u, &which);
         }
+        "snippet_copy" => {
+            let list = snippets(u);
+            if let Some(words) = arg.parse::<usize>().ok().and_then(|i| list.get(i)) {
+                phone.copy_text(&talk_logic::w("talk_snippets"), words);
+                win.set_message(talk_logic::w("talk_copied").into());
+            }
+        }
         "snippet_remove" => {
             let mut list = snippets(u);
             if let Ok(i) = arg.parse::<usize>() {

@@ -6163,7 +6163,7 @@ fn wire(win: &TalkWindow, phone: Rc<dyn AppPhone>, u: Shared) {
     }));
     // the + isn't shown until pinning from it (pick a contact) is built; a person's page pins them
     // the big title's fold, with its two points (0.25.8, the jitter near the top)
-    win.on_title_folded(|was, scrolled| talk_logic::lists::title_folded(was, scrolled));
+    win.on_title_folded(talk_logic::lists::title_folded);
     {
         let phone = phone.clone();
         win.on_tab_fold_changed(move |folded| {

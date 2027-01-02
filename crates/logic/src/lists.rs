@@ -831,6 +831,8 @@ pub fn snippets(list: &[String]) -> ListPage {
             .iter()
             .enumerate()
             .map(|(i, x)| Item {
+                // a tap copies it, to paste anywhere
+                tap: format!("snippet_copy:{i}"),
                 title: x.clone(),
                 actions: vec![act("talk_remove", &format!("snippet_remove:{i}"))],
                 danger_last: true,
