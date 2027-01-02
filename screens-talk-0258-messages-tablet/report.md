@@ -2,8 +2,7 @@
 
 ## Problems
 
-- tablet: Settings › Texts › Snippets › Running about 10 minutes late, sorry!,: did nothing twice (tapped, then the list moved and tapped again: nothing changed on screen either time; Android's Button) (picture 040.png) (shard 1)
-- tablet: Settings › Texts › Snippets › Our address is 1 Example Street, Sampletown,: did nothing twice (tapped, then the list moved and tapped again: nothing changed on screen either time; Android's Button) (picture 041.png) (shard 1)
+None.
 
 # Shard 1 of 4
 ## tablet
@@ -85,12 +84,10 @@
   - Snippets: opened Snippets
 - `039.png` tablet: Settings › Texts › Snippets › Add (over the page)
   - Add: changed the page
-  - (Running about 10 minutes late, sorry!, did nothing: the list scrolled down, and it's tapped again)
-  - Running about 10 minutes late, sorry!,: did nothing on screen, twice
-  - PROBLEM: tablet: Settings › Texts › Snippets › Running about 10 minutes late, sorry!,: did nothing twice (tapped, then the list moved and tapped again: nothing changed on screen either time; Android's Button) (picture 040.png)
-  - (Our address is 1 Example Street, Sampletown, did nothing: the list scrolled down, and it's tapped again)
-  - Our address is 1 Example Street, Sampletown,: did nothing on screen, twice
-  - PROBLEM: tablet: Settings › Texts › Snippets › Our address is 1 Example Street, Sampletown,: did nothing twice (tapped, then the list moved and tapped again: nothing changed on screen either time; Android's Button) (picture 041.png)
+- `040.png` tablet: Settings › Texts › Snippets › Running about 10 minutes late, sorry!, (over the page)
+  - Running about 10 minutes late, sorry!,: changed the page
+- `041.png` tablet: Settings › Texts › Snippets › Our address is 1 Example Street, Sampletown, (over the page)
+  - Our address is 1 Example Street, Sampletown,: changed the page
 - `042.png` tablet: Settings › Texts › Archived conversations
   - Archived conversations: opened Archived conversations
 - `043.png` tablet: Settings › Texts › Scheduled texts
@@ -184,16 +181,16 @@
   - Show numbers in the list: switched, then back
 - `026.png` tablet: Settings › Contact list › Remind me about important dates (switched)
   - Remind me about important dates: switched, then back
-- `027.png` tablet: Settings › Contact list › A week before (switched)
-  - A week before: switched, then back
-- `028.png` tablet: Settings › Contact list › On the day (switched)
-  - On the day: switched, then back
-- `029.png` tablet: Settings › Contact list › At, 9:00 am (over the page)
-  - At, 9:00 am: opened a dialog
-- `030.png` tablet: Settings › Contact list › Remind me for, Favourites and family (over the page)
-  - Remind me for, Favourites and family: opened a dialog
-- `031.png` tablet: Settings › Contact list › Gift ideas (switched)
+- `027.png` tablet: Settings › Contact list › Gift ideas (switched)
   - Gift ideas: switched, then back
+- `028.png` tablet: Settings › Contact list › A week before (switched)
+  - A week before: switched, then back
+- `029.png` tablet: Settings › Contact list › On the day (switched)
+  - On the day: switched, then back
+- `030.png` tablet: Settings › Contact list › At, 9:00 am (over the page)
+  - At, 9:00 am: opened a dialog
+- `031.png` tablet: Settings › Contact list › Remind me for, Favourites and family (over the page)
+  - Remind me for, Favourites and family: opened a dialog
 - `032.png` tablet: Settings › Contact list › Emergency contacts
   - Emergency contacts: opened Emergency contacts
   - Emergency information on your phone: opened another app or Android's own screen
