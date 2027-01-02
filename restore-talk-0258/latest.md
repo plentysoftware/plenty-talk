@@ -1,10 +1,10 @@
 # restore-talk-0258: failure
 
-- commit: 98a8ba94abb3dac940982d26ddc91e4616c229d1
+- commit: 1f3a45c1d2dbfc47f8e24930870ba924da427a17
 - ref: talk-0258
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/53241777583
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/53266596601
 - pictures: in the run's downloads (14 days)
-- time: 2027-01-02T03:39:26Z
+- time: 2027-01-02T07:45:39Z
 
 ## Errors
 ```
@@ -106,7 +106,7 @@ There are no .so files available to package in the APK for arm64-v8a.
 > Task :shell:syncDebugLibJars
 > Task :shell:bundleDebugAar
 > Task :shell:assembleDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798860683173.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798875484704.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/plenty-talk/plenty-talk/android/build/reports/problems/problems-report.html
 
@@ -116,7 +116,7 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 1m 12s
+BUILD SUCCESSFUL in 40s
 172 actionable tasks: 172 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
 screenshots allowed (shared_prefs/Prefs.xml)
@@ -129,7 +129,7 @@ tapped Not now on the roles step
 Settings › Plenty Connect: 'Waiting for you. The Testers · as Alex\nThis phone: Google sdk_gphone64_x86_64\nLast sync: just now\n2 calls and 3 texts from Plenty Connect are waiting. Make Plenty Talk your phone and texting app to bring them in.'
 before the roles: contacts Mo Restoreby×0, Kit Restoreby×0; calls 0400700201@1797757200000×0, 0400700202@1797760800000×0; texts Restore check: are you home?×0, Restore check: back at six×0, Restore check: ladder please×0
 gave 2 roles and 10 permissions
-after the roles (181 s): contacts Mo Restoreby×0, Kit Restoreby×0; calls 0400700201@1797757200000×1, 0400700202@1797760800000×1; texts Restore check: are you home?×1, Restore check: back at six×1, Restore check: ladder please×1
+after the roles (184 s): contacts Mo Restoreby×0, Kit Restoreby×0; calls 0400700201@1797757200000×1, 0400700202@1797760800000×1; texts Restore check: are you home?×1, Restore check: back at six×1, Restore check: ladder please×1
 PROBLEM: not everything came in once within 180 s: contacts Mo Restoreby×0, Kit Restoreby×0; calls 0400700201@1797757200000×1, 0400700202@1797760800000×1; texts Restore check: are you home?×1, Restore check: back at six×1, Restore check: ladder please×1
 after another round: contacts Mo Restoreby×0, Kit Restoreby×0; calls 0400700201@1797757200000×1, 0400700202@1797760800000×1; texts Restore check: are you home?×1, Restore check: back at six×1, Restore check: ladder please×1
 PROBLEM: after another round, not each once: contacts Mo Restoreby×0, Kit Restoreby×0; calls 0400700201@1797757200000×1, 0400700202@1797760800000×1; texts Restore check: are you home?×1, Restore check: back at six×1, Restore check: ladder please×1
