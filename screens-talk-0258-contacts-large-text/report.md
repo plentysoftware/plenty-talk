@@ -65,15 +65,14 @@ None.
   - Simple mode. Off by default. Bigger and calmer; nothing important goes: switched, then back
 - `028.png` large-text: Settings › Accessibility › Simple mode (switched)
   - Simple mode: switched, then back
-  - (While Simple mode is on, these are reached from Settings instead of the main screens. Nothing is taken away. did nothing: the list scrolled up, and it's tapped again)
 - `029.png` large-text: Settings › Accessibility › While Simple mode is on, these are reached from Settings instead of the main screens. Nothing is taken away. (over the page)
   - While Simple mode is on, these are reached from Settings instead of the main screens. Nothing is taken away.: changed the page
 - `030.png` large-text: Settings › Accessibility › Lock Simple mode. Needs your PIN to turn off (switched)
   - Lock Simple mode. Needs your PIN to turn off: switched, then back
-- `031.png` large-text: Settings › Accessibility › Lock Simple mode (switched)
-  - Lock Simple mode: switched, then back
   - Phone's accessibility settings: opened another app or Android's own screen
   - (back on Accessibility from another app: swept again from its top for the rows not walked yet)
+- `031.png` large-text: Settings › Accessibility › Lock Simple mode (switched)
+  - Lock Simple mode: switched, then back
 - `032.png` large-text: Settings › Format
   - Format: opened Format
 - `033.png` large-text: Settings › Format › Date format, Use device default (02/01/2027) (over the page)
