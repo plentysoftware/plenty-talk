@@ -62,10 +62,10 @@ None.
   - On the day: switched, then back
 - `029.png` sideways: Settings › Contact list › At, 9:00 am (over the page)
   - At, 9:00 am: opened a dialog
-- `030.png` sideways: Settings › Contact list › Gift ideas (switched)
-  - Gift ideas: switched, then back
-- `031.png` sideways: Settings › Contact list › Remind me for, Favourites and family (over the page)
+- `030.png` sideways: Settings › Contact list › Remind me for, Favourites and family (over the page)
   - Remind me for, Favourites and family: opened a dialog
+- `031.png` sideways: Settings › Contact list › Gift ideas (switched)
+  - Gift ideas: switched, then back
 - `032.png` sideways: Settings › Contact list › Emergency contacts
   - Emergency contacts: opened Emergency contacts
   - Emergency information on your phone: opened another app or Android's own screen
@@ -106,39 +106,34 @@ None.
   - No swiping. Nothing happens by swiping; use the buttons instead.: switched, then back
 - `050.png` sideways: Settings › Accessibility › No swiping (switched)
   - No swiping: switched, then back
-- `051.png` sideways: Settings › Accessibility › Less motion (switched)
-  - Less motion: switched, then back
-- `052.png` sideways: Settings › Accessibility › Messages stay longer. Short messages at the bottom of the screen stay longer. (switched)
+- `051.png` sideways: Settings › Accessibility › Messages stay longer. Short messages at the bottom of the screen stay longer. (switched)
   - Messages stay longer. Short messages at the bottom of the screen stay longer.: switched, then back
-- `053.png` sideways: Settings › Accessibility › Messages stay longer (switched)
+- `052.png` sideways: Settings › Accessibility › Messages stay longer (switched)
   - Messages stay longer: switched, then back
+- `053.png` sideways: Settings › Accessibility › Less motion (switched)
+  - Less motion: switched, then back
 - `054.png` sideways: Settings › Accessibility › Simple mode. Off by default. Bigger and calmer; nothing important goes (switched)
   - Simple mode. Off by default. Bigger and calmer; nothing important goes: switched, then back
 - `055.png` sideways: Settings › Accessibility › Simple mode (switched)
   - Simple mode: switched, then back
-- `056.png` sideways: Settings › Accessibility › While Simple mode is on, these are reached from Settings instead of the main screens. Nothing is taken away. (over the page)
-  - While Simple mode is on, these are reached from Settings instead of the main screens. Nothing is taken away.: changed the page
-- `057.png` sideways: Settings › Accessibility › Lock Simple mode. Needs your PIN to turn off (switched)
-  - Lock Simple mode. Needs your PIN to turn off: switched, then back
-- `058.png` sideways: Settings › Accessibility › Lock Simple mode (switched)
-  - Lock Simple mode: switched, then back
   - Phone's accessibility settings: opened another app or Android's own screen
   - (back on Accessibility from another app: swept again from its top for the rows not walked yet)
-- `059.png` sideways: Settings › Format
+- `056.png` sideways: Settings › Format
   - Format: opened Format
-- `060.png` sideways: Settings › Format › Date format, Use device default (02/01/2027) (over the page)
+- `057.png` sideways: Settings › Format › Date format, Use device default (02/01/2027) (over the page)
   - Date format, Use device default (02/01/2027): opened a dialog
-- `061.png` sideways: Settings › Format › Time format, Use device default (12-hour) (over the page)
+- `058.png` sideways: Settings › Format › Time format, Use device default (12-hour) (over the page)
   - Time format, Use device default (12-hour): opened a dialog
-- `062.png` sideways: Settings › About
+- `059.png` sideways: Settings › About
   - About: opened About
-- `063.png` sideways: Settings › About › App version, 0.25.7 (over the page)
+- `060.png` sideways: Settings › About › App version, 0.25.7 (over the page)
   - App version, 0.25.7: changed the page
-- `064.png` sideways: Settings › About › Core version, 0.35.3 (over the page)
+- `061.png` sideways: Settings › About › Core version, 0.35.3 (over the page)
   - Core version, 0.35.3: changed the page
+  - (Made by, Plenty Software did nothing: the list scrolled up, and it's tapped again)
   - Made by, Plenty Software: opened another app or Android's own screen
   - (back on About from another app: swept again from its top for the rows not walked yet)
-- `065.png` sideways: Settings › About › What's new (over the page)
+- `062.png` sideways: Settings › About › What's new (over the page)
   - What's new: changed the page
   - (came back to About, not Settings)
   - (Back brought the walk to Settings again: carrying on)
@@ -503,7 +498,7 @@ Every page walked (36): rows seen, walked, left on purpose:
 - sideways: Settings › Contact list › People to check in on: 1 seen, 0 walked, 1 left
 - sideways: Settings › Contact list › Find duplicates: 1 seen, 0 walked, 1 left
 - sideways: Settings › Contact list › Tidy up: 2 seen, 1 walked, 1 left
-- sideways: Settings › Accessibility: 21 seen, 20 walked, 1 left
+- sideways: Settings › Accessibility: 18 seen, 17 walked, 1 left
 - sideways: Settings › Format: 3 seen, 2 walked, 1 left
 - sideways: Settings › About: 7 seen, 4 walked, 3 left
 - sideways: Settings › Blocking and scams: 9 seen, 8 walked, 1 left
