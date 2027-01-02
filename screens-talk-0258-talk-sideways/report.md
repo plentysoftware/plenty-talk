@@ -2,8 +2,7 @@
 
 ## Problems
 
-- sideways: Settings › Texts › Snippets › Running about 10 minutes late, sorry!,: did nothing twice (tapped, then the list moved and tapped again: nothing changed on screen either time; Android's Button) (picture 036.png) (shard 1)
-- sideways: Settings › Texts › Snippets › Our address is 1 Example Street, Sampletown,: did nothing twice (tapped, then the list moved and tapped again: nothing changed on screen either time; Android's Button) (picture 037.png) (shard 1)
+None.
 
 # Shard 1 of 5
 ## sideways
@@ -73,12 +72,10 @@
   - Snippets: opened Snippets
 - `035.png` sideways: Settings › Texts › Snippets › Add (over the page)
   - Add: changed the page
-  - (Running about 10 minutes late, sorry!, did nothing: the list scrolled up, and it's tapped again)
-  - Running about 10 minutes late, sorry!,: did nothing on screen, twice
-  - PROBLEM: sideways: Settings › Texts › Snippets › Running about 10 minutes late, sorry!,: did nothing twice (tapped, then the list moved and tapped again: nothing changed on screen either time; Android's Button) (picture 036.png)
-  - (Our address is 1 Example Street, Sampletown, did nothing: the list scrolled up, and it's tapped again)
-  - Our address is 1 Example Street, Sampletown,: did nothing on screen, twice
-  - PROBLEM: sideways: Settings › Texts › Snippets › Our address is 1 Example Street, Sampletown,: did nothing twice (tapped, then the list moved and tapped again: nothing changed on screen either time; Android's Button) (picture 037.png)
+- `036.png` sideways: Settings › Texts › Snippets › Running about 10 minutes late, sorry!, (over the page)
+  - Running about 10 minutes late, sorry!,: changed the page
+- `037.png` sideways: Settings › Texts › Snippets › Our address is 1 Example Street, Sampletown, (over the page)
+  - Our address is 1 Example Street, Sampletown,: changed the page
 - `038.png` sideways: Settings › Texts › Archived conversations
   - Archived conversations: opened Archived conversations
 - `039.png` sideways: Settings › Texts › Scheduled texts
@@ -508,7 +505,7 @@
   - More help on the web: opened another app or Android's own screen
   - (back on Help from another app: swept again from its top for the rows not walked yet)
   - Back from Sync with another device: Sync with another device › Other ways to sync › Settings › Choose a call to see its details here., then out of the app
-- adb's own failures, tried again: 1
+- adb's own failures, tried again: 0
 
 # Shard 5 of 5
 ## sideways
