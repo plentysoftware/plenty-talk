@@ -66,13 +66,19 @@ None.
   - Simple mode. Off by default. Bigger and calmer; nothing important goes: switched, then back
 - `028.png` sideways: Settings › Accessibility › Simple mode (switched)
   - Simple mode: switched, then back
+- `029.png` sideways: Settings › Accessibility › While Simple mode is on, these are reached from Settings instead of the main screens. Nothing is taken away. (over the page)
+  - While Simple mode is on, these are reached from Settings instead of the main screens. Nothing is taken away.: changed the page
+- `030.png` sideways: Settings › Accessibility › Lock Simple mode. Needs your PIN to turn off (switched)
+  - Lock Simple mode. Needs your PIN to turn off: switched, then back
+- `031.png` sideways: Settings › Accessibility › Lock Simple mode (switched)
+  - Lock Simple mode: switched, then back
   - Phone's accessibility settings: opened another app or Android's own screen
   - (back on Accessibility from another app: swept again from its top for the rows not walked yet)
-- `029.png` sideways: Settings › Format
+- `032.png` sideways: Settings › Format
   - Format: opened Format
-- `030.png` sideways: Settings › Format › Date format, Use device default (02/01/2027) (over the page)
+- `033.png` sideways: Settings › Format › Date format, Use device default (02/01/2027) (over the page)
   - Date format, Use device default (02/01/2027): opened a dialog
-- `031.png` sideways: Settings › Format › Time format, Use device default (12-hour) (over the page)
+- `034.png` sideways: Settings › Format › Time format, Use device default (12-hour) (over the page)
   - Time format, Use device default (12-hour): opened a dialog
   - Back from Send my settings: Send my settings › Settings › Choose someone to see them here., then out of the app
 
@@ -396,7 +402,7 @@ Every page walked (30): rows seen, walked, left on purpose:
 - sideways: Settings: 22 seen, 20 walked, 2 left
 - sideways: Settings › Send my settings: 5 seen, 4 walked, 1 left
 - sideways: Settings › Notifications: 2 seen, 1 walked, 1 left
-- sideways: Settings › Accessibility: 18 seen, 17 walked, 1 left
+- sideways: Settings › Accessibility: 21 seen, 20 walked, 1 left
 - sideways: Settings › Format: 3 seen, 2 walked, 1 left
 - sideways: Settings › Permissions: 4 seen, 3 walked, 1 left
 - sideways: Settings › Make it yours: 19 seen, 8 walked, 11 left
