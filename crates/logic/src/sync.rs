@@ -142,6 +142,11 @@ pub trait Stores {
     fn contact_account(&self) -> (String, String) {
         (String::new(), String::new())
     }
+    /// Whether a contact new here from Plenty Connect goes into Talk's own store, not the phone's list (0.25.8: the
+    /// app's answer is yes; the tests' stand-ins for Android's lists say no unless they're about it).
+    fn contacts_in_talk(&self) -> bool {
+        false
+    }
 }
 
 /// What came from elsewhere (Plenty Connect, another phone, the folder) and isn't in Android's stores yet (0.24.6):
@@ -536,8 +541,10 @@ pub fn locals(k: &Kept, s: &dyn Stores, collection: &str) -> BTreeMap<String, Va
             for pc in contacts {
                 // contacts in groups kept on this phone are never sent, nor one moved to this phone (0.25.8): it's
                 // deleted on Plenty Connect at the next round, as any contact gone from here is
+                // nor the copies of Talk's own contacts kept in the phone's list for other apps (0.25.8)
                 if pc.contact.groups.iter().any(|g| k.groups.is_local(g))
                     || crate::storage::phone_only(k, &pc.lookup)
+                    || crate::storage::is_mirror(k, &pc.lookup)
                 {
                     continue;
                 }
@@ -1123,9 +1130,16 @@ fn write_back_counting(
                 }
                 // a private contact (here, or made private on another phone) stays one: never in Android's lists
                 let private_here = local.as_ref().filter(|l| is_private(k, l)).cloned();
+                // 0.25.8 (Declan, 2 Jan 2027): a contact new here from Plenty Connect lives in Talk's store,
+                // encrypted with the app's data, not in the phone's list (Settings › Contacts' "Also keep them in
+                // your phone's contacts list" adds a copy there). One Plenty made in the phone's list before (found
+                // by its mark) keeps being written there, so nothing moves by itself on the update
                 let private_new = local.is_none()
-                    && data.get("source").and_then(Value::as_str)
-                        == Some(talk::takeover::PRIVATE_SOURCE);
+                    && (data.get("source").and_then(Value::as_str)
+                        == Some(talk::takeover::PRIVATE_SOURCE)
+                        || (s.contacts_in_talk()
+                            && k.store.is_some()
+                            && find_marked(s, shared).is_none()));
                 if private_here.is_some() || private_new {
                     if let Some(id) = write_private(k, private_here.as_deref(), data, s.now()) {
                         if private_new {
@@ -3868,6 +3882,9 @@ mod tests {
         fn now(&self) -> i64 {
             5000
         }
+        fn contacts_in_talk(&self) -> bool {
+            true
+        }
         fn query(&self, q: &Query) -> Option<Vec<Row>> {
             let raws = self.raws.borrow();
             let filter = q.filter.as_deref().unwrap_or("");
@@ -3969,10 +3986,34 @@ mod tests {
     }
 
     #[test]
+    fn a_contact_new_from_plenty_connect_lives_in_talk_never_in_the_phones_list() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut k = Kept::load(dir.path());
+        let book = Book::default();
+        let mut ids = Ids::load(&k);
+        let c = records::CONTACTS;
+        let n = write_back(&mut k, &book, &mut ids, c, &[mia("conn-9", None)]);
+        assert_eq!(n, 1);
+        assert!(book.raws.borrow().is_empty(), "nothing in the phone's list");
+        let local = linked(&ids, "conn-9").unwrap();
+        assert!(is_private(&k, &local));
+        // its next change lands on it in Talk's store, still not in the phone's list
+        let n = write_back(&mut k, &book, &mut ids, c, &[mia("conn-9", Some(&local))]);
+        assert_eq!(n, 1);
+        assert!(book.raws.borrow().is_empty());
+        // and it's sent as Talk's own (the copy for other apps never is)
+        let here = locals(&k, &book, c);
+        assert!(here.contains_key(&local));
+    }
+
+    #[test]
     fn a_contact_android_joined_is_found_by_its_mark_never_made_again() {
         let dir = tempfile::tempdir().unwrap();
         let mut k = Kept::load(dir.path());
         let book = Book::default();
+        // made by Plenty in the phone's list before 0.25.8: it stays there and keeps being written there
+        book.raws.borrow_mut().push((1, 101));
+        book.marks.borrow_mut().push((1, "conn-1".to_string()));
         let mut ids = Ids::load(&k);
         let c = records::CONTACTS;
         let n = write_back(&mut k, &book, &mut ids, c, &[mia("conn-1", None)]);
@@ -3987,7 +4028,7 @@ mod tests {
         let n = write_back(&mut k, &book, &mut ids, c, &again);
         assert_eq!(n, 1);
         assert_eq!(book.raws.borrow().len(), 2, "never made again");
-        assert_eq!(*book.changed.borrow(), vec![1], "ours, never Declan's");
+        assert_eq!(*book.changed.borrow(), vec![1, 1], "ours, never Declan's");
         assert_eq!(linked(&ids, "conn-1").as_deref(), Some("555"));
     }
 

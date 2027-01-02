@@ -519,6 +519,18 @@ pub fn page(f: Flavour, k: &Kept, id: &str) -> Option<Page> {
                         name_row(k),
                     ],
                 ),
+                // where Plenty Connect's contacts are kept (0.25.8): in Talk, encrypted; the phone's list too only
+                // when this is on
+                section(
+                    None,
+                    vec![Row::Toggle {
+                        title: w("talk_also_phone_list"),
+                        info: None,
+                        key: crate::storage::ALSO_PHONE_LIST,
+                        on: k.on(crate::storage::ALSO_PHONE_LIST),
+                        summary: Some(w("talk_also_phone_list_line")),
+                    }],
+                ),
                 section(
                     None,
                     // the last move between this phone and Plenty Connect, for 7 days (0.25.8)
@@ -542,7 +554,8 @@ pub fn page(f: Flavour, k: &Kept, id: &str) -> Option<Page> {
                                 crate::my_card::SHOWN,
                                 "talk_my_card_info",
                             ),
-                            toggle(k, "talk_show_private", "show_private_contacts"),
+                            // "Show private contacts" went in 0.25.8: Plenty Connect's contacts live in Talk's
+                            // store, so they're always shown
                             toggle(k, "talk_start_with_surname", "start_name_with_surname"),
                             toggle(k, "talk_format_numbers", "format_phone_numbers"),
                         ])

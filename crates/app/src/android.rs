@@ -2011,6 +2011,10 @@ impl talk_logic::sync::Stores for Hook<'_> {
     fn now(&self) -> i64 {
         now()
     }
+    // 0.25.8: Plenty Connect's contacts live in Talk's store, encrypted with the app's data
+    fn contacts_in_talk(&self) -> bool {
+        true
+    }
     fn query(&self, q: &Query) -> Option<Vec<rows::Row>> {
         rows::query(self.0, q)
     }
@@ -2712,6 +2716,15 @@ impl plenty_sync::round::SyncApp for TalkSync {
                 Err(_) => 0,
             };
             p.log(&format!("sync: wrote {n} into the phone's stores"));
+            // for the restore check (Plenty Core 0.35.5): how many contacts are in Talk's own store, and pinned
+            if let Some(st) = kept(p).store.as_ref() {
+                let here = talk_logic::shared::phone_contacts(st);
+                let pinned = here.iter().filter(|c| c.contact.starred).count();
+                p.log(&format!(
+                    "restore: contacts {} in Talk, {pinned} pinned",
+                    here.len()
+                ));
+            }
             // what came down (another device's colours and notes, new calls their notes belong to) to the four apps
             self.exchange_extras(true);
             let mut k = kept(p);

@@ -125,7 +125,6 @@ fn menu_row(title: &str, what: &str, danger: bool) -> MenuRow {
     }
 }
 
-/// The kinds of list.
 /// What a tap on a pinned person does (0.25.8): what the tab is for.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum PinTap {
@@ -172,6 +171,7 @@ pub fn title_folded(was: bool, scrolled: f32) -> bool {
     }
 }
 
+/// The kinds of list.
 pub mod kind {
     /// Voicemail.
     pub const VOICEMAIL: &str = "voicemail";

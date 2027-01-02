@@ -150,6 +150,8 @@ pub fn all() -> Vec<Setting> {
         s(MAIN, "talk_shortcut_emoji", json!(true), Texts),
         s(MAIN, "talk_shortcut_snippets", json!(true), Texts),
         s(MAIN, "talk_snippets", json!(""), Texts),
+        // Plenty Connect's contacts in the phone's list too (0.25.8): off, so they're kept in Talk only, encrypted
+        s(MAIN, "talk_contacts_also_phone_list", json!(false), All),
         // Scan a business card (T18, 0.25.6): its models download on Wi-Fi only
         s(MAIN, "talk_scan_wifi_only", json!(true), All),
         // the Favourites widget's look (N2, 0.25.6): Solid in the app's colours, with names

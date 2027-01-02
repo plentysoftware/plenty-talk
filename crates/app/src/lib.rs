@@ -1754,12 +1754,12 @@ fn load_contacts(phone: &dyn AppPhone, u: &mut Ui) {
 /// 0.20.4), in the list's order, each number's contact found once.
 fn keep_contacts(u: &mut Ui, mut list: Vec<PhoneContact>) {
     // once the contacts live in Plenty's store (0.25.1): Plenty's own, never the originals or the copies for others
-    let moved = talk_logic::store_move::moved(&u.k);
     talk_logic::store_move::shown(&u.k, &mut list);
-    if moved || u.k.on("show_private_contacts") {
-        if let Some(st) = &u.k.store {
-            list.extend(talk_logic::shared::phone_contacts(st));
-        }
+    // 0.25.8: the copies of Talk's contacts kept in the phone's list for other apps are never shown twice
+    list.retain(|c| !talk_logic::storage::is_mirror(&u.k, &c.lookup));
+    // Talk's own contacts (Plenty Connect's live here from 0.25.8) are always shown
+    if let Some(st) = &u.k.store {
+        list.extend(talk_logic::shared::phone_contacts(st));
     }
     let surname = u.k.on("start_name_with_surname");
     list.sort_by_cached_key(|c| c.contact.display(surname).to_lowercase());
@@ -1935,6 +1935,10 @@ fn arrived(
             }
             take_lists(u, fresh);
             show_tab(win, phone, u);
+            // the copies for other apps kept in step with Talk's contacts (0.25.8), while the switch is on
+            if u.k.on(talk_logic::storage::ALSO_PHONE_LIST) {
+                storage::keep_mirrors(win, phone, u);
+            }
         }
         phone.log(&format!(
             "time: lists filled in {} ms ({} contacts, {} call lines, {} conversations{})",
@@ -6886,6 +6890,10 @@ fn wire(win: &TalkWindow, phone: Rc<dyn AppPhone>, u: Shared) {
                     // the Favourites widget's look (N2): drawn again
                     if key == talk_logic::widget::NAMES {
                         phone.refresh_widgets();
+                    }
+                    // Plenty Connect's contacts in the phone's list too (0.25.8): the copies made or taken away
+                    if key == talk_logic::storage::ALSO_PHONE_LIST {
+                        storage::keep_mirrors(&w, phone.as_ref(), &mut s);
                     }
                 } else if talk_logic::pages::set_shared(
                     &mut s.k,

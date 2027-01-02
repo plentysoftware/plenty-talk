@@ -139,6 +139,7 @@ fn facts(phone: &dyn AppPhone, u: &Ui, rows: &[usize]) -> Facts {
                 all_muted: convs.iter().all(|c| muted.contains_key(&c.thread)),
                 archived: false,
                 can_block: convs.iter().all(|c| !c.numbers.is_empty()),
+                ..Facts::default()
             }
         }
         _ => {

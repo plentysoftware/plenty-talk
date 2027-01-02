@@ -450,6 +450,155 @@ pub(crate) fn move_to_phone(
     bulk_with(win, phone, u, of, talk_logic::storage::moving, work, then);
 }
 
+/// Takes the phone's rows of contacts just moved into Talk's store out of the phone's list, off the screen's thread,
+/// saying how far it's got (0.25.8, Move to Plenty Connect); each stays marked as a copy (never sent, never shown)
+/// until it's gone. Then the move is done as any other.
+pub(crate) fn take_rows_out(
+    win: &TalkWindow,
+    phone: &dyn AppPhone,
+    u: &Ui,
+    rows: Vec<(String, Vec<String>)>,
+    to: talk_logic::storage::To,
+    moved: Vec<String>,
+) {
+    let of = rows.len();
+    let gone = std::sync::Arc::new(std::sync::Mutex::new(Vec::new()));
+    let kept = std::sync::Arc::clone(&gone);
+    let work: Work = Box::new(move |phone, _k, tell| {
+        let mut ok = Vec::new();
+        for (n, (lookup, raw)) in rows.into_iter().enumerate() {
+            if raw.is_empty()
+                || phone.batch(
+                    talk_logic::rows::CONTACTS_AUTHORITY,
+                    &talk_logic::rows::delete_ops(&raw),
+                )
+            {
+                ok.push(lookup);
+            }
+            tell(n + 1, of);
+        }
+        let n = ok.len();
+        if let Ok(mut g) = kept.lock() {
+            *g = ok;
+        }
+        (n, of - n)
+    });
+    let then: Then = Box::new(move |win, phone, u, _done, failed| {
+        let ok = gone.lock().map(|g| g.clone()).unwrap_or_default();
+        for lookup in &ok {
+            talk_logic::storage::set_mirror(&mut u.k, lookup, None);
+        }
+        if failed > 0 {
+            phone.log(&format!(
+                "storage: {failed} phone rows couldn't be taken out (kept as copies)"
+            ));
+        }
+        crate::load_contacts(phone, u);
+        crate::storage::done(win, phone, u, to, moved);
+    });
+    bulk_with(win, phone, u, of, talk_logic::storage::moving, work, then);
+}
+
+/// Whether the copies for other apps are being written now.
+static COPYING: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+/// The copies of Talk's contacts for other apps (0.25.8, "Also keep them in your phone's contacts list"), off the
+/// screen's thread: `out` (lookup key, raw contacts) taken out of the phone's list, `add` (Talk's id, the card's
+/// hash, the card) written into Plenty's account with a note saying where to change it. `before`: every lookup key
+/// in the phone's list now, so the new rows are found.
+pub(crate) fn keep_copies(
+    win: &TalkWindow,
+    phone: &dyn AppPhone,
+    u: &Ui,
+    add: Vec<(String, String, Contact)>,
+    out: Vec<(String, Vec<String>)>,
+    before: Vec<String>,
+) {
+    // one at a time: a list read while the copies are being written would make them again
+    if COPYING.swap(true, std::sync::atomic::Ordering::SeqCst) {
+        return;
+    }
+    let of = add.len() + out.len();
+    let result = std::sync::Arc::new(std::sync::Mutex::new((Vec::new(), Vec::new())));
+    let kept = std::sync::Arc::clone(&result);
+    let place = vec![(
+        plenty_shell::accounts::NAME.to_string(),
+        plenty_shell::accounts::TYPE.to_string(),
+    )];
+    let work: Work = Box::new(move |phone, _k, tell| {
+        let mut gone = Vec::new();
+        let mut made = Vec::new();
+        for (lookup, raw) in out {
+            if raw.is_empty()
+                || phone.batch(
+                    talk_logic::rows::CONTACTS_AUTHORITY,
+                    &talk_logic::rows::delete_ops(&raw),
+                )
+            {
+                gone.push(lookup);
+            }
+            tell(gone.len() + made.len(), of);
+        }
+        let groups = crate::more::group_ids(phone);
+        for (id, hash, card) in add {
+            let copy = talk_logic::storage::mirror_card(&card);
+            if crate::more::add_rows(phone, &place, &groups, &copy) {
+                made.push((id, hash, card));
+            }
+            tell(gone.len() + made.len(), of);
+        }
+        let n = gone.len() + made.len();
+        if let Ok(mut r) = kept.lock() {
+            *r = (gone, made);
+        }
+        (n, of - n)
+    });
+    let then: Then = Box::new(move |_win, phone, u, _done, _failed| {
+        let (gone, made): (Vec<String>, Vec<(String, String, Contact)>) =
+            result.lock().map(|r| r.clone()).unwrap_or_default();
+        for lookup in &gone {
+            talk_logic::storage::set_mirror(&mut u.k, lookup, None);
+        }
+        // each new copy: the new row with its name and first number
+        let groups = phone
+            .query(&talk_logic::rows::groups_query())
+            .map(|r| talk_logic::rows::groups_from_rows(&r))
+            .unwrap_or_default();
+        let now_rows = phone
+            .query(&talk_logic::rows::contacts_query())
+            .map(|r| talk_logic::rows::contacts_from_rows(&r, &groups))
+            .unwrap_or_default();
+        let mut taken: Vec<String> = Vec::new();
+        for (id, hash, card) in &made {
+            let found = now_rows.iter().find(|c| {
+                !before.contains(&c.lookup)
+                    && !taken.contains(&c.lookup)
+                    && c.contact.display(false) == card.display(false)
+                    && c.contact.phones.first().map(|p| &p.value)
+                        == card.phones.first().map(|p| &p.value)
+            });
+            if let Some(c) = found {
+                talk_logic::storage::set_mirror(
+                    &mut u.k,
+                    &c.lookup,
+                    Some((id.as_str(), hash.as_str())),
+                );
+                taken.push(c.lookup.clone());
+            }
+        }
+        crate::save(phone, u);
+        COPYING.store(false, std::sync::atomic::Ordering::SeqCst);
+        phone.log(&format!(
+            "storage: copies for other apps: {} made, {} taken out",
+            taken.len(),
+            gone.len()
+        ));
+        crate::load_contacts(phone, u);
+        u.forget_built();
+    });
+    bulk_with(win, phone, u, of, talk_logic::storage::moving, work, then);
+}
+
 /// Pins or unpins contacts (Android's starred), off the screen's thread, several to a write; then the contacts read
 /// once.
 pub(crate) fn star_contacts(phone: &dyn AppPhone, u: &Ui, raws: Vec<Vec<String>>, on: bool) {
