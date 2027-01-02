@@ -2,8 +2,7 @@
 
 ## Problems
 
-- sideways: Settings › Texts › Snippets › Running about 10 minutes late, sorry!,: did nothing twice (tapped, then the list moved and tapped again: nothing changed on screen either time; Android's Button) (picture 038.png) (shard 3)
-- sideways: Settings › Texts › Snippets › Our address is 1 Example Street, Sampletown,: did nothing twice (tapped, then the list moved and tapped again: nothing changed on screen either time; Android's Button) (picture 039.png) (shard 3)
+None.
 
 # Shard 1 of 5
 ## sideways
@@ -77,47 +76,41 @@
   - Simple mode. Off by default. Bigger and calmer; nothing important goes: switched, then back
 - `036.png` sideways: Settings › Accessibility › Simple mode (switched)
   - Simple mode: switched, then back
-- `037.png` sideways: Settings › Accessibility › While Simple mode is on, these are reached from Settings instead of the main screens: Scheduled texts, Name this group. Nothing is taken away (over the page)
-  - While Simple mode is on, these are reached from Settings instead of the main screens: Scheduled texts, Name this group. Nothing is taken away: changed the page
-- `038.png` sideways: Settings › Accessibility › Lock Simple mode. Needs your PIN to turn off (switched)
-  - Lock Simple mode. Needs your PIN to turn off: switched, then back
-- `039.png` sideways: Settings › Accessibility › Lock Simple mode (switched)
-  - Lock Simple mode: switched, then back
   - Phone's accessibility settings: opened another app or Android's own screen
   - (back on Accessibility from another app: swept again from its top for the rows not walked yet)
-- `040.png` sideways: Settings › Format
+- `037.png` sideways: Settings › Format
   - Format: opened Format
-- `041.png` sideways: Settings › Format › Date format, Use device default (02/01/2027) (over the page)
+- `038.png` sideways: Settings › Format › Date format, Use device default (02/01/2027) (over the page)
   - Date format, Use device default (02/01/2027): opened a dialog
-- `042.png` sideways: Settings › Format › Time format, Use device default (12-hour) (over the page)
+- `039.png` sideways: Settings › Format › Time format, Use device default (12-hour) (over the page)
   - Time format, Use device default (12-hour): opened a dialog
-- `043.png` sideways: Settings › Privacy and security
+- `040.png` sideways: Settings › Privacy and security
   - Privacy and security: opened Privacy and security
-- `044.png` sideways: Settings › Privacy and security › App lock, Off (a list of 16)
+- `041.png` sideways: Settings › Privacy and security › App lock, Off (a list of 16)
   - App lock, Off: opened a list of 16 choices
-- `045.png` sideways: Settings › Privacy and security › Hide from screenshots (switched)
+- `042.png` sideways: Settings › Privacy and security › Hide from screenshots (switched)
   - Hide from screenshots: switched, then back
-- `046.png` sideways: Settings › Privacy and security › Lock the data on this phone. Off: this phone isn't joined (switched)
+- `043.png` sideways: Settings › Privacy and security › Lock the data on this phone. Off: this phone isn't joined (switched)
   - Lock the data on this phone. Off: this phone isn't joined: switched, then back
-- `047.png` sideways: Settings › Privacy and security › Lock the data on this phone. On (over the page)
+- `044.png` sideways: Settings › Privacy and security › Lock the data on this phone. On (over the page)
   - Lock the data on this phone. On: opened a dialog
-- `048.png` sideways: Settings › Privacy and security › Lock the data on this phone (over the page)
+- `045.png` sideways: Settings › Privacy and security › Lock the data on this phone (over the page)
   - Lock the data on this phone: opened a dialog
-- `049.png` sideways: Settings › Help
+- `046.png` sideways: Settings › Help
   - Help: opened Help
-- `050.png` sideways: Settings › Help › How do I make Talk my phone and texting app? (over the page)
+- `047.png` sideways: Settings › Help › How do I make Talk my phone and texting app? (over the page)
   - How do I make Talk my phone and texting app?: changed the page
-- `051.png` sideways: Settings › Help › Where are my calls, texts and contacts? (over the page)
+- `048.png` sideways: Settings › Help › Where are my calls, texts and contacts? (over the page)
   - Where are my calls, texts and contacts?: changed the page
-- `052.png` sideways: Settings › Help › How does the scam check work? (over the page)
+- `049.png` sideways: Settings › Help › How does the scam check work? (over the page)
   - How does the scam check work?: changed the page
-- `053.png` sideways: Settings › Help › Is it really free? What's the catch? (over the page)
+- `050.png` sideways: Settings › Help › Is it really free? What's the catch? (over the page)
   - Is it really free? What's the catch?: changed the page
-- `054.png` sideways: Settings › Help › Do I need a server or an account? (over the page)
+- `051.png` sideways: Settings › Help › Do I need a server or an account? (over the page)
   - Do I need a server or an account?: changed the page
-- `055.png` sideways: Settings › Help › How do I keep my things safe? (over the page)
+- `052.png` sideways: Settings › Help › How do I keep my things safe? (over the page)
   - How do I keep my things safe?: changed the page
-- `056.png` sideways: Settings › Help › How do I get updates? (over the page)
+- `053.png` sideways: Settings › Help › How do I get updates? (over the page)
   - How do I get updates?: changed the page
   - More help on the web: opened another app or Android's own screen
   - (back on Help from another app: swept again from its top for the rows not walked yet)
@@ -270,12 +263,10 @@
   - Snippets: opened Snippets
 - `037.png` sideways: Settings › Texts › Snippets › Add (over the page)
   - Add: changed the page
-  - (Running about 10 minutes late, sorry!, did nothing: the list scrolled up, and it's tapped again)
-  - Running about 10 minutes late, sorry!,: did nothing on screen, twice
-  - PROBLEM: sideways: Settings › Texts › Snippets › Running about 10 minutes late, sorry!,: did nothing twice (tapped, then the list moved and tapped again: nothing changed on screen either time; Android's Button) (picture 038.png)
-  - (Our address is 1 Example Street, Sampletown, did nothing: the list scrolled up, and it's tapped again)
-  - Our address is 1 Example Street, Sampletown,: did nothing on screen, twice
-  - PROBLEM: sideways: Settings › Texts › Snippets › Our address is 1 Example Street, Sampletown,: did nothing twice (tapped, then the list moved and tapped again: nothing changed on screen either time; Android's Button) (picture 039.png)
+- `038.png` sideways: Settings › Texts › Snippets › Running about 10 minutes late, sorry!, (over the page)
+  - Running about 10 minutes late, sorry!,: changed the page
+- `039.png` sideways: Settings › Texts › Snippets › Our address is 1 Example Street, Sampletown, (over the page)
+  - Our address is 1 Example Street, Sampletown,: changed the page
 - `040.png` sideways: Settings › Texts › Archived conversations
   - Archived conversations: opened Archived conversations
 - `041.png` sideways: Settings › Texts › Scheduled texts
@@ -443,10 +434,10 @@
   - On the day: switched, then back
 - `029.png` sideways: Settings › Contact list › At, 9:00 am (over the page)
   - At, 9:00 am: opened a dialog
-- `030.png` sideways: Settings › Contact list › Gift ideas (switched)
-  - Gift ideas: switched, then back
-- `031.png` sideways: Settings › Contact list › Remind me for, Favourites and family (over the page)
+- `030.png` sideways: Settings › Contact list › Remind me for, Favourites and family (over the page)
   - Remind me for, Favourites and family: opened a dialog
+- `031.png` sideways: Settings › Contact list › Gift ideas (switched)
+  - Gift ideas: switched, then back
 - `032.png` sideways: Settings › Contact list › Emergency contacts
   - Emergency contacts: opened Emergency contacts
   - Emergency information on your phone: opened another app or Android's own screen
@@ -512,7 +503,7 @@ Every page walked (40): rows seen, walked, left on purpose:
 - sideways: Settings › Blocking and scams › Blocked numbers: 1 seen, 0 walked, 1 left
 - sideways: Settings › Blocking and scams › Blocked words: 2 seen, 1 walked, 1 left
 - sideways: Settings › Blocking and scams › Block by prefix and country: 3 seen, 2 walked, 1 left
-- sideways: Settings › Accessibility: 21 seen, 20 walked, 1 left
+- sideways: Settings › Accessibility: 18 seen, 17 walked, 1 left
 - sideways: Settings › Format: 3 seen, 2 walked, 1 left
 - sideways: Settings › Privacy and security: 22 seen, 5 walked, 17 left
 - sideways: Settings › Help: 10 seen, 8 walked, 2 left
