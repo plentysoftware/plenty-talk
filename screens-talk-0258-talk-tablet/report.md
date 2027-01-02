@@ -2,8 +2,7 @@
 
 ## Problems
 
-- tablet: Settings › Texts › Snippets › Running about 10 minutes late, sorry!,: did nothing twice (tapped, then the list moved and tapped again: nothing changed on screen either time; Android's Button) (picture 047.png) (shard 4)
-- tablet: Settings › Texts › Snippets › Our address is 1 Example Street, Sampletown,: did nothing twice (tapped, then the list moved and tapped again: nothing changed on screen either time; Android's Button) (picture 048.png) (shard 4)
+None.
 
 # Shard 1 of 4
 ## tablet
@@ -505,12 +504,10 @@
   - Snippets: opened Snippets
 - `046.png` tablet: Settings › Texts › Snippets › Add (over the page)
   - Add: changed the page
-  - (Running about 10 minutes late, sorry!, did nothing: the list scrolled down, and it's tapped again)
-  - Running about 10 minutes late, sorry!,: did nothing on screen, twice
-  - PROBLEM: tablet: Settings › Texts › Snippets › Running about 10 minutes late, sorry!,: did nothing twice (tapped, then the list moved and tapped again: nothing changed on screen either time; Android's Button) (picture 047.png)
-  - (Our address is 1 Example Street, Sampletown, did nothing: the list scrolled down, and it's tapped again)
-  - Our address is 1 Example Street, Sampletown,: did nothing on screen, twice
-  - PROBLEM: tablet: Settings › Texts › Snippets › Our address is 1 Example Street, Sampletown,: did nothing twice (tapped, then the list moved and tapped again: nothing changed on screen either time; Android's Button) (picture 048.png)
+- `047.png` tablet: Settings › Texts › Snippets › Running about 10 minutes late, sorry!, (over the page)
+  - Running about 10 minutes late, sorry!,: changed the page
+- `048.png` tablet: Settings › Texts › Snippets › Our address is 1 Example Street, Sampletown, (over the page)
+  - Our address is 1 Example Street, Sampletown,: changed the page
 - `049.png` tablet: Settings › Texts › Archived conversations
   - Archived conversations: opened Archived conversations
 - `050.png` tablet: Settings › Texts › Scheduled texts
