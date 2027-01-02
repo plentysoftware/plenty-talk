@@ -2,8 +2,7 @@
 
 ## Problems
 
-- small-phone+large-text: Settings › Texts › Snippets › Running about 10 minutes late, sorry!,: did nothing twice (tapped, then the list moved and tapped again: nothing changed on screen either time; Android's Button) (picture 038.png) (shard 3)
-- small-phone+large-text: Settings › Texts › Snippets › Our address is 1 Example Street, Sampletown,: did nothing twice (tapped, then the list moved and tapped again: nothing changed on screen either time; Android's Button) (picture 039.png) (shard 3)
+None.
 
 # Shard 1 of 5
 ## small-phone+large-text
@@ -270,12 +269,10 @@
   - Snippets: opened Snippets
 - `037.png` small-phone+large-text: Settings › Texts › Snippets › Add (over the page)
   - Add: changed the page
-  - (Running about 10 minutes late, sorry!, did nothing: the list scrolled down, and it's tapped again)
-  - Running about 10 minutes late, sorry!,: did nothing on screen, twice
-  - PROBLEM: small-phone+large-text: Settings › Texts › Snippets › Running about 10 minutes late, sorry!,: did nothing twice (tapped, then the list moved and tapped again: nothing changed on screen either time; Android's Button) (picture 038.png)
-  - (Our address is 1 Example Street, Sampletown, did nothing: the list scrolled up, and it's tapped again)
-  - Our address is 1 Example Street, Sampletown,: did nothing on screen, twice
-  - PROBLEM: small-phone+large-text: Settings › Texts › Snippets › Our address is 1 Example Street, Sampletown,: did nothing twice (tapped, then the list moved and tapped again: nothing changed on screen either time; Android's Button) (picture 039.png)
+- `038.png` small-phone+large-text: Settings › Texts › Snippets › Running about 10 minutes late, sorry!, (over the page)
+  - Running about 10 minutes late, sorry!,: changed the page
+- `039.png` small-phone+large-text: Settings › Texts › Snippets › Our address is 1 Example Street, Sampletown, (over the page)
+  - Our address is 1 Example Street, Sampletown,: changed the page
 - `040.png` small-phone+large-text: Settings › Texts › Archived conversations
   - Archived conversations: opened Archived conversations
 - `041.png` small-phone+large-text: Settings › Texts › Scheduled texts
@@ -441,10 +438,10 @@
   - A week before: switched, then back
 - `028.png` small-phone+large-text: Settings › Contact list › On the day (switched)
   - On the day: switched, then back
-- `029.png` small-phone+large-text: Settings › Contact list › At, 9:00 am (over the page)
-  - At, 9:00 am: opened a dialog
-- `030.png` small-phone+large-text: Settings › Contact list › Gift ideas (switched)
+- `029.png` small-phone+large-text: Settings › Contact list › Gift ideas (switched)
   - Gift ideas: switched, then back
+- `030.png` small-phone+large-text: Settings › Contact list › At, 9:00 am (over the page)
+  - At, 9:00 am: opened a dialog
 - `031.png` small-phone+large-text: Settings › Contact list › Remind me for, Favourites and family (over the page)
   - Remind me for, Favourites and family: opened a dialog
 - `032.png` small-phone+large-text: Settings › Contact list › Emergency contacts
