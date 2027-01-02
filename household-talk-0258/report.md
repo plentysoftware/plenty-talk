@@ -2,10 +2,7 @@
 
 ## Problems
 
-- normal: Settings › Texts › Snippets › Running about 10 minutes late, sorry!,: did nothing twice (tapped, then the list moved and tapped again: nothing changed on screen either time; Android's Button) (picture 041.png) (shard 5)
-- normal: Settings › Texts › Snippets › Our address is 1 Example Street, Sampletown,: did nothing twice (tapped, then the list moved and tapped again: nothing changed on screen either time; Android's Button) (picture 042.png) (shard 5)
-- normal: no Settings button on the main screen (picture 004.png) (shard 8)
-- Settings › Backups: walked by no shard (the shards saw different Settings rows)
+None.
 
 # Shard 1 of 12
 ## normal
@@ -323,12 +320,10 @@
   - Snippets: opened Snippets
 - `040.png` normal: Settings › Texts › Snippets › Add (over the page)
   - Add: changed the page
-  - (Running about 10 minutes late, sorry!, did nothing: the list scrolled down, and it's tapped again)
-  - Running about 10 minutes late, sorry!,: did nothing on screen, twice
-  - PROBLEM: normal: Settings › Texts › Snippets › Running about 10 minutes late, sorry!,: did nothing twice (tapped, then the list moved and tapped again: nothing changed on screen either time; Android's Button) (picture 041.png)
-  - (Our address is 1 Example Street, Sampletown, did nothing: the list scrolled up, and it's tapped again)
-  - Our address is 1 Example Street, Sampletown,: did nothing on screen, twice
-  - PROBLEM: normal: Settings › Texts › Snippets › Our address is 1 Example Street, Sampletown,: did nothing twice (tapped, then the list moved and tapped again: nothing changed on screen either time; Android's Button) (picture 042.png)
+- `041.png` normal: Settings › Texts › Snippets › Running about 10 minutes late, sorry!, (over the page)
+  - Running about 10 minutes late, sorry!,: changed the page
+- `042.png` normal: Settings › Texts › Snippets › Our address is 1 Example Street, Sampletown, (over the page)
+  - Our address is 1 Example Street, Sampletown,: changed the page
 - `043.png` normal: Settings › Texts › Archived conversations
   - Archived conversations: opened Archived conversations
 - `044.png` normal: Settings › Texts › Scheduled texts
@@ -476,82 +471,102 @@
 
 - `001.png` normal: joining
 - `002.png` normal: first open 1
-- `003.png` normal: main screen
-  - PROBLEM: normal: no Settings button on the main screen (picture 004.png)
-- `005.png` normal: first open 1
-- `006.png` normal: first open 2
-- `007.png` normal: first open 3
+- `003.png` normal: first open 2
+- `004.png` normal: first open 3
+- `005.png` normal: main screen
+- `006.png` normal: the Messages tab
+  - Messages tab: pictured
+- `007.png` normal: the Contacts tab
+  - Contacts tab: pictured
 - `008.png` normal: Settings
-  - (shard 8 of 12: walks Contact list, Notifications, Permissions of Settings' 24 rows)
-- `009.png` normal: Settings › Contact list
+  - (shard 8 of 12: walks Backups, Contact list, Permissions of Settings' 25 rows)
+- `009.png` normal: Settings › Backups
+  - Backups: opened Backups
+  - Backup folder, Not chosen: opened another app or Android's own screen
+  - (back on Backups from another app: swept again from its top for the rows not walked yet)
+- `010.png` normal: Settings › Backups › How often, Off (over the page)
+  - How often, Off: opened a dialog
+- `011.png` normal: Settings › Backups › Keep, The newest 7 (a list of 9)
+  - Keep, The newest 7: opened a list of 9 choices
+- `012.png` normal: Settings › Backups › Password for backups (over the page)
+  - Password for backups: opened a dialog
+  - Back up now, Never: opened another app or Android's own screen
+  - (back on Backups from another app: swept again from its top for the rows not walked yet)
+- `013.png` normal: Settings › Contact list
   - Contact list: opened Contact list
-- `010.png` normal: Settings › Contact list › Tapping a contact, Opens their page (over the page)
+- `014.png` normal: Settings › Contact list › Tapping a contact, Opens their page (over the page)
   - Tapping a contact, Opens their page: opened a dialog
-- `011.png` normal: Settings › Contact list › Use nickname first (switched)
+- `015.png` normal: Settings › Contact list › Use nickname first (switched)
   - Use nickname first: switched, then back
-- `012.png` normal: Settings › Contact list › Name to show, First name (over the page)
+- `016.png` normal: Settings › Contact list › Name to show, First name (over the page)
   - Name to show, First name: opened a dialog
-- `013.png` normal: Settings › Contact list › Also keep them in your phone's contacts list. Lets car kits, watches and other apps see your Plenty Connect contacts (switched)
+- `017.png` normal: Settings › Contact list › Also keep them in your phone's contacts list. Lets car kits, watches and other apps see your Plenty Connect contacts (switched)
   - Also keep them in your phone's contacts list. Lets car kits, watches and other apps see your Plenty Connect contacts: switched, then back
-- `014.png` normal: Settings › Contact list › Also keep them in your phone's contacts list (switched)
+- `018.png` normal: Settings › Contact list › Also keep them in your phone's contacts list (switched)
   - Also keep them in your phone's contacts list: switched, then back
   - Import contacts from a file: opened another app or Android's own screen
   - (back on Contact list from another app: swept again from its top for the rows not walked yet)
-- `015.png` normal: Settings › Contact list › Scan a business card or sign (over the page)
+- `019.png` normal: Settings › Contact list › Scan a business card or sign (over the page)
   - Scan a business card or sign: opened a dialog
-- `016.png` normal: Settings › Contact list › Download what scanning needs on Wi-Fi only (switched)
+- `020.png` normal: Settings › Contact list › Download what scanning needs on Wi-Fi only (switched)
   - Download what scanning needs on Wi-Fi only: switched, then back
-- `017.png` normal: Settings › Contact list › Merge duplicate contacts (switched)
+- `021.png` normal: Settings › Contact list › Merge duplicate contacts (switched)
   - Merge duplicate contacts: switched, then back
-- `018.png` normal: Settings › Contact list › My card (switched)
+- `022.png` normal: Settings › Contact list › My card (switched)
   - My card: switched, then back
-- `019.png` normal: Settings › Contact list › Start names with surname (switched)
+- `023.png` normal: Settings › Contact list › Start names with surname (switched)
   - Start names with surname: switched, then back
-- `020.png` normal: Settings › Contact list › Format phone numbers (switched)
+- `024.png` normal: Settings › Contact list › Format phone numbers (switched)
   - Format phone numbers: switched, then back
-- `021.png` normal: Settings › Contact list › Only contacts with numbers (switched)
+- `025.png` normal: Settings › Contact list › Only contacts with numbers (switched)
   - Only contacts with numbers: switched, then back
-- `022.png` normal: Settings › Contact list › Show contact photos (switched)
+- `026.png` normal: Settings › Contact list › Show contact photos (switched)
   - Show contact photos: switched, then back
-- `023.png` normal: Settings › Contact list › Show numbers in the list (switched)
+- `027.png` normal: Settings › Contact list › Show numbers in the list (switched)
   - Show numbers in the list: switched, then back
-- `024.png` normal: Settings › Contact list › Remind me about important dates (switched)
+- `028.png` normal: Settings › Contact list › Share with my household (switched)
+  - Share with my household: switched, then back
+- `029.png` normal: Settings › Contact list › Photo (switched)
+  - Photo: switched, then back
+- `030.png` normal: Settings › Contact list › Phone numbers (switched)
+  - Phone numbers: switched, then back
+- `031.png` normal: Settings › Contact list › Email (switched)
+  - Email: switched, then back
+- `032.png` normal: Settings › Contact list › Address (switched)
+  - Address: switched, then back
+- `033.png` normal: Settings › Contact list › Work (switched)
+  - Work: switched, then back
+- `034.png` normal: Settings › Contact list › Birthday (switched)
+  - Birthday: switched, then back
+- `035.png` normal: Settings › Contact list › Remind me about important dates (switched)
   - Remind me about important dates: switched, then back
-- `025.png` normal: Settings › Contact list › A week before (switched)
+- `036.png` normal: Settings › Contact list › A week before (switched)
   - A week before: switched, then back
-- `026.png` normal: Settings › Contact list › On the day (switched)
+- `037.png` normal: Settings › Contact list › On the day (switched)
   - On the day: switched, then back
-- `027.png` normal: Settings › Contact list › At, 9:00 am (over the page)
+- `038.png` normal: Settings › Contact list › At, 9:00 am (over the page)
   - At, 9:00 am: opened a dialog
-- `028.png` normal: Settings › Contact list › Remind me for, Favourites and family (over the page)
+- `039.png` normal: Settings › Contact list › Remind me for, Favourites and family (over the page)
   - Remind me for, Favourites and family: opened a dialog
-- `029.png` normal: Settings › Contact list › Gift ideas (switched)
+- `040.png` normal: Settings › Contact list › Gift ideas (switched)
   - Gift ideas: switched, then back
-- `030.png` normal: Settings › Contact list › Emergency contacts
+- `041.png` normal: Settings › Contact list › Emergency contacts
   - Emergency contacts: opened Emergency contacts
   - Emergency information on your phone: opened another app or Android's own screen
   - (back on Emergency contacts from another app: swept again from its top for the rows not walked yet)
-- `031.png` normal: Settings › Contact list › People to check in on
+- `042.png` normal: Settings › Contact list › People to check in on
   - People to check in on: opened People to check in on
-- `032.png` normal: Settings › Contact list › Birthdays in Plenty Calendar (over the page)
+- `043.png` normal: Settings › Contact list › Birthdays in Plenty Calendar (over the page)
   - Birthdays in Plenty Calendar: opened a dialog
-- `033.png` normal: Settings › Contact list › Find duplicates
+- `044.png` normal: Settings › Contact list › Find duplicates
   - Find duplicates: opened Find duplicates
-- `034.png` normal: Settings › Contact list › Tidy up
+- `045.png` normal: Settings › Contact list › Tidy up
   - Tidy up: opened Tidy up
-- `035.png` normal: Settings › Contact list › Tidy up › More options (over the page)
+- `046.png` normal: Settings › Contact list › Tidy up › More options (over the page)
   - More options: opened a dialog
-- `036.png` normal: Settings › Contact list › Suggest at the top of Contacts (switched)
+- `047.png` normal: Settings › Contact list › Suggest at the top of Contacts (switched)
   - Suggest at the top of Contacts: switched, then back
-- `037.png` normal: Settings › Notifications
-  - Notifications: opened Notifications
-- `038.png` normal: Settings › Notifications › Sounds for people and groups
-  - Sounds for people and groups: opened Sounds for people and groups
-- `039.png` normal: Settings › Notifications › Muted conversations
-  - Muted conversations: opened Muted conversations
-  - Notification settings: opened another app or Android's own screen
-  - (back on Notifications from another app: swept again from its top for the rows not walked yet)
-- `040.png` normal: Settings › Permissions
+- `048.png` normal: Settings › Permissions
   - Permissions: opened Permissions
   - Contacts, Not allowed: opened another app or Android's own screen
   - (back on Permissions from another app: swept again from its top for the rows not walked yet)
@@ -706,7 +721,7 @@
 - Plenty Connect: shard 3
 - Other ways to sync: shard 5
 - Your data: shard 2
-- Backups: shard none
+- Backups: shard 8
 - Recycle bin: shard 6
 - Tabs: shard 7
 - Calls and dialpad: shard 11
@@ -718,7 +733,7 @@
 - Send my settings: shard 7
 - Use settings from a file: shard 11
 - Ring a phone and I'm OK: shard 6
-- Notifications: shard 2, 8
+- Notifications: shard 2
 - Permissions: shard 8
 - Make it yours: shard 4
 - Accessibility: shard 3
@@ -729,9 +744,9 @@
 - About: shard 1
 - Plenty Software: shard 11
 
-Every page walked (45): rows seen, walked, left on purpose:
+Every page walked (46): rows seen, walked, left on purpose:
 
-- normal: Settings: 26 seen, 24 walked, 2 left
+- normal: Settings: 27 seen, 25 walked, 2 left
 - normal: Settings › About: 7 seen, 4 walked, 3 left
 - normal: Settings › Your data: 7 seen, 5 walked, 2 left
 - normal: Settings › Your data › Transfer between devices: 6 seen, 4 walked, 2 left
@@ -767,7 +782,8 @@ Every page walked (45): rows seen, walked, left on purpose:
 - normal: Settings › Send my settings: 7 seen, 6 walked, 1 left
 - normal: Settings › Format: 12 seen, 2 walked, 10 left
 - normal: Settings › Help: 11 seen, 9 walked, 2 left
-- normal: Settings › Contact list: 28 seen, 27 walked, 1 left
+- normal: Settings › Backups: 15 seen, 5 walked, 10 left
+- normal: Settings › Contact list: 35 seen, 34 walked, 1 left
 - normal: Settings › Contact list › Emergency contacts: 2 seen, 1 walked, 1 left
 - normal: Settings › Contact list › People to check in on: 1 seen, 0 walked, 1 left
 - normal: Settings › Contact list › Find duplicates: 1 seen, 0 walked, 1 left
@@ -782,14 +798,7 @@ Every page walked (45): rows seen, walked, left on purpose:
 
 ## Problems
 
-- shard 5 of 12 didn't finish (no exit.txt: its job was stopped or its emulator never started)
-- shard 8 of 12 didn't finish (no exit.txt: its job was stopped or its emulator never started)
-- Settings › Other ways to sync: walked by no shard (the shards saw different Settings rows)
-- Settings › Backups: walked by no shard (the shards saw different Settings rows)
-- Settings › Texts: walked by no shard (the shards saw different Settings rows)
-- Settings › Contact list: walked by no shard (the shards saw different Settings rows)
-- Settings › Permissions: walked by no shard (the shards saw different Settings rows)
-- Settings › Privacy and security: walked by no shard (the shards saw different Settings rows)
+None.
 
 # Shard 1 of 12
 ## normal
@@ -943,10 +952,10 @@ Every page walked (45): rows seen, walked, left on purpose:
   - Simple mode: switched, then back
 - `039.png` normal: Settings › Accessibility › While Simple mode is on, these are reached from Settings instead of the main screens: Scheduled texts, Name this group. Nothing is taken away (over the page)
   - While Simple mode is on, these are reached from Settings instead of the main screens: Scheduled texts, Name this group. Nothing is taken away: changed the page
-- `040.png` normal: Settings › Accessibility › Lock Simple mode. Needs your PIN to turn off (switched)
-  - Lock Simple mode. Needs your PIN to turn off: switched, then back
   - Phone's accessibility settings: opened another app or Android's own screen
   - (back on Accessibility from another app: swept again from its top for the rows not walked yet)
+- `040.png` normal: Settings › Accessibility › Lock Simple mode. Needs your PIN to turn off (switched)
+  - Lock Simple mode. Needs your PIN to turn off: switched, then back
 - `041.png` normal: Settings › Accessibility › Lock Simple mode (switched)
   - Lock Simple mode: switched, then back
   - Back from Plenty Connect: Plenty Connect › Settings › Calls, then out of the app
@@ -1025,6 +1034,113 @@ Every page walked (45): rows seen, walked, left on purpose:
 - `036.png` normal: Settings › Language and region › Region, As the phone: Australia (a list of 9)
   - Region, As the phone: Australia: opened a list of 9 choices
   - Back from Blocked numbers: Blocked numbers › Blocking and scams › Settings › Calls, then out of the app
+- adb's own failures, tried again: 0
+
+# Shard 5 of 12
+## normal
+
+- `001.png` normal: joining
+- `002.png` normal: first open 1
+- `003.png` normal: first open 2
+- `004.png` normal: first open 3
+- `005.png` normal: main screen
+- `006.png` normal: the Messages tab
+  - Messages tab: pictured
+- `007.png` normal: the Contacts tab
+  - Contacts tab: pictured
+- `008.png` normal: Settings
+  - (shard 5 of 12: walks Other ways to sync, Texts, Privacy and security of Settings' 25 rows)
+- `009.png` normal: Settings › Other ways to sync
+  - Other ways to sync: opened Other ways to sync
+- `010.png` normal: Settings › Other ways to sync › Sync with another device, Off
+  - Sync with another device, Off: opened Sync with another device
+- `011.png` normal: Settings › Other ways to sync › Sync with another device, Off › Pair a device
+  - Pair a device: opened Pair a device
+- `012.png` normal: Settings › Other ways to sync › Sync through a folder, Off
+  - Sync through a folder, Off: opened Sync through a folder
+  - Choose folder, None: opened another app or Android's own screen
+  - (back on Sync through a folder from another app: swept again from its top for the rows not walked yet)
+- `013.png` normal: Settings › Other ways to sync › Sync through a folder, Off › Lock the sync files, With the backup password (over the page)
+  - Lock the sync files, With the backup password: opened a dialog
+- `014.png` normal: Settings › Texts
+  - Texts: opened Texts
+- `015.png` normal: Settings › Texts › Show character count (switched)
+  - Show character count: switched, then back
+- `016.png` normal: Settings › Texts › Use simple characters (switched)
+  - Use simple characters: switched, then back
+- `017.png` normal: Settings › Texts › Enter key sends (switched)
+  - Enter key sends: switched, then back
+- `018.png` normal: Settings › Texts › Delivery reports (switched)
+  - Delivery reports: switched, then back
+- `019.png` normal: Settings › Texts › Send long texts as picture messages (switched)
+  - Send long texts as picture messages: switched, then back
+- `020.png` normal: Settings › Texts › Send group texts as picture messages (switched)
+  - Send group texts as picture messages: switched, then back
+- `021.png` normal: Settings › Texts › As big as my carrier allows (switched)
+  - As big as my carrier allows: switched, then back
+- `022.png` normal: Settings › Texts › Message preview, First line (over the page)
+  - Message preview, First line: opened a dialog
+- `023.png` normal: Settings › Texts › Order of conversations, Unread first (over the page)
+  - Order of conversations, Unread first: opened a dialog
+- `024.png` normal: Settings › Texts › On the lock screen, Everything (as the phone's own setting allows) (over the page)
+  - On the lock screen, Everything (as the phone's own setting allows): opened a dialog
+- `025.png` normal: Settings › Texts › Copy button for codes (switched)
+  - Copy button for codes: switched, then back
+- `026.png` normal: Settings › Texts › Tidy away codes after a day (switched)
+  - Tidy away codes after a day: switched, then back
+- `027.png` normal: Settings › Texts › Offer quick replies (switched)
+  - Offer quick replies: switched, then back
+- `028.png` normal: Settings › Texts › Quick replies
+  - Quick replies: opened Quick replies
+- `029.png` normal: Settings › Texts › Quick replies › Add (over the page)
+  - Add: changed the page
+- `030.png` normal: Settings › Texts › Quick replies › On my way, (over the page)
+  - On my way,: changed the page
+- `031.png` normal: Settings › Texts › Quick replies › Running late, be there soon, (over the page)
+  - Running late, be there soon,: changed the page
+- `032.png` normal: Settings › Texts › Quick replies › Move down (over the page)
+  - Move down: changed the page
+- `033.png` normal: Settings › Texts › Quick replies › Move up (over the page)
+  - Move up: changed the page
+- `034.png` normal: Settings › Texts › Quick replies › Sounds good, (over the page)
+  - Sounds good,: opened a dialog
+- `035.png` normal: Settings › Texts › Quick replies › Thanks!, (over the page)
+  - Thanks!,: changed the page
+- `036.png` normal: Settings › Texts › Type @ and a name to send a contact (switched)
+  - Type @ and a name to send a contact: switched, then back
+- `037.png` normal: Settings › Texts › Type : and a word for emoji (switched)
+  - Type : and a word for emoji: switched, then back
+- `038.png` normal: Settings › Texts › Type / for snippets (switched)
+  - Type / for snippets: switched, then back
+- `039.png` normal: Settings › Texts › Snippets
+  - Snippets: opened Snippets
+- `040.png` normal: Settings › Texts › Snippets › Add (over the page)
+  - Add: changed the page
+- `041.png` normal: Settings › Texts › Snippets › Running about 10 minutes late, sorry!, (over the page)
+  - Running about 10 minutes late, sorry!,: changed the page
+- `042.png` normal: Settings › Texts › Snippets › Our address is 1 Example Street, Sampletown, (over the page)
+  - Our address is 1 Example Street, Sampletown,: changed the page
+- `043.png` normal: Settings › Texts › Archived conversations
+  - Archived conversations: opened Archived conversations
+- `044.png` normal: Settings › Texts › Scheduled texts
+  - Scheduled texts: opened Scheduled texts
+- `045.png` normal: Settings › Texts › Group names
+  - Group names: opened Group names
+- `046.png` normal: Settings › Texts › Keep chats archived (switched)
+  - Keep chats archived: switched, then back
+- `047.png` normal: Settings › Texts › Use the recycle bin (switched)
+  - Use the recycle bin: switched, then back
+- `048.png` normal: Settings › Privacy and security
+  - Privacy and security: opened Privacy and security
+- `049.png` normal: Settings › Privacy and security › App lock, Off (a list of 16)
+  - App lock, Off: opened a list of 16 choices
+- `050.png` normal: Settings › Privacy and security › Hide from screenshots (switched)
+  - Hide from screenshots: switched, then back
+- `051.png` normal: Settings › Privacy and security › Lock the data on this phone. On, because you're joined to Plenty Connect (over the page)
+  - Lock the data on this phone. On, because you're joined to Plenty Connect: opened a dialog
+- `052.png` normal: Settings › Privacy and security › Lock the data on this phone (over the page)
+  - Lock the data on this phone: opened a dialog
+  - Back from Sync with another device: Sync with another device › Other ways to sync › Settings › Calls, then out of the app
 - adb's own failures, tried again: 0
 
 # Shard 6 of 12
@@ -1142,6 +1258,123 @@ Every page walked (45): rows seen, walked, left on purpose:
 ### normal: choices already chosen, tapped again (1)
 
 - normal: Settings › Send my settings › A file. Share it, or keep it in your files
+- adb's own failures, tried again: 0
+
+# Shard 8 of 12
+## normal
+
+- `001.png` normal: joining
+- `002.png` normal: first open 1
+- `003.png` normal: first open 2
+- `004.png` normal: first open 3
+- `005.png` normal: main screen
+- `006.png` normal: the Messages tab
+  - Messages tab: pictured
+- `007.png` normal: the Contacts tab
+  - Contacts tab: pictured
+- `008.png` normal: Settings
+  - (shard 8 of 12: walks Backups, Contact list, Permissions of Settings' 25 rows)
+- `009.png` normal: Settings › Backups
+  - Backups: opened Backups
+  - Backup folder, Not chosen: opened another app or Android's own screen
+  - (back on Backups from another app: swept again from its top for the rows not walked yet)
+- `010.png` normal: Settings › Backups › How often, Off (over the page)
+  - How often, Off: opened a dialog
+- `011.png` normal: Settings › Backups › Keep, The newest 7 (a list of 9)
+  - Keep, The newest 7: opened a list of 9 choices
+- `012.png` normal: Settings › Backups › Password for backups (over the page)
+  - Password for backups: opened a dialog
+  - Back up now, Never: opened another app or Android's own screen
+  - (back on Backups from another app: swept again from its top for the rows not walked yet)
+- `013.png` normal: Settings › Contact list
+  - Contact list: opened Contact list
+- `014.png` normal: Settings › Contact list › Tapping a contact, Opens their page (over the page)
+  - Tapping a contact, Opens their page: opened a dialog
+- `015.png` normal: Settings › Contact list › Use nickname first (switched)
+  - Use nickname first: switched, then back
+- `016.png` normal: Settings › Contact list › Name to show, First name (over the page)
+  - Name to show, First name: opened a dialog
+- `017.png` normal: Settings › Contact list › Also keep them in your phone's contacts list. Lets car kits, watches and other apps see your Plenty Connect contacts (switched)
+  - Also keep them in your phone's contacts list. Lets car kits, watches and other apps see your Plenty Connect contacts: switched, then back
+- `018.png` normal: Settings › Contact list › Also keep them in your phone's contacts list (switched)
+  - Also keep them in your phone's contacts list: switched, then back
+  - Import contacts from a file: opened another app or Android's own screen
+  - (back on Contact list from another app: swept again from its top for the rows not walked yet)
+- `019.png` normal: Settings › Contact list › Scan a business card or sign (over the page)
+  - Scan a business card or sign: opened a dialog
+- `020.png` normal: Settings › Contact list › Download what scanning needs on Wi-Fi only (switched)
+  - Download what scanning needs on Wi-Fi only: switched, then back
+- `021.png` normal: Settings › Contact list › Merge duplicate contacts (switched)
+  - Merge duplicate contacts: switched, then back
+- `022.png` normal: Settings › Contact list › My card (switched)
+  - My card: switched, then back
+- `023.png` normal: Settings › Contact list › Start names with surname (switched)
+  - Start names with surname: switched, then back
+- `024.png` normal: Settings › Contact list › Format phone numbers (switched)
+  - Format phone numbers: switched, then back
+- `025.png` normal: Settings › Contact list › Only contacts with numbers (switched)
+  - Only contacts with numbers: switched, then back
+- `026.png` normal: Settings › Contact list › Show contact photos (switched)
+  - Show contact photos: switched, then back
+- `027.png` normal: Settings › Contact list › Show numbers in the list (switched)
+  - Show numbers in the list: switched, then back
+- `028.png` normal: Settings › Contact list › Share with my household (switched)
+  - Share with my household: switched, then back
+- `029.png` normal: Settings › Contact list › Photo (switched)
+  - Photo: switched, then back
+- `030.png` normal: Settings › Contact list › Phone numbers (switched)
+  - Phone numbers: switched, then back
+- `031.png` normal: Settings › Contact list › Email (switched)
+  - Email: switched, then back
+- `032.png` normal: Settings › Contact list › Address (switched)
+  - Address: switched, then back
+- `033.png` normal: Settings › Contact list › Work (switched)
+  - Work: switched, then back
+- `034.png` normal: Settings › Contact list › Birthday (switched)
+  - Birthday: switched, then back
+- `035.png` normal: Settings › Contact list › Remind me about important dates (switched)
+  - Remind me about important dates: switched, then back
+- `036.png` normal: Settings › Contact list › A week before (switched)
+  - A week before: switched, then back
+- `037.png` normal: Settings › Contact list › On the day (switched)
+  - On the day: switched, then back
+- `038.png` normal: Settings › Contact list › At, 9:00 am (over the page)
+  - At, 9:00 am: opened a dialog
+- `039.png` normal: Settings › Contact list › Gift ideas (switched)
+  - Gift ideas: switched, then back
+- `040.png` normal: Settings › Contact list › Emergency contacts
+  - Emergency contacts: opened Emergency contacts
+  - Emergency information on your phone: opened another app or Android's own screen
+  - (back on Emergency contacts from another app: swept again from its top for the rows not walked yet)
+- `041.png` normal: Settings › Contact list › Remind me for, Favourites and family (over the page)
+  - Remind me for, Favourites and family: opened a dialog
+- `042.png` normal: Settings › Contact list › People to check in on
+  - People to check in on: opened People to check in on
+- `043.png` normal: Settings › Contact list › Birthdays in Plenty Calendar (over the page)
+  - Birthdays in Plenty Calendar: opened a dialog
+- `044.png` normal: Settings › Contact list › Find duplicates
+  - Find duplicates: opened Find duplicates
+- `045.png` normal: Settings › Contact list › Tidy up
+  - Tidy up: opened Tidy up
+- `046.png` normal: Settings › Contact list › Tidy up › More options (over the page)
+  - More options: opened a dialog
+- `047.png` normal: Settings › Contact list › Suggest at the top of Contacts (switched)
+  - Suggest at the top of Contacts: switched, then back
+- `048.png` normal: Settings › Permissions
+  - Permissions: opened Permissions
+  - Contacts, Not allowed: opened another app or Android's own screen
+  - (back on Permissions from another app: swept again from its top for the rows not walked yet)
+  - Phone, Not allowed: opened another app or Android's own screen
+  - (back on Permissions from another app: swept again from its top for the rows not walked yet)
+  - Texts, Not allowed: opened another app or Android's own screen
+  - (back on Permissions from another app: swept again from its top for the rows not walked yet)
+  - Notifications, Allowed: opened another app or Android's own screen
+  - (back on Permissions from another app: swept again from its top for the rows not walked yet)
+  - Nearby devices, Not allowed: opened another app or Android's own screen
+  - (back on Permissions from another app: swept again from its top for the rows not walked yet)
+  - App permissions: opened another app or Android's own screen
+  - (back on Permissions from another app: swept again from its top for the rows not walked yet)
+  - Back from Emergency contacts: Emergency contacts › Contact list › Settings › Calls, then out of the app
 - adb's own failures, tried again: 0
 
 # Shard 9 of 12
@@ -1280,34 +1513,34 @@ Every page walked (45): rows seen, walked, left on purpose:
 25 top-level Settings rows, walked by 12 shards:
 
 - Plenty Connect: shard 3
-- Other ways to sync: shard none
+- Other ways to sync: shard 5
 - Your data: shard 2
-- Backups: shard none
+- Backups: shard 8
 - Recycle bin: shard 6
 - Tabs: shard 7
 - Calls and dialpad: shard 11
 - Voicemail: shard 6
-- Texts: shard none
-- Contact list: shard none
+- Texts: shard 5
+- Contact list: shard 8
 - Blocking and scams: shard 4
 - Accounts: shard 3
 - Send my settings: shard 7
 - Use settings from a file: shard 11
 - Ring a phone and I'm OK: shard 6
 - Notifications: shard 2
-- Permissions: shard none
+- Permissions: shard 8
 - Make it yours: shard 4
 - Accessibility: shard 3
 - Language and region: shard 4
 - Format: shard 7
-- Privacy and security: shard none
+- Privacy and security: shard 5
 - Help: shard 7
 - About: shard 1
 - Plenty Software: shard 11
 
-Every page walked (29): rows seen, walked, left on purpose:
+Every page walked (46): rows seen, walked, left on purpose:
 
-- normal: Settings: 21 seen, 19 walked, 2 left
+- normal: Settings: 27 seen, 25 walked, 2 left
 - normal: Settings › About: 7 seen, 4 walked, 3 left
 - normal: Settings › Your data: 7 seen, 5 walked, 2 left
 - normal: Settings › Your data › Transfer between devices: 6 seen, 4 walked, 2 left
@@ -1325,6 +1558,16 @@ Every page walked (29): rows seen, walked, left on purpose:
 - normal: Settings › Make it yours: 20 seen, 9 walked, 11 left
 - normal: Settings › Make it yours › Widgets, tiles and shortcuts. Ways to reach Talk without opening it: 4 seen, 3 walked, 1 left
 - normal: Settings › Language and region: 12 seen, 2 walked, 10 left
+- normal: Settings › Other ways to sync: 3 seen, 2 walked, 1 left
+- normal: Settings › Other ways to sync › Sync with another device, Off: 2 seen, 1 walked, 1 left
+- normal: Settings › Other ways to sync › Sync through a folder, Off: 3 seen, 2 walked, 1 left
+- normal: Settings › Texts: 24 seen, 23 walked, 1 left
+- normal: Settings › Texts › Quick replies: 10 seen, 7 walked, 3 left
+- normal: Settings › Texts › Snippets: 6 seen, 3 walked, 3 left
+- normal: Settings › Texts › Archived conversations: 1 seen, 0 walked, 1 left
+- normal: Settings › Texts › Scheduled texts: 1 seen, 0 walked, 1 left
+- normal: Settings › Texts › Group names: 1 seen, 0 walked, 1 left
+- normal: Settings › Privacy and security: 21 seen, 4 walked, 17 left
 - normal: Settings › Recycle bin: 4 seen, 2 walked, 2 left
 - normal: Settings › Voicemail: 3 seen, 1 walked, 2 left
 - normal: Settings › Voicemail › Voicemail messages: 1 seen, 0 walked, 1 left
@@ -1333,6 +1576,13 @@ Every page walked (29): rows seen, walked, left on purpose:
 - normal: Settings › Send my settings: 7 seen, 6 walked, 1 left
 - normal: Settings › Format: 12 seen, 2 walked, 10 left
 - normal: Settings › Help: 11 seen, 9 walked, 2 left
+- normal: Settings › Backups: 15 seen, 5 walked, 10 left
+- normal: Settings › Contact list: 35 seen, 34 walked, 1 left
+- normal: Settings › Contact list › Emergency contacts: 2 seen, 1 walked, 1 left
+- normal: Settings › Contact list › People to check in on: 1 seen, 0 walked, 1 left
+- normal: Settings › Contact list › Find duplicates: 1 seen, 0 walked, 1 left
+- normal: Settings › Contact list › Tidy up: 2 seen, 1 walked, 1 left
+- normal: Settings › Permissions: 8 seen, 6 walked, 2 left
 - normal: Settings › Calls and dialpad: 25 seen, 20 walked, 5 left
 - normal: Settings › Calls and dialpad › See statistics: 2 seen, 1 walked, 1 left
 - normal: Settings › Calls and dialpad › Speed dial: 10 seen, 9 walked, 1 left

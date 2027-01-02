@@ -1,26 +1,28 @@
-# household-talk-0258: failure
+# household-talk-0258: success
 
-- commit: 98a8ba94abb3dac940982d26ddc91e4616c229d1
+- commit: 1f3a45c1d2dbfc47f8e24930870ba924da427a17
 - ref: talk-0258
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/53241819996
-- time: 2027-01-02T04:38:43Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/53266632116
+- time: 2027-01-02T09:05:34Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
+walk: normal: Settings › Contact list › A week before
+walk: normal: Settings › Contact list › On the day
+walk: normal: Settings › Contact list › At, 9:00 am
+walk: normal: Settings › Contact list › Gift ideas
+walk: normal: Settings › Contact list › Emergency contacts
 walk: normal: Settings › Contact list › Emergency contacts › Emergency information on your phone
+walk: normal: Settings › Contact list › Remind me for, Favourites and family
 walk: normal: Settings › Contact list › People to check in on
 walk: normal: Settings › Contact list › Birthdays in Plenty Calendar
 walk: normal: Settings › Contact list › Find duplicates
 walk: normal: Settings › Contact list › Tidy up
 walk: normal: Settings › Contact list › Tidy up › More options
 walk: normal: Settings › Contact list › Suggest at the top of Contacts
-walk: normal: Settings › Notifications
-walk: normal: Settings › Notifications › Sounds for people and groups
-walk: normal: Settings › Notifications › Muted conversations
-walk: normal: Settings › Notifications › Notification settings
 walk: normal: Settings › Permissions
 walk: normal: Settings › Permissions › Contacts, Not allowed
 walk: normal: Settings › Permissions › Phone, Not allowed
@@ -28,13 +30,11 @@ walk: normal: Settings › Permissions › Texts, Not allowed
 walk: normal: Settings › Permissions › Notifications, Allowed
 walk: normal: Settings › Permissions › Nearby devices, Not allowed
 walk: normal: Settings › Permissions › App permissions
-looks at the screen: 1056; shard 8 of 12 walked 3 of the 24 top-level Settings rows it saw
-40 screenshots, 1 problems: out/report.md
-Every problem found (1, each printed as PROBLEM when found):
-  1. normal: no Settings button on the main screen (picture 004.png)
+looks at the screen: 1116; shard 8 of 12 walked 3 of the 25 top-level Settings rows it saw
+48 screenshots, 0 problems: out-reinstall/report.md
 === shard 9 of 5
 screenshots allowed (shared_prefs/Prefs.xml)
-looks at the screen: 191; shard 9 of 12 walked 0 of the 25 top-level Settings rows it saw
+looks at the screen: 187; shard 9 of 12 walked 0 of the 25 top-level Settings rows it saw
 8 screenshots, 0 problems: out/report.md
 TALK-03: Sam's question to Alex was taken and acked; nothing waits for Alex
 screenshots allowed (shared_prefs/Prefs.xml)
@@ -83,7 +83,7 @@ walk: normal: Settings › Calls and dialpad › Vibrate on key press
 walk: normal: Settings › Calls and dialpad › Key tones
 walk: normal: Settings › Use settings from a file
 walk: normal: Settings › Plenty Software
-looks at the screen: 775; shard 11 of 12 walked 3 of the 25 top-level Settings rows it saw
+looks at the screen: 777; shard 11 of 12 walked 3 of the 25 top-level Settings rows it saw
 39 screenshots, 0 problems: out/report.md
 TALK-03: Sam's question to Alex was taken and acked; nothing waits for Alex
 screenshots allowed (shared_prefs/Prefs.xml)
@@ -120,14 +120,14 @@ walk: normal: Settings › Calls and dialpad › Vibrate on key press
 walk: normal: Settings › Calls and dialpad › Key tones
 walk: normal: Settings › Use settings from a file
 walk: normal: Settings › Plenty Software
-looks at the screen: 775; shard 11 of 12 walked 3 of the 25 top-level Settings rows it saw
+looks at the screen: 772; shard 11 of 12 walked 3 of the 25 top-level Settings rows it saw
 39 screenshots, 0 problems: out-reinstall/report.md
 === shard 12 of 5
 screenshots allowed (shared_prefs/Prefs.xml)
-looks at the screen: 191; shard 12 of 12 walked 0 of the 25 top-level Settings rows it saw
+looks at the screen: 187; shard 12 of 12 walked 0 of the 25 top-level Settings rows it saw
 8 screenshots, 0 problems: out/report.md
 TALK-03: Sam's question to Alex was taken and acked; nothing waits for Alex
 screenshots allowed (shared_prefs/Prefs.xml)
-looks at the screen: 187; shard 12 of 12 walked 0 of the 25 top-level Settings rows it saw
+looks at the screen: 191; shard 12 of 12 walked 0 of the 25 top-level Settings rows it saw
 8 screenshots, 0 problems: out-reinstall/report.md
 ```
