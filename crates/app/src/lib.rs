@@ -57,6 +57,7 @@ mod birthdays;
 mod bulk;
 mod call_later;
 mod card_scan;
+mod card_send;
 mod frame;
 mod household;
 mod lists;
@@ -74,6 +75,7 @@ mod send_settings;
 mod shared_rows;
 mod stats;
 mod storage;
+mod typing;
 mod voice;
 mod widget_look;
 
@@ -1076,6 +1078,9 @@ pub const CONTACTS_LATE_PLACE: &str = "test:contacts_late";
 thread_local! {
     /// The scheduled texts the open conversation shows, in order (their bubbles' keys are places in this).
     static SCHEDULED_SHOWN: std::cell::RefCell<Vec<i64>> = const { std::cell::RefCell::new(Vec::new()) };
+    /// The contacts sent in the open conversation's picture messages, by bubble key (0.25.8).
+    pub(crate) static CARDS_SHOWN: std::cell::RefCell<std::collections::HashMap<i32, Vec<u8>>> =
+        std::cell::RefCell::new(std::collections::HashMap::new());
     /// The suggestion chips under the newest text that came in, and what each does (X11, 0.25.8).
     static CHIPS: std::cell::RefCell<Vec<talk_logic::suggest::Offer>> = const { std::cell::RefCell::new(Vec::new()) };
     /// The text React is for (T30).
@@ -3139,6 +3144,10 @@ fn open_conversation(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, c: Conv
     // a picture message not downloaded yet is the app's own notice, never a bubble from the person (0.25.0,
     // Declan): what it is, why it failed if it did, and Download or Try again
     u.k.reread(talk_logic::sent::MMS_FAILED);
+    // contacts sent in picture messages (0.25.8): each message's cards, by its key, to show and to save
+    let mut cards: std::collections::HashMap<i64, (String, String)> =
+        std::collections::HashMap::new();
+    let mut card_bytes: std::collections::HashMap<i32, Vec<u8>> = std::collections::HashMap::new();
     let mut notices: std::collections::HashMap<i64, (String, String, bool)> =
         std::collections::HashMap::new();
     for m in mms.iter().skip(skip) {
@@ -3178,6 +3187,24 @@ fn open_conversation(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, c: Conv
             .find(|p| talk_logic::voice::is_voice(&p.content_type))
         {
             voice::note(i32::try_from(-m.id).unwrap_or(0), part.id);
+        }
+        let sent_cards: Vec<u8> = parts
+            .iter()
+            .filter(|p| talk_logic::card_share::is_card(&p.content_type, &p.name))
+            .filter_map(|p| {
+                phone.read_bytes(&format!("content://mms/part/{}", p.id), 2 * 1024 * 1024)
+            })
+            .flat_map(|mut b| {
+                b.push(b'\n');
+                b
+            })
+            .collect();
+        if !sent_cards.is_empty() {
+            let people = talk::vcard::read(&String::from_utf8_lossy(&sent_cards));
+            if let Some(line) = talk_logic::card_share::shown(&people) {
+                cards.insert(-m.id, line);
+                card_bytes.insert(i32::try_from(-m.id).unwrap_or(0), sent_cards);
+            }
         }
         let picture = parts
             .iter()
@@ -3233,6 +3260,7 @@ fn open_conversation(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, c: Conv
             let notice = notices.contains_key(&t.id);
             let (notice_line, notice_action, notice_failed) =
                 notices.get(&t.id).cloned().unwrap_or_default();
+            let card = cards.get(&t.id).cloned();
             let status = match line.map(talk_logic::sent::line) {
                 Some((key, failed)) => (w(key), failed),
                 None => (String::new(), false),
@@ -3286,6 +3314,9 @@ fn open_conversation(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, c: Conv
                 notice_failed,
                 status: status.0.into(),
                 status_failed: status.1,
+                card: card.is_some(),
+                card_name: card.as_ref().map(|c| c.0.as_str()).unwrap_or("").into(),
+                card_line: card.as_ref().map(|c| c.1.as_str()).unwrap_or("").into(),
                 ..Bubble::default()
             }
         })
@@ -3374,7 +3405,13 @@ fn open_conversation(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, c: Conv
         .and_then(|i| bubbles.get(i))
         .map(|b| b.text.to_string())
         .unwrap_or_default();
-    // 0.25.8: Talk's own chips (codes scored, links, events only when fairly sure; never on a missed call)
+    // 0.25.8: Talk's own chips (codes scored, links, events only when fairly sure); none on the carrier's missed-call
+    // and voicemail notices
+    let said = if talk::notices::read_with(&said, &more).is_some() {
+        String::new()
+    } else {
+        said
+    };
     let saved = u.contact_for(&first).is_some();
     let from = talk_logic::suggest::From {
         name: if alone { shown_title.as_str() } else { "" },
@@ -3396,6 +3433,7 @@ fn open_conversation(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, c: Conv
         _ => -1,
     };
     CHIPS.with(|t| *t.borrow_mut() = offers);
+    CARDS_SHOWN.with(|t| *t.borrow_mut() = card_bytes);
     win.set_chips_at(at);
     win.set_conv_chips(model(chips));
     win.set_bubbles(model(bubbles));
@@ -6328,7 +6366,33 @@ fn wire(win: &TalkWindow, phone: Rc<dyn AppPhone>, u: Shared) {
             None
         };
         w.set_draft_counter(line.unwrap_or_default().into());
+        // the shortcuts while typing (0.25.8)
+        typing::edited(&w, &s, &text);
     }));
+    win.on_typing_chip(with1!(|w, p, s, id: SharedString| {
+        typing::picked(&w, p, &mut s, &id);
+    }));
+    // a contact sent in a message (0.25.8): Save to contacts (asks where, as importing does) or Copy its words
+    win.on_card_act(|key, what| {
+        let bytes = CARDS_SHOWN.with(|c| c.borrow().get(&key).cloned());
+        let Some(bytes) = bytes else {
+            return;
+        };
+        crate::more::with_app(|w, p, s| {
+            if what.as_str() == "save" {
+                more::open_vcard(w, p, s, &bytes);
+            } else {
+                let people = talk::vcard::read(&String::from_utf8_lossy(&bytes));
+                let words: Vec<String> = people
+                    .iter()
+                    .map(talk_logic::card_share::as_words)
+                    .collect();
+                p.copy_text(&talk_logic::w("talk_contact_card"), &words.join("\n\n"));
+                w.set_undo_label(SharedString::new());
+                w.set_message(talk_logic::w("talk_copied").into());
+            }
+        });
+    });
     win.on_conv_not_scam(with!(|w, p, s| {
         let n = s.thread.as_ref().and_then(|t| t.numbers.first().cloned());
         if let Some(n) = n {

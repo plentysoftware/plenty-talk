@@ -223,6 +223,8 @@ pub mod kind {
     pub const PIN_PICK: &str = "pin_pick";
     /// Pick a contact to send as a card in the open conversation (0.25.1).
     pub const CARD_PICK: &str = "card_pick";
+    /// Settings › Messages › Snippets (0.25.8).
+    pub const SNIPPETS: &str = "snippets";
     /// Pick someone for a speed dial key.
     pub const SPEED_PICK: &str = "speed_pick";
     /// Pick someone to add a number to.
@@ -797,6 +799,40 @@ pub fn blocked_words(words: &[String]) -> ListPage {
             .map(|(i, x)| Item {
                 title: x.clone(),
                 actions: vec![act("talk_remove", &format!("word_remove:{i}"))],
+                danger_last: true,
+                ..Item::default()
+            })
+            .collect(),
+        ..ListPage::default()
+    }
+}
+
+/// Snippets (0.25.8): each with Remove, and a box to add one (up to [`crate::shortcuts::MOST_SNIPPETS`]). Typing
+/// `/` at the start of a message offers them.
+pub fn snippets(list: &[String]) -> ListPage {
+    let full = list.len() >= crate::shortcuts::MOST_SNIPPETS;
+    ListPage {
+        kind: kind::SNIPPETS.into(),
+        title: w("talk_snippets"),
+        header: w("talk_snippets_line"),
+        add_hint: if full {
+            String::new()
+        } else {
+            w("talk_new_snippet")
+        },
+        add_label: if full { String::new() } else { w("talk_add") },
+        note: if full {
+            w("talk_snippets_full")
+        } else {
+            String::new()
+        },
+        empty: w("talk_snippets_none"),
+        items: list
+            .iter()
+            .enumerate()
+            .map(|(i, x)| Item {
+                title: x.clone(),
+                actions: vec![act("talk_remove", &format!("snippet_remove:{i}"))],
                 danger_last: true,
                 ..Item::default()
             })

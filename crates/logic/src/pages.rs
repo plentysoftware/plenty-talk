@@ -460,6 +460,15 @@ pub fn page(f: Flavour, k: &Kept, id: &str) -> Option<Page> {
                     vec![
                         toggle(k, "talk_quick_replies_on", talk::settings::QUICK_REPLIES_ON),
                         open_row("talk_quick_replies", "quick_replies"),
+                        // shortcuts while typing (0.25.8)
+                        toggle(k, "talk_shortcut_at_title", crate::shortcuts::AT_ON),
+                        toggle(k, "talk_shortcut_emoji_title", crate::shortcuts::EMOJI_ON),
+                        toggle(
+                            k,
+                            "talk_shortcut_snippets_title",
+                            crate::shortcuts::SNIPPETS_ON,
+                        ),
+                        open_row("talk_snippets", crate::lists::kind::SNIPPETS),
                         open_row("talk_archived", "archived"),
                         open_row("talk_scheduled", crate::lists::kind::SCHEDULED_ALL),
                         open_row("talk_group_names", crate::lists::kind::GROUP_NAMES),

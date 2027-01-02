@@ -144,6 +144,12 @@ pub fn all() -> Vec<Setting> {
         s(MAIN, "talk_gift_ideas", json!(true), All),
         // Contact cleanup suggestions (T16, 0.25.6): on, never automatic
         s(MAIN, "talk_tidy_suggest", json!(true), All),
+        // shortcuts while typing (0.25.8): @ for a contact card, : for emoji, / for snippets, each on; the snippets
+        // start as made-up examples ("" until changed)
+        s(MAIN, "talk_shortcut_at", json!(true), Texts),
+        s(MAIN, "talk_shortcut_emoji", json!(true), Texts),
+        s(MAIN, "talk_shortcut_snippets", json!(true), Texts),
+        s(MAIN, "talk_snippets", json!(""), Texts),
         // Scan a business card (T18, 0.25.6): its models download on Wi-Fi only
         s(MAIN, "talk_scan_wifi_only", json!(true), All),
         // the Favourites widget's look (N2, 0.25.6): Solid in the app's colours, with names
@@ -247,6 +253,8 @@ pub fn stays_here(file: &str, key: &str) -> bool {
                 || key.starts_with("talk_extras_sent")
                 || key.starts_with("talk_extras_seen")
                 || key == "talk_scam_not_scam"
+                // the emoji picked lately (0.25.8)
+                || key == "talk_emoji_recent"
                 // App lock (Fossify's keys, as plenty_ui::lock keeps them)
                 || key.starts_with("app_password_")
                 || key == "app_protection_type"

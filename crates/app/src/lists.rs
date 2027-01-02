@@ -220,6 +220,21 @@ fn blocked_words(u: &Ui) -> Vec<String> {
         .unwrap_or_default()
 }
 
+/// The snippets (0.25.8): the made-up examples until the person changes the list.
+pub(crate) fn snippets(u: &Ui) -> Vec<String> {
+    let kept = u.k.text(talk_logic::shortcuts::SNIPPETS);
+    talk_logic::shortcuts::snippets_from(Some(&kept))
+}
+
+fn keep_snippets(phone: &dyn AppPhone, u: &mut Ui, list: &[String]) {
+    u.k.set(
+        talk::settings::MAIN,
+        talk_logic::shortcuts::SNIPPETS,
+        serde_json::Value::String(talk_logic::shortcuts::snippets_text(list)),
+    );
+    crate::save(phone, u);
+}
+
 fn keep_blocked_words(phone: &dyn AppPhone, u: &mut Ui, words: &[String]) {
     u.k.set(
         talk::settings::MAIN,
@@ -408,6 +423,7 @@ pub(crate) fn refresh(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, which:
             lists::select_calls(&u.lines, &picked, &title_of, &when(phone))
         }
         kind::BLOCKED_WORDS => lists::blocked_words(&blocked_words(u)),
+        kind::SNIPPETS => lists::snippets(&snippets(u)),
         talk_logic::block_rules::KIND => talk_logic::block_rules::page(&u.k, u.f.texting()),
         talk_logic::phone_menus::KIND => {
             let names = |n: &str| u.name_for(n);
@@ -984,6 +1000,16 @@ pub(crate) fn act(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, what: &str
             crate::save(phone, u);
             refresh(win, phone, u, &which);
         }
+        "snippet_remove" => {
+            let mut list = snippets(u);
+            if let Ok(i) = arg.parse::<usize>() {
+                if i < list.len() {
+                    list.remove(i);
+                }
+            }
+            keep_snippets(phone, u, &list);
+            refresh(win, phone, u, &which);
+        }
         "word_remove" => {
             let mut words = blocked_words(u);
             if let Ok(i) = arg.parse::<usize>() {
@@ -997,10 +1023,10 @@ pub(crate) fn act(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, what: &str
         "pin" => {
             crate::people::pin(win, phone, u, arg);
         }
-        // a contact picked to send as a card: back to the conversation, then sent there (0.25.1)
+        // a contact picked to send as a card: back to the conversation, then the look before it goes (0.25.8)
         "send_card" => {
             back(win, phone, u);
-            crate::more::send_card(win, phone, u, arg);
+            crate::card_send::add(win, phone, u, arg);
         }
         "mute" => {
             let mut p = arg.split(':');
@@ -1157,6 +1183,15 @@ pub(crate) fn add(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui) {
                 words.push(t);
             }
             keep_blocked_words(phone, u, &words);
+        }
+        kind::SNIPPETS => {
+            let mut list = snippets(u);
+            if list.len() >= talk_logic::shortcuts::MOST_SNIPPETS {
+                done(win, "talk_snippets_full");
+                return;
+            }
+            list.push(typed.trim().to_string());
+            keep_snippets(phone, u, &list);
         }
         kind::QUICK_REPLIES => {
             let mut r = replies(u);

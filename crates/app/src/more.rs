@@ -1059,6 +1059,7 @@ pub(crate) fn settings_action(
         "quick_replies" => Some(kind::QUICK_REPLIES),
         "blocked_numbers" => Some(kind::BLOCKED),
         "blocked_words" => Some(kind::BLOCKED_WORDS),
+        "snippets" => Some(kind::SNIPPETS),
         "block_rules" => Some(talk_logic::block_rules::KIND),
         "phone_menus" => Some(talk_logic::phone_menus::KIND),
         "select_calls" => Some(kind::SELECT_CALLS),
@@ -1703,19 +1704,20 @@ fn words_part(win: &TalkWindow) -> Vec<talk::mms::Part> {
     }]
 }
 
-/// A contact's card (vCard) sent as a picture message in the conversation on screen, with the words typed
-/// (0.25.1).
-pub(crate) fn send_card(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, lookup: &str) {
-    let Some(pc) = u.contacts.iter().find(|c| c.lookup == lookup).cloned() else {
+/// Contacts' cards (vCards, 0.25.8: each its own part, as [`crate::card_send`] made them) sent as one picture message
+/// in the conversation on screen, with the words typed (0.25.1).
+pub(crate) fn send_cards(win: &TalkWindow, phone: &dyn AppPhone, u: &mut Ui, cards: &[String]) {
+    if cards.is_empty() {
         return;
-    };
-    let card = talk::vcard::write(std::slice::from_ref(&pc.contact), false);
+    }
     let mut parts = words_part(win);
-    parts.push(talk::mms::Part {
-        content_type: "text/x-vcard".into(),
-        name: "contact.vcf".into(),
-        data: card.into_bytes(),
-    });
+    for (i, card) in cards.iter().enumerate() {
+        parts.push(talk::mms::Part {
+            content_type: "text/x-vcard".into(),
+            name: format!("contact_{i}.vcf"),
+            data: card.clone().into_bytes(),
+        });
+    }
     if !send_parts(win, phone, u, &parts) {
         win.set_undo_label(SharedString::new());
         win.set_message(tw("talk_contact_not_sent").into());
@@ -1869,6 +1871,8 @@ pub(crate) fn wire(win: &TalkWindow, phone: Rc<dyn AppPhone>, u: Shared) {
         (TalkWindow::set_w_edit, "talk_edit"),
         (TalkWindow::set_w_pick_from_photo, "talk_pick_from_photo"),
         (TalkWindow::set_w_use, "talk_use"),
+        (TalkWindow::set_w_card_save, "talk_card_save"),
+        (TalkWindow::set_w_card_copy, "talk_card_copy"),
     ] {
         set(win, tw(key).into());
     }

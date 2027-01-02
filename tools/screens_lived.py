@@ -23,7 +23,8 @@ and back (0.25.8; Declan's screen recording: near the top the header jittered, f
 The app logs each fold ("fold: folded", "fold: open"); more than two in one slow drag down and back is a problem.
 
 Last of all, a long conversation (eighty made-up texts, "seed:1:0:80") opens at its newest text, with nothing newer
-below it (0.25.8; Declan: it sometimes opened halfway up).
+below it (0.25.8; Declan: it sometimes opened halfway up). In it, the shortcuts while typing: "@Sam" offers the
+made-up Sam, ":smi" offers 😄, and an email address, a time and a link offer nothing.
 
 Usage: screens_lived.py <package> <out dir>     (ADB="adb -s <serial>" for one of several)
 Everything goes in <out>/report.md and <out>/shots/ (the public set).
@@ -265,6 +266,55 @@ def opens_at_newest(act):
         problem("conversation: there was more below the newest text when it opened")
     else:
         report.append("- conversation: a long one opened at its newest text")
+    typed_shortcuts()
+    shell("input keyevent KEYCODE_BACK")
+    time.sleep(1)
+
+
+PERSON_CHIP = re.compile(r"^@Sam ")
+EMOJI_CHIP = re.compile(r"^\S+ :[a-z_]+$")
+
+
+def typed(text):
+    """Types `text` into the empty message box and reads the screen; None when there's no box."""
+    root = dump()
+    boxes = [bounds(n) for n in (root.iter("node") if root is not None else [])
+             if "EditText" in (n.get("class") or "") or n.get("editable") == "true"]
+    boxes = [b for b in boxes if b]
+    if not boxes:
+        return None
+    b = max(boxes, key=lambda b: b[1])
+    shell(f"input tap {(b[0] + b[2]) // 2} {(b[1] + b[3]) // 2}")
+    time.sleep(1)
+    shell("input text " + text.replace(" ", "%s").replace("@", "\\@").replace(":", "\\:"))
+    time.sleep(2)
+    seen = dump()
+    # emptied again, so no draft is kept
+    for _ in range(len(text) + 2):
+        shell("input keyevent KEYCODE_DEL")
+    time.sleep(1)
+    return [w for n in (seen.iter("node") if seen is not None else []) for w in said(n) if w]
+
+
+def typed_shortcuts():
+    """@ offers people, : offers emoji, and email addresses, times and links offer nothing."""
+    checks = [
+        ("@Sam", PERSON_CHIP, True),
+        (":smi", EMOJI_CHIP, True),
+        ("mail sam@example.com", PERSON_CHIP, False),
+        ("at 7:30", EMOJI_CHIP, False),
+        ("see https://example.com", EMOJI_CHIP, False),
+    ]
+    for text, rx, wanted in checks:
+        words = typed(text)
+        if words is None:
+            report.append("- shortcuts: the message box wasn't found; not checked")
+            return
+        offered = any(rx.search(w) for w in words)
+        if offered != wanted:
+            problem(f"shortcuts: typing {text!r} {'offered nothing' if wanted else 'offered a shortcut'}")
+        else:
+            report.append(f"- shortcuts: {text!r} {'offered one' if wanted else 'offered nothing'}, as it should")
     shell("input keyevent KEYCODE_BACK")
     time.sleep(1)
 

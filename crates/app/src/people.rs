@@ -309,7 +309,17 @@ pub(crate) fn pin_pick(u: &Ui, query: &str) -> talk_logic::lists::ListPage {
 pub(crate) fn card_pick(u: &Ui, query: &str) -> talk_logic::lists::ListPage {
     let surname = u.k.on("start_name_with_surname");
     let q = query.trim().to_lowercase();
-    let items = u
+    // My card first (0.25.8), when there is one
+    let mine = crate::my_card::card(u)
+        .filter(|c| q.is_empty() || c.display(surname).to_lowercase().contains(&q))
+        .map(|c| talk_logic::lists::Item {
+            tap: "send_card:me".into(),
+            title: w("talk_my_card_pick"),
+            line: c.display(surname),
+            person: c.display(surname),
+            ..talk_logic::lists::Item::default()
+        });
+    let others = u
         .contacts
         .iter()
         .filter(|c| q.is_empty() || c.contact.display(surname).to_lowercase().contains(&q))
@@ -329,8 +339,8 @@ pub(crate) fn card_pick(u: &Ui, query: &str) -> talk_logic::lists::ListPage {
                 number,
                 ..talk_logic::lists::Item::default()
             }
-        })
-        .collect();
+        });
+    let items = mine.into_iter().chain(others).collect();
     talk_logic::lists::ListPage {
         kind: kind::CARD_PICK.into(),
         title: w("talk_send_contact"),

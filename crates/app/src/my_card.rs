@@ -9,7 +9,7 @@ use crate::menus::{menu, MenuChoice};
 use crate::{col, AppPhone, TalkWindow, Ui};
 
 /// My card, when the person has made one.
-fn card(u: &Ui) -> Option<talk::records::Contact> {
+pub(crate) fn card(u: &Ui) -> Option<talk::records::Contact> {
     u.k.store.as_ref().and_then(talk_logic::my_card::get)
 }
 
